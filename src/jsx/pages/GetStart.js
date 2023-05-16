@@ -10,34 +10,8 @@ import {
 import logo from "../../images/logo/logo-full.png";
 import bg6 from "../../images/background/bg6.jpg";
 
-function Register(props) {
-  const [heartActive, setHeartActive] = useState(true);
-
-  const [email, setEmail] = useState("");
-  let errorsObj = { email: "", password: "" };
-  const [errors, setErrors] = useState(errorsObj);
-  const [password, setPassword] = useState("");
-
-  const dispatch = useDispatch();
+function GetStart(props) {
   const navigate = useNavigate();
-
-  function onSignUp(e) {
-    e.preventDefault();
-    let error = false;
-    const errorObj = { ...errorsObj };
-    if (email === "") {
-      errorObj.email = "Email is Required";
-      error = true;
-    }
-    if (password === "") {
-      errorObj.password = "Password is Required";
-      error = true;
-    }
-    setErrors(errorObj);
-    if (error) return;
-    dispatch(loadingToggleAction(true));
-    dispatch(signupAction(email, password, navigate));
-  }
 
   return (
     <>
@@ -87,10 +61,7 @@ function Register(props) {
                               {props.successMessage && (
                                 <div className="">{props.successMessage}</div>
                               )}
-                              <form
-                                className="dz-form py-2"
-                                onSubmit={onSignUp}
-                              >
+                              <form className="dz-form py-2">
                                 <h3 className="form-title">Sign Up</h3>
                                 <div className="dz-separator-outer m-b5">
                                   <div className="dz-separator bg-primary style-liner"></div>
@@ -132,39 +103,15 @@ function Register(props) {
                                     type="text"
                                   />
                                 </div>
-                                <div className="form-group mt-3">
-                                  {/* <input name="dzName" required="" className="form-control" placeholder="Email Address" type="text" /> */}
-                                  <input
-                                    type="email"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    className="form-control"
-                                    placeholder="hello@example.com"
-                                  />
-                                  {errors.email && (
-                                    <div className="text-danger fs-12">
-                                      {errors.email}
-                                    </div>
-                                  )}
-                                </div>
 
                                 <div className="form-group mt-3">
                                   {/* <input name="dzName" required="" className="form-control" placeholder="Password" type="password" /> */}
                                   <input
                                     type="password"
-                                    value={password}
-                                    onChange={(e) =>
-                                      setPassword(e.target.value)
-                                    }
                                     className="form-control"
                                     //defaultValue="Password"
                                     placeholder="passowrd"
                                   />
-                                  {errors.password && (
-                                    <div className="text-danger fs-12">
-                                      {errors.password}
-                                    </div>
-                                  )}
                                 </div>
                                 {/* <div className="form-group mt-3 mb-3">
 																	<input name="dzName" required="" className="form-control" placeholder="Re-type Your Password" type="password" />
@@ -200,6 +147,7 @@ function Register(props) {
                                   <button
                                     type="submit"
                                     className="btn btn-primary float-end"
+                                    onClick={() => navigate("/dashboard")}
                                   >
                                     Submit
                                   </button>
@@ -215,15 +163,10 @@ function Register(props) {
                             <span>
                               {" "}
                               © Copyright by
-                              <span
-                                className={`heart ${
-                                  heartActive ? "" : "heart-blast"
-                                }`}
-                                onClick={() => setHeartActive(!heartActive)}
-                              ></span>
                               <a
                                 href="https://www.dexignzone.com/"
                                 target="_blank"
+                                rel="noreferrer"
                               >
                                 {" "}
                                 DexignZone{" "}
@@ -253,4 +196,4 @@ const mapStateToProps = (state) => {
   };
 };
 
-export default connect(mapStateToProps)(Register);
+export default connect(mapStateToProps)(GetStart);

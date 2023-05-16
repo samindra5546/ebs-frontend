@@ -190,14 +190,14 @@ function Login(props) {
                                 </ul>
                               </div> */}
                             </form>
-                            <div className="text-center bottom">
+                            {/* <div className="text-center bottom">
                               <NavLink
                                 to="/page-register"
                                 className="btn btn-primary button-md btn-block"
                               >
                                 Create an account
                               </NavLink>
-                            </div>
+                            </div> */}
                           </div>
                         </div>
                       </div>
