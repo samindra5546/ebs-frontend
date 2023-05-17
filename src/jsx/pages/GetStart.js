@@ -80,34 +80,6 @@ function GetStart(props) {
                                 <div className="dz-separator-outer m-b5">
                                   <div className="dz-separator bg-primary style-liner"></div>
                                 </div>
-                                {/* <p>Enter your personal details below: </p> */}
-                                {/* <div className="form-group mt-3">
-                                  <input
-                                    name="dzName"
-                                    required=""
-                                    className="form-control"
-                                    placeholder="Full Name"
-                                    type="text"
-                                  />
-                                </div>
-                                <div className="form-group mt-3">
-                                  <input
-                                    name="dzName2"
-                                    required=""
-                                    className="form-control"
-                                    placeholder="Organization Name"
-                                    type="text"
-                                  />
-                                </div>
-                                <div className="form-group mt-3">
-                                  <input
-                                    name="dzName2"
-                                    required=""
-                                    className="form-control"
-                                    placeholder="Company Name"
-                                    type="text"
-                                  />
-                                </div> */}
 
                                 <div className="form-group mt-3">
                                   <Select
