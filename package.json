@@ -1,7 +1,6 @@
 {
   "name": "ota-b2c-admin",
   "version": "0.1.0",
-  "homepage": "https://cryptozone.dexignzone.com/react/demo",
   "private": true,
   "dependencies": {
     "@ckeditor/ckeditor5-build-classic": "^35.3.2",

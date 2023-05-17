@@ -1,10 +1,6 @@
-import React, { useState } from "react";
+import React from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
-import { connect, useDispatch } from "react-redux";
-import {
-  loadingToggleAction,
-  signupAction,
-} from "../../store/actions/AuthActions";
+import { connect } from "react-redux";
 // image
 
 import logo from "../../images/logo/logo-full.png";
@@ -67,7 +63,7 @@ function GetStart(props) {
                                   <div className="dz-separator bg-primary style-liner"></div>
                                 </div>
                                 <p>Enter your personal details below: </p>
-                                <div className="form-group mt-3">
+                                {/* <div className="form-group mt-3">
                                   <input
                                     name="dzName"
                                     required=""
@@ -93,7 +89,7 @@ function GetStart(props) {
                                     placeholder="Company Name"
                                     type="text"
                                   />
-                                </div>
+                                </div> */}
                                 <div className="form-group mt-3">
                                   <input
                                     name="dzName2"
