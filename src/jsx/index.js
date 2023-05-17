@@ -140,7 +140,6 @@ const Markup = () => {
   const allroutes = [
     /// Dashboard
     { url: "", component: <DashboardDark /> },
-    { url: "get-start", component: <GetStart /> },
     { url: "dashboard", component: <DashboardDark /> },
     { url: "dashboard-dark", component: <DashboardDark /> },
     // { url: "index-1", component: <Dashboard2 /> },
@@ -268,6 +267,7 @@ const Markup = () => {
   return (
     <>
       <Routes>
+        <Route path="get-start" element={<GetStart />} />
         <Route path="page-lock-screen" element={<LockScreen />} />
         <Route path="page-error-400" element={<Error400 />} />
         <Route path="page-error-403" element={<Error403 />} />
