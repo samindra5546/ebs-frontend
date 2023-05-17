@@ -56,7 +56,7 @@ const listData = [
 const Home = () => {
 	const { changeBackground } = useContext(ThemeContext);	
 	useEffect(() => {
-		changeBackground({ value: "light", label: "Light" });
+		changeBackground({ value: "dark", label: "Dark" });
 	}, []);
 	
 	return(

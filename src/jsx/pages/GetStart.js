@@ -1,13 +1,31 @@
-import React from "react";
-import { NavLink, Link, useNavigate } from "react-router-dom";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { connect } from "react-redux";
 // image
 
-import logo from "../../images/logo/logo-full.png";
+import logo from "../../images/logo/logo-full.svg";
 import bg6 from "../../images/background/bg6.jpg";
+import Select from "react-select";
+
+const organization = [{ value: "us-bangla", label: "Us Bangla Group" }];
+const company = [
+  { value: "first-trip", label: "First Trip" },
+  { value: "triplover", label: "Triplover" },
+  { value: "travelchamp", label: "Travel Champ" },
+];
+const branch = [
+  { value: "uttara-dhaka", label: "Uttara, Dhaka" },
+  { value: "banani-dhaka", label: "Banani, Dhaka" },
+  { value: "dhanmondi-dhaka", label: "Mirpur, Dhaka" },
+  { value: "dhanmondi-dhaka", label: "Dhanmondi, Dhaka" },
+  { value: "jalabad-sylhet", label: "Jalalbad, Sylhet" },
+];
 
 function GetStart(props) {
   const navigate = useNavigate();
+  const [selectedOrganization, setSelectedOrganization] = useState(null);
+  const [selectedCompany, setSelectedCompany] = useState(null);
+  const [selectedBranch, setSelectedBranch] = useState(null);
 
   return (
     <>
@@ -51,18 +69,18 @@ function GetStart(props) {
                             id="nav-tabContent"
                           >
                             <div className="tab-pane active show fade">
-                              {props.errorMessage && (
+                              {/* {props.errorMessage && (
                                 <div className="">{props.errorMessage}</div>
                               )}
                               {props.successMessage && (
                                 <div className="">{props.successMessage}</div>
-                              )}
+                              )} */}
                               <form className="dz-form py-2">
-                                <h3 className="form-title">Sign Up</h3>
+                                <h3 className="form-title">Select your role</h3>
                                 <div className="dz-separator-outer m-b5">
                                   <div className="dz-separator bg-primary style-liner"></div>
                                 </div>
-                                <p>Enter your personal details below: </p>
+                                {/* <p>Enter your personal details below: </p> */}
                                 {/* <div className="form-group mt-3">
                                   <input
                                     name="dzName"
@@ -90,29 +108,51 @@ function GetStart(props) {
                                     type="text"
                                   />
                                 </div> */}
+
                                 <div className="form-group mt-3">
-                                  <input
-                                    name="dzName2"
-                                    required=""
-                                    className="form-control"
-                                    placeholder="Branch Name"
-                                    type="text"
+                                  <Select
+                                    defaultValue={selectedOrganization}
+                                    onChange={setSelectedOrganization}
+                                    options={organization}
+                                    placeholder="Select Organization"
+                                    style={{
+                                      lineHeight: "40px",
+                                      color: "#7e7e7e",
+                                      paddingLeft: " 15px",
+                                    }}
+                                  />
+                                </div>
+                                <div className="form-group mt-3">
+                                  <Select
+                                    defaultValue={selectedCompany}
+                                    onChange={setSelectedCompany}
+                                    options={company}
+                                    placeholder="Select Company"
+                                    style={{
+                                      lineHeight: "40px",
+                                      color: "#7e7e7e",
+                                      paddingLeft: " 15px",
+                                    }}
                                   />
                                 </div>
 
                                 <div className="form-group mt-3">
-                                  {/* <input name="dzName" required="" className="form-control" placeholder="Password" type="password" /> */}
-                                  <input
-                                    type="password"
-                                    className="form-control"
-                                    //defaultValue="Password"
-                                    placeholder="passowrd"
+                                  <Select
+                                    defaultValue={selectedBranch}
+                                    onChange={setSelectedBranch}
+                                    options={branch}
+                                    placeholder="Select Branch"
+                                    style={{
+                                      lineHeight: "40px",
+                                      color: "#7e7e7e",
+                                      paddingLeft: " 15px",
+                                    }}
                                   />
                                 </div>
                                 {/* <div className="form-group mt-3 mb-3">
 																	<input name="dzName" required="" className="form-control" placeholder="Re-type Your Password" type="password" />
 																</div> */}
-                                <div className="mb-3 mt-3">
+                                {/* <div className="mb-3 mt-3">
                                   <span className="form-check float-start me-2">
                                     <input
                                       type="checkbox"
@@ -131,19 +171,19 @@ function GetStart(props) {
                                     <Link to={"#"}>Terms of Service </Link>&amp;{" "}
                                     <Link to={"#"}>Privacy Policy</Link>
                                   </label>
-                                </div>
-                                <div className="form-group clearfix text-left">
-                                  <NavLink
+                                </div> */}
+                                <div className="form-group clearfix text-left mt-3">
+                                  {/* <NavLink
                                     to="/login"
                                     className="btn btn-primary outline gray"
                                     type="button"
                                   >
                                     Back
-                                  </NavLink>
+                                  </NavLink> */}
                                   <button
                                     type="submit"
-                                    className="btn btn-primary float-end"
-                                    onClick={() => navigate("/dashboard")}
+                                    className="btn btn-primary"
+                                    onClick={() => navigate("/")}
                                   >
                                     Submit
                                   </button>
@@ -160,12 +200,12 @@ function GetStart(props) {
                               {" "}
                               © Copyright by
                               <a
-                                href="https://www.dexignzone.com/"
-                                target="_blank"
-                                rel="noreferrer"
+                                href="/"
+                                // target="_blank"
+                                // rel="noreferrer"
                               >
                                 {" "}
-                                DexignZone{" "}
+                                First Trip{" "}
                               </a>{" "}
                               All rights reserved.
                             </span>
