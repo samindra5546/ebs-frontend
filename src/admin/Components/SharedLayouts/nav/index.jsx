@@ -1,7 +1,7 @@
 import React, { Fragment, useState } from "react";
 
 //import RightSideBar from "./RightSideBar";
-import NavHader from "./NavHader";
+import NavHeader from "./NavHeader";
 import Header from "./Header";
 import SideBar from "./SideBar";
 import ChatBox from "../ChatBox";
@@ -11,7 +11,7 @@ const JobieNav = ({ title, onClick: ClickToAddEvent, onClick2, onClick3 }) => {
   const onClick = (name) => setToggle(toggle === name ? "" : name);
   return (
     <Fragment>
-      <NavHader />
+      <NavHeader />
       <ChatBox onClick={() => onClick("chatbox")} toggle={toggle} />
       <Header
         onNote={() => onClick("chatbox")}
