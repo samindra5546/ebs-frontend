@@ -134,11 +134,13 @@ import Error404 from "./pages/Error404";
 import Error500 from "./pages/Error500";
 import Error503 from "./pages/Error503";
 import { ThemeContext } from "../context/ThemeContext";
+import GetStart from "./pages/GetStart";
 
 const Markup = () => {
   const allroutes = [
     /// Dashboard
     { url: "", component: <DashboardDark /> },
+    { url: "get-start", component: <GetStart /> },
     { url: "dashboard", component: <DashboardDark /> },
     { url: "dashboard-dark", component: <DashboardDark /> },
     // { url: "index-1", component: <Dashboard2 /> },
