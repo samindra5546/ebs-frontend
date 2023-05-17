@@ -95,11 +95,27 @@ const Header = ({ onNote }) => {
     ? filterName.filter((f) => f !== "editor")
     : filterName;
 
-  const organization = [
-    { value: "us-bangla", label: "Us Bangla Group" },
-    { value: "techno-next", label: "TechnoNext" },
+  const branch = [
+    { value: "uttara-dhaka", label: "Uttara, Dhaka" },
+    { value: "banani-dhaka", label: "Banani, Dhaka" },
+    { value: "mirpur-dhaka", label: "Mirpur, Dhaka" },
+    { value: "dhanmondi-dhaka", label: "Dhanmondi, Dhaka" },
+    { value: "jalabad-sylhet", label: "Jalalbad, Sylhet" },
   ];
-  const [selectedOrganization, setSelectedOrganization] = useState(null);
+  const module = [
+    { value: "account", label: "Account" },
+    { value: "security", label: "Security" },
+    { value: "b2b", label: "B2B" },
+    { value: "b2c", label: "B2C" },
+  ];
+  const service = [
+    { value: "flight", label: "Flight" },
+    { value: "hotel", label: "Hotel" },
+    { value: "visa", label: "Visa" },
+  ];
+  const [selectedBranch, setSelectedBranch] = useState(null);
+  const [selectedModule, setSelectedModule] = useState(null);
+  const [selectedService, setSelectedService] = useState(null);
   return (
     <div className={`header ${headerFix ? "is-fixed" : ""}`}>
       <div className="header-content">
@@ -119,21 +135,49 @@ const Header = ({ onNote }) => {
             </div>
             <div className="navbar-nav header-right">
               <div className="nav-item d-flex align-items-center">
-                <div className="row">
-                  <div className=" ">
-                    <Select
-                      defaultValue={selectedOrganization}
-                      onChange={setSelectedOrganization}
-                      options={organization}
-                      placeholder="Select Organization"
-                      style={{
-                        lineHeight: "40px",
-                        color: "#7e7e7e",
-                        paddingLeft: " 15px",
-                      }}
-                    />
-                  </div>
+                {/* <form action=""> */}
+                {/* <div className="form-inline"> */}
+                <div className="form-group" style={{ width: "200px" }}>
+                  <Select
+                    defaultValue={selectedBranch}
+                    onChange={setSelectedBranch}
+                    options={branch}
+                    placeholder="Select Branch"
+                    style={{
+                      lineHeight: "40px",
+                      color: "#7e7e7e",
+                      paddingLeft: " 15px",
+                    }}
+                  />
                 </div>
+                <div className="form-group mx-2" style={{ width: "200px" }}>
+                  <Select
+                    defaultValue={selectedModule}
+                    onChange={setSelectedModule}
+                    options={module}
+                    placeholder="Select Module"
+                    style={{
+                      lineHeight: "40px",
+                      color: "#7e7e7e",
+                      paddingLeft: " 15px",
+                    }}
+                  />
+                </div>
+                <div className="form-group" style={{ width: "200px" }}>
+                  <Select
+                    defaultValue={selectedService}
+                    onChange={setSelectedService}
+                    options={service}
+                    placeholder="Select Service"
+                    style={{
+                      lineHeight: "40px",
+                      color: "#7e7e7e",
+                      paddingLeft: " 15px",
+                    }}
+                  />
+                </div>
+                {/* </div> */}
+                {/* </form> */}
                 {/* <div className="input-group search-area">
 						<span className="input-group-text"><Link to={"#"}><svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
 							<path d="M27.414 24.586L22.337 19.509C23.386 17.928 24 16.035 24 14C24 8.486 19.514 4 14 4C8.486 4 4 8.486 4 14C4 19.514 8.486 24 14 24C16.035 24 17.928 23.386 19.509 22.337L24.586 27.414C25.366 28.195 26.634 28.195 27.414 27.414C28.195 26.633 28.195 25.367 27.414 24.586ZM7 14C7 10.14 10.14 7 14 7C17.86 7 21 10.14 21 14C21 17.86 17.86 21 14 21C10.14 21 7 17.86 7 14Z" fill="var(--secondary)"/>

@@ -17,7 +17,7 @@ export function NavMenuToggle() {
   }, 200);
 }
 
-const NavHader = () => {
+const NavHeader = () => {
   const [toggle, setToggle] = useState(false);
   const { navigationHader, openMenuToggle, background } =
     useContext(ThemeContext);
@@ -65,4 +65,4 @@ const NavHader = () => {
   );
 };
 
-export default NavHader;
+export default NavHeader;
