@@ -1,10 +1,13 @@
-import React, { useContext, useState } from "react";
+import React, { useState } from "react";
 /// React router dom
 import { Link } from "react-router-dom";
 
 //images
 import logo1 from "../../../../images/logo/logo-full.svg";
-import { ThemeContext } from "../../../../context/ThemeContext";
+import logo2 from "../../../../images/logo/logo-mini.svg";
+
+// theme context
+// import { ThemeContext } from "../../../../context/ThemeContext";
 
 export function NavMenuToggle() {
   setTimeout(() => {
@@ -19,12 +22,18 @@ export function NavMenuToggle() {
 
 const NavHeader = () => {
   const [toggle, setToggle] = useState(false);
-  const { navigationHader, openMenuToggle, background } =
-    useContext(ThemeContext);
+  // const { navigationHader, openMenuToggle, background } = useContext(ThemeContext);
   return (
     <div className="nav-header">
       <Link to="/dashboard" className="brand-logo">
-        <img src={logo1} className=" width-230 img-fluid mt-4" alt="" />
+        <img
+          src={!toggle ? logo1 : logo2}
+          className={
+            !toggle ? `width-230 img-fluid mt-2` : `width-40 img-fluid mt-2`
+          }
+          alt=""
+          style={{ transitionDuration: "0.8s" }}
+        />
         {/* <img src={logotext1} className="brand-title" alt="" />
         <img src={logoColor} className="logo-color" alt="" />
         <img src={logoColorText} className="brand-title color-title" alt="" /> */}

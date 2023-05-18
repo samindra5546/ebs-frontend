@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { Dropdown } from "react-bootstrap";
 import PerfectScrollbar from "react-perfect-scrollbar";
 import { Link } from "react-router-dom";
-import Select from "react-select";
 /// Scroll
 //import PerfectScrollbar from "react-perfect-scrollbar";
 
@@ -95,27 +94,6 @@ const Header = ({ onNote }) => {
     ? filterName.filter((f) => f !== "editor")
     : filterName;
 
-  const branch = [
-    { value: "uttara-dhaka", label: "Uttara, Dhaka" },
-    { value: "banani-dhaka", label: "Banani, Dhaka" },
-    { value: "mirpur-dhaka", label: "Mirpur, Dhaka" },
-    { value: "dhanmondi-dhaka", label: "Dhanmondi, Dhaka" },
-    { value: "jalabad-sylhet", label: "Jalalbad, Sylhet" },
-  ];
-  const module = [
-    { value: "account", label: "Account" },
-    { value: "security", label: "Security" },
-    { value: "b2b", label: "B2B" },
-    { value: "b2c", label: "B2C" },
-  ];
-  const service = [
-    { value: "flight", label: "Flight" },
-    { value: "hotel", label: "Hotel" },
-    { value: "visa", label: "Visa" },
-  ];
-  const [selectedBranch, setSelectedBranch] = useState(null);
-  const [selectedModule, setSelectedModule] = useState(null);
-  const [selectedService, setSelectedService] = useState(null);
   return (
     <div className={`header ${headerFix ? "is-fixed" : ""}`}>
       <div className="header-content">
@@ -134,47 +112,56 @@ const Header = ({ onNote }) => {
               </div>
             </div>
             <div className="navbar-nav header-right">
-              <div className="nav-item d-flex align-items-center">
+              <div className="nav-item d-flex align-items-center row gap-3">
                 {/* <form action=""> */}
                 {/* <div className="form-inline"> */}
-                <div className="form-group" style={{ width: "200px" }}>
-                  <Select
-                    defaultValue={selectedBranch}
-                    onChange={setSelectedBranch}
-                    options={branch}
-                    placeholder="Select Branch"
-                    style={{
-                      lineHeight: "40px",
-                      color: "#7e7e7e",
-                      paddingLeft: " 15px",
-                    }}
-                  />
+                <div
+                  className="form-group col-md-3 p-0"
+                  style={{ width: "200px" }}
+                >
+                  <select
+                    className="form-control"
+                    id="val-skill"
+                    name="val-skill"
+                  >
+                    <option value="">Select Branch</option>
+                    <option value="uttara-dhaka">Uttara, Dhaka</option>
+                    <option value="banani-dhaka">Banani, Dhaka</option>
+                    <option value="mirpur-dhaka">Mirpur, Dhaka</option>
+                    <option value="dhanmondi-dhaka">Dhanmondi, Dhaka</option>
+                    <option value="jalabad-sylhet">Jalalbad, Sylhet</option>
+                  </select>
                 </div>
-                <div className="form-group mx-2" style={{ width: "200px" }}>
-                  <Select
-                    defaultValue={selectedModule}
-                    onChange={setSelectedModule}
-                    options={module}
-                    placeholder="Select Module"
-                    style={{
-                      lineHeight: "40px",
-                      color: "#7e7e7e",
-                      paddingLeft: " 15px",
-                    }}
-                  />
+                <div
+                  className="form-group col-md-3 p-0"
+                  style={{ width: "200px" }}
+                >
+                  <select
+                    className="form-control"
+                    id="val-skill"
+                    name="val-skill"
+                  >
+                    <option value="">Select Module</option>
+                    <option value="account">Account</option>
+                    <option value="security">Security</option>
+                    <option value="b2b">B2B</option>
+                    <option value="b2c">B2C</option>
+                  </select>
                 </div>
-                <div className="form-group" style={{ width: "200px" }}>
-                  <Select
-                    defaultValue={selectedService}
-                    onChange={setSelectedService}
-                    options={service}
-                    placeholder="Select Service"
-                    style={{
-                      lineHeight: "40px",
-                      color: "#7e7e7e",
-                      paddingLeft: " 15px",
-                    }}
-                  />
+                <div
+                  className="form-group col-md-3 p-0"
+                  style={{ width: "200px" }}
+                >
+                  <select
+                    className="form-control"
+                    id="val-skill"
+                    name="val-skill"
+                  >
+                    <option value="">Select Service</option>
+                    <option value="flight">Flight</option>
+                    <option value="hotel">Hotel</option>
+                    <option value="visa">Visa</option>
+                  </select>
                 </div>
                 {/* </div> */}
                 {/* </form> */}
