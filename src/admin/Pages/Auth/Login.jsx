@@ -66,13 +66,18 @@ function Login() {
                               </p>
                               <div className="form-group mb-3">
                                 {/* <input name="dzName" required="" className="form-control" placeholder="User Name" type="text" /> */}
-                                <input type="email" className="form-control" />
+                                <input
+                                  type="email"
+                                  className="form-control"
+                                  placeholder="Enter your e-mail"
+                                />
                               </div>
                               <div className="form-group mb-3">
                                 {/* <input name="dzName" required="" className="form-control " placeholder="Type Password" type="password" /> */}
                                 <input
                                   type="password"
                                   className="form-control"
+                                  placeholder="Enter your password"
                                 />
                               </div>
                               <div className="form-group text-left mb-5">
