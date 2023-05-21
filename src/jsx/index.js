@@ -134,6 +134,7 @@ import Error404 from "./pages/Error404";
 import Error500 from "./pages/Error500";
 import Error503 from "./pages/Error503";
 import { ThemeContext } from "../context/ThemeContext";
+import GetStart from "./pages/GetStart";
 
 const Markup = () => {
   const allroutes = [
@@ -266,6 +267,7 @@ const Markup = () => {
   return (
     <>
       <Routes>
+        <Route path="get-start" element={<GetStart />} />
         <Route path="page-lock-screen" element={<LockScreen />} />
         <Route path="page-error-400" element={<Error400 />} />
         <Route path="page-error-403" element={<Error403 />} />

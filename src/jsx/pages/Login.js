@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { connect, useDispatch } from "react-redux";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   loadingToggleAction,
   loginAction,
@@ -190,14 +190,14 @@ function Login(props) {
                                 </ul>
                               </div> */}
                             </form>
-                            <div className="text-center bottom">
+                            {/* <div className="text-center bottom">
                               <NavLink
                                 to="/page-register"
                                 className="btn btn-primary button-md btn-block"
                               >
                                 Create an account
                               </NavLink>
-                            </div>
+                            </div> */}
                           </div>
                         </div>
                       </div>

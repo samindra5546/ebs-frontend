@@ -1,22 +1,25 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
+import React from "react";
+import ReactDOM from "react-dom/client";
 //import './index.css';
-import App from './App';
-import { BrowserRouter } from 'react-router-dom';
-import {Provider} from 'react-redux';
-import {store} from './store/store';
-import  ThemeContext  from "./context/ThemeContext"; 
+import App from "./App";
+import { BrowserRouter } from "react-router-dom";
+import { Provider } from "react-redux";
+import { store } from "./store/store";
+import ThemeContext from "./context/ThemeContext";
+import OTADashboard from "./admin/Pages/Dashboard/OTADashboard";
+import MainApp from "./MainApp";
+import { QueryClientProvider } from "@tanstack/react-query";
+import queryClient from "./admin/helper/queryClient";
 
-const root = ReactDOM.createRoot(document.getElementById('root'));
+const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
-    <Provider store = {store}>
-      <BrowserRouter basename='/react/demo'>
+    <QueryClientProvider client={queryClient}>
+      <Provider store={store}>
         <ThemeContext>
-          <App />
+          <MainApp />
         </ThemeContext>
-      </BrowserRouter>
-    </Provider>
+      </Provider>
+    </QueryClientProvider>
   </React.StrictMode>
 );
-
