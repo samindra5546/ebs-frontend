@@ -6,25 +6,8 @@ import bg6 from "../../../images/background/bg6.jpg";
 import Select from "react-select";
 import { ThemeContext } from "../../../context/ThemeContext";
 
-const organization = [{ value: "us-bangla", label: "Us Bangla Group" }];
-const company = [
-  { value: "first-trip", label: "First Trip" },
-  { value: "triplover", label: "Triplover" },
-  { value: "travelchamp", label: "Travel Champ" },
-];
-const branch = [
-  { value: "uttara-dhaka", label: "Uttara, Dhaka" },
-  { value: "banani-dhaka", label: "Banani, Dhaka" },
-  { value: "dhanmondi-dhaka", label: "Mirpur, Dhaka" },
-  { value: "dhanmondi-dhaka", label: "Dhanmondi, Dhaka" },
-  { value: "jalabad-sylhet", label: "Jalalbad, Sylhet" },
-];
-
 function GetStart() {
   const navigate = useNavigate();
-  const [selectedOrganization, setSelectedOrganization] = useState(null);
-  const [selectedCompany, setSelectedCompany] = useState(null);
-  const [selectedBranch, setSelectedBranch] = useState(null);
 
   const location = useLocation();
   const { changeBackground } = useContext(ThemeContext);
@@ -115,44 +98,54 @@ function GetStart() {
                                 </div> */}
 
                                 <div className="form-group mt-3">
-                                  <Select
-                                    defaultValue={selectedOrganization}
-                                    onChange={setSelectedOrganization}
-                                    options={organization}
-                                    placeholder="Select Organization"
-                                    style={{
-                                      lineHeight: "40px",
-                                      color: "#7e7e7e",
-                                      paddingLeft: " 15px",
-                                    }}
-                                  />
+                                  <select
+                                    className="form-control"
+                                    id="val-skill"
+                                    name="val-skill"
+                                  >
+                                    <option value="">Select Branch</option>
+                                    <option value="uttara-dhaka">
+                                      Uttara, Dhaka
+                                    </option>
+                                    <option value="banani-dhaka">
+                                      Banani, Dhaka
+                                    </option>
+                                    <option value="mirpur-dhaka">
+                                      Mirpur, Dhaka
+                                    </option>
+                                    <option value="dhanmondi-dhaka">
+                                      Dhanmondi, Dhaka
+                                    </option>
+                                    <option value="jalabad-sylhet">
+                                      Jalalbad, Sylhet
+                                    </option>
+                                  </select>
                                 </div>
                                 <div className="form-group mt-3">
-                                  <Select
-                                    defaultValue={selectedCompany}
-                                    onChange={setSelectedCompany}
-                                    options={company}
-                                    placeholder="Select Company"
-                                    style={{
-                                      lineHeight: "40px",
-                                      color: "#7e7e7e",
-                                      paddingLeft: " 15px",
-                                    }}
-                                  />
+                                  <select
+                                    className="form-control"
+                                    id="val-skill"
+                                    name="val-skill"
+                                  >
+                                    <option value="">Select Module</option>
+                                    <option value="account">Account</option>
+                                    <option value="security">Security</option>
+                                    <option value="b2b">B2B</option>
+                                    <option value="b2c">B2C</option>
+                                  </select>
                                 </div>
 
                                 <div className="form-group mt-3">
-                                  <Select
-                                    defaultValue={selectedBranch}
-                                    onChange={setSelectedBranch}
-                                    options={branch}
-                                    placeholder="Select Branch"
-                                    style={{
-                                      lineHeight: "40px",
-                                      color: "#7e7e7e",
-                                      paddingLeft: " 15px",
-                                    }}
-                                  />
+                                  <select
+                                    className="form-control"
+                                    id="val-skill"
+                                    name="val-skill"
+                                  >
+                                    <option value="">Select Service</option>
+                                    <option value="flight">Flight</option>
+                                    <option value="hotel">Hotel</option>
+                                    <option value="visa">Visa</option>
+                                  </select>
                                 </div>
                                 {/* <div className="form-group mt-3 mb-3">
 																	<input name="dzName" required="" className="form-control" placeholder="Re-type Your Password" type="password" />
