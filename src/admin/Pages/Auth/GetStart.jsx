@@ -26,12 +26,6 @@ function GetStart() {
   const [selectedCompany, setSelectedCompany] = useState(null);
   const [selectedBranch, setSelectedBranch] = useState(null);
 
-  const location = useLocation();
-  const { changeBackground } = useContext(ThemeContext);
-  useEffect(() => {
-    changeBackground({ value: "dark", label: "Dark" });
-  }, [location.pathname, changeBackground]);
-
   return (
     <>
       <div className="page-wraper">
