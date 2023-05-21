@@ -94,6 +94,27 @@ const Header = ({ onNote }) => {
     ? filterName.filter((f) => f !== "editor")
     : filterName;
 
+  const branch = [
+    { value: "uttara-dhaka", label: "Uttara, Dhaka" },
+    { value: "banani-dhaka", label: "Banani, Dhaka" },
+    { value: "dhanmondi-dhaka", label: "Mirpur, Dhaka" },
+    { value: "dhanmondi-dhaka", label: "Dhanmondi, Dhaka" },
+    { value: "jalabad-sylhet", label: "Jalalbad, Sylhet" },
+  ];
+
+  const module = [
+    { value: "account", label: "Account" },
+    { value: "security", label: "Security" },
+    { value: "b2b", label: "B2B" },
+    { value: "b2c", label: "B2C" },
+  ];
+
+  const services = [
+    { value: "flight", label: "Flight" },
+    { value: "hotel", label: "Hotel" },
+    { value: "visa", label: "Visa" },
+  ];
+
   return (
     <div className={`header ${headerFix ? "is-fixed" : ""}`}>
       <div className="header-content">
@@ -125,11 +146,11 @@ const Header = ({ onNote }) => {
                     name="val-skill"
                   >
                     <option value="">Select Branch</option>
-                    <option value="uttara-dhaka">Uttara, Dhaka</option>
-                    <option value="banani-dhaka">Banani, Dhaka</option>
-                    <option value="mirpur-dhaka">Mirpur, Dhaka</option>
-                    <option value="dhanmondi-dhaka">Dhanmondi, Dhaka</option>
-                    <option value="jalabad-sylhet">Jalalbad, Sylhet</option>
+                    {branch.map(({ value, label }) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div
@@ -142,10 +163,11 @@ const Header = ({ onNote }) => {
                     name="val-skill"
                   >
                     <option value="">Select Module</option>
-                    <option value="account">Account</option>
-                    <option value="security">Security</option>
-                    <option value="b2b">B2B</option>
-                    <option value="b2c">B2C</option>
+                    {module.map(({ value, label }) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div
@@ -158,9 +180,11 @@ const Header = ({ onNote }) => {
                     name="val-skill"
                   >
                     <option value="">Select Service</option>
-                    <option value="flight">Flight</option>
-                    <option value="hotel">Hotel</option>
-                    <option value="visa">Visa</option>
+                    {services.map(({ value, label }) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 {/* </div> */}
