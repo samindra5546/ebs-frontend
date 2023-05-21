@@ -17,7 +17,7 @@ root.render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <Provider store={store}>
-        <ToastContainer />;
+        <ToastContainer autoClose={2000} />;
         <ThemeContext>
           <MainApp />
         </ThemeContext>
