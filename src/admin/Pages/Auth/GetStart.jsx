@@ -1,9 +1,8 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 // image
 import logo from "../../../images/logo/logo-full.svg";
 import bg6 from "../../../images/background/bg6.jpg";
-import Select from "react-select";
 import { ThemeContext } from "../../../context/ThemeContext";
 
 function GetStart() {
@@ -14,6 +13,20 @@ function GetStart() {
   useEffect(() => {
     changeBackground({ value: "dark", label: "Dark" });
   }, [location.pathname, changeBackground]);
+
+  const organization = [{ value: "us-bangla", label: "Us Bangla Group" }];
+  const company = [
+    { value: "first-trip", label: "First Trip" },
+    { value: "triplover", label: "Triplover" },
+    { value: "travelchamp", label: "Travel Champ" },
+  ];
+  const branch = [
+    { value: "uttara-dhaka", label: "Uttara, Dhaka" },
+    { value: "banani-dhaka", label: "Banani, Dhaka" },
+    { value: "dhanmondi-dhaka", label: "Mirpur, Dhaka" },
+    { value: "dhanmondi-dhaka", label: "Dhanmondi, Dhaka" },
+    { value: "jalabad-sylhet", label: "Jalalbad, Sylhet" },
+  ];
 
   return (
     <>
@@ -57,45 +70,42 @@ function GetStart() {
                             id="nav-tabContent"
                           >
                             <div className="tab-pane active show fade">
-                              {/* {props.errorMessage && (
-                                <div className="">{props.errorMessage}</div>
-                              )}
-                              {props.successMessage && (
-                                <div className="">{props.successMessage}</div>
-                              )} */}
                               <form className="dz-form py-2">
                                 <h3 className="form-title">Select your role</h3>
                                 <div className="dz-separator-outer m-b5">
                                   <div className="dz-separator bg-primary style-liner"></div>
                                 </div>
-                                {/* <p>Enter your personal details below: </p> */}
-                                {/* <div className="form-group mt-3">
-                                  <input
-                                    name="dzName"
-                                    required=""
+
+                                <div className="form-group mt-3">
+                                  <select
                                     className="form-control"
-                                    placeholder="Full Name"
-                                    type="text"
-                                  />
+                                    id="val-skill"
+                                    name="val-skill"
+                                  >
+                                    <option value="">
+                                      Select Organization
+                                    </option>
+                                    {organization.map(({ value, label }) => (
+                                      <option key={value} value={value}>
+                                        {label}
+                                      </option>
+                                    ))}
+                                  </select>
                                 </div>
                                 <div className="form-group mt-3">
-                                  <input
-                                    name="dzName2"
-                                    required=""
+                                  <select
                                     className="form-control"
-                                    placeholder="Organization Name"
-                                    type="text"
-                                  />
+                                    id="val-skill"
+                                    name="val-skill"
+                                  >
+                                    <option value="">Select Company</option>
+                                    {company.map(({ value, label }) => (
+                                      <option key={value} value={value}>
+                                        {label}
+                                      </option>
+                                    ))}
+                                  </select>
                                 </div>
-                                <div className="form-group mt-3">
-                                  <input
-                                    name="dzName2"
-                                    required=""
-                                    className="form-control"
-                                    placeholder="Company Name"
-                                    type="text"
-                                  />
-                                </div> */}
 
                                 <div className="form-group mt-3">
                                   <select
@@ -104,47 +114,11 @@ function GetStart() {
                                     name="val-skill"
                                   >
                                     <option value="">Select Branch</option>
-                                    <option value="uttara-dhaka">
-                                      Uttara, Dhaka
-                                    </option>
-                                    <option value="banani-dhaka">
-                                      Banani, Dhaka
-                                    </option>
-                                    <option value="mirpur-dhaka">
-                                      Mirpur, Dhaka
-                                    </option>
-                                    <option value="dhanmondi-dhaka">
-                                      Dhanmondi, Dhaka
-                                    </option>
-                                    <option value="jalabad-sylhet">
-                                      Jalalbad, Sylhet
-                                    </option>
-                                  </select>
-                                </div>
-                                <div className="form-group mt-3">
-                                  <select
-                                    className="form-control"
-                                    id="val-skill"
-                                    name="val-skill"
-                                  >
-                                    <option value="">Select Module</option>
-                                    <option value="account">Account</option>
-                                    <option value="security">Security</option>
-                                    <option value="b2b">B2B</option>
-                                    <option value="b2c">B2C</option>
-                                  </select>
-                                </div>
-
-                                <div className="form-group mt-3">
-                                  <select
-                                    className="form-control"
-                                    id="val-skill"
-                                    name="val-skill"
-                                  >
-                                    <option value="">Select Service</option>
-                                    <option value="flight">Flight</option>
-                                    <option value="hotel">Hotel</option>
-                                    <option value="visa">Visa</option>
+                                    {branch.map(({ value, label }) => (
+                                      <option key={value} value={value}>
+                                        {label}
+                                      </option>
+                                    ))}
                                   </select>
                                 </div>
                                 {/* <div className="form-group mt-3 mb-3">
