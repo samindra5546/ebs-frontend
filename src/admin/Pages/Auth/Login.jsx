@@ -12,6 +12,7 @@ import {
 } from "../../helper/localStorage";
 import logo from "../../../images/logo/logo-full.svg";
 import bg6 from "../../../images/background/bg6.jpg";
+import { toast } from "react-toastify";
 
 //login schema
 const login_schema = yup
@@ -44,10 +45,11 @@ const Login = () => {
         setRefreshToken(data.data.data.refreshToken);
         if (Boolean(data.data.isSuccess && data.data.statusCode === 200)) {
           navigate("/get-start");
-        }
+          toast.success("Login Successfully!");
+        } 
       },
       onError: (errors) => {
-        console.log(errors);
+        // console.log(errors);
         removeTokens();
       },
     }
