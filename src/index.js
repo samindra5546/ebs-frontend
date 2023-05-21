@@ -8,19 +8,18 @@ import { store } from "./store/store";
 import ThemeContext from "./context/ThemeContext";
 import OTADashboard from "./admin/Pages/Dashboard/OTADashboard";
 import MainApp from "./MainApp";
+import { QueryClientProvider } from "@tanstack/react-query";
+import queryClient from "./admin/helper/queryClient";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
-    <Provider store={store}>
-      {/* <BrowserRouter basename="/">
+    <QueryClientProvider client={queryClient}>
+      <Provider store={store}>
         <ThemeContext>
-          <App />
+          <MainApp />
         </ThemeContext>
-      </BrowserRouter> */}
-      <ThemeContext>
-        <MainApp />
-      </ThemeContext>
-    </Provider>
+      </Provider>
+    </QueryClientProvider>
   </React.StrictMode>
 );

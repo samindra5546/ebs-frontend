@@ -9,12 +9,6 @@ import { ThemeContext } from "../../../context/ThemeContext";
 function GetStart() {
   const navigate = useNavigate();
 
-  const location = useLocation();
-  const { changeBackground } = useContext(ThemeContext);
-  useEffect(() => {
-    changeBackground({ value: "dark", label: "Dark" });
-  }, [location.pathname, changeBackground]);
-
   return (
     <>
       <div className="page-wraper">

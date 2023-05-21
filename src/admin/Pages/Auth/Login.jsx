@@ -1,17 +1,38 @@
 import React, { useContext, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
 
 import logo from "../../../images/logo/logo-full.svg";
 import bg6 from "../../../images/background/bg6.jpg";
 import { ThemeContext } from "../../../context/ThemeContext";
+import { useMutation } from "@tanstack/react-query";
+import { basicAxiosInstance } from "../../helper/axiosInterceptor";
 
-function Login() {
+//login schema
+const login_schema = yup
+  .object({
+    email: yup.string().required("Email is required"),
+    password: yup.string().required("Password is required"),
+  })
+  .required();
+
+const Login = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const { changeBackground } = useContext(ThemeContext);
-  useEffect(() => {
-    changeBackground({ value: "dark", label: "Dark" });
-  }, [location.pathname, changeBackground]);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(login_schema),
+  });
+  const onSubmit = (data) => mutate(data);
+
+  const { mutate, isLoading, data } = useMutation(
+    (payload) => basicAxiosInstance.post("/api/Login/user-login", payload),
+    { onSuccess: (data) => {} }
+  );
 
   return (
     <div className="page-wraper">
@@ -54,13 +75,13 @@ function Login() {
                             className="tab-pane fade active show"
                             id="nav-personal"
                           >
-                            <form className=" dz-form pb-3">
+                            <form
+                              className=" dz-form pb-3"
+                              onSubmit={handleSubmit(onSubmit)}
+                            >
                               <h3 className="form-title m-t0">
                                 Personal Information
                               </h3>
-                              <div className="dz-separator-outer m-b5">
-                                <div className="dz-separator bg-primary style-liner"></div>
-                              </div>
                               <p>
                                 Enter your e-mail address and your password.{" "}
                               </p>
@@ -70,7 +91,11 @@ function Login() {
                                   type="email"
                                   className="form-control"
                                   placeholder="Enter your e-mail"
+                                  {...register("email")}
                                 />
+                                <p className="text-danger">
+                                  {errors.email?.message}
+                                </p>
                               </div>
                               <div className="form-group mb-3">
                                 {/* <input name="dzName" required="" className="form-control " placeholder="Type Password" type="password" /> */}
@@ -78,13 +103,16 @@ function Login() {
                                   type="password"
                                   className="form-control"
                                   placeholder="Enter your password"
+                                  {...register("password")}
                                 />
+                                <p className="text-danger">
+                                  {errors.password?.message}
+                                </p>
                               </div>
                               <div className="form-group text-left mb-5">
                                 <button
                                   type="submit"
                                   className="btn btn-primary dz-xs-flex m-r5"
-                                  onClick={() => navigate("/get-start")}
                                 >
                                   login
                                 </button>
@@ -102,54 +130,8 @@ function Login() {
                                     Remember me
                                   </label>
                                 </span>
-                                {/* <Link to={"#"}  className="nav-link m-auto btn tp-btn-light btn-primary">
-																	Forget Password ?
-																</Link> 	 */}
                               </div>
-                              {/* <div className="dz-social">
-                                <h5 className="form-title fs-20">
-                                  Sign In With
-                                </h5>
-                                <ul className="dz-social-icon dz-border dz-social-icon-lg text-white">
-                                  <li>
-                                    <a
-                                      target="_blank"
-                                      href="https://www.facebook.com/"
-                                      className="fab fa-facebook-f btn-facebook"
-                                    ></a>
-                                  </li>
-                                  <li>
-                                    <a
-                                      target="_blank"
-                                      href="https://www.google.com/"
-                                      className="fab fa-google-plus-g btn-google-plus"
-                                    ></a>
-                                  </li>
-                                  <li>
-                                    <a
-                                      target="_blank"
-                                      href="https://www.linkedin.com/"
-                                      className="fab fa-linkedin-in btn-linkedin"
-                                    ></a>
-                                  </li>
-                                  <li>
-                                    <a
-                                      target="_blank"
-                                      href="https://twitter.com/"
-                                      className="fab fa-twitter btn-twitter"
-                                    ></a>
-                                  </li>
-                                </ul>
-                              </div> */}
                             </form>
-                            {/* <div className="text-center bottom">
-                              <NavLink
-                                to="/page-register"
-                                className="btn btn-primary button-md btn-block"
-                              >
-                                Create an account
-                              </NavLink>
-                            </div> */}
                           </div>
                         </div>
                       </div>
@@ -175,6 +157,6 @@ function Login() {
       </div>
     </div>
   );
-}
+};
 
 export default Login;
