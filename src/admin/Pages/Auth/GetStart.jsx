@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 // image
 import logo from "../../../images/logo/logo-full.svg";
@@ -7,26 +7,21 @@ import { ThemeContext } from "../../../context/ThemeContext";
 
 function GetStart() {
   const navigate = useNavigate();
-
-  const location = useLocation();
-  const { changeBackground } = useContext(ThemeContext);
-  useEffect(() => {
-    changeBackground({ value: "dark", label: "Dark" });
-  }, [location.pathname, changeBackground]);
-
-  const organization = [{ value: "us-bangla", label: "Us Bangla Group" }];
-  const company = [
-    { value: "first-trip", label: "First Trip" },
-    { value: "triplover", label: "Triplover" },
-    { value: "travelchamp", label: "Travel Champ" },
-  ];
-  const branch = [
+  const [organization, setOrganization] = useState([
+    { value: "us-bangla", label: "Us Bangla Group" },
+    { value: "us-bangla1", label: "Us Bangla Group" },
+  ]);
+  const [company, setCompany] = useState([
+    { value: "us-bangla", label: "Us Bangla Group" },
+    { value: "us-bangla1", label: "Us Bangla Group" },
+  ]);
+  const [branch, setBranch] = useState([
     { value: "uttara-dhaka", label: "Uttara, Dhaka" },
     { value: "banani-dhaka", label: "Banani, Dhaka" },
-    { value: "dhanmondi-dhaka", label: "Mirpur, Dhaka" },
+    { value: "dhanmondi-dhaka1", label: "Mirpur, Dhaka" },
     { value: "dhanmondi-dhaka", label: "Dhanmondi, Dhaka" },
     { value: "jalabad-sylhet", label: "Jalalbad, Sylhet" },
-  ];
+  ]);
 
   return (
     <>
