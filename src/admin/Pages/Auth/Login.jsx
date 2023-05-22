@@ -1,14 +1,21 @@
-import React, { useContext, useEffect } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import React from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-
-import logo from "../../../images/logo/logo-full.svg";
-import bg6 from "../../../images/background/bg6.jpg";
-import { ThemeContext } from "../../../context/ThemeContext";
 import { useMutation } from "@tanstack/react-query";
 import { basicAxiosInstance } from "../../helper/axiosInterceptor";
+import {
+  removeTokens,
+  setAccessToken,
+  setRefreshToken,
+} from "../../helper/localStorage";
+import logo from "../../../images/logo/logo-full.svg";
+import bg6 from "../../../images/background/bg6.jpg";
+import {
+  notifyError,
+  notifySuccess,
+} from "../../Components/SharedLayouts/Toaster";
 
 //login schema
 const login_schema = yup
@@ -27,11 +34,30 @@ const Login = () => {
   } = useForm({
     resolver: yupResolver(login_schema),
   });
-  const onSubmit = (data) => mutate(data);
+  const onSubmit = (data) => {
+    mutate(data);
+  };
 
   const { mutate, isLoading, data } = useMutation(
     (payload) => basicAxiosInstance.post("/api/Login/user-login", payload),
-    { onSuccess: (data) => {} }
+
+    {
+      onSuccess: (response) => {
+        if (response.data.isSuccess) {
+          setAccessToken(response.data.data.jwtToken);
+          setRefreshToken(response.data.data.refreshToken);
+          navigate("/get-start");
+          notifySuccess(response.data.message);
+        } else if (!response.data.isSuccess) {
+          notifyError(response.data.message);
+          removeTokens();
+        }
+      },
+      onError: (errors) => {
+        console.log("error", errors);
+        removeTokens();
+      },
+    }
   );
 
   return (
