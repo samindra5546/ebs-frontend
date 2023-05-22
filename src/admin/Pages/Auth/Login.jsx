@@ -12,6 +12,10 @@ import {
 } from "../../helper/localStorage";
 import logo from "../../../images/logo/logo-full.svg";
 import bg6 from "../../../images/background/bg6.jpg";
+import {
+  notifyError,
+  notifySuccess,
+} from "../../Components/SharedLayouts/Toaster";
 
 //login schema
 const login_schema = yup
@@ -38,16 +42,19 @@ const Login = () => {
     (payload) => basicAxiosInstance.post("/api/Login/user-login", payload),
 
     {
-      onSuccess: (data) => {
-        console.log(data.data);
-        setAccessToken(data.data.data.jwtToken);
-        setRefreshToken(data.data.data.refreshToken);
-        if (Boolean(data.data.isSuccess && data.data.statusCode === 200)) {
+      onSuccess: (response) => {
+        if (response.data.isSuccess) {
+          setAccessToken(response.data.data.jwtToken);
+          setRefreshToken(response.data.data.refreshToken);
           navigate("/get-start");
+          notifySuccess(response.data.message);
+        } else if (!response.data.isSuccess) {
+          notifyError(response.data.message);
+          removeTokens();
         }
       },
       onError: (errors) => {
-        console.log(errors);
+        console.log("error", errors);
         removeTokens();
       },
     }

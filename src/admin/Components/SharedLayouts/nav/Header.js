@@ -97,7 +97,7 @@ const Header = ({ onNote }) => {
   const branch = [
     { value: "uttara-dhaka", label: "Uttara, Dhaka" },
     { value: "banani-dhaka", label: "Banani, Dhaka" },
-    { value: "dhanmondi-dhaka", label: "Mirpur, Dhaka" },
+    { value: "mirpur-dhaka", label: "Mirpur, Dhaka" },
     { value: "dhanmondi-dhaka", label: "Dhanmondi, Dhaka" },
     { value: "jalabad-sylhet", label: "Jalalbad, Sylhet" },
   ];

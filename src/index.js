@@ -10,12 +10,14 @@ import OTADashboard from "./admin/Pages/Dashboard/OTADashboard";
 import MainApp from "./MainApp";
 import { QueryClientProvider } from "@tanstack/react-query";
 import queryClient from "./admin/helper/queryClient";
+import { ToastContainer } from "react-toastify";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <Provider store={store}>
+        <ToastContainer autoClose={2000} />;
         <ThemeContext>
           <MainApp />
         </ThemeContext>
