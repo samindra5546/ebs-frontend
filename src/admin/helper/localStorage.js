@@ -37,10 +37,27 @@ const removeTokens = () => {
   localStorage.setItem("__tkn__sts", JSON.stringify({}));
 };
 
+const setStartedState = (state_value) => {
+  if (state_value) {
+    const state = JSON.parse(localStorage.getItem("getStart") ?? "{}");
+    const newState = { ...state, state_value };
+    // mutate local storage state
+    localStorage.setItem("getStart", JSON.stringify(newState));
+  }
+};
+
+// Get state value from localstorage
+const getStartedState = () => {
+  const state = JSON.parse(localStorage.getItem("getStart") ?? "{}");
+  return state["getStart"];
+};
+
 export {
   getAccessToken,
   setAccessToken,
   getRefreshToken,
   setRefreshToken,
   removeTokens,
+  setStartedState,
+  getStartedState,
 };

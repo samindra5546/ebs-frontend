@@ -1,27 +1,135 @@
-import React, { useContext, useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
+// hook form
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+
 // image
 import logo from "../../../images/logo/logo-full.svg";
 import bg6 from "../../../images/background/bg6.jpg";
-import { ThemeContext } from "../../../context/ThemeContext";
+import { useQuery } from "@tanstack/react-query";
+import { ClipLoader } from "react-spinners";
+import { setStartedState } from "../../helper/localStorage";
 
-function GetStart() {
+const GetStart = () => {
   const navigate = useNavigate();
-  const [organization, setOrganization] = useState([
-    { value: "us-bangla", label: "Us Bangla Group" },
-    { value: "us-bangla1", label: "Us Bangla Group" },
-  ]);
-  const [company, setCompany] = useState([
-    { value: "us-bangla", label: "Us Bangla Group" },
-    { value: "us-bangla1", label: "Us Bangla Group" },
-  ]);
-  const [branch, setBranch] = useState([
-    { value: "uttara-dhaka", label: "Uttara, Dhaka" },
-    { value: "banani-dhaka", label: "Banani, Dhaka" },
-    { value: "mirpur-dhaka", label: "Mirpur, Dhaka" },
-    { value: "dhanmondi-dhaka", label: "Dhanmondi, Dhaka" },
-    { value: "jalabad-sylhet", label: "Jalalbad, Sylhet" },
-  ]);
+  const [organization, setOrganization] = useState([]);
+  const [company, setCompany] = useState([]);
+  const [branch, setBranch] = useState([]);
+  // console.log("org", organization);
+  // console.log("com", company);
+  // console.log("br", branch);
+
+  const [selectOrgId, setSelectOrgId] = useState("");
+  const [selectComId, setSelectComId] = useState("");
+  const [selectBrnId, setSelectBrnId] = useState("");
+
+  // const newValue = organization?.map((item) => item?.organizationId);
+  // const get_started_schema = yup
+  //   .object({
+  //     organizationId: yup
+  //       .mixed()
+  //       // .oneOf(newValue)
+  //       .required("Organization is required"),
+  //     companyId: yup.string().required("Company is required"),
+  //     branchId: yup.string().required("Branch is required"),
+  //   })
+  //   .required();
+
+  // hook form start
+  // const {
+  //   register,
+  //   setValue,
+  //   handleSubmit,
+  //   formState: { errors },
+  // } = useForm({
+  //   mode: "onChange",
+  //   resolver: yupResolver(get_started_schema),
+  // });
+  // const onSubmit = (data) => {
+  //   console.log(data);
+  //   console.log(errors);
+  // };
+
+  //organization_data fetching
+  const {
+    data: organization_data,
+    error: organization_error,
+    isFetching: organization_fetching,
+    isLoading: organization_loading,
+  } = useQuery(["/api/Organization/GetByUserId?userId=7"], {
+    cacheTime: 0,
+    onSuccess: (data) => {
+      if (Boolean(data.isSuccess)) {
+        return setOrganization(data.data);
+      } else if (!Boolean(data.isSuccess)) {
+        return setSelectComId("");
+      }
+    },
+  });
+
+  //company_data fetching
+  const {
+    data: company_data,
+    error: company_error,
+    isFetching: company_fetching,
+    isLoading: companyLoading,
+  } = useQuery(
+    [
+      `/api/Company/GetByUserIdAndOrgId?UserId=7&OrganizationId=${selectOrgId}`,
+      selectOrgId,
+    ],
+    {
+      cacheTime: 0,
+      onSuccess: (data) => {
+        if (Boolean(data.isSuccess)) {
+          return setCompany(data.data);
+        } else if (!Boolean(data.isSuccess)) {
+          setSelectComId("");
+          setCompany([]);
+          return;
+        }
+      },
+    }
+  );
+
+  //branch_data fetching
+  const {
+    data: branch_data,
+    error: branch_error,
+    isFetching: branch_fetching,
+    isLoading: branchLoading,
+  } = useQuery(
+    [
+      `/api/Branch/GetByUserIdAndCompanyId?UserId=7&CompanyId=${selectComId}`,
+      selectComId,
+    ],
+    {
+      cacheTime: 0,
+      onSuccess: (data) => {
+        if (Boolean(data.isSuccess)) {
+          return setBranch(data.data);
+        } else if (!Boolean(data.isSuccess)) {
+          setSelectBrnId("");
+          setBranch([]);
+          return;
+        }
+      },
+    }
+  );
+
+  const getStartedSubmit = (e) => {
+    e.preventDefault();
+
+    setStartedState({
+      organizationId: selectOrgId,
+      companyId: selectComId,
+      branchId: selectBrnId,
+    });
+    navigate("/dashboard");
+  };
 
   return (
     <>
@@ -65,92 +173,118 @@ function GetStart() {
                             id="nav-tabContent"
                           >
                             <div className="tab-pane active show fade">
-                              <form className="dz-form py-2">
+                              <form
+                                className="dz-form py-2"
+                                // onSubmit={handleSubmit(onSubmit)}
+                                onSubmit={getStartedSubmit}
+                              >
                                 <h3 className="form-title">Select your role</h3>
                                 <div className="dz-separator-outer m-b5">
                                   <div className="dz-separator bg-primary style-liner"></div>
                                 </div>
 
                                 <div className="form-group mt-3">
-                                  <select
-                                    className="form-control"
-                                    id="val-skill"
-                                    name="val-skill"
-                                  >
-                                    <option value="">
-                                      Select Organization
-                                    </option>
-                                    {organization.map(({ value, label }) => (
-                                      <option key={value} value={value}>
-                                        {label}
+                                  {organization_loading ? (
+                                    <ClipLoader color="#36d7b7" size={20} />
+                                  ) : (
+                                    <select
+                                      // {...register("organizationId")}
+                                      className="form-control"
+                                      id="val-skill"
+                                      name="val-skill"
+                                      onChange={(e) => {
+                                        setSelectOrgId(e.target.value);
+                                      }}
+                                      required
+                                    >
+                                      <option value="">
+                                        Select Organization
                                       </option>
-                                    ))}
-                                  </select>
+                                      {organization?.map(
+                                        ({
+                                          organizationId,
+                                          organizationName,
+                                        }) => (
+                                          <option value={organizationId}>
+                                            {organizationName}
+                                          </option>
+                                        )
+                                      )}
+                                    </select>
+                                  )}
+                                  <p className="text-danger">
+                                    {/* {errors.organizationId?.message} */}
+                                  </p>
                                 </div>
                                 <div className="form-group mt-3">
-                                  <select
-                                    className="form-control"
-                                    id="val-skill"
-                                    name="val-skill"
-                                  >
-                                    <option value="">Select Company</option>
-                                    {company.map(({ value, label }) => (
-                                      <option key={value} value={value}>
-                                        {label}
-                                      </option>
-                                    ))}
-                                  </select>
+                                  {companyLoading ? (
+                                    <ClipLoader color="#36d7b7" size={20} />
+                                  ) : (
+                                    <select
+                                      // {...register("companyId")}
+                                      className="form-control"
+                                      id="val-skill"
+                                      name="val-skill"
+                                      onChange={(e) =>
+                                        setSelectComId(e.target.value)
+                                      }
+                                      required
+                                    >
+                                      <option value="">Select Company</option>
+                                      {company &&
+                                        company?.map(
+                                          ({ companyId, companyName }) => (
+                                            <option
+                                              key={companyId}
+                                              value={companyId}
+                                            >
+                                              {companyName}
+                                            </option>
+                                          )
+                                        )}
+                                    </select>
+                                  )}
                                 </div>
+                                <p className="text-danger">
+                                  {/* {errors.companyId?.message} */}
+                                </p>
 
                                 <div className="form-group mt-3">
-                                  <select
-                                    className="form-control"
-                                    id="val-skill"
-                                    name="val-skill"
-                                  >
-                                    <option value="">Select Branch</option>
-                                    {branch.map(({ value, label }) => (
-                                      <option key={value} value={value}>
-                                        {label}
-                                      </option>
-                                    ))}
-                                  </select>
-                                </div>
-                                {/* <div className="form-group mt-3 mb-3">
-																	<input name="dzName" required="" className="form-control" placeholder="Re-type Your Password" type="password" />
-																</div> */}
-                                {/* <div className="mb-3 mt-3">
-                                  <span className="form-check float-start me-2">
-                                    <input
-                                      type="checkbox"
-                                      className="form-check-input mt-0"
-                                      id="check2"
-                                      name="example1"
-                                    />
-                                    <label
-                                      className="form-check-label d-unset"
-                                      htmlFor="check2"
+                                  {branchLoading ? (
+                                    <ClipLoader color="#36d7b7" size={20} />
+                                  ) : (
+                                    <select
+                                      // {...register("branchId")}
+                                      className="form-control"
+                                      id="val-skill"
+                                      name="val-skill"
+                                      required
+                                      onChange={(e) =>
+                                        setSelectBrnId(e.target.value)
+                                      }
                                     >
-                                      I agree to the
-                                    </label>
-                                  </span>
-                                  <label>
-                                    <Link to={"#"}>Terms of Service </Link>&amp;{" "}
-                                    <Link to={"#"}>Privacy Policy</Link>
-                                  </label>
-                                </div> */}
+                                      <option value="">Select Branch</option>
+                                      {branch?.map(
+                                        ({ branchId, branchName }) => (
+                                          <option
+                                            key={branchId}
+                                            value={branchId}
+                                          >
+                                            {branchName}
+                                          </option>
+                                        )
+                                      )}
+                                    </select>
+                                  )}
+                                </div>
+                                <p className="text-danger">
+                                  {/* {errors.branchId?.message} */}
+                                </p>
+
                                 <div className="form-group clearfix text-left mt-3">
-                                  {/* <NavLink
-                                    to="/login"
-                                    className="btn btn-primary outline gray"
-                                    type="button"
-                                  >
-                                    Back
-                                  </NavLink> */}
                                   <button
                                     type="submit"
                                     className="btn btn-primary"
-                                    onClick={() => navigate("/dashboard")}
                                   >
                                     Get start
                                   </button>
@@ -189,6 +323,6 @@ function GetStart() {
       </div>
     </>
   );
-}
+};
 
 export default GetStart;
