@@ -38,7 +38,11 @@ const Login = () => {
     mutate(data);
   };
 
-  const { mutate, isLoading, data } = useMutation(
+  const {
+    mutate,
+    isLoading: loginLoading,
+    data,
+  } = useMutation(
     (payload) => basicAxiosInstance.post("/api/Login/user-login", payload),
 
     {
