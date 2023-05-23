@@ -17,6 +17,9 @@ import LogoutPage from "./Logout";
 import United from "../../../../images/United.png";
 import avatar from "../../../../images/avatar/1.jpg";
 import profile from "../../../../images/profile/pic1.jpg";
+import { useQuery } from "@tanstack/react-query";
+import useUser from "../../../../hooks/useUser";
+import { getStartedState } from "../../../helper/localStorage";
 
 const NotificationBlog = ({ classChange }) => {
   return (
@@ -94,26 +97,99 @@ const Header = ({ onNote }) => {
     ? filterName.filter((f) => f !== "editor")
     : filterName;
 
-  const branch = [
-    { value: "uttara-dhaka", label: "Uttara, Dhaka" },
-    { value: "banani-dhaka", label: "Banani, Dhaka" },
-    { value: "mirpur-dhaka", label: "Mirpur, Dhaka" },
-    { value: "dhanmondi-dhaka", label: "Dhanmondi, Dhaka" },
-    { value: "jalabad-sylhet", label: "Jalalbad, Sylhet" },
-  ];
+  const { user_data } = useUser();
+  const userId = user_data?.data?.userId;
+  const { state_value } = getStartedState();
+  const companyId = state_value?.companyId;
 
-  const module = [
-    { value: "account", label: "Account" },
-    { value: "security", label: "Security" },
-    { value: "b2b", label: "B2B" },
-    { value: "b2c", label: "B2C" },
-  ];
+  const [branch, setBranch] = useState([]);
+  const [module, setModule] = useState([]);
+  const [services, setServices] = useState([]);
 
-  const services = [
-    { value: "flight", label: "Flight" },
-    { value: "hotel", label: "Hotel" },
-    { value: "visa", label: "Visa" },
-  ];
+  const [selectBrnId, setSelectBrnId] = useState("");
+  const [selectModId, setSelectModId] = useState("");
+  const [selectSerId, setSelectSerId] = useState("");
+
+  // get branch data by user id and company id
+  const {
+    data: branch_data,
+    error: branch_error,
+    isFetching: branch_fetching,
+    isLoading: branch_loading,
+  } = useQuery(
+    [
+      `/api/Branch/GetByUserIdAndCompanyId?UserId=${userId}&CompanyId=${companyId}`,
+    ],
+    {
+      cacheTime: 0,
+      onSuccess: (branch) => {
+        if (Boolean(branch.isSuccess)) {
+          console.log("branch data", branch);
+          setBranch(branch.data);
+        } else if (!Boolean(branch.isSuccess)) {
+          setBranch([]);
+          return;
+        }
+      },
+    }
+  );
+
+  // get module data by user
+  const {
+    data: module_data,
+    error: module_error,
+    isFetching: module_fetching,
+    isLoading: moduleLoading,
+  } = useQuery([`/api/Module/GetUserWiseModule`], {
+    cacheTime: 0,
+    onSuccess: (module) => {
+      if (Boolean(module.isSuccess)) {
+        setModule(module.data);
+        console.log("module data", module.data);
+      } else if (!Boolean(module.isSuccess)) {
+        setModule([]);
+        return;
+      }
+    },
+  });
+
+  // get services data by module id
+
+  const {
+    data: services_data,
+    error: services_error,
+    isFetching: services_fetching,
+    isLoading: servicesLoading,
+  } = useQuery(
+    [
+      `/api/Service/GetUserWiseServiceByModuleId?moduleId=${selectModId}`,
+      selectModId,
+    ],
+    {
+      cacheTime: 0,
+      onSuccess: (services) => {
+        if (Boolean(services.isSuccess && selectModId)) {
+          setServices(services.data);
+        } else if (!Boolean(services.isSuccess)) {
+          setServices([]);
+          return;
+        }
+      },
+    }
+  );
+
+  // const module = [
+  //   { value: "account", label: "Account" },
+  //   { value: "security", label: "Security" },
+  //   { value: "b2b", label: "B2B" },
+  //   { value: "b2c", label: "B2C" },
+  // ];
+
+  // const services = [
+  //   { value: "flight", label: "Flight" },
+  //   { value: "hotel", label: "Hotel" },
+  //   { value: "visa", label: "Visa" },
+  // ];
 
   return (
     <div className={`header ${headerFix ? "is-fixed" : ""}`}>
@@ -144,11 +220,14 @@ const Header = ({ onNote }) => {
                     className="form-control"
                     id="val-skill"
                     name="val-skill"
+                    onChange={(e) => {
+                      setSelectBrnId(e.target.value);
+                    }}
                   >
                     <option value="">Select Branch</option>
-                    {branch.map(({ value, label }) => (
-                      <option key={value} value={value}>
-                        {label}
+                    {branch.map(({ branchId, branchName }) => (
+                      <option key={branchId} value={branchId}>
+                        {branchName}
                       </option>
                     ))}
                   </select>
@@ -161,11 +240,14 @@ const Header = ({ onNote }) => {
                     className="form-control"
                     id="val-skill"
                     name="val-skill"
+                    onChange={(e) => {
+                      setSelectModId(e.target.value);
+                    }}
                   >
                     <option value="">Select Module</option>
-                    {module.map(({ value, label }) => (
-                      <option key={value} value={value}>
-                        {label}
+                    {module.map(({ id, name }) => (
+                      <option key={id} value={id}>
+                        {name}
                       </option>
                     ))}
                   </select>
@@ -180,9 +262,9 @@ const Header = ({ onNote }) => {
                     name="val-skill"
                   >
                     <option value="">Select Service</option>
-                    {services.map(({ value, label }) => (
-                      <option key={value} value={value}>
-                        {label}
+                    {services.map(({ id, name }) => (
+                      <option key={id} value={id}>
+                        {name}
                       </option>
                     ))}
                   </select>

@@ -1,10 +1,5 @@
 /// Menu
-import React, {
-  useContext,
-  useEffect,
-  useReducer,
-  useState,
-} from "react";
+import React, { useContext, useEffect, useReducer, useState } from "react";
 //import Metismenu from "metismenujs";
 /// Scroll
 import PerfectScrollbar from "react-perfect-scrollbar";
@@ -303,20 +298,18 @@ const SideBar = () => {
                                       {data.content &&
                                         data.content.map((data, index) => {
                                           return (
-                                            <>
-                                              <li key={index}>
-                                                <Link
-                                                  className={`${
-                                                    path === data.to
-                                                      ? "mm-active"
-                                                      : ""
-                                                  }`}
-                                                  to={data.to}
-                                                >
-                                                  {data.title}
-                                                </Link>
-                                              </li>
-                                            </>
+                                            <li key={index}>
+                                              <Link
+                                                className={`${
+                                                  path === data.to
+                                                    ? "mm-active"
+                                                    : ""
+                                                }`}
+                                                to={data.to}
+                                              >
+                                                {data.title}
+                                              </Link>
+                                            </li>
                                           );
                                         })}
                                     </ul>

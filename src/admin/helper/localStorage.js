@@ -49,7 +49,7 @@ const setStartedState = (state_value) => {
 // Get state value from localstorage
 const getStartedState = () => {
   const state = JSON.parse(localStorage.getItem("getStart") ?? "{}");
-  return state["getStart"];
+  return state;
 };
 
 export {
