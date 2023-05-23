@@ -1,11 +1,14 @@
 import React, { useContext } from "react";
-import { Outlet } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
 import { ThemeContext } from "../../context/ThemeContext";
 import Footer from "../Components/SharedLayouts/Footer";
 import Nav from "../Components/SharedLayouts/nav/index";
+import useUser from "../../hooks/useUser";
 
 const MainOutlets = () => {
   const { menuToggle } = useContext(ThemeContext);
+  const { user_data = {} } = useUser();
+
   return (
     <div
       id="main-wrapper"
@@ -17,7 +20,11 @@ const MainOutlets = () => {
         style={{ minHeight: window.screen.height - 45 }}
       >
         <div className="container-fluid">
-          <Outlet />
+          {Boolean(user_data?.data?.userId) ? (
+            <Outlet />
+          ) : (
+            <Navigate to={"/auth/login"} replace={true} />
+          )}
         </div>
       </div>
       <Footer />

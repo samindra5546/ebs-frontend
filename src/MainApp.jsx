@@ -5,41 +5,63 @@ import Login from "./admin/Pages/Auth/Login";
 import GetStart from "./admin/Pages/Auth/GetStart";
 import AuthOutlets from "./admin/Outlets/AuthOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
+import useUser from "./hooks/useUser";
+import { HashLoader } from "react-spinners";
+import AppOutlets from "./admin/Outlets/AppOutlets";
+import PrivateOutlets from "./admin/Outlets/PrivateOutlets";
 
 const MainApp = () => {
-  const router = createBrowserRouter([
-    //auth
-    {
-      path: "",
-      element: <AuthOutlets />,
-      children: [
-        {
-          path: "login",
-          element: <Login />,
-        },
-        {
-          path: "get-start",
-          element: <GetStart />,
-        },
-      ],
-    },
+  const { user_data, user_error, user_loading } = useUser();
 
-    // main layout
+  const router = createBrowserRouter([
     {
-      path: "",
-      element: <MainOutlets />,
+      path: "/",
+      element: <AppOutlets />,
       children: [
+        //auth
         {
-          path: "dashboard",
-          element: <OTADashboard />,
+          path: "auth",
+          element: <AuthOutlets />,
+          children: [
+            {
+              path: "login",
+              element: <Login />,
+            },
+          ],
+        },
+
+        // main layout
+        {
+          path: "",
+          element: <PrivateOutlets />,
+          children: [
+            {
+              path: "",
+              element: <GetStart />,
+            },
+            {
+              path: "dashboard",
+              element: <MainOutlets />,
+              children: [
+                {
+                  path: "",
+                  element: <OTADashboard />,
+                },
+              ],
+            },
+          ],
         },
       ],
     },
   ]);
   return (
-    <div>
-      <RouterProvider router={router} />
-    </div>
+    <>
+      {user_loading ? (
+        <HashLoader color="#36d7b7" size={40} />
+      ) : (
+        <RouterProvider router={router} />
+      )}
+    </>
   );
 };
 

@@ -19,7 +19,7 @@ root.render(
     <QueryClientProvider client={queryClient}>
       <UserInfoProvider>
         <Provider store={store}>
-          <ToastContainer autoClose={2000} />;
+          <ToastContainer autoClose={2000} />
           <ThemeContext>
             <MainApp />
           </ThemeContext>
