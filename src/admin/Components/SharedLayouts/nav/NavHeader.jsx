@@ -24,7 +24,12 @@ const NavHeader = () => {
   const [toggle, setToggle] = useState(false);
   // const { navigationHader, openMenuToggle, background } = useContext(ThemeContext);
   return (
-    <div className="nav-header">
+    <div
+      className="nav-header"
+      style={{
+        borderRadius: "0",
+      }}
+    >
       <Link to="/dashboard" className="brand-logo">
         <img
           src={!toggle ? logo1 : logo2}

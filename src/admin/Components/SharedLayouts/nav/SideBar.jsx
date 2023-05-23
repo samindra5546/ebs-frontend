@@ -217,6 +217,9 @@ const SideBar = () => {
             : ""
           : ""
       }`}
+      style={{
+        borderRadius: "0",
+      }}
     >
       <PerfectScrollbar className="deznav-scroll">
         <ul className="metismenu" id="menu">
