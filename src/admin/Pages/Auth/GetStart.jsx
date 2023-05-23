@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 
 // hook form
 import { useForm } from "react-hook-form";
@@ -11,9 +11,11 @@ import logo from "../../../images/logo/logo-full.svg";
 import bg6 from "../../../images/background/bg6.jpg";
 import { useQuery } from "@tanstack/react-query";
 import { ClipLoader } from "react-spinners";
-import { setStartedState } from "../../helper/localStorage";
+import { getStartedState, setStartedState } from "../../helper/localStorage";
+import useUser from "../../../hooks/useUser";
 
 const GetStart = () => {
+  const { user_data = {} } = useUser();
   const navigate = useNavigate();
   const [organization, setOrganization] = useState([]);
   const [company, setCompany] = useState([]);
@@ -131,185 +133,192 @@ const GetStart = () => {
     navigate("/dashboard");
   };
 
+  console.log(getStartedState());
+
   return (
     <>
-      <div className="page-wraper">
-        <div className="browse-job login-style3">
-          <div
-            className="bg-img-fix overflow-hidden"
-            style={{ background: "#fff url(" + bg6 + ")", height: "100vh" }}
-          >
-            <div className="row gx-0">
-              <div className="col-xl-4 col-lg-5 col-md-6 col-sm-12 vh-100 bg-white">
-                <div
-                  id="mCSB_1"
-                  className="mCustomScrollBox mCS-light mCSB_vertical mCSB_inside"
-                  style={{ maxHeight: "653px" }}
-                >
+      {Boolean(user_data?.data?.userId) ? (
+        <div className="page-wraper">
+          <div className="browse-job login-style3">
+            <div
+              className="bg-img-fix overflow-hidden"
+              style={{ background: "#fff url(" + bg6 + ")", height: "100vh" }}
+            >
+              <div className="row gx-0">
+                <div className="col-xl-4 col-lg-5 col-md-6 col-sm-12 vh-100 bg-white">
                   <div
-                    id="mCSB_1_container"
-                    className="mCSB_container"
-                    style={{
-                      position: "relative",
-                      top: "0",
-                      left: "0",
-                      dir: "ltr",
-                    }}
+                    id="mCSB_1"
+                    className="mCustomScrollBox mCS-light mCSB_vertical mCSB_inside"
+                    style={{ maxHeight: "653px" }}
                   >
-                    <div className="login-form style-2">
-                      <div className="card-body">
-                        <div className="logo-header">
-                          <Link to="/login" className="logo">
-                            <img
-                              src={logo}
-                              alt=""
-                              className="width-230 mCS_img_loaded"
-                            />
-                          </Link>
-                        </div>
-                        <nav className="nav nav-tabs border-bottom-0">
-                          <div
-                            className="tab-content w-100"
-                            id="nav-tabContent"
-                          >
-                            <div className="tab-pane active show fade">
-                              <form
-                                className="dz-form py-2"
-                                // onSubmit={handleSubmit(onSubmit)}
-                                onSubmit={getStartedSubmit}
-                              >
-                                <h3 className="form-title">Select your role</h3>
-                                <div className="dz-separator-outer m-b5">
-                                  <div className="dz-separator bg-primary style-liner"></div>
-                                </div>
+                    <div
+                      id="mCSB_1_container"
+                      className="mCSB_container"
+                      style={{
+                        position: "relative",
+                        top: "0",
+                        left: "0",
+                        dir: "ltr",
+                      }}
+                    >
+                      <div className="login-form style-2">
+                        <div className="card-body">
+                          <div className="logo-header">
+                            <Link to="/login" className="logo">
+                              <img
+                                src={logo}
+                                alt=""
+                                className="width-230 mCS_img_loaded"
+                              />
+                            </Link>
+                          </div>
+                          <nav className="nav nav-tabs border-bottom-0">
+                            <div
+                              className="tab-content w-100"
+                              id="nav-tabContent"
+                            >
+                              <div className="tab-pane active show fade">
+                                <form
+                                  className="dz-form py-2"
+                                  // onSubmit={handleSubmit(onSubmit)}
+                                  onSubmit={getStartedSubmit}
+                                >
+                                  <h3 className="form-title">
+                                    Select your role
+                                  </h3>
+                                  <div className="dz-separator-outer m-b5">
+                                    <div className="dz-separator bg-primary style-liner"></div>
+                                  </div>
 
-                                <div className="form-group mt-3">
-                                  {organization_loading ? (
-                                    <ClipLoader color="#36d7b7" size={20} />
-                                  ) : (
-                                    <select
-                                      // {...register("organizationId")}
-                                      className="form-control"
-                                      id="val-skill"
-                                      name="val-skill"
-                                      onChange={(e) => {
-                                        setSelectOrgId(e.target.value);
-                                      }}
-                                      required
-                                    >
-                                      <option value="">
-                                        Select Organization
-                                      </option>
-                                      {organization?.map(
-                                        ({
-                                          organizationId,
-                                          organizationName,
-                                        }) => (
-                                          <option value={organizationId}>
-                                            {organizationName}
-                                          </option>
-                                        )
-                                      )}
-                                    </select>
-                                  )}
-                                  <p className="text-danger">
-                                    {/* {errors.organizationId?.message} */}
-                                  </p>
-                                </div>
-                                <div className="form-group mt-3">
-                                  {companyLoading ? (
-                                    <ClipLoader color="#36d7b7" size={20} />
-                                  ) : (
-                                    <select
-                                      // {...register("companyId")}
-                                      className="form-control"
-                                      id="val-skill"
-                                      name="val-skill"
-                                      onChange={(e) =>
-                                        setSelectComId(e.target.value)
-                                      }
-                                      required
-                                    >
-                                      <option value="">Select Company</option>
-                                      {company &&
-                                        company?.map(
-                                          ({ companyId, companyName }) => (
-                                            <option
-                                              key={companyId}
-                                              value={companyId}
-                                            >
-                                              {companyName}
+                                  <div className="form-group mt-3">
+                                    {organization_loading ? (
+                                      <ClipLoader color="#36d7b7" size={20} />
+                                    ) : (
+                                      <select
+                                        // {...register("organizationId")}
+                                        className="form-control"
+                                        id="val-skill"
+                                        name="val-skill"
+                                        onChange={(e) => {
+                                          setSelectOrgId(e.target.value);
+                                        }}
+                                        required
+                                      >
+                                        <option value="">
+                                          Select Organization
+                                        </option>
+                                        {organization?.map(
+                                          ({
+                                            organizationId,
+                                            organizationName,
+                                          }) => (
+                                            <option value={organizationId}>
+                                              {organizationName}
                                             </option>
                                           )
                                         )}
-                                    </select>
-                                  )}
-                                </div>
-                                <p className="text-danger">
-                                  {/* {errors.companyId?.message} */}
-                                </p>
+                                      </select>
+                                    )}
+                                    <p className="text-danger">
+                                      {/* {errors.organizationId?.message} */}
+                                    </p>
+                                  </div>
+                                  <div className="form-group mt-3">
+                                    {companyLoading ? (
+                                      <ClipLoader color="#36d7b7" size={20} />
+                                    ) : (
+                                      <select
+                                        // {...register("companyId")}
+                                        className="form-control"
+                                        id="val-skill"
+                                        name="val-skill"
+                                        onChange={(e) =>
+                                          setSelectComId(e.target.value)
+                                        }
+                                        required
+                                      >
+                                        <option value="">Select Company</option>
+                                        {company &&
+                                          company?.map(
+                                            ({ companyId, companyName }) => (
+                                              <option
+                                                key={companyId}
+                                                value={companyId}
+                                              >
+                                                {companyName}
+                                              </option>
+                                            )
+                                          )}
+                                      </select>
+                                    )}
+                                  </div>
+                                  <p className="text-danger">
+                                    {/* {errors.companyId?.message} */}
+                                  </p>
 
-                                <div className="form-group mt-3">
-                                  {branchLoading ? (
-                                    <ClipLoader color="#36d7b7" size={20} />
-                                  ) : (
-                                    <select
-                                      // {...register("branchId")}
-                                      className="form-control"
-                                      id="val-skill"
-                                      name="val-skill"
-                                      required
-                                      onChange={(e) =>
-                                        setSelectBrnId(e.target.value)
-                                      }
+                                  <div className="form-group mt-3">
+                                    {branchLoading ? (
+                                      <ClipLoader color="#36d7b7" size={20} />
+                                    ) : (
+                                      <select
+                                        // {...register("branchId")}
+                                        className="form-control"
+                                        id="val-skill"
+                                        name="val-skill"
+                                        required
+                                        onChange={(e) =>
+                                          setSelectBrnId(e.target.value)
+                                        }
+                                      >
+                                        <option value="">Select Branch</option>
+                                        {branch?.map(
+                                          ({ branchId, branchName }) => (
+                                            <option
+                                              key={branchId}
+                                              value={branchId}
+                                            >
+                                              {branchName}
+                                            </option>
+                                          )
+                                        )}
+                                      </select>
+                                    )}
+                                  </div>
+                                  <p className="text-danger">
+                                    {/* {errors.branchId?.message} */}
+                                  </p>
+
+                                  <div className="form-group clearfix text-left mt-3">
+                                    <button
+                                      type="submit"
+                                      className="btn btn-primary"
+                                      disabled={Boolean(selectBrnId) === false}
                                     >
-                                      <option value="">Select Branch</option>
-                                      {branch?.map(
-                                        ({ branchId, branchName }) => (
-                                          <option
-                                            key={branchId}
-                                            value={branchId}
-                                          >
-                                            {branchName}
-                                          </option>
-                                        )
-                                      )}
-                                    </select>
-                                  )}
-                                </div>
-                                <p className="text-danger">
-                                  {/* {errors.branchId?.message} */}
-                                </p>
-
-                                <div className="form-group clearfix text-left mt-3">
-                                  <button
-                                    type="submit"
-                                    className="btn btn-primary"
-                                  >
-                                    Get start
-                                  </button>
-                                </div>
-                              </form>
+                                      Get start
+                                    </button>
+                                  </div>
+                                </form>
+                              </div>
                             </div>
-                          </div>
-                        </nav>
-                      </div>
-                      <div className="card-footer">
-                        <div className=" bottom-footer clearfix m-t10 m-b20 row text-center">
-                          <div className="col-lg-12 text-center">
-                            <span>
-                              {" "}
-                              © Copyright by
-                              <a
-                                href="/"
-                                // target="_blank"
-                                // rel="noreferrer"
-                              >
+                          </nav>
+                        </div>
+                        <div className="card-footer">
+                          <div className=" bottom-footer clearfix m-t10 m-b20 row text-center">
+                            <div className="col-lg-12 text-center">
+                              <span>
                                 {" "}
-                                First Trip{" "}
-                              </a>{" "}
-                              All rights reserved.
-                            </span>
+                                © Copyright by
+                                <a
+                                  href="/"
+                                  // target="_blank"
+                                  // rel="noreferrer"
+                                >
+                                  {" "}
+                                  First Trip{" "}
+                                </a>{" "}
+                                All rights reserved.
+                              </span>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -320,7 +329,9 @@ const GetStart = () => {
             </div>
           </div>
         </div>
-      </div>
+      ) : (
+        <Navigate to={"/auth/login"} replace={true} />
+      )}
     </>
   );
 };

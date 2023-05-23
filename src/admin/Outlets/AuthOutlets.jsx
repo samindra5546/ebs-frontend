@@ -1,10 +1,16 @@
 import React from "react";
-import { Outlet } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
+import useUser from "../../hooks/useUser";
 
 const AuthOutlets = () => {
+  const { user_data = {} } = useUser();
   return (
     <div>
-      <Outlet />
+      {!Boolean(user_data?.data?.userId) ? (
+        <Outlet />
+      ) : (
+        <Navigate to={"/"} replace={true} />
+      )}
     </div>
   );
 };
