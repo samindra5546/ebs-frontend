@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Dropdown } from "react-bootstrap";
 import PerfectScrollbar from "react-perfect-scrollbar";
 import { Link } from "react-router-dom";
+import { AiOutlineSwap } from "react-icons/ai";
 /// Scroll
 //import PerfectScrollbar from "react-perfect-scrollbar";
 
@@ -101,6 +102,7 @@ const Header = ({ onNote }) => {
   const userId = user_data?.data?.userId;
   const { state_value } = getStartedState();
   const companyId = state_value?.companyId;
+  console.log(typeof state_value.branchId);
 
   const [branch, setBranch] = useState([]);
   const [module, setModule] = useState([]);
@@ -200,8 +202,8 @@ const Header = ({ onNote }) => {
                 {/* <form action=""> */}
                 {/* <div className="form-inline"> */}
                 <div
-                  className="form-group col-md-3 p-0"
-                  style={{ width: "200px" }}
+                  className="form-group col-md-4 p-0"
+                  style={{ width: "150px" }}
                 >
                   <select
                     className="form-control"
@@ -211,9 +213,13 @@ const Header = ({ onNote }) => {
                       setSelectBrnId(e.target.value);
                     }}
                   >
-                    <option value="">Select Branch</option>
-                    {branch.map(({ branchId, branchName }) => (
-                      <option key={branchId} value={branchId}>
+                    {/* <option value="">Select Branch</option> */}
+                    {branch?.map(({ branchId, branchName }) => (
+                      <option
+                        key={branchId}
+                        value={branchId}
+                        selected={branchId === parseInt(state_value?.branchId)}
+                      >
                         {branchName}
                       </option>
                     ))}
@@ -221,7 +227,7 @@ const Header = ({ onNote }) => {
                 </div>
                 <div
                   className="form-group col-md-3 p-0"
-                  style={{ width: "200px" }}
+                  style={{ width: "150px" }}
                 >
                   <select
                     className="form-control"
@@ -232,7 +238,7 @@ const Header = ({ onNote }) => {
                     }}
                   >
                     <option value="">Select Module</option>
-                    {module.map(({ id, name }) => (
+                    {module?.map(({ id, name }) => (
                       <option key={id} value={id}>
                         {name}
                       </option>
@@ -241,7 +247,7 @@ const Header = ({ onNote }) => {
                 </div>
                 <div
                   className="form-group col-md-3 p-0"
-                  style={{ width: "200px" }}
+                  style={{ width: "150px" }}
                 >
                   <select
                     className="form-control"
@@ -249,22 +255,30 @@ const Header = ({ onNote }) => {
                     name="val-skill"
                   >
                     <option value="">Select Service</option>
-                    {services.map(({ id, name }) => (
+                    {services?.map(({ id, name }) => (
                       <option key={id} value={id}>
                         {name}
                       </option>
                     ))}
                   </select>
                 </div>
-                {/* </div> */}
-                {/* </form> */}
-                {/* <div className="input-group search-area">
-						<span className="input-group-text"><Link to={"#"}><svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-							<path d="M27.414 24.586L22.337 19.509C23.386 17.928 24 16.035 24 14C24 8.486 19.514 4 14 4C8.486 4 4 8.486 4 14C4 19.514 8.486 24 14 24C16.035 24 17.928 23.386 19.509 22.337L24.586 27.414C25.366 28.195 26.634 28.195 27.414 27.414C28.195 26.633 28.195 25.367 27.414 24.586ZM7 14C7 10.14 10.14 7 14 7C17.86 7 21 10.14 21 14C21 17.86 17.86 21 14 21C10.14 21 7 17.86 7 14Z" fill="var(--secondary)"/>
-							</svg>
-							</Link></span>
-						<input type="text" className="form-control" placeholder="Search here..." />  
-					</div>					 */}
+                <div
+                  className="form-group col-md-3 p-0"
+                  style={{ width: "25px" }}
+                >
+                  <Link to={"/"}>
+                    <div
+                      className="px-3 py-1 d-flex align-items-center justify-content-center rounded-circle shadow"
+                      style={{
+                        backgroundColor: "#15073A",
+                      }}
+                    >
+                      <div>
+                        <AiOutlineSwap className="fs-3 fw-bold text-white" />
+                      </div>
+                    </div>
+                  </Link>
+                </div>
               </div>
               <div className="dz-side-menu">
                 <div className="search-coundry d-flex align-items-center">
