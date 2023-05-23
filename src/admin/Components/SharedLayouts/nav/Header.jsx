@@ -178,19 +178,6 @@ const Header = ({ onNote }) => {
     }
   );
 
-  // const module = [
-  //   { value: "account", label: "Account" },
-  //   { value: "security", label: "Security" },
-  //   { value: "b2b", label: "B2B" },
-  //   { value: "b2c", label: "B2C" },
-  // ];
-
-  // const services = [
-  //   { value: "flight", label: "Flight" },
-  //   { value: "hotel", label: "Hotel" },
-  //   { value: "visa", label: "Visa" },
-  // ];
-
   return (
     <div className={`header ${headerFix ? "is-fixed" : ""}`}>
       <div className="header-content">

@@ -61,16 +61,22 @@ const GetStart = () => {
     error: organization_error,
     isFetching: organization_fetching,
     isLoading: organization_loading,
-  } = useQuery(["/api/Organization/GetByUserId?userId=7"], {
-    cacheTime: 0,
-    onSuccess: (data) => {
-      if (Boolean(data.isSuccess)) {
-        return setOrganization(data.data);
-      } else if (!Boolean(data.isSuccess)) {
-        return setSelectComId("");
-      }
-    },
-  });
+  } = useQuery(
+    [`/api/Organization/GetByUserId?userId=${user_data?.data?.userId}`],
+    {
+      cacheTime: 0,
+      onSuccess: (data) => {
+        if (Boolean(data.isSuccess)) {
+          return setOrganization(data.data);
+        } else if (!Boolean(data.isSuccess)) {
+          return setSelectComId("");
+        }
+      },
+      onError: (error) => {
+        console.log(error);
+      },
+    }
+  );
 
   //company_data fetching
   const {
@@ -80,7 +86,7 @@ const GetStart = () => {
     isLoading: companyLoading,
   } = useQuery(
     [
-      `/api/Company/GetByUserIdAndOrgId?UserId=7&OrganizationId=${selectOrgId}`,
+      `/api/Company/GetByUserIdAndOrgId?UserId=${user_data?.data?.userId}&OrganizationId=${selectOrgId}`,
       selectOrgId,
     ],
     {
@@ -105,7 +111,7 @@ const GetStart = () => {
     isLoading: branchLoading,
   } = useQuery(
     [
-      `/api/Branch/GetByUserIdAndCompanyId?UserId=7&CompanyId=${selectComId}`,
+      `/api/Branch/GetByUserIdAndCompanyId?UserId=${user_data?.data?.userId}&CompanyId=${selectComId}`,
       selectComId,
     ],
     {
@@ -183,106 +189,102 @@ const GetStart = () => {
                                   // onSubmit={handleSubmit(onSubmit)}
                                   onSubmit={getStartedSubmit}
                                 >
-                                  <h3 className="form-title">
-                                    Select your role
-                                  </h3>
-                                  <div className="dz-separator-outer m-b5">
-                                    <div className="dz-separator bg-primary style-liner"></div>
+                                  <div className="d-flex justify-content-between align-items-center">
+                                    <h3 className="form-title">
+                                      Select your role
+                                    </h3>
+                                    <ClipLoader
+                                      color="#36d7b7"
+                                      size={20}
+                                      loading={
+                                        organization_loading ||
+                                        companyLoading ||
+                                        branchLoading
+                                      }
+                                    />
                                   </div>
-
                                   <div className="form-group mt-3">
-                                    {organization_loading ? (
-                                      <ClipLoader color="#36d7b7" size={20} />
-                                    ) : (
-                                      <select
-                                        // {...register("organizationId")}
-                                        className="form-control"
-                                        id="val-skill"
-                                        name="val-skill"
-                                        onChange={(e) => {
-                                          setSelectOrgId(e.target.value);
-                                        }}
-                                        required
-                                      >
-                                        <option value="">
-                                          Select Organization
-                                        </option>
-                                        {organization?.map(
-                                          ({
-                                            organizationId,
-                                            organizationName,
-                                          }) => (
-                                            <option value={organizationId}>
-                                              {organizationName}
-                                            </option>
-                                          )
-                                        )}
-                                      </select>
-                                    )}
+                                    <select
+                                      // {...register("organizationId")}
+                                      className="form-control"
+                                      id="val-skill"
+                                      name="val-skill"
+                                      onChange={(e) => {
+                                        setSelectOrgId(e.target.value);
+                                      }}
+                                      required
+                                    >
+                                      <option value="">
+                                        Select Organization
+                                      </option>
+                                      {organization?.map(
+                                        ({
+                                          organizationId,
+                                          organizationName,
+                                        }) => (
+                                          <option value={organizationId}>
+                                            {organizationName}
+                                          </option>
+                                        )
+                                      )}
+                                    </select>
+
                                     <p className="text-danger">
                                       {/* {errors.organizationId?.message} */}
                                     </p>
                                   </div>
                                   <div className="form-group mt-3">
-                                    {companyLoading ? (
-                                      <ClipLoader color="#36d7b7" size={20} />
-                                    ) : (
-                                      <select
-                                        // {...register("companyId")}
-                                        className="form-control"
-                                        id="val-skill"
-                                        name="val-skill"
-                                        onChange={(e) =>
-                                          setSelectComId(e.target.value)
-                                        }
-                                        required
-                                      >
-                                        <option value="">Select Company</option>
-                                        {company &&
-                                          company?.map(
-                                            ({ companyId, companyName }) => (
-                                              <option
-                                                key={companyId}
-                                                value={companyId}
-                                              >
-                                                {companyName}
-                                              </option>
-                                            )
-                                          )}
-                                      </select>
-                                    )}
+                                    <select
+                                      // {...register("companyId")}
+                                      className="form-control"
+                                      id="val-skill"
+                                      name="val-skill"
+                                      onChange={(e) =>
+                                        setSelectComId(e.target.value)
+                                      }
+                                      required
+                                    >
+                                      <option value="">Select Company</option>
+                                      {company &&
+                                        company?.map(
+                                          ({ companyId, companyName }) => (
+                                            <option
+                                              key={companyId}
+                                              value={companyId}
+                                            >
+                                              {companyName}
+                                            </option>
+                                          )
+                                        )}
+                                    </select>
                                   </div>
                                   <p className="text-danger">
                                     {/* {errors.companyId?.message} */}
                                   </p>
 
                                   <div className="form-group mt-3">
-                                    {branchLoading ? (
-                                      <ClipLoader color="#36d7b7" size={20} />
-                                    ) : (
-                                      <select
-                                        // {...register("branchId")}
-                                        className="form-control"
-                                        id="val-skill"
-                                        name="val-skill"
-                                        required
-                                        onChange={(e) =>
-                                          setSelectBrnId(e.target.value)
-                                        }
-                                      >
-                                        <option value="">Select Branch</option>
-                                        {branch?.map(
-                                          ({ branchId, branchName }) => (
-                                            <option
-                                              key={branchId}
-                                              value={branchId}
-                                            >
-                                              {branchName}
-                                            </option>
-                                          )
-                                        )}
-                                      </select>
-                                    )}
+                                    <select
+                                      // {...register("branchId")}
+                                      className="form-control"
+                                      id="val-skill"
+                                      name="val-skill"
+                                      required
+                                      onChange={(e) =>
+                                        setSelectBrnId(e.target.value)
+                                      }
+                                    >
+                                      <option value="">Select Branch</option>
+                                      {branch?.map(
+                                        ({ branchId, branchName }) => (
+                                          <option
+                                            key={branchId}
+                                            value={branchId}
+                                          >
+                                            {branchName}
+                                          </option>
+                                        )
+                                      )}
+                                    </select>
                                   </div>
                                   <p className="text-danger">
                                     {/* {errors.branchId?.message} */}

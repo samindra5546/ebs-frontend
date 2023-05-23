@@ -4,9 +4,6 @@ import { ThemeContext } from "../../context/ThemeContext";
 import Footer from "../Components/SharedLayouts/Footer";
 import Nav from "../Components/SharedLayouts/nav/index";
 import useUser from "../../hooks/useUser";
-import { HashLoader } from "react-spinners";
-import { getStartedState } from "../helper/localStorage";
-import GetStart from "../Pages/Auth/GetStart";
 
 const MainOutlets = () => {
   const { menuToggle } = useContext(ThemeContext);
