@@ -10,6 +10,7 @@ import { HashLoader } from "react-spinners";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import PrivateOutlets from "./admin/Outlets/PrivateOutlets";
 import Error404 from "./admin/Pages/Error/Error404";
+import Roles from "./admin/Components/Security/Roles";
 
 const MainApp = () => {
   const { user_data, user_error, user_loading } = useUser();
@@ -47,6 +48,10 @@ const MainApp = () => {
                 {
                   path: "",
                   element: <OTADashboard />,
+                },
+                {
+                  path: "roles",
+                  element: <Roles />,
                 },
               ],
             },
