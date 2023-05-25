@@ -63,6 +63,7 @@ const Login = () => {
       onError: (errors) => {
         console.log("error", errors);
         removeTokens();
+        notifyError(errors.message);
       },
     }
   );

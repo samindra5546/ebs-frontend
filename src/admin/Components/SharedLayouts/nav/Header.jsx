@@ -65,7 +65,6 @@ const Header = ({ onNote }) => {
   const userId = user_data?.data?.userId;
   const { state_value } = getStartedState();
   const companyId = state_value?.companyId;
-  console.log(typeof state_value.branchId);
 
   const [branch, setBranch] = useState([]);
   const [module, setModule] = useState([]);

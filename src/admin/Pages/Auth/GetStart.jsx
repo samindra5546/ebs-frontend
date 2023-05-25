@@ -139,8 +139,6 @@ const GetStart = () => {
     navigate("/dashboard");
   };
 
-  console.log(getStartedState());
-
   return (
     <>
       {Boolean(user_data?.data?.userId) ? (
