@@ -2,8 +2,52 @@ import React, { Fragment } from "react";
 import { Link } from "react-router-dom";
 import PageTitle from "../SharedLayouts/PageTitle";
 import { Card, Col, Table } from "react-bootstrap";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import globalAxiosInstance from "../../helper/axiosInterceptor";
+import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import Loader from "../SharedLayouts/Loader";
 
 const Roles = () => {
+  //role schema
+  const role_schema = yup
+    .object({
+      roleName: yup.string().required("Role is required"),
+    })
+    .required();
+
+  const { mutate, isLoading: roleLoading } = useMutation(
+    (payload) => globalAxiosInstance.post("/api/Role/Add", payload),
+
+    {
+      onSuccess: (response) => {
+        console.log(response);
+        if (response.data.isSuccess) {
+          notifySuccess(response.data.message);
+        } else if (!response.data.isSuccess) {
+          notifyError(response.data.message);
+        }
+      },
+      onError: (errors) => {
+        console.log("error", errors);
+        notifyError(errors.message);
+      },
+    }
+  );
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(role_schema),
+  });
+  const onSubmit = (data) => {
+    mutate(data);
+  };
+
   return (
     <Fragment>
       <PageTitle activeMenu="Roles" motherMenu="Security" pageContent="Roles" />
@@ -20,7 +64,7 @@ const Roles = () => {
                   className="form-valide"
                   action="#"
                   method="post"
-                  onSubmit={(e) => e.preventDefault()}
+                  onSubmit={handleSubmit(onSubmit)}
                 >
                   <div className="row">
                     <div className="col-xl-6">
@@ -39,13 +83,23 @@ const Roles = () => {
                             id="val-rolename"
                             name="val-rolename"
                             placeholder="Enter role name"
+                            {...register("roleName")}
                           />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.roleName?.message}
+                            </p>
+                          )}
                         </div>
                       </div>
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          <button type="submit" className="btn btn-primary">
-                            Save
+                          <button
+                            type="submit"
+                            className="btn btn-primary"
+                            disabled={roleLoading}
+                          >
+                            {roleLoading ? `Saving...` : "Save"}
                           </button>
                           <button type="submit" className="btn btn-primary">
                             Update
@@ -79,7 +133,7 @@ const Roles = () => {
             <div className="card-body">
               <Table
                 responsive
-                className="primary-table-bordered table-striped table-bordered"
+                className="primary-table-bordered table-bordered"
               >
                 <thead className="thead-primary">
                   <tr>
