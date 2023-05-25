@@ -1,23 +1,53 @@
-import React, { Fragment } from "react";
+import React, { Fragment, useState } from "react";
 import { Link } from "react-router-dom";
 import PageTitle from "../SharedLayouts/PageTitle";
 import { Card, Col, Table } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import Loader from "../SharedLayouts/Loader";
+import CustomPagination from "../SharedLayouts/CustomPagination";
+import RolesTable from "./RolesTable";
+import { toast } from "react-toastify";
 
 const Roles = () => {
-  //role schema
+  //getting roles data
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(4);
+  const [roleName, setRoleName] = useState("a");
+  const [allRoles, setAllRoles] = useState([]);
+
+  const { isLoading: allRolesLoading, refetch } = useQuery(
+    [
+      `/api/Role/GetAll?RoleName=${roleName}&PageNumber=${page}&PageSize=${size}`,
+    ],
+    {
+      onSuccess: (res) => {
+        console.log(res.isSuccess);
+        if (res.isSuccess) {
+          setAllRoles(res);
+        } else {
+          toast.error(res.message);
+        }
+      },
+      onError: (error) => {
+        console.log(error);
+        toast.error("Unexpected Error");
+      },
+    }
+  );
+  console.log(allRoles);
+
+  //role create schema
   const role_schema = yup
     .object({
       roleName: yup.string().required("Role is required"),
     })
     .required();
-
+  // role create mutation
   const { mutate, isLoading: roleLoading } = useMutation(
     (payload) => globalAxiosInstance.post("/api/Role/Add", payload),
 
@@ -26,6 +56,7 @@ const Roles = () => {
         console.log(response);
         if (response.data.isSuccess) {
           notifySuccess(response.data.message);
+          refetch();
         } else if (!response.data.isSuccess) {
           notifyError(response.data.message);
         }
@@ -36,7 +67,7 @@ const Roles = () => {
       },
     }
   );
-
+  // role create form
   const {
     register,
     handleSubmit,
@@ -131,44 +162,12 @@ const Roles = () => {
               </div>
             </div>
             <div className="card-body">
-              <Table
-                responsive
-                className="primary-table-bordered table-bordered"
-              >
-                <thead className="thead-primary">
-                  <tr>
-                    <th scope="col" className="w-25">
-                      SL
-                    </th>
-                    <th scope="col">Role Name</th>
-                    <th scope="col" className="w-25">
-                      Action
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th>1</th>
-                    <td>Admin</td>
-                    <td>
-                      <div className="d-flex">
-                        <Link
-                          href="#"
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
-                          <i className="fas fa-pencil-alt"></i>
-                        </Link>
-                        <Link
-                          href="#"
-                          className="btn btn-danger shadow btn-xs sharp"
-                        >
-                          <i className="fa fa-trash"></i>
-                        </Link>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </Table>
+              <RolesTable
+                allRoles={allRoles}
+                page={page}
+                setPage={setPage}
+                size={size}
+              />
             </div>
           </div>
         </div>

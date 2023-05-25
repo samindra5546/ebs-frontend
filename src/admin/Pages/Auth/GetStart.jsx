@@ -220,7 +220,10 @@ const GetStart = () => {
                                           organizationId,
                                           organizationName,
                                         }) => (
-                                          <option value={organizationId}>
+                                          <option
+                                            value={organizationId}
+                                            key={organizationId}
+                                          >
                                             {organizationName}
                                           </option>
                                         )
