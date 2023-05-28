@@ -7,35 +7,19 @@ export const MenuList = [
     content: [
       {
         title: "Dashboard",
-        to: "dashboard",
+        to: "",
       },
     ],
   },
   //Trading
   {
-    title: "Trading",
+    title: "Security",
     classsChange: "mm-collapse",
-    iconStyle: <i className="material-icons">trending_up</i>,
+    iconStyle: <i className="material-icons">security</i>,
     content: [
       {
-        title: "Market",
-        to: "market",
-      },
-      {
-        title: "ICO Listing",
-        to: "ico-listing",
-      },
-      {
-        title: "P2P",
-        to: "p2p",
-      },
-      {
-        title: "Future",
-        to: "future",
-      },
-      {
-        title: "Intraday Trading",
-        to: "intraday-trading",
+        title: "Roles",
+        to: "roles",
       },
     ],
   },
@@ -284,10 +268,10 @@ export const MenuList = [
         title: "Select 2",
         to: "uc-select2",
       },
-      // {
-      //     title:'Noui Slider',
-      //     to: 'uc-noui-slider',
-      // },
+      {
+        title: "Noui Slider",
+        to: "uc-noui-slider",
+      },
       {
         title: "Sweet Alert",
         to: "uc-sweetalert",

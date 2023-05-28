@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Dropdown } from "react-bootstrap";
 import PerfectScrollbar from "react-perfect-scrollbar";
 import { Link } from "react-router-dom";
+import { AiOutlineSwap } from "react-icons/ai";
 /// Scroll
 //import PerfectScrollbar from "react-perfect-scrollbar";
 
@@ -17,44 +18,10 @@ import LogoutPage from "./Logout";
 import United from "../../../../images/United.png";
 import avatar from "../../../../images/avatar/1.jpg";
 import profile from "../../../../images/profile/pic1.jpg";
-
-const NotificationBlog = ({ classChange }) => {
-  return (
-    <>
-      <li>
-        <div className="timeline-panel">
-          <div className="media me-2">
-            <img alt="images" width={50} src={avatar} />
-          </div>
-          <div className="media-body">
-            <h6 className="mb-1">Dr sultads Send you Photo</h6>
-            <small className="d-block">29 July 2022 - 02:26 PM</small>
-          </div>
-        </div>
-      </li>
-      <li>
-        <div className="timeline-panel">
-          <div className={`media me-2 ${classChange}`}>KG</div>
-          <div className="media-body">
-            <h6 className="mb-1">Resport created successfully</h6>
-            <small className="d-block">29 July 2022 - 02:26 PM</small>
-          </div>
-        </div>
-      </li>
-      <li>
-        <div className="timeline-panel">
-          <div className={`media me-2 ${classChange}`}>
-            <i className="fa fa-home" />
-          </div>
-          <div className="media-body">
-            <h6 className="mb-1">Reminder : Treatment Time!</h6>
-            <small className="d-block">29 July 2022 - 02:26 PM</small>
-          </div>
-        </div>
-      </li>
-    </>
-  );
-};
+import { useQuery } from "@tanstack/react-query";
+import useUser from "../../../../hooks/useUser";
+import { getStartedState } from "../../../helper/localStorage";
+import NotificationBlog from "./NotificationBlog";
 
 const Header = ({ onNote }) => {
   const [rightSelect, setRightSelect] = useState("Eng");
@@ -94,26 +61,86 @@ const Header = ({ onNote }) => {
     ? filterName.filter((f) => f !== "editor")
     : filterName;
 
-  const branch = [
-    { value: "uttara-dhaka", label: "Uttara, Dhaka" },
-    { value: "banani-dhaka", label: "Banani, Dhaka" },
-    { value: "mirpur-dhaka", label: "Mirpur, Dhaka" },
-    { value: "dhanmondi-dhaka", label: "Dhanmondi, Dhaka" },
-    { value: "jalabad-sylhet", label: "Jalalbad, Sylhet" },
-  ];
+  const { user_data } = useUser();
+  const userId = user_data?.data?.userId;
+  const { state_value } = getStartedState();
+  const companyId = state_value?.companyId;
 
-  const module = [
-    { value: "account", label: "Account" },
-    { value: "security", label: "Security" },
-    { value: "b2b", label: "B2B" },
-    { value: "b2c", label: "B2C" },
-  ];
+  const [branch, setBranch] = useState([]);
+  const [module, setModule] = useState([]);
+  const [services, setServices] = useState([]);
 
-  const services = [
-    { value: "flight", label: "Flight" },
-    { value: "hotel", label: "Hotel" },
-    { value: "visa", label: "Visa" },
-  ];
+  const [selectBrnId, setSelectBrnId] = useState("");
+  const [selectModId, setSelectModId] = useState("");
+  const [selectSerId, setSelectSerId] = useState("");
+
+  // get branch data by user id and company id
+  const {
+    data: branch_data,
+    error: branch_error,
+    isFetching: branch_fetching,
+    isLoading: branch_loading,
+  } = useQuery(
+    [
+      `/api/Branch/GetByUserIdAndCompanyId?UserId=${userId}&CompanyId=${companyId}`,
+    ],
+    {
+      cacheTime: 0,
+      onSuccess: (branch) => {
+        if (Boolean(branch.isSuccess)) {
+          console.log("branch data", branch);
+          setBranch(branch.data);
+        } else if (!Boolean(branch.isSuccess)) {
+          setBranch([]);
+          return;
+        }
+      },
+    }
+  );
+
+  // get module data by user
+  const {
+    data: module_data,
+    error: module_error,
+    isFetching: module_fetching,
+    isLoading: moduleLoading,
+  } = useQuery([`/api/Module/GetUserWiseModule`], {
+    cacheTime: 0,
+    onSuccess: (module) => {
+      if (Boolean(module.isSuccess)) {
+        setModule(module.data);
+        console.log("module data", module.data);
+      } else if (!Boolean(module.isSuccess)) {
+        setModule([]);
+        return;
+      }
+    },
+  });
+
+  // get services data by module id
+
+  const {
+    data: services_data,
+    error: services_error,
+    isFetching: services_fetching,
+    isLoading: servicesLoading,
+  } = useQuery(
+    [
+      `/api/Service/GetUserWiseServiceByModuleId?moduleId=${selectModId}`,
+      selectModId,
+    ],
+    {
+      cacheTime: 0,
+      onSuccess: (services) => {
+        if (Boolean(services.isSuccess && selectModId)) {
+          setServices(services.data);
+        } else if (!Boolean(services.isSuccess)) {
+          setServices([]);
+          return;
+        }
+      },
+    }
+  );
 
   return (
     <div className={`header ${headerFix ? "is-fixed" : ""}`}>
@@ -137,42 +164,52 @@ const Header = ({ onNote }) => {
                 {/* <form action=""> */}
                 {/* <div className="form-inline"> */}
                 <div
-                  className="form-group col-md-3 p-0"
-                  style={{ width: "200px" }}
+                  className="form-group col-md-4 p-0"
+                  style={{ width: "150px" }}
                 >
                   <select
                     className="form-control"
                     id="val-skill"
                     name="val-skill"
+                    onChange={(e) => {
+                      setSelectBrnId(e.target.value);
+                    }}
                   >
-                    <option value="">Select Branch</option>
-                    {branch.map(({ value, label }) => (
-                      <option key={value} value={value}>
-                        {label}
+                    {/* <option value="">Select Branch</option> */}
+                    {branch?.map(({ branchId, branchName }) => (
+                      <option
+                        key={branchId}
+                        value={branchId}
+                        selected={branchId === parseInt(state_value?.branchId)}
+                      >
+                        {branchName}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div
                   className="form-group col-md-3 p-0"
-                  style={{ width: "200px" }}
+                  style={{ width: "150px" }}
                 >
                   <select
                     className="form-control"
                     id="val-skill"
                     name="val-skill"
+                    onChange={(e) => {
+                      setSelectModId(e.target.value);
+                    }}
                   >
                     <option value="">Select Module</option>
-                    {module.map(({ value, label }) => (
-                      <option key={value} value={value}>
-                        {label}
+                    {module?.map(({ id, name }) => (
+                      <option key={id} value={id}>
+                        {name}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div
                   className="form-group col-md-3 p-0"
-                  style={{ width: "200px" }}
+                  style={{ width: "150px" }}
                 >
                   <select
                     className="form-control"
@@ -180,22 +217,30 @@ const Header = ({ onNote }) => {
                     name="val-skill"
                   >
                     <option value="">Select Service</option>
-                    {services.map(({ value, label }) => (
-                      <option key={value} value={value}>
-                        {label}
+                    {services?.map(({ id, name }) => (
+                      <option key={id} value={id}>
+                        {name}
                       </option>
                     ))}
                   </select>
                 </div>
-                {/* </div> */}
-                {/* </form> */}
-                {/* <div className="input-group search-area">
-						<span className="input-group-text"><Link to={"#"}><svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-							<path d="M27.414 24.586L22.337 19.509C23.386 17.928 24 16.035 24 14C24 8.486 19.514 4 14 4C8.486 4 4 8.486 4 14C4 19.514 8.486 24 14 24C16.035 24 17.928 23.386 19.509 22.337L24.586 27.414C25.366 28.195 26.634 28.195 27.414 27.414C28.195 26.633 28.195 25.367 27.414 24.586ZM7 14C7 10.14 10.14 7 14 7C17.86 7 21 10.14 21 14C21 17.86 17.86 21 14 21C10.14 21 7 17.86 7 14Z" fill="var(--secondary)"/>
-							</svg>
-							</Link></span>
-						<input type="text" className="form-control" placeholder="Search here..." />  
-					</div>					 */}
+                <div
+                  className="form-group col-md-3 p-0"
+                  style={{ width: "25px" }}
+                >
+                  <Link to={"/"}>
+                    <div
+                      className="px-3 py-1 d-flex align-items-center justify-content-center rounded-circle shadow"
+                      style={{
+                        backgroundColor: "#15073A",
+                      }}
+                    >
+                      <div>
+                        <AiOutlineSwap className="fs-3 fw-bold text-white" />
+                      </div>
+                    </div>
+                  </Link>
+                </div>
               </div>
               <div className="dz-side-menu">
                 <div className="search-coundry d-flex align-items-center">

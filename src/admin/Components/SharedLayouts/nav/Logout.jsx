@@ -1,14 +1,22 @@
 import React from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
+import { removeStartedState, removeTokens } from "../../../helper/localStorage";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-function LogoutPage() {
-  const navigate = useNavigate();
+const Logout = () => {
+  const queryClient = useQueryClient();
+
+  const logoutHandler = () => {
+    removeTokens();
+    removeStartedState();
+    queryClient.resetQueries();
+  };
 
   return (
     <>
       <button
         className="dropdown-item ai-icon ms-1"
-        onClick={() => navigate("/login")}
+        onClick={() => logoutHandler()}
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -30,6 +38,6 @@ function LogoutPage() {
       </button>
     </>
   );
-}
+};
 
-export default LogoutPage;
+export default Logout;

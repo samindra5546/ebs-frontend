@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { basicAxiosInstance } from "../../helper/axiosInterceptor";
 import {
   removeTokens,
@@ -27,6 +27,7 @@ const login_schema = yup
 
 const Login = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const {
     register,
     handleSubmit,
@@ -38,24 +39,32 @@ const Login = () => {
     mutate(data);
   };
 
-  const { mutate, isLoading, data } = useMutation(
+  const {
+    mutate,
+    isLoading: loginLoading,
+    data,
+  } = useMutation(
     (payload) => basicAxiosInstance.post("/api/Login/user-login", payload),
 
     {
       onSuccess: (response) => {
+        console.log(response);
         if (response.data.isSuccess) {
           setAccessToken(response.data.data.jwtToken);
           setRefreshToken(response.data.data.refreshToken);
-          navigate("/get-start");
           notifySuccess(response.data.message);
+          queryClient.resetQueries();
+          navigate("/");
         } else if (!response.data.isSuccess) {
           notifyError(response.data.message);
+          queryClient.resetQueries();
           removeTokens();
         }
       },
       onError: (errors) => {
         console.log("error", errors);
         removeTokens();
+        notifyError(errors.message);
       },
     }
   );

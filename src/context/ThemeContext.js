@@ -18,7 +18,7 @@ const initialState = {
   navigationHader: "color_4",
   haderColor: "color_1",
   sidebarColor: "color_4",
-  background: { value: "dark", label: "Dark" },
+  background: { value: "light", label: "Light" },
   containerPositionSize: { value: "wide-boxed", label: "Wide Boxed" },
   iconHover: false,
   menuToggle: false,
@@ -79,8 +79,8 @@ const ThemeContextProvider = (props) => {
     { value: "icon-hover", label: "Icon-hover" },
   ];
   const backgroundOption = [
-    // { value: "light", label: "Light" },
-    { value: "dark", label: "Dark" },
+    // { value: "dark", label: "Dark" },
+    { value: "light", label: "Light" },
   ];
   const sidebarpositions = [
     { value: "fixed", label: "Fixed" },
@@ -274,11 +274,11 @@ const ThemeContextProvider = (props) => {
   useEffect(() => {
     const body = document.querySelector("body");
     body.setAttribute("data-typography", "poppins");
-    body.setAttribute("data-theme-version", "dark");
+    body.setAttribute("data-theme-version", "light");
     body.setAttribute("data-layout", "vertical");
     body.setAttribute("data-primary", "color_1");
     body.setAttribute("data-nav-headerbg", "color_4");
-    body.setAttribute("data-headerbg", "color_1");
+    body.setAttribute("data-headerbg", "color_4");
     body.setAttribute("data-sidebar-style", "overlay");
     body.setAttribute("data-sidebarbg", "color_4");
     body.setAttribute("data-secondary", "color_1");

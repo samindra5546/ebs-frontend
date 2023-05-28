@@ -1,45 +1,84 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import OTADashboard from "./admin/Pages/Dashboard/OTADashboard";
-import Login from "./admin/Pages/Auth/Login";
-import GetStart from "./admin/Pages/Auth/GetStart";
-import AuthOutlets from "./admin/Outlets/AuthOutlets";
-import MainOutlets from "./admin/Outlets/MainOutlets";
+import useUser from "./hooks/useUser";
+import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
+import NProgress from "nprogress";
+import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
+// import Login from "./admin/Pages/Auth/Login";
+// import GetStart from "./admin/Pages/Auth/GetStart";
+// import AuthOutlets from "./admin/Outlets/AuthOutlets";
+// import MainOutlets from "./admin/Outlets/MainOutlets";
+// import AppOutlets from "./admin/Outlets/AppOutlets";
+// import PrivateOutlets from "./admin/Outlets/PrivateOutlets";
+// import Error404 from "./admin/Pages/Error/Error404";
+// import Roles from "./admin/Components/Security/Roles";
+const OTADashboard = lazy(() => import("./admin/Pages/Dashboard/OTADashboard"));
+const Login = lazy(() => import("./admin/Pages/Auth/Login"));
+const GetStart = lazy(() => import("./admin/Pages/Auth/GetStart"));
+const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
+const MainOutlets = lazy(() => import("./admin/Outlets/MainOutlets"));
+const AppOutlets = lazy(() => import("./admin/Outlets/AppOutlets"));
+const PrivateOutlets = lazy(() => import("./admin/Outlets/AppOutlets"));
+const Error404 = lazy(() => import("./admin/Pages/Error/Error404"));
+const Roles = lazy(() => import("./admin/Components/Security/Roles"));
 
 const MainApp = () => {
-  const router = createBrowserRouter([
-    //auth
-    {
-      path: "",
-      element: <AuthOutlets />,
-      children: [
-        {
-          path: "login",
-          element: <Login />,
-        },
-        {
-          path: "get-start",
-          element: <GetStart />,
-        },
-      ],
-    },
+  const { user_data, user_error, user_loading } = useUser();
 
-    // main layout
+  const router = createBrowserRouter([
     {
-      path: "",
-      element: <MainOutlets />,
+      path: "/",
+      element: <AppOutlets />,
       children: [
+        //auth
         {
-          path: "dashboard",
-          element: <OTADashboard />,
+          path: "auth",
+          element: <AuthOutlets />,
+          children: [
+            {
+              path: "login",
+              element: <Login />,
+            },
+          ],
+        },
+
+        // main layout
+        {
+          path: "",
+          element: <PrivateOutlets />,
+          children: [
+            {
+              path: "",
+              element: <GetStart />,
+            },
+            {
+              path: "dashboard",
+              element: <MainOutlets />,
+              children: [
+                {
+                  path: "",
+                  element: <OTADashboard />,
+                },
+                {
+                  path: "roles",
+                  element: <Roles />,
+                },
+              ],
+            },
+          ],
         },
       ],
+      errorElement: <Error404 />,
     },
   ]);
+
   return (
-    <div>
-      <RouterProvider router={router} />
-    </div>
+    <>
+      <Suspense fallback={<ProgressLine loading={user_loading} />}>
+        <RouterProvider router={router} />
+      </Suspense>
+      <ProgressLine loading={user_loading} />
+    </>
   );
 };
 
