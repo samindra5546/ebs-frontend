@@ -28,7 +28,9 @@ const Roles = () => {
     [
       `/api/Role/GetAll?RoleName=${roleName}&PageNumber=${page}&PageSize=${size}`,
     ],
+
     {
+      cacheTime: 0,
       onSuccess: (res) => {
         if (res.isSuccess) {
           setAllRoles(res);
@@ -224,13 +226,19 @@ const Roles = () => {
               </div>
             </div>
             <div className="card-body">
-              <RolesTable
-                allRoles={allRoles}
-                page={page}
-                setPage={setPage}
-                size={size}
-                roleUpdateHandler={roleUpdateHandler}
-              />
+              {allRolesLoading ? (
+                <Loader loading={allRolesLoading} />
+              ) : (
+                <RolesTable
+                  allRoles={allRoles}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  roleUpdateHandler={roleUpdateHandler}
+                  allRolesLoading={allRolesLoading}
+                  refetch={refetch}
+                />
+              )}
             </div>
           </div>
         </div>
