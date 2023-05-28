@@ -6,6 +6,7 @@ import * as yup from "yup";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { basicAxiosInstance } from "../../helper/axiosInterceptor";
 import {
+  getStartedState,
   removeTokens,
   setAccessToken,
   setRefreshToken,

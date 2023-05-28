@@ -26,8 +26,6 @@ const SideBar = () => {
   const { iconHover, sidebarposition, headerposition, sidebarLayout } =
     useContext(ThemeContext);
   const [menuList, setMenuList] = useState([]);
-
-  //menu_data fetching
   const {
     data: menu_data,
     error: menu_error,
