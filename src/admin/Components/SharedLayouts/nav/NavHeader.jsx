@@ -34,7 +34,7 @@ const NavHeader = () => {
         <img
           src={!toggle ? logo1 : logo2}
           className={
-            !toggle ? `width-230 img-fluid mt-2` : `width-40 img-fluid mt-2`
+            !toggle ? `width-180 img-fluid mt-1` : `width-40 img-fluid`
           }
           alt=""
           style={{ transitionDuration: "0.8s" }}
