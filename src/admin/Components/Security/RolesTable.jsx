@@ -1,12 +1,61 @@
-import React from "react";
+import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import CustomPagination from "../SharedLayouts/CustomPagination";
 import { PaginationControl } from "react-bootstrap-pagination-control";
+import globalAxiosInstance from "../../helper/axiosInterceptor";
+import { useMutation } from "@tanstack/react-query";
+import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import CustomLoading from "../SharedLayouts/CustomLoading";
+import Loader from "../SharedLayouts/Loader";
 // import "bootstrap/dist/css/bootstrap.min.css";
 
-const RolesTable = ({ allRoles, page, setPage, size, roleUpdateHandler }) => {
-  console.log(allRoles?.data);
+const RolesTable = ({
+  allRoles,
+  page,
+  setPage,
+  size,
+  roleUpdateHandler,
+  allRolesLoading,
+  refetch,
+}) => {
+  const [roleId, setRoleId] = useState("");
+  // role Delete mutation
+  const { mutate: roleDeleteMutate, isLoading: roleDeleteLoading } =
+    useMutation(
+      (payload) =>
+        globalAxiosInstance.delete(`/api/Role/Delete?RoleId=${roleId}`),
+
+      {
+        enabled: !!roleId,
+        onSuccess: (response) => {
+          if (response.data.isSuccess) {
+            notifySuccess(response.data.message);
+            refetch();
+          } else if (!response.data.isSuccess) {
+            notifyError(response.data.message);
+          }
+        },
+        onError: (errors) => {
+          console.log("error", errors);
+          notifyError(errors.message);
+        },
+      }
+    );
+  const roleDeleteHandler = (id) => {
+    // eslint-disable-next-line no-restricted-globals
+    const confirmed = confirm("Are you sure to delete?");
+    if (id && Boolean(confirmed)) {
+      console.log("yes");
+      setRoleId(id);
+      roleDeleteMutate();
+    } else {
+      console.log("No");
+    }
+  };
+  if (roleDeleteLoading || allRolesLoading) {
+    return <Loader roleDeleteLoading />;
+  }
   return (
     <>
       <Table responsive className="primary-table-bordered table-bordered">
@@ -46,9 +95,14 @@ const RolesTable = ({ allRoles, page, setPage, size, roleUpdateHandler }) => {
                   >
                     <i className="fas fa-pencil-alt"></i>
                   </button>
-                  <Link href="#" className="btn btn-danger shadow btn-xs sharp">
+                  <button
+                    className="btn btn-danger shadow btn-xs sharp"
+                    onClick={() => {
+                      roleDeleteHandler(roleId);
+                    }}
+                  >
                     <i className="fa fa-trash"></i>
-                  </Link>
+                  </button>
                 </div>
               </td>
             </tr>
