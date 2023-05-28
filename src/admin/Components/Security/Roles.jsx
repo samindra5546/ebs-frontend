@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import PageTitle from "../SharedLayouts/PageTitle";
 import { Card, Col, Table } from "react-bootstrap";
@@ -17,18 +17,21 @@ import { useEffect } from "react";
 const Roles = () => {
   const [roleId, setRoleId] = useState("");
   const [singleRole, setSingleRole] = useState({});
+  const searchRef = useRef(null);
 
   //getting roles data
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(6);
-  const [roleName, setRoleName] = useState("a");
+  const [roleName, setRoleName] = useState("");
   const [allRoles, setAllRoles] = useState([]);
 
   const { isLoading: allRolesLoading, refetch } = useQuery(
     [
       `/api/Role/GetAll?RoleName=${roleName}&PageNumber=${page}&PageSize=${size}`,
     ],
+
     {
+      cacheTime: 0,
       onSuccess: (res) => {
         if (res.isSuccess) {
           setAllRoles(res);
@@ -138,6 +141,11 @@ const Roles = () => {
     }
   );
 
+  //search handler
+  const searchHandler = () => {
+    setRoleName(searchRef.current.value);
+  };
+
   return (
     <Fragment>
       <PageTitle activeMenu="Roles" motherMenu="Security" pageContent="Roles" />
@@ -210,27 +218,39 @@ const Roles = () => {
           <div className="card">
             <div className="card-header row">
               <h4 className="card-title col-lg-8">Roles Table</h4>
-              <div className="col-lg-4 d-flex gap-2">
+              <div className="col-lg-4 d-flex gap-2 justify-content-end">
                 <input
                   type="text"
                   className="form-control"
                   id="val-search"
                   name="val-search"
                   placeholder="Search"
+                  ref={searchRef}
                 />
-                <button type="submit" className="btn btn-primary">
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  onClick={() => searchHandler()}
+                >
                   Search
                 </button>
               </div>
             </div>
             <div className="card-body">
-              <RolesTable
-                allRoles={allRoles}
-                page={page}
-                setPage={setPage}
-                size={size}
-                roleUpdateHandler={roleUpdateHandler}
-              />
+              {allRolesLoading ? (
+                <Loader loading={allRolesLoading} />
+              ) : (
+                <RolesTable
+                  allRoles={allRoles}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  roleUpdateHandler={roleUpdateHandler}
+                  allRolesLoading={allRolesLoading}
+                  refetch={refetch}
+                />
+              )}
             </div>
           </div>
         </div>
