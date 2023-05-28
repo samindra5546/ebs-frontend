@@ -168,14 +168,14 @@ const Header = ({ onNote }) => {
                   style={{ width: "150px" }}
                 >
                   <select
-                    className="form-control"
+                    className="form-control form-control-sm"
                     id="val-skill"
                     name="val-skill"
                     onChange={(e) => {
                       setSelectBrnId(e.target.value);
                     }}
                   >
-                    {/* <option value="">Select Branch</option> */}
+                    <option value="">Select Branch</option>
                     {branch?.map(({ branchId, branchName }) => (
                       <option
                         key={branchId}
@@ -192,7 +192,7 @@ const Header = ({ onNote }) => {
                   style={{ width: "150px" }}
                 >
                   <select
-                    className="form-control"
+                    className="form-control form-control-sm"
                     id="val-skill"
                     name="val-skill"
                     onChange={(e) => {
@@ -212,7 +212,7 @@ const Header = ({ onNote }) => {
                   style={{ width: "150px" }}
                 >
                   <select
-                    className="form-control"
+                    className="form-control form-control-sm"
                     id="val-skill"
                     name="val-skill"
                   >
