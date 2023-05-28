@@ -5,7 +5,7 @@ const CustomPagination = ({ page, setPage, previous, next, pagination }) => {
   return (
     <Pagination size="sm" className="m-0">
       <Pagination.Prev
-        disabled={previous}
+        disabled={!previous}
         className=""
         onClick={() => setPage((prev) => prev - 1)}
       />
@@ -21,7 +21,7 @@ const CustomPagination = ({ page, setPage, previous, next, pagination }) => {
       ))}
 
       <Pagination.Next
-        disabled={next}
+        disabled={!next}
         onClick={() => setPage((prev) => prev + 1)}
       />
     </Pagination>

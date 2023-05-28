@@ -2,8 +2,11 @@ import React from "react";
 import { Table } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import CustomPagination from "../SharedLayouts/CustomPagination";
+import { PaginationControl } from "react-bootstrap-pagination-control";
+// import "bootstrap/dist/css/bootstrap.min.css";
 
 const RolesTable = ({ allRoles, page, setPage, size, roleUpdateHandler }) => {
+  console.log(allRoles?.data);
   return (
     <>
       <Table responsive className="primary-table-bordered table-bordered">
@@ -54,7 +57,12 @@ const RolesTable = ({ allRoles, page, setPage, size, roleUpdateHandler }) => {
       </Table>
       <div className="d-flex gap-2 justify-content-between align-items-center">
         <div>
-          <select name="page" id="page" className="form-control">
+          <select
+            defaultValue="10"
+            name="page"
+            id="page"
+            className="form-control"
+          >
             <option value="10">10</option>
             <option value="15">15</option>
             <option value="20">20</option>
@@ -68,6 +76,17 @@ const RolesTable = ({ allRoles, page, setPage, size, roleUpdateHandler }) => {
           previous={allRoles?.data?.hasPreviousPage}
           next={allRoles?.data?.hasNextPage}
         />
+        {/* <PaginationControl
+          page={page}
+          between={1}
+          total={Math.ceil(allRoles?.data?.totalRecords / page)}
+          limit={1}
+          changePage={(page) => {
+            setPage(page);
+            console.log(page);
+          }}
+          ellipsis={1}
+        /> */}
       </div>
     </>
   );

@@ -88,7 +88,6 @@ const Header = ({ onNote }) => {
       cacheTime: 0,
       onSuccess: (branch) => {
         if (Boolean(branch.isSuccess)) {
-          console.log("branch data", branch);
           setBranch(branch.data);
         } else if (!Boolean(branch.isSuccess)) {
           setBranch([]);
@@ -109,7 +108,6 @@ const Header = ({ onNote }) => {
     onSuccess: (module) => {
       if (Boolean(module.isSuccess)) {
         setModule(module.data);
-        console.log("module data", module.data);
       } else if (!Boolean(module.isSuccess)) {
         setModule([]);
         return;

@@ -5,7 +5,7 @@ const ProgressLine = ({ loading }) => {
   return (
     <div
       style={{
-        ".fixed-progress-bar": {
+        ".fixedProgressBar": {
           position: "fixed",
           left: 0,
           top: 0,

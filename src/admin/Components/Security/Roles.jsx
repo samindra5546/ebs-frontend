@@ -12,13 +12,15 @@ import Loader from "../SharedLayouts/Loader";
 import CustomPagination from "../SharedLayouts/CustomPagination";
 import RolesTable from "./RolesTable";
 import { toast } from "react-toastify";
+import { useEffect } from "react";
 
 const Roles = () => {
   const [roleId, setRoleId] = useState("");
   const [singleRole, setSingleRole] = useState({});
+
   //getting roles data
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(4);
+  const [size, setSize] = useState(6);
   const [roleName, setRoleName] = useState("a");
   const [allRoles, setAllRoles] = useState([]);
 
@@ -28,7 +30,6 @@ const Roles = () => {
     ],
     {
       onSuccess: (res) => {
-        console.log(res.isSuccess);
         if (res.isSuccess) {
           setAllRoles(res);
         } else {
@@ -41,7 +42,6 @@ const Roles = () => {
       },
     }
   );
-  console.log(allRoles);
 
   //role create schema
   const role_schema = yup
@@ -50,14 +50,14 @@ const Roles = () => {
     })
     .required();
   // role create mutation
-  const { mutate, isLoading: roleLoading } = useMutation(
+  const { mutate: roleAddMutate, isLoading: roleLoading } = useMutation(
     (payload) => globalAxiosInstance.post("/api/Role/Add", payload),
 
     {
       onSuccess: (response) => {
-        console.log(response);
         if (response.data.isSuccess) {
           notifySuccess(response.data.message);
+          reset();
           refetch();
         } else if (!response.data.isSuccess) {
           notifyError(response.data.message);
@@ -69,17 +69,18 @@ const Roles = () => {
       },
     }
   );
-  // role create mutation
+  // role update mutation
   const { mutate: roleUpdateMutate, isLoading: roleUpdateLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.post("/api/Role/Add", payload),
+      (payload) => globalAxiosInstance.put("/api/Role/Update", payload),
 
       {
         onSuccess: (response) => {
-          console.log(response);
           if (response.data.isSuccess) {
             notifySuccess(response.data.message);
             refetch();
+            reset();
+            setRoleId("");
           } else if (!response.data.isSuccess) {
             notifyError(response.data.message);
           }
@@ -90,38 +91,52 @@ const Roles = () => {
         },
       }
     );
-  // role create form
+
+  // role submit form
   const {
     register,
     handleSubmit,
+    setValue,
+    reset,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(role_schema),
   });
+
   const onSubmit = (data) => {
-    mutate(data);
+    if (roleId) {
+      roleUpdateMutate({
+        id: roleId,
+        roleName: data.roleName,
+      });
+    } else {
+      roleAddMutate(data);
+    }
+  };
+  // role update handler
+  const roleUpdateHandler = (id) => {
+    setRoleId(id);
   };
   // getting single role
-  // const { isLoading: singleRoleLoading } = useQuery(
-  //   [`/api/Role/Get?RoleId=${roleId}`, roleId],
-  //   {
-  //     onSuccess: (res) => {
-  //       console.log(res);
-  //       if (res.isSuccess) {
-  //         // setSingleRole(res);
-  //       } else {
-  //         toast.error(res.message);
-  //       }
-  //     },
-  //     onError: (error) => {
-  //       console.log(error);
-  //       toast.error("Unexpected Error");
-  //     },
-  //   }
-  // );
-  const roleUpdateHandler = (id) => {
-    setSingleRole(id);
-  };
+  const { isLoading: singleRoleLoading } = useQuery(
+    [`/api/Role/Get?RoleId=${roleId}`, roleId],
+
+    {
+      enabled: !!roleId,
+      onSuccess: (res) => {
+        if (res.isSuccess) {
+          setValue("roleName", res.data.roleName);
+          setSingleRole(res.data);
+        } else {
+          toast.error(res.message);
+        }
+      },
+      onError: (error) => {
+        console.log(error);
+        toast.error("Unexpected Error");
+      },
+    }
+  );
 
   return (
     <Fragment>
@@ -169,16 +184,19 @@ const Roles = () => {
                       </div>
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          <button
-                            type="submit"
-                            className="btn btn-primary"
-                            disabled={roleLoading}
-                          >
-                            {roleLoading ? `Saving...` : "Save"}
-                          </button>
-                          <button type="submit" className="btn btn-primary">
-                            Update
-                          </button>
+                          {!roleId ? (
+                            <button
+                              type="submit"
+                              className="btn btn-primary"
+                              disabled={roleLoading}
+                            >
+                              {roleLoading ? `Saving...` : "Save"}
+                            </button>
+                          ) : (
+                            <button type="submit" className="btn btn-primary">
+                              Update
+                            </button>
+                          )}
                         </div>
                       </div>
                     </div>
