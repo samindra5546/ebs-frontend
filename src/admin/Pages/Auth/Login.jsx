@@ -6,6 +6,7 @@ import * as yup from "yup";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { basicAxiosInstance } from "../../helper/axiosInterceptor";
 import {
+  getStartedState,
   removeTokens,
   setAccessToken,
   setRefreshToken,
@@ -48,7 +49,6 @@ const Login = () => {
 
     {
       onSuccess: (response) => {
-        console.log(response);
         if (response.data.isSuccess) {
           setAccessToken(response.data.data.jwtToken);
           setRefreshToken(response.data.data.refreshToken);

@@ -88,7 +88,6 @@ const Header = ({ onNote }) => {
       cacheTime: 0,
       onSuccess: (branch) => {
         if (Boolean(branch.isSuccess)) {
-          console.log("branch data", branch);
           setBranch(branch.data);
         } else if (!Boolean(branch.isSuccess)) {
           setBranch([]);
@@ -109,7 +108,6 @@ const Header = ({ onNote }) => {
     onSuccess: (module) => {
       if (Boolean(module.isSuccess)) {
         setModule(module.data);
-        console.log("module data", module.data);
       } else if (!Boolean(module.isSuccess)) {
         setModule([]);
         return;
@@ -168,14 +166,14 @@ const Header = ({ onNote }) => {
                   style={{ width: "150px" }}
                 >
                   <select
-                    className="form-control"
+                    className="form-control form-control-sm"
                     id="val-skill"
                     name="val-skill"
                     onChange={(e) => {
                       setSelectBrnId(e.target.value);
                     }}
                   >
-                    {/* <option value="">Select Branch</option> */}
+                    <option value="">Select Branch</option>
                     {branch?.map(({ branchId, branchName }) => (
                       <option
                         key={branchId}
@@ -192,7 +190,7 @@ const Header = ({ onNote }) => {
                   style={{ width: "150px" }}
                 >
                   <select
-                    className="form-control"
+                    className="form-control form-control-sm"
                     id="val-skill"
                     name="val-skill"
                     onChange={(e) => {
@@ -212,7 +210,7 @@ const Header = ({ onNote }) => {
                   style={{ width: "150px" }}
                 >
                   <select
-                    className="form-control"
+                    className="form-control form-control-sm"
                     id="val-skill"
                     name="val-skill"
                   >
