@@ -245,6 +245,7 @@ const Roles = () => {
                   page={page}
                   setPage={setPage}
                   size={size}
+                  setSize={setSize}
                   roleUpdateHandler={roleUpdateHandler}
                   allRolesLoading={allRolesLoading}
                   refetch={refetch}

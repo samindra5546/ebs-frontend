@@ -15,6 +15,7 @@ const RolesTable = ({
   page,
   setPage,
   size,
+  setSize,
   roleUpdateHandler,
   allRolesLoading,
   refetch,
@@ -46,11 +47,10 @@ const RolesTable = ({
     // eslint-disable-next-line no-restricted-globals
     const confirmed = confirm("Are you sure to delete?");
     if (id && Boolean(confirmed)) {
-      console.log("yes");
       setRoleId(id);
       roleDeleteMutate();
     } else {
-      console.log("No");
+      setRoleId("");
     }
   };
   if (roleDeleteLoading || allRolesLoading) {
@@ -116,11 +116,12 @@ const RolesTable = ({
             name="page"
             id="page"
             className="form-control"
+            onChange={(e) => setSize(e.target.value)}
           >
-            <option value="10">10</option>
-            <option value="15">15</option>
-            <option value="20">20</option>
-            <option value="25">25</option>
+            <option value={5}>5</option>
+            <option value={10}>10</option>
+            <option value={15}>15</option>
+            <option value={20}>20</option>
           </select>
         </div>
         <CustomPagination
