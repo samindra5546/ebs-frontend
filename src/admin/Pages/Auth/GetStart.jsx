@@ -168,13 +168,11 @@ const GetStart = () => {
                       <div className="login-form style-2">
                         <div className="card-body">
                           <div className="logo-header">
-                            <Link to="/login" className="logo">
-                              <img
-                                src={logo}
-                                alt=""
-                                className="width-230 mCS_img_loaded"
-                              />
-                            </Link>
+                            <img
+                              src={logo}
+                              alt=""
+                              className="width-230 mCS_img_loaded"
+                            />
                           </div>
                           <nav className="nav nav-tabs border-bottom-0">
                             <div
@@ -220,7 +218,10 @@ const GetStart = () => {
                                           organizationId,
                                           organizationName,
                                         }) => (
-                                          <option value={organizationId}>
+                                          <option
+                                            value={organizationId}
+                                            key={organizationId}
+                                          >
                                             {organizationName}
                                           </option>
                                         )
