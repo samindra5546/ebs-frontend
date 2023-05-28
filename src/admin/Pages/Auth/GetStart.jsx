@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 
 // hook form
@@ -20,40 +20,26 @@ const GetStart = () => {
   const [organization, setOrganization] = useState([]);
   const [company, setCompany] = useState([]);
   const [branch, setBranch] = useState([]);
-  // console.log("org", organization);
-  // console.log("com", company);
-  // console.log("br", branch);
+  const { state_value } = getStartedState();
+
+  const userId = user_data?.data?.userId;
 
   const [selectOrgId, setSelectOrgId] = useState("");
   const [selectComId, setSelectComId] = useState("");
   const [selectBrnId, setSelectBrnId] = useState("");
 
-  // const newValue = organization?.map((item) => item?.organizationId);
-  // const get_started_schema = yup
-  //   .object({
-  //     organizationId: yup
-  //       .mixed()
-  //       // .oneOf(newValue)
-  //       .required("Organization is required"),
-  //     companyId: yup.string().required("Company is required"),
-  //     branchId: yup.string().required("Branch is required"),
-  //   })
-  //   .required();
+  useEffect(() => {
+    setSelectOrgId(state_value?.organizationId);
+    setSelectComId(state_value?.companyId);
+    setSelectBrnId(state_value?.branchId);
+  }, [
+    userId,
+    state_value?.branchId,
+    state_value?.companyId,
+    state_value?.organizationId,
+  ]);
 
-  // hook form start
-  // const {
-  //   register,
-  //   setValue,
-  //   handleSubmit,
-  //   formState: { errors },
-  // } = useForm({
-  //   mode: "onChange",
-  //   resolver: yupResolver(get_started_schema),
-  // });
-  // const onSubmit = (data) => {
-  //   console.log(data);
-  //   console.log(errors);
-  // };
+
 
   //organization_data fetching
   const {
@@ -61,22 +47,19 @@ const GetStart = () => {
     error: organization_error,
     isFetching: organization_fetching,
     isLoading: organization_loading,
-  } = useQuery(
-    [`/api/Organization/GetByUserId?userId=${user_data?.data?.userId}`],
-    {
-      cacheTime: 0,
-      onSuccess: (data) => {
-        if (Boolean(data.isSuccess)) {
-          return setOrganization(data.data);
-        } else if (!Boolean(data.isSuccess)) {
-          return setSelectComId("");
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-      },
-    }
-  );
+  } = useQuery([`/api/Organization/GetByUserId?userId=${userId}`, userId], {
+    cacheTime: 0,
+    onSuccess: (data) => {
+      if (Boolean(data.isSuccess)) {
+        return setOrganization(data.data);
+      } else if (!Boolean(data.isSuccess)) {
+        return setSelectComId("");
+      }
+    },
+    onError: (error) => {
+      console.log(error);
+    },
+  });
 
   //company_data fetching
   const {
@@ -86,7 +69,7 @@ const GetStart = () => {
     isLoading: companyLoading,
   } = useQuery(
     [
-      `/api/Company/GetByUserIdAndOrgId?UserId=${user_data?.data?.userId}&OrganizationId=${selectOrgId}`,
+      `/api/Company/GetByUserIdAndOrgId?UserId=${userId}&OrganizationId=${selectOrgId}`,
       selectOrgId,
     ],
     {
@@ -111,7 +94,7 @@ const GetStart = () => {
     isLoading: branchLoading,
   } = useQuery(
     [
-      `/api/Branch/GetByUserIdAndCompanyId?UserId=${user_data?.data?.userId}&CompanyId=${selectComId}`,
+      `/api/Branch/GetByUserIdAndCompanyId?UserId=${userId}&CompanyId=${selectComId}`,
       selectComId,
     ],
     {
@@ -141,7 +124,7 @@ const GetStart = () => {
 
   return (
     <>
-      {Boolean(user_data?.data?.userId) ? (
+      {Boolean(userId) ? (
         <div className="page-wraper">
           <div className="browse-job login-style3">
             <div
@@ -221,6 +204,12 @@ const GetStart = () => {
                                           <option
                                             value={organizationId}
                                             key={organizationId}
+                                            selected={
+                                              organizationId ===
+                                              parseInt(
+                                                state_value?.organizationId
+                                              )
+                                            }
                                           >
                                             {organizationName}
                                           </option>
@@ -250,6 +239,10 @@ const GetStart = () => {
                                             <option
                                               key={companyId}
                                               value={companyId}
+                                              selected={
+                                                companyId ===
+                                                parseInt(state_value?.companyId)
+                                              }
                                             >
                                               {companyName}
                                             </option>
@@ -278,6 +271,10 @@ const GetStart = () => {
                                           <option
                                             key={branchId}
                                             value={branchId}
+                                            selected={
+                                              branchId ===
+                                              parseInt(state_value?.branchId)
+                                            }
                                           >
                                             {branchName}
                                           </option>
