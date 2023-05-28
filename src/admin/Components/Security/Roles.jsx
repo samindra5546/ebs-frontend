@@ -14,6 +14,8 @@ import RolesTable from "./RolesTable";
 import { toast } from "react-toastify";
 
 const Roles = () => {
+  const [roleId, setRoleId] = useState("");
+  const [singleRole, setSingleRole] = useState({});
   //getting roles data
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(4);
@@ -67,6 +69,27 @@ const Roles = () => {
       },
     }
   );
+  // role create mutation
+  const { mutate: roleUpdateMutate, isLoading: roleUpdateLoading } =
+    useMutation(
+      (payload) => globalAxiosInstance.post("/api/Role/Add", payload),
+
+      {
+        onSuccess: (response) => {
+          console.log(response);
+          if (response.data.isSuccess) {
+            notifySuccess(response.data.message);
+            refetch();
+          } else if (!response.data.isSuccess) {
+            notifyError(response.data.message);
+          }
+        },
+        onError: (errors) => {
+          console.log("error", errors);
+          notifyError(errors.message);
+        },
+      }
+    );
   // role create form
   const {
     register,
@@ -77,6 +100,27 @@ const Roles = () => {
   });
   const onSubmit = (data) => {
     mutate(data);
+  };
+  // getting single role
+  // const { isLoading: singleRoleLoading } = useQuery(
+  //   [`/api/Role/Get?RoleId=${roleId}`, roleId],
+  //   {
+  //     onSuccess: (res) => {
+  //       console.log(res);
+  //       if (res.isSuccess) {
+  //         // setSingleRole(res);
+  //       } else {
+  //         toast.error(res.message);
+  //       }
+  //     },
+  //     onError: (error) => {
+  //       console.log(error);
+  //       toast.error("Unexpected Error");
+  //     },
+  //   }
+  // );
+  const roleUpdateHandler = (id) => {
+    setSingleRole(id);
   };
 
   return (
@@ -167,6 +211,7 @@ const Roles = () => {
                 page={page}
                 setPage={setPage}
                 size={size}
+                roleUpdateHandler={roleUpdateHandler}
               />
             </div>
           </div>

@@ -3,7 +3,7 @@ import { Table } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import CustomPagination from "../SharedLayouts/CustomPagination";
 
-const RolesTable = ({ allRoles, page, setPage, size }) => {
+const RolesTable = ({ allRoles, page, setPage, size, roleUpdateHandler }) => {
   return (
     <>
       <Table responsive className="primary-table-bordered table-bordered">
@@ -20,7 +20,7 @@ const RolesTable = ({ allRoles, page, setPage, size }) => {
           </tr>
         </thead>
         <tbody>
-          {allRoles?.data?.data?.map(({ roleName, isActive }, idx) => (
+          {allRoles?.data?.data?.map(({ roleName, isActive, roleId }, idx) => (
             <tr key={idx}>
               <th>{(page - 1) * size + (idx + 1)}</th>
               <td>{roleName}</td>
@@ -37,12 +37,12 @@ const RolesTable = ({ allRoles, page, setPage, size }) => {
               </td>
               <td>
                 <div className="d-flex">
-                  <Link
-                    href="#"
+                  <button
+                    onClick={() => roleUpdateHandler(roleId)}
                     className="btn btn-primary shadow btn-xs sharp me-1"
                   >
                     <i className="fas fa-pencil-alt"></i>
-                  </Link>
+                  </button>
                   <Link href="#" className="btn btn-danger shadow btn-xs sharp">
                     <i className="fa fa-trash"></i>
                   </Link>
