@@ -53,9 +53,9 @@ const RolesTable = ({
       setRoleId("");
     }
   };
-  if (roleDeleteLoading || allRolesLoading) {
-    return <Loader roleDeleteLoading />;
-  }
+  // if (roleDeleteLoading || allRolesLoading) {
+  //   return <Loader roleDeleteLoading />;
+  // }
   return (
     <>
       <Table responsive className="primary-table-bordered table-bordered">
@@ -72,51 +72,66 @@ const RolesTable = ({
           </tr>
         </thead>
         <tbody>
-          {allRoles?.data?.data?.map(({ roleName, isActive, roleId }, idx) => (
-            <tr key={idx}>
-              <th>{(page - 1) * size + (idx + 1)}</th>
-              <td>{roleName}</td>
-              <td>
-                {isActive ? (
-                  <div className="d-flex align-items-center">
-                    <i className="fa fa-circle text-success me-1"></i> Active
-                  </div>
-                ) : (
-                  <div className="d-flex align-items-center">
-                    <i className="fa fa-circle text-danger me-1"></i> Inactive
-                  </div>
-                )}
-              </td>
-              <td>
-                <div className="d-flex">
-                  <button
-                    onClick={() => roleUpdateHandler(roleId)}
-                    className="btn btn-primary shadow btn-xs sharp me-1"
-                  >
-                    <i className="fas fa-pencil-alt"></i>
-                  </button>
-                  <button
-                    className="btn btn-danger shadow btn-xs sharp"
-                    onClick={() => {
-                      roleDeleteHandler(roleId);
-                    }}
-                  >
-                    <i className="fa fa-trash"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          ))}
+          {Boolean(allRolesLoading) ? (
+            <Loader allRolesLoading />
+          ) : (
+            allRoles?.data?.data?.map(
+              ({ roleName, isActive, roleId: role_id }, idx) => (
+                <tr key={idx}>
+                  <th>{(page - 1) * size + (idx + 1)}</th>
+                  <td>{roleName}</td>
+                  <td>
+                    {isActive ? (
+                      <div className="d-flex align-items-center">
+                        <i className="fa fa-circle text-success me-1"></i>{" "}
+                        Active
+                      </div>
+                    ) : (
+                      <div className="d-flex align-items-center">
+                        <i className="fa fa-circle text-danger me-1"></i>{" "}
+                        Inactive
+                      </div>
+                    )}
+                  </td>
+                  <td>
+                    <div className="d-flex">
+                      <button
+                        onClick={() => roleUpdateHandler(role_id)}
+                        className="btn btn-primary shadow btn-xs sharp me-1"
+                      >
+                        <i className="fas fa-pencil-alt"></i>
+                      </button>
+                      {Boolean(roleDeleteLoading && roleId === role_id) ? (
+                        <Loader roleDeleteLoading />
+                      ) : (
+                        <button
+                          className="btn btn-danger shadow btn-xs sharp"
+                          onClick={() => {
+                            roleDeleteHandler(role_id);
+                          }}
+                        >
+                          <i className="fa fa-trash"></i>
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              )
+            )
+          )}
         </tbody>
       </Table>
       <div className="d-flex gap-2 justify-content-between align-items-center">
         <div>
           <select
-            defaultValue="10"
+            defaultValue=""
             name="page"
             id="page"
             className="form-control"
-            onChange={(e) => setSize(e.target.value)}
+            onChange={(e) => {
+              setSize(e.target.value);
+              setPage(1);
+            }}
           >
             <option value={5}>5</option>
             <option value={10}>10</option>
