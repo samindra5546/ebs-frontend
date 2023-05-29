@@ -39,8 +39,6 @@ const GetStart = () => {
     state_value?.organizationId,
   ]);
 
-
-
   //organization_data fetching
   const {
     data: organization_data,
@@ -192,6 +190,7 @@ const GetStart = () => {
                                         setSelectOrgId(e.target.value);
                                       }}
                                       required
+                                      defaultValue={""}
                                     >
                                       <option value="">
                                         Select Organization
@@ -231,6 +230,7 @@ const GetStart = () => {
                                         setSelectComId(e.target.value)
                                       }
                                       required
+                                      defaultValue={""}
                                     >
                                       <option value="">Select Company</option>
                                       {company &&
@@ -264,6 +264,7 @@ const GetStart = () => {
                                       onChange={(e) =>
                                         setSelectBrnId(e.target.value)
                                       }
+                                      defaultValue={""}
                                     >
                                       <option value="">Select Branch</option>
                                       {branch?.map(
@@ -304,16 +305,14 @@ const GetStart = () => {
                           <div className=" bottom-footer clearfix m-t10 m-b20 row text-center">
                             <div className="col-lg-12 text-center">
                               <span>
-                                {" "}
                                 © Copyright by
                                 <a
                                   href="/"
                                   // target="_blank"
                                   // rel="noreferrer"
                                 >
-                                  {" "}
-                                  First Trip{" "}
-                                </a>{" "}
+                                  First Trip
+                                </a>
                                 All rights reserved.
                               </span>
                             </div>
