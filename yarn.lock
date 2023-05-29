@@ -3607,7 +3607,7 @@ bootstrap@^4.3.0:
 
 bootstrap@^5.2.1:
   version "5.2.3"
-  resolved "https://registry.yarnpkg.com/bootstrap/-/bootstrap-5.2.3.tgz#54739f4414de121b9785c5da3c87b37ff008322b"
+  resolved "https://registry.npmjs.org/bootstrap/-/bootstrap-5.2.3.tgz"
   integrity sha512-cEKPM+fwb3cT8NzQZYEu4HilJ3anCrWqh3CHAok1p9jXqMPsPTBhU25fBckEJHJ/p+tTxTFTsFQGM+gaHpi3QQ==
 
 brace-expansion@^1.1.7:
@@ -9236,7 +9236,7 @@ react-bootstrap-daterangepicker@^8.0.0:
 
 react-bootstrap-pagination-control@^1.0.5:
   version "1.0.5"
-  resolved "https://registry.yarnpkg.com/react-bootstrap-pagination-control/-/react-bootstrap-pagination-control-1.0.5.tgz#8b6117d7856e7ea5e396c7aa3f10e2adb5c9422c"
+  resolved "https://registry.npmjs.org/react-bootstrap-pagination-control/-/react-bootstrap-pagination-control-1.0.5.tgz"
   integrity sha512-6OW9NUz0CAYLZ3hBEBWkxEgHggGo/RcxW+Owo0D2FUkgwtWyDEH40gSwZf0hX3r36vl5WfOg1VYkzLPMv3Rqbw==
   dependencies:
     bootstrap "^5.2.1"
