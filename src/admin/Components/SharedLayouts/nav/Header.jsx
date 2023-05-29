@@ -172,8 +172,8 @@ const Header = ({ onNote }) => {
                     onChange={(e) => {
                       setSelectBrnId(e.target.value);
                     }}
+                    defaultValue={""}
                   >
-                    <option value="">Select Branch</option>
                     {branch?.map(({ branchId, branchName }) => (
                       <option
                         key={branchId}
@@ -196,6 +196,7 @@ const Header = ({ onNote }) => {
                     onChange={(e) => {
                       setSelectModId(e.target.value);
                     }}
+                    defaultValue={""}
                   >
                     <option value="">Select Module</option>
                     {module?.map(({ id, name }) => (
@@ -213,6 +214,7 @@ const Header = ({ onNote }) => {
                     className="form-control form-control-sm"
                     id="val-skill"
                     name="val-skill"
+                    defaultValue={""}
                   >
                     <option value="">Select Service</option>
                     {services?.map(({ id, name }) => (

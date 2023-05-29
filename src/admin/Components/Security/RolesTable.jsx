@@ -8,6 +8,7 @@ import { useMutation } from "@tanstack/react-query";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import CustomLoading from "../SharedLayouts/CustomLoading";
 import Loader from "../SharedLayouts/Loader";
+import ConfirmModal from "../SharedLayouts/ConfirmModal";
 // import "bootstrap/dist/css/bootstrap.min.css";
 
 const RolesTable = ({
@@ -20,6 +21,7 @@ const RolesTable = ({
   allRolesLoading,
   refetch,
 }) => {
+  const [open, setOpen] = useState(false);
   const [roleId, setRoleId] = useState("");
   // role Delete mutation
   const { mutate: roleDeleteMutate, isLoading: roleDeleteLoading } =
@@ -45,10 +47,10 @@ const RolesTable = ({
     );
   const roleDeleteHandler = (id) => {
     // eslint-disable-next-line no-restricted-globals
-    const confirmed = confirm("Are you sure to delete?");
-    if (id && Boolean(confirmed)) {
+    // const confirmed = confirm("Are you sure to delete?");
+    setOpen(true);
+    if (id) {
       setRoleId(id);
-      roleDeleteMutate();
     } else {
       setRoleId("");
     }
@@ -58,27 +60,41 @@ const RolesTable = ({
   // }
   return (
     <>
-      <Table responsive className="primary-table-bordered table-bordered">
-        <thead className="thead-primary">
-          <tr>
-            <th scope="col" className="w-25">
-              SL
-            </th>
-            <th scope="col">Role Name</th>
-            <th scope="col">Status</th>
-            <th scope="col" className="w-25">
-              Action
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {Boolean(allRolesLoading) ? (
-            <Loader allRolesLoading />
-          ) : (
-            allRoles?.data?.data?.map(
+      {open && (
+        <ConfirmModal
+          msg={"Are you sure to delete this?"}
+          setOpen={setOpen}
+          mutate={roleDeleteMutate}
+        />
+      )}
+      {Boolean(allRolesLoading) ? (
+        <Loader allRolesLoading />
+      ) : (
+        <Table responsive className="primary-table-bordered table-bordered">
+          <thead className="thead-primary">
+            <tr>
+              <th scope="col" className="text-center">
+                SL
+              </th>
+              <th scope="col" className="w-50">
+                Role Name
+              </th>
+              <th scope="col" className="">
+                Status
+              </th>
+              <th scope="col" className="text-center">
+                Action
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {allRoles?.data?.data?.map(
               ({ roleName, isActive, roleId: role_id }, idx) => (
                 <tr key={idx}>
-                  <th>{(page - 1) * size + (idx + 1)}</th>
+                  <th className="text-center">
+                    {(page - 1) * size + (idx + 1)}
+                  </th>
                   <td>{roleName}</td>
                   <td>
                     {isActive ? (
@@ -94,7 +110,7 @@ const RolesTable = ({
                     )}
                   </td>
                   <td>
-                    <div className="d-flex">
+                    <div className="d-flex gap-1 justify-content-center">
                       <button
                         onClick={() => roleUpdateHandler(role_id)}
                         className="btn btn-primary shadow btn-xs sharp me-1"
@@ -117,10 +133,10 @@ const RolesTable = ({
                   </td>
                 </tr>
               )
-            )
-          )}
-        </tbody>
-      </Table>
+            )}
+          </tbody>
+        </Table>
+      )}
       <div className="d-flex gap-2 justify-content-between align-items-center">
         <div>
           <select
