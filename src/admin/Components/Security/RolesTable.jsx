@@ -9,6 +9,7 @@ import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import CustomLoading from "../SharedLayouts/CustomLoading";
 import Loader from "../SharedLayouts/Loader";
 import ConfirmModal from "../SharedLayouts/ConfirmModal";
+import ReactPagination from "../SharedLayouts/ReactPagination";
 // import "bootstrap/dist/css/bootstrap.min.css";
 
 const RolesTable = ({
@@ -23,6 +24,7 @@ const RolesTable = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [roleId, setRoleId] = useState("");
+
   // role Delete mutation
   const { mutate: roleDeleteMutate, isLoading: roleDeleteLoading } =
     useMutation(
@@ -162,6 +164,11 @@ const RolesTable = ({
           previous={allRoles?.data?.hasPreviousPage}
           next={allRoles?.data?.hasNextPage}
         />
+        {/* <ReactPagination
+          pageCount={allRoles?.data?.totalPages}
+          page={page}
+          setPage={setPage}
+        /> */}
         {/* <PaginationControl
           page={page}
           between={1}

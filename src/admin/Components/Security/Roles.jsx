@@ -1,18 +1,13 @@
 import React, { Fragment, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import PageTitle from "../SharedLayouts/PageTitle";
-import { Card, Col, Table } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
-import Loader from "../SharedLayouts/Loader";
-import CustomPagination from "../SharedLayouts/CustomPagination";
 import RolesTable from "./RolesTable";
 import { toast } from "react-toastify";
-import { useEffect } from "react";
 
 const Roles = () => {
   const [roleId, setRoleId] = useState("");
@@ -21,7 +16,7 @@ const Roles = () => {
 
   //getting roles data
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(5);
+  const [size, setSize] = useState(6);
   const [roleName, setRoleName] = useState("");
   const [allRoles, setAllRoles] = useState([]);
 
