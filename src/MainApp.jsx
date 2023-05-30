@@ -1,9 +1,8 @@
 import React, { lazy, Suspense } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import useUser from "./hooks/useUser";
-import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
-import NProgress from "nprogress";
 import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
+import Modules from "./admin/Components/Security/Modules";
 // import Login from "./admin/Pages/Auth/Login";
 // import GetStart from "./admin/Pages/Auth/GetStart";
 // import AuthOutlets from "./admin/Outlets/AuthOutlets";
@@ -23,7 +22,7 @@ const Error404 = lazy(() => import("./admin/Pages/Error/Error404"));
 const Roles = lazy(() => import("./admin/Components/Security/Roles"));
 
 const MainApp = () => {
-  const { user_data, user_error, user_loading } = useUser();
+  const { user_loading } = useUser();
 
   const router = createBrowserRouter([
     {
@@ -62,6 +61,10 @@ const MainApp = () => {
                 {
                   path: "roles",
                   element: <Roles />,
+                },
+                {
+                  path: "module",
+                  element: <Modules />,
                 },
               ],
             },

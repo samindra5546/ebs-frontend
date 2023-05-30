@@ -1,0 +1,262 @@
+import React, { Fragment, useRef, useState } from "react";
+import PageTitle from "../SharedLayouts/PageTitle";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import globalAxiosInstance from "../../helper/axiosInterceptor";
+import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import { toast } from "react-toastify";
+import ModuleTable from "./ModuleTable";
+
+const Modules = () => {
+  const [moduleId, setModuleId] = useState("");
+  const [singleModule, setSingleModule] = useState({});
+  const searchRef = useRef(null);
+
+  //getting modules data
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(6);
+  const [moduleName, setModuleName] = useState("");
+  const [allModules, setAllModules] = useState([]);
+
+  const { isLoading: allModulesLoading, refetch } = useQuery(
+    [
+      `/api/Module/GetAll?ModuleName=${moduleName}&PageNumber=${page}&PageSize=${size}`,
+    ],
+
+    {
+      cacheTime: 0,
+      onSuccess: (res) => {
+        if (res.isSuccess) {
+          setAllModules(res);
+        } else {
+          toast.error(res.message);
+        }
+      },
+      onError: (error) => {
+        console.log(error);
+        toast.error("Unexpected Error");
+      },
+    }
+  );
+
+  //Module create schema
+  const module_schema = yup
+    .object({
+      moduleName: yup.string().required("Module is required"),
+    })
+    .required();
+
+  // Module create mutation
+  const { mutate: moduleAddMutate, isLoading: moduleLoading } = useMutation(
+    (payload) => globalAxiosInstance.post("/api/Module/Add", payload),
+
+    {
+      onSuccess: (response) => {
+        if (response.data.isSuccess) {
+          notifySuccess(response.data.message);
+          reset();
+          refetch();
+        } else if (!response.data.isSuccess) {
+          notifyError(response.data.message);
+        }
+      },
+      onError: (errors) => {
+        console.log("error", errors);
+        notifyError(errors.message);
+      },
+    }
+  );
+  // Module update mutation
+  const { mutate: moduleUpdateMutate, isLoading: moduleUpdateLoading } =
+    useMutation(
+      (payload) => globalAxiosInstance.put("/api/Module/Update", payload),
+
+      {
+        onSuccess: (response) => {
+          if (response.data.isSuccess) {
+            notifySuccess(response.data.message);
+            refetch();
+            reset();
+            setModuleId("");
+          } else if (!response.data.isSuccess) {
+            notifyError(response.data.message);
+          }
+        },
+        onError: (errors) => {
+          console.log("error", errors);
+          notifyError(errors.message);
+        },
+      }
+    );
+
+  // Module submit form
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(module_schema),
+  });
+
+  const onSubmit = (data) => {
+    if (moduleId) {
+      moduleUpdateMutate({
+        id: moduleId,
+        moduleName: data.moduleName,
+      });
+    } else {
+      moduleAddMutate(data);
+    }
+  };
+  // Module update handler
+  const moduleUpdateHandler = (id) => {
+    setModuleId(id);
+  };
+  // getting single Module
+  const { isLoading: singleModuleLoading } = useQuery(
+    [`/api/Module/Get?ModuleId=${moduleId}`, moduleId],
+
+    {
+      enabled: !!moduleId,
+      onSuccess: (res) => {
+        if (res.isSuccess) {
+          setValue("moduleName", res.data.moduleName);
+          setSingleModule(res.data);
+        } else {
+          toast.error(res.message);
+        }
+      },
+      onError: (error) => {
+        console.log(error);
+        toast.error("Unexpected Error");
+      },
+    }
+  );
+
+  //search handler
+  const searchHandler = () => {
+    setModuleName(searchRef.current.value);
+  };
+
+  return (
+    <Fragment>
+      <PageTitle
+        activeMenu="Module"
+        motherMenu="Security"
+        pageContent="Module"
+      />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header">
+              <h4 className="card-title">Module</h4>
+            </div>
+            <div className="card-body">
+              <div className="form-validation">
+                <form
+                  className="form-valide"
+                  action="#"
+                  method="post"
+                  onSubmit={handleSubmit(onSubmit)}
+                >
+                  <div className="row">
+                    <div className="col-xl-6">
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-modulename"
+                        >
+                          Module Name
+                          <span className="text-danger">*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-modulename"
+                            name="val-modulename"
+                            placeholder="Enter module name"
+                            {...register("moduleName")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.moduleName?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row gap-2">
+                        <div className="col-lg-8 ms-auto d-flex gap-1">
+                          {!moduleId ? (
+                            <button
+                              type="submit"
+                              className="btn btn-primary"
+                              disabled={moduleLoading}
+                            >
+                              {moduleLoading ? `Saving...` : "Save"}
+                            </button>
+                          ) : (
+                            <button
+                              type="submit"
+                              className="btn btn-primary"
+                              disabled={moduleUpdateLoading}
+                            >
+                              {moduleUpdateLoading ? "Updating..." : "Update"}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header row">
+              <h4 className="card-title col-lg-8">Module Table</h4>
+              <div className="col-lg-4 d-flex gap-2 justify-content-end">
+                <input
+                  type="text"
+                  className="form-control"
+                  id="val-search"
+                  name="val-search"
+                  placeholder="Search"
+                  ref={searchRef}
+                />
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  onClick={() => searchHandler()}
+                >
+                  Search
+                </button>
+              </div>
+            </div>
+            <div className="card-body">
+              <ModuleTable
+                allModules={allModules}
+                page={page}
+                setPage={setPage}
+                size={size}
+                setSize={setSize}
+                moduleUpdateHandler={moduleUpdateHandler}
+                allModulesLoading={allModulesLoading}
+                refetch={refetch}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </Fragment>
+  );
+};
+
+export default Modules;
