@@ -167,7 +167,7 @@ const Roles = () => {
                           htmlFor="val-rolename"
                         >
                           Role Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
                           <input

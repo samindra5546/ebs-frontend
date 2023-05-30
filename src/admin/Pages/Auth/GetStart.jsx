@@ -21,6 +21,7 @@ const GetStart = () => {
   const [company, setCompany] = useState([]);
   const [branch, setBranch] = useState([]);
   const { state_value } = getStartedState();
+  console.log(organization);
 
   const userId = user_data?.data?.userId;
 
@@ -195,25 +196,20 @@ const GetStart = () => {
                                       <option value="">
                                         Select Organization
                                       </option>
-                                      {organization?.map(
-                                        ({
-                                          organizationId,
-                                          organizationName,
-                                        }) => (
-                                          <option
-                                            value={organizationId}
-                                            key={organizationId}
-                                            selected={
-                                              organizationId ===
-                                              parseInt(
-                                                state_value?.organizationId
-                                              )
-                                            }
-                                          >
-                                            {organizationName}
-                                          </option>
-                                        )
-                                      )}
+                                      {organization?.map(({ id, name }) => (
+                                        <option
+                                          value={id}
+                                          key={id}
+                                          selected={
+                                            id ===
+                                            parseInt(
+                                              state_value?.organizationId
+                                            )
+                                          }
+                                        >
+                                          {name}
+                                        </option>
+                                      ))}
                                     </select>
 
                                     <p className="text-danger">
@@ -234,20 +230,18 @@ const GetStart = () => {
                                     >
                                       <option value="">Select Company</option>
                                       {company &&
-                                        company?.map(
-                                          ({ companyId, companyName }) => (
-                                            <option
-                                              key={companyId}
-                                              value={companyId}
-                                              selected={
-                                                companyId ===
-                                                parseInt(state_value?.companyId)
-                                              }
-                                            >
-                                              {companyName}
-                                            </option>
-                                          )
-                                        )}
+                                        company?.map(({ id, name }) => (
+                                          <option
+                                            key={id}
+                                            value={id}
+                                            selected={
+                                              id ===
+                                              parseInt(state_value?.companyId)
+                                            }
+                                          >
+                                            {name}
+                                          </option>
+                                        ))}
                                     </select>
                                   </div>
                                   <p className="text-danger">
@@ -267,20 +261,18 @@ const GetStart = () => {
                                       defaultValue={""}
                                     >
                                       <option value="">Select Branch</option>
-                                      {branch?.map(
-                                        ({ branchId, branchName }) => (
-                                          <option
-                                            key={branchId}
-                                            value={branchId}
-                                            selected={
-                                              branchId ===
-                                              parseInt(state_value?.branchId)
-                                            }
-                                          >
-                                            {branchName}
-                                          </option>
-                                        )
-                                      )}
+                                      {branch?.map(({ id, name }) => (
+                                        <option
+                                          key={id}
+                                          value={id}
+                                          selected={
+                                            id ===
+                                            parseInt(state_value?.branchId)
+                                          }
+                                        >
+                                          {name}
+                                        </option>
+                                      ))}
                                     </select>
                                   </div>
                                   <p className="text-danger">
