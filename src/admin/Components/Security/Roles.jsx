@@ -15,7 +15,7 @@ const Roles = () => {
 
   //getting roles data
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(6);
+  const [size, setSize] = useState(5);
   const [roleName, setRoleName] = useState("");
   const [allRoles, setAllRoles] = useState([]);
 
@@ -30,6 +30,7 @@ const Roles = () => {
         if (res.isSuccess) {
           setAllRoles(res);
         } else {
+          setRoleName("");
           toast.error(res.message);
         }
       },

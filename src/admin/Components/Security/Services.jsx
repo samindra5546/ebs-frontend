@@ -15,7 +15,7 @@ const Services = () => {
   const searchRef = useRef(null);
 
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(6);
+  const [size, setSize] = useState(5);
   const [serviceName, setServiceName] = useState("");
   const [singleService, setSingleService] = useState({});
   const [allModules, setAllModules] = useState([]);
@@ -33,6 +33,7 @@ const Services = () => {
         if (res.isSuccess) {
           setAllServices(res);
         } else {
+          setServiceName("");
           toast.error(res.message);
         }
       },
@@ -51,7 +52,6 @@ const Services = () => {
       {
         cacheTime: 0,
         onSuccess: (res = []) => {
-          console.log(res);
           if (res.isSuccess) {
             setAllModules(res);
           } else {
@@ -64,7 +64,6 @@ const Services = () => {
         },
       }
     );
-  console.log(modules);
 
   //service create validation schema
   let moduleData = modules?.map((item = {}) => `${item?.id}`);
@@ -133,7 +132,6 @@ const Services = () => {
   });
 
   const onSubmit = (data) => {
-    console.log(data);
     if (serviceId) {
       serviceUpdateMutate({
         id: serviceId,
@@ -160,7 +158,7 @@ const Services = () => {
       onSuccess: (res) => {
         if (res.isSuccess) {
           setValue("serviceName", res.data.serviceName);
-          setValue("moduleId", res.data.serviceName);
+          setValue("moduleId", `${res.data.moduleId}`);
           setSingleService(res.data);
         } else {
           toast.error(res.message);
