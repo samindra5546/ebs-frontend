@@ -11,14 +11,16 @@ import ServiceTable from "./ServiceTable";
 
 const Services = () => {
   const [moduleId, setModuleId] = useState("");
-  const [singleModule, setSingleModule] = useState({});
+  const [serviceId, setServiceId] = useState("");
   const searchRef = useRef(null);
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(6);
   const [serviceName, setServiceName] = useState("");
+  const [singleService, setSingleService] = useState({});
   const [allModules, setAllModules] = useState([]);
   const [allServices, setAllServices] = useState([]);
+  console.log(allServices);
 
   //   console.log(allServices?.data?.data);
 
@@ -45,42 +47,37 @@ const Services = () => {
   );
 
   //getting modules
-  const {
-    isLoading: allModulesLoading,
-    data: { data: { data: modules = [] } = {} } = {},
-  } = useQuery(
-    [`/api/Module/GetAll?PageNumber=${page}&PageSize=1000`],
+  const { isLoading: allModulesLoading, data: { data: modules = [] } = {} } =
+    useQuery(
+      [`/api/Module/DropdownForModules`],
 
-    {
-      cacheTime: 0,
-      onSuccess: (res = []) => {
-        console.log(res);
-        if (res.isSuccess) {
-          setAllModules(res);
-        } else {
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
-      },
-    }
-  );
-
-  let moduleData = modules?.map((item = {}) => `${item?.id}`);
-  console.log(moduleData);
+      {
+        cacheTime: 0,
+        onSuccess: (res = []) => {
+          console.log(res);
+          if (res.isSuccess) {
+            setAllModules(res);
+          } else {
+            toast.error(res.message);
+          }
+        },
+        onError: (error) => {
+          console.log(error);
+          toast.error("Unexpected Error");
+        },
+      }
+    );
   console.log(modules);
 
-  //service create schema
+  //service create validation schema
+  let moduleData = modules?.map((item = {}) => `${item?.id}`);
   const service_schema = yup
     .object({
       serviceName: yup.string().required("Service name is required"),
       moduleId: yup
         .mixed()
-        .oneOf(moduleData ?? [], "Choose Module")
+        .oneOf(moduleData ?? [], "Choose a module")
         .required(),
-      //   moduleId: yup.number().nullable().required("Module name is required"),
     })
     .required();
 
@@ -115,7 +112,7 @@ const Services = () => {
             notifySuccess(response.data.message);
             refetch();
             reset();
-            setModuleId("");
+            setServiceId("");
           } else if (!response.data.isSuccess) {
             notifyError(response.data.message);
           }
@@ -133,7 +130,6 @@ const Services = () => {
     handleSubmit,
     setValue,
     reset,
-    getFieldState,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(service_schema),
@@ -141,32 +137,34 @@ const Services = () => {
 
   const onSubmit = (data) => {
     console.log(data);
-    // if (moduleId) {
-    //   serviceUpdateMutate({
-    //     id: moduleId,
-    //     moduleName: data.moduleName,
-    //   });
-    // } else {
-    serviceAddMutate({
-      moduleId: parseInt(data.moduleId),
-      serviceName: data.serviceName,
-    });
-    // }
+    if (serviceId) {
+      serviceUpdateMutate({
+        id: serviceId,
+        moduleId: parseInt(data.moduleId),
+        serviceName: data.serviceName,
+      });
+    } else {
+      serviceAddMutate({
+        moduleId: parseInt(data.moduleId),
+        serviceName: data.serviceName,
+      });
+    }
   };
   // service update handler
   const serviceUpdateHandler = (id) => {
-    setModuleId(id);
+    setServiceId(id);
   };
   // getting single service
   const { isLoading: singleServiceLoading } = useQuery(
-    [`/api/Module/Get?ModuleId=${moduleId}`, moduleId],
+    [`/api/Service/Get?ServiceId=${serviceId}`, serviceId],
 
     {
-      enabled: !!moduleId,
+      enabled: !!serviceId,
       onSuccess: (res) => {
         if (res.isSuccess) {
-          setValue("moduleName", res.data.moduleName);
-          setSingleModule(res.data);
+          setValue("serviceName", res.data.serviceName);
+          setValue("moduleId", res.data.serviceName);
+          setSingleService(res.data);
         } else {
           toast.error(res.message);
         }
@@ -186,16 +184,16 @@ const Services = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Module"
+        activeMenu="Service"
         motherMenu="Security"
-        pageContent="Module"
+        pageContent="Service"
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Module</h4>
+              <h4 className="card-title">Service</h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -246,16 +244,17 @@ const Services = () => {
                             name="val-skill"
                             defaultValue={""}
                             {...register("moduleId")}
-                            onChange={(e) => console.log(e.target.value)}
                           >
-                            <option value={""}>Please select</option>
-                            {allModules?.data?.data?.map(
-                              ({ moduleName, id }) => (
-                                <option value={id} key={id}>
-                                  {moduleName}
-                                </option>
-                              )
-                            )}
+                            <option value={""}>Please select module</option>
+                            {allModules?.data?.map(({ name, id }) => (
+                              <option
+                                value={id}
+                                key={id}
+                                selected={singleService.moduleId === id}
+                              >
+                                {name}
+                              </option>
+                            ))}
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
@@ -266,7 +265,7 @@ const Services = () => {
                       </div>
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!moduleId ? (
+                          {!serviceId ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
@@ -295,7 +294,7 @@ const Services = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header row">
-              <h4 className="card-title col-lg-8">Module Table</h4>
+              <h4 className="card-title col-lg-8">Service Table</h4>
               <div className="col-lg-4 d-flex gap-2 justify-content-end">
                 <input
                   type="text"

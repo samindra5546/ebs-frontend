@@ -21,7 +21,6 @@ const GetStart = () => {
   const [company, setCompany] = useState([]);
   const [branch, setBranch] = useState([]);
   const { state_value } = getStartedState();
-  console.log(organization);
 
   const userId = user_data?.data?.userId;
 
