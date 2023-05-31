@@ -3,6 +3,7 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import useUser from "./hooks/useUser";
 import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
 import Modules from "./admin/Components/Security/Modules";
+import Services from "./admin/Components/Security/Services";
 // import Login from "./admin/Pages/Auth/Login";
 // import GetStart from "./admin/Pages/Auth/GetStart";
 // import AuthOutlets from "./admin/Outlets/AuthOutlets";
@@ -65,6 +66,10 @@ const MainApp = () => {
                 {
                   path: "module",
                   element: <Modules />,
+                },
+                {
+                  path: "service",
+                  element: <Services />,
                 },
               ],
             },

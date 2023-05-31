@@ -107,7 +107,7 @@ const Header = ({ onNote }) => {
     cacheTime: 0,
     onSuccess: (module) => {
       if (Boolean(module.isSuccess)) {
-        setModule(module.data);
+        setModule(module?.data);
       } else if (!Boolean(module.isSuccess)) {
         setModule([]);
         return;
@@ -174,13 +174,13 @@ const Header = ({ onNote }) => {
                     }}
                     defaultValue={""}
                   >
-                    {branch?.map(({ branchId, branchName }) => (
+                    {branch?.map(({ id, name }) => (
                       <option
-                        key={branchId}
-                        value={branchId}
-                        selected={branchId === parseInt(state_value?.branchId)}
+                        key={id}
+                        value={id}
+                        selected={id === parseInt(state_value?.branchId)}
                       >
-                        {branchName}
+                        {name}
                       </option>
                     ))}
                   </select>
