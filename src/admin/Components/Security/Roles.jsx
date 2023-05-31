@@ -11,7 +11,6 @@ import { toast } from "react-toastify";
 
 const Roles = () => {
   const [roleId, setRoleId] = useState("");
-  const [singleRole, setSingleRole] = useState({});
   const searchRef = useRef(null);
 
   //getting roles data
@@ -115,6 +114,7 @@ const Roles = () => {
   const roleUpdateHandler = (id) => {
     setRoleId(id);
   };
+
   // getting single role
   const { isLoading: singleRoleLoading } = useQuery(
     [`/api/Role/Get?RoleId=${roleId}`, roleId],
@@ -124,7 +124,6 @@ const Roles = () => {
       onSuccess: (res) => {
         if (res.isSuccess) {
           setValue("roleName", res.data.roleName);
-          setSingleRole(res.data);
         } else {
           toast.error(res.message);
         }
@@ -153,12 +152,7 @@ const Roles = () => {
             </div>
             <div className="card-body">
               <div className="form-validation">
-                <form
-                  className="form-valide"
-                  action="#"
-                  method="post"
-                  onSubmit={handleSubmit(onSubmit)}
-                >
+                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
                     <div className="col-xl-6">
                       <div className="form-group mb-3 row">
@@ -233,7 +227,7 @@ const Roles = () => {
             </div>
             <div className="card-body">
               <RolesTable
-                allRoles={allRoles}
+                allRoles={allRoles?.data}
                 page={page}
                 setPage={setPage}
                 size={size}

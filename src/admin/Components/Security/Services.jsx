@@ -20,9 +20,6 @@ const Services = () => {
   const [singleService, setSingleService] = useState({});
   const [allModules, setAllModules] = useState([]);
   const [allServices, setAllServices] = useState([]);
-  console.log(allServices);
-
-  //   console.log(allServices?.data?.data);
 
   //getting services data
   const { isLoading: allServicesLoading, refetch } = useQuery(
