@@ -228,7 +228,7 @@ const Roles = () => {
             </div>
             <div className="card-body">
               <RolesTable
-                allRoles={allRoles?.data}
+                allRoles={allRoles}
                 page={page}
                 setPage={setPage}
                 size={size}
