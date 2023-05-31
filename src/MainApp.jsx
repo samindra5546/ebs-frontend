@@ -4,6 +4,7 @@ import useUser from "./hooks/useUser";
 import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
 import Modules from "./admin/Components/Security/Modules";
 import Services from "./admin/Components/Security/Services";
+import Users from "./admin/Components/Security/Users/Users";
 // import Login from "./admin/Pages/Auth/Login";
 // import GetStart from "./admin/Pages/Auth/GetStart";
 // import AuthOutlets from "./admin/Outlets/AuthOutlets";
@@ -70,6 +71,10 @@ const MainApp = () => {
                 {
                   path: "service",
                   element: <Services />,
+                },
+                {
+                  path: "users",
+                  element: <Users />,
                 },
               ],
             },
