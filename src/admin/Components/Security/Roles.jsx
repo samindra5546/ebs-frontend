@@ -11,12 +11,11 @@ import { toast } from "react-toastify";
 
 const Roles = () => {
   const [roleId, setRoleId] = useState("");
-  const [singleRole, setSingleRole] = useState({});
   const searchRef = useRef(null);
 
   //getting roles data
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(6);
+  const [size, setSize] = useState(5);
   const [roleName, setRoleName] = useState("");
   const [allRoles, setAllRoles] = useState([]);
 
@@ -31,6 +30,7 @@ const Roles = () => {
         if (res.isSuccess) {
           setAllRoles(res);
         } else {
+          setRoleName("");
           toast.error(res.message);
         }
       },
@@ -115,6 +115,7 @@ const Roles = () => {
   const roleUpdateHandler = (id) => {
     setRoleId(id);
   };
+
   // getting single role
   const { isLoading: singleRoleLoading } = useQuery(
     [`/api/Role/Get?RoleId=${roleId}`, roleId],
@@ -124,7 +125,6 @@ const Roles = () => {
       onSuccess: (res) => {
         if (res.isSuccess) {
           setValue("roleName", res.data.roleName);
-          setSingleRole(res.data);
         } else {
           toast.error(res.message);
         }
@@ -153,12 +153,7 @@ const Roles = () => {
             </div>
             <div className="card-body">
               <div className="form-validation">
-                <form
-                  className="form-valide"
-                  action="#"
-                  method="post"
-                  onSubmit={handleSubmit(onSubmit)}
-                >
+                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
                     <div className="col-xl-6">
                       <div className="form-group mb-3 row">
@@ -167,7 +162,7 @@ const Roles = () => {
                           htmlFor="val-rolename"
                         >
                           Role Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -233,7 +228,7 @@ const Roles = () => {
             </div>
             <div className="card-body">
               <RolesTable
-                allRoles={allRoles}
+                allRoles={allRoles?.data}
                 page={page}
                 setPage={setPage}
                 size={size}
