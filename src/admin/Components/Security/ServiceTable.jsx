@@ -18,16 +18,18 @@ const ServiceTable = ({
   refetch,
 }) => {
   const [open, setOpen] = useState(false);
-  const [roleId, setRoleId] = useState("");
+  const [serviceId, setServiceId] = useState("");
 
-  // role Delete mutation
-  const { mutate: roleDeleteMutate, isLoading: roleDeleteLoading } =
+  // service Delete mutation
+  const { mutate: serviceDeleteMutate, isLoading: serviceDeleteLoading } =
     useMutation(
       (payload) =>
-        globalAxiosInstance.delete(`/api/Role/Delete?RoleId=${roleId}`),
+        globalAxiosInstance.delete(
+          `/api/Service/Delete?ServiceId=${serviceId}`
+        ),
 
       {
-        enabled: !!roleId,
+        enabled: !!serviceId,
         onSuccess: (response) => {
           if (response.data.isSuccess) {
             notifySuccess(response.data.message);
@@ -42,26 +44,24 @@ const ServiceTable = ({
         },
       }
     );
-  const roleDeleteHandler = (id) => {
+  const serviceDeleteHandler = (id) => {
     // eslint-disable-next-line no-restricted-globals
     // const confirmed = confirm("Are you sure to delete?");
     setOpen(true);
     if (id) {
-      setRoleId(id);
+      setServiceId(id);
     } else {
-      setRoleId("");
+      setServiceId("");
     }
   };
-  // if (roleDeleteLoading || allRolesLoading) {
-  //   return <Loader roleDeleteLoading />;
-  // }
+
   return (
     <>
       {open && (
         <ConfirmModal
           msg={"Are you sure to delete this?"}
           setOpen={setOpen}
-          mutate={roleDeleteMutate}
+          mutate={serviceDeleteMutate}
         />
       )}
       {Boolean(allServicesLoading) ? (
@@ -87,7 +87,7 @@ const ServiceTable = ({
 
           <tbody>
             {allServices?.data?.data?.map(
-              ({ serviceName, moduleName, roleId: role_id }, idx) => (
+              ({ serviceName, moduleName, id: service_id }, idx) => (
                 <tr key={idx}>
                   <th className="text-center">
                     {(page - 1) * size + (idx + 1)}
@@ -97,18 +97,20 @@ const ServiceTable = ({
                   <td>
                     <div className="d-flex gap-1 justify-content-center">
                       <button
-                        onClick={() => serviceUpdateHandler(role_id)}
+                        onClick={() => serviceUpdateHandler(service_id)}
                         className="btn btn-primary shadow btn-xs sharp me-1"
                       >
                         <i className="fas fa-pencil-alt"></i>
                       </button>
-                      {Boolean(roleDeleteLoading && roleId === role_id) ? (
+                      {Boolean(
+                        serviceDeleteLoading && serviceId === service_id
+                      ) ? (
                         <Loader roleDeleteLoading />
                       ) : (
                         <button
                           className="btn btn-danger shadow btn-xs sharp"
                           onClick={() => {
-                            roleDeleteHandler(role_id);
+                            serviceDeleteHandler(service_id);
                           }}
                         >
                           <i className="fa fa-trash"></i>
