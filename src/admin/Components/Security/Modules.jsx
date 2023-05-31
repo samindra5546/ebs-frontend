@@ -16,7 +16,7 @@ const Modules = () => {
 
   //getting modules data
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(6);
+  const [size, setSize] = useState(5);
   const [moduleName, setModuleName] = useState("");
   const [allModules, setAllModules] = useState([]);
 
@@ -31,6 +31,7 @@ const Modules = () => {
         if (res.isSuccess) {
           setAllModules(res);
         } else {
+          setModuleName("");
           toast.error(res.message);
         }
       },

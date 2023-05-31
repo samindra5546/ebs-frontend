@@ -91,7 +91,7 @@ const RolesTable = ({
           </thead>
 
           <tbody>
-            {allRoles?.data?.data?.map(
+            {allRoles?.data?.map(
               ({ roleName, isActive, roleId: role_id }, idx) => (
                 <tr key={idx}>
                   <th className="text-center">
