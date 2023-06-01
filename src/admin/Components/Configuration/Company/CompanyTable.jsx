@@ -5,7 +5,7 @@ import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import Loader from "../../SharedLayouts/Loader";
 import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import { Table } from "react-bootstrap";
-import CustomPagination from "../../SharedLayouts/CustomPagination";
+import ReactPagination from "../../SharedLayouts/ReactPagination";
 
 const CompanyTable = ({
   allcompanies,
@@ -73,12 +73,15 @@ const CompanyTable = ({
               <th scope="col" className="text-center">
                 SL
               </th>
-              <th scope="col" className="w-50">
+              <th scope="col" className="w-25">
                 Company Name
               </th>
-              <th scope="col" className="">
-                Status
+              <th scope="col" className="w-25">
+                Organization Name
               </th>
+              {/* <th scope="col" className="">
+                Status
+              </th> */}
               <th scope="col" className="text-center">
                 Action
               </th>
@@ -87,11 +90,12 @@ const CompanyTable = ({
 
           <tbody>
             {allcompanies?.data?.data?.map(
-              ({ companyName, isActive, id }, i) => (
+              ({ companyName, organizationName, id }, i) => (
                 <tr key={i}>
                   <th className="text-center">{(page - 1) * size + (i + 1)}</th>
                   <td>{companyName}</td>
-                  <td>
+                  <td>{organizationName}</td>
+                  {/* <td>
                     {isActive ? (
                       <div className="d-flex align-items-center">
                         <i className="fa fa-circle text-success me-1"></i>{" "}
@@ -103,7 +107,7 @@ const CompanyTable = ({
                         Inactive
                       </div>
                     )}
-                  </td>
+                  </td> */}
                   <td>
                     <div className="d-flex gap-1 justify-content-center">
                       <button
@@ -150,12 +154,10 @@ const CompanyTable = ({
             <option value={20}>20</option>
           </select>
         </div>
-        <CustomPagination
-          page={page}
-          setPage={setPage}
-          pagination={allcompanies?.data?.totalPages}
-          previous={allcompanies?.data?.hasPreviousPage}
-          next={allcompanies?.data?.hasNextPage}
+        <ReactPagination
+          currentPage={page}
+          setCurrentPage={setPage}
+          totalPages={allcompanies?.data?.totalPages}
         />
       </div>
     </>

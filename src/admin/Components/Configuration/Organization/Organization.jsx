@@ -21,7 +21,7 @@ const Organization = () => {
 
   const { isLoading: allOrganizationsLoading, refetch } = useQuery(
     [
-      `/api/Organization/GetAll?ParentId=${1}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Organization/GetAll?OrganizationName=${organizationName}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {

@@ -18,9 +18,13 @@ const Company = () => {
   const [size, setSize] = useState(5);
   const [companyName, setCompanyName] = useState("");
   const [allcompanies, setAllCompanies] = useState([]);
+  const [singleCompany, setSingleCompany] = useState({});
+  const [allOrganizations, setAllOrganizations] = useState([]);
 
   const { isLoading: allCompaniesLoading, refetch } = useQuery(
-    [`/api/Company/GetAll?ParentId=${1}&PageNumber=${page}&PageSize=${size}`],
+    [
+      `/api/Company/GetAll?CompanyName=${companyName}&PageNumber=${page}&PageSize=${size}`,
+    ],
 
     {
       cacheTime: 0,
@@ -39,10 +43,38 @@ const Company = () => {
     }
   );
 
+  //getting organizations
+  const {
+    isLoading: allOrganizationsLoading,
+    data: { data: organizations = [] } = {},
+  } = useQuery(
+    [`/api/Organization/DropdownForOrganization`],
+
+    {
+      cacheTime: 0,
+      onSuccess: (res = []) => {
+        if (res.isSuccess) {
+          setAllOrganizations(res);
+        } else {
+          toast.error(res.message);
+        }
+      },
+      onError: (error) => {
+        console.log(error);
+        toast.error("Unexpected Error");
+      },
+    }
+  );
+
   //company create schema
+  let organizationData = organizations?.map((item = {}) => `${item?.id}`);
   const company_schema = yup
     .object({
       name: yup.string().required("Company is required"),
+      organizationId: yup
+        .mixed()
+        .oneOf(organizationData ?? [], "Choose a organization")
+        .required(),
     })
     .required();
 
@@ -106,6 +138,7 @@ const Company = () => {
       companyUpdateMutate({
         id: companyId,
         name: data.name,
+        organizationId: parseInt(data.organizationId),
       });
     } else {
       companyAddMutate(data);
@@ -125,6 +158,7 @@ const Company = () => {
       onSuccess: (res) => {
         if (res.isSuccess) {
           setValue("name", res.data.companyName);
+          setValue("organizationId", `${res.data.organizationId}`);
         } else {
           toast.error(res.message);
         }
@@ -180,6 +214,43 @@ const Company = () => {
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.name?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-organization-name"
+                        >
+                          Organization Name
+                          <span className="text-danger">*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <select
+                            className="form-control"
+                            id="val-skill"
+                            name="val-skill"
+                            defaultValue={""}
+                            {...register("organizationId")}
+                          >
+                            <option value={""}>
+                              Please select organization
+                            </option>
+                            {allOrganizations?.data?.map(({ name, id }) => (
+                              <option
+                                value={id}
+                                key={id}
+                                selected={singleCompany.companyId === id}
+                              >
+                                {name}
+                              </option>
+                            ))}
+                          </select>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.organizationId?.message}
                             </p>
                           )}
                         </div>

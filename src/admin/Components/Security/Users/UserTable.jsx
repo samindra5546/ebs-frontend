@@ -4,8 +4,8 @@ import { useMutation } from "@tanstack/react-query";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import Loader from "../../SharedLayouts/Loader";
-import CustomPagination from "../../SharedLayouts/CustomPagination";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import ReactPagination from "../../SharedLayouts/ReactPagination";
 
 const UserTable = ({
   allUsers,
@@ -182,29 +182,11 @@ const UserTable = ({
             <option value={20}>20</option>
           </select>
         </div>
-        <CustomPagination
-          page={page}
-          setPage={setPage}
-          pagination={allUsers?.data?.totalPages}
-          previous={allUsers?.data?.hasPreviousPage}
-          next={allUsers?.data?.hasNextPage}
+        <ReactPagination
+          currentPage={page}
+          setCurrentPage={setPage}
+          totalPages={allUsers?.data?.totalPages}
         />
-        {/* <ReactPagination
-          pageCount={allRoles?.data?.totalPages}
-          page={page}
-          setPage={setPage}
-        /> */}
-        {/* <PaginationControl
-          page={page}
-          between={1}
-          total={Math.ceil(allRoles?.data?.totalRecords / page)}
-          limit={1}
-          changePage={(page) => {
-            setPage(page);
-            console.log(page);
-          }}
-          ellipsis={1}
-        /> */}
       </div>
     </>
   );

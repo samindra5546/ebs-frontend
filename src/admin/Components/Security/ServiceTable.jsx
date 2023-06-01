@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
-import CustomPagination from "../SharedLayouts/CustomPagination";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { useMutation } from "@tanstack/react-query";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import Loader from "../SharedLayouts/Loader";
 import ConfirmModal from "../SharedLayouts/ConfirmModal";
+import ReactPagination from "../SharedLayouts/ReactPagination";
 
 const ServiceTable = ({
   allServices,
@@ -142,29 +142,11 @@ const ServiceTable = ({
             <option value={20}>20</option>
           </select>
         </div>
-        <CustomPagination
-          page={page}
-          setPage={setPage}
-          pagination={allServices?.data?.totalPages}
-          previous={allServices?.data?.hasPreviousPage}
-          next={allServices?.data?.hasNextPage}
+        <ReactPagination
+          currentPage={page}
+          setCurrentPage={setPage}
+          totalPages={allServices?.data?.totalPages}
         />
-        {/* <ReactPagination
-          pageCount={allRoles?.data?.totalPages}
-          page={page}
-          setPage={setPage}
-        /> */}
-        {/* <PaginationControl
-          page={page}
-          between={1}
-          total={Math.ceil(allRoles?.data?.totalRecords / page)}
-          limit={1}
-          changePage={(page) => {
-            setPage(page);
-            console.log(page);
-          }}
-          ellipsis={1}
-        /> */}
       </div>
     </>
   );
