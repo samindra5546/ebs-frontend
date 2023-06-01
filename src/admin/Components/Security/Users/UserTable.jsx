@@ -81,10 +81,10 @@ const UserTable = ({
                 User Role
               </th>
               <th scope="col" className="">
-                isActive
+                Status
               </th>
               <th scope="col" className="">
-                isSuperAdmin
+                Super Admin
               </th>
               <th scope="col" className="text-center">
                 Action
@@ -101,7 +101,7 @@ const UserTable = ({
                   roleName,
                   isActive,
                   isSuperAdmin,
-                  userId: user_id,
+                  id: user_id,
                 },
                 idx
               ) => (
@@ -112,8 +112,30 @@ const UserTable = ({
                   <td>{userName}</td>
                   <td>{emailId}</td>
                   <td>{roleName}</td>
-                  <td>{isActive}</td>
-                  <td>{isSuperAdmin}</td>
+                  <td>
+                    {isActive ? (
+                      <div className="d-flex align-items-center">
+                        <i className="fa fa-circle text-success me-1"></i>{" "}
+                        Active
+                      </div>
+                    ) : (
+                      <div className="d-flex align-items-center">
+                        <i className="fa fa-circle text-danger me-1"></i>{" "}
+                        Inactive
+                      </div>
+                    )}
+                  </td>
+                  <td>
+                    {isSuperAdmin ? (
+                      <div className="d-flex align-items-center">
+                        <i className="fa fa-circle text-success me-1"></i> YES
+                      </div>
+                    ) : (
+                      <div className="d-flex align-items-center">
+                        <i className="fa fa-circle text-danger me-1"></i> NO
+                      </div>
+                    )}
+                  </td>
                   <td>
                     <div className="d-flex gap-1 justify-content-center">
                       <button
