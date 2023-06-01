@@ -75,9 +75,9 @@ const OrganizationTable = ({
               <th scope="col" className="w-50">
                 Orgnization Name
               </th>
-              <th scope="col" className="">
+              {/* <th scope="col" className="">
                 Status
-              </th>
+              </th> */}
               <th scope="col" className="text-center">
                 Action
               </th>
@@ -90,7 +90,7 @@ const OrganizationTable = ({
                 <tr key={i}>
                   <th className="text-center">{(page - 1) * size + (i + 1)}</th>
                   <td>{organizationName}</td>
-                  <td>
+                  {/* <td>
                     {isActive ? (
                       <div className="d-flex align-items-center">
                         <i className="fa fa-circle text-success me-1"></i>{" "}
@@ -102,7 +102,7 @@ const OrganizationTable = ({
                         Inactive
                       </div>
                     )}
-                  </td>
+                  </td> */}
                   <td>
                     <div className="d-flex gap-1 justify-content-center">
                       <button

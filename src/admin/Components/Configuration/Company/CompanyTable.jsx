@@ -73,12 +73,15 @@ const CompanyTable = ({
               <th scope="col" className="text-center">
                 SL
               </th>
-              <th scope="col" className="w-50">
+              <th scope="col" className="w-25">
+                Organization Name
+              </th>
+              <th scope="col" className="w-25">
                 Company Name
               </th>
-              <th scope="col" className="">
+              {/* <th scope="col" className="">
                 Status
-              </th>
+              </th> */}
               <th scope="col" className="text-center">
                 Action
               </th>
@@ -87,11 +90,12 @@ const CompanyTable = ({
 
           <tbody>
             {allcompanies?.data?.data?.map(
-              ({ companyName, isActive, id }, i) => (
+              ({ companyName, organizationName, id }, i) => (
                 <tr key={i}>
                   <th className="text-center">{(page - 1) * size + (i + 1)}</th>
+                  <td>{organizationName}</td>
                   <td>{companyName}</td>
-                  <td>
+                  {/* <td>
                     {isActive ? (
                       <div className="d-flex align-items-center">
                         <i className="fa fa-circle text-success me-1"></i>{" "}
@@ -103,7 +107,7 @@ const CompanyTable = ({
                         Inactive
                       </div>
                     )}
-                  </td>
+                  </td> */}
                   <td>
                     <div className="d-flex gap-1 justify-content-center">
                       <button

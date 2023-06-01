@@ -158,7 +158,7 @@ const Services = () => {
       onSuccess: (res) => {
         if (res.isSuccess) {
           setValue("serviceName", res.data.serviceName);
-          setValue("moduleId", `${res.data.moduleId}`);
+          setValue("organizationId", `${res.data.moduleId}`);
           setSingleService(res.data);
         } else {
           toast.error(res.message);
@@ -238,7 +238,7 @@ const Services = () => {
                             id="val-skill"
                             name="val-skill"
                             defaultValue={""}
-                            {...register("moduleId")}
+                            {...register("organizationId")}
                           >
                             <option value={""}>Please select module</option>
                             {allModules?.data?.map(({ name, id }) => (
