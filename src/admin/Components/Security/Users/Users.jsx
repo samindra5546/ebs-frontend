@@ -66,10 +66,24 @@ const Users = () => {
 
   //user create validation schema
   let rolesData = roles?.map((item = {}) => `${item?.id}`);
-  const service_schema = yup
+  const user_create_schema = yup
     .object({
       userName: yup.string().required("User name is required"),
       password: yup.string().required("Password is required"),
+      emailId: yup
+        .string()
+        .email("Must enter valid email")
+        .required("Email is required"),
+      roleId: yup
+        .mixed()
+        .oneOf(rolesData ?? [], "Choose a Role")
+        .required(),
+    })
+    .required();
+  //user update validation schema
+  const user_update_schema = yup
+    .object({
+      userName: yup.string().required("User name is required"),
       emailId: yup
         .string()
         .email("Must enter valid email")
@@ -132,7 +146,7 @@ const Users = () => {
     reset,
     formState: { errors },
   } = useForm({
-    resolver: yupResolver(service_schema),
+    resolver: yupResolver(userId ? user_update_schema : user_create_schema),
   });
 
   const onSubmit = (data) => {
@@ -142,6 +156,9 @@ const Users = () => {
         id: userId,
         userName: data.userName,
         emailId: data.emailId,
+        roleId: data.roleId,
+        isActive: data.isActive,
+        isSuperAdmin: data.isSuperAdmin,
       });
     } else {
       userAddMutate(data);
@@ -222,30 +239,32 @@ const Users = () => {
                         </div>
                       </div>
 
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-password"
-                        >
-                          User Password
-                          <span className="text-danger">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="password"
-                            className="form-control"
-                            id="val-password"
-                            name="val-password"
-                            placeholder="Enter password"
-                            {...register("password")}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.password?.message}
-                            </p>
-                          )}
+                      {!userId && (
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-4 col-form-label"
+                            htmlFor="val-password"
+                          >
+                            User Password
+                            <span className="text-danger">*</span>
+                          </label>
+                          <div className="col-lg-6">
+                            <input
+                              type="password"
+                              className="form-control"
+                              id="val-password"
+                              name="val-password"
+                              placeholder="Enter password"
+                              {...register("password")}
+                            />
+                            {errors && (
+                              <p className="text-danger m-0">
+                                {errors.password?.message}
+                              </p>
+                            )}
+                          </div>
                         </div>
-                      </div>
+                      )}
 
                       <div className="form-group mb-3 row">
                         <label
