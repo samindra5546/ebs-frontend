@@ -13,7 +13,7 @@ const Company = () => {
   const [companyId, setCompanyId] = useState("");
   const searchRef = useRef(null);
 
-  // getting organization data
+  // getting company data
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(5);
   const [companyName, setCompanyName] = useState("");
@@ -111,12 +111,12 @@ const Company = () => {
       companyAddMutate(data);
     }
   };
-  // organization update handler
+  // company update handler
   const companyUpdateHandler = (id) => {
     setCompanyId(id);
   };
 
-  // getting single organization
+  // getting single company
   const { isLoading: singleCompanyLoading } = useQuery(
     [`/api/Company/Get?CompanyId=${companyId}`, companyId],
 

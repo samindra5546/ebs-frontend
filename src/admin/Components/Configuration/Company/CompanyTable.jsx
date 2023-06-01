@@ -20,7 +20,7 @@ const CompanyTable = ({
   const [open, setOpen] = useState(false);
   const [companyId, setCompanyId] = useState("");
 
-  // organization Delete mutation
+  // compnay Delete mutation
   const { mutate: companyDeleteMutate, isLoading: companyDeleteLoading } =
     useMutation(
       (payload) =>
@@ -113,7 +113,7 @@ const CompanyTable = ({
                         <i className="fas fa-pencil-alt"></i>
                       </button>
                       {Boolean(companyDeleteLoading && companyId === id) ? (
-                        <Loader orgDeleteLoading />
+                        <Loader companyDeleteLoading />
                       ) : (
                         <button
                           className="btn btn-danger shadow btn-xs sharp"
