@@ -5,7 +5,7 @@ import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import Loader from "../../SharedLayouts/Loader";
 import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import { Table } from "react-bootstrap";
-import CustomPagination from "../../SharedLayouts/CustomPagination";
+import ReactPagination from "../../SharedLayouts/ReactPagination";
 
 const OrganizationTable = ({
   allOrganizations,
@@ -149,12 +149,10 @@ const OrganizationTable = ({
             <option value={20}>20</option>
           </select>
         </div>
-        <CustomPagination
-          page={page}
-          setPage={setPage}
-          pagination={allOrganizations?.data?.totalPages}
-          previous={allOrganizations?.data?.hasPreviousPage}
-          next={allOrganizations?.data?.hasNextPage}
+        <ReactPagination
+          currentPage={page}
+          setCurrentPage={setPage}
+          totalPages={allOrganizations?.data?.totalPages}
         />
       </div>
     </>

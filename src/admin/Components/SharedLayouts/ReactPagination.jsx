@@ -8,7 +8,7 @@ const ReactPagination = ({ currentPage, setCurrentPage, totalPages }) => {
       <style jsx global>{`
         .item {
           align-items: center;
-          color: #1dbecf;
+          color: #a57fff;
           cursor: pointer;
           display: flex;
           font-size: 18px;
@@ -21,13 +21,10 @@ const ReactPagination = ({ currentPage, setCurrentPage, totalPages }) => {
           color: #808e9b;
         }
 
-        .active {
+        .active-pagination {
           border-radius: 40px;
           color: #fff;
-          background-color: #1dbecf;
-        }
-
-        .break-me {
+          background-color: #a57fff;
         }
 
         .next {
@@ -60,7 +57,7 @@ const ReactPagination = ({ currentPage, setCurrentPage, totalPages }) => {
       `}</style>
       <ReactPaginate
         forcePage={currentPage - 1}
-        activeClassName={"item active "}
+        activeClassName={"item active-pagination "}
         breakClassName={"item break-me "}
         breakLabel="..."
         containerClassName={"pagination"}

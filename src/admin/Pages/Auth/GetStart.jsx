@@ -22,7 +22,7 @@ const GetStart = () => {
   const [branch, setBranch] = useState([]);
   const { state_value } = getStartedState();
 
-  const userId = user_data?.data?.userId;
+  const userId = user_data?.data?.id;
 
   const [selectOrgId, setSelectOrgId] = useState("");
   const [selectComId, setSelectComId] = useState("");
