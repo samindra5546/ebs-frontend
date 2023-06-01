@@ -62,7 +62,7 @@ const Header = ({ onNote }) => {
     : filterName;
 
   const { user_data } = useUser();
-  const userId = user_data?.data?.userId;
+  const userId = user_data?.data?.id;
   const { state_value } = getStartedState();
   const companyId = state_value?.companyId;
 

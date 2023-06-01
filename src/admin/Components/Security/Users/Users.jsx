@@ -64,6 +64,23 @@ const Users = () => {
       }
     );
 
+  //user create validation schema
+  let rolesData = roles?.map((item = {}) => `${item?.id}`);
+  const service_schema = yup
+    .object({
+      userName: yup.string().required("User name is required"),
+      password: yup.string().required("Password is required"),
+      emailId: yup
+        .string()
+        .email("Must enter valid email")
+        .required("Email is required"),
+      roleId: yup
+        .mixed()
+        .oneOf(rolesData ?? [], "Choose a Role")
+        .required(),
+    })
+    .required();
+
   // user create mutation
   const { mutate: userAddMutate, isLoading: userLoading } = useMutation(
     (payload) => globalAxiosInstance.post("/api/User/Add", payload),
@@ -107,23 +124,6 @@ const Users = () => {
       }
     );
 
-  //user create validation schema
-  let rolesData = roles?.map((item = {}) => `${item?.id}`);
-  const service_schema = yup
-    .object({
-      userName: yup.string().required("User name is required"),
-      password: yup.string().required("Password is required"),
-      emailId: yup
-        .string()
-        .email("Must enter valid email")
-        .required("Email is required"),
-      roleId: yup
-        .mixed()
-        .oneOf(rolesData ?? [], "Choose a Role")
-        .required(),
-    })
-    .required();
-
   // user submit form
   const {
     register,
@@ -138,11 +138,11 @@ const Users = () => {
   const onSubmit = (data) => {
     console.log(data);
     if (userId) {
-      //   serviceUpdateMutate({
-      //     id: userId,
-      //     moduleId: parseInt(data.moduleId),
-      //     serviceName: data.serviceName,
-      //   });
+      userUpdateMutate({
+        id: userId,
+        userName: data.userName,
+        emailId: data.emailId,
+      });
     } else {
       userAddMutate(data);
     }
@@ -221,32 +221,32 @@ const Users = () => {
                           )}
                         </div>
                       </div>
-                      {!userId && (
-                        <div className="form-group mb-3 row">
-                          <label
-                            className="col-lg-4 col-form-label"
-                            htmlFor="val-password"
-                          >
-                            User Password
-                            <span className="text-danger">*</span>
-                          </label>
-                          <div className="col-lg-6">
-                            <input
-                              type="password"
-                              className="form-control"
-                              id="val-password"
-                              name="val-password"
-                              placeholder="Enter password"
-                              {...register("password")}
-                            />
-                            {errors && (
-                              <p className="text-danger m-0">
-                                {errors.password?.message}
-                              </p>
-                            )}
-                          </div>
+
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-password"
+                        >
+                          User Password
+                          <span className="text-danger">*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="password"
+                            className="form-control"
+                            id="val-password"
+                            name="val-password"
+                            placeholder="Enter password"
+                            {...register("password")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.password?.message}
+                            </p>
+                          )}
                         </div>
-                      )}
+                      </div>
+
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"

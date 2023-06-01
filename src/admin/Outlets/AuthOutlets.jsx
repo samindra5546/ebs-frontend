@@ -6,7 +6,7 @@ const AuthOutlets = () => {
   const { user_data = {} } = useUser();
   return (
     <div>
-      {!Boolean(user_data?.data?.userId) ? (
+      {!Boolean(user_data?.data?.id) ? (
         <Outlet />
       ) : (
         <Navigate to={"/"} replace={true} />

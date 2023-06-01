@@ -20,7 +20,7 @@ const MainOutlets = () => {
         style={{ minHeight: window.screen.height - 45 }}
       >
         <div className="container-fluid">
-          {Boolean(user_data?.data?.userId) ? (
+          {Boolean(user_data?.data?.id) ? (
             <Outlet />
           ) : (
             <Navigate to={"/auth/login"} replace={true} />
