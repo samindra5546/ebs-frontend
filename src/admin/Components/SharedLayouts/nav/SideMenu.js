@@ -35,4 +35,16 @@ export const MenuList = [
       },
     ],
   },
+  // configuration
+  {
+    title: "Configuration",
+    classsChange: "mm-collapse",
+    iconStyle: <i className="material-icons">settings</i>,
+    content: [
+      {
+        title: "Organization",
+        to: "organization",
+      },
+    ],
+  },
 ];

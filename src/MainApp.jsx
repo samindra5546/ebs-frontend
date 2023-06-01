@@ -5,6 +5,7 @@ import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
 import Modules from "./admin/Components/Security/Modules";
 import Services from "./admin/Components/Security/Services";
 import Users from "./admin/Components/Security/Users/Users";
+import Organization from "./admin/Components/Configuration/Organization/Organization";
 // import Login from "./admin/Pages/Auth/Login";
 // import GetStart from "./admin/Pages/Auth/GetStart";
 // import AuthOutlets from "./admin/Outlets/AuthOutlets";
@@ -75,6 +76,10 @@ const MainApp = () => {
                 {
                   path: "users",
                   element: <Users />,
+                },
+                {
+                  path: "organization",
+                  element: <Organization />,
                 },
               ],
             },
