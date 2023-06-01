@@ -330,7 +330,6 @@ const Users = () => {
                           htmlFor="val-isActive"
                         >
                           isActive
-                          <span className="text-danger">*</span>
                         </label>
                         <div className="col-lg-6">
                           <div className="form-check">
@@ -360,7 +359,6 @@ const Users = () => {
                           htmlFor="val-isSuperAdmin"
                         >
                           isSuperAdmin
-                          <span className="text-danger">*</span>
                         </label>
                         <div className="col-lg-6">
                           <div className="form-check">

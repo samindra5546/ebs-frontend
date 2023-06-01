@@ -49,6 +49,10 @@ export const MenuList = [
         title: "Company",
         to: "company",
       },
+      {
+        title: "Branch",
+        to: "branch",
+      },
     ],
   },
 ];

@@ -67,6 +67,7 @@ const Services = () => {
 
   //service create validation schema
   let moduleData = modules?.map((item = {}) => `${item?.id}`);
+
   const service_schema = yup
     .object({
       serviceName: yup.string().required("Service name is required"),
@@ -158,7 +159,7 @@ const Services = () => {
       onSuccess: (res) => {
         if (res.isSuccess) {
           setValue("serviceName", res.data.serviceName);
-          setValue("organizationId", `${res.data.moduleId}`);
+          setValue("moduleId", `${res.data.moduleId}`);
           setSingleService(res.data);
         } else {
           toast.error(res.message);
@@ -238,7 +239,7 @@ const Services = () => {
                             id="val-skill"
                             name="val-skill"
                             defaultValue={""}
-                            {...register("organizationId")}
+                            {...register("moduleId")}
                           >
                             <option value={""}>Please select module</option>
                             {allModules?.data?.map(({ name, id }) => (
