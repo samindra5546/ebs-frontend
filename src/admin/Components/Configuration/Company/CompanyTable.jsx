@@ -74,10 +74,10 @@ const CompanyTable = ({
                 SL
               </th>
               <th scope="col" className="w-25">
-                Organization Name
+                Company Name
               </th>
               <th scope="col" className="w-25">
-                Company Name
+                Organization Name
               </th>
               {/* <th scope="col" className="">
                 Status
@@ -93,8 +93,8 @@ const CompanyTable = ({
               ({ companyName, organizationName, id }, i) => (
                 <tr key={i}>
                   <th className="text-center">{(page - 1) * size + (i + 1)}</th>
-                  <td>{organizationName}</td>
                   <td>{companyName}</td>
+                  <td>{organizationName}</td>
                   {/* <td>
                     {isActive ? (
                       <div className="d-flex align-items-center">

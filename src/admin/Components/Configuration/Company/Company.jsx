@@ -22,7 +22,9 @@ const Company = () => {
   const [allOrganizations, setAllOrganizations] = useState([]);
 
   const { isLoading: allCompaniesLoading, refetch } = useQuery(
-    [`/api/Company/GetAll?ParentId=${1}&PageNumber=${page}&PageSize=${size}`],
+    [
+      `/api/Company/GetAll?CompanyName=${companyName}&PageNumber=${page}&PageSize=${size}`,
+    ],
 
     {
       cacheTime: 0,
