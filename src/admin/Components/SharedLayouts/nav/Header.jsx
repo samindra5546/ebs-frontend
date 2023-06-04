@@ -61,8 +61,6 @@ const Header = ({ onNote }) => {
     ? filterName.filter((f) => f !== "editor")
     : filterName;
 
-  const { user_data } = useUser();
-  const userId = user_data?.data?.id;
   const { state_value } = getStartedState();
   const companyId = state_value?.companyId;
 

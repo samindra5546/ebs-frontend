@@ -70,7 +70,7 @@ const Company = () => {
   let organizationData = organizations?.map((item = {}) => `${item?.id}`);
   const company_schema = yup
     .object({
-      name: yup.string().required("Company is required"),
+      companyName: yup.string().required("Company is required"),
       organizationId: yup
         .mixed()
         .oneOf(organizationData ?? [], "Choose a organization")
@@ -137,7 +137,7 @@ const Company = () => {
     if (companyId) {
       companyUpdateMutate({
         id: companyId,
-        name: data.name,
+        companyName: data.companyName,
         organizationId: parseInt(data.organizationId),
       });
     } else {
@@ -157,7 +157,7 @@ const Company = () => {
       enabled: !!companyId,
       onSuccess: (res) => {
         if (res.isSuccess) {
-          setValue("name", res.data.companyName);
+          setValue("companyName", res.data.companyName);
           setValue("organizationId", `${res.data.organizationId}`);
         } else {
           toast.error(res.message);
@@ -209,11 +209,11 @@ const Company = () => {
                             id="val-company-name"
                             name="val-company-name"
                             placeholder="Enter company name"
-                            {...register("name")}
+                            {...register("companyName")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.name?.message}
+                              {errors.companyName?.message}
                             </p>
                           )}
                         </div>
@@ -282,7 +282,7 @@ const Company = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header row">
-              <h4 className="card-title col-lg-8">company Table</h4>
+              <h4 className="card-title col-lg-8">Company Table</h4>
               <div className="col-lg-4 d-flex gap-2 justify-content-end">
                 <input
                   type="text"
