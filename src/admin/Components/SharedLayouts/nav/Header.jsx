@@ -80,22 +80,17 @@ const Header = ({ onNote }) => {
     error: branch_error,
     isFetching: branch_fetching,
     isLoading: branch_loading,
-  } = useQuery(
-    [
-      `/api/Branch/GetByUserIdAndCompanyId?UserId=${userId}&CompanyId=${companyId}`,
-    ],
-    {
-      cacheTime: 0,
-      onSuccess: (branch) => {
-        if (Boolean(branch.isSuccess)) {
-          setBranch(branch.data);
-        } else if (!Boolean(branch.isSuccess)) {
-          setBranch([]);
-          return;
-        }
-      },
-    }
-  );
+  } = useQuery([`/api/Branch/DropdownByCompanyId?CompanyId=${companyId}`], {
+    cacheTime: 0,
+    onSuccess: (branch) => {
+      if (Boolean(branch.isSuccess)) {
+        setBranch(branch.data);
+      } else if (!Boolean(branch.isSuccess)) {
+        setBranch([]);
+        return;
+      }
+    },
+  });
 
   // get module data by user
   const {
