@@ -7,6 +7,7 @@ import Services from "./admin/Components/Security/Services";
 import Users from "./admin/Components/Security/Users/Users";
 import Organization from "./admin/Components/Configuration/Organization/Organization";
 import Company from "./admin/Components/Configuration/Company/Company";
+import Branch from "./admin/Components/Configuration/Branch/Branch";
 // import Login from "./admin/Pages/Auth/Login";
 // import GetStart from "./admin/Pages/Auth/GetStart";
 // import AuthOutlets from "./admin/Outlets/AuthOutlets";
@@ -85,6 +86,10 @@ const MainApp = () => {
                 {
                   path: "company",
                   element: <Company />,
+                },
+                {
+                  path: "branch",
+                  element: <Branch />,
                 },
               ],
             },
