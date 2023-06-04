@@ -44,7 +44,7 @@ const Organization = () => {
   //organization create schema
   const org_schema = yup
     .object({
-      name: yup.string().required("Organization is required"),
+      organizationName: yup.string().required("Organization is required"),
     })
     .required();
 
@@ -106,7 +106,7 @@ const Organization = () => {
     if (organizationId) {
       orgUpdateMutate({
         id: organizationId,
-        name: data.name,
+        organizationName: data.organizationName,
       });
     } else {
       orgAddMutate(data);
@@ -125,7 +125,7 @@ const Organization = () => {
       enabled: !!organizationId,
       onSuccess: (res) => {
         if (res.isSuccess) {
-          setValue("name", res.data.organizationName);
+          setValue("organizationName", res.data.organizationName);
         } else {
           toast.error(res.message);
         }
@@ -176,11 +176,11 @@ const Organization = () => {
                             id="val-orgname"
                             name="val-orgname"
                             placeholder="Enter organization name"
-                            {...register("name")}
+                            {...register("organizationName")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.name?.message}
+                              {errors.organizationName?.message}
                             </p>
                           )}
                         </div>
