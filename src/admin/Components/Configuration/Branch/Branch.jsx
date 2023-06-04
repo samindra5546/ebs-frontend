@@ -23,6 +23,7 @@ const Branch = () => {
   const [allCompany, setAllCompany] = useState([]);
   const [orgId, setOrgId] = useState("");
   const [allBranch, setAllBranch] = useState([]);
+  // console.log(allOrganization.data);
 
   //getting branch data
   const { isLoading: allBranchLoading, refetch } = useQuery(
@@ -57,9 +58,9 @@ const Branch = () => {
     {
       cacheTime: 0,
       onSuccess: (res = []) => {
-        if (res.isSuccess) {
-          setAllOrganization(res);
-        } else {
+        if (!res?.isSuccess) {
+          //   setAllOrganization(res);
+          // } else {
           toast.error(res.message);
         }
       },
@@ -72,15 +73,13 @@ const Branch = () => {
   //getting company
   const { isLoading: allCompanyLoading, data: { data: company = [] } = {} } =
     useQuery(
-      [`/api/Company/DropdownByOrganizationId?OrganizationId=${orgId}`],
-
+      [`/api/Company/DropdownForCompanies?OrganizationId=${orgId}`, orgId],
       {
-        cacheTime: 0,
         enabled: !!orgId,
         onSuccess: (res) => {
-          if (res.isSuccess) {
-            setAllCompany(res);
-          } else {
+          if (!res?.isSuccess) {
+            //   setAllCompany(res);
+            // } else {
             toast.error(res.message);
           }
         },
@@ -275,7 +274,7 @@ const Branch = () => {
                             <option value={""}>
                               Please select organization
                             </option>
-                            {allOrganization?.data?.map(({ name, id }) => (
+                            {organiazation?.map(({ name, id }) => (
                               <option
                                 value={id}
                                 key={id}
@@ -309,7 +308,7 @@ const Branch = () => {
                             {...register("companyId")}
                           >
                             <option value={""}>Please select company</option>
-                            {allCompany?.data?.map(({ name, id }) => (
+                            {company?.map(({ name, id }) => (
                               <option
                                 value={id}
                                 key={id}
