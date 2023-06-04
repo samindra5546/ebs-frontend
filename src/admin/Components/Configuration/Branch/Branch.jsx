@@ -166,8 +166,8 @@ const Branch = () => {
     if (branchId) {
       branchUpdateMutate({
         id: branchId,
-        moduleId: parseInt(data.moduleId),
-        serviceName: data.serviceName,
+        companyId: parseInt(data.companyId),
+        branchName: data.branchName,
       });
     } else {
       branchAddMutate({
@@ -180,16 +180,16 @@ const Branch = () => {
   const branchUpdateHandler = (id) => {
     setBranchId(id);
   };
-  // getting single service
+  // getting single branch
   const { isLoading: singleBranchLoading } = useQuery(
-    [`/api/Service/Get?ServiceId=${branchId}`, branchId],
+    [`/api/Branch/Get?BranchId=${branchId}`, branchId],
 
     {
       enabled: !!branchId,
       onSuccess: (res) => {
         if (res.isSuccess) {
-          setValue("serviceName", res.data.serviceName);
-          setValue("moduleId", `${res.data.moduleId}`);
+          setValue("branchName", res.data.branchName);
+          setValue("companyId", `${res.data.companyId}`);
           setSingleBranch(res.data);
         } else {
           toast.error(res.message);
@@ -279,7 +279,7 @@ const Branch = () => {
                               <option
                                 value={id}
                                 key={id}
-                                selected={singleBranch?.id === id}
+                                selected={singleBranch?.organizationId === id}
                               >
                                 {name}
                               </option>
