@@ -4,6 +4,8 @@ import { ThemeContext } from "../../context/ThemeContext";
 import Footer from "../Components/SharedLayouts/Footer";
 import Nav from "../Components/SharedLayouts/nav/index";
 import useUser from "../../hooks/useUser";
+import { Suspense } from "react";
+import CustomLoader from "../Components/SharedLayouts/CustomLoader";
 
 const MainOutlets = () => {
   const { menuToggle } = useContext(ThemeContext);
@@ -21,7 +23,9 @@ const MainOutlets = () => {
       >
         <div className="container-fluid">
           {Boolean(user_data?.data?.id) ? (
-            <Outlet />
+            <Suspense fallback={<CustomLoader />}>
+              <Outlet />
+            </Suspense>
           ) : (
             <Navigate to={"/auth/login"} replace={true} />
           )}

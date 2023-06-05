@@ -238,7 +238,7 @@ const Company = () => {
                             <option value={""}>
                               Please select organization
                             </option>
-                            {allOrganizations?.data?.map(({ name, id }) => (
+                            {organizations?.map(({ name, id }) => (
                               <option
                                 value={id}
                                 key={id}

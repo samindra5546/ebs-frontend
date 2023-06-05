@@ -2,6 +2,7 @@ import React, { lazy, Suspense } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import useUser from "./hooks/useUser";
 import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
+import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
 
 //outlets
 const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
@@ -114,10 +115,9 @@ const MainApp = () => {
 
   return (
     <>
-      <Suspense fallback={<ProgressLine loading={user_loading} />}>
+      <Suspense fallback={<CustomLoading />}>
         <RouterProvider router={router} />
       </Suspense>
-      <ProgressLine loading={user_loading} />
     </>
   );
 };
