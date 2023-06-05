@@ -264,7 +264,7 @@ const Branch = () => {
                         </label>
                         <div className="col-lg-6">
                           <select
-                            className="form-control"
+                            className="form-select"
                             id="val-skill"
                             name="val-skill"
                             defaultValue={""}
@@ -301,7 +301,7 @@ const Branch = () => {
                         </label>
                         <div className="col-lg-6">
                           <select
-                            className="form-control"
+                            className="form-select"
                             id="val-skill"
                             name="val-skill"
                             defaultValue={""}

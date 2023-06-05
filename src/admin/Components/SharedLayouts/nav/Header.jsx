@@ -188,13 +188,14 @@ const Header = ({ onNote }) => {
                   style={{ width: "150px" }}
                 >
                   <select
-                    className="form-control form-control-sm"
+                    className="form-select"
                     id="val-skill"
                     name="val-skill"
                     onChange={(e) => {
                       setSelectModId(e.target.value);
                     }}
                     defaultValue={""}
+                    style={{ height: "2rem", lineHeight: "1rem" }}
                   >
                     <option value="">Select Module</option>
                     {module?.map(({ id, name }) => (
@@ -209,10 +210,11 @@ const Header = ({ onNote }) => {
                   style={{ width: "150px" }}
                 >
                   <select
-                    className="form-control form-control-sm"
+                    className="form-select"
                     id="val-skill"
                     name="val-skill"
                     defaultValue={""}
+                    style={{ height: "2rem", lineHeight: "1rem" }}
                   >
                     <option value="">Select Service</option>
                     {services?.map(({ id, name }) => (

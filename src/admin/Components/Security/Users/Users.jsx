@@ -300,7 +300,7 @@ const Users = () => {
                         </label>
                         <div className="col-lg-6">
                           <select
-                            className="form-control"
+                            className="form-select"
                             id="val-roleId"
                             name="val-roleId"
                             defaultValue={""}
