@@ -2,26 +2,42 @@ import React, { lazy, Suspense } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import useUser from "./hooks/useUser";
 import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
-import Modules from "./admin/Components/Security/Modules";
-import Services from "./admin/Components/Security/Services";
-import Users from "./admin/Components/Security/Users/Users";
-// import Login from "./admin/Pages/Auth/Login";
-// import GetStart from "./admin/Pages/Auth/GetStart";
-// import AuthOutlets from "./admin/Outlets/AuthOutlets";
-// import MainOutlets from "./admin/Outlets/MainOutlets";
-// import AppOutlets from "./admin/Outlets/AppOutlets";
-// import PrivateOutlets from "./admin/Outlets/PrivateOutlets";
-// import Error404 from "./admin/Pages/Error/Error404";
-// import Roles from "./admin/Components/Security/Roles";
-const OTADashboard = lazy(() => import("./admin/Pages/Dashboard/OTADashboard"));
-const Login = lazy(() => import("./admin/Pages/Auth/Login"));
-const GetStart = lazy(() => import("./admin/Pages/Auth/GetStart"));
+import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
+
+//outlets
 const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
 const MainOutlets = lazy(() => import("./admin/Outlets/MainOutlets"));
 const AppOutlets = lazy(() => import("./admin/Outlets/AppOutlets"));
 const PrivateOutlets = lazy(() => import("./admin/Outlets/AppOutlets"));
+
+// auth
+const Login = lazy(() => import("./admin/Pages/Auth/Login"));
+
+//not found page
 const Error404 = lazy(() => import("./admin/Pages/Error/Error404"));
+
+//initialize page
+const GetStart = lazy(() => import("./admin/Pages/Auth/GetStart"));
+
+// dashboard
+const OTADashboard = lazy(() => import("./admin/Pages/Dashboard/OTADashboard"));
+
+// security module
 const Roles = lazy(() => import("./admin/Components/Security/Roles"));
+const Users = lazy(() => import("./admin/Components/Security/Users/Users"));
+const Modules = lazy(() => import("./admin/Components/Security/Modules"));
+const Services = lazy(() => import("./admin/Components/Security/Services"));
+
+// configuration module
+const Organization = lazy(() =>
+  import("./admin/Components/Configuration/Organization/Organization")
+);
+const Company = lazy(() =>
+  import("./admin/Components/Configuration/Company/Company")
+);
+const Branch = lazy(() =>
+  import("./admin/Components/Configuration/Branch/Branch")
+);
 
 const MainApp = () => {
   const { user_loading } = useUser();
@@ -48,12 +64,12 @@ const MainApp = () => {
           path: "",
           element: <PrivateOutlets />,
           children: [
+            // {
+            //   path: "",
+            //   element: <GetStart />,
+            // },
             {
               path: "",
-              element: <GetStart />,
-            },
-            {
-              path: "dashboard",
               element: <MainOutlets />,
               children: [
                 {
@@ -76,6 +92,18 @@ const MainApp = () => {
                   path: "users",
                   element: <Users />,
                 },
+                {
+                  path: "organization",
+                  element: <Organization />,
+                },
+                {
+                  path: "company",
+                  element: <Company />,
+                },
+                {
+                  path: "branch",
+                  element: <Branch />,
+                },
               ],
             },
           ],
@@ -87,10 +115,9 @@ const MainApp = () => {
 
   return (
     <>
-      <Suspense fallback={<ProgressLine loading={user_loading} />}>
+      <Suspense fallback={<CustomLoading />}>
         <RouterProvider router={router} />
       </Suspense>
-      <ProgressLine loading={user_loading} />
     </>
   );
 };

@@ -4,8 +4,8 @@ import { useMutation } from "@tanstack/react-query";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import Loader from "../../SharedLayouts/Loader";
-import CustomPagination from "../../SharedLayouts/CustomPagination";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import ReactPagination from "../../SharedLayouts/ReactPagination";
 
 const UserTable = ({
   allUsers,
@@ -81,10 +81,10 @@ const UserTable = ({
                 User Role
               </th>
               <th scope="col" className="">
-                isActive
+                Status
               </th>
               <th scope="col" className="">
-                isSuperAdmin
+                Super Admin
               </th>
               <th scope="col" className="text-center">
                 Action
@@ -101,7 +101,7 @@ const UserTable = ({
                   roleName,
                   isActive,
                   isSuperAdmin,
-                  userId: user_id,
+                  id: user_id,
                 },
                 idx
               ) => (
@@ -112,8 +112,30 @@ const UserTable = ({
                   <td>{userName}</td>
                   <td>{emailId}</td>
                   <td>{roleName}</td>
-                  <td>{isActive}</td>
-                  <td>{isSuperAdmin}</td>
+                  <td>
+                    {isActive ? (
+                      <div className="d-flex align-items-center">
+                        <i className="fa fa-circle text-success me-1"></i>{" "}
+                        Active
+                      </div>
+                    ) : (
+                      <div className="d-flex align-items-center">
+                        <i className="fa fa-circle text-danger me-1"></i>{" "}
+                        Inactive
+                      </div>
+                    )}
+                  </td>
+                  <td>
+                    {isSuperAdmin ? (
+                      <div className="d-flex align-items-center">
+                        <i className="fa fa-circle text-success me-1"></i> YES
+                      </div>
+                    ) : (
+                      <div className="d-flex align-items-center">
+                        <i className="fa fa-circle text-danger me-1"></i> NO
+                      </div>
+                    )}
+                  </td>
                   <td>
                     <div className="d-flex gap-1 justify-content-center">
                       <button
@@ -160,29 +182,11 @@ const UserTable = ({
             <option value={20}>20</option>
           </select>
         </div>
-        <CustomPagination
-          page={page}
-          setPage={setPage}
-          pagination={allUsers?.data?.totalPages}
-          previous={allUsers?.data?.hasPreviousPage}
-          next={allUsers?.data?.hasNextPage}
+        <ReactPagination
+          currentPage={page}
+          setCurrentPage={setPage}
+          totalPages={allUsers?.data?.totalPages}
         />
-        {/* <ReactPagination
-          pageCount={allRoles?.data?.totalPages}
-          page={page}
-          setPage={setPage}
-        /> */}
-        {/* <PaginationControl
-          page={page}
-          between={1}
-          total={Math.ceil(allRoles?.data?.totalRecords / page)}
-          limit={1}
-          changePage={(page) => {
-            setPage(page);
-            console.log(page);
-          }}
-          ellipsis={1}
-        /> */}
       </div>
     </>
   );

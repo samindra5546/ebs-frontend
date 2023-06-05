@@ -22,7 +22,7 @@ const GetStart = () => {
   const [branch, setBranch] = useState([]);
   const { state_value } = getStartedState();
 
-  const userId = user_data?.data?.userId;
+  const userId = user_data?.data?.id;
 
   const [selectOrgId, setSelectOrgId] = useState("");
   const [selectComId, setSelectComId] = useState("");
@@ -45,7 +45,8 @@ const GetStart = () => {
     error: organization_error,
     isFetching: organization_fetching,
     isLoading: organization_loading,
-  } = useQuery([`/api/Organization/GetByUserId?userId=${userId}`, userId], {
+    // } = useQuery([`/api/Organization/GetByUserId?userId=${userId}`, userId], {
+  } = useQuery([`/api/Organization/DropdownByCurrentUser`], {
     cacheTime: 0,
     onSuccess: (data) => {
       if (Boolean(data.isSuccess)) {
@@ -67,7 +68,7 @@ const GetStart = () => {
     isLoading: companyLoading,
   } = useQuery(
     [
-      `/api/Company/GetByUserIdAndOrgId?UserId=${userId}&OrganizationId=${selectOrgId}`,
+      `/api/Company/DropdownByOrganizationId?OrganizationId=${selectOrgId}`,
       selectOrgId,
     ],
     {
@@ -91,10 +92,7 @@ const GetStart = () => {
     isFetching: branch_fetching,
     isLoading: branchLoading,
   } = useQuery(
-    [
-      `/api/Branch/GetByUserIdAndCompanyId?UserId=${userId}&CompanyId=${selectComId}`,
-      selectComId,
-    ],
+    [`/api/Branch/DropdownByCompanyId?CompanyId=${selectComId}`, selectComId],
     {
       cacheTime: 0,
       onSuccess: (data) => {

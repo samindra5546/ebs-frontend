@@ -61,8 +61,6 @@ const Header = ({ onNote }) => {
     ? filterName.filter((f) => f !== "editor")
     : filterName;
 
-  const { user_data } = useUser();
-  const userId = user_data?.data?.userId;
   const { state_value } = getStartedState();
   const companyId = state_value?.companyId;
 
@@ -80,22 +78,17 @@ const Header = ({ onNote }) => {
     error: branch_error,
     isFetching: branch_fetching,
     isLoading: branch_loading,
-  } = useQuery(
-    [
-      `/api/Branch/GetByUserIdAndCompanyId?UserId=${userId}&CompanyId=${companyId}`,
-    ],
-    {
-      cacheTime: 0,
-      onSuccess: (branch) => {
-        if (Boolean(branch.isSuccess)) {
-          setBranch(branch.data);
-        } else if (!Boolean(branch.isSuccess)) {
-          setBranch([]);
-          return;
-        }
-      },
-    }
-  );
+  } = useQuery([`/api/Branch/DropdownByCompanyId?CompanyId=${companyId}`], {
+    cacheTime: 0,
+    onSuccess: (branch) => {
+      if (Boolean(branch.isSuccess)) {
+        setBranch(branch.data);
+      } else if (!Boolean(branch.isSuccess)) {
+        setBranch([]);
+        return;
+      }
+    },
+  });
 
   // get module data by user
   const {
@@ -146,7 +139,7 @@ const Header = ({ onNote }) => {
         <nav className="navbar navbar-expand">
           <div className="collapse navbar-collapse justify-content-between">
             <div className="header-left">
-              <div
+              {/* <div
                 className="dashboard_bar"
                 style={{ textTransform: "capitalize" }}
               >
@@ -155,13 +148,17 @@ const Header = ({ onNote }) => {
                   : finalName.join(" ") === "dashboard dark"
                   ? "Dashboard"
                   : finalName.join(" ")}
+              </div> */}
+              <div
+                className="dashboard_bar"
+                style={{ textTransform: "capitalize" }}
+              >
+                Banani
               </div>
             </div>
             <div className="navbar-nav header-right">
               <div className="nav-item d-flex align-items-center row gap-3">
-                {/* <form action=""> */}
-                {/* <div className="form-inline"> */}
-                <div
+                {/* <div
                   className="form-group col-md-4 p-0"
                   style={{ width: "150px" }}
                 >
@@ -184,7 +181,8 @@ const Header = ({ onNote }) => {
                       </option>
                     ))}
                   </select>
-                </div>
+                </div> */}
+
                 <div
                   className="form-group col-md-3 p-0"
                   style={{ width: "150px" }}

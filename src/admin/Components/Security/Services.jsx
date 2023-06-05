@@ -67,6 +67,7 @@ const Services = () => {
 
   //service create validation schema
   let moduleData = modules?.map((item = {}) => `${item?.id}`);
+
   const service_schema = yup
     .object({
       serviceName: yup.string().required("Service name is required"),

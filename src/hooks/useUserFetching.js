@@ -17,7 +17,7 @@ const useUserFetching = () => {
       if (res.isSuccess) {
         // toast.success(res.message);
       } else {
-        toast.error(res.message);
+        // toast.error(res.message);
       }
     },
     onError: (e) => {

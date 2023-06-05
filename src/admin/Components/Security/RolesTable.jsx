@@ -1,12 +1,9 @@
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
-import { Link } from "react-router-dom";
 import CustomPagination from "../SharedLayouts/CustomPagination";
-import { PaginationControl } from "react-bootstrap-pagination-control";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { useMutation } from "@tanstack/react-query";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
-import CustomLoading from "../SharedLayouts/CustomLoading";
 import Loader from "../SharedLayouts/Loader";
 import ConfirmModal from "../SharedLayouts/ConfirmModal";
 import ReactPagination from "../SharedLayouts/ReactPagination";
@@ -157,29 +154,11 @@ const RolesTable = ({
             <option value={20}>20</option>
           </select>
         </div>
-        <CustomPagination
-          page={page}
-          setPage={setPage}
-          pagination={allRoles?.data?.totalPages}
-          previous={allRoles?.data?.hasPreviousPage}
-          next={allRoles?.data?.hasNextPage}
+        <ReactPagination
+          currentPage={page}
+          setCurrentPage={setPage}
+          totalPages={allRoles?.data?.totalPages}
         />
-        {/* <ReactPagination
-          pageCount={allRoles?.data?.totalPages}
-          page={page}
-          setPage={setPage}
-        /> */}
-        {/* <PaginationControl
-          page={page}
-          between={1}
-          total={Math.ceil(allRoles?.data?.totalRecords / page)}
-          limit={1}
-          changePage={(page) => {
-            setPage(page);
-            console.log(page);
-          }}
-          ellipsis={1}
-        /> */}
       </div>
     </>
   );
