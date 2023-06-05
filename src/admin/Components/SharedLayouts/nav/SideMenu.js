@@ -33,6 +33,10 @@ export const MenuList = [
         title: "User",
         to: "users",
       },
+      {
+        title: "Menu",
+        to: "role-wise-menu",
+      },
     ],
   },
   // configuration

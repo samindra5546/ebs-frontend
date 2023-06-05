@@ -90,7 +90,7 @@ const Branch = () => {
       }
     );
 
-  //service create validation schema
+  //branch create validation schema
   let organiazationData = organiazation?.map((item = {}) => `${item?.id}`);
   let companyData = company?.map((item = {}) => `${item?.id}`);
   const service_schema = yup
@@ -186,8 +186,10 @@ const Branch = () => {
     {
       enabled: !!branchId,
       onSuccess: (res) => {
+        console.log(res);
         if (res.isSuccess) {
           setValue("branchName", res.data.branchName);
+          setValue("organizationId", `${res.data.organizationId}`);
           setValue("companyId", `${res.data.companyId}`);
           setSingleBranch(res.data);
         } else {
