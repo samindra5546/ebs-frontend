@@ -139,7 +139,7 @@ const Header = ({ onNote }) => {
         <nav className="navbar navbar-expand">
           <div className="collapse navbar-collapse justify-content-between">
             <div className="header-left">
-              <div
+              {/* <div
                 className="dashboard_bar"
                 style={{ textTransform: "capitalize" }}
               >
@@ -148,13 +148,17 @@ const Header = ({ onNote }) => {
                   : finalName.join(" ") === "dashboard dark"
                   ? "Dashboard"
                   : finalName.join(" ")}
+              </div> */}
+              <div
+                className="dashboard_bar"
+                style={{ textTransform: "capitalize" }}
+              >
+                Banani
               </div>
             </div>
             <div className="navbar-nav header-right">
               <div className="nav-item d-flex align-items-center row gap-3">
-                {/* <form action=""> */}
-                {/* <div className="form-inline"> */}
-                <div
+                {/* <div
                   className="form-group col-md-4 p-0"
                   style={{ width: "150px" }}
                 >
@@ -177,7 +181,8 @@ const Header = ({ onNote }) => {
                       </option>
                     ))}
                   </select>
-                </div>
+                </div> */}
+
                 <div
                   className="form-group col-md-3 p-0"
                   style={{ width: "150px" }}
