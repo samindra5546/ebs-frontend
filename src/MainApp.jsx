@@ -63,12 +63,12 @@ const MainApp = () => {
           path: "",
           element: <PrivateOutlets />,
           children: [
+            // {
+            //   path: "",
+            //   element: <GetStart />,
+            // },
             {
               path: "",
-              element: <GetStart />,
-            },
-            {
-              path: "dashboard",
               element: <MainOutlets />,
               children: [
                 {
