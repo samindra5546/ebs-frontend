@@ -3,6 +3,7 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import useUser from "./hooks/useUser";
 import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
 import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
+import RoleWiseMenu from "./admin/Components/Security/RoleWiseMenu/RoleWiseMenu";
 
 //outlets
 const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
@@ -91,6 +92,10 @@ const MainApp = () => {
                 {
                   path: "users",
                   element: <Users />,
+                },
+                {
+                  path: "role-wise-menu",
+                  element: <RoleWiseMenu />,
                 },
                 {
                   path: "organization",
