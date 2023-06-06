@@ -189,7 +189,9 @@ const Services = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Service</h4>
+              <h4 className="card-title">
+                {serviceId ? "Update" : "Add"} Service
+              </h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -207,7 +209,7 @@ const Services = () => {
                           htmlFor="val-servicename"
                         >
                           Service Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -231,7 +233,7 @@ const Services = () => {
                           htmlFor="val-modulename"
                         >
                           Module Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -278,6 +280,16 @@ const Services = () => {
                               {serviceUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setServiceId("");
+                            }}
+                            className="btn btn-danger"
+                          >
+                            Reset
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -290,7 +302,7 @@ const Services = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Service Table</h4>
+              <h4 className="card-title">Services List</h4>
               <div className="d-flex gap-2 justify-content-end">
                 <input
                   type="text"

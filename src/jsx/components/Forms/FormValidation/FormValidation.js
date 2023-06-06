@@ -47,7 +47,7 @@ const FormValidation = () => {
                           htmlFor="val-username"
                         >
                           Username
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -82,7 +82,7 @@ const FormValidation = () => {
                           htmlFor="val-password"
                         >
                           Password
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -100,7 +100,7 @@ const FormValidation = () => {
                           htmlFor="val-confirm-password"
                         >
                           Confirm Password{" "}
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -137,7 +137,7 @@ const FormValidation = () => {
                           htmlFor="val-skill"
                         >
                           Best Skill
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -166,7 +166,7 @@ const FormValidation = () => {
                           htmlFor="val-currency"
                         >
                           Currency
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -184,7 +184,7 @@ const FormValidation = () => {
                           htmlFor="val-website"
                         >
                           Website
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -202,7 +202,7 @@ const FormValidation = () => {
                           htmlFor="val-phoneus"
                         >
                           Phone (US)
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -254,7 +254,7 @@ const FormValidation = () => {
                           htmlFor="val-range"
                         >
                           Range [1, 5]
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -271,7 +271,7 @@ const FormValidation = () => {
                           <Link to="form-validation">
                             Terms &amp; Conditions
                           </Link>{" "}
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-8">
                           <label

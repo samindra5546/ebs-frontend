@@ -187,7 +187,9 @@ const Company = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Company</h4>
+              <h4 className="card-title">
+                {companyId ? "Update" : "Add"} Company
+              </h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -225,7 +227,7 @@ const Company = () => {
                           htmlFor="val-organization-name"
                         >
                           Organization Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -270,6 +272,16 @@ const Company = () => {
                               Update
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setCompanyId("");
+                            }}
+                            className="btn btn-danger"
+                          >
+                            Reset
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -282,7 +294,7 @@ const Company = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Company Table</h4>
+              <h4 className="card-title">Companies List</h4>
               <div className="d-flex gap-2 justify-content-end">
                 <input
                   type="text"

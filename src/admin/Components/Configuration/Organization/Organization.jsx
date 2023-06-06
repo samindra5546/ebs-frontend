@@ -154,7 +154,9 @@ const Organization = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Organization</h4>
+              <h4 className="card-title">
+                {organizationId ? "Update" : "Add"} Organization
+              </h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -200,6 +202,16 @@ const Organization = () => {
                               Update
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setOrganizationId("");
+                            }}
+                            className="btn btn-danger"
+                          >
+                            Reset
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -212,7 +224,7 @@ const Organization = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Organization Table</h4>
+              <h4 className="card-title">Organizations List</h4>
               <div className="d-flex gap-2 justify-content-end">
                 <input
                   type="text"
