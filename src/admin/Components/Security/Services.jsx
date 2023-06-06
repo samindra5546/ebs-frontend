@@ -13,6 +13,7 @@ const Services = () => {
   const [moduleId, setModuleId] = useState("");
   const [serviceId, setServiceId] = useState("");
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
@@ -126,6 +127,7 @@ const Services = () => {
     register,
     handleSubmit,
     setValue,
+    setFocus,
     reset,
     formState: { errors },
   } = useForm({
@@ -161,6 +163,12 @@ const Services = () => {
           setValue("serviceName", res.data.serviceName);
           setValue("moduleId", `${res.data.moduleId}`);
           setSingleService(res.data);
+
+          setFocus("serviceName");
+          window.scrollTo({
+            behavior: "smooth",
+            top: inputFormRef.current?.offsetTop,
+          });
         } else {
           toast.error(res.message);
         }
@@ -187,6 +195,7 @@ const Services = () => {
 
       <div className="row">
         <div className="col-lg-12">
+          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
