@@ -148,6 +148,7 @@ const Services = () => {
   };
   // service update handler
   const serviceUpdateHandler = (id) => {
+    reset();
     setServiceId(id);
   };
   // getting single service

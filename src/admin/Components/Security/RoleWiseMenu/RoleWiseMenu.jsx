@@ -195,7 +195,6 @@ const RoleWiseMenu = () => {
   });
 
   const onSubmit = (data) => {
-    console.log(data);
     setUrl(`RoleId=${data.roleId}&ServiceId=${data.serviceId}`);
     // if (serviceId) {
     //   serviceUpdateMutate({
@@ -212,6 +211,7 @@ const RoleWiseMenu = () => {
   };
   // service update handler
   const serviceUpdateHandler = (id) => {
+    reset();
     setServiceId(id);
   };
   // getting single service

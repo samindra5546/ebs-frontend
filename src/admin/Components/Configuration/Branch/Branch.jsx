@@ -90,6 +90,9 @@ const Branch = () => {
       }
     );
 
+  console.log(orgId);
+  console.log(company);
+
   //branch create validation schema
   let organiazationData = organiazation?.map((item = {}) => `${item?.id}`);
   let companyData = company?.map((item = {}) => `${item?.id}`);
@@ -177,6 +180,7 @@ const Branch = () => {
   };
   // service update handler
   const branchUpdateHandler = (id) => {
+    reset();
     setBranchId(id);
   };
   // getting single branch
@@ -188,6 +192,7 @@ const Branch = () => {
       onSuccess: (res) => {
         console.log(res);
         if (res.isSuccess) {
+          setOrgId(res.data.organizationId);
           setValue("branchName", res.data.branchName);
           setValue("organizationId", `${res.data.organizationId}`);
           setValue("companyId", `${res.data.companyId}`);

@@ -113,6 +113,7 @@ const Roles = () => {
   };
   // role update handler
   const roleUpdateHandler = (id) => {
+    reset();
     setRoleId(id);
   };
 

@@ -166,6 +166,7 @@ const Users = () => {
   };
   // service update handler
   const userUpdateHandler = (id) => {
+    reset();
     setUserId(id);
   };
   // getting single user
