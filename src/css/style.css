@@ -1723,7 +1723,8 @@ progress {
   padding-bottom: calc(0.375rem + 1px);
   margin-bottom: 0;
   font-size: inherit;
-  line-height: 1.5; }
+  line-height: 1.5;
+  font-size: 16px !important; }
 
 .col-form-label-lg {
   padding-top: calc(0.5rem + 1px);
@@ -1748,10 +1749,10 @@ progress {
   font-weight: 400;
   line-height: 1.5;
   height: 2.5rem !important;
-  color: #000;
+  color: #000 !important;
   background-color: #fff;
   background-clip: padding-box;
-  border: 1px solid #eeee;
+  border: 1px solid #9568FF !important;
   appearance: none;
   border-radius: 0.75rem;
   transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out; }
@@ -1891,7 +1892,7 @@ textarea.form-control-lg {
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   background-size: 16px 12px;
-  border: 1px solid #eeee;
+  border: 1px solid #9568FF !important;
   border-radius: 0.75rem;
   appearance: none; }
   .form-select:focus {
