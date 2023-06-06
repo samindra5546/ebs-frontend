@@ -13,6 +13,7 @@ import {
 } from "../../helper/localStorage";
 import logo from "../../../images/logo/logo-full.svg";
 import bg6 from "../../../images/background/bg6.jpg";
+import bg from "../../../images/background/bg.png";
 import {
   notifyError,
   notifySuccess,
@@ -74,7 +75,7 @@ const Login = () => {
       <div className="browse-job login-style3">
         <div
           className="bg-img-fix overflow-hidden"
-          style={{ background: "#fff url(" + bg6 + ")", height: "100vh" }}
+          style={{ background: "#fff url(" + bg + ")", height: "100vh" }}
         >
           <div className="row gx-0">
             <div className="col-xl-4 col-lg-5 col-md-6 col-sm-12 vh-100 bg-white ">
