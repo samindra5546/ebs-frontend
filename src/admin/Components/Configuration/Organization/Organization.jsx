@@ -114,6 +114,7 @@ const Organization = () => {
   };
   // organization update handler
   const organizationUpdateHandler = (id) => {
+    reset();
     setOrganizationId(id);
   };
 

@@ -146,6 +146,7 @@ const Company = () => {
   };
   // company update handler
   const companyUpdateHandler = (id) => {
+    reset();
     setCompanyId(id);
   };
 

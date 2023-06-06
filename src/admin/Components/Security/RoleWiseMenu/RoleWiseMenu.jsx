@@ -8,6 +8,8 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import RoleWiseMenuTable from "./RoleWiseMenuTable";
+import { useReducer } from "react";
+import useMenuLogicHandler from "./useMenuLogicHandler";
 
 const RoleWiseMenu = () => {
   const [roleId, setRoleId] = useState("");
@@ -15,6 +17,8 @@ const RoleWiseMenu = () => {
   const [serviceId, setServiceId] = useState("");
   const [url, setUrl] = useState("");
   const searchRef = useRef(null);
+  const { menuDispatch, menus } = useMenuLogicHandler();
+  console.log(menus);
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
@@ -26,26 +30,23 @@ const RoleWiseMenu = () => {
 
   //getting services data
   const {
-    isLoading: allMenuLoading = false,
+    isLoading: allMenuLoading,
     refetch,
     data: allMenu = {},
   } = useQuery(
     [
-      `/api/RoleWiseMenu/roleWiseMenu?${url}&PageNumber=${page}&PageSize=${size}`,
-      url,
-      page,
-      size,
+      `/api/RoleWiseMenu/roleWiseMenu?RoleId=${roleId}&ServiceId=${serviceId}&PageNumber=${page}&PageSize=1000`,
+      serviceId,
     ],
 
     {
-      enabled: !!url,
+      enabled: !!serviceId,
       cacheTime: 0,
       onSuccess: (res) => {
-        if (!res.isSuccess) {
-          //   setallMenu(res);
-          // } else {
-          //   setallMenu(res);
-          // toast.error(res.message);
+        if (res.isSuccess) {
+          menuDispatch({ type: "GetAllMenu", payload: res.data.data });
+        } else {
+          toast.error(res.message);
         }
       },
       onError: (error) => {
@@ -140,49 +141,6 @@ const RoleWiseMenu = () => {
     })
     .required();
 
-  // service create mutation
-  const { mutate: serviceAddMutate, isLoading: serviceLoading } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/Service/Add", payload),
-
-    {
-      onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
-      },
-      onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
-      },
-    }
-  );
-  // service update mutation
-  const { mutate: serviceUpdateMutate, isLoading: serviceUpdateLoading } =
-    useMutation(
-      (payload) => globalAxiosInstance.put("/api/Service/Update", payload),
-
-      {
-        onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-            reset();
-            setServiceId("");
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
-        },
-        onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
-        },
-      }
-    );
-
   // role submit form
   const {
     register,
@@ -195,7 +153,6 @@ const RoleWiseMenu = () => {
   });
 
   const onSubmit = (data) => {
-    console.log(data);
     setUrl(`RoleId=${data.roleId}&ServiceId=${data.serviceId}`);
     // if (serviceId) {
     //   serviceUpdateMutate({
@@ -210,31 +167,34 @@ const RoleWiseMenu = () => {
     //   });
     // }
   };
+
   // service update handler
   const serviceUpdateHandler = (id) => {
+    reset();
     setServiceId(id);
   };
-  // getting single service
-  const { isLoading: singleServiceLoading } = useQuery(
-    [`/api/Service/Get?ServiceId=${serviceId}`, serviceId],
 
-    {
-      enabled: !!serviceId,
-      onSuccess: (res) => {
-        if (res.isSuccess) {
-          setValue("serviceName", res.data.serviceName);
-          setValue("moduleId", `${res.data.moduleId}`);
-          setSingleService(res.data);
-        } else {
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
-      },
-    }
-  );
+  // getting single service
+  // const { isLoading: singleServiceLoading } = useQuery(
+  //   [`/api/Service/Get?ServiceId=${serviceId}`, serviceId],
+
+  //   {
+  //     enabled: !!serviceId,
+  //     onSuccess: (res) => {
+  //       if (res.isSuccess) {
+  //         setValue("serviceName", res.data.serviceName);
+  //         setValue("moduleId", `${res.data.moduleId}`);
+  //         setSingleService(res.data);
+  //       } else {
+  //         toast.error(res.message);
+  //       }
+  //     },
+  //     onError: (error) => {
+  //       console.log(error);
+  //       toast.error("Unexpected Error");
+  //     },
+  //   }
+  // );
 
   //search handler
   const searchHandler = () => {
@@ -274,8 +234,13 @@ const RoleWiseMenu = () => {
                             className="form-select"
                             id="val-roleId"
                             name="val-roleId"
-                            defaultValue={""}
                             {...register("roleId")}
+                            onChange={(e) => {
+                              setRoleId(e.target.value);
+                              setModuleId("");
+                              setServiceId("");
+                            }}
+                            value={roleId}
                           >
                             <option value={""}>Please select role</option>
                             {roles?.map(({ name, id }) => (
@@ -308,9 +273,12 @@ const RoleWiseMenu = () => {
                             className="form-select"
                             id="val-moduleId"
                             name="val-moduleId"
-                            defaultValue={""}
-                            {...register("moduleId")}
-                            onChange={(e) => setModuleId(e.target.value)}
+                            // {...register("moduleId")}
+                            onChange={(e) => {
+                              setModuleId(e.target.value);
+                              setServiceId("");
+                            }}
+                            value={moduleId}
                           >
                             <option value={""}>Please select module</option>
                             {modules?.map(({ name, id }) => (
@@ -343,8 +311,9 @@ const RoleWiseMenu = () => {
                             className=" form-select"
                             id="val-serviceId"
                             name="val-serviceId"
-                            defaultValue={""}
-                            {...register("serviceId")}
+                            // {...register("serviceId")}
+                            onChange={(e) => setServiceId(e.target.value)}
+                            value={serviceId}
                           >
                             <option value={""}>Please select service</option>
                             {services?.map(({ name, id }) => (
@@ -364,7 +333,7 @@ const RoleWiseMenu = () => {
                           )}
                         </div>
                       </div>
-                      <div className="form-group mb-3 row gap-2">
+                      {/* <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
                           <button
                             type="submit"
@@ -383,7 +352,7 @@ const RoleWiseMenu = () => {
                             Reset
                           </button>
                         </div>
-                      </div>
+                      </div> */}
                     </div>
                   </div>
                 </form>
@@ -391,42 +360,47 @@ const RoleWiseMenu = () => {
             </div>
           </div>
         </div>
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Menu List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
+        {Boolean(allMenu?.isSuccess) && (
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header row">
+                <h4 className="card-title col-lg-8">Menu Table</h4>
+                {/* <div className="col-lg-4 d-flex gap-2 justify-content-end">
+                  <input
+                    type="text"
+                    className="form-control"
+                    id="val-search"
+                    name="val-search"
+                    placeholder="Search"
+                    ref={searchRef}
+                  />
+                  <button
+                    type="submit"
+                    className="btn btn-primary"
+                    onClick={() => searchHandler()}
+                  >
+                    Search
+                  </button>
+                </div> */}
+              </div>
+              <div className="card-body">
+                <RoleWiseMenuTable
+                  allMenu={allMenu}
+                  allMenuLoading={allMenuLoading}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  serviceUpdateHandler={serviceUpdateHandler}
+                  refetch={refetch}
+                  menuDispatch={menuDispatch}
+                  menus={menus}
+                  roleId={roleId}
                 />
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
               </div>
             </div>
-            <div className="card-body">
-              <RoleWiseMenuTable
-                allMenu={allMenu}
-                allMenuLoading={allMenuLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                serviceUpdateHandler={serviceUpdateHandler}
-                refetch={refetch}
-              />
-            </div>
           </div>
-        </div>
+        )}
       </div>
     </Fragment>
   );

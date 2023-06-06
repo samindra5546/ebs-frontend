@@ -8,7 +8,7 @@ import * as yup from "yup";
 
 // image
 import logo from "../../../images/logo/logo-full.svg";
-import bg6 from "../../../images/background/bg6.jpg";
+import bg6 from "../../../images/background/bg.png";
 import { useQuery } from "@tanstack/react-query";
 import { ClipLoader } from "react-spinners";
 import { getStartedState, setStartedState } from "../../helper/localStorage";

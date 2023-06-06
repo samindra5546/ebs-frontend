@@ -12,7 +12,6 @@ import { toast } from "react-toastify";
 const Roles = () => {
   const [roleId, setRoleId] = useState("");
   const searchRef = useRef(null);
-  const inputRef = useRef(null);
   const inputFormRef = useRef(null);
 
   //getting roles data
@@ -116,6 +115,7 @@ const Roles = () => {
   };
   // role update handler
   const roleUpdateHandler = (id) => {
+    reset();
     setRoleId(id);
   };
 
@@ -256,7 +256,6 @@ const Roles = () => {
                 roleUpdateHandler={roleUpdateHandler}
                 allRolesLoading={allRolesLoading}
                 refetch={refetch}
-                ref={inputRef}
               />
             </div>
           </div>
