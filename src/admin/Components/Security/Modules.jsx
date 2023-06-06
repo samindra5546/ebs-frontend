@@ -115,6 +115,7 @@ const Modules = () => {
   };
   // Module update handler
   const moduleUpdateHandler = (id) => {
+    reset();
     setModuleId(id);
   };
   // getting single Module

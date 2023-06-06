@@ -51,9 +51,9 @@ const Users = () => {
       {
         cacheTime: 0,
         onSuccess: (res = []) => {
-          if (res.isSuccess) {
-            setAllRoles(res);
-          } else {
+          if (!res.isSuccess) {
+            //   setAllRoles(res);
+            // } else {
             toast.error(res.message);
           }
         },
@@ -166,6 +166,7 @@ const Users = () => {
   };
   // service update handler
   const userUpdateHandler = (id) => {
+    reset();
     setUserId(id);
   };
   // getting single user
@@ -175,7 +176,6 @@ const Users = () => {
     {
       enabled: !!userId,
       onSuccess: (res) => {
-        console.log(res);
         if (res.isSuccess) {
           setValue("userName", res.data.userName);
           //   setValue("password", res.data.password);
@@ -309,7 +309,7 @@ const Users = () => {
                             {...register("roleId")}
                           >
                             <option value={""}>Please Select Role</option>
-                            {allRoles?.data?.map(({ name, id }) => (
+                            {roles?.map(({ name, id }) => (
                               <option
                                 value={id}
                                 key={id}
