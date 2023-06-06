@@ -13,6 +13,7 @@ const Modules = () => {
   const [moduleId, setModuleId] = useState("");
   const [singleModule, setSingleModule] = useState({});
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
 
   //getting modules data
   const [page, setPage] = useState(1);
@@ -97,6 +98,7 @@ const Modules = () => {
     register,
     handleSubmit,
     setValue,
+    setFocus,
     reset,
     formState: { errors },
   } = useForm({
@@ -128,6 +130,12 @@ const Modules = () => {
         if (res.isSuccess) {
           setValue("moduleName", res.data.moduleName);
           setSingleModule(res.data);
+
+          setFocus("moduleName");
+          window.scrollTo({
+            behavior: "smooth",
+            top: inputFormRef.current?.offsetTop,
+          });
         } else {
           toast.error(res.message);
         }
@@ -154,6 +162,7 @@ const Modules = () => {
 
       <div className="row">
         <div className="col-lg-12">
+          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">

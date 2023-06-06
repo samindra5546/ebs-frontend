@@ -12,6 +12,7 @@ import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 const Users = () => {
   const [userId, setUserId] = useState("");
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
@@ -143,6 +144,7 @@ const Users = () => {
     register,
     handleSubmit,
     setValue,
+    setFocus,
     reset,
     formState: { errors },
   } = useForm({
@@ -184,6 +186,11 @@ const Users = () => {
           setValue("isActive", res.data.isActive);
           setValue("isSuperAdmin", res.data.isSuperAdmin);
           setSingleUser(res.data);
+          setFocus("userName");
+          window.scrollTo({
+            behavior: "smooth",
+            top: inputFormRef.current?.offsetTop,
+          });
         } else {
           toast.error(res.message);
         }
@@ -205,6 +212,7 @@ const Users = () => {
 
       <div className="row">
         <div className="col-lg-12">
+          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">{userId ? "Update" : "Add"} User</h4>
@@ -224,6 +232,7 @@ const Users = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
+                            ref={inputFormRef}
                             type="text"
                             className="form-control"
                             id="val-userName"

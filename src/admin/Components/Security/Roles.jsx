@@ -12,7 +12,7 @@ import { toast } from "react-toastify";
 const Roles = () => {
   const [roleId, setRoleId] = useState("");
   const searchRef = useRef(null);
-  const viewRef = useRef(null);
+  const inputFormRef = useRef(null);
 
   //getting roles data
   const [page, setPage] = useState(1);
@@ -96,6 +96,7 @@ const Roles = () => {
     register,
     handleSubmit,
     setValue,
+    setFocus,
     reset,
     formState: { errors },
   } = useForm({
@@ -127,6 +128,12 @@ const Roles = () => {
       onSuccess: (res) => {
         if (res.isSuccess) {
           setValue("roleName", res.data.roleName);
+
+          setFocus("roleName");
+          window.scrollTo({
+            behavior: "smooth",
+            top: inputFormRef.current?.offsetTop,
+          });
         } else {
           toast.error(res.message);
         }
@@ -149,6 +156,7 @@ const Roles = () => {
 
       <div className="row">
         <div className="col-lg-12">
+          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">{roleId ? `Update` : `Add`} Role</h4>
