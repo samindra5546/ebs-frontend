@@ -51,9 +51,9 @@ const Users = () => {
       {
         cacheTime: 0,
         onSuccess: (res = []) => {
-          if (res.isSuccess) {
-            setAllRoles(res);
-          } else {
+          if (!res.isSuccess) {
+            //   setAllRoles(res);
+            // } else {
             toast.error(res.message);
           }
         },
@@ -176,7 +176,6 @@ const Users = () => {
     {
       enabled: !!userId,
       onSuccess: (res) => {
-        console.log(res);
         if (res.isSuccess) {
           setValue("userName", res.data.userName);
           //   setValue("password", res.data.password);
@@ -308,7 +307,7 @@ const Users = () => {
                             {...register("roleId")}
                           >
                             <option value={""}>Please Select Role</option>
-                            {allRoles?.data?.map(({ name, id }) => (
+                            {roles?.map(({ name, id }) => (
                               <option
                                 value={id}
                                 key={id}
@@ -318,61 +317,6 @@ const Users = () => {
                               </option>
                             ))}
                           </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.roleId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-roleId"
-                        >
-                          Role Name
-                          <span className="text-danger">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          {/* <select
-                            className="form-select"
-                            id="val-roleId"
-                            name="val-roleId"
-                            defaultValue={""}
-                            {...register("roleId")}
-                          >
-                            <option value={""}>Please Select Role</option>
-                            {allRoles?.data?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={singleUser.roleId === id}
-                              >
-                                {name}
-                              </option>
-                            ))}
-                          </select> */}
-                          {/* <label for="exampleDataList" class="form-label">
-                            Datalist example
-                          </label> */}
-                          <input
-                            class="form-control"
-                            list="datalistOptions"
-                            id="exampleDataList"
-                            placeholder="Type to search..."
-                          />
-                          <datalist id="datalistOptions">
-                            {allRoles?.data?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={singleUser.roleId === id}
-                              >
-                                {name}
-                              </option>
-                            ))}
-                          </datalist>
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.roleId?.message}

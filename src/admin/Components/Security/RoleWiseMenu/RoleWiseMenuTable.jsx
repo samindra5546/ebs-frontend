@@ -16,37 +16,14 @@ const RoleWiseMenuTable = ({
   serviceUpdateHandler,
   allMenuLoading,
   refetch,
+  menuDispatch,
+  menus,
+  roleId,
 }) => {
   const [open, setOpen] = useState(false);
   const [serviceId, setServiceId] = useState("");
 
-  // service Delete mutation
-  const { mutate: serviceDeleteMutate, isLoading: serviceDeleteLoading } =
-    useMutation(
-      (payload) =>
-        globalAxiosInstance.delete(
-          `/api/Service/Delete?ServiceId=${serviceId}`
-        ),
-
-      {
-        enabled: !!serviceId,
-        onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
-        },
-        onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
-        },
-      }
-    );
   const serviceDeleteHandler = (id) => {
-    // eslint-disable-next-line no-restricted-globals
-    // const confirmed = confirm("Are you sure to delete?");
     setOpen(true);
     if (id) {
       setServiceId(id);
@@ -55,13 +32,38 @@ const RoleWiseMenuTable = ({
     }
   };
 
+  const remainMenuList = menus?.filter(
+    (menu) => menu.isAdd || menu.isUpdate || menu.isView || menu.isDelete
+  );
+
+  // menu permission create mutation
+  const { mutate: menuAddMutate, isLoading: menuAddLoading } = useMutation(
+    (payload) => globalAxiosInstance.post("/api/RoleWiseMenu/Add", payload),
+
+    {
+      onSuccess: (response) => {
+        if (response.data.isSuccess) {
+          notifySuccess(response.data.message);
+          // reset();
+          refetch();
+        } else if (!response.data.isSuccess) {
+          notifyError(response.data.message);
+        }
+      },
+      onError: (errors) => {
+        console.log("error", errors);
+        notifyError(errors.message);
+      },
+    }
+  );
+
   return (
     <>
       {open && (
         <ConfirmModal
           msg={"Are you sure to delete this?"}
           setOpen={setOpen}
-          mutate={serviceDeleteMutate}
+          mutate={serviceDeleteHandler}
         />
       )}
       <Table responsive className="primary-table-bordered table-bordered">
@@ -85,9 +87,6 @@ const RoleWiseMenuTable = ({
             <th scope="col" className="text-center">
               Delete
             </th>
-            <th scope="col" className="text-center">
-              Action
-            </th>
           </tr>
         </thead>
 
@@ -99,15 +98,14 @@ const RoleWiseMenuTable = ({
               </td>
             </tr>
           ) : (
-            allMenu?.data?.data?.map(
+            menus.map(
               (
                 { menuText, isAdd, isUpdate, isView, isDelete, menuId },
                 idx
               ) => (
                 <tr key={idx}>
                   <th className="text-center">
-                    {/* {(page - 1) * size + (idx + 1)} */}
-                    {menuId}
+                    {(page - 1) * size + (idx + 1)}
                   </th>
                   <td>{menuText}</td>
                   <td className="text-center">
@@ -115,7 +113,13 @@ const RoleWiseMenuTable = ({
                       id="isAdd"
                       className="form-check-input"
                       type="checkbox"
-                      // checked={isAdd}
+                      checked={isAdd}
+                      onChange={(e) =>
+                        menuDispatch({
+                          type: "ADD",
+                          payload: { status: e.target.checked, menuId },
+                        })
+                      }
                     />
                   </td>
 
@@ -124,7 +128,13 @@ const RoleWiseMenuTable = ({
                       id="isUpdate"
                       className="form-check-input"
                       type="checkbox"
-                      // checked={isUpdate}
+                      checked={isUpdate}
+                      onChange={(e) =>
+                        menuDispatch({
+                          type: "UPDATE",
+                          payload: { status: e.target.checked, menuId },
+                        })
+                      }
                     />
                   </td>
                   <td className="text-center">
@@ -132,7 +142,13 @@ const RoleWiseMenuTable = ({
                       id="isView"
                       className="form-check-input"
                       type="checkbox"
-                      // checked={isView}
+                      checked={isView}
+                      onChange={(e) =>
+                        menuDispatch({
+                          type: "VIEW",
+                          payload: { status: e.target.checked, menuId },
+                        })
+                      }
                     />
                   </td>
                   <td className="text-center">
@@ -140,30 +156,14 @@ const RoleWiseMenuTable = ({
                       id="isDelete"
                       className="form-check-input"
                       type="checkbox"
-                      // checked={isDelete}
+                      checked={isDelete}
+                      onChange={(e) =>
+                        menuDispatch({
+                          type: "DELETE",
+                          payload: { status: e.target.checked, menuId },
+                        })
+                      }
                     />
-                  </td>
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
-                      <button
-                        onClick={() => serviceUpdateHandler(menuId)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
-                      >
-                        <i className="fas fa-pencil-alt"></i>
-                      </button>
-                      {Boolean(serviceDeleteLoading && serviceId === menuId) ? (
-                        <Loader roleDeleteLoading />
-                      ) : (
-                        <button
-                          className="btn btn-danger shadow btn-xs sharp"
-                          onClick={() => {
-                            serviceDeleteHandler(menuId);
-                          }}
-                        >
-                          <i className="fa fa-trash"></i>
-                        </button>
-                      )}
-                    </div>
                   </td>
                 </tr>
               )
@@ -171,7 +171,7 @@ const RoleWiseMenuTable = ({
           )}
         </tbody>
       </Table>
-      <div className="d-flex gap-2 justify-content-between align-items-center">
+      {/* <div className="d-flex gap-2 justify-content-between align-items-center">
         <div>
           <select
             defaultValue=""
@@ -194,8 +194,19 @@ const RoleWiseMenuTable = ({
           setCurrentPage={setPage}
           totalPages={allMenu?.data?.totalPages}
         />
-      </div>
-      <button className="btn btn-primary w-100 mt-3">Save</button>
+      </div> */}
+      <button
+        disabled={!remainMenuList.length}
+        className="btn btn-primary w-100 mt-3"
+        onClick={() =>
+          menuAddMutate({
+            roleId: parseInt(roleId),
+            menus: remainMenuList,
+          })
+        }
+      >
+        Save
+      </button>
     </>
   );
 };

@@ -90,9 +90,6 @@ const Branch = () => {
       }
     );
 
-  console.log(orgId);
-  console.log(company);
-
   //branch create validation schema
   let organiazationData = organiazation?.map((item = {}) => `${item?.id}`);
   let companyData = company?.map((item = {}) => `${item?.id}`);
@@ -190,7 +187,6 @@ const Branch = () => {
     {
       enabled: !!branchId,
       onSuccess: (res) => {
-        console.log(res);
         if (res.isSuccess) {
           setOrgId(res.data.organizationId);
           setValue("branchName", res.data.branchName);
