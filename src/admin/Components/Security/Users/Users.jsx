@@ -14,7 +14,7 @@ const Users = () => {
   const searchRef = useRef(null);
 
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(5);
+  const [size, setSize] = useState(10);
   const [userName, setUserName] = useState("");
   const [singleUser, setSingleUser] = useState({});
   const [allRoles, setAllRoles] = useState([]);
@@ -207,7 +207,7 @@ const Users = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Create User</h4>
+              <h4 className="card-title">{userId ? "Update" : "Add"} User</h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -220,7 +220,7 @@ const Users = () => {
                           htmlFor="val-userName"
                         >
                           User Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -246,7 +246,7 @@ const Users = () => {
                             htmlFor="val-password"
                           >
                             User Password
-                            <span className="text-danger">*</span>
+                            <span className="text-danger">&nbsp;*</span>
                           </label>
                           <div className="col-lg-6">
                             <input
@@ -272,7 +272,7 @@ const Users = () => {
                           htmlFor="val-emailId"
                         >
                           User Email
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -290,13 +290,15 @@ const Users = () => {
                           )}
                         </div>
                       </div>
+                    </div>
+                    <div className="col-xl-6">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-roleId"
                         >
                           Role Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -330,7 +332,7 @@ const Users = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-isActive"
                         >
-                          isActive
+                          Status
                         </label>
                         <div className="col-lg-6">
                           <div className="form-check">
@@ -359,7 +361,7 @@ const Users = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-isSuperAdmin"
                         >
-                          isSuperAdmin
+                          Is Super Admin
                         </label>
                         <div className="col-lg-6">
                           <div className="form-check">
@@ -373,7 +375,7 @@ const Users = () => {
                               htmlFor="isSuperAdmin"
                               className="form-check-label"
                             >
-                              Is Superadmin
+                              Is Super Admin
                             </label>
                           </div>
                           {errors && (
@@ -383,6 +385,8 @@ const Users = () => {
                           )}
                         </div>
                       </div>
+                    </div>
+                    <div className="col-xl-6">
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
                           {!userId ? (
@@ -402,6 +406,16 @@ const Users = () => {
                               {userUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setUserId("");
+                            }}
+                            className="btn btn-danger"
+                          >
+                            Reset
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -413,9 +427,9 @@ const Users = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header row">
-              <h4 className="card-title col-lg-8">User Table</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title">Users List</h4>
+              <div className="d-flex gap-2 justify-content-end">
                 <input
                   type="text"
                   className="form-control"

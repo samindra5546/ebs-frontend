@@ -21,7 +21,7 @@ const RoleWiseMenu = () => {
   console.log(menus);
 
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(5);
+  const [size, setSize] = useState(10);
   const [serviceName, setServiceName] = useState("");
   const [singleService, setSingleService] = useState({});
   const [allModules, setAllModules] = useState([]);
@@ -227,7 +227,7 @@ const RoleWiseMenu = () => {
                           htmlFor="val-roleId"
                         >
                           Role Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -266,7 +266,7 @@ const RoleWiseMenu = () => {
                           htmlFor="val-moduleId"
                         >
                           Module Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -304,7 +304,7 @@ const RoleWiseMenu = () => {
                           htmlFor="val-serviceId"
                         >
                           Service Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -341,6 +341,15 @@ const RoleWiseMenu = () => {
                             disabled={serviceLoading}
                           >
                             {serviceLoading ? `Searching...` : "Search"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                            }}
+                            className="btn btn-danger"
+                          >
+                            Reset
                           </button>
                         </div>
                       </div> */}
