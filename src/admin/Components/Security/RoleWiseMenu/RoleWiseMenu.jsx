@@ -17,7 +17,7 @@ const RoleWiseMenu = () => {
   const searchRef = useRef(null);
 
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(5);
+  const [size, setSize] = useState(10);
   const [serviceName, setServiceName] = useState("");
   const [singleService, setSingleService] = useState({});
   const [allModules, setAllModules] = useState([]);
@@ -267,7 +267,7 @@ const RoleWiseMenu = () => {
                           htmlFor="val-roleId"
                         >
                           Role Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -301,7 +301,7 @@ const RoleWiseMenu = () => {
                           htmlFor="val-moduleId"
                         >
                           Module Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -336,7 +336,7 @@ const RoleWiseMenu = () => {
                           htmlFor="val-serviceId"
                         >
                           Service Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -373,6 +373,15 @@ const RoleWiseMenu = () => {
                           >
                             {serviceLoading ? `Searching...` : "Search"}
                           </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                            }}
+                            className="btn btn-danger"
+                          >
+                            Reset
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -384,9 +393,9 @@ const RoleWiseMenu = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header row">
-              <h4 className="card-title col-lg-8">Menu Table</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title">Menu List</h4>
+              <div className="d-flex gap-2 justify-content-end">
                 <input
                   type="text"
                   className="form-control"
