@@ -130,7 +130,7 @@ const ServiceTable = ({
             defaultValue=""
             name="page"
             id="page"
-            className="form-control"
+            className="form-select"
             onChange={(e) => {
               setSize(e.target.value);
               setPage(1);

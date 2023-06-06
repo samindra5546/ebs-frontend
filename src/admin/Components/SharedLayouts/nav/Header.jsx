@@ -3,6 +3,7 @@ import { Dropdown, DropdownButton } from "react-bootstrap";
 import PerfectScrollbar from "react-perfect-scrollbar";
 import { Link } from "react-router-dom";
 import { AiOutlineSwap } from "react-icons/ai";
+import { FaUserAlt } from "react-icons/fa";
 /// Scroll
 //import PerfectScrollbar from "react-perfect-scrollbar";
 
@@ -314,7 +315,8 @@ const Header = ({ onNote }) => {
                 </Dropdown>
                 <div className="sidebar-social-link ">
                   <ul className="">
-                    <Dropdown
+                    {/* commented - need in future */}
+                    {/* <Dropdown
                       as="li"
                       className="nav-item dropdown notification_dropdown "
                     >
@@ -519,8 +521,8 @@ const Header = ({ onNote }) => {
                           </div>
                         </PerfectScrollbar>
                       </Dropdown.Menu>
-                    </Dropdown>
-                    <Dropdown
+                    </Dropdown> */}
+                    {/* <Dropdown
                       as="li"
                       className="nav-item dropdown notification_dropdown "
                     >
@@ -606,7 +608,7 @@ const Header = ({ onNote }) => {
                           See all notifications <i className="ti-arrow-right" />
                         </Link>
                       </Dropdown.Menu>
-                    </Dropdown>
+                    </Dropdown> */}
                   </ul>
                 </div>
                 <ul>
@@ -619,13 +621,15 @@ const Header = ({ onNote }) => {
                       as="a"
                       className="nav-link i-false c-pointer"
                     >
-                      <img src={profile} width={20} alt="" />
+                      {/* <img src={profile} width={20} alt="" /> */}
+                      <FaUserAlt className="h-[20px] text-[30px]" />
                     </Dropdown.Toggle>
                     <Dropdown.Menu
                       align="right"
                       className="dropdown-menu dropdown-menu-end"
                     >
-                      <Link to="/app-profile" className="dropdown-item ai-icon">
+                      {/* comment - need in future */}
+                      {/* <Link to="/app-profile" className="dropdown-item ai-icon">
                         <svg
                           id="icon-user1"
                           xmlns="http://www.w3.org/2000/svg"
@@ -662,7 +666,7 @@ const Header = ({ onNote }) => {
                           <polyline points="22,6 12,13 2,6" />
                         </svg>
                         <span className="ms-2">Inbox </span>
-                      </Link>
+                      </Link> */}
                       <LogoutPage />
                     </Dropdown.Menu>
                   </Dropdown>
