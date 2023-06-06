@@ -21,7 +21,6 @@
     "formik": "^2.2.9",
     "framer-motion": "^8.0.2",
     "lightgallery": "^2.7.0",
-    "node-sass": "^8.0.0",
     "nouislider": "^14.7.0",
     "nouislider-react": "^3.4.1",
     "nprogress": "^0.2.0",
@@ -60,6 +59,7 @@
     "redux": "^4.2.0",
     "redux-thunk": "^2.4.2",
     "reprogressbars": "^1.0.1",
+    "sass": "^1.62.1",
     "sweetalert": "^2.1.2",
     "sweetalert2": "^11.6.15",
     "swiper": "^8.4.5",
@@ -70,8 +70,7 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject",
-    "sass": "node-sass --watch src/scss/main.scss src/css/style.css --source-map src/css/style.css.map"
+    "eject": "react-scripts eject"
   },
   "eslintConfig": {
     "extends": [
