@@ -74,22 +74,22 @@ const Header = ({ onNote }) => {
   const [selectSerId, setSelectSerId] = useState("");
 
   // get branch data by user id and company id
-  const {
-    data: branch_data,
-    error: branch_error,
-    isFetching: branch_fetching,
-    isLoading: branch_loading,
-  } = useQuery([`/api/Branch/DropdownByCompanyId?CompanyId=${companyId}`], {
-    cacheTime: 0,
-    onSuccess: (branch) => {
-      if (Boolean(branch.isSuccess)) {
-        setBranch(branch.data);
-      } else if (!Boolean(branch.isSuccess)) {
-        setBranch([]);
-        return;
-      }
-    },
-  });
+  // const {
+  //   data: branch_data,
+  //   error: branch_error,
+  //   isFetching: branch_fetching,
+  //   isLoading: branch_loading,
+  // } = useQuery([`/api/Branch/DropdownByCompanyId?CompanyId=${companyId}`], {
+  //   cacheTime: 0,
+  //   onSuccess: (branch) => {
+  //     if (Boolean(branch.isSuccess)) {
+  //       setBranch(branch.data);
+  //     } else if (!Boolean(branch.isSuccess)) {
+  //       setBranch([]);
+  //       return;
+  //     }
+  //   },
+  // });
 
   // get module data by user
   const {

@@ -15,7 +15,7 @@ const Organization = () => {
 
   // getting organization data
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(5);
+  const [size, setSize] = useState(10);
   const [organizationName, setOrganizationName] = useState("");
   const [allOrganizations, setAllOrganizations] = useState([]);
 
@@ -211,9 +211,9 @@ const Organization = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header row">
-              <h4 className="card-title col-lg-8">Organization Table</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title">Organization Table</h4>
+              <div className="d-flex gap-2 justify-content-end">
                 <input
                   type="text"
                   className="form-control"
