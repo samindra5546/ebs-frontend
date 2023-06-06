@@ -1764,9 +1764,8 @@ progress {
     .form-control[type="file"]:not(:disabled):not([readonly]) {
       cursor: pointer; }
   .form-control:focus {
-    color: #000;
     background-color: #fff;
-    border-color: #cab4ff;
+    box-shadow: 0 0 0 0.25rem rgba(149, 104, 255, 0.25) !important;
     outline: 0;
     box-shadow: 0 0 0 0.25rem rgba(149, 104, 255, 0.25); }
   .form-control::-webkit-date-and-time-value {
@@ -3469,7 +3468,7 @@ textarea.form-control-lg {
   padding: 0.5rem 1rem;
   margin-bottom: 0;
   background-color: rgba(0, 0, 0, 0.03);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.125); }
+  border-bottom: 1px solid #949393 !important; }
   .card-header:first-child {
     border-radius: calc(0.75rem - 1px) calc(0.75rem - 1px) 0 0; }
 
@@ -9018,8 +9017,8 @@ svg.pulse-svg {
     justify-content: center;
     position: unset; }
     .header-right .nav-item .nav-link {
-      color: #464a53;
-      font-size: 1.125rem; }
+      color: #9568ff !important;
+      font-size: 2rem; }
   .header-right .right-sidebar {
     margin-right: -1.875rem; }
     .header-right .right-sidebar a {
@@ -24589,7 +24588,7 @@ button {
 .sharp.btn-xs {
   padding: 0.1175rem;
   width: 1.625rem;
-  height: 1.625rem;
+  height: 1.625rem !important;
   min-width: 1.625rem;
   min-height: 1.625rem; }
 
@@ -27249,7 +27248,8 @@ code {
     color-color: #6e6e6e; }
   .table th, .table td {
     border-color: #eeee;
-    padding: 0.9375rem 0.625rem; }
+    padding: 0.9375rem 0.625rem;
+    vertical-align: middle; }
     [data-theme-version="dark"] .table th, [data-theme-version="dark"] .table td {
       border-color: #3A2D60;
       color: #fff; }
