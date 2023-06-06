@@ -1,5 +1,11 @@
-import React, { lazy, Suspense } from "react";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import "./scss/main.scss";
+
+import React, { lazy, Suspense, useEffect } from "react";
+import {
+  createBrowserRouter,
+  RouterProvider,
+  useLocation,
+} from "react-router-dom";
 import useUser from "./hooks/useUser";
 import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
 import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
