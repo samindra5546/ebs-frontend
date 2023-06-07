@@ -11,6 +11,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { useScrollPosition } from "@n8tb1t/use-scroll-position";
 import { ThemeContext } from "../../../../context/ThemeContext";
 import { useMenuContext } from "../../../../context/MenuProvider";
+import { useEffect } from "react";
 
 const reducer = (previousState, updatedState) => ({
   ...previousState,
@@ -66,6 +67,12 @@ const SideBar = () => {
     action: "",
   };
 
+  useEffect(() => {
+    if (menuData[0]) {
+      setState({ active: menuData[0]?.menuText });
+    }
+  }, [menuData]);
+
   return (
     <div
       className={`deznav  border-right ${iconHover} ${
@@ -84,7 +91,7 @@ const SideBar = () => {
       <PerfectScrollbar className="deznav-scroll">
         <ul className="metismenu" id="menu">
           {[dashboardMenu, ...menuData].map((data, index) => {
-            let menuClass = "mm-collapse";
+            let menuClass = index === 1 ? "mm-active" : "mm-collapse";
             if (menuClass === "menu-title") {
               return (
                 <li className={menuClass} key={index}>
@@ -165,7 +172,7 @@ const SideBar = () => {
                                               <Link
                                                 className={`${
                                                   path === data?.action
-                                                    ? "mm-active  text-white bg-dark"
+                                                    ? "mm-active"
                                                     : ""
                                                 }`}
                                                 to={data?.action}
