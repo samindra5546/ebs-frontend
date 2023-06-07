@@ -1,7 +1,6 @@
 import React from "react";
 import useUser from "../../hooks/useUser";
 import { Outlet, useLocation } from "react-router-dom";
-import { HashLoader } from "react-spinners";
 import CustomLoading from "../Components/SharedLayouts/CustomLoading";
 import { useEffect } from "react";
 
