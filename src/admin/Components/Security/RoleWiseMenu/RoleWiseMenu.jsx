@@ -396,6 +396,7 @@ const RoleWiseMenu = () => {
                   menuDispatch={menuDispatch}
                   menus={menus}
                   roleId={roleId}
+                  serviceId={serviceId}
                 />
               </div>
             </div>
