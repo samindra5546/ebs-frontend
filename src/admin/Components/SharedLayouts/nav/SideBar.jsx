@@ -101,12 +101,12 @@ const SideBar = () => {
                         handleMenuActive(data?.menuText);
                       }}
                     >
-                      <i className="material-icons">{data?.menuIcon}</i>
+                      <i className="material-icons">{data?.icon}</i>
                       <span className="nav-text">{data?.menuText}</span>
                     </Link>
                   ) : (
                     <NavLink to={data?.action}>
-                      <i className="material-icons">{data?.menuIcon}</i>
+                      <i className="material-icons">{data?.icon}</i>
                       <span className="nav-text">{data?.menuText}</span>
                     </NavLink>
                   )}
