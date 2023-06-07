@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Dropdown, DropdownButton } from "react-bootstrap";
+import { Dropdown } from "react-bootstrap";
 import { FaUserAlt } from "react-icons/fa";
 
 import LogoutPage from "./Logout";
