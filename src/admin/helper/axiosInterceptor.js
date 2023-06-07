@@ -43,46 +43,51 @@ const rejectQueueRequests = () => {
 };
 
 // Add a response interceptor
-globalAxiosInstance.interceptors.response.use(
-  function (response) {
-    return response;
-  },
-  function (error) {
-    const originalRequest = error.config;
+// globalAxiosInstance.interceptors.response.use(
+//   function (response) {
+//     if (response?.data?.statusCode === 401) {
+//       const refresh = getRefreshToken();
+//       const jwtToken = getAccessToken();
+//       const originalRequest = response.config;
+//       if (!isRefreshingToken && refresh && jwtToken) {
+//         isRefreshingToken = true;
 
-    if (error?.response?.status === 401) {
-      if (!isRefreshingToken) {
-        isRefreshingToken = true;
+//         basicAxiosInstance
+//           .get(
+//             `/api/Login/refresh-token?refreshToken=${refresh}&jwtToken=${jwtToken}`
+//           )
+//           .then((data) => {
+//             console.log(data);
+//             // setAccessToken(access);
+//             resolveQueueRequests();
+//           })
+//           .catch(({ response }) => {
+//             if (Boolean(response?.status === 401)) {
+//               removeTokens();
+//             }
+//             rejectQueueRequests();
+//           })
+//           .finally(() => {
+//             isRefreshingToken = false;
+//           });
+//       }
 
-        basicAxiosInstance
-          .post("/api/user/token/refresh/", { refresh: getRefreshToken() })
-          .then(({ data: { data: { access } = {} } = {} }) => {
-            setAccessToken(access);
-            resolveQueueRequests();
-          })
-          .catch(({ response }) => {
-            if (Boolean(response?.status === 401)) {
-              removeTokens();
-            }
-            rejectQueueRequests();
-          })
-          .finally(() => {
-            isRefreshingToken = false;
-          });
-      }
-
-      const retryOriginalRequest = new Promise((resolve, reject) => {
-        addRequestToQueue((refreshed = true) => {
-          if (refreshed) {
-            resolve(globalAxiosInstance(originalRequest));
-          }
-          reject(originalRequest);
-        });
-      });
-      return retryOriginalRequest;
-    }
-    return Promise.reject(error);
-  }
-);
+//       const retryOriginalRequest = new Promise((resolve, reject) => {
+//         addRequestToQueue((refreshed = true) => {
+//           if (refreshed) {
+//             resolve(globalAxiosInstance(originalRequest));
+//           }
+//           resolve(originalRequest);
+//         });
+//       });
+//       return retryOriginalRequest;
+//     }
+//     return response;
+//   },
+//   function (error) {
+//     // Do something with request error
+//     return Promise.reject(error);
+//   }
+// );
 
 export default globalAxiosInstance;

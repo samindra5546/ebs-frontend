@@ -69,13 +69,13 @@ const ModuleTable = ({
         <Table responsive className="primary-table-bordered table-bordered">
           <thead className="thead-primary">
             <tr>
-              <th scope="col" className="text-center">
+              <th scope="col" className="text-center" style={{ width: "3%" }}>
                 SL
               </th>
               <th scope="col" className="w-50">
                 Module Name
               </th>
-              <th scope="col" className="text-center">
+              <th scope="col" className="text-center" style={{ width: "5%" }}>
                 Action
               </th>
             </tr>

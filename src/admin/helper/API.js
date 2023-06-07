@@ -1,6 +1,8 @@
 // export const onProduction = Boolean(import.meta.env.PROD);
-export const onProduction = !Boolean(process.env.NODE_ENV);
+export const onProduction = Boolean(process.env.NODE_ENV === "production");
 
 // BACKEND URLs
-export const BASE_URL =
-  process.env.REACT_APP_BASE_URL ?? "https://192.168.145.179";
+const PROD_API = "https://192.168.145.179";
+const DEV_API = process.env.REACT_APP_BASE_URL ?? PROD_API;
+
+export const BASE_URL = onProduction ? PROD_API : DEV_API;
