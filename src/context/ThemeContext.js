@@ -278,7 +278,7 @@ const ThemeContextProvider = (props) => {
     body.setAttribute("data-layout", "vertical");
     body.setAttribute("data-primary", "color_1");
     body.setAttribute("data-nav-headerbg", "color_4");
-    body.setAttribute("data-headerbg", "color_4");
+    body.setAttribute("data-headerbg", "color_1");
     body.setAttribute("data-sidebar-style", "overlay");
     body.setAttribute("data-sidebarbg", "color_4");
     body.setAttribute("data-secondary", "color_1");

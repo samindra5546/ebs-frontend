@@ -19,18 +19,9 @@ const RoleWiseMenuTable = ({
   menuDispatch,
   menus,
   roleId,
+  serviceId,
 }) => {
   const [open, setOpen] = useState(false);
-  const [serviceId, setServiceId] = useState("");
-
-  const serviceDeleteHandler = (id) => {
-    setOpen(true);
-    if (id) {
-      setServiceId(id);
-    } else {
-      setServiceId("");
-    }
-  };
 
   const remainMenuList = menus?.filter(
     (menu) => menu.isAdd || menu.isUpdate || menu.isView || menu.isDelete
@@ -59,17 +50,10 @@ const RoleWiseMenuTable = ({
 
   return (
     <>
-      {open && (
-        <ConfirmModal
-          msg={"Are you sure to delete this?"}
-          setOpen={setOpen}
-          mutate={serviceDeleteHandler}
-        />
-      )}
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center">
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
               SL
             </th>
             <th scope="col" className="w-50">
@@ -196,12 +180,12 @@ const RoleWiseMenuTable = ({
         />
       </div> */}
       <button
-        disabled={!remainMenuList.length}
         className="btn btn-primary w-100 mt-3"
         onClick={() =>
           menuAddMutate({
             roleId: parseInt(roleId),
-            menus: remainMenuList,
+            serviceId: parseInt(serviceId),
+            menus: remainMenuList ?? [],
           })
         }
       >
