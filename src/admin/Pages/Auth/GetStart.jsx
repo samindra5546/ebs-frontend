@@ -115,7 +115,7 @@ const GetStart = () => {
       companyId: selectComId,
       branchId: selectBrnId,
     });
-    navigate("/dashboard");
+    navigate("/");
   };
 
   return (
