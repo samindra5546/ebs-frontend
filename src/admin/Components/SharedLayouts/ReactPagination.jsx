@@ -56,7 +56,7 @@ const ReactPagination = ({ currentPage, setCurrentPage, totalPages }) => {
         }
       `}</style>
       <ReactPaginate
-        forcePage={currentPage - 1}
+        // forcePage={currentPage - 1}
         activeClassName={"item active-pagination "}
         breakClassName={"item break-me "}
         breakLabel="..."
