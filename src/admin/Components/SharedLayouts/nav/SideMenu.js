@@ -4,7 +4,12 @@ export const MenuList = [
     title: "Dashboard",
     classsChange: "mm-collapse",
     iconStyle: <i className="material-icons">grid_view</i>,
-    to: "/",
+    content: [
+      {
+        title: "Dashboard",
+        to: "",
+      },
+    ],
   },
   //Trading
   {
@@ -31,6 +36,28 @@ export const MenuList = [
       {
         title: "Menu",
         to: "role-wise-menu",
+        content: [
+          {
+            title: "Roles",
+            to: "roles",
+          },
+          {
+            title: "Module",
+            to: "module",
+          },
+          {
+            title: "Service",
+            to: "service",
+          },
+          {
+            title: "User",
+            to: "users",
+          },
+          {
+            title: "Menu",
+            to: "role-wise-menu",
+          },
+        ],
       },
     ],
   },

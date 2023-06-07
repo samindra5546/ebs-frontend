@@ -1,16 +1,15 @@
-import React, { useContext, useEffect, useReducer, useState } from "react";
+import React, { useContext, useReducer, useState } from "react";
 //import Metismenu from "metismenujs";
 /// Scroll
 import PerfectScrollbar from "react-perfect-scrollbar";
 import Collapse from "react-bootstrap/Collapse";
 
 /// Link
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 
 import { MenuList } from "./SideMenu";
 import { useScrollPosition } from "@n8tb1t/use-scroll-position";
 import { ThemeContext } from "../../../../context/ThemeContext";
-import { useQuery } from "@tanstack/react-query";
 import { useMenuContext } from "../../../../context/MenuProvider";
 
 const reducer = (previousState, updatedState) => ({
@@ -27,6 +26,7 @@ const SideBar = () => {
   const { iconHover, sidebarposition, headerposition, sidebarLayout } =
     useContext(ThemeContext);
   const [state, setState] = useReducer(reducer, initialState);
+  const { pathname } = useLocation();
 
   //For scroll
   const [hideOnScroll, setHideOnScroll] = useState(true);
@@ -60,86 +60,6 @@ const SideBar = () => {
 
   const { menuData } = useMenuContext();
 
-  // {
-  //   title: "Security",
-  //   classsChange: "mm-collapse",
-  //   iconStyle: <i className="material-icons">security</i>,
-  //   content: [
-  //     {
-  //       title: "Roles",
-  //       to: "roles",
-  //     },
-  //     {
-  //       title: "Module",
-  //       to: "module",
-  //     },
-  //     {
-  //       title: "Service",
-  //       to: "service",
-  //     },
-  //     {
-  //       title: "User",
-  //       to: "users",
-  //     },
-  //     {
-  //       title: "Menu",
-  //       to: "role-wise-menu",
-  //     },
-  //   ],
-  // }
-
-  const dashboardMenu = {
-    title: "Dashboard",
-    classsChange: "mm-collapse",
-    iconStyle: <i className="material-icons">grid_view</i>,
-    to: "/",
-  };
-
-  const dynamicMenu = menuData?.map((menu) => {
-    const parentNode = {
-      title: menu?.menuText?.trim(),
-      classsChange: "mm-collapse",
-      iconStyle: <i className="material-icons">security</i>,
-    };
-
-    if (!menu?.isLeaf) {
-      parentNode.content = menu?.children?.map((subMenu) => {
-        return {
-          title: subMenu?.menuText,
-          to: subMenu?.action,
-        };
-      });
-    } else {
-      parentNode.to = menu?.action;
-    }
-
-    return parentNode;
-  });
-
-  console.log(dynamicMenu);
-
-  // {
-  //   "menuId": 20,
-  //   "menuText": "   Security",
-  //   "parentMenuText": null,
-  //   "parentMenueId": null,
-  //   "menuLevel": 1,
-  //   "menueOrder": 1,
-  //   "isLeaf": false,
-  //   "action": null,
-  //   "children": [
-  //     {
-  //       "menuId": 24,
-  //       "menuText": "      Role",
-  //       "parentMenuText": null,
-  //       "parentMenueId": 20,
-  //       "menuLevel": 2,
-  //       "menueOrder": 1,
-  //       "isLeaf": true,
-  //       "action": null,
-  //       "children": []
-  //     },
-
   return (
     <div
       className={`deznav  border-right ${iconHover} ${
@@ -157,70 +77,70 @@ const SideBar = () => {
     >
       <PerfectScrollbar className="deznav-scroll">
         <ul className="metismenu" id="menu">
-          {[dashboardMenu, ...dynamicMenu].map((data, index) => {
-            let menuClass = data.classsChange;
+          {menuData.map((data, index) => {
+            let menuClass = "mm-collapse";
             if (menuClass === "menu-title") {
               return (
                 <li className={menuClass} key={index}>
-                  {data.title}
+                  {data?.menuText}
                 </li>
               );
             } else {
               return (
                 <li
                   className={` ${
-                    state.active === data.title ? "mm-active" : ""
+                    state.active === data?.menuText ? "mm-active" : ""
                   }`}
                   key={index}
                 >
-                  {data.content && data.content.length > 0 ? (
+                  {data?.children && data?.children.length > 0 ? (
                     <Link
                       to={"#"}
                       className="has-arrow"
                       onClick={() => {
-                        handleMenuActive(data.title);
+                        handleMenuActive(data?.menuText);
                       }}
                     >
-                      {data.iconStyle}
-                      <span className="nav-text">{data.title}</span>
+                      <i className="material-icons">{data?.menuIcon}</i>
+                      <span className="nav-text">{data?.menuText}</span>
                     </Link>
                   ) : (
-                    <NavLink to={data.to}>
-                      {data.iconStyle}
-                      <span className="nav-text">{data.title}</span>
+                    <NavLink to={data?.action}>
+                      <i className="material-icons">{data?.menuIcon}</i>
+                      <span className="nav-text">{data?.menuText}</span>
                     </NavLink>
                   )}
-                  <Collapse in={state.active === data.title ? true : false}>
+                  <Collapse in={state.active === data?.menuText ? true : false}>
                     <ul
                       className={`${
                         menuClass === "mm-collapse" ? "mm-show" : ""
                       }`}
                     >
-                      {data.content &&
-                        data.content.map((data, index) => {
+                      {data?.children &&
+                        data?.children.map((data, index) => {
                           return (
                             <li
                               key={index}
                               className={`${
-                                state.activeSubmenu === data.title
+                                state.activeSubmenu === data?.menuText
                                   ? "mm-active"
                                   : ""
                               }`}
                             >
-                              {data.content && data.content.length > 0 ? (
+                              {data?.children && data?.children.length > 0 ? (
                                 <>
                                   <NavLink
-                                    to={data.to}
-                                    className={data.hasMenu ? "has-arrow" : ""}
+                                    to={data?.action}
+                                    className={!data?.isLeaf ? "has-arrow" : ""}
                                     onClick={() => {
-                                      handleSubmenuActive(data.title);
+                                      handleSubmenuActive(data?.menuText);
                                     }}
                                   >
-                                    {data.title}
+                                    {data?.menuText}
                                   </NavLink>
                                   <Collapse
                                     in={
-                                      state.activeSubmenu === data.title
+                                      state.activeSubmenu === data?.menuText
                                         ? true
                                         : false
                                     }
@@ -232,19 +152,19 @@ const SideBar = () => {
                                           : ""
                                       }`}
                                     >
-                                      {data.content &&
-                                        data.content.map((data, index) => {
+                                      {data?.children &&
+                                        data?.children.map((data, index) => {
                                           return (
                                             <li key={index}>
                                               <Link
                                                 className={`${
-                                                  path === data.to
-                                                    ? "mm-active"
+                                                  path === data?.action
+                                                    ? "mm-active  text-white bg-dark"
                                                     : ""
                                                 }`}
-                                                to={data.to}
+                                                to={data?.action}
                                               >
-                                                {data.title}
+                                                {data?.menuText}
                                               </Link>
                                             </li>
                                           );
@@ -253,7 +173,16 @@ const SideBar = () => {
                                   </Collapse>
                                 </>
                               ) : (
-                                <Link to={data.to}>{data.title}</Link>
+                                <Link
+                                  to={data?.action}
+                                  className={`${
+                                    pathname === "/" + data?.action
+                                      ? "active-link"
+                                      : ""
+                                  }`}
+                                >
+                                  {data?.menuText}
+                                </Link>
                               )}
                             </li>
                           );
