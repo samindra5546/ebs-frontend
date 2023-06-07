@@ -60,6 +60,12 @@ const SideBar = () => {
 
   const { menuData } = useMenuContext();
 
+  const dashboardMenu = {
+    menuText: "Dashboard",
+    icon: "grid_view",
+    action: "",
+  };
+
   return (
     <div
       className={`deznav  border-right ${iconHover} ${
@@ -77,7 +83,7 @@ const SideBar = () => {
     >
       <PerfectScrollbar className="deznav-scroll">
         <ul className="metismenu" id="menu">
-          {menuData.map((data, index) => {
+          {[dashboardMenu, ...menuData].map((data, index) => {
             let menuClass = "mm-collapse";
             if (menuClass === "menu-title") {
               return (
@@ -176,7 +182,7 @@ const SideBar = () => {
                                 <Link
                                   to={data?.action}
                                   className={`${
-                                    pathname === "/" + data?.action
+                                    pathname === `/${data?.action}`
                                       ? "active-link"
                                       : ""
                                   }`}

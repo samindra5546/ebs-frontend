@@ -4,6 +4,7 @@ import useUser from "../../hooks/useUser";
 
 const AuthOutlets = () => {
   const { user_data = {} } = useUser();
+
   return (
     <div>
       {!Boolean(user_data?.data?.id) ? (

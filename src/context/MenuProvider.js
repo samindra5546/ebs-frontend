@@ -47,7 +47,7 @@ const MenuProvider = ({ children }) => {
 
   useEffect(() => {
     navigate("/");
-  }, [menuData, navigate]);
+  }, [serviceId, moduleId]);
 
   const menuContextValues = {
     // states

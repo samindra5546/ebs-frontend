@@ -1,13 +1,13 @@
 import "./scss/main.scss";
 
-import React, { lazy, Suspense, useEffect } from "react";
+import React, { lazy, Suspense } from "react";
 import {
   createBrowserRouter,
   RouterProvider,
-  useLocation,
+  // useLocation,
 } from "react-router-dom";
-import useUser from "./hooks/useUser";
-import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
+// import useUser from "./hooks/useUser";
+// import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
 import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
 import RoleWiseMenu from "./admin/Components/Security/RoleWiseMenu/RoleWiseMenu";
 
@@ -24,7 +24,7 @@ const Login = lazy(() => import("./admin/Pages/Auth/Login"));
 const Error404 = lazy(() => import("./admin/Pages/Error/Error404"));
 
 //initialize page
-const GetStart = lazy(() => import("./admin/Pages/Auth/GetStart"));
+// const GetStart = lazy(() => import("./admin/Pages/Auth/GetStart"));
 
 // dashboard
 const OTADashboard = lazy(() => import("./admin/Pages/Dashboard/OTADashboard"));
@@ -47,7 +47,7 @@ const Branch = lazy(() =>
 );
 
 const MainApp = () => {
-  const { user_loading } = useUser();
+  // const { user_loading } = useUser();
 
   const router = createBrowserRouter([
     {
