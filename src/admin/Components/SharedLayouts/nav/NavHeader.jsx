@@ -30,7 +30,7 @@ const NavHeader = () => {
         borderRadius: "0",
       }}
     >
-      <Link to="/" className="brand-logo">
+      <Link to="/" className="brand-logo d-none d-md-block">
         <img
           src={!toggle ? logo1 : logo2}
           className={
