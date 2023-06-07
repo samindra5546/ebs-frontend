@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 
 //images
-import logo1 from "../../../../images/logo/logo-full.svg";
+import logo1 from "../../../../images/logo/logo-white.png";
 import logo2 from "../../../../images/logo/logo-mini.svg";
 
 // theme context

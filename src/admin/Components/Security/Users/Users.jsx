@@ -12,9 +12,10 @@ import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 const Users = () => {
   const [userId, setUserId] = useState("");
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
 
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(5);
+  const [size, setSize] = useState(10);
   const [userName, setUserName] = useState("");
   const [singleUser, setSingleUser] = useState({});
   const [allRoles, setAllRoles] = useState([]);
@@ -51,9 +52,9 @@ const Users = () => {
       {
         cacheTime: 0,
         onSuccess: (res = []) => {
-          if (res.isSuccess) {
-            setAllRoles(res);
-          } else {
+          if (!res.isSuccess) {
+            //   setAllRoles(res);
+            // } else {
             toast.error(res.message);
           }
         },
@@ -143,6 +144,7 @@ const Users = () => {
     register,
     handleSubmit,
     setValue,
+    setFocus,
     reset,
     formState: { errors },
   } = useForm({
@@ -166,6 +168,7 @@ const Users = () => {
   };
   // service update handler
   const userUpdateHandler = (id) => {
+    reset();
     setUserId(id);
   };
   // getting single user
@@ -175,7 +178,6 @@ const Users = () => {
     {
       enabled: !!userId,
       onSuccess: (res) => {
-        console.log(res);
         if (res.isSuccess) {
           setValue("userName", res.data.userName);
           //   setValue("password", res.data.password);
@@ -184,6 +186,11 @@ const Users = () => {
           setValue("isActive", res.data.isActive);
           setValue("isSuperAdmin", res.data.isSuperAdmin);
           setSingleUser(res.data);
+          setFocus("userName");
+          window.scrollTo({
+            behavior: "smooth",
+            top: inputFormRef.current?.offsetTop,
+          });
         } else {
           toast.error(res.message);
         }
@@ -205,9 +212,10 @@ const Users = () => {
 
       <div className="row">
         <div className="col-lg-12">
+          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Create User</h4>
+              <h4 className="card-title">{userId ? "Update" : "Add"} User</h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -220,10 +228,11 @@ const Users = () => {
                           htmlFor="val-userName"
                         >
                           User Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
+                            ref={inputFormRef}
                             type="text"
                             className="form-control"
                             id="val-userName"
@@ -246,7 +255,7 @@ const Users = () => {
                             htmlFor="val-password"
                           >
                             User Password
-                            <span className="text-danger">*</span>
+                            <span className="text-danger">&nbsp;*</span>
                           </label>
                           <div className="col-lg-6">
                             <input
@@ -272,7 +281,7 @@ const Users = () => {
                           htmlFor="val-emailId"
                         >
                           User Email
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -290,24 +299,26 @@ const Users = () => {
                           )}
                         </div>
                       </div>
+                    </div>
+                    <div className="col-xl-6">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-roleId"
                         >
                           Role Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
-                            className="form-control"
+                            className="form-select"
                             id="val-roleId"
                             name="val-roleId"
                             defaultValue={""}
                             {...register("roleId")}
                           >
                             <option value={""}>Please Select Role</option>
-                            {allRoles?.data?.map(({ name, id }) => (
+                            {roles?.map(({ name, id }) => (
                               <option
                                 value={id}
                                 key={id}
@@ -324,12 +335,13 @@ const Users = () => {
                           )}
                         </div>
                       </div>
+
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-isActive"
                         >
-                          isActive
+                          Status
                         </label>
                         <div className="col-lg-6">
                           <div className="form-check">
@@ -358,7 +370,7 @@ const Users = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-isSuperAdmin"
                         >
-                          isSuperAdmin
+                          Is Super Admin
                         </label>
                         <div className="col-lg-6">
                           <div className="form-check">
@@ -372,7 +384,7 @@ const Users = () => {
                               htmlFor="isSuperAdmin"
                               className="form-check-label"
                             >
-                              Is Superadmin
+                              Is Super Admin
                             </label>
                           </div>
                           {errors && (
@@ -382,6 +394,8 @@ const Users = () => {
                           )}
                         </div>
                       </div>
+                    </div>
+                    <div className="col-xl-6">
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
                           {!userId ? (
@@ -401,6 +415,16 @@ const Users = () => {
                               {userUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setUserId("");
+                            }}
+                            className="btn btn-danger"
+                          >
+                            Reset
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -412,9 +436,9 @@ const Users = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header row">
-              <h4 className="card-title col-lg-8">User Table</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title">Users List</h4>
+              <div className="d-flex gap-2 justify-content-end">
                 <input
                   type="text"
                   className="form-control"

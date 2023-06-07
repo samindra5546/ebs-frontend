@@ -13,6 +13,7 @@ import {
 } from "../../helper/localStorage";
 import logo from "../../../images/logo/logo-full.svg";
 import bg6 from "../../../images/background/bg6.jpg";
+import bg from "../../../images/background/bg.png";
 import {
   notifyError,
   notifySuccess,
@@ -74,7 +75,7 @@ const Login = () => {
       <div className="browse-job login-style3">
         <div
           className="bg-img-fix overflow-hidden"
-          style={{ background: "#fff url(" + bg6 + ")", height: "100vh" }}
+          style={{ background: "#fff url(" + bg + ")", height: "100vh" }}
         >
           <div className="row gx-0">
             <div className="col-xl-4 col-lg-5 col-md-6 col-sm-12 vh-100 bg-white ">
@@ -115,17 +116,15 @@ const Login = () => {
                               onSubmit={handleSubmit(onSubmit)}
                             >
                               <h3 className="form-title m-t0">
-                                Personal Information
+                                Login Information
                               </h3>
-                              <p>
-                                Enter your e-mail address and your password.{" "}
-                              </p>
+                              <p>Enter your e-mail address and password.</p>
                               <div className="form-group mb-3">
                                 {/* <input name="dzName" required="" className="form-control" placeholder="User Name" type="text" /> */}
                                 <input
                                   type="email"
                                   className="form-control"
-                                  placeholder="Enter your e-mail"
+                                  placeholder="Email"
                                   {...register("email")}
                                 />
                                 <p className="text-danger">
@@ -137,7 +136,7 @@ const Login = () => {
                                 <input
                                   type="password"
                                   className="form-control"
-                                  placeholder="Enter your password"
+                                  placeholder="Password"
                                   {...register("password")}
                                 />
                                 <p className="text-danger">
@@ -151,7 +150,7 @@ const Login = () => {
                                 >
                                   login
                                 </button>
-                                <span className="form-check d-inline-block ms-2">
+                                {/* <span className="form-check d-inline-block ms-2">
                                   <input
                                     type="checkbox"
                                     className="form-check-input"
@@ -164,7 +163,7 @@ const Login = () => {
                                   >
                                     Remember me
                                   </label>
-                                </span>
+                                </span> */}
                               </div>
                             </form>
                           </div>
@@ -175,10 +174,7 @@ const Login = () => {
                       <div className=" bottom-footer clearfix m-t10 m-b20 row text-center">
                         <div className="col-lg-12 text-center">
                           <span>
-                            {" "}
-                            © Copyright by{" "}
-                            <b className="text-white">FirstTrip </b>
-                            2023 All rights reserved.
+                            © Copyright by FirstTrip 2023 All rights reserved.
                           </span>
                         </div>
                       </div>

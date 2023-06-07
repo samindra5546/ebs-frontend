@@ -12,10 +12,11 @@ import { toast } from "react-toastify";
 const Roles = () => {
   const [roleId, setRoleId] = useState("");
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
 
   //getting roles data
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(5);
+  const [size, setSize] = useState(10);
   const [roleName, setRoleName] = useState("");
   const [allRoles, setAllRoles] = useState([]);
 
@@ -95,6 +96,7 @@ const Roles = () => {
     register,
     handleSubmit,
     setValue,
+    setFocus,
     reset,
     formState: { errors },
   } = useForm({
@@ -113,6 +115,7 @@ const Roles = () => {
   };
   // role update handler
   const roleUpdateHandler = (id) => {
+    reset();
     setRoleId(id);
   };
 
@@ -125,6 +128,12 @@ const Roles = () => {
       onSuccess: (res) => {
         if (res.isSuccess) {
           setValue("roleName", res.data.roleName);
+
+          setFocus("roleName");
+          window.scrollTo({
+            behavior: "smooth",
+            top: inputFormRef.current?.offsetTop,
+          });
         } else {
           toast.error(res.message);
         }
@@ -147,9 +156,10 @@ const Roles = () => {
 
       <div className="row">
         <div className="col-lg-12">
+          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Role</h4>
+              <h4 className="card-title">{roleId ? `Update` : `Add`} Role</h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -195,6 +205,16 @@ const Roles = () => {
                               Update
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setRoleId("");
+                            }}
+                            className="btn btn-danger"
+                          >
+                            Reset
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -206,9 +226,9 @@ const Roles = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header row">
-              <h4 className="card-title col-lg-8">Roles Table</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title ">Roles List</h4>
+              <div className="d-flex gap-2 justify-content-end">
                 <input
                   type="text"
                   className="form-control"

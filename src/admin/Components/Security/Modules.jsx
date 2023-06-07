@@ -13,10 +13,11 @@ const Modules = () => {
   const [moduleId, setModuleId] = useState("");
   const [singleModule, setSingleModule] = useState({});
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
 
   //getting modules data
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(5);
+  const [size, setSize] = useState(10);
   const [moduleName, setModuleName] = useState("");
   const [allModules, setAllModules] = useState([]);
 
@@ -97,6 +98,7 @@ const Modules = () => {
     register,
     handleSubmit,
     setValue,
+    setFocus,
     reset,
     formState: { errors },
   } = useForm({
@@ -115,6 +117,7 @@ const Modules = () => {
   };
   // Module update handler
   const moduleUpdateHandler = (id) => {
+    reset();
     setModuleId(id);
   };
   // getting single Module
@@ -127,6 +130,12 @@ const Modules = () => {
         if (res.isSuccess) {
           setValue("moduleName", res.data.moduleName);
           setSingleModule(res.data);
+
+          setFocus("moduleName");
+          window.scrollTo({
+            behavior: "smooth",
+            top: inputFormRef.current?.offsetTop,
+          });
         } else {
           toast.error(res.message);
         }
@@ -153,9 +162,12 @@ const Modules = () => {
 
       <div className="row">
         <div className="col-lg-12">
+          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Module</h4>
+              <h4 className="card-title">
+                {moduleId ? "Update" : "Add"} Module
+              </h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -173,7 +185,7 @@ const Modules = () => {
                           htmlFor="val-modulename"
                         >
                           Module Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -210,6 +222,16 @@ const Modules = () => {
                               {moduleUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setModuleId("");
+                            }}
+                            className="btn btn-danger"
+                          >
+                            Reset
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -221,9 +243,9 @@ const Modules = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header row">
-              <h4 className="card-title col-lg-8">Module Table</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title">Modules List</h4>
+              <div className="d-flex gap-2 justify-content-end">
                 <input
                   type="text"
                   className="form-control"

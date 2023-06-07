@@ -15,7 +15,7 @@ const Company = () => {
 
   // getting company data
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(5);
+  const [size, setSize] = useState(10);
   const [companyName, setCompanyName] = useState("");
   const [allcompanies, setAllCompanies] = useState([]);
   const [singleCompany, setSingleCompany] = useState({});
@@ -146,6 +146,7 @@ const Company = () => {
   };
   // company update handler
   const companyUpdateHandler = (id) => {
+    reset();
     setCompanyId(id);
   };
 
@@ -187,7 +188,9 @@ const Company = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Company</h4>
+              <h4 className="card-title">
+                {companyId ? "Update" : "Add"} Company
+              </h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -225,11 +228,11 @@ const Company = () => {
                           htmlFor="val-organization-name"
                         >
                           Organization Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
-                            className="form-control"
+                            className="form-select"
                             id="val-skill"
                             name="val-skill"
                             defaultValue={""}
@@ -270,6 +273,16 @@ const Company = () => {
                               Update
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setCompanyId("");
+                            }}
+                            className="btn btn-danger"
+                          >
+                            Reset
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -281,9 +294,9 @@ const Company = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header row">
-              <h4 className="card-title col-lg-8">Company Table</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title">Companies List</h4>
+              <div className="d-flex gap-2 justify-content-end">
                 <input
                   type="text"
                   className="form-control"

@@ -16,7 +16,7 @@ const Branch = () => {
   const searchRef = useRef(null);
 
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(5);
+  const [size, setSize] = useState(10);
   const [branchName, setBranchName] = useState("");
   const [singleBranch, setSingleBranch] = useState({});
   const [allOrganization, setAllOrganization] = useState([]);
@@ -90,7 +90,7 @@ const Branch = () => {
       }
     );
 
-  //service create validation schema
+  //branch create validation schema
   let organiazationData = organiazation?.map((item = {}) => `${item?.id}`);
   let companyData = company?.map((item = {}) => `${item?.id}`);
   const service_schema = yup
@@ -177,6 +177,7 @@ const Branch = () => {
   };
   // service update handler
   const branchUpdateHandler = (id) => {
+    reset();
     setBranchId(id);
   };
   // getting single branch
@@ -187,7 +188,9 @@ const Branch = () => {
       enabled: !!branchId,
       onSuccess: (res) => {
         if (res.isSuccess) {
+          setOrgId(res.data.organizationId);
           setValue("branchName", res.data.branchName);
+          setValue("organizationId", `${res.data.organizationId}`);
           setValue("companyId", `${res.data.companyId}`);
           setSingleBranch(res.data);
         } else {
@@ -218,7 +221,9 @@ const Branch = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Create Branch</h4>
+              <h4 className="card-title">
+                {branchId ? "Update" : "Add"} Branch
+              </h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -236,7 +241,7 @@ const Branch = () => {
                           htmlFor="val-branchName"
                         >
                           Branch Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -260,11 +265,11 @@ const Branch = () => {
                           htmlFor="val-modulename"
                         >
                           Organization Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
-                            className="form-control"
+                            className="form-select"
                             id="val-skill"
                             name="val-skill"
                             defaultValue={""}
@@ -297,11 +302,11 @@ const Branch = () => {
                           htmlFor="val-modulename"
                         >
                           Company Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
-                            className="form-control"
+                            className="form-select"
                             id="val-skill"
                             name="val-skill"
                             defaultValue={""}
@@ -344,6 +349,16 @@ const Branch = () => {
                               {branchUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setBranchId("");
+                            }}
+                            className="btn btn-danger"
+                          >
+                            Reset
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -355,8 +370,8 @@ const Branch = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header row">
-              <h4 className="card-title col-lg-8">Branch Table</h4>
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title col-lg-8">Branches List</h4>
               <div className="col-lg-4 d-flex gap-2 justify-content-end">
                 <input
                   type="text"

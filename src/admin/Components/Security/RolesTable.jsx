@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
-import CustomPagination from "../SharedLayouts/CustomPagination";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { useMutation } from "@tanstack/react-query";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
@@ -142,16 +141,16 @@ const RolesTable = ({
             defaultValue=""
             name="page"
             id="page"
-            className="form-control"
+            className="form-select"
             onChange={(e) => {
               setSize(e.target.value);
               setPage(1);
             }}
           >
-            <option value={5}>5</option>
             <option value={10}>10</option>
-            <option value={15}>15</option>
             <option value={20}>20</option>
+            <option value={50}>50</option>
+            <option value={100}>100</option>
           </select>
         </div>
         <ReactPagination

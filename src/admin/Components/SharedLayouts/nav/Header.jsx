@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { Dropdown } from "react-bootstrap";
+import { Dropdown, DropdownButton } from "react-bootstrap";
 import PerfectScrollbar from "react-perfect-scrollbar";
 import { Link } from "react-router-dom";
 import { AiOutlineSwap } from "react-icons/ai";
+import { FaUserAlt } from "react-icons/fa";
 /// Scroll
 //import PerfectScrollbar from "react-perfect-scrollbar";
 
@@ -73,22 +74,22 @@ const Header = ({ onNote }) => {
   const [selectSerId, setSelectSerId] = useState("");
 
   // get branch data by user id and company id
-  const {
-    data: branch_data,
-    error: branch_error,
-    isFetching: branch_fetching,
-    isLoading: branch_loading,
-  } = useQuery([`/api/Branch/DropdownByCompanyId?CompanyId=${companyId}`], {
-    cacheTime: 0,
-    onSuccess: (branch) => {
-      if (Boolean(branch.isSuccess)) {
-        setBranch(branch.data);
-      } else if (!Boolean(branch.isSuccess)) {
-        setBranch([]);
-        return;
-      }
-    },
-  });
+  // const {
+  //   data: branch_data,
+  //   error: branch_error,
+  //   isFetching: branch_fetching,
+  //   isLoading: branch_loading,
+  // } = useQuery([`/api/Branch/DropdownByCompanyId?CompanyId=${companyId}`], {
+  //   cacheTime: 0,
+  //   onSuccess: (branch) => {
+  //     if (Boolean(branch.isSuccess)) {
+  //       setBranch(branch.data);
+  //     } else if (!Boolean(branch.isSuccess)) {
+  //       setBranch([]);
+  //       return;
+  //     }
+  //   },
+  // });
 
   // get module data by user
   const {
@@ -184,17 +185,18 @@ const Header = ({ onNote }) => {
                 </div> */}
 
                 <div
-                  className="form-group col-md-3 p-0"
+                  className="form-group col-md-3 p-0 d-none d-md-block"
                   style={{ width: "150px" }}
                 >
                   <select
-                    className="form-control form-control-sm"
+                    className="form-select"
                     id="val-skill"
                     name="val-skill"
                     onChange={(e) => {
                       setSelectModId(e.target.value);
                     }}
                     defaultValue={""}
+                    // style={{ height: "2rem", lineHeight: "1rem" }}
                   >
                     <option value="">Select Module</option>
                     {module?.map(({ id, name }) => (
@@ -205,14 +207,15 @@ const Header = ({ onNote }) => {
                   </select>
                 </div>
                 <div
-                  className="form-group col-md-3 p-0"
+                  className="form-group col-md-3 p-0 d-none d-md-block"
                   style={{ width: "150px" }}
                 >
                   <select
-                    className="form-control form-control-sm"
+                    className="form-select"
                     id="val-skill"
                     name="val-skill"
                     defaultValue={""}
+                    // style={{ height: "2rem", lineHeight: "1rem" }}
                   >
                     <option value="">Select Service</option>
                     {services?.map(({ id, name }) => (
@@ -222,7 +225,7 @@ const Header = ({ onNote }) => {
                     ))}
                   </select>
                 </div>
-                <div
+                {/* <div
                   className="form-group col-md-3 p-0"
                   style={{ width: "25px" }}
                 >
@@ -238,35 +241,82 @@ const Header = ({ onNote }) => {
                       </div>
                     </div>
                   </Link>
-                </div>
+                </div> */}
               </div>
               <div className="dz-side-menu">
-                <div className="search-coundry d-flex align-items-center">
-                  <img src={United} alt="" className="mx-2" />
-                  <Dropdown className="sidebar-dropdown me-2 mt-2">
-                    <Dropdown.Toggle
-                      as="div"
-                      className="i-false sidebar-select"
+                <Dropdown as="li" className="nav-item dropdown d-md-none">
+                  <Dropdown.Toggle
+                    className="nav-link  ai-icon i-false c-pointer"
+                    variant=""
+                    as="a"
+                  >
+                    <svg
+                      width="24"
+                      height="23"
+                      viewBox="0 0 24 23"
+                      fill="#000"
+                      xmlns="http://www.w3.org/2000/svg"
                     >
-                      {rightSelect}{" "}
-                      <i className="fa-solid fa-angle-down ms-2" />
-                    </Dropdown.Toggle>
-                    <Dropdown.Menu>
-                      <Dropdown.Item onClick={() => setRightSelect("Eng")}>
-                        Eng
-                      </Dropdown.Item>
-                      <Dropdown.Item onClick={() => setRightSelect("Af")}>
-                        Af
-                      </Dropdown.Item>
-                      <Dropdown.Item onClick={() => setRightSelect("Al")}>
-                        Al
-                      </Dropdown.Item>
-                    </Dropdown.Menu>
-                  </Dropdown>
-                </div>
+                      <path
+                        fillRule="evenodd"
+                        clipRule="evenodd"
+                        d="M18.7071 8.56414C18.7071 9.74035 19.039 10.4336 19.7695 11.2325C20.3231 11.8211 20.5 12.5766 20.5 13.3963C20.5 14.215 20.2128 14.9923 19.6373 15.6233C18.884 16.3798 17.8215 16.8627 16.7372 16.9466C15.1659 17.0721 13.5937 17.1777 12.0005 17.1777C10.4063 17.1777 8.83505 17.1145 7.26375 16.9466C6.17846 16.8627 5.11602 16.3798 4.36367 15.6233C3.78822 14.9923 3.5 14.215 3.5 13.3963C3.5 12.5766 3.6779 11.8211 4.23049 11.2325C4.98384 10.4336 5.29392 9.74035 5.29392 8.56414V8.16515C5.29392 6.58996 5.71333 5.55995 6.577 4.55164C7.86106 3.08114 9.91935 2.19922 11.9558 2.19922H12.0452C14.1254 2.19922 16.2502 3.12359 17.5125 4.65728C18.3314 5.64484 18.7071 6.63146 18.7071 8.16515V8.56414ZM9.07367 19.1136C9.07367 18.642 9.53582 18.426 9.96318 18.3336C10.4631 18.2345 13.5093 18.2345 14.0092 18.3336C14.4366 18.426 14.8987 18.642 14.8987 19.1136C14.8738 19.5626 14.5926 19.9606 14.204 20.2134C13.7001 20.5813 13.1088 20.8143 12.4906 20.8982C12.1487 20.9397 11.8128 20.9407 11.4828 20.8982C10.8636 20.8143 10.2723 20.5813 9.76938 20.2125C9.37978 19.9606 9.09852 19.5626 9.07367 19.1136Z"
+                        fill="#fff"
+                      />
+                    </svg>
+                  </Dropdown.Toggle>
+                  <Dropdown.Menu
+                    align="	right"
+                    className="mt-4 dropdown-menu dropdown-menu-end"
+                  >
+                    {/* <PerfectScrollbar className="widget-media dz-scroll p-3 height380"> */}
+                    <div className="d-flex gap-2 px-2">
+                      <div
+                        className="form-group col-md-3 p-0"
+                        style={{ width: "150px" }}
+                      >
+                        <select
+                          className="form-select"
+                          id="val-skill"
+                          name="val-skill"
+                          defaultValue={""}
+                          // style={{ height: "2rem", lineHeight: "1rem" }}
+                        >
+                          <option value="">Select Service</option>
+                          {services?.map(({ id, name }) => (
+                            <option key={id} value={id}>
+                              {name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div
+                        className="form-group col-md-3 p-0"
+                        style={{ width: "150px" }}
+                      >
+                        <select
+                          className="form-select"
+                          id="val-skill"
+                          name="val-skill"
+                          defaultValue={""}
+                          // style={{ height: "2rem", lineHeight: "1rem" }}
+                        >
+                          <option value="">Select Service</option>
+                          {services?.map(({ id, name }) => (
+                            <option key={id} value={id}>
+                              {name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                    {/* </PerfectScrollbar> */}
+                  </Dropdown.Menu>
+                </Dropdown>
                 <div className="sidebar-social-link ">
                   <ul className="">
-                    <Dropdown
+                    {/* commented - need in future */}
+                    {/* <Dropdown
                       as="li"
                       className="nav-item dropdown notification_dropdown "
                     >
@@ -471,8 +521,8 @@ const Header = ({ onNote }) => {
                           </div>
                         </PerfectScrollbar>
                       </Dropdown.Menu>
-                    </Dropdown>
-                    <Dropdown
+                    </Dropdown> */}
+                    {/* <Dropdown
                       as="li"
                       className="nav-item dropdown notification_dropdown "
                     >
@@ -558,7 +608,7 @@ const Header = ({ onNote }) => {
                           See all notifications <i className="ti-arrow-right" />
                         </Link>
                       </Dropdown.Menu>
-                    </Dropdown>
+                    </Dropdown> */}
                   </ul>
                 </div>
                 <ul>
@@ -571,13 +621,15 @@ const Header = ({ onNote }) => {
                       as="a"
                       className="nav-link i-false c-pointer"
                     >
-                      <img src={profile} width={20} alt="" />
+                      {/* <img src={profile} width={20} alt="" /> */}
+                      <FaUserAlt className="h-[20px] text-[30px]" />
                     </Dropdown.Toggle>
                     <Dropdown.Menu
                       align="right"
                       className="dropdown-menu dropdown-menu-end"
                     >
-                      <Link to="/app-profile" className="dropdown-item ai-icon">
+                      {/* comment - need in future */}
+                      {/* <Link to="/app-profile" className="dropdown-item ai-icon">
                         <svg
                           id="icon-user1"
                           xmlns="http://www.w3.org/2000/svg"
@@ -614,7 +666,7 @@ const Header = ({ onNote }) => {
                           <polyline points="22,6 12,13 2,6" />
                         </svg>
                         <span className="ms-2">Inbox </span>
-                      </Link>
+                      </Link> */}
                       <LogoutPage />
                     </Dropdown.Menu>
                   </Dropdown>
