@@ -78,7 +78,7 @@ const Login = () => {
           style={{ background: "#fff url(" + bg + ")", height: "100vh" }}
         >
           <div className="row gx-0">
-            <div className="col-xl-4 col-lg-5 col-md-6 col-sm-12 vh-100 bg-white ">
+            <div className="col-xl-4 col-lg-5 col-md-6 col-sm-12 vh-100 bg-white position-relative ">
               <div
                 id="mCSB_1"
                 className="mCustomScrollBox mCS-light mCSB_vertical mCSB_inside"
@@ -170,17 +170,11 @@ const Login = () => {
                         </div>
                       </div>
                     </div>
-                    <div className="card-footer">
-                      <div className=" bottom-footer clearfix m-t10 m-b20 row text-center">
-                        <div className="col-lg-12 text-center">
-                          <span>
-                            © Copyright by FirstTrip 2023 All rights reserved.
-                          </span>
-                        </div>
-                      </div>
-                    </div>
                   </div>
                 </div>
+              </div>
+              <div className="col-lg-12 text-center position-absolute bottom-0 pb-4 w-100">
+                <span>© Copyright by FirstTrip 2023 All rights reserved.</span>
               </div>
             </div>
           </div>

@@ -1043,7 +1043,9 @@
 	}
 }
 .form-txtarea{
-	height:unset;
+	height:unset !important; 
+	line-height: 1.4rem ;
+	
 }
 .check-filter{
 	height:200px;

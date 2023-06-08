@@ -13,7 +13,6 @@ const RoleWiseMenuTable = ({
   setPage,
   size,
   setSize,
-  serviceUpdateHandler,
   allMenuLoading,
   refetch,
   menuDispatch,

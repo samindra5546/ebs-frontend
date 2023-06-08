@@ -6,6 +6,7 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 // import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
 import RoleWiseMenu from "./admin/Components/Security/RoleWiseMenu/RoleWiseMenu";
 import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
+import Supplier from "./admin/Components/Suppliers/Supplier/Supplier";
 
 //outlets
 const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
@@ -119,6 +120,10 @@ const MainApp = () => {
                 {
                   path: "airlines",
                   element: <Airlines />,
+                },
+                {
+                  path: "supplier",
+                  element: <Supplier />,
                 },
               ],
             },
