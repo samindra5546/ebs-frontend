@@ -1,12 +1,15 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Dropdown } from "react-bootstrap";
 import { FaUserAlt } from "react-icons/fa";
 
-import LogoutPage from "./Logout";
+import { useNavigate } from "react-router-dom";
 import { useMenuContext } from "../../../../context/MenuProvider";
+import LogoutPage from "./Logout";
 
 const Header = ({ onNote }) => {
+  const navigate = useNavigate();
   const [headerFix, setheaderFix] = useState(false);
+
   useEffect(() => {
     window.addEventListener("scroll", () => {
       setheaderFix(window.scrollY > 50);
@@ -24,6 +27,16 @@ const Header = ({ onNote }) => {
     setModuleId,
     setServiceId,
   } = useMenuContext();
+
+  const handleModuleChange = (id) => {
+    navigate("/");
+    setModuleId(id);
+  };
+
+  const handleServiceChange = (id) => {
+    navigate("/");
+    setServiceId(id);
+  };
 
   return (
     <div className={`header ${headerFix ? "is-fixed" : ""}`}>
@@ -60,7 +73,7 @@ const Header = ({ onNote }) => {
                     name="val-skill"
                     value={moduleId}
                     onChange={(e) => {
-                      setModuleId(e.target.value);
+                      handleModuleChange(e.target.value);
                     }}
                   >
                     {!!moduleData?.length ? (
@@ -83,7 +96,7 @@ const Header = ({ onNote }) => {
                     id="val-skill"
                     name="val-skill"
                     value={serviceId}
-                    onChange={(e) => setServiceId(e.target.value)}
+                    onChange={(e) => handleServiceChange(e.target.value)}
                     // style={{ height: "2rem", lineHeight: "1rem" }}
                   >
                     {!!servicesData?.length ? (
