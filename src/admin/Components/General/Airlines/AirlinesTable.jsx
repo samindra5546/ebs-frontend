@@ -1,11 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
+import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifyError } from "../../SharedLayouts/Toaster";
 
 const AirlinesTable = ({
   allAirlines,
@@ -30,7 +32,8 @@ const AirlinesTable = ({
       {
         onSuccess: (response) => {
           if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
+            Swal.fire("Deleted!", "Your file has been deleted.", "success");
+            // notifySuccess(response.data.message);
             refetch();
           } else if (!response.data.isSuccess) {
             notifyError(response.data.message);
@@ -43,11 +46,14 @@ const AirlinesTable = ({
     );
 
   const airlineDeleteHandler = (id) => {
-    setOpen(true);
+    // setOpen(true);
     if (id) {
-      setAirlineId(id);
-    } else {
-      setAirlineId("");
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setAirlineId(id);
+          airlineDeleteMutation();
+        }
+      });
     }
   };
 
