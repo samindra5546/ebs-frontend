@@ -1,7 +1,10 @@
+import { useQueryClient } from "@tanstack/react-query";
 import React from "react";
-import { Navigate, useNavigate } from "react-router-dom";
-import { removeStartedState, removeTokens } from "../../../helper/localStorage";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  removeModSrvcState,
+  removeStartedState,
+  removeTokens,
+} from "../../../helper/localStorage";
 
 const Logout = () => {
   const queryClient = useQueryClient();
@@ -9,6 +12,7 @@ const Logout = () => {
   const logoutHandler = () => {
     removeTokens();
     removeStartedState();
+    removeModSrvcState();
     queryClient.resetQueries();
   };
 

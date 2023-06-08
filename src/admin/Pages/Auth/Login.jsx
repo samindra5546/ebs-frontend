@@ -1,23 +1,22 @@
-import React from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { basicAxiosInstance } from "../../helper/axiosInterceptor";
-import {
-  getStartedState,
-  removeTokens,
-  setAccessToken,
-  setRefreshToken,
-} from "../../helper/localStorage";
-import logo from "../../../images/logo/logo-full.svg";
-import bg6 from "../../../images/background/bg6.jpg";
+import React from "react";
+import { useForm } from "react-hook-form";
+import { Link, useNavigate } from "react-router-dom";
+import * as yup from "yup";
 import bg from "../../../images/background/bg.png";
+import logo from "../../../images/logo/logo-full.svg";
 import {
   notifyError,
   notifySuccess,
 } from "../../Components/SharedLayouts/Toaster";
+import { basicAxiosInstance } from "../../helper/axiosInterceptor";
+import {
+  // getStartedState,
+  removeTokens,
+  setAccessToken,
+  setRefreshToken,
+} from "../../helper/localStorage";
 
 //login schema
 const login_schema = yup
