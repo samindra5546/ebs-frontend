@@ -10,6 +10,7 @@ import {
 // import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
 import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
 import RoleWiseMenu from "./admin/Components/Security/RoleWiseMenu/RoleWiseMenu";
+import Supplier from "./admin/Components/Suppliers/Supplier/Supplier";
 
 //outlets
 const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
@@ -114,6 +115,10 @@ const MainApp = () => {
                 {
                   path: "branch",
                   element: <Branch />,
+                },
+                {
+                  path: "supplier",
+                  element: <Supplier />,
                 },
               ],
             },

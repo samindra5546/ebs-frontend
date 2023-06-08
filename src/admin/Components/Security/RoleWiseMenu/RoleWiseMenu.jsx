@@ -174,33 +174,6 @@ const RoleWiseMenu = () => {
     setServiceId(id);
   };
 
-  // getting single service
-  // const { isLoading: singleServiceLoading } = useQuery(
-  //   [`/api/Service/Get?ServiceId=${serviceId}`, serviceId],
-
-  //   {
-  //     enabled: !!serviceId,
-  //     onSuccess: (res) => {
-  //       if (res.isSuccess) {
-  //         setValue("serviceName", res.data.serviceName);
-  //         setValue("moduleId", `${res.data.moduleId}`);
-  //         setSingleService(res.data);
-  //       } else {
-  //         toast.error(res.message);
-  //       }
-  //     },
-  //     onError: (error) => {
-  //       console.log(error);
-  //       toast.error("Unexpected Error");
-  //     },
-  //   }
-  // );
-
-  //search handler
-  const searchHandler = () => {
-    setServiceName(searchRef.current.value);
-  };
-
   return (
     <Fragment>
       <PageTitle activeMenu="Menu" motherMenu="Security" pageContent="Menu" />
@@ -333,26 +306,6 @@ const RoleWiseMenu = () => {
                           )}
                         </div>
                       </div>
-                      {/* <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          <button
-                            type="submit"
-                            className="btn btn-primary"
-                            disabled={serviceLoading}
-                          >
-                            {serviceLoading ? `Searching...` : "Search"}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                            }}
-                            className="btn btn-danger"
-                          >
-                            Reset
-                          </button>
-                        </div>
-                      </div> */}
                     </div>
                   </div>
                 </form>
@@ -365,23 +318,6 @@ const RoleWiseMenu = () => {
             <div className="card">
               <div className="card-header d-flex justify-content-between gap-2">
                 <h4 className="card-title col-lg-8">Menu Table</h4>
-                {/* <div className="col-lg-4 d-flex gap-2 justify-content-end">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-search"
-                    name="val-search"
-                    placeholder="Search"
-                    ref={searchRef}
-                  />
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                    onClick={() => searchHandler()}
-                  >
-                    Search
-                  </button>
-                </div> */}
               </div>
               <div className="card-body">
                 <RoleWiseMenuTable
@@ -391,7 +327,6 @@ const RoleWiseMenu = () => {
                   setPage={setPage}
                   size={size}
                   setSize={setSize}
-                  serviceUpdateHandler={serviceUpdateHandler}
                   refetch={refetch}
                   menuDispatch={menuDispatch}
                   menus={menus}
