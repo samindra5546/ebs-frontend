@@ -10,8 +10,8 @@ import {
 const MenuContext = createContext();
 
 const MenuProvider = ({ children }) => {
-  const [moduleId, setModuleId] = useState(getLocalModuleId());
-  const [serviceId, setServiceId] = useState(getLocalServiceId());
+  const [moduleId, setModuleId] = useState();
+  const [serviceId, setServiceId] = useState();
 
   const handleModuleIdChange = (id) => {
     setModuleId(id);
@@ -29,8 +29,10 @@ const MenuProvider = ({ children }) => {
     {
       cacheTime: 0,
       onSuccess: (module) => {
-        if (!moduleId && module?.data?.length) {
-          setModuleId(module?.data[0]?.id);
+        if (!moduleId && !!getLocalModuleId()) {
+          setModuleId(getLocalModuleId());
+        } else if (module?.data?.length) {
+          handleModuleIdChange(module?.data[0]?.id);
         }
       },
     }
@@ -42,8 +44,10 @@ const MenuProvider = ({ children }) => {
     {
       enabled: Boolean(moduleId),
       onSuccess: (service) => {
-        if (!serviceId && service?.data?.length) {
-          setServiceId(service?.data[0]?.id);
+        if (!serviceId && !!getLocalServiceId()) {
+          setServiceId(getLocalServiceId());
+        } else if (service?.data?.length) {
+          handleServiceIdChange(service?.data[0]?.id);
         }
       },
     }
