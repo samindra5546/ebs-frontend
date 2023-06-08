@@ -61,12 +61,6 @@ const SideBar = () => {
 
   const { menuData } = useMenuContext();
 
-  const dashboardMenu = {
-    menuText: "Dashboard",
-    icon: "grid_view",
-    action: "",
-  };
-
   useEffect(() => {
     if (menuData[0]) {
       setState({ active: menuData[0]?.menuText });
@@ -90,7 +84,13 @@ const SideBar = () => {
     >
       <PerfectScrollbar className="deznav-scroll">
         <ul className="metismenu" id="menu">
-          {[dashboardMenu, ...menuData].map((data, index) => {
+          <li className={"mm-show"}>
+            <NavLink to={"/"}>
+              <i className="material-icons">grid_view</i>
+              <span className="nav-text">Dashboard</span>
+            </NavLink>
+          </li>
+          {menuData?.map((data, index) => {
             let menuClass = index === 1 ? "mm-active" : "mm-collapse";
             if (menuClass === "menu-title") {
               return (

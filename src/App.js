@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 
 /// Components
-import Index from "./jsx";
 import { connect, useDispatch } from "react-redux";
 import {
   Route,
@@ -10,6 +9,7 @@ import {
   useNavigate,
   useParams,
 } from "react-router-dom";
+import Index from "./jsx";
 // action
 import { checkAutoLogin } from "./services/AuthService";
 import { isAuthenticated } from "./store/selectors/AuthSelectors";
@@ -18,7 +18,7 @@ import "./vendor/bootstrap-select/dist/css/bootstrap-select.min.css";
 // import "./css/style.css";
 // import "./scss/main.scss"
 
-const SignUp = lazy(() => import("./jsx/pages/Registration"));
+// const SignUp = lazy(() => import("./jsx/pages/Registration"));
 const ForgotPassword = lazy(() => import("./jsx/pages/ForgotPassword"));
 const Login = lazy(() => {
   return new Promise((resolve) => {
@@ -43,6 +43,7 @@ function App(props) {
   const navigate = useNavigate();
   useEffect(() => {
     checkAutoLogin(dispatch, navigate);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   let routeblog = (
