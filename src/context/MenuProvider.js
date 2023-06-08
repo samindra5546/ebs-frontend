@@ -1,11 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { createContext, useContext, useState } from "react";
+import {
+  getLocalModuleId,
+  getLocalServiceId,
+  setLocalModuleId,
+  setLocalServiceId,
+} from "../admin/helper/localStorage";
 
 const MenuContext = createContext();
 
 const MenuProvider = ({ children }) => {
-  const [moduleId, setModuleId] = useState("");
-  const [serviceId, setServiceId] = useState("");
+  const [moduleId, setModuleId] = useState(getLocalModuleId());
+  const [serviceId, setServiceId] = useState(getLocalServiceId());
+
+  const handleModuleIdChange = (id) => {
+    setModuleId(id);
+    setLocalModuleId(id);
+  };
+
+  const handleServiceIdChange = (id) => {
+    setServiceId(id);
+    setLocalServiceId(id);
+  };
 
   // get module data by user
   const { data: { data: moduleData = [] } = {} } = useQuery(
@@ -13,7 +29,7 @@ const MenuProvider = ({ children }) => {
     {
       cacheTime: 0,
       onSuccess: (module) => {
-        if (module?.data?.length) {
+        if (!moduleId && module?.data?.length) {
           setModuleId(module?.data[0]?.id);
         }
       },
@@ -26,7 +42,7 @@ const MenuProvider = ({ children }) => {
     {
       enabled: Boolean(moduleId),
       onSuccess: (service) => {
-        if (service?.data?.length) {
+        if (!serviceId && service?.data?.length) {
           setServiceId(service?.data[0]?.id);
         }
       },
@@ -40,10 +56,6 @@ const MenuProvider = ({ children }) => {
     }
   );
 
-  // useEffect(() => {
-  //   navigate("/");
-  // }, [serviceId, moduleId]);
-
   const menuContextValues = {
     // states
     moduleId,
@@ -53,8 +65,8 @@ const MenuProvider = ({ children }) => {
     menuData,
 
     // methods
-    setModuleId,
-    setServiceId,
+    handleModuleIdChange,
+    handleServiceIdChange,
   };
 
   return (

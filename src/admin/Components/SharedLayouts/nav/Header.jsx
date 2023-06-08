@@ -24,18 +24,18 @@ const Header = ({ onNote }) => {
     servicesData,
 
     // methods
-    setModuleId,
-    setServiceId,
+    handleModuleIdChange,
+    handleServiceIdChange,
   } = useMenuContext();
 
   const handleModuleChange = (id) => {
     navigate("/");
-    setModuleId(id);
+    handleModuleIdChange(id);
   };
 
   const handleServiceChange = (id) => {
     navigate("/");
-    setServiceId(id);
+    handleServiceIdChange(id);
   };
 
   return (
@@ -149,7 +149,7 @@ const Header = ({ onNote }) => {
                           name="val-skill"
                           value={moduleId}
                           onChange={(e) => {
-                            setModuleId(e.target.value);
+                            handleModuleChange(e.target.value);
                           }}
                         >
                           {!!moduleData?.length ? (
@@ -172,7 +172,7 @@ const Header = ({ onNote }) => {
                           id="val-skill"
                           name="val-skill"
                           value={serviceId}
-                          onChange={(e) => setServiceId(e.target.value)}
+                          onChange={(e) => handleServiceChange(e.target.value)}
                           // style={{ height: "2rem", lineHeight: "1rem" }}
                         >
                           {!!servicesData?.length ? (
