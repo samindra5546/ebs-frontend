@@ -1,17 +1,16 @@
-import React, { Fragment, useRef, useState } from "react";
-import PageTitle from "../SharedLayouts/PageTitle";
-import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import React, { Fragment, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
+import * as yup from "yup";
+import globalAxiosInstance from "../../helper/axiosInterceptor";
+import PageTitle from "../SharedLayouts/PageTitle";
+import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import ModuleTable from "./ModuleTable";
 
 const Modules = () => {
   const [moduleId, setModuleId] = useState("");
-  const [singleModule, setSingleModule] = useState({});
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
@@ -121,7 +120,7 @@ const Modules = () => {
     setModuleId(id);
   };
   // getting single Module
-  const { isLoading: singleModuleLoading } = useQuery(
+  useQuery(
     [`/api/Module/Get?ModuleId=${moduleId}`, moduleId],
 
     {
@@ -129,7 +128,6 @@ const Modules = () => {
       onSuccess: (res) => {
         if (res.isSuccess) {
           setValue("moduleName", res.data.moduleName);
-          setSingleModule(res.data);
 
           setFocus("moduleName");
           window.scrollTo({

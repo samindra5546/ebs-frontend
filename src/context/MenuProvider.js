@@ -1,16 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
-import { useContext } from "react";
-import { createContext } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { createContext, useContext, useState } from "react";
 
 const MenuContext = createContext();
 
 const MenuProvider = ({ children }) => {
   const [moduleId, setModuleId] = useState("");
   const [serviceId, setServiceId] = useState("");
-
-  const navigate = useNavigate();
 
   // get module data by user
   const { data: { data: moduleData = [] } = {} } = useQuery(
@@ -45,9 +40,9 @@ const MenuProvider = ({ children }) => {
     }
   );
 
-  useEffect(() => {
-    navigate("/");
-  }, [serviceId, moduleId]);
+  // useEffect(() => {
+  //   navigate("/");
+  // }, [serviceId, moduleId]);
 
   const menuContextValues = {
     // states
