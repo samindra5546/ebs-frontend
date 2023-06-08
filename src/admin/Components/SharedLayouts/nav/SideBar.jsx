@@ -1,17 +1,17 @@
 import React, { useContext, useReducer, useState } from "react";
 //import Metismenu from "metismenujs";
 /// Scroll
-import PerfectScrollbar from "react-perfect-scrollbar";
 import Collapse from "react-bootstrap/Collapse";
+import PerfectScrollbar from "react-perfect-scrollbar";
 
 /// Link
 import { Link, NavLink, useLocation } from "react-router-dom";
 
 // import { MenuList } from "./SideMenu";
 import { useScrollPosition } from "@n8tb1t/use-scroll-position";
-import { ThemeContext } from "../../../../context/ThemeContext";
-import { useMenuContext } from "../../../../context/MenuProvider";
 import { useEffect } from "react";
+import { useMenuContext } from "../../../../context/MenuProvider";
+import { ThemeContext } from "../../../../context/ThemeContext";
 
 const reducer = (previousState, updatedState) => ({
   ...previousState,
@@ -123,85 +123,91 @@ const SideBar = () => {
                       <span className="nav-text">{data?.menuText}</span>
                     </NavLink>
                   )}
-                  <Collapse in={state.active === data?.menuText ? true : false}>
-                    <ul
-                      className={`${
-                        menuClass === "mm-collapse" ? "mm-show" : ""
-                      }`}
+                  {data?.children && data?.children.length > 0 && (
+                    <Collapse
+                      in={state.active === data?.menuText ? true : false}
                     >
-                      {data?.children &&
-                        data?.children.map((data, index) => {
-                          return (
-                            <li
-                              key={index}
-                              className={`${
-                                state.activeSubmenu === data?.menuText
-                                  ? "mm-active"
-                                  : ""
-                              }`}
-                            >
-                              {data?.children && data?.children.length > 0 ? (
-                                <>
-                                  <NavLink
+                      <ul
+                        className={`${
+                          menuClass === "mm-collapse" ? "mm-show" : ""
+                        }`}
+                      >
+                        {data?.children &&
+                          data?.children.map((data, index) => {
+                            return (
+                              <li
+                                key={index}
+                                className={`${
+                                  state.activeSubmenu === data?.menuText
+                                    ? "mm-active"
+                                    : ""
+                                }`}
+                              >
+                                {data?.children && data?.children.length > 0 ? (
+                                  <>
+                                    <NavLink
+                                      to={data?.action}
+                                      className={
+                                        !data?.isLeaf ? "has-arrow" : ""
+                                      }
+                                      onClick={() => {
+                                        handleSubmenuActive(data?.menuText);
+                                      }}
+                                    >
+                                      {data?.menuText}
+                                    </NavLink>
+                                    <Collapse
+                                      in={
+                                        state.activeSubmenu === data?.menuText
+                                          ? true
+                                          : false
+                                      }
+                                    >
+                                      <ul
+                                        className={`${
+                                          menuClass === "mm-collapse"
+                                            ? "mm-show"
+                                            : ""
+                                        }`}
+                                      >
+                                        {data?.children &&
+                                          data?.children.map((data, index) => {
+                                            return (
+                                              <li key={index}>
+                                                <Link
+                                                  className={`${
+                                                    path === data?.action
+                                                      ? "mm-active"
+                                                      : ""
+                                                  }`}
+                                                  to={data?.action}
+                                                >
+                                                  {data?.menuText}
+                                                </Link>
+                                              </li>
+                                            );
+                                          })}
+                                      </ul>
+                                    </Collapse>
+                                  </>
+                                ) : (
+                                  <Link
                                     to={data?.action}
-                                    className={!data?.isLeaf ? "has-arrow" : ""}
-                                    onClick={() => {
-                                      handleSubmenuActive(data?.menuText);
-                                    }}
+                                    className={`${
+                                      pathname === `/${data?.action}`
+                                        ? "active-link"
+                                        : ""
+                                    }`}
                                   >
                                     {data?.menuText}
-                                  </NavLink>
-                                  <Collapse
-                                    in={
-                                      state.activeSubmenu === data?.menuText
-                                        ? true
-                                        : false
-                                    }
-                                  >
-                                    <ul
-                                      className={`${
-                                        menuClass === "mm-collapse"
-                                          ? "mm-show"
-                                          : ""
-                                      }`}
-                                    >
-                                      {data?.children &&
-                                        data?.children.map((data, index) => {
-                                          return (
-                                            <li key={index}>
-                                              <Link
-                                                className={`${
-                                                  path === data?.action
-                                                    ? "mm-active"
-                                                    : ""
-                                                }`}
-                                                to={data?.action}
-                                              >
-                                                {data?.menuText}
-                                              </Link>
-                                            </li>
-                                          );
-                                        })}
-                                    </ul>
-                                  </Collapse>
-                                </>
-                              ) : (
-                                <Link
-                                  to={data?.action}
-                                  className={`${
-                                    pathname === `/${data?.action}`
-                                      ? "active-link"
-                                      : ""
-                                  }`}
-                                >
-                                  {data?.menuText}
-                                </Link>
-                              )}
-                            </li>
-                          );
-                        })}
-                    </ul>
-                  </Collapse>
+                                  </Link>
+                                )}
+                              </li>
+                            );
+                          })}
+                      </ul>
+                    </Collapse>
+                  )}
                 </li>
               );
             }
