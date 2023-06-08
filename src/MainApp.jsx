@@ -1,15 +1,11 @@
 import "./scss/main.scss";
 
 import React, { lazy, Suspense } from "react";
-import {
-  createBrowserRouter,
-  RouterProvider,
-  // useLocation,
-} from "react-router-dom";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 // import useUser from "./hooks/useUser";
 // import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
-import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
 import RoleWiseMenu from "./admin/Components/Security/RoleWiseMenu/RoleWiseMenu";
+import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
 
 //outlets
 const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
@@ -28,6 +24,11 @@ const Error404 = lazy(() => import("./admin/Pages/Error/Error404"));
 
 // dashboard
 const OTADashboard = lazy(() => import("./admin/Pages/Dashboard/OTADashboard"));
+
+// general module
+const Airlines = lazy(() =>
+  import("./admin/Components/General/Airlines/Airlines")
+);
 
 // security module
 const Roles = lazy(() => import("./admin/Components/Security/Roles"));
@@ -114,6 +115,10 @@ const MainApp = () => {
                 {
                   path: "branch",
                   element: <Branch />,
+                },
+                {
+                  path: "airlines",
+                  element: <Airlines />,
                 },
               ],
             },
