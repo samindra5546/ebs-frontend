@@ -31,6 +31,11 @@ const Airlines = lazy(() =>
   import("./admin/Components/General/Airlines/Airlines")
 );
 
+// general module
+const Campaign = lazy(() =>
+  import("./admin/Components/PromotionalActivities/Campaign/Campaign")
+);
+
 // security module
 const Roles = lazy(() => import("./admin/Components/Security/Roles"));
 const Users = lazy(() => import("./admin/Components/Security/Users/Users"));
@@ -124,6 +129,10 @@ const MainApp = () => {
                 {
                   path: "supplier",
                   element: <Supplier />,
+                },
+                {
+                  path: "campaign",
+                  element: <Campaign />,
                 },
               ],
             },

@@ -46,7 +46,7 @@ const Airlines = () => {
     refetch,
   } = useQuery(
     [
-      `/api/Airline/GetAll?ModuleName=${airlineSearch}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Airline/GetAll?AirlineName=${airlineSearch}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onSuccess: (res) => {
