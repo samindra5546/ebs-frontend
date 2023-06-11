@@ -40,11 +40,7 @@ const Login = () => {
     mutate(data);
   };
 
-  const {
-    mutate,
-    isLoading: loginLoading,
-    data,
-  } = useMutation(
+  const { mutate, isLoading: loginLoading } = useMutation(
     (payload) => basicAxiosInstance.post("/api/Login/user-login", payload),
 
     {
@@ -147,7 +143,7 @@ const Login = () => {
                                   type="submit"
                                   className="btn btn-primary dz-xs-flex m-r5"
                                 >
-                                  login
+                                  {loginLoading ? "Loading..." : "Login"}
                                 </button>
                                 {/* <span className="form-check d-inline-block ms-2">
                                   <input

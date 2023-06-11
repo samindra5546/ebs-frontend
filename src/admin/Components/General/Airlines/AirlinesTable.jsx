@@ -4,7 +4,6 @@ import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
-import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
 import { notifyError } from "../../SharedLayouts/Toaster";
@@ -59,13 +58,6 @@ const AirlinesTable = ({
 
   return (
     <>
-      {open && (
-        <ConfirmModal
-          msg={"Are you sure to delete this?"}
-          setOpen={setOpen}
-          mutate={airlineDeleteMutation}
-        />
-      )}
       {Boolean(allAirlinesLoading) ? (
         <div className="loader-indicator d-flex justify-content-center align-items-center">
           <Loader />
