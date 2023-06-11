@@ -119,7 +119,7 @@ const SupplierTable = ({
                       type="color"
                       className=""
                       disabled
-                      value={supplierColorCode}
+                      defaultValue={supplierColorCode ?? ""}
                     />
                   </td>
                   <td>

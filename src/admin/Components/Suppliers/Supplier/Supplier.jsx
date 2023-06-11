@@ -282,7 +282,7 @@ const Supplier = () => {
                             className="form-select"
                             id="val-supplierTypeId"
                             name="val-supplierTypeId"
-                            defaultValue={""}
+                            defaultValue={singleSupplier.supplierTypeId ?? ""}
                             {...register("supplierTypeId")}
                           >
                             <option value={""}>Select a type </option>
@@ -290,7 +290,7 @@ const Supplier = () => {
                               <option
                                 value={id}
                                 key={id}
-                                selected={singleSupplier.supplierTypeId === id}
+                                // selected={singleSupplier.supplierTypeId === id}
                               >
                                 {name}
                               </option>
@@ -318,7 +318,7 @@ const Supplier = () => {
                             className="form-select"
                             id="val-currencyId"
                             name="val-currencyId"
-                            defaultValue={""}
+                            defaultValue={singleSupplier.currencyId ?? ""}
                             {...register("currencyId")}
                           >
                             <option value={""}>Select One </option>
@@ -326,7 +326,7 @@ const Supplier = () => {
                               <option
                                 value={id}
                                 key={id}
-                                selected={singleSupplier.currencyId === id}
+                                // selected={singleSupplier.currencyId === id}
                               >
                                 {name}
                               </option>
