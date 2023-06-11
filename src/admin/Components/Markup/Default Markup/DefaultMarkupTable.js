@@ -73,19 +73,19 @@ const DefaultMarkupTable = ({
                 SL
               </th>
               <th scope="col" className="">
-                User Name
+                Supplier Name
               </th>
               <th scope="col" className="">
-                User Email
+                Mark Up Type
               </th>
               <th scope="col" className="">
-                User Role
+                Mark Up Amount
               </th>
               <th scope="col" className="">
-                Status
+                Discount Type
               </th>
               <th scope="col" className="">
-                Super Admin
+                Discount Amount
               </th>
               <th scope="col" className="text-center" style={{ width: "7%" }}>
                 Action
