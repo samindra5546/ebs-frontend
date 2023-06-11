@@ -1,10 +1,10 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import React, { useRef, useState } from "react";
-import { useDropzone } from "react-dropzone";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import ImageDropzone from "../../Common/ImageDropzone";
 import PageTitle from "../../SharedLayouts/PageTitle";
+import CampaignTable from "./CampaignTable";
 
 //Airline create schema
 const campaign_schema = yup
@@ -47,21 +47,9 @@ const Campaign = () => {
     },
   });
 
-  const { getInputProps, getRootProps } = useDropzone({
-    accept: {
-      "image/*": [],
-    },
-    onDrop: (acceptedFiles) => {
-      setValue("image", acceptedFiles[0]);
-    },
-    multiple: false,
-  });
-
   const handleFormSubmit = (data) => {
     console.log(data);
   };
-
-  console.log(errors);
 
   return (
     <div>
@@ -249,7 +237,7 @@ const Campaign = () => {
             </div>
           </div>
         </div>
-        {/* <div className="col-lg-12">
+        <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Airlines List</h4>
@@ -265,26 +253,26 @@ const Campaign = () => {
                 <button
                   type="submit"
                   className="btn btn-primary"
-                  onClick={() => searchHandler()}
+                  // onClick={() => searchHandler()}
                 >
                   Search
                 </button>
               </div>
             </div>
             <div className="card-body">
-              <AirlinesTable
-                allAirlines={allAirlines}
+              <CampaignTable
+                // allAirlines={allAirlines}
                 page={page}
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                airlineUpdateHandler={airlineUpdateHandler}
-                allAirlinesLoading={allAirlinesLoading}
-                refetch={refetch}
+                // airlineUpdateHandler={airlineUpdateHandler}
+                // allAirlinesLoading={allAirlinesLoading}
+                // refetch={refetch}
               />
             </div>
           </div>
-        </div> */}
+        </div>
       </div>
     </div>
   );
