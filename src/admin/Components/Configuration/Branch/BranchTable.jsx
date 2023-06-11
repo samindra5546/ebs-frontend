@@ -78,6 +78,21 @@ const BranchTable = ({
               <th scope="col" className="w-25">
                 Company Name
               </th>
+              <th scope="col" className="w-25">
+                Email
+              </th>
+              <th scope="col" className="w-25">
+                Contact Number
+              </th>
+              <th scope="col" className="w-25">
+                Facebook
+              </th>
+              <th scope="col" className="w-25">
+                Instagram
+              </th>
+              <th scope="col" className="w-25">
+                Youtube
+              </th>
               <th scope="col" className="text-center" style={{ width: "5%" }}>
                 Action
               </th>
@@ -93,6 +108,11 @@ const BranchTable = ({
                   </th>
                   <td>{branchName}</td>
                   <td>{companyName}</td>
+                  <td>Email</td>
+                  <td>Contact Number</td>
+                  <td>Facebook</td>
+                  <td>Instagram</td>
+                  <td>Youtube</td>
                   <td>
                     <div className="d-flex gap-1 justify-content-center">
                       <button
