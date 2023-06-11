@@ -7,6 +7,7 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import RoleWiseMenu from "./admin/Components/Security/RoleWiseMenu/RoleWiseMenu";
 import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
 import Supplier from "./admin/Components/Suppliers/Supplier/Supplier";
+import DefaultMarkup from "./admin/Components/Markup/Default Markup/DefaultMarkup";
 
 //outlets
 const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
@@ -124,6 +125,10 @@ const MainApp = () => {
                 {
                   path: "supplier",
                   element: <Supplier />,
+                },
+                {
+                  path: "default-markup",
+                  element: <DefaultMarkup />,
                 },
               ],
             },

@@ -20,7 +20,7 @@ const UserTable = ({
   const [open, setOpen] = useState(false);
   const [userId, setUserId] = useState("");
 
-  // service Delete mutation
+  // user Delete mutation
   const { mutate: serviceDeleteMutate, isLoading: userDeleteLoading } =
     useMutation(
       (payload) =>
@@ -42,7 +42,7 @@ const UserTable = ({
         },
       }
     );
-  const serviceDeleteHandler = (id) => {
+  const userDeleteHandler = (id) => {
     // eslint-disable-next-line no-restricted-globals
     // const confirmed = confirm("Are you sure to delete?");
     setOpen(true);
@@ -150,7 +150,7 @@ const UserTable = ({
                         <button
                           className="btn btn-danger shadow btn-xs sharp"
                           onClick={() => {
-                            serviceDeleteHandler(user_id);
+                            userDeleteHandler(user_id);
                           }}
                         >
                           <i className="fa fa-trash"></i>
