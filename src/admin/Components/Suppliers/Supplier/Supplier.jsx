@@ -11,17 +11,14 @@ import PageTitle from "../../SharedLayouts/PageTitle";
 import SupplierTable from "./SupplierTable";
 
 const Supplier = () => {
-  const [moduleId, setModuleId] = useState("");
-  const [serviceId, setServiceId] = useState("");
+  const [supplierId, setSupplierId] = useState("");
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [supplierName, setSupplierName] = useState("");
-  const [singleService, setSingleService] = useState({});
-  const [allModules, setAllModules] = useState([]);
-  const [allServices, setAllServices] = useState([]);
+  const [singleSupplier, setSingleSupplier] = useState({});
 
   //getting all supplier data
   const {
@@ -37,7 +34,6 @@ const Supplier = () => {
       cacheTime: 0,
       onSuccess: (res) => {
         if (res.isSuccess) {
-          setAllServices(res);
         } else {
           setSupplierName("");
           toast.error(res.message);
@@ -133,10 +129,10 @@ const Supplier = () => {
         },
       }
     );
-  // service update mutation
-  const { mutate: serviceUpdateMutate, isLoading: serviceUpdateLoading } =
+  // supplier update mutation
+  const { mutate: supplierUpdateMutate, isLoading: supplierUpdateLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.put("/api/Service/Update", payload),
+      (payload) => globalAxiosInstance.put("/api/Supplier/Update", payload),
 
       {
         onSuccess: (response) => {
@@ -144,7 +140,7 @@ const Supplier = () => {
             notifySuccess(response.data.message);
             refetch();
             reset();
-            setServiceId("");
+            setSupplierId("");
           } else if (!response.data.isSuccess) {
             notifyError(response.data.message);
           }
@@ -169,39 +165,37 @@ const Supplier = () => {
   });
 
   const onSubmit = (data) => {
-    console.log(data);
-    supplierCreateMutate(data);
-    // if (serviceId) {
-    //   serviceUpdateMutate({
-    //     id: serviceId,
-    //     moduleId: parseInt(data.moduleId),
-    //     serviceName: data.serviceName,
-    //   });
-    // } else {
-    //   serviceAddMutate({
-    //     moduleId: parseInt(data.moduleId),
-    //     serviceName: data.serviceName,
-    //   });
-    // }
+    if (supplierId) {
+      data.id = supplierId;
+      supplierUpdateMutate(data);
+    } else {
+      supplierCreateMutate(data);
+    }
   };
   // service update handler
-  const serviceUpdateHandler = (id) => {
+  const supplierUpdateHandler = (id) => {
     reset();
-    setServiceId(id);
+    setSupplierId(id);
   };
   // getting single service
-  const { isLoading: singleServiceLoading } = useQuery(
-    [`/api/Service/Get?ServiceId=${serviceId}`, serviceId],
+  const { isLoading: singleSupplierLoading } = useQuery(
+    [`/api/Supplier/Get?SupplierId=${supplierId}`, supplierId],
 
     {
-      enabled: !!serviceId,
+      enabled: !!supplierId,
       onSuccess: (res) => {
         if (res.isSuccess) {
-          setValue("serviceName", res.data.serviceName);
-          setValue("moduleId", `${res.data.moduleId}`);
-          setSingleService(res.data);
+          setValue("supplierName", res.data.supplierName);
+          setValue("supplierDescription", res.data.supplierDescription);
+          setValue("isActive", res.data.isActive);
+          setValue("supplierTypeId", `${res.data.supplierTypeId}`);
+          setValue("currencyId", `${res.data.currencyId}`);
+          setValue("supplierCode", `${res.data.supplierCode}`);
+          setValue("supplierShortCode", `${res.data.supplierShortCode}`);
+          setValue("supplierColorCode", `${res.data.supplierColorCode}`);
+          setSingleSupplier(res.data);
 
-          setFocus("serviceName");
+          setFocus("supplierName");
           window.scrollTo({
             behavior: "smooth",
             top: inputFormRef.current?.offsetTop,
@@ -236,7 +230,7 @@ const Supplier = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {serviceId ? "Update" : "Create"} Supplier
+                {supplierId ? "Update" : "Create"} Supplier
               </h4>
             </div>
             <div className="card-body">
@@ -296,7 +290,7 @@ const Supplier = () => {
                               <option
                                 value={id}
                                 key={id}
-                                selected={singleService.moduleId === id}
+                                selected={singleSupplier.supplierTypeId === id}
                               >
                                 {name}
                               </option>
@@ -332,7 +326,7 @@ const Supplier = () => {
                               <option
                                 value={id}
                                 key={id}
-                                selected={singleService.moduleId === id}
+                                selected={singleSupplier.currencyId === id}
                               >
                                 {name}
                               </option>
@@ -375,7 +369,7 @@ const Supplier = () => {
                       {/* button section  */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!serviceId ? (
+                          {!supplierId ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
@@ -387,16 +381,16 @@ const Supplier = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={serviceUpdateLoading}
+                              disabled={supplierUpdateLoading}
                             >
-                              {serviceUpdateLoading ? "Updating..." : "Update"}
+                              {supplierUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
                           <button
                             type="button"
                             onClick={() => {
                               reset();
-                              setServiceId("");
+                              setSupplierId("");
                             }}
                             className="btn btn-danger"
                           >
@@ -548,7 +542,7 @@ const Supplier = () => {
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                serviceUpdateHandler={serviceUpdateHandler}
+                supplierUpdateHandler={supplierUpdateHandler}
                 refetch={refetch}
               />
             </div>

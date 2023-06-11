@@ -13,19 +13,19 @@ const SupplierTable = ({
   setPage,
   size,
   setSize,
-  serviceUpdateHandler,
+  supplierUpdateHandler,
   allSupplierLoading,
   refetch,
 }) => {
   const [open, setOpen] = useState(false);
   const [serviceId, setServiceId] = useState("");
 
-  // service Delete mutation
-  const { mutate: serviceDeleteMutate, isLoading: serviceDeleteLoading } =
+  // Supplier Delete mutation
+  const { mutate: supplierDeleteMutate, isLoading: supplierDeleteLoading } =
     useMutation(
       (payload) =>
         globalAxiosInstance.delete(
-          `/api/Service/Delete?ServiceId=${serviceId}`
+          `/api/Supplier/Delete?SupplierId=${serviceId}`
         ),
 
       {
@@ -44,9 +44,7 @@ const SupplierTable = ({
         },
       }
     );
-  const serviceDeleteHandler = (id) => {
-    // eslint-disable-next-line no-restricted-globals
-    // const confirmed = confirm("Are you sure to delete?");
+  const supplierDeleteHandler = (id) => {
     setOpen(true);
     if (id) {
       setServiceId(id);
@@ -61,7 +59,7 @@ const SupplierTable = ({
         <ConfirmModal
           msg={"Are you sure to delete this?"}
           setOpen={setOpen}
-          mutate={serviceDeleteMutate}
+          mutate={supplierDeleteMutate}
         />
       )}
       {Boolean(allSupplierLoading) ? (
@@ -140,20 +138,20 @@ const SupplierTable = ({
                   <td>
                     <div className="d-flex gap-1 justify-content-center">
                       <button
-                        onClick={() => serviceUpdateHandler(supplier_id)}
+                        onClick={() => supplierUpdateHandler(supplier_id)}
                         className="btn btn-primary shadow btn-xs sharp me-1"
                       >
                         <i className="fas fa-pencil-alt"></i>
                       </button>
                       {Boolean(
-                        serviceDeleteLoading && serviceId === supplier_id
+                        supplierDeleteLoading && serviceId === supplier_id
                       ) ? (
-                        <Loader roleDeleteLoading />
+                        <Loader supplierDeleteLoading />
                       ) : (
                         <button
                           className="btn btn-danger shadow btn-xs sharp"
                           onClick={() => {
-                            serviceDeleteHandler(supplier_id);
+                            supplierDeleteHandler(supplier_id);
                           }}
                         >
                           <i className="fa fa-trash"></i>
