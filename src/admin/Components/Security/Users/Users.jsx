@@ -21,7 +21,7 @@ const Users = () => {
   const [allRoles, setAllRoles] = useState([]);
   const [allUsers, setAllUsers] = useState([]);
 
-  //getting services data
+  //getting all users data
   const { isLoading: allUserLoading, refetch } = useQuery(
     [
       `/api/User/GetAll?UserName=${userName}&PageNumber=${page}&PageSize=${size}`,
@@ -44,7 +44,7 @@ const Users = () => {
     }
   );
 
-  //getting modules
+  //getting roles
   const { isLoading: allRolesLoading, data: { data: roles = [] } = {} } =
     useQuery(
       [`/api/Role/DropdownForRoles`],
@@ -116,7 +116,7 @@ const Users = () => {
       },
     }
   );
-  // service user mutation
+  // user update mutation
   const { mutate: userUpdateMutate, isLoading: userUpdateLoading } =
     useMutation(
       (payload) => globalAxiosInstance.put("/api/User/Update", payload),
@@ -166,7 +166,7 @@ const Users = () => {
       userAddMutate(data);
     }
   };
-  // service update handler
+  // user update handler
   const userUpdateHandler = (id) => {
     reset();
     setUserId(id);
