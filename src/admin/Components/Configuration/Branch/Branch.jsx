@@ -104,6 +104,7 @@ const Branch = () => {
         .mixed()
         .oneOf(companyData ?? [], "Choose a company")
         .required(),
+      email: yup.string().email("Must enter valid email")
     })
     .required();
 
@@ -162,6 +163,7 @@ const Branch = () => {
   });
 
   const onSubmit = (data) => {
+    console.log("data", data)
     if (branchId) {
       branchUpdateMutate({
         id: branchId,
@@ -330,6 +332,125 @@ const Branch = () => {
                           )}
                         </div>
                       </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-email"
+                        >
+                          Email
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="email"
+                            className="form-control"
+                            id="val-email"
+                            name="val-email"
+                            placeholder="Enter email address"
+                            {...register("email")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.email?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-xl-6">
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-contactNo"
+                        >
+                          Contact No
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-contactNo"
+                            name="val-contactNo"
+                            placeholder="Enter Contact Number"
+                            {...register("contactNo")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.contactNo?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-facebook"
+                        >
+                          Facebook
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-facebook"
+                            name="val-facebook"
+                            placeholder="Enter Facebook url"
+                            {...register("facebook")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.facebook?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-instagram"
+                        >
+                          Instagram
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-instagram"
+                            name="val-instagram"
+                            placeholder="Enter instagram url"
+                            {...register("instagram")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.instagram?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-youtube"
+                        >
+                          Youtube
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-youtube"
+                            name="val-youtube"
+                            placeholder="Enter youtube url"
+                            {...register("youtube")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.youtube?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-xl-6">
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
                           {!branchId ? (
