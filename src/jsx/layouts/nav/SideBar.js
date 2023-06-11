@@ -59,10 +59,6 @@ const SideBar = () => {
   //   return handleheartBlast.classList.toggle("heart-blast");
   // }
 
-	useEffect(() => {
-				
-			
-	}, []);
  //For scroll
  	const [hideOnScroll, setHideOnScroll] = useState(true)
 	useScrollPosition(

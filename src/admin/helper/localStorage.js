@@ -58,6 +58,45 @@ const removeStartedState = () => {
   localStorage.setItem("getStart", JSON.stringify({}));
 };
 
+// Get module id to localstorage
+const getLocalModuleId = () => {
+  const state = JSON.parse(localStorage.getItem("__menu__sts") ?? "{}");
+  return state["__mod"];
+};
+
+// Set module id to localstorage
+const setLocalModuleId = (__mod) => {
+  if (__mod) {
+    const state = JSON.parse(localStorage.getItem("__menu__sts") ?? "{}");
+    const newState = { ...state, __mod };
+
+    // mutate local storage state
+    localStorage.setItem("__menu__sts", JSON.stringify(newState));
+  }
+};
+
+// Get service id to localstorage
+const getLocalServiceId = () => {
+  const state = JSON.parse(localStorage.getItem("__menu__sts") ?? "{}");
+  return state["__srvc"];
+};
+
+// Set service id to localstorage
+const setLocalServiceId = (__srvc) => {
+  if (__srvc) {
+    const state = JSON.parse(localStorage.getItem("__menu__sts") ?? "{}");
+    const newState = { ...state, __srvc };
+
+    // mutate local storage state
+    localStorage.setItem("__menu__sts", JSON.stringify(newState));
+  }
+};
+
+// Remove module and service from localstorage
+const removeModSrvcState = () => {
+  localStorage.setItem("__menu__sts", JSON.stringify({}));
+};
+
 export {
   getAccessToken,
   setAccessToken,
@@ -67,4 +106,9 @@ export {
   setStartedState,
   getStartedState,
   removeStartedState,
+  setLocalModuleId,
+  getLocalModuleId,
+  setLocalServiceId,
+  getLocalServiceId,
+  removeModSrvcState,
 };

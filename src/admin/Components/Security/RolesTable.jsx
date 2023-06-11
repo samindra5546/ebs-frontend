@@ -6,7 +6,6 @@ import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import Loader from "../SharedLayouts/Loader";
 import ConfirmModal from "../SharedLayouts/ConfirmModal";
 import ReactPagination from "../SharedLayouts/ReactPagination";
-// import "bootstrap/dist/css/bootstrap.min.css";
 
 const RolesTable = ({
   allRoles,

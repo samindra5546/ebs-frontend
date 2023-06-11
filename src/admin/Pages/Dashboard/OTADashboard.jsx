@@ -61,9 +61,6 @@ const OTADashboard = () => {
                         Lorem Ipsum is simply dummy text of the printing and
                         typesetting industry. Lorem Ipsum has been.
                       </p>
-                      <Link to={"/exchange"} className="btn btn-primary">
-                        Buy Coin
-                      </Link>
                     </div>
                     <div className="coin-img">
                       <img src={coin} className="img-fluid" alt="" />
@@ -260,9 +257,6 @@ const OTADashboard = () => {
                     <h3>7,642</h3>
                     <h5>Total emails Subcriber</h5>
                   </div>
-                  <Link to={"/exchange"} className="btn btn-primary email-btn">
-                    Buy Coin
-                  </Link>
                 </div>
               </div>
             </div>

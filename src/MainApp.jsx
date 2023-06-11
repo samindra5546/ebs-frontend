@@ -1,9 +1,12 @@
+import "./scss/main.scss";
+
 import React, { lazy, Suspense } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import useUser from "./hooks/useUser";
-import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
-import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
+// import useUser from "./hooks/useUser";
+// import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
 import RoleWiseMenu from "./admin/Components/Security/RoleWiseMenu/RoleWiseMenu";
+import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
+import Supplier from "./admin/Components/Suppliers/Supplier/Supplier";
 
 //outlets
 const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
@@ -18,10 +21,15 @@ const Login = lazy(() => import("./admin/Pages/Auth/Login"));
 const Error404 = lazy(() => import("./admin/Pages/Error/Error404"));
 
 //initialize page
-const GetStart = lazy(() => import("./admin/Pages/Auth/GetStart"));
+// const GetStart = lazy(() => import("./admin/Pages/Auth/GetStart"));
 
 // dashboard
 const OTADashboard = lazy(() => import("./admin/Pages/Dashboard/OTADashboard"));
+
+// general module
+const Airlines = lazy(() =>
+  import("./admin/Components/General/Airlines/Airlines")
+);
 
 // security module
 const Roles = lazy(() => import("./admin/Components/Security/Roles"));
@@ -41,7 +49,7 @@ const Branch = lazy(() =>
 );
 
 const MainApp = () => {
-  const { user_loading } = useUser();
+  // const { user_loading } = useUser();
 
   const router = createBrowserRouter([
     {
@@ -108,6 +116,14 @@ const MainApp = () => {
                 {
                   path: "branch",
                   element: <Branch />,
+                },
+                {
+                  path: "airlines",
+                  element: <Airlines />,
+                },
+                {
+                  path: "supplier",
+                  element: <Supplier />,
                 },
               ],
             },
