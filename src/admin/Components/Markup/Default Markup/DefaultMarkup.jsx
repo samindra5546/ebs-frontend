@@ -233,7 +233,9 @@ const DefaultMarkup = () => {
                             defaultValue={""}
                             {...register("supplierId")}
                           >
-                            <option value={""}>Please Select Supplier</option>
+                            <option value={""} hidden>
+                              Please Select Supplier
+                            </option>
                             {allSuppliers?.map(({ name, id }) => (
                               <option
                                 value={id}
@@ -267,7 +269,7 @@ const DefaultMarkup = () => {
                             defaultValue={""}
                             {...register("markUpType")}
                           >
-                            <option value={""}>
+                            <option value={""} hidden>
                               Please Select Markup Type
                             </option>
 
@@ -324,7 +326,7 @@ const DefaultMarkup = () => {
                             defaultValue={""}
                             {...register("discountType")}
                           >
-                            <option value={""}>
+                            <option value={""} hidden>
                               Please Select Discount Type
                             </option>
 
