@@ -9,6 +9,7 @@ import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
 import Supplier from "./admin/Components/Suppliers/Supplier/Supplier";
 import DefaultMarkup from "./admin/Components/Markup/Default Markup/DefaultMarkup";
 import PaymentMethodType from "./admin/Components/Payment/PaymentMethodType/PaymentMethodType";
+import Coupon from "./admin/Components/Coupon/Coupon";
 
 //outlets
 const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
@@ -143,6 +144,10 @@ const MainApp = () => {
                 {
                   path: "campaign",
                   element: <Campaign />,
+                },
+                {
+                  path: "coupon",
+                  element: <Coupon />,
                 },
               ],
             },
