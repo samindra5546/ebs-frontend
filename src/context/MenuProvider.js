@@ -1,8 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { createContext, useContext, useState } from "react";
 import {
+  getLocalActiveMenu,
+  getLocalActiveSubMenu,
   getLocalModuleId,
   getLocalServiceId,
+  setLocalActiveMenu,
+  setLocalActiveSubMenu,
   setLocalModuleId,
   setLocalServiceId,
 } from "../admin/helper/localStorage";
@@ -12,6 +16,8 @@ const MenuContext = createContext();
 const MenuProvider = ({ children }) => {
   const [moduleId, setModuleId] = useState();
   const [serviceId, setServiceId] = useState();
+  const [activeMenu, setActiveMenu] = useState(getLocalActiveMenu());
+  const [activeSubmenu, setActiveSubmenu] = useState(getLocalActiveSubMenu());
 
   const handleModuleIdChange = (id) => {
     setModuleId(id);
@@ -21,6 +27,18 @@ const MenuProvider = ({ children }) => {
   const handleServiceIdChange = (id) => {
     setServiceId(id);
     setLocalServiceId(id);
+  };
+
+  const handleActiveMenuChange = (status) => {
+    let activeStatus = activeMenu === status ? "" : status;
+    setActiveMenu(activeStatus);
+    setLocalActiveMenu(activeStatus);
+  };
+
+  const handleActiveSubmenuChange = (status) => {
+    let activeStatus = activeSubmenu === status ? "" : status;
+    setActiveSubmenu(activeStatus);
+    setLocalActiveSubMenu(activeStatus);
   };
 
   // get module data by user
@@ -57,6 +75,13 @@ const MenuProvider = ({ children }) => {
     [`/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`],
     {
       enabled: Boolean(serviceId),
+      onSuccess: (menu) => {
+        const exist = menu?.data?.find((item) => item?.menuId === activeMenu);
+        if (!exist) {
+          handleActiveMenuChange(menu?.data[0]?.menuId);
+          handleActiveSubmenuChange("");
+        }
+      },
     }
   );
 
@@ -67,10 +92,14 @@ const MenuProvider = ({ children }) => {
     moduleData,
     servicesData,
     menuData,
+    activeMenu,
+    activeSubmenu,
 
     // methods
     handleModuleIdChange,
     handleServiceIdChange,
+    handleActiveMenuChange,
+    handleActiveSubmenuChange,
   };
 
   return (
