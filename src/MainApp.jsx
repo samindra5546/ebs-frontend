@@ -10,6 +10,7 @@ import Supplier from "./admin/Components/Suppliers/Supplier/Supplier";
 import DefaultMarkup from "./admin/Components/Markup/Default Markup/DefaultMarkup";
 import PaymentMethodType from "./admin/Components/Payment/PaymentMethodType/PaymentMethodType";
 import Coupon from "./admin/Components/Coupon/Coupon";
+import PaymentMethod from "./admin/Components/Payment/PaymentMethod/PaymentMethod";
 
 //outlets
 const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
@@ -136,6 +137,10 @@ const MainApp = () => {
                 {
                   path: "default-markup",
                   element: <DefaultMarkup />,
+                },
+                {
+                  path: "payment-method",
+                  element: <PaymentMethod />,
                 },
                 {
                   path: "payment-method-type",
