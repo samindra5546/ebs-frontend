@@ -8,6 +8,13 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import PageTitle from "../SharedLayouts/PageTitle";
 import CouponTable from "./CouponTable";
+import Select from "react-select";
+
+const options = [
+  { value: "1", label: "One" },
+  { value: "2", label: "Two" },
+  { value: "3", label: "Three" },
+];
 
 const Coupon = () => {
   const [couponId, setCouponId] = useState("");
@@ -191,6 +198,11 @@ const Coupon = () => {
   const searchHandler = () => {
     setCouponCode(searchRef.current.value);
   };
+
+  const time = (e) => {
+    console.log(e);
+  };
+
   return (
     <Fragment>
       <PageTitle activeMenu="Coupon" motherMenu="Coupon" pageContent="Coupon" />
@@ -242,7 +254,14 @@ const Coupon = () => {
                           Payment Method Type
                         </label>
                         <div className="col-lg-6">
-                          <select
+                          <Select
+                            isMulti
+                            name="colors"
+                            options={options}
+                            classNamePrefix="select"
+                            placeholder="Select Payment Method Type"
+                          />
+                          {/* <select
                             className="form-select"
                             id="val-paymentMethodType"
                             name="val-paymentMethodType"
@@ -260,7 +279,7 @@ const Coupon = () => {
                                 {name}
                               </option>
                             ))}
-                          </select>
+                          </select> */}
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
