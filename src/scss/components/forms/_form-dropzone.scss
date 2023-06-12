@@ -1,7 +1,12 @@
 .dropzone {
-    border: 1px dashed #9568FF !important;
+    border: 2px dashed #9568FF !important;
     aspect-ratio: 350/150;
     border-radius: 0.625rem;
+    background: repeating-linear-gradient(45deg,
+            rgba(128, 128, 128, 0.1),
+            rgba(128, 128, 128, 0.1) 10px,
+            rgba(128, 128, 128, 0.03) 10px,
+            rgba(128, 128, 128, 0.03) 20px);
 
     p {
         margin: unset;
