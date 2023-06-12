@@ -317,7 +317,9 @@ const Users = () => {
                             defaultValue={""}
                             {...register("roleId")}
                           >
-                            <option value={""}>Please Select Role</option>
+                            <option value={""} hidden>
+                              Please Select Role
+                            </option>
                             {roles?.map(({ name, id }) => (
                               <option
                                 value={id}

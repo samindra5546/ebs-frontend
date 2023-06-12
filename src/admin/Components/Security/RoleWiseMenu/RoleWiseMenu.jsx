@@ -215,7 +215,9 @@ const RoleWiseMenu = () => {
                             }}
                             value={roleId}
                           >
-                            <option value={""}>Please select role</option>
+                            <option value={""} hidden>
+                              Please select role
+                            </option>
                             {roles?.map(({ name, id }) => (
                               <option
                                 value={id}
@@ -253,7 +255,9 @@ const RoleWiseMenu = () => {
                             }}
                             value={moduleId}
                           >
-                            <option value={""}>Please select module</option>
+                            <option value={""} hidden>
+                              Please select module
+                            </option>
                             {modules?.map(({ name, id }) => (
                               <option
                                 value={id}
@@ -288,7 +292,9 @@ const RoleWiseMenu = () => {
                             onChange={(e) => setServiceId(e.target.value)}
                             value={serviceId}
                           >
-                            <option value={""}>Please select service</option>
+                            <option value={""} hidden>
+                              Please select service
+                            </option>
                             {services?.map(({ name, id }) => (
                               <option
                                 value={id}

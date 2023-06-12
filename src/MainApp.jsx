@@ -9,6 +9,7 @@ import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
 import Supplier from "./admin/Components/Suppliers/Supplier/Supplier";
 import DefaultMarkup from "./admin/Components/Markup/Default Markup/DefaultMarkup";
 import PaymentMethodType from "./admin/Components/Payment/PaymentMethodType/PaymentMethodType";
+import SupplierCommission from "./admin/Components/Suppliers/SupplierCommission/SupplierCommission";
 
 //outlets
 const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
@@ -131,6 +132,10 @@ const MainApp = () => {
                 {
                   path: "supplier",
                   element: <Supplier />,
+                },
+                {
+                  path: "supplier-commission",
+                  element: <SupplierCommission />,
                 },
                 {
                   path: "default-markup",
