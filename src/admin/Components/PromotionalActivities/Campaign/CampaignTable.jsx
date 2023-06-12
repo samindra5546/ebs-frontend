@@ -78,7 +78,15 @@ const CampaignTable = ({
             {new Array(10).fill(null).map((campaign, i) => (
               <tr key={i}>
                 <td className="text-center">{(page - 1) * size + (i + 1)}</td>
-                <td>Image</td>
+                <td>
+                  <div className="d-flex justify-content-center align-items-center">
+                    <img
+                      src="https://via.placeholder.com/150x40"
+                      alt=""
+                      className="rounded"
+                    />
+                  </div>
+                </td>
                 <td>Name</td>
                 <td>Action URL</td>
                 <td>Order</td>

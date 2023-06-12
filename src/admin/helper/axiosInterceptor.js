@@ -1,6 +1,7 @@
 import {
   getAccessToken,
   getRefreshToken,
+  removeTokens,
   setAccessToken,
   setRefreshToken,
 } from "./localStorage";
@@ -58,14 +59,13 @@ globalAxiosInstance.interceptors.response.use(
             refreshToken,
           })
           .then(({ data } = {}) => {
-            console.log(data);
+            // console.log(data);
             if (data?.statusCode === 200) {
               setAccessToken(data?.data?.jwtToken);
               setRefreshToken(data?.data?.refreshToken);
               resolveQueueRequests();
             } else {
-              // removeTokens();
-              console.log(data);
+              removeTokens();
               rejectQueueRequests();
             }
           })
