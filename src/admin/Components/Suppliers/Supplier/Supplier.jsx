@@ -285,7 +285,9 @@ const Supplier = () => {
                             defaultValue={singleSupplier.supplierTypeId ?? ""}
                             {...register("supplierTypeId")}
                           >
-                            <option value={""}>Select a type </option>
+                            <option value={""} hidden>
+                              Select a type{" "}
+                            </option>
                             {supplierType?.map(({ name, id }) => (
                               <option
                                 value={id}
@@ -321,7 +323,9 @@ const Supplier = () => {
                             defaultValue={singleSupplier.currencyId ?? ""}
                             {...register("currencyId")}
                           >
-                            <option value={""}>Select One </option>
+                            <option value={""} hidden>
+                              Select One{" "}
+                            </option>
                             {currency?.map(({ name, id }) => (
                               <option
                                 value={id}

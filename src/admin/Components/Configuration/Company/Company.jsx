@@ -238,7 +238,7 @@ const Company = () => {
                             defaultValue={""}
                             {...register("organizationId")}
                           >
-                            <option value={""}>
+                            <option value={""} hidden>
                               Please select organization
                             </option>
                             {organizations?.map(({ name, id }) => (
