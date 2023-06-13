@@ -4,10 +4,10 @@ import React, { lazy, Suspense } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 // import useUser from "./hooks/useUser";
 // import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
-import DefaultMarkup from "./admin/Components/Markup/Default Markup/DefaultMarkup";
-import PaymentMethodType from "./admin/Components/Payment/PaymentMethodType/PaymentMethodType";
 import Coupon from "./admin/Components/Coupon/Coupon";
+import DefaultMarkup from "./admin/Components/Markup/Default Markup/DefaultMarkup";
 import PaymentMethod from "./admin/Components/Payment/PaymentMethod/PaymentMethod";
+import PaymentMethodType from "./admin/Components/Payment/PaymentMethodType/PaymentMethodType";
 import TopAirlines from "./admin/Components/PromotionalActivities/TopAirlines/TopAirlines";
 import RoleWiseMenu from "./admin/Components/Security/RoleWiseMenu/RoleWiseMenu";
 import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
@@ -57,6 +57,10 @@ const Company = lazy(() =>
 );
 const Branch = lazy(() =>
   import("./admin/Components/Configuration/Branch/Branch")
+);
+
+const Currency = lazy(() =>
+  import("./admin/Components/Configuration/Currency/Currency")
 );
 
 const MainApp = () => {
@@ -163,6 +167,10 @@ const MainApp = () => {
                 {
                   path: "top-airlines",
                   element: <TopAirlines />,
+                },
+                {
+                  path: "currency",
+                  element: <Currency />,
                 },
               ],
             },
