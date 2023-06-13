@@ -1,14 +1,14 @@
 import React, { Suspense, useContext } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { ThemeContext } from "../../context/ThemeContext";
-import useUser from "../../hooks/useUser";
+import { useUserContext } from "../../context/UserProvider";
 import CustomLoader from "../Components/SharedLayouts/CustomLoader";
 import Footer from "../Components/SharedLayouts/Footer";
 import Nav from "../Components/SharedLayouts/nav/index";
 
 const MainOutlets = () => {
   const { menuToggle } = useContext(ThemeContext);
-  const { user_data = {} } = useUser();
+  const { userFound } = useUserContext();
 
   return (
     <div
@@ -21,7 +21,7 @@ const MainOutlets = () => {
         style={{ minHeight: window.screen.height - 45 }}
       >
         <div className="container-fluid">
-          {Boolean(user_data?.data?.id) ? (
+          {userFound ? (
             <Suspense fallback={<CustomLoader />}>
               <Outlet />
             </Suspense>
