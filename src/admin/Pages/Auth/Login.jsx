@@ -45,20 +45,20 @@ const Login = () => {
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          setAccessToken(response.data.data.jwtToken);
-          setRefreshToken(response.data.data.refreshToken);
-          notifySuccess(response.data.message);
+        if (response?.data?.isSuccess) {
+          setAccessToken(response?.data?.data?.jwtToken);
+          setRefreshToken(response?.data?.data?.refreshToken);
+          notifySuccess(response?.data?.message);
           queryClient.resetQueries();
           navigate("/");
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
+        } else if (!response?.data?.isSuccess) {
+          notifyError(response?.data?.message);
           queryClient.resetQueries();
           removeTokens();
         }
       },
       onError: (errors) => {
-        console.log("error", errors);
+        // console.log("error", errors);
         removeTokens();
         notifyError(errors.message);
       },
@@ -69,8 +69,8 @@ const Login = () => {
     <div className="page-wraper">
       <div className="browse-job login-style3">
         <div
-          className="bg-img-fix overflow-hidden"
-          style={{ background: "#fff url(" + bg + ")", height: "100vh" }}
+          className="bg-img-fix overflow-hidden login-background"
+          // style={{ background: "#fff url(" + bg + ")", height: "100vh" }}
         >
           <div className="row gx-0">
             <div className="col-xl-4 col-lg-5 col-md-6 col-sm-12 login-panel">
