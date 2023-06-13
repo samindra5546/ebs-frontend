@@ -1,11 +1,10 @@
-import React, { useContext } from "react";
+import React, { Suspense, useContext } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { ThemeContext } from "../../context/ThemeContext";
+import useUser from "../../hooks/useUser";
+import CustomLoader from "../Components/SharedLayouts/CustomLoader";
 import Footer from "../Components/SharedLayouts/Footer";
 import Nav from "../Components/SharedLayouts/nav/index";
-import useUser from "../../hooks/useUser";
-import { Suspense } from "react";
-import CustomLoader from "../Components/SharedLayouts/CustomLoader";
 
 const MainOutlets = () => {
   const { menuToggle } = useContext(ThemeContext);
