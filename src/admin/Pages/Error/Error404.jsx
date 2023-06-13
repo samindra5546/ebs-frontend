@@ -1,7 +1,8 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 const Error404 = () => {
+  const navigate = useNavigate();
   return (
     <div className="authincation ">
       <div className="container">
@@ -16,10 +17,21 @@ const Error404 = () => {
               <p>
                 You may have mistyped the address or the page may have moved.
               </p>
-              <div>
-                <Link className="btn btn-primary" to="/">
-                  Back to Home
-                </Link>
+              <div className="d-flex gap-4 justify-content-center">
+                <button
+                  className="btn btn-primary d-flex align-items-center gap-1"
+                  onClick={() => navigate("/")}
+                >
+                  <i className="material-icons d-block">home</i>
+                  <span>Back to Home</span>
+                </button>
+                <button
+                  className="btn btn-primary d-flex align-items-center gap-1"
+                  onClick={() => navigate(-1)}
+                >
+                  <i className="material-icons d-block">arrow_back</i>
+                  <span>Back to Previous</span>
+                </button>
               </div>
             </div>
           </div>

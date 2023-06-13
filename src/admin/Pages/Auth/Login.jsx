@@ -2,9 +2,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import React from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
 import * as yup from "yup";
-import bg from "../../../images/background/bg.png";
 import logo from "../../../images/logo/logo-full.svg";
 import {
   notifyError,
@@ -27,7 +25,6 @@ const login_schema = yup
   .required();
 
 const Login = () => {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const {
     register,
@@ -49,13 +46,11 @@ const Login = () => {
           setAccessToken(response?.data?.data?.jwtToken);
           setRefreshToken(response?.data?.data?.refreshToken);
           notifySuccess(response?.data?.message);
-          queryClient.resetQueries();
-          navigate("/");
         } else if (!response?.data?.isSuccess) {
           notifyError(response?.data?.message);
-          queryClient.resetQueries();
           removeTokens();
         }
+        queryClient.resetQueries();
       },
       onError: (errors) => {
         // console.log("error", errors);
