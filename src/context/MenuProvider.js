@@ -53,6 +53,7 @@ const MenuProvider = ({ children }) => {
           handleModuleIdChange(module?.data[0]?.id);
         }
       },
+      refetchOnMount: true,
     }
   );
 
