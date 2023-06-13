@@ -383,10 +383,9 @@ const Coupon = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          {/* implement date and time in a single input */}
                           <input
                             id="val-validFrom"
-                            type="date"
+                            type="datetime-local"
                             className="form-control"
                             {...register("validFrom")}
                           />
@@ -406,10 +405,9 @@ const Coupon = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          {/* implement date and time in a single input */}
                           <input
                             id="val-validTo"
-                            type="date"
+                            type="datetime-local"
                             className="form-control"
                             {...register("validTo")}
                           />

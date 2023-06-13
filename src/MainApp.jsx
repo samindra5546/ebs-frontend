@@ -5,6 +5,7 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 // import useUser from "./hooks/useUser";
 // import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
 import Coupon from "./admin/Components/Coupon/Coupon";
+import CurrencyConversion from "./admin/Components/Currency Conversion/CurrencyConversion";
 import DefaultMarkup from "./admin/Components/Markup/Default Markup/DefaultMarkup";
 import PaymentMethod from "./admin/Components/Payment/PaymentMethod/PaymentMethod";
 import PaymentMethodType from "./admin/Components/Payment/PaymentMethodType/PaymentMethodType";
@@ -171,6 +172,10 @@ const MainApp = () => {
                 {
                   path: "currency",
                   element: <Currency />,
+                },
+                {
+                  path: "currency-conversion",
+                  element: <CurrencyConversion />,
                 },
               ],
             },
