@@ -1,4 +1,4 @@
-import React, { useContext, useReducer, useState } from "react";
+import React, { useContext, useState } from "react";
 //import Metismenu from "metismenujs";
 /// Scroll
 import Collapse from "react-bootstrap/Collapse";
@@ -9,24 +9,12 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 
 // import { MenuList } from "./SideMenu";
 import { useScrollPosition } from "@n8tb1t/use-scroll-position";
-import { useEffect } from "react";
 import { useMenuContext } from "../../../../context/MenuProvider";
 import { ThemeContext } from "../../../../context/ThemeContext";
-
-const reducer = (previousState, updatedState) => ({
-  ...previousState,
-  ...updatedState,
-});
-
-const initialState = {
-  active: "",
-  activeSubmenu: "",
-};
 
 const SideBar = () => {
   const { iconHover, sidebarposition, headerposition, sidebarLayout } =
     useContext(ThemeContext);
-  const [state, setState] = useReducer(reducer, initialState);
   const { pathname } = useLocation();
 
   //For scroll
@@ -39,33 +27,24 @@ const SideBar = () => {
     [hideOnScroll]
   );
 
-  const handleMenuActive = (status) => {
-    setState({ active: status });
-
-    if (state.active === status) {
-      setState({ active: "" });
-    }
-  };
-  const handleSubmenuActive = (status) => {
-    setState({ activeSubmenu: status });
-    if (state.activeSubmenu === status) {
-      setState({ activeSubmenu: "" });
-    }
-  };
-  // Menu dropdown list End
-
   /// Path
   let path = window.location.pathname;
   path = path.split("/");
   path = path[path.length - 1];
 
-  const { menuData } = useMenuContext();
+  const {
+    menuData,
+    activeMenu,
+    activeSubmenu,
+    handleActiveMenuChange,
+    handleActiveSubmenuChange,
+  } = useMenuContext();
 
-  useEffect(() => {
-    if (menuData[0]) {
-      setState({ active: menuData[0]?.menuText });
-    }
-  }, [menuData]);
+  // useEffect(() => {
+  //   if (menuData[0]) {
+  //     setState({ active: menuData[0]?.menuText });
+  //   }
+  // }, [menuData]);
 
   return (
     <div
@@ -102,7 +81,7 @@ const SideBar = () => {
               return (
                 <li
                   className={` ${
-                    state.active === data?.menuText ? "mm-active" : ""
+                    activeMenu === data?.menuId ? "mm-active" : ""
                   }`}
                   key={index}
                 >
@@ -111,7 +90,7 @@ const SideBar = () => {
                       to={"#"}
                       className="has-arrow"
                       onClick={() => {
-                        handleMenuActive(data?.menuText);
+                        handleActiveMenuChange(data?.menuId);
                       }}
                     >
                       <i className="material-icons">{data?.icon}</i>
@@ -124,9 +103,7 @@ const SideBar = () => {
                     </NavLink>
                   )}
                   {data?.children && data?.children.length > 0 && (
-                    <Collapse
-                      in={state.active === data?.menuText ? true : false}
-                    >
+                    <Collapse in={activeMenu === data?.menuId ? true : false}>
                       <ul
                         className={`${
                           menuClass === "mm-collapse" ? "mm-show" : ""
@@ -138,7 +115,7 @@ const SideBar = () => {
                               <li
                                 key={index}
                                 className={`${
-                                  state.activeSubmenu === data?.menuText
+                                  activeSubmenu === data?.menuId
                                     ? "mm-active"
                                     : ""
                                 }`}
@@ -151,14 +128,14 @@ const SideBar = () => {
                                         !data?.isLeaf ? "has-arrow" : ""
                                       }
                                       onClick={() => {
-                                        handleSubmenuActive(data?.menuText);
+                                        handleActiveSubmenuChange(data?.menuId);
                                       }}
                                     >
                                       {data?.menuText}
                                     </NavLink>
                                     <Collapse
                                       in={
-                                        state.activeSubmenu === data?.menuText
+                                        activeSubmenu === data?.menuId
                                           ? true
                                           : false
                                       }

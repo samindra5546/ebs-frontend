@@ -44,7 +44,7 @@ const ImageDropzone = ({ control }) => {
                 ) : (
                   <div className="dropzone__selector">
                     <p className="text-primary ">
-                      Drop campaign image or click to select
+                      Drag and drop your image here..
                     </p>
 
                     <button

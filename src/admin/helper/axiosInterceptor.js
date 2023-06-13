@@ -59,6 +59,7 @@ globalAxiosInstance.interceptors.response.use(
             refreshToken,
           })
           .then(({ data } = {}) => {
+            // console.log(data);
             if (data?.statusCode === 200) {
               setAccessToken(data?.data?.jwtToken);
               setRefreshToken(data?.data?.refreshToken);
