@@ -73,3 +73,8 @@
   padding-left: $form-select-padding-x-lg;
   @include font-size($form-select-font-size-lg);
 }
+
+.select__control{
+  border-color: #9568FF!important;
+  border-radius: 0.625rem!important;
+}

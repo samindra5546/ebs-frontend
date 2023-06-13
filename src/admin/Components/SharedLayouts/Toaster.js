@@ -7,7 +7,7 @@ export const notifySuccess = (message) => {
     autoClose: 2000,
     hideProgressBar: false,
     closeOnClick: true,
-    pauseOnHover: false,
+    pauseOnHover: true,
     draggable: false,
   });
 };
@@ -18,7 +18,7 @@ export const notifyError = (error) => {
     autoClose: 2000,
     hideProgressBar: false,
     closeOnClick: true,
-    pauseOnHover: false,
+    pauseOnHover: true,
     draggable: false,
   });
 };
@@ -29,7 +29,7 @@ export const notifyInfo = (info) => {
     autoClose: 2000,
     hideProgressBar: false,
     closeOnClick: true,
-    pauseOnHover: false,
+    pauseOnHover: true,
     draggable: false,
     progress: undefined,
   });
@@ -40,7 +40,7 @@ export const notifyWarning = (warning) => {
     autoClose: 2000,
     hideProgressBar: false,
     closeOnClick: true,
-    pauseOnHover: false,
+    pauseOnHover: true,
     draggable: false,
     progress: undefined,
   });

@@ -6,6 +6,8 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 // import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
 import DefaultMarkup from "./admin/Components/Markup/Default Markup/DefaultMarkup";
 import PaymentMethodType from "./admin/Components/Payment/PaymentMethodType/PaymentMethodType";
+import Coupon from "./admin/Components/Coupon/Coupon";
+import PaymentMethod from "./admin/Components/Payment/PaymentMethod/PaymentMethod";
 import TopAirlines from "./admin/Components/PromotionalActivities/TopAirlines/TopAirlines";
 import RoleWiseMenu from "./admin/Components/Security/RoleWiseMenu/RoleWiseMenu";
 import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
@@ -143,12 +145,20 @@ const MainApp = () => {
                   element: <DefaultMarkup />,
                 },
                 {
+                  path: "payment-method",
+                  element: <PaymentMethod />,
+                },
+                {
                   path: "payment-method-type",
                   element: <PaymentMethodType />,
                 },
                 {
                   path: "campaign",
                   element: <Campaign />,
+                },
+                {
+                  path: "coupon",
+                  element: <Coupon />,
                 },
                 {
                   path: "top-airlines",

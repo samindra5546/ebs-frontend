@@ -20,8 +20,8 @@ const PaymentMethodTypeTable = ({
   const [open, setOpen] = useState(false);
   const [PamentMethodTypeId, setPamentMethodTypeId] = useState("");
 
-  // role Delete mutation
-  const { mutate: paymentDeleteMutate, isLoading: roleDeleteLoading } =
+  // payment Delete mutation
+  const { mutate: paymentDeleteMutate, isLoading: paymentDeleteLoading } =
     useMutation(
       (payload) =>
         globalAxiosInstance.delete(
@@ -44,7 +44,7 @@ const PaymentMethodTypeTable = ({
         },
       }
     );
-  const roleDeleteHandler = (id) => {
+  const paymentDeleteHandler = (id) => {
     // eslint-disable-next-line no-restricted-globals
     // const confirmed = confirm("Are you sure to delete?");
     setOpen(true);
@@ -54,9 +54,9 @@ const PaymentMethodTypeTable = ({
       setPamentMethodTypeId("");
     }
   };
-  // if (roleDeleteLoading || allRolesLoading) {
-  //   return <Loader roleDeleteLoading />;
-  // }
+  if (paymentDeleteLoading || allPaymentMethodTypesLoading) {
+    return <Loader roleDeleteLoading />;
+  }
   return (
     <>
       {open && (
@@ -101,14 +101,14 @@ const PaymentMethodTypeTable = ({
                         <i className="fas fa-pencil-alt"></i>
                       </button>
                       {Boolean(
-                        roleDeleteLoading && PamentMethodTypeId === role_id
+                        paymentDeleteLoading && PamentMethodTypeId === role_id
                       ) ? (
                         <Loader roleDeleteLoading />
                       ) : (
                         <button
                           className="btn btn-danger shadow btn-xs sharp"
                           onClick={() => {
-                            roleDeleteHandler(role_id);
+                            paymentDeleteHandler(role_id);
                           }}
                         >
                           <i className="fa fa-trash"></i>
