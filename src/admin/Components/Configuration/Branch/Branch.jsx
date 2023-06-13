@@ -104,7 +104,7 @@ const Branch = () => {
         .mixed()
         .oneOf(companyData ?? [], "Choose a company")
         .required(),
-      email: yup.string().email("Must enter valid email")
+      email: yup.string().email("Must enter valid email"),
     })
     .required();
 
@@ -163,7 +163,7 @@ const Branch = () => {
   });
 
   const onSubmit = (data) => {
-    console.log("data", data)
+    console.log("data", data);
     if (branchId) {
       branchUpdateMutate({
         id: branchId,
@@ -278,7 +278,7 @@ const Branch = () => {
                             {...register("organizationId")}
                             onChange={(e) => setOrgId(e.target.value)}
                           >
-                            <option value={""}>
+                            <option value={""} hidden>
                               Please select organization
                             </option>
                             {organiazation?.map(({ name, id }) => (
@@ -314,7 +314,9 @@ const Branch = () => {
                             defaultValue={""}
                             {...register("companyId")}
                           >
-                            <option value={""}>Please select company</option>
+                            <option value={""} hidden>
+                              Please select company
+                            </option>
                             {company?.map(({ name, id }) => (
                               <option
                                 value={id}

@@ -10,6 +10,7 @@ import TopAirlines from "./admin/Components/PromotionalActivities/TopAirlines/To
 import RoleWiseMenu from "./admin/Components/Security/RoleWiseMenu/RoleWiseMenu";
 import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
 import Supplier from "./admin/Components/Suppliers/Supplier/Supplier";
+import SupplierCommission from "./admin/Components/Suppliers/SupplierCommission/SupplierCommission";
 
 //outlets
 const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
@@ -132,6 +133,10 @@ const MainApp = () => {
                 {
                   path: "supplier",
                   element: <Supplier />,
+                },
+                {
+                  path: "supplier-commission",
+                  element: <SupplierCommission />,
                 },
                 {
                   path: "default-markup",

@@ -253,7 +253,9 @@ const Services = () => {
                             defaultValue={""}
                             {...register("moduleId")}
                           >
-                            <option value={""}>Please select module</option>
+                            <option value={""} hidden>
+                              Please select module
+                            </option>
                             {allModules?.data?.map(({ name, id }) => (
                               <option
                                 value={id}
