@@ -4,13 +4,14 @@ import React, { lazy, Suspense } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 // import useUser from "./hooks/useUser";
 // import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
-import RoleWiseMenu from "./admin/Components/Security/RoleWiseMenu/RoleWiseMenu";
-import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
-import Supplier from "./admin/Components/Suppliers/Supplier/Supplier";
 import DefaultMarkup from "./admin/Components/Markup/Default Markup/DefaultMarkup";
 import PaymentMethodType from "./admin/Components/Payment/PaymentMethodType/PaymentMethodType";
 import Coupon from "./admin/Components/Coupon/Coupon";
 import PaymentMethod from "./admin/Components/Payment/PaymentMethod/PaymentMethod";
+import TopAirlines from "./admin/Components/PromotionalActivities/TopAirlines/TopAirlines";
+import RoleWiseMenu from "./admin/Components/Security/RoleWiseMenu/RoleWiseMenu";
+import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
+import Supplier from "./admin/Components/Suppliers/Supplier/Supplier";
 import SupplierCommission from "./admin/Components/Suppliers/SupplierCommission/SupplierCommission";
 import CurrencyConversion from "./admin/Components/Currency Conversion/CurrencyConversion";
 
@@ -159,6 +160,10 @@ const MainApp = () => {
                 {
                   path: "coupon",
                   element: <Coupon />,
+                },
+                {
+                  path: "top-airlines",
+                  element: <TopAirlines />,
                 },
                 {
                   path: "currency-conversion",
