@@ -55,6 +55,10 @@ const Branch = lazy(() =>
   import("./admin/Components/Configuration/Branch/Branch")
 );
 
+const Currency = lazy(() =>
+  import("./admin/Components/Configuration/Currency/Currency")
+);
+
 const MainApp = () => {
   // const { user_loading } = useUser();
 
@@ -144,6 +148,10 @@ const MainApp = () => {
                   path: "campaign",
                   element: <Campaign />,
                 },
+                {
+                  path: "currency",
+                  element: <Currency />,
+                }
               ],
             },
           ],
