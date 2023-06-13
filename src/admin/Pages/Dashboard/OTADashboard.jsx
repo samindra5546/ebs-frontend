@@ -1,14 +1,12 @@
-import React, { useContext, useEffect } from "react";
-import useUser from "../../../hooks/useUser";
-import { ThemeContext } from "../../../context/ThemeContext";
 import loadable from "@loadable/component";
 import pMinDelay from "p-min-delay";
-import { LtcIcon, BtcIcon, XtzIcon, EthIcon } from "./Dashboard/SvgIcon";
-import { Link } from "react-router-dom";
+import React, { useContext, useEffect } from "react";
+import { ThemeContext } from "../../../context/ThemeContext";
+import { BtcIcon, EthIcon, LtcIcon, XtzIcon } from "./Dashboard/SvgIcon";
 
+import { Dropdown, Nav, Tab } from "react-bootstrap";
 import coin from "../../../images/coin.png";
 import metaverse from "../../../images/metaverse.png";
-import { Dropdown, Nav, Tab } from "react-bootstrap";
 import BalanceCardSlider from "./Dashboard/BalanceCardSlider";
 import OrderForm from "./Dashboard/OrderForm";
 
@@ -41,7 +39,6 @@ const marketBlog = [
 const listData = [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}];
 
 const OTADashboard = () => {
-  const { user_data } = useUser();
   const { changeBackground } = useContext(ThemeContext);
   useEffect(() => {
     changeBackground({ value: "light", label: "Light" });

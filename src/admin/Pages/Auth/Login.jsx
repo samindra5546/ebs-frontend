@@ -2,9 +2,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import React from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
 import * as yup from "yup";
-import bg from "../../../images/background/bg.png";
 import logo from "../../../images/logo/logo-full.svg";
 import {
   notifyError,
@@ -27,7 +25,6 @@ const login_schema = yup
   .required();
 
 const Login = () => {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const {
     register,
@@ -45,20 +42,18 @@ const Login = () => {
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          setAccessToken(response.data.data.jwtToken);
-          setRefreshToken(response.data.data.refreshToken);
-          notifySuccess(response.data.message);
-          queryClient.resetQueries();
-          navigate("/");
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-          queryClient.resetQueries();
+        if (response?.data?.isSuccess) {
+          setAccessToken(response?.data?.data?.jwtToken);
+          setRefreshToken(response?.data?.data?.refreshToken);
+          notifySuccess(response?.data?.message);
+        } else if (!response?.data?.isSuccess) {
+          notifyError(response?.data?.message);
           removeTokens();
         }
+        queryClient.resetQueries();
       },
       onError: (errors) => {
-        console.log("error", errors);
+        // console.log("error", errors);
         removeTokens();
         notifyError(errors.message);
       },
@@ -69,83 +64,54 @@ const Login = () => {
     <div className="page-wraper">
       <div className="browse-job login-style3">
         <div
-          className="bg-img-fix overflow-hidden"
-          style={{ background: "#fff url(" + bg + ")", height: "100vh" }}
+          className="bg-img-fix overflow-hidden login-background"
+          // style={{ background: "#fff url(" + bg + ")", height: "100vh" }}
         >
           <div className="row gx-0">
-            <div className="col-xl-4 col-lg-5 col-md-6 col-sm-12 vh-100 bg-white position-relative ">
-              <div
-                id="mCSB_1"
-                className="mCustomScrollBox mCS-light mCSB_vertical mCSB_inside"
-                style={{ maxHeight: "653px" }}
-              >
-                <div
-                  id="mCSB_1_container"
-                  className="mCSB_container"
-                  style={{
-                    position: "relative",
-                    top: "0",
-                    left: "0",
-                    dir: "ltr",
-                  }}
-                >
-                  <div className="login-form style-2">
-                    <div className="card-body">
-                      <div className="logo-header">
-                        <Link to={"#"} className="logo">
-                          <img
-                            src={logo}
-                            alt=""
-                            className="width-230 mCS_img_loaded"
-                          />
-                        </Link>
-                      </div>
-                      <div className="nav nav-tabs border-bottom-0">
-                        <div className="tab-content w-100" id="nav-tabContent">
-                          <div
-                            className="tab-pane fade active show"
-                            id="nav-personal"
-                          >
-                            <form
-                              className=" dz-form pb-3"
-                              onSubmit={handleSubmit(onSubmit)}
-                            >
-                              <h3 className="form-title m-t0">
-                                Login Information
-                              </h3>
-                              <p>Enter your e-mail address and password.</p>
-                              <div className="form-group mb-3">
-                                {/* <input name="dzName" required="" className="form-control" placeholder="User Name" type="text" /> */}
-                                <input
-                                  type="email"
-                                  className="form-control"
-                                  placeholder="Email"
-                                  {...register("email")}
-                                />
-                                <p className="text-danger">
-                                  {errors.email?.message}
-                                </p>
-                              </div>
-                              <div className="form-group mb-3">
-                                {/* <input name="dzName" required="" className="form-control " placeholder="Type Password" type="password" /> */}
-                                <input
-                                  type="password"
-                                  className="form-control"
-                                  placeholder="Password"
-                                  {...register("password")}
-                                />
-                                <p className="text-danger">
-                                  {errors.password?.message}
-                                </p>
-                              </div>
-                              <div className="form-group text-left mb-5">
-                                <button
-                                  type="submit"
-                                  className="btn btn-primary dz-xs-flex m-r5"
-                                >
-                                  {loginLoading ? "Loading..." : "Login"}
-                                </button>
-                                {/* <span className="form-check d-inline-block ms-2">
+            <div className="col-xl-4 col-lg-5 col-md-6 col-sm-12 login-panel">
+              <div className="login-form style-2">
+                <div className="card-body">
+                  <div className="logo-header">
+                    <img
+                      src={logo}
+                      alt="brand-logo"
+                      className="width-230 mCS_img_loaded"
+                    />
+                  </div>
+                  <form
+                    className=" dz-form pb-3"
+                    onSubmit={handleSubmit(onSubmit)}
+                  >
+                    <h3 className="form-title m-t0">Login Information</h3>
+                    <p>Enter your e-mail address and password.</p>
+                    <div className="form-group mb-3">
+                      {/* <input name="dzName" required="" className="form-control" placeholder="User Name" type="text" /> */}
+                      <input
+                        type="email"
+                        className="form-control"
+                        placeholder="Email"
+                        {...register("email")}
+                      />
+                      <p className="text-danger">{errors.email?.message}</p>
+                    </div>
+                    <div className="form-group mb-3">
+                      {/* <input name="dzName" required="" className="form-control " placeholder="Type Password" type="password" /> */}
+                      <input
+                        type="password"
+                        className="form-control"
+                        placeholder="Password"
+                        {...register("password")}
+                      />
+                      <p className="text-danger">{errors.password?.message}</p>
+                    </div>
+                    <div className="form-group text-left mb-5">
+                      <button
+                        type="submit"
+                        className="btn btn-primary dz-xs-flex m-r5"
+                      >
+                        {loginLoading ? "Loading..." : "Login"}
+                      </button>
+                      {/* <span className="form-check d-inline-block ms-2">
                                   <input
                                     type="checkbox"
                                     className="form-check-input"
@@ -159,17 +125,16 @@ const Login = () => {
                                     Remember me
                                   </label>
                                 </span> */}
-                              </div>
-                            </form>
-                          </div>
-                        </div>
-                      </div>
                     </div>
-                  </div>
+                  </form>
                 </div>
               </div>
-              <div className="col-lg-12 text-center position-absolute bottom-0 pb-4 w-100">
-                <span>© Copyright by FirstTrip 2023 All rights reserved.</span>
+              <div className="col-lg-12 text-center copyright-notice">
+                <span>
+                  © Copyright by{" "}
+                  <strong className="text-primary">FirstTrip 2023</strong>. All
+                  rights reserved.
+                </span>
               </div>
             </div>
           </div>

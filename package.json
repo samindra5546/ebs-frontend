@@ -14,6 +14,7 @@
     "@n8tb1t/use-scroll-position": "^2.0.3",
     "@tanem/react-nprogress": "^5.0.39",
     "@tanstack/react-query": "^4.29.7",
+    "@vitejs/plugin-react": "^4.0.0",
     "apexcharts": "^3.40.0",
     "axios": "^1.4.0",
     "bootstrap-daterangepicker": "^3.1.0",
@@ -47,7 +48,6 @@
     "react-perfect-scrollbar": "^1.5.8",
     "react-redux": "^8.0.5",
     "react-router-dom": "^6.4.4",
-    "react-scripts": "5.0.1",
     "react-select": "^5.7.0",
     "react-simple-maps": "^3.0.0",
     "react-slider": "^2.0.4",
@@ -64,14 +64,14 @@
     "sweetalert": "^2.1.2",
     "sweetalert2": "^11.6.15",
     "swiper": "^8.4.5",
+    "vite": "^4.3.9",
     "web-vitals": "^2.1.4",
     "yup": "^1.1.1"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "eslintConfig": {
     "extends": [
