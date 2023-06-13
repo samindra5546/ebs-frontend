@@ -4,11 +4,12 @@ import React, { lazy, Suspense } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 // import useUser from "./hooks/useUser";
 // import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
+import DefaultMarkup from "./admin/Components/Markup/Default Markup/DefaultMarkup";
+import PaymentMethodType from "./admin/Components/Payment/PaymentMethodType/PaymentMethodType";
+import TopAirlines from "./admin/Components/PromotionalActivities/TopAirlines/TopAirlines";
 import RoleWiseMenu from "./admin/Components/Security/RoleWiseMenu/RoleWiseMenu";
 import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
 import Supplier from "./admin/Components/Suppliers/Supplier/Supplier";
-import DefaultMarkup from "./admin/Components/Markup/Default Markup/DefaultMarkup";
-import PaymentMethodType from "./admin/Components/Payment/PaymentMethodType/PaymentMethodType";
 import SupplierCommission from "./admin/Components/Suppliers/SupplierCommission/SupplierCommission";
 
 //outlets
@@ -148,6 +149,10 @@ const MainApp = () => {
                 {
                   path: "campaign",
                   element: <Campaign />,
+                },
+                {
+                  path: "top-airlines",
+                  element: <TopAirlines />,
                 },
               ],
             },
