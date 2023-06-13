@@ -7,7 +7,7 @@ import { toast } from "react-toastify";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import SupplierTable from "../Supplier/SupplierTable";
+import SupplierCommissionTable from "./SupplierCommissionTable";
 
 const SupplierCommission = () => {
   const suppliersType = [
@@ -97,7 +97,8 @@ const SupplierCommission = () => {
 
   //supplier commission create validation schema
   let supplierTypeData = supplierType?.map((item = {}) => `${item?.id}`);
-  let currencyData = suppliers?.map((item = {}) => `${item?.id}`);
+  let supplierData = suppliers?.map((item = {}) => `${item?.id}`);
+  let commissionTypeData = commissionType?.map((item = {}) => `${item?.id}`);
 
   const supplierSchema = yup
     .object({
@@ -107,11 +108,11 @@ const SupplierCommission = () => {
         .required(),
       supplierId: yup
         .mixed()
-        .oneOf(currencyData ?? [], "Choose a supplier type")
+        .oneOf(supplierData ?? [], "Choose a supplier type")
         .required(),
       commissionTypeId: yup
         .mixed()
-        .oneOf(currencyData ?? [], "Choose a commission type")
+        .oneOf(commissionTypeData ?? [], "Choose a commission type")
         .required(),
       commissionValue: yup.string().required("Commission value is required"),
     })
@@ -454,7 +455,7 @@ const SupplierCommission = () => {
               </div>
             </div>
             <div className="card-body">
-              <SupplierTable
+              <SupplierCommissionTable
                 allSupplier={allSupplier}
                 allSupplierLoading={allSupplierLoading}
                 page={page}
