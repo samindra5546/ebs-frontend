@@ -34,9 +34,9 @@ const Campaign = () => {
   const {
     register,
     handleSubmit,
-    setValue,
-    setFocus,
-    watch,
+    // setValue,
+    // setFocus,
+    // watch,
     control,
     reset,
     formState: { errors },
@@ -65,6 +65,7 @@ const Campaign = () => {
             <div className="card-header">
               <h4 className="card-title">
                 {/* {airlineId ? "Update" : "Add"} Airline */}
+                Add Campaign
               </h4>
             </div>
             <div className="card-body">
@@ -219,10 +220,7 @@ const Campaign = () => {
                     <div className="col-xl-6">
                       {/* image */}
                       <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-name"
-                        >
+                        <label className="col-lg-4 col-form-label">
                           Campaign Image
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -240,7 +238,7 @@ const Campaign = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Airlines List</h4>
+              <h4 className="card-title">Campaign List</h4>
               <div className="d-flex gap-2 justify-content-end">
                 <input
                   type="text"

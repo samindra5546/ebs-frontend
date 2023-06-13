@@ -34,9 +34,9 @@ const TopAirlines = () => {
   const {
     register,
     handleSubmit,
-    setValue,
-    setFocus,
-    watch,
+    // setValue,
+    // setFocus,
+    // watch,
     control,
     reset,
     formState: { errors },
@@ -220,10 +220,7 @@ const TopAirlines = () => {
                     <div className="col-xl-6">
                       {/* image */}
                       <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-name"
-                        >
+                        <label className="col-lg-4 col-form-label">
                           Airlines Image
                           <span className="text-danger">&nbsp;*</span>
                         </label>
