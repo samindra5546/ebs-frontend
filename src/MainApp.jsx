@@ -12,6 +12,7 @@ import PaymentMethodType from "./admin/Components/Payment/PaymentMethodType/Paym
 import Coupon from "./admin/Components/Coupon/Coupon";
 import PaymentMethod from "./admin/Components/Payment/PaymentMethod/PaymentMethod";
 import SupplierCommission from "./admin/Components/Suppliers/SupplierCommission/SupplierCommission";
+import CurrencyConversion from "./admin/Components/Currency Conversion/CurrencyConversion";
 
 //outlets
 const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
@@ -158,6 +159,10 @@ const MainApp = () => {
                 {
                   path: "coupon",
                   element: <Coupon />,
+                },
+                {
+                  path: "currency-conversion",
+                  element: <CurrencyConversion />,
                 },
               ],
             },
