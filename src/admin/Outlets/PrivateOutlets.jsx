@@ -9,7 +9,7 @@ const PrivateOutlets = () => {
       {Boolean(user_data?.data?.userId) ? (
         <Outlet />
       ) : (
-        <Navigate to={"/auth/login"} replace={true} />
+        <Navigate to={"/login"} replace={true} />
       )}
     </div>
   );

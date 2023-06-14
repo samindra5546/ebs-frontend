@@ -26,7 +26,7 @@ const MainOutlets = () => {
               <Outlet />
             </Suspense>
           ) : (
-            <Navigate to={"/auth/login"} replace={true} />
+            <Navigate to={"/login"} replace={true} />
           )}
         </div>
       </div>
