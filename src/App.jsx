@@ -3,6 +3,7 @@ import "./scss/main.scss";
 import React, { lazy } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import AppOutlets from "./admin/Outlets/AppOutlets";
+import Menus from "./admin/Components/Configuration/Menu/Menus";
 
 const Coupon = lazy(() => import("./admin/Components/Coupon/Coupon"));
 const CurrencyConversion = lazy(() =>
@@ -181,6 +182,10 @@ const MainApp = () => {
             {
               path: "currency-conversion",
               element: <CurrencyConversion />,
+            },
+            {
+              path: "menu",
+              element: <Menus />,
             },
           ],
         },

@@ -13,7 +13,7 @@ const MainOutlets = () => {
   return (
     <div
       id="main-wrapper"
-      className={`show ${menuToggle ? "menu-toggle" : ""}`}
+      className={`show ${menuToggle ? "menu-toggle" : ""} `}
     >
       <Nav />
       <div
