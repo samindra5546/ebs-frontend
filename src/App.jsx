@@ -1,82 +1,81 @@
 import "./scss/main.scss";
 
-import loadable from "@loadable/component";
+import { lazy } from "@loadable/component";
 import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import AppOutlets from "./admin/Outlets/AppOutlets";
+import MainOutlets from "./admin/Outlets/MainOutlets";
 
-const Coupon = loadable(() => import("./admin/Components/Coupon/Coupon"));
-const CurrencyConversion = loadable(() =>
+const Coupon = lazy(() => import("./admin/Components/Coupon/Coupon"));
+const CurrencyConversion = lazy(() =>
   import("./admin/Components/Currency Conversion/CurrencyConversion")
 );
-const DefaultMarkup = loadable(() =>
+const DefaultMarkup = lazy(() =>
   import("./admin/Components/Markup/Default Markup/DefaultMarkup")
 );
-const PaymentMethod = loadable(() =>
+const PaymentMethod = lazy(() =>
   import("./admin/Components/Payment/PaymentMethod/PaymentMethod")
 );
-const PaymentMethodType = loadable(() =>
+const PaymentMethodType = lazy(() =>
   import("./admin/Components/Payment/PaymentMethodType/PaymentMethodType")
 );
-const TopAirlines = loadable(() =>
+const TopAirlines = lazy(() =>
   import("./admin/Components/PromotionalActivities/TopAirlines/TopAirlines")
 );
-const RoleWiseMenu = loadable(() =>
+const RoleWiseMenu = lazy(() =>
   import("./admin/Components/Security/RoleWiseMenu/RoleWiseMenu")
 );
-const Supplier = loadable(() =>
+const Supplier = lazy(() =>
   import("./admin/Components/Suppliers/Supplier/Supplier")
 );
-const SupplierCommission = loadable(() =>
+const SupplierCommission = lazy(() =>
   import("./admin/Components/Suppliers/SupplierCommission/SupplierCommission")
 );
 
 //outlets
-const AuthOutlets = loadable(() => import("./admin/Outlets/AuthOutlets"));
-const MainOutlets = loadable(() => import("./admin/Outlets/MainOutlets"));
-// const PrivateOutlets = loadable(() => import("./admin/Outlets/AppOutlets"));
+const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
+// const MainOutlets = lazy(() => import("./admin/Outlets/MainOutlets"));
+const PrivateOutlets = lazy(() => import("./admin/Outlets/AppOutlets"));
 
 // auth
-const Login = loadable(() => import("./admin/Pages/Auth/Login"));
+const Login = lazy(() => import("./admin/Pages/Auth/Login"));
 
 //not found page
-const Error404 = loadable(() => import("./admin/Pages/Error/Error404"));
+const Error404 = lazy(() => import("./admin/Pages/Error/Error404"));
 
 //initialize page
-// const GetStart = loadable(() => import("./admin/Pages/Auth/GetStart"));
+// const GetStart = lazy(() => import("./admin/Pages/Auth/GetStart"));
 
 // dashboard
-const OTADashboard = loadable(() =>
-  import("./admin/Pages/Dashboard/OTADashboard")
-);
+const OTADashboard = lazy(() => import("./admin/Pages/Dashboard/OTADashboard"));
 
 // general module
-const Airlines = loadable(() =>
+const Airlines = lazy(() =>
   import("./admin/Components/General/Airlines/Airlines")
 );
 
 // Promotional Activities module
-const Campaign = loadable(() =>
+const Campaign = lazy(() =>
   import("./admin/Components/PromotionalActivities/Campaign/Campaign")
 );
 
 // security module
-const Roles = loadable(() => import("./admin/Components/Security/Roles"));
-const Users = loadable(() => import("./admin/Components/Security/Users/Users"));
-const Modules = loadable(() => import("./admin/Components/Security/Modules"));
-const Services = loadable(() => import("./admin/Components/Security/Services"));
+const Roles = lazy(() => import("./admin/Components/Security/Roles"));
+const Users = lazy(() => import("./admin/Components/Security/Users/Users"));
+const Modules = lazy(() => import("./admin/Components/Security/Modules"));
+const Services = lazy(() => import("./admin/Components/Security/Services"));
 
 // configuration module
-const Organization = loadable(() =>
+const Organization = lazy(() =>
   import("./admin/Components/Configuration/Organization/Organization")
 );
-const Company = loadable(() =>
+const Company = lazy(() =>
   import("./admin/Components/Configuration/Company/Company")
 );
-const Branch = loadable(() =>
+const Branch = lazy(() =>
   import("./admin/Components/Configuration/Branch/Branch")
 );
-const Currency = loadable(() =>
+const Currency = lazy(() =>
   import("./admin/Components/Configuration/Currency/Currency")
 );
 
