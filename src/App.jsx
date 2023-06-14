@@ -100,97 +100,87 @@ const MainApp = () => {
         // main layout
         {
           path: "",
-          element: <PrivateOutlets />,
+          element: <MainOutlets />,
           children: [
-            // {
-            //   path: "",
-            //   element: <GetStart />,
-            // },
             {
               path: "",
-              element: <MainOutlets />,
-              children: [
-                {
-                  path: "",
-                  element: <OTADashboard />,
-                },
-                {
-                  path: "roles",
-                  element: <Roles />,
-                },
-                {
-                  path: "module",
-                  element: <Modules />,
-                },
-                {
-                  path: "service",
-                  element: <Services />,
-                },
-                {
-                  path: "users",
-                  element: <Users />,
-                },
-                {
-                  path: "role-wise-menu",
-                  element: <RoleWiseMenu />,
-                },
-                {
-                  path: "organization",
-                  element: <Organization />,
-                },
-                {
-                  path: "company",
-                  element: <Company />,
-                },
-                {
-                  path: "branch",
-                  element: <Branch />,
-                },
-                {
-                  path: "airlines",
-                  element: <Airlines />,
-                },
-                {
-                  path: "supplier",
-                  element: <Supplier />,
-                },
-                {
-                  path: "supplier-commission",
-                  element: <SupplierCommission />,
-                },
-                {
-                  path: "default-markup",
-                  element: <DefaultMarkup />,
-                },
-                {
-                  path: "payment-method",
-                  element: <PaymentMethod />,
-                },
-                {
-                  path: "payment-method-type",
-                  element: <PaymentMethodType />,
-                },
-                {
-                  path: "campaign",
-                  element: <Campaign />,
-                },
-                {
-                  path: "coupon",
-                  element: <Coupon />,
-                },
-                {
-                  path: "top-airlines",
-                  element: <TopAirlines />,
-                },
-                {
-                  path: "currency",
-                  element: <Currency />,
-                },
-                {
-                  path: "currency-conversion",
-                  element: <CurrencyConversion />,
-                },
-              ],
+              element: <OTADashboard />,
+            },
+            {
+              path: "roles",
+              element: <Roles />,
+            },
+            {
+              path: "module",
+              element: <Modules />,
+            },
+            {
+              path: "service",
+              element: <Services />,
+            },
+            {
+              path: "users",
+              element: <Users />,
+            },
+            {
+              path: "role-wise-menu",
+              element: <RoleWiseMenu />,
+            },
+            {
+              path: "organization",
+              element: <Organization />,
+            },
+            {
+              path: "company",
+              element: <Company />,
+            },
+            {
+              path: "branch",
+              element: <Branch />,
+            },
+            {
+              path: "airlines",
+              element: <Airlines />,
+            },
+            {
+              path: "supplier",
+              element: <Supplier />,
+            },
+            {
+              path: "supplier-commission",
+              element: <SupplierCommission />,
+            },
+            {
+              path: "default-markup",
+              element: <DefaultMarkup />,
+            },
+            {
+              path: "payment-method",
+              element: <PaymentMethod />,
+            },
+            {
+              path: "payment-method-type",
+              element: <PaymentMethodType />,
+            },
+            {
+              path: "campaign",
+              element: <Campaign />,
+            },
+            {
+              path: "coupon",
+              element: <Coupon />,
+            },
+            {
+              path: "top-airlines",
+              element: <TopAirlines />,
+            },
+            {
+              path: "currency",
+              element: <Currency />,
+            },
+            {
+              path: "currency-conversion",
+              element: <CurrencyConversion />,
             },
           ],
         },
