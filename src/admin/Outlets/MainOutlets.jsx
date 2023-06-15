@@ -24,34 +24,36 @@ const MainOutlets = () => {
       <Nav />
       <div className="content-body">
         <div className="container-fluid">
-          <motion.div
-            key={pathname}
-            initial="initial"
-            animate="in"
-            variants={{
-              initial: {
-                opacity: 0,
-              },
-              in: {
-                opacity: 1,
-              },
-              out: {
-                opacity: 0,
-              },
-            }}
-            transition={{
-              type: "tween",
-              ease: "easeInOut",
-              duration: 0.8,
-            }}
-          >
-            <Suspense fallback={<CustomLoading />}>
-              <Outlet />
-            </Suspense>
-          </motion.div>
+          <div className="outlet-container">
+            <motion.div
+              key={pathname}
+              initial="initial"
+              animate="in"
+              variants={{
+                initial: {
+                  opacity: 0,
+                },
+                in: {
+                  opacity: 1,
+                },
+                out: {
+                  opacity: 0,
+                },
+              }}
+              transition={{
+                type: "tween",
+                ease: "easeInOut",
+                duration: 0.8,
+              }}
+            >
+              <Suspense fallback={<CustomLoading />}>
+                <Outlet />
+              </Suspense>
+            </motion.div>
+          </div>
+          <Footer />
         </div>
       </div>
-      <Footer />
     </div>
   );
 };
