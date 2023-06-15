@@ -79,6 +79,10 @@ const Currency = lazy(() =>
   import("./admin/Components/Configuration/Currency/Currency")
 );
 
+const SupplierType = lazy(() =>
+  import("./admin/Components/Configuration/SupplierType/SupplierTypes")
+);
+
 const MainApp = () => {
   // const { user_loading } = useUser();
 
@@ -147,6 +151,10 @@ const MainApp = () => {
             {
               path: "supplier",
               element: <Supplier />,
+            },
+            {
+              path: "supplier-type",
+              element: <SupplierType />,
             },
             {
               path: "supplier-commission",

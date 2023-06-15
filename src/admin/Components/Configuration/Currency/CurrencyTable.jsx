@@ -17,6 +17,7 @@ const CurrencyTable = ({
     branchUpdateHandler,
     allBranchLoading,
     refetch,
+    deleteList
 }) => {
     const [open, setOpen] = useState(false);
     const [branchId, setBranchId] = useState("");
@@ -26,7 +27,7 @@ const CurrencyTable = ({
 
 
     // service Delete mutation
-    const { mutate: branchDeleteMutate, isLoading: branchDeleteLoading } =
+    const { mutate: branchDeleteMutates, isLoading: branchDeleteLoading } =
         useMutation(
             (payload) =>
                 globalAxiosInstance.delete(`/api/Branch/Delete?BranchId=${branchId}`),
@@ -51,12 +52,18 @@ const CurrencyTable = ({
         // eslint-disable-next-line no-restricted-globals
         // const confirmed = confirm("Are you sure to delete?");
         setOpen(true);
-        if (id) {
-            setBranchId(id);
-        } else {
-            setBranchId("");
-        }
+        setBranchId(id);
+        console.log(branchId)
+        // if (id) {
+        //     setBranchId(id);
+        // } else {
+        //     setBranchId("");
+        // }
     };
+
+    const branchDeleteMutate=()=>{
+        deleteList(branchId)
+    }
 
     return (
         <>
@@ -104,7 +111,7 @@ const CurrencyTable = ({
                                 <td>
                                     <div className="d-flex gap-1 justify-content-center">
                                         <button
-                                            onClick={() => branchUpdateHandler(data.countryId)}
+                                            onClick={() => branchUpdateHandler(idx)}
                                             className="btn btn-primary shadow btn-xs sharp me-1"
                                         >
                                             <i className="fas fa-pencil-alt"></i>
@@ -117,7 +124,7 @@ const CurrencyTable = ({
                                             <button
                                                 className="btn btn-danger shadow btn-xs sharp"
                                                 onClick={() => {
-                                                    branchDeleteHandler(data.countryId);
+                                                    branchDeleteHandler(idx);
                                                 }}
                                             >
                                                 <i className="fa fa-trash"></i>

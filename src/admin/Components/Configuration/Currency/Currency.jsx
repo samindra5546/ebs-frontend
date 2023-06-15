@@ -24,7 +24,13 @@ const Currency = () => {
   const [allCompany, setAllCompany] = useState([]);
   const [orgId, setOrgId] = useState("");
   const [allBranch, setAllBranch] = useState([]);
-  const [allCurrency, setAllCurrency] = useState({});
+  const [allCurrency, setAllCurrency] = useState({
+    data: [],
+    totalPages: '',
+    pageSize: ''
+
+  });
+  const [isEdit, setIsEdit] = useState(false)
   const [dataArray, setDataArray] = useState([]);
 
   // console.log(allOrganization.data);
@@ -164,12 +170,23 @@ const Currency = () => {
   });
 
   const onSubmit = (data) => {
-    setDataArray(oldArray => [...oldArray, data])
-    setAllCurrency({
-      data: dataArray,
-      totalPages: dataArray.length,
-      pageSize: (dataArray.length) / 2
-    });
+    if (isEdit) {
+      allCurrency.data.map((item, index) => {
+        if (index + 1 === branchId) {
+          allCurrency.data[branchId] = data
+          setIsEdit(false)
+          return
+        }
+      })
+
+    } else {
+      setAllCurrency({
+        data: [...allCurrency.data, data],
+        totalPages: allCurrency.data.length,
+        pageSize: (allCurrency.data.length) / 2
+      });
+    }
+
 
     // if (branchId) {
     //   branchUpdateMutate({
@@ -188,11 +205,11 @@ const Currency = () => {
   const branchUpdateHandler = (id) => {
     reset();
     setBranchId(id);
+    setIsEdit(true)
   };
   // getting single branch
   const { isLoading: singleBranchLoading } = useQuery(
     [`/api/Branch/Get?BranchId=${branchId}`, branchId],
-
     {
       enabled: !!branchId,
       onSuccess: (res) => {
@@ -235,6 +252,21 @@ const Currency = () => {
       id: 3
     },
   ]
+
+  const deleteList = (id) => {
+    let deletedIndex = [];
+    allCurrency.data.map((item, index) => {
+      if (index !== id) {
+        deletedIndex.push(item)
+      }
+    })
+
+    setAllCurrency({
+      data: deletedIndex,
+      totalPages: allCurrency.data.length,
+      pageSize: (allCurrency.data.length) / 2
+    });
+  }
 
   return (
     <Fragment>
@@ -417,6 +449,7 @@ const Currency = () => {
                 setSize={setSize}
                 branchUpdateHandler={branchUpdateHandler}
                 refetch={refetch}
+                deleteList={deleteList}
               />
             </div>
           </div>
