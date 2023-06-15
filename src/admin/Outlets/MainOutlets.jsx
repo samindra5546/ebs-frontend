@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import React, { Suspense, useContext } from "react";
+import { Helmet } from "react-helmet-async";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { ThemeContext } from "../../context/ThemeContext";
 import { useUserContext } from "../../context/UserProvider";
@@ -21,6 +22,9 @@ const MainOutlets = () => {
       id="main-wrapper"
       className={`show ${menuToggle ? "menu-toggle" : ""} `}
     >
+      <Helmet>
+        <title>FirstTrip - Admin</title>
+      </Helmet>
       <Nav />
       <div className="content-body">
         <div className="container-fluid">
