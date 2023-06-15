@@ -1,36 +1,59 @@
+import { motion } from "framer-motion";
 import React, { Suspense, useContext } from "react";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { ThemeContext } from "../../context/ThemeContext";
 import { useUserContext } from "../../context/UserProvider";
-import CustomLoader from "../Components/SharedLayouts/CustomLoader";
+import CustomLoading from "../Components/SharedLayouts/CustomLoading";
 import Footer from "../Components/SharedLayouts/Footer";
 import Nav from "../Components/SharedLayouts/nav/index";
 
 const MainOutlets = () => {
   const { menuToggle } = useContext(ThemeContext);
   const { userFound } = useUserContext();
+  const { pathname } = useLocation();
+
+  if (!userFound) {
+    return <Navigate to={"/login"} replace={true} />;
+  }
 
   return (
     <div
       id="main-wrapper"
-      className={`show ${menuToggle ? "menu-toggle" : ""}`}
+      className={`show ${menuToggle ? "menu-toggle" : ""} `}
     >
       <Nav />
-      <div
-        className="content-body"
-        style={{ minHeight: window.screen.height - 45 }}
-      >
+      <div className="content-body">
         <div className="container-fluid">
-          {userFound ? (
-            <Suspense fallback={<CustomLoader />}>
-              <Outlet />
-            </Suspense>
-          ) : (
-            <Navigate to={"/auth/login"} replace={true} />
-          )}
+          <div className="outlet-container">
+            <motion.div
+              key={pathname}
+              initial="initial"
+              animate="in"
+              variants={{
+                initial: {
+                  opacity: 0,
+                },
+                in: {
+                  opacity: 1,
+                },
+                out: {
+                  opacity: 0,
+                },
+              }}
+              transition={{
+                type: "tween",
+                ease: "easeInOut",
+                duration: 0.8,
+              }}
+            >
+              <Suspense fallback={<CustomLoading />}>
+                <Outlet />
+              </Suspense>
+            </motion.div>
+          </div>
+          <Footer />
         </div>
       </div>
-      <Footer />
     </div>
   );
 };

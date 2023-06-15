@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { Suspense, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { useUserContext } from "../../context/UserProvider";
 import CustomLoading from "../Components/SharedLayouts/CustomLoading";
@@ -16,7 +16,11 @@ const AppOutlets = () => {
     });
   }, [pathname]);
 
-  return <div>{userLoading ? <CustomLoading /> : <Outlet />}</div>;
+  return (
+    <Suspense fallback={<CustomLoading />}>
+      {userLoading ? <CustomLoading /> : <Outlet />}
+    </Suspense>
+  );
 };
 
 export default AppOutlets;

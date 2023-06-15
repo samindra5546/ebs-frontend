@@ -8,6 +8,7 @@ import {
 
 import axios from "axios";
 import { BASE_URL } from "./API";
+import queryClient from "./queryClient";
 
 const globalAxiosInstance = axios.create({ baseURL: BASE_URL });
 export const basicAxiosInstance = axios.create({ baseURL: BASE_URL });
@@ -66,6 +67,7 @@ globalAxiosInstance.interceptors.response.use(
               resolveQueueRequests();
             } else {
               removeTokens();
+              queryClient.resetQueries();
               rejectQueueRequests();
             }
           })

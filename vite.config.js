@@ -1,4 +1,5 @@
 import react from "@vitejs/plugin-react";
+import { resolve } from "path";
 import { defineConfig } from "vite";
 
 // https://vitejs.dev/config/
@@ -11,5 +12,19 @@ export default defineConfig({
   build: {
     outDir: "build",
     minify: true,
+    rollupOptions: {
+      output: {
+        manualChunks: (id) => {
+          if (id?.includes("node_modules")) {
+            return "vendor-chunk";
+          }
+        },
+      },
+    },
+  },
+  resolve: {
+    alias: {
+      "@images": resolve("./src/images"),
+    },
   },
 });
