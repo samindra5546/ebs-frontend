@@ -6,6 +6,7 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
 
+const Menus = lazy(() => import("./admin/Components/Configuration/Menu/Menus"));
 const Coupon = lazy(() => import("./admin/Components/Coupon/Coupon"));
 const CurrencyConversion = lazy(() =>
   import("./admin/Components/Currency Conversion/CurrencyConversion")
@@ -191,6 +192,10 @@ const MainApp = () => {
             {
               path: "currency-conversion",
               element: <CurrencyConversion />,
+            },
+            {
+              path: "menu",
+              element: <Menus />,
             },
           ],
         },
