@@ -5,9 +5,11 @@ import { useUserContext } from "../../context/UserProvider";
 const AuthOutlets = () => {
   const { userFound } = useUserContext();
 
-  return (
-    <div>{!userFound ? <Outlet /> : <Navigate to={"/"} replace={true} />}</div>
-  );
+  if (userFound) {
+    return <Navigate to={"/"} replace={true} />;
+  }
+
+  return <Outlet />;
 };
 
 export default AuthOutlets;

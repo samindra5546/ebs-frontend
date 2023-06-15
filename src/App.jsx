@@ -1,24 +1,41 @@
 import "./scss/main.scss";
 
-import React, { lazy, Suspense } from "react";
+import { lazy } from "@loadable/component";
+import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-// import useUser from "./hooks/useUser";
-// import ProgressLine from "./admin/Components/SharedLayouts/ProgressLine";
-import Coupon from "./admin/Components/Coupon/Coupon";
-import CurrencyConversion from "./admin/Components/Currency Conversion/CurrencyConversion";
-import DefaultMarkup from "./admin/Components/Markup/Default Markup/DefaultMarkup";
-import PaymentMethod from "./admin/Components/Payment/PaymentMethod/PaymentMethod";
-import PaymentMethodType from "./admin/Components/Payment/PaymentMethodType/PaymentMethodType";
-import TopAirlines from "./admin/Components/PromotionalActivities/TopAirlines/TopAirlines";
-import RoleWiseMenu from "./admin/Components/Security/RoleWiseMenu/RoleWiseMenu";
-import CustomLoading from "./admin/Components/SharedLayouts/CustomLoading";
-import Supplier from "./admin/Components/Suppliers/Supplier/Supplier";
-import SupplierCommission from "./admin/Components/Suppliers/SupplierCommission/SupplierCommission";
+import AppOutlets from "./admin/Outlets/AppOutlets";
+import MainOutlets from "./admin/Outlets/MainOutlets";
+
+const Menus = lazy(() => import("./admin/Components/Configuration/Menu/Menus"));
+const Coupon = lazy(() => import("./admin/Components/Coupon/Coupon"));
+const CurrencyConversion = lazy(() =>
+  import("./admin/Components/Currency Conversion/CurrencyConversion")
+);
+const DefaultMarkup = lazy(() =>
+  import("./admin/Components/Markup/Default Markup/DefaultMarkup")
+);
+const PaymentMethod = lazy(() =>
+  import("./admin/Components/Payment/PaymentMethod/PaymentMethod")
+);
+const PaymentMethodType = lazy(() =>
+  import("./admin/Components/Payment/PaymentMethodType/PaymentMethodType")
+);
+const TopAirlines = lazy(() =>
+  import("./admin/Components/PromotionalActivities/TopAirlines/TopAirlines")
+);
+const RoleWiseMenu = lazy(() =>
+  import("./admin/Components/Security/RoleWiseMenu/RoleWiseMenu")
+);
+const Supplier = lazy(() =>
+  import("./admin/Components/Suppliers/Supplier/Supplier")
+);
+const SupplierCommission = lazy(() =>
+  import("./admin/Components/Suppliers/SupplierCommission/SupplierCommission")
+);
 
 //outlets
 const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
-const MainOutlets = lazy(() => import("./admin/Outlets/MainOutlets"));
-const AppOutlets = lazy(() => import("./admin/Outlets/AppOutlets"));
+// const MainOutlets = lazy(() => import("./admin/Outlets/MainOutlets"));
 const PrivateOutlets = lazy(() => import("./admin/Outlets/AppOutlets"));
 
 // auth
@@ -38,7 +55,7 @@ const Airlines = lazy(() =>
   import("./admin/Components/General/Airlines/Airlines")
 );
 
-// general module
+// Promotional Activities module
 const Campaign = lazy(() =>
   import("./admin/Components/PromotionalActivities/Campaign/Campaign")
 );
@@ -59,7 +76,6 @@ const Company = lazy(() =>
 const Branch = lazy(() =>
   import("./admin/Components/Configuration/Branch/Branch")
 );
-
 const Currency = lazy(() =>
   import("./admin/Components/Configuration/Currency/Currency")
 );
@@ -78,11 +94,11 @@ const MainApp = () => {
       children: [
         //auth
         {
-          path: "auth",
+          path: "login",
           element: <AuthOutlets />,
           children: [
             {
-              path: "login",
+              path: "",
               element: <Login />,
             },
           ],
@@ -91,101 +107,95 @@ const MainApp = () => {
         // main layout
         {
           path: "",
-          element: <PrivateOutlets />,
+          element: <MainOutlets />,
           children: [
-            // {
-            //   path: "",
-            //   element: <GetStart />,
-            // },
             {
               path: "",
-              element: <MainOutlets />,
-              children: [
-                {
-                  path: "",
-                  element: <OTADashboard />,
-                },
-                {
-                  path: "roles",
-                  element: <Roles />,
-                },
-                {
-                  path: "module",
-                  element: <Modules />,
-                },
-                {
-                  path: "service",
-                  element: <Services />,
-                },
-                {
-                  path: "users",
-                  element: <Users />,
-                },
-                {
-                  path: "role-wise-menu",
-                  element: <RoleWiseMenu />,
-                },
-                {
-                  path: "organization",
-                  element: <Organization />,
-                },
-                {
-                  path: "company",
-                  element: <Company />,
-                },
-                {
-                  path: "branch",
-                  element: <Branch />,
-                },
-                {
-                  path: "airlines",
-                  element: <Airlines />,
-                },
-                {
-                  path: "supplier",
-                  element: <Supplier />,
-                },
-                {
-                  path: "supplier-commission",
-                  element: <SupplierCommission />,
-                },
-                {
-                  path: "default-markup",
-                  element: <DefaultMarkup />,
-                },
-                {
-                  path: "payment-method",
-                  element: <PaymentMethod />,
-                },
-                {
-                  path: "payment-method-type",
-                  element: <PaymentMethodType />,
-                },
-                {
-                  path: "campaign",
-                  element: <Campaign />,
-                },
-                {
-                  path: "coupon",
-                  element: <Coupon />,
-                },
-                {
-                  path: "top-airlines",
-                  element: <TopAirlines />,
-                },
-                {
-                  path: "currency",
-                  element: <Currency />,
-                },
-                {
-                  path: "supplierType",
-                  element: <SupplierType />,
-                },
-                {
-                  path: "currency-conversion",
-                  element: <CurrencyConversion />,
-                },
-              ],
+              element: <OTADashboard />,
+            },
+            {
+              path: "roles",
+              element: <Roles />,
+            },
+            {
+              path: "module",
+              element: <Modules />,
+            },
+            {
+              path: "service",
+              element: <Services />,
+            },
+            {
+              path: "users",
+              element: <Users />,
+            },
+            {
+              path: "role-wise-menu",
+              element: <RoleWiseMenu />,
+            },
+            {
+              path: "organization",
+              element: <Organization />,
+            },
+            {
+              path: "company",
+              element: <Company />,
+            },
+            {
+              path: "branch",
+              element: <Branch />,
+            },
+            {
+              path: "airlines",
+              element: <Airlines />,
+            },
+            {
+              path: "supplier",
+              element: <Supplier />,
+            },
+            {
+              path: "supplier-type",
+              element: <SupplierType />,
+            },
+            {
+              path: "supplier-commission",
+              element: <SupplierCommission />,
+            },
+            {
+              path: "default-markup",
+              element: <DefaultMarkup />,
+            },
+            {
+              path: "payment-method",
+              element: <PaymentMethod />,
+            },
+            {
+              path: "payment-method-type",
+              element: <PaymentMethodType />,
+            },
+            {
+              path: "campaign",
+              element: <Campaign />,
+            },
+            {
+              path: "coupon",
+              element: <Coupon />,
+            },
+            {
+              path: "top-airlines",
+              element: <TopAirlines />,
+            },
+            {
+              path: "currency",
+              element: <Currency />,
+            },
+            {
+              path: "currency-conversion",
+              element: <CurrencyConversion />,
+            },
+            {
+              path: "menu",
+              element: <Menus />,
             },
           ],
         },
@@ -194,13 +204,7 @@ const MainApp = () => {
     },
   ]);
 
-  return (
-    <>
-      <Suspense fallback={<CustomLoading />}>
-        <RouterProvider router={router} />
-      </Suspense>
-    </>
-  );
+  return <RouterProvider router={router} />;
 };
 
 export default MainApp;
