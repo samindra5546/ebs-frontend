@@ -730,6 +730,41 @@
   dependencies:
     "@floating-ui/core" "^1.3.0"
 
+"@fontsource-variable/cairo@^5.0.3":
+  version "5.0.3"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/cairo/-/cairo-5.0.3.tgz#eb545cec78b21f57c5ce9d8206c06665fd4797e4"
+  integrity sha512-SRmPl6PGuXUzFRtSifGoBXpMzhXDQbh49fD+axg3EJ/HBu82e4BOGn5ZVjVLvQyJAUgw7aXwzR9iBDD0YzL/8g==
+
+"@fontsource-variable/montserrat@^5.0.4":
+  version "5.0.4"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/montserrat/-/montserrat-5.0.4.tgz#d472d6432f0f27f566bb71b35f21eb8b7980f1d0"
+  integrity sha512-fxr8pwfWV21MacFRmo/SE/shMNbMBc1vqinGFc7bb49xUlCl/+o4+S1pQoj/NMtJU+DF+mGhQz5ozN6u3SGiEQ==
+
+"@fontsource-variable/nunito@^5.0.4":
+  version "5.0.4"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/nunito/-/nunito-5.0.4.tgz#0d755af666226e6c3a351f6a43c1bc43d45df5ea"
+  integrity sha512-kEj6CC7rT76Bmoe0Lq/ItfMtByBFySvETDQgowk6jToBk9R8E2KuYg6xuP82yynKyrf9wd20n/9sASFjE1IA4g==
+
+"@fontsource-variable/open-sans@^5.0.4":
+  version "5.0.4"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/open-sans/-/open-sans-5.0.4.tgz#c65b4478088e44141885ee7ba0d49e172069bf37"
+  integrity sha512-J0kjck5IzXDf5z3T0MljdWs3fNhOzGzP1AYwmkXtQ9QL8iKvrTDlLvf3erPIyUSqs6YDtQyWrz3yloQt7gLpYg==
+
+"@fontsource/material-icons@^5.0.3":
+  version "5.0.3"
+  resolved "https://registry.yarnpkg.com/@fontsource/material-icons/-/material-icons-5.0.3.tgz#2f387f6184289689ee85257fb36143c99ccb14c2"
+  integrity sha512-mDfny3FhZtbxA/YXw1NLDS38VT+RjTaDulbRZUEhqMz5jhLZUCbND2KLLvXAdIColLCZ90fqVStBPu3cYAnE2Q==
+
+"@fontsource/poppins@^5.0.3":
+  version "5.0.3"
+  resolved "https://registry.yarnpkg.com/@fontsource/poppins/-/poppins-5.0.3.tgz#f4afa9aa5f491731decee76111c9b9622a9b7924"
+  integrity sha512-5lL2vmvmh4zbknTh1nVH9pTWyhYqAlYMHIAnkNhqo5qwMZGlr+coM1dtMwiQHRBgmHAl3ZvJ35Bj0s8cpmXZbg==
+
+"@fontsource/roboto@^5.0.3":
+  version "5.0.3"
+  resolved "https://registry.yarnpkg.com/@fontsource/roboto/-/roboto-5.0.3.tgz#bff6ce627b8c537e8f56e6f2bba221f425bfdf78"
+  integrity sha512-jbZDFwEFARDlo8TqG7th/xjhuq87GYfFpFb+uxuy+0Ng1bhRVgBRWlLj8+WIKhCTOr+h4QXbjpybLWFLUirOwQ==
+
 "@fullcalendar/common@~5.11.5":
   version "5.11.5"
   resolved "https://registry.yarnpkg.com/@fullcalendar/common/-/common-5.11.5.tgz#1a30a852b33ab5c1b04f4ee558941bed3c72d07f"

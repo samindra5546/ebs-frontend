@@ -1,3 +1,13 @@
+// font imports
+import "@fontsource-variable/cairo";
+import "@fontsource-variable/montserrat";
+import "@fontsource-variable/nunito";
+import "@fontsource-variable/open-sans";
+import "@fontsource/material-icons";
+import "@fontsource/poppins";
+import "@fontsource/roboto";
+
+// module imports
 import React, { createContext, useEffect, useReducer } from "react";
 import { dezThemeSet } from "./ThemeDemo";
 

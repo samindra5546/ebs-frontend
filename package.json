@@ -5,6 +5,13 @@
   "dependencies": {
     "@ckeditor/ckeditor5-build-classic": "^35.3.2",
     "@ckeditor/ckeditor5-react": "^5.0.3",
+    "@fontsource-variable/cairo": "^5.0.3",
+    "@fontsource-variable/montserrat": "^5.0.4",
+    "@fontsource-variable/nunito": "^5.0.4",
+    "@fontsource-variable/open-sans": "^5.0.4",
+    "@fontsource/material-icons": "^5.0.3",
+    "@fontsource/poppins": "^5.0.3",
+    "@fontsource/roboto": "^5.0.3",
     "@fullcalendar/daygrid": "^5.11.3",
     "@fullcalendar/interaction": "^5.11.3",
     "@fullcalendar/react": "^5.11.3",

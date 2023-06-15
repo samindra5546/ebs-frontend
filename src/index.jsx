@@ -1,7 +1,6 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
 import ReactDOM from "react-dom/client";
-//import './index.css';
-import { QueryClientProvider } from "@tanstack/react-query";
 import { ToastContainer } from "react-toastify";
 import App from "./App";
 import queryClient from "./admin/helper/queryClient";
