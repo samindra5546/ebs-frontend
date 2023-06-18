@@ -164,7 +164,7 @@ const Menus = () => {
               <div className="col-xl-12">
                 <div className="card">
                   <div className="card-header">
-                    <h4 className="card-title">Menu Tree</h4>
+                    <h4 className="card-title">Menu Tree View</h4>
                   </div>
                   <div className="card-body p-4">
                     <ReactTreeView

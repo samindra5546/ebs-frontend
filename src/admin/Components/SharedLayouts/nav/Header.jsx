@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Dropdown } from "react-bootstrap";
 import { FaUserAlt } from "react-icons/fa";
+import { RxSwitch } from "react-icons/rx";
 
 import { useNavigate } from "react-router-dom";
 import { useMenuContext } from "../../../../context/MenuProvider";
@@ -118,20 +119,7 @@ const Header = ({ onNote }) => {
                     variant=""
                     as="a"
                   >
-                    <svg
-                      width="24"
-                      height="23"
-                      viewBox="0 0 24 23"
-                      fill="#000"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        clipRule="evenodd"
-                        d="M18.7071 8.56414C18.7071 9.74035 19.039 10.4336 19.7695 11.2325C20.3231 11.8211 20.5 12.5766 20.5 13.3963C20.5 14.215 20.2128 14.9923 19.6373 15.6233C18.884 16.3798 17.8215 16.8627 16.7372 16.9466C15.1659 17.0721 13.5937 17.1777 12.0005 17.1777C10.4063 17.1777 8.83505 17.1145 7.26375 16.9466C6.17846 16.8627 5.11602 16.3798 4.36367 15.6233C3.78822 14.9923 3.5 14.215 3.5 13.3963C3.5 12.5766 3.6779 11.8211 4.23049 11.2325C4.98384 10.4336 5.29392 9.74035 5.29392 8.56414V8.16515C5.29392 6.58996 5.71333 5.55995 6.577 4.55164C7.86106 3.08114 9.91935 2.19922 11.9558 2.19922H12.0452C14.1254 2.19922 16.2502 3.12359 17.5125 4.65728C18.3314 5.64484 18.7071 6.63146 18.7071 8.16515V8.56414ZM9.07367 19.1136C9.07367 18.642 9.53582 18.426 9.96318 18.3336C10.4631 18.2345 13.5093 18.2345 14.0092 18.3336C14.4366 18.426 14.8987 18.642 14.8987 19.1136C14.8738 19.5626 14.5926 19.9606 14.204 20.2134C13.7001 20.5813 13.1088 20.8143 12.4906 20.8982C12.1487 20.9397 11.8128 20.9407 11.4828 20.8982C10.8636 20.8143 10.2723 20.5813 9.76938 20.2125C9.37978 19.9606 9.09852 19.5626 9.07367 19.1136Z"
-                        fill="#fff"
-                      />
-                    </svg>
+                    <RxSwitch className="" />
                   </Dropdown.Toggle>
                   <Dropdown.Menu
                     align="	right"
@@ -499,7 +487,7 @@ const Header = ({ onNote }) => {
                       className="nav-link i-false c-pointer"
                     >
                       {/* <img src={profile} width={20} alt="" /> */}
-                      <FaUserAlt className="h-[20px] text-[30px]" />
+                      <FaUserAlt className="" />
                     </Dropdown.Toggle>
                     <Dropdown.Menu
                       align="right"
