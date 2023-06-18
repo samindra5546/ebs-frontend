@@ -9,6 +9,7 @@ import PageTitle from "../../SharedLayouts/PageTitle";
 import useMenuLogicHandler from "../../Security/RoleWiseMenu/useMenuLogicHandler";
 import { notifyError } from "../../SharedLayouts/Toaster";
 import ReactTreeView from "../../SharedLayouts/ReactTreeView/ReactTreeView";
+import Demo from "../../SharedLayouts/ReactTreeView/Test";
 
 const Menus = () => {
   const [roleId, setRoleId] = useState("");
@@ -284,6 +285,7 @@ const Menus = () => {
                 </div>
                 <div className="card-body p-4">
                   <ReactTreeView />
+                  {/* <Demo /> */}
                 </div>
               </div>
             </div>
