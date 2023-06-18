@@ -1,17 +1,12 @@
-import React, { Fragment, useState } from "react";
-import Tree, { TreeNode } from "rc-tree";
-import Tooltip from "rc-tooltip";
-import "rc-tree/assets/index.css";
-import "rc-tooltip/assets/bootstrap_white.css";
-import { Dropdown, DropdownButton } from "react-bootstrap";
+import Tree from "rc-tree";
+import React, { useState } from "react";
+import { Dropdown } from "react-bootstrap";
 
 const ReactTreeView = () => {
   const [menuId, setMenuId] = useState(false);
   const [pageX, setPageX] = useState(0);
   const [pageY, setPageY] = useState(0);
-  const handleToggle = () => {
-    setMenuId(!menuId);
-  };
+
   const [treeData, setTreeData] = useState([
     {
       key: "0-0",
@@ -50,56 +45,48 @@ const ReactTreeView = () => {
     },
   ]);
 
-  const handleContextMenu = (event) => {
-    console.log(event);
-    setPageX(event.pageX);
-    setPageY(event.pageY);
-    setMenuId(true);
+  const handleContextMenu = ({ event, node }) => {
+    setPageX(event.clientX);
+    setPageY(event.clientY);
+    setMenuId(node?.key);
   };
 
-  const onContextM = (info) => {
-    console.log(info.event);
-    return (
-      <Tooltip
-        placement="left"
-        prefixCls="rc-tree-contextmenu"
-        defaultVisible
-        trigger={["contextMenu"]}
-        overlay={<span>title</span>}
-      >
-        <span />
-      </Tooltip>
-    );
-  };
   return (
-    <div className="position-relative">
+    <div className="tree-view">
       <Tree
-        className="myCls"
+        // className="myCls"
         showLine={true}
-        selectable={false}
-        defaultExpandAll={false}
+        selectable={true}
+        defaultExpandedKeys={["0-0"]}
         expandAction="click"
         treeData={treeData}
         icon={<i class="fa-solid fa-turn-down"></i>}
         onRightClick={handleContextMenu}
-        onClick={(item) => console.log(item.target)}
-        onContextMenu={handleContextMenu}
+        selectedKeys={[menuId]}
       />
-      <Dropdown show={menuId} onToggle={handleToggle} placement="auto">
+      <Dropdown
+        show={!!menuId}
+        onToggle={() => setMenuId(false)}
+        placement="bottom-end"
+        className={`tree-view__menu`}
+      >
         <Dropdown.Menu
+          as="ul"
           style={{
-            position: "absolute",
-            top: `${pageY - 400}px`,
-            left: `${pageX - 400}px`,
-            backgroundColor: "#fff",
-            border: "1px solid #ccc",
-            boxShadow: "0px 0px 10px #ccc",
-            zIndex: "9999",
+            top: pageY,
+            left: pageX,
+            //
           }}
         >
-          <Dropdown.Item href="#/action-1">Action</Dropdown.Item>
-          <Dropdown.Item href="#/action-2">Another action</Dropdown.Item>
-          <Dropdown.Item href="#/action-3">Something else</Dropdown.Item>
+          <Dropdown.Item as="li" href="#/action-1">
+            Add
+          </Dropdown.Item>
+          <Dropdown.Item as="li" href="#/action-1">
+            Edit
+          </Dropdown.Item>
+          <Dropdown.Item as="li" href="#/action-1">
+            Delete
+          </Dropdown.Item>
         </Dropdown.Menu>
       </Dropdown>
     </div>
