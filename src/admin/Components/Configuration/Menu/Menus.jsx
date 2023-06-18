@@ -132,21 +132,23 @@ const Menus = () => {
             </div>
           </div>
         </div>
-        <div className="col-lg-12">
-          <div className="row">
-            <div className="col-xl-12">
-              <div className="card">
-                <div className="card-header">
-                  <h4 className="heading  mb-0">Menu Tree</h4>
-                </div>
-                <div className="card-body p-4">
-                  <ReactTreeView data={menuData} />
-                  {/* <Demo /> */}
+
+        {!!menuData?.length && (
+          <div className="col-lg-12">
+            <div className="row">
+              <div className="col-xl-12">
+                <div className="card">
+                  <div className="card-header">
+                    <h4 className="card-title">Menu Tree</h4>
+                  </div>
+                  <div className="card-body p-4">
+                    <ReactTreeView data={menuData} />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </Fragment>
   );

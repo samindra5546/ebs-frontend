@@ -7,51 +7,13 @@ const ReactTreeView = ({ data = [] }) => {
   const [pageX, setPageX] = useState(0);
   const [pageY, setPageY] = useState(0);
 
-  // const [treeData, setTreeData] = useState([
-  //   {
-  //     key: "0-0",
-  //     title: "Root",
-  //     isLeaf: false,
-  //     children: [
-  //       {
-  //         key: "0-0-1",
-  //         title: "Suppliers",
-  //         children: [
-  //           { key: "0-0-0-1", title: "Supplier" },
-  //           {
-  //             key: "0-0-0-3",
-  //             title: "Organization",
-  //             isLeaf: false,
-  //             children: [{ key: "0-0-0-3-1", title: "Organization" }],
-  //           },
-  //         ],
-  //       },
-  //       {
-  //         key: "0-0-2",
-  //         title: "Promotional",
-  //         children: [{ key: "0-0-0-2", title: "Campaign" }],
-  //       },
-  //       {
-  //         key: "0-0-3",
-  //         title: "Configuration",
-  //         children: [
-  //           {
-  //             key: "0-0-1-0",
-  //             title: "Role",
-  //           },
-  //         ],
-  //       },
-  //     ],
-  //   },
-  // ]);
-
   const handleContextMenu = ({ event, node }) => {
     setPageX(event.clientX);
     setPageY(event.clientY);
     setMenuId(node?.key);
   };
 
-  const convertToTreeNode = (data) => {
+  const convertToTreeNode = (data = []) => {
     return data?.map((item) => {
       const node = {
         key: item.menuId,
@@ -68,7 +30,7 @@ const ReactTreeView = ({ data = [] }) => {
     });
   };
 
-  const treeData = convertToTreeNode(data);
+  const treeData = convertToTreeNode(data) ?? [];
 
   return (
     <div className="tree-view">
@@ -76,7 +38,7 @@ const ReactTreeView = ({ data = [] }) => {
         // className="myCls"
         showLine={true}
         selectable={true}
-        // defaultExpandedKeys={[treeData[0]?.key]}
+        defaultExpandedKeys={[treeData[0]?.key]}
         expandAction="click"
         treeData={treeData}
         onRightClick={handleContextMenu}
@@ -86,7 +48,7 @@ const ReactTreeView = ({ data = [] }) => {
         show={!!menuId}
         onToggle={() => setMenuId(false)}
         placement="bottom-end"
-        className={`tree-view__menu`}
+        className="tree-view__menu"
       >
         <Dropdown.Menu
           as="ul"

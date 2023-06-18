@@ -1,5 +1,4 @@
-// export const onProduction = Boolean(import.meta.env.PROD);
-export const onProduction = Boolean(import.meta.env.NODE_ENV === "production");
+export const onProduction = import.meta.env.PROD;
 
 // BACKEND URLs
 const PROD_API = "https://192.168.145.179";
