@@ -3,10 +3,16 @@ import React, { Fragment, useState } from "react";
 import { toast } from "react-toastify";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import ReactTreeView from "../../SharedLayouts/ReactTreeView/ReactTreeView";
+import MenuActionModal from "./MenuActionModal";
 
 const Menus = () => {
   const [moduleId, setModuleId] = useState("");
   const [serviceId, setServiceId] = useState("");
+
+  const [menuActionId, setMenuActionId] = useState({
+    type: "",
+    id: "",
+  });
 
   //getting modules
   const { data: { data: modules = [] } = {} } = useQuery(
@@ -55,6 +61,25 @@ const Menus = () => {
       enabled: !!serviceId,
     }
   );
+
+  const contextActions = [
+    {
+      title: "Add",
+      action: (id) => setMenuActionId({ type: "add", id }),
+    },
+    {
+      title: "Edit",
+      action: (id) => setMenuActionId({ type: "edit", id }),
+    },
+    {
+      title: "Delete",
+      action: (id) => setMenuActionId({ type: "delete", id }),
+    },
+  ];
+
+  const clearMenuIds = () => {
+    setMenuActionId({ type: "", id: "" });
+  };
 
   return (
     <Fragment>
@@ -139,10 +164,13 @@ const Menus = () => {
               <div className="col-xl-12">
                 <div className="card">
                   <div className="card-header">
-                    <h4 className="card-title">Menu Tree</h4>
+                    <h4 className="card-title">Menu Tree View</h4>
                   </div>
                   <div className="card-body p-4">
-                    <ReactTreeView data={menuData} />
+                    <ReactTreeView
+                      data={menuData}
+                      contextActions={contextActions}
+                    />
                   </div>
                 </div>
               </div>
@@ -150,6 +178,13 @@ const Menus = () => {
           </div>
         )}
       </div>
+      {!!menuActionId?.id && (
+        <MenuActionModal
+          action={menuActionId?.type}
+          menuId={menuActionId?.id}
+          handleClose={clearMenuIds}
+        />
+      )}
     </Fragment>
   );
 };

@@ -2,7 +2,7 @@ import Tree from "rc-tree";
 import React, { useState } from "react";
 import { Dropdown } from "react-bootstrap";
 
-const ReactTreeView = ({ data = [] }) => {
+const ReactTreeView = ({ data = [], contextActions = [] }) => {
   const [menuId, setMenuId] = useState(false);
   const [pageX, setPageX] = useState(0);
   const [pageY, setPageY] = useState(0);
@@ -44,31 +44,36 @@ const ReactTreeView = ({ data = [] }) => {
         onRightClick={handleContextMenu}
         selectedKeys={[menuId]}
       />
-      <Dropdown
-        show={!!menuId}
-        onToggle={() => setMenuId(false)}
-        placement="bottom-end"
-        className="tree-view__menu"
-      >
-        <Dropdown.Menu
-          as="ul"
-          style={{
-            top: pageY,
-            left: pageX,
-            //
-          }}
+      {!!contextActions?.length && (
+        <Dropdown
+          show={!!menuId}
+          onToggle={() => setMenuId(false)}
+          placement="bottom-end"
+          className="tree-view__menu"
         >
-          <Dropdown.Item as="li" href="#/action-1">
-            Add
-          </Dropdown.Item>
-          <Dropdown.Item as="li" href="#/action-1">
-            Edit
-          </Dropdown.Item>
-          <Dropdown.Item as="li" href="#/action-1">
-            Delete
-          </Dropdown.Item>
-        </Dropdown.Menu>
-      </Dropdown>
+          <Dropdown.Menu
+            as="ul"
+            style={{
+              top: pageY,
+              left: pageX,
+              //
+            }}
+          >
+            {contextActions?.map((item) => {
+              return (
+                <Dropdown.Item
+                  as="li"
+                  href="#/action-1"
+                  key={item?.title}
+                  onClick={() => item?.action(menuId)}
+                >
+                  {item?.title}
+                </Dropdown.Item>
+              );
+            })}
+          </Dropdown.Menu>
+        </Dropdown>
+      )}
     </div>
   );
 };
