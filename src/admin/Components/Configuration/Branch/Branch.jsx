@@ -28,22 +28,16 @@ const Branch = () => {
   //getting branch data
   const { isLoading: allBranchLoading, refetch } = useQuery(
     [
-      `/api/Branch/GetAll?BranchName=${branchName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Branch/GetAll?Name=${branchName}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
       cacheTime: 0,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setAllBranch(res);
-        } else {
-          setBranchName("");
-          toast.error(res.message);
-        }
+        setAllBranch(res.data.data);
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
