@@ -12,8 +12,8 @@ import AirlinesTable from "./AirlinesTable";
 //Airline create schema
 const airline_schema = yup
   .object({
-    airlineName: yup.string().required("Airline Name is required"),
-    airlineCode: yup.string().required("Airline Code is required"),
+    name: yup.string().required("Airline Name is required"),
+    code: yup.string().required("Airline Code is required"),
   })
   .required();
 
@@ -49,17 +49,13 @@ const Airlines = () => {
       `/api/Airline/GetAll?AirlineName=${airlineSearch}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
-      onSuccess: (res) => {
-        if (!res.isSuccess) {
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+      onError: ({ response }) => {
+        toast.error(response?.data?.message);
       },
     }
   );
+
+  console.log(allAirlines?.data);
 
   // Post Mutation
   const { mutate: airlinePostMutation, isLoading: airlinePostLoading } =
@@ -67,17 +63,12 @@ const Airlines = () => {
       (payload) => globalAxiosInstance.post("/api/Airline/Add", payload),
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-            reset();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
         },
-        onError: (errors) => {
-          // console.log("error", errors);
-          notifyError(errors.message);
+        onError: ({ response }) => {
+          notifyError(response?.data?.message);
         },
       }
     );
@@ -88,18 +79,12 @@ const Airlines = () => {
       (payload) => globalAxiosInstance.put("/api/Airline/Update", payload),
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            setAirlineId("");
-            refetch();
-            reset();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
         },
-        onError: (errors) => {
-          // console.log("error", errors);
-          notifyError(errors.message);
+        onError: ({ response }) => {
+          notifyError(response?.data?.message);
         },
       }
     );
@@ -123,9 +108,9 @@ const Airlines = () => {
   const airlineUpdateHandler = (airline) => {
     console.log(airline);
     setAirlineId(airline?.id);
-    setValue("airlineName", airline?.name);
-    setValue("airlineCode", airline?.code);
-    setFocus("airlineName");
+    setValue("name", airline?.name);
+    setValue("code", airline?.code);
+    setFocus("name");
 
     window.scrollTo({
       behavior: "smooth",
@@ -162,7 +147,7 @@ const Airlines = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-airlineName"
+                          htmlFor="val-name"
                         >
                           Airline Name
                           <span className="text-danger">&nbsp;*</span>
@@ -171,14 +156,14 @@ const Airlines = () => {
                           <input
                             type="text"
                             className="form-control"
-                            id="val-airlineName"
-                            name="val-airlineName"
+                            id="val-name"
+                            name="val-name"
                             placeholder="Enter Airline Name"
-                            {...register("airlineName")}
+                            {...register("name")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.airlineName?.message}
+                              {errors.name?.message}
                             </p>
                           )}
                         </div>
@@ -186,7 +171,7 @@ const Airlines = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-airlineCode"
+                          htmlFor="val-code"
                         >
                           Airline Code
                           <span className="text-danger">&nbsp;*</span>
@@ -195,14 +180,14 @@ const Airlines = () => {
                           <input
                             type="text"
                             className="form-control"
-                            id="val-airlineCode"
-                            name="val-airlineCode"
+                            id="val-code"
+                            name="val-code"
                             placeholder="Enter Airline Code"
-                            {...register("airlineCode")}
+                            {...register("code")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.airlineCode?.message}
+                              {errors.code?.message}
                             </p>
                           )}
                         </div>

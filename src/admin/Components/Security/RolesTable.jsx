@@ -1,11 +1,11 @@
+import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { useMutation } from "@tanstack/react-query";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
-import Loader from "../SharedLayouts/Loader";
 import ConfirmModal from "../SharedLayouts/ConfirmModal";
+import Loader from "../SharedLayouts/Loader";
 import ReactPagination from "../SharedLayouts/ReactPagination";
+import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 
 const RolesTable = ({
   allRoles,
@@ -76,9 +76,6 @@ const RolesTable = ({
               <th scope="col" className="w-50">
                 Role Name
               </th>
-              <th scope="col" className="">
-                Status
-              </th>
               <th scope="col" className="text-center" style={{ width: "7%" }}>
                 Action
               </th>
@@ -86,51 +83,34 @@ const RolesTable = ({
           </thead>
 
           <tbody>
-            {allRoles?.data?.data?.map(
-              ({ roleName, isActive, roleId: role_id }, idx) => (
-                <tr key={idx}>
-                  <th className="text-center">
-                    {(page - 1) * size + (idx + 1)}
-                  </th>
-                  <td>{roleName}</td>
-                  <td>
-                    {isActive ? (
-                      <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-success me-1"></i>{" "}
-                        Active
-                      </div>
+            {allRoles?.data?.map(({ name, id: role_id }, idx) => (
+              <tr key={idx}>
+                <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
+                <td>{name}</td>
+                <td>
+                  <div className="d-flex gap-1 justify-content-center">
+                    <button
+                      onClick={() => roleUpdateHandler(role_id)}
+                      className="btn btn-primary shadow btn-xs sharp me-1"
+                    >
+                      <i className="fas fa-pencil-alt"></i>
+                    </button>
+                    {Boolean(roleDeleteLoading && roleId === role_id) ? (
+                      <Loader roleDeleteLoading />
                     ) : (
-                      <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-danger me-1"></i>{" "}
-                        Inactive
-                      </div>
-                    )}
-                  </td>
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
                       <button
-                        onClick={() => roleUpdateHandler(role_id)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
+                        className="btn btn-danger shadow btn-xs sharp"
+                        onClick={() => {
+                          roleDeleteHandler(role_id);
+                        }}
                       >
-                        <i className="fas fa-pencil-alt"></i>
+                        <i className="fa fa-trash"></i>
                       </button>
-                      {Boolean(roleDeleteLoading && roleId === role_id) ? (
-                        <Loader roleDeleteLoading />
-                      ) : (
-                        <button
-                          className="btn btn-danger shadow btn-xs sharp"
-                          onClick={() => {
-                            roleDeleteHandler(role_id);
-                          }}
-                        >
-                          <i className="fa fa-trash"></i>
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              )
-            )}
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
           </tbody>
         </Table>
       )}
@@ -155,7 +135,7 @@ const RolesTable = ({
         <ReactPagination
           currentPage={page}
           setCurrentPage={setPage}
-          totalPages={allRoles?.data?.totalPages}
+          totalPages={allRoles?.totalPages}
         />
       </div>
     </>
