@@ -1,7 +1,7 @@
 export const onProduction = import.meta.env.PROD;
 
 // BACKEND URLs
-const PROD_API = "https://192.168.145.179";
+const PROD_API = "http://192.168.169.10:8090";
 const DEV_API = import.meta.env.VITE_BASE_URL ?? PROD_API;
 
 // export const BASE_URL = !onProduction ? PROD_API : DEV_API; //---for local build -----////

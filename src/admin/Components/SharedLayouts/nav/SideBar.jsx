@@ -42,7 +42,7 @@ const SideBar = () => {
 
   // useEffect(() => {
   //   if (menuData[0]) {
-  //     setState({ active: menuData[0]?.menuText });
+  //     setState({ active: menuData[0]?.name });
   //   }
   // }, [menuData]);
 
@@ -74,14 +74,14 @@ const SideBar = () => {
             if (menuClass === "menu-title") {
               return (
                 <li className={menuClass} key={index}>
-                  {data?.menuText}
+                  {data?.name}
                 </li>
               );
             } else {
               return (
                 <li
                   className={` ${
-                    activeMenu === data?.menuId ? "mm-active" : ""
+                    activeMenu === data?.id ? "mm-active" : ""
                   }`}
                   key={index}
                 >
@@ -90,20 +90,20 @@ const SideBar = () => {
                       to={"#"}
                       className="has-arrow"
                       onClick={() => {
-                        handleActiveMenuChange(data?.menuId);
+                        handleActiveMenuChange(data?.id);
                       }}
                     >
                       <i className="material-icons">{data?.icon}</i>
-                      <span className="nav-text">{data?.menuText}</span>
+                      <span className="nav-text">{data?.name}</span>
                     </Link>
                   ) : (
                     <NavLink to={data?.action}>
                       <i className="material-icons">{data?.icon}</i>
-                      <span className="nav-text">{data?.menuText}</span>
+                      <span className="nav-text">{data?.name}</span>
                     </NavLink>
                   )}
                   {data?.children && data?.children.length > 0 && (
-                    <Collapse in={activeMenu === data?.menuId ? true : false}>
+                    <Collapse in={activeMenu === data?.id ? true : false}>
                       <ul
                         className={`${
                           menuClass === "mm-collapse" ? "mm-show" : ""
@@ -115,7 +115,7 @@ const SideBar = () => {
                               <li
                                 key={index}
                                 className={`${
-                                  activeSubmenu === data?.menuId
+                                  activeSubmenu === data?.id
                                     ? "mm-active"
                                     : ""
                                 }`}
@@ -128,14 +128,14 @@ const SideBar = () => {
                                         !data?.isLeaf ? "has-arrow" : ""
                                       }
                                       onClick={() => {
-                                        handleActiveSubmenuChange(data?.menuId);
+                                        handleActiveSubmenuChange(data?.id);
                                       }}
                                     >
-                                      {data?.menuText}
+                                      {data?.name}
                                     </NavLink>
                                     <Collapse
                                       in={
-                                        activeSubmenu === data?.menuId
+                                        activeSubmenu === data?.id
                                           ? true
                                           : false
                                       }
@@ -159,7 +159,7 @@ const SideBar = () => {
                                                   }`}
                                                   to={data?.action}
                                                 >
-                                                  {data?.menuText}
+                                                  {data?.name}
                                                 </Link>
                                               </li>
                                             );
@@ -176,7 +176,7 @@ const SideBar = () => {
                                         : ""
                                     }`}
                                   >
-                                    {data?.menuText}
+                                    {data?.name}
                                   </Link>
                                 )}
                               </li>
