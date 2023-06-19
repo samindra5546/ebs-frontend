@@ -18,15 +18,12 @@ const RoleWiseMenu = () => {
   const [url, setUrl] = useState("");
   const searchRef = useRef(null);
   const { menuDispatch, menus } = useMenuLogicHandler();
-  console.log(menus, "menus");
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [serviceName, setServiceName] = useState("");
   const [singleService, setSingleService] = useState({});
   const [allModules, setAllModules] = useState([]);
-  // const [allMenu, setallMenu] = useState([]);
-  // console.log(allMenu);
 
   //getting services data
   const {
@@ -35,7 +32,7 @@ const RoleWiseMenu = () => {
     data: allMenu = {},
   } = useQuery(
     [
-      `/api/RoleWiseMenu/GetAll?RoleId=${roleId}&ServiceId=${serviceId}&PageNumber=${page}&PageSize=1000`,
+      `/api/RoleWiseMenu/GetAll?RoleId=${roleId}&ServiceId=${serviceId}`,
       serviceId,
     ],
 
@@ -43,20 +40,15 @@ const RoleWiseMenu = () => {
       enabled: !!serviceId,
       cacheTime: 0,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          menuDispatch({ type: "GetAllMenu", payload: res.data.data });
-        } else {
-          toast.error(res.message);
-        }
+        console.log(res);
+        menuDispatch({ type: "GetAllMenu", payload: res.data });
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        notifyError(error.message);
       },
     }
   );
-  console.log(allMenu, "allMenu");
-
+  // console.log(allMenu);
   //getting Roles
   const { isLoading: allRoleLoading, data: { data: roles = [] } = {} } =
     useQuery(
@@ -120,61 +112,6 @@ const RoleWiseMenu = () => {
       }
     );
 
-  //service create validation schema
-  let roleData = roles?.map((item = {}) => `${item?.id}`);
-  let moduleData = modules?.map((item = {}) => `${item?.id}`);
-  let serviceData = services?.map((item = {}) => `${item?.id}`);
-
-  const role_wise_menu_schema = yup
-    .object({
-      roleId: yup
-        .mixed()
-        .oneOf(roleData ?? [], "Choose a role")
-        .required(),
-      moduleId: yup
-        .mixed()
-        .oneOf(moduleData ?? [], "Choose a module")
-        .required(),
-      serviceId: yup
-        .mixed()
-        .oneOf(serviceData ?? [], "Choose a service")
-        .required(),
-    })
-    .required();
-
-  // role submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    reset,
-    formState: { errors },
-  } = useForm({
-    resolver: yupResolver(role_wise_menu_schema),
-  });
-
-  const onSubmit = (data) => {
-    setUrl(`RoleId=${data.roleId}&ServiceId=${data.serviceId}`);
-    // if (serviceId) {
-    //   serviceUpdateMutate({
-    //     id: serviceId,
-    //     moduleId: parseInt(data.moduleId),
-    //     serviceName: data.serviceName,
-    //   });
-    // } else {
-    //   serviceAddMutate({
-    //     moduleId: parseInt(data.moduleId),
-    //     serviceName: data.serviceName,
-    //   });
-    // }
-  };
-
-  // service update handler
-  const serviceUpdateHandler = (id) => {
-    reset();
-    setServiceId(id);
-  };
-
   return (
     <Fragment>
       <PageTitle activeMenu="Menu" motherMenu="Security" pageContent="Menu" />
@@ -187,12 +124,7 @@ const RoleWiseMenu = () => {
             </div>
             <div className="card-body">
               <div className="form-validation">
-                <form
-                  className="form-valide"
-                  action="#"
-                  method="post"
-                  onSubmit={handleSubmit(onSubmit)}
-                >
+                <form className="form-valide" action="#" method="post">
                   <div className="row">
                     <div className="col-xl-6">
                       <div className="form-group mb-3 row">
@@ -208,7 +140,7 @@ const RoleWiseMenu = () => {
                             className="form-select"
                             id="val-roleId"
                             name="val-roleId"
-                            {...register("roleId")}
+                            // {...register("roleId")}
                             onChange={(e) => {
                               setRoleId(e.target.value);
                               setModuleId("");
@@ -220,20 +152,11 @@ const RoleWiseMenu = () => {
                               Please select role
                             </option>
                             {roles?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={singleService.roleId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}
                           </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.roleId?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
@@ -260,20 +183,11 @@ const RoleWiseMenu = () => {
                               Please select module
                             </option>
                             {modules?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={singleService.moduleId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}
                           </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.moduleId?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
@@ -286,31 +200,22 @@ const RoleWiseMenu = () => {
                         </label>
                         <div className="col-lg-6">
                           <select
+                            value={serviceId}
                             className=" form-select"
                             id="val-serviceId"
                             name="val-serviceId"
                             // {...register("serviceId")}
                             onChange={(e) => setServiceId(e.target.value)}
-                            value={serviceId}
                           >
                             <option value={""} hidden>
                               Please select service
                             </option>
                             {services?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={singleService.moduleId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}
                           </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.serviceId?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -320,30 +225,30 @@ const RoleWiseMenu = () => {
             </div>
           </div>
         </div>
-        {/* {Boolean(allMenu?.isSuccess) && ( */}
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title col-lg-8">Menu Table</h4>
-            </div>
-            <div className="card-body">
-              <RoleWiseMenuTable
-                allMenu={allMenu}
-                allMenuLoading={allMenuLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-                menuDispatch={menuDispatch}
-                menus={menus}
-                roleId={roleId}
-                serviceId={serviceId}
-              />
+        {Boolean(allMenu?.data?.length) && (
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-flex justify-content-between gap-2">
+                <h4 className="card-title col-lg-8">Menu Table</h4>
+              </div>
+              <div className="card-body">
+                <RoleWiseMenuTable
+                  allMenu={allMenu}
+                  allMenuLoading={allMenuLoading}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                  menuDispatch={menuDispatch}
+                  menus={menus}
+                  roleId={roleId}
+                  serviceId={serviceId}
+                />
+              </div>
             </div>
           </div>
-        </div>
-        {/* )} */}
+        )}
       </div>
     </Fragment>
   );
