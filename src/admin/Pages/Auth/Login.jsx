@@ -42,18 +42,12 @@ const Login = () => {
 
     {
       onSuccess: (response) => {
-        if (response?.data?.isSuccess) {
-          setAccessToken(response?.data?.data?.jwtToken);
-          setRefreshToken(response?.data?.data?.refreshToken);
-          notifySuccess(response?.data?.message);
-        } else if (!response?.data?.isSuccess) {
-          notifyError(response?.data?.message);
-          removeTokens();
-        }
+        setAccessToken(response?.data?.data?.jwtToken);
+        setRefreshToken(response?.data?.data?.refreshToken);
+        notifySuccess(response?.data?.message);
         queryClient.resetQueries();
       },
       onError: (errors) => {
-        // console.log("error", errors);
         removeTokens();
         notifyError(errors.message);
       },

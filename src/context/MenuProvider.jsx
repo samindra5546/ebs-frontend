@@ -43,7 +43,7 @@ const MenuProvider = ({ children }) => {
 
   // get module data by user
   const { data: { data: moduleData = [] } = {} } = useQuery(
-    [`/api/Module/GetUserWiseModule`],
+    [`/api/Module/DropdownForUserWiseModules`],
     {
       cacheTime: 0,
       onSuccess: (module) => {

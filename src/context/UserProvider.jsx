@@ -6,22 +6,16 @@ const UserContext = createContext();
 
 const UserProvider = ({ children }) => {
   const {
-    data: { data: userData = {}, isSuccess = false } = {},
+    data: { data: userData = {} } = {},
     isLoading: userLoading,
     refetch: userRefetch,
   } = useQuery([`/api/User/GetUserInfobyToken`], {
     retry: false,
     refetchOnWindowFocus: false,
     cacheTime: 0,
-    onSuccess: (res) => {
-      if (res.isSuccess) {
-        // toast.success(res.message);
-      } else {
-        // toast.error(res.message);
-      }
-    },
+    onSuccess: (res) => {},
     onError: (e) => {
-      // toast.error("Something Worng!! Please contact with Administrator");
+      toast.error(e.message);
     },
   });
 
@@ -29,7 +23,7 @@ const UserProvider = ({ children }) => {
     // states
     userData,
     userLoading,
-    userFound: Boolean(!userLoading && !!isSuccess),
+    userFound: Boolean(!userLoading && !!userData?.id),
 
     // methods
     userRefetch,
