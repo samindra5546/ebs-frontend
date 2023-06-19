@@ -24,23 +24,16 @@ const CompanyTable = ({
   const { mutate: companyDeleteMutate, isLoading: companyDeleteLoading } =
     useMutation(
       (payload) =>
-        globalAxiosInstance.delete(
-          `/api/Company/Delete?CompanyId=${companyId}`
-        ),
+        globalAxiosInstance.delete(`/api/Company/Delete/${companyId}`),
 
       {
         enabled: !!companyId,
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
         },
         onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+          notifyError(errors.response.data.message);
         },
       }
     );
@@ -89,13 +82,12 @@ const CompanyTable = ({
           </thead>
 
           <tbody>
-            {allcompanies?.data?.data?.map(
-              ({ companyName, organizationName, id }, i) => (
-                <tr key={i}>
-                  <th className="text-center">{(page - 1) * size + (i + 1)}</th>
-                  <td>{companyName}</td>
-                  <td>{organizationName}</td>
-                  {/* <td>
+            {allcompanies?.map(({ name, organizationName, id }, i) => (
+              <tr key={i}>
+                <th className="text-center">{(page - 1) * size + (i + 1)}</th>
+                <td>{name}</td>
+                <td>{organizationName}</td>
+                {/* <td>
                     {isActive ? (
                       <div className="d-flex align-items-center">
                         <i className="fa fa-circle text-success me-1"></i>{" "}
@@ -108,31 +100,30 @@ const CompanyTable = ({
                       </div>
                     )}
                   </td> */}
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
+                <td>
+                  <div className="d-flex gap-1 justify-content-center">
+                    <button
+                      onClick={() => companyUpdateHandler(id)}
+                      className="btn btn-primary shadow btn-xs sharp me-1"
+                    >
+                      <i className="fas fa-pencil-alt"></i>
+                    </button>
+                    {Boolean(companyDeleteLoading && companyId === id) ? (
+                      <Loader companyDeleteLoading />
+                    ) : (
                       <button
-                        onClick={() => companyUpdateHandler(id)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
+                        className="btn btn-danger shadow btn-xs sharp"
+                        onClick={() => {
+                          companyDeleteHandler(id);
+                        }}
                       >
-                        <i className="fas fa-pencil-alt"></i>
+                        <i className="fa fa-trash"></i>
                       </button>
-                      {Boolean(companyDeleteLoading && companyId === id) ? (
-                        <Loader companyDeleteLoading />
-                      ) : (
-                        <button
-                          className="btn btn-danger shadow btn-xs sharp"
-                          onClick={() => {
-                            companyDeleteHandler(id);
-                          }}
-                        >
-                          <i className="fa fa-trash"></i>
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              )
-            )}
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
           </tbody>
         </Table>
       )}

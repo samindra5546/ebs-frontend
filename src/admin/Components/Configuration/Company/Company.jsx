@@ -23,18 +23,13 @@ const Company = () => {
 
   const { isLoading: allCompaniesLoading, refetch } = useQuery(
     [
-      `/api/Company/GetAll?CompanyName=${companyName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Company/GetAll?Name=${companyName}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
       cacheTime: 0,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setAllCompanies(res);
-        } else {
-          setCompanyName("");
-          toast.error(res.message);
-        }
+        setAllCompanies(res.data.data);
       },
       onError: (error) => {
         console.log(error);
@@ -48,20 +43,16 @@ const Company = () => {
     isLoading: allOrganizationsLoading,
     data: { data: organizations = [] } = {},
   } = useQuery(
-    [`/api/Organization/DropdownForOrganization`],
+    [`/api/Organization/DropdownForOrganizations`],
 
     {
       cacheTime: 0,
       onSuccess: (res = []) => {
-        if (res.isSuccess) {
-          setAllOrganizations(res);
-        } else {
-          toast.error(res.message);
-        }
+        setAllOrganizations(res);
       },
       onError: (error) => {
         console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
@@ -70,7 +61,7 @@ const Company = () => {
   let organizationData = organizations?.map((item = {}) => `${item?.id}`);
   const company_schema = yup
     .object({
-      companyName: yup.string().required("Company is required"),
+      name: yup.string().required("Company name is required"),
       organizationId: yup
         .mixed()
         .oneOf(organizationData ?? [], "Choose a organization")
@@ -84,17 +75,12 @@ const Company = () => {
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        reset();
+        refetch();
       },
       onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+        notifyError(errors.response.data.message);
       },
     }
   );
@@ -103,21 +89,15 @@ const Company = () => {
   const { mutate: companyUpdateMutate, isLoading: companyUpdateLoading } =
     useMutation(
       (payload) => globalAxiosInstance.put("/api/Company/Update", payload),
-
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-            reset();
-            setCompanyId("");
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
+          setCompanyId("");
         },
         onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+          notifyError(errors.response.data.message);
         },
       }
     );
@@ -137,7 +117,7 @@ const Company = () => {
     if (companyId) {
       companyUpdateMutate({
         id: companyId,
-        companyName: data.companyName,
+        name: data.name,
         organizationId: parseInt(data.organizationId),
       });
     } else {
@@ -152,21 +132,16 @@ const Company = () => {
 
   // getting single company
   const { isLoading: singleCompanyLoading } = useQuery(
-    [`/api/Company/Get?CompanyId=${companyId}`, companyId],
+    [`/api/Company/Get/${companyId}`, companyId],
 
     {
       enabled: !!companyId,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setValue("companyName", res.data.companyName);
-          setValue("organizationId", `${res.data.organizationId}`);
-        } else {
-          toast.error(res.message);
-        }
+        setValue("name", res.data.name);
+        setValue("organizationId", `${res.data.organizationId}`);
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
@@ -212,11 +187,11 @@ const Company = () => {
                             id="val-company-name"
                             name="val-company-name"
                             placeholder="Enter company name"
-                            {...register("companyName")}
+                            {...register("name")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.companyName?.message}
+                              {errors.name?.message}
                             </p>
                           )}
                         </div>
