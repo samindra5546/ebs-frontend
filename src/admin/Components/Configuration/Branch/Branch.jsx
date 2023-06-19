@@ -47,7 +47,7 @@ const Branch = () => {
     isLoading: allOrganizationLoading,
     data: { data: organiazation = [] } = {},
   } = useQuery(
-    [`/api/Organization/DropdownForOrganization`],
+    [`/api/Organization/DropdownForOrganizations`],
 
     {
       cacheTime: 0,
@@ -67,19 +67,12 @@ const Branch = () => {
   //getting company
   const { isLoading: allCompanyLoading, data: { data: company = [] } = {} } =
     useQuery(
-      [`/api/Company/DropdownForCompanies?OrganizationId=${orgId}`, orgId],
+      [`/api/Company/DropdownForCompaniesByOrganizationId/${orgId}`, orgId],
       {
         enabled: !!orgId,
-        onSuccess: (res) => {
-          if (!res?.isSuccess) {
-            //   setAllCompany(res);
-            // } else {
-            toast.error(res.message);
-          }
-        },
+        onSuccess: () => {},
         onError: (error) => {
-          console.log(error);
-          toast.error("Unexpected Error");
+          toast.error(error.response.data.message);
         },
       }
     );
@@ -87,13 +80,9 @@ const Branch = () => {
   //branch create validation schema
   let organiazationData = organiazation?.map((item = {}) => `${item?.id}`);
   let companyData = company?.map((item = {}) => `${item?.id}`);
-  const service_schema = yup
+  const branch_schema = yup
     .object({
       branchName: yup.string().required("Branch name is required"),
-      organizationId: yup
-        .mixed()
-        .oneOf(organiazationData ?? [], "Choose a organiazation")
-        .required(),
       companyId: yup
         .mixed()
         .oneOf(companyData ?? [], "Choose a company")
@@ -153,7 +142,7 @@ const Branch = () => {
     reset,
     formState: { errors },
   } = useForm({
-    resolver: yupResolver(service_schema),
+    resolver: yupResolver(branch_schema),
   });
 
   const onSubmit = (data) => {
@@ -261,7 +250,6 @@ const Branch = () => {
                           htmlFor="val-modulename"
                         >
                           Organization Name
-                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -285,11 +273,6 @@ const Branch = () => {
                               </option>
                             ))}
                           </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.companyId?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                       <div className="form-group mb-3 row">

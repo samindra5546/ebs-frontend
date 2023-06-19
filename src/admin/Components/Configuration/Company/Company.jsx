@@ -12,6 +12,7 @@ import CompanyTable from "./CompanyTable";
 const Company = () => {
   const [companyId, setCompanyId] = useState("");
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
 
   // getting company data
   const [page, setPage] = useState(1);
@@ -107,6 +108,7 @@ const Company = () => {
     register,
     handleSubmit,
     setValue,
+    setFocus,
     reset,
     formState: { errors },
   } = useForm({
@@ -139,6 +141,11 @@ const Company = () => {
       onSuccess: (res) => {
         setValue("name", res.data.name);
         setValue("organizationId", `${res.data.organizationId}`);
+        setFocus("name");
+        window.scrollTo({
+          behavior: "smooth",
+          top: inputFormRef.current?.offsetTop,
+        });
       },
       onError: (error) => {
         toast.error(error.response.data.message);
@@ -182,6 +189,7 @@ const Company = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
+                            ref={inputFormRef}
                             type="text"
                             className="form-control"
                             id="val-company-name"

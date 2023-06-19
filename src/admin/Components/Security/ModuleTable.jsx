@@ -24,22 +24,16 @@ const ModuleTable = ({
   // Module Delete mutation
   const { mutate: moduleDeleteMutate, isLoading: moduleDeleteLoading } =
     useMutation(
-      (payload) =>
-        globalAxiosInstance.delete(`/api/Module/Delete?ModuleId=${moduleId}`),
+      (payload) => globalAxiosInstance.delete(`/api/Module/Delete/${moduleId}`),
 
       {
         enabled: !!moduleId,
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
         },
         onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+          notifyError(errors.response.data.message);
         },
       }
     );
@@ -82,40 +76,34 @@ const ModuleTable = ({
           </thead>
 
           <tbody>
-            {allModules?.data?.data?.map(
-              ({ moduleName, id: module_id }, idx) => (
-                <tr key={idx}>
-                  <th className="text-center">
-                    {(page - 1) * size + (idx + 1)}
-                  </th>
-                  <td>{moduleName}</td>
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
+            {allModules?.map(({ name, id: module_id }, idx) => (
+              <tr key={idx}>
+                <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
+                <td>{name}</td>
+                <td>
+                  <div className="d-flex gap-1 justify-content-center">
+                    <button
+                      onClick={() => moduleUpdateHandler(module_id)}
+                      className="btn btn-primary shadow btn-xs sharp me-1"
+                    >
+                      <i className="fas fa-pencil-alt"></i>
+                    </button>
+                    {Boolean(moduleDeleteLoading && moduleId === module_id) ? (
+                      <Loader moduleDeleteLoading />
+                    ) : (
                       <button
-                        onClick={() => moduleUpdateHandler(module_id)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
+                        className="btn btn-danger shadow btn-xs sharp"
+                        onClick={() => {
+                          moduleDeleteHandler(module_id);
+                        }}
                       >
-                        <i className="fas fa-pencil-alt"></i>
+                        <i className="fa fa-trash"></i>
                       </button>
-                      {Boolean(
-                        moduleDeleteLoading && moduleId === module_id
-                      ) ? (
-                        <Loader moduleDeleteLoading />
-                      ) : (
-                        <button
-                          className="btn btn-danger shadow btn-xs sharp"
-                          onClick={() => {
-                            moduleDeleteHandler(module_id);
-                          }}
-                        >
-                          <i className="fa fa-trash"></i>
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              )
-            )}
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
           </tbody>
         </Table>
       )}
