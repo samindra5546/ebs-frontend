@@ -75,18 +75,13 @@ const Roles = () => {
 
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-            reset();
-            setRoleId("");
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
+          setRoleId("");
         },
-        onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+        onError: ({ response }) => {
+          notifyError(response.data.message);
         },
       }
     );
@@ -121,26 +116,21 @@ const Roles = () => {
 
   // getting single role
   const { isLoading: singleRoleLoading } = useQuery(
-    [`/api/Role/Get?RoleId=${roleId}`, roleId],
+    [`/api/Role/Get/${roleId}`, roleId],
 
     {
       enabled: !!roleId,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setValue("name", res.data.name);
+        setValue("name", res.data.name);
 
-          setFocus("name");
-          window.scrollTo({
-            behavior: "smooth",
-            top: inputFormRef.current?.offsetTop,
-          });
-        } else {
-          toast.error(res.message);
-        }
+        setFocus("name");
+        window.scrollTo({
+          behavior: "smooth",
+          top: inputFormRef.current?.offsetTop,
+        });
       },
-      onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+      onError: ({ response }) => {
+        toast.error(response?.data?.message);
       },
     }
   );

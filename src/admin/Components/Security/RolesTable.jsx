@@ -23,22 +23,16 @@ const RolesTable = ({
   // role Delete mutation
   const { mutate: roleDeleteMutate, isLoading: roleDeleteLoading } =
     useMutation(
-      (payload) =>
-        globalAxiosInstance.delete(`/api/Role/Delete?RoleId=${roleId}`),
+      (payload) => globalAxiosInstance.delete(`/api/Role/Delete/${roleId}`),
 
       {
         enabled: !!roleId,
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
         },
-        onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+        onError: ({ response }) => {
+          notifyError(response.data.message);
         },
       }
     );
