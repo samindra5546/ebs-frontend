@@ -750,11 +750,6 @@
   resolved "https://registry.yarnpkg.com/@fontsource-variable/open-sans/-/open-sans-5.0.4.tgz#c65b4478088e44141885ee7ba0d49e172069bf37"
   integrity sha512-J0kjck5IzXDf5z3T0MljdWs3fNhOzGzP1AYwmkXtQ9QL8iKvrTDlLvf3erPIyUSqs6YDtQyWrz3yloQt7gLpYg==
 
-"@fontsource/material-icons@^5.0.3":
-  version "5.0.3"
-  resolved "https://registry.yarnpkg.com/@fontsource/material-icons/-/material-icons-5.0.3.tgz#2f387f6184289689ee85257fb36143c99ccb14c2"
-  integrity sha512-mDfny3FhZtbxA/YXw1NLDS38VT+RjTaDulbRZUEhqMz5jhLZUCbND2KLLvXAdIColLCZ90fqVStBPu3cYAnE2Q==
-
 "@fontsource/poppins@^5.0.3":
   version "5.0.3"
   resolved "https://registry.yarnpkg.com/@fontsource/poppins/-/poppins-5.0.3.tgz#f4afa9aa5f491731decee76111c9b9622a9b7924"

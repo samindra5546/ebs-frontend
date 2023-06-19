@@ -599,10 +599,10 @@
           }
 
           &:hover {
-            padding-left: 4.2rem;
+            // padding-left: 4.2rem;
 
             @include custommq($max: 78.125rem) {
-              padding-left: 3.3rem;
+              // padding-left: 3.3rem;
             }
 
             &:before {
@@ -643,12 +643,14 @@
       outline-width: 0;
       color: #737b8b;
       text-decoration: none;
+      margin-bottom: 2px;
 
       @include respond("phone-land") {
         padding: 0.625rem 1.25rem;
       }
 
-      &.active-link {
+      &.active-link,
+      &:hover {
         background: rgba(255, 255, 255, 0.15) !important;
         border-radius: 0.625rem;
       }
