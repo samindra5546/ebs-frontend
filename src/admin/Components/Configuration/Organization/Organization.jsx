@@ -21,18 +21,13 @@ const Organization = () => {
 
   const { isLoading: allOrganizationsLoading, refetch } = useQuery(
     [
-      `/api/Organization/GetAll?OrganizationName=${organizationName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Organization/GetAll?Name=${organizationName}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
       cacheTime: 0,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setAllOrganizations(res);
-        } else {
-          setOrganizationName("");
-          toast.error(res.message);
-        }
+        setAllOrganizations(res.data.data);
       },
       onError: (error) => {
         console.log(error);
@@ -44,7 +39,7 @@ const Organization = () => {
   //organization create schema
   const org_schema = yup
     .object({
-      organizationName: yup.string().required("Organization is required"),
+      name: yup.string().required("Organization name  required"),
     })
     .required();
 
@@ -54,17 +49,13 @@ const Organization = () => {
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        reset();
+        refetch();
+        setOrganizationId("");
       },
       onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+        notifyError(errors.response.data.message);
       },
     }
   );
@@ -75,18 +66,13 @@ const Organization = () => {
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          refetch();
-          reset();
-          setOrganizationId("");
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        reset();
+        refetch();
+        setOrganizationId("");
       },
       onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+        notifyError(errors.response.data.message);
       },
     }
   );
@@ -106,7 +92,7 @@ const Organization = () => {
     if (organizationId) {
       orgUpdateMutate({
         id: organizationId,
-        organizationName: data.organizationName,
+        name: data.name,
       });
     } else {
       orgAddMutate(data);
@@ -120,16 +106,12 @@ const Organization = () => {
 
   // getting single organization
   const { isLoading: singleOrgLoading } = useQuery(
-    [`/api/Organization/Get?OrganizationId=${organizationId}`, organizationId],
+    [`/api/Organization/Get/${organizationId}`, organizationId],
 
     {
       enabled: !!organizationId,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setValue("organizationName", res.data.organizationName);
-        } else {
-          toast.error(res.message);
-        }
+        setValue("name", res.data.name);
       },
       onError: (error) => {
         console.log(error);
@@ -179,11 +161,11 @@ const Organization = () => {
                             id="val-orgname"
                             name="val-orgname"
                             placeholder="Enter organization name"
-                            {...register("organizationName")}
+                            {...register("name")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.organizationName?.message}
+                              {errors.name?.message}
                             </p>
                           )}
                         </div>

@@ -23,19 +23,13 @@ const OrganizationTable = ({
   // organization Delete mutation
   const { mutate: orgDeleteMutate, isLoading: orgDeleteLoading } = useMutation(
     (payload) =>
-      globalAxiosInstance.delete(
-        `/api/Organization/Delete?OrganizationId=${orgId}`
-      ),
+      globalAxiosInstance.delete(`/api/Organization/Delete/${orgId}`),
 
     {
       enabled: !!orgId,
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        refetch();
       },
       onError: (errors) => {
         console.log("error", errors);
@@ -85,12 +79,11 @@ const OrganizationTable = ({
           </thead>
 
           <tbody>
-            {allOrganizations?.data?.data?.map(
-              ({ organizationName, isActive, id }, i) => (
-                <tr key={i}>
-                  <th className="text-center">{(page - 1) * size + (i + 1)}</th>
-                  <td>{organizationName}</td>
-                  {/* <td>
+            {allOrganizations?.map(({ name, isActive, id }, i) => (
+              <tr key={i}>
+                <th className="text-center">{(page - 1) * size + (i + 1)}</th>
+                <td>{name}</td>
+                {/* <td>
                     {isActive ? (
                       <div className="d-flex align-items-center">
                         <i className="fa fa-circle text-success me-1"></i>{" "}
@@ -103,31 +96,30 @@ const OrganizationTable = ({
                       </div>
                     )}
                   </td> */}
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
+                <td>
+                  <div className="d-flex gap-1 justify-content-center">
+                    <button
+                      onClick={() => organizationUpdateHandler(id)}
+                      className="btn btn-primary shadow btn-xs sharp me-1"
+                    >
+                      <i className="fas fa-pencil-alt"></i>
+                    </button>
+                    {Boolean(orgDeleteLoading && orgId === id) ? (
+                      <Loader orgDeleteLoading />
+                    ) : (
                       <button
-                        onClick={() => organizationUpdateHandler(id)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
+                        className="btn btn-danger shadow btn-xs sharp"
+                        onClick={() => {
+                          orgDeleteHandler(id);
+                        }}
                       >
-                        <i className="fas fa-pencil-alt"></i>
+                        <i className="fa fa-trash"></i>
                       </button>
-                      {Boolean(orgDeleteLoading && orgId === id) ? (
-                        <Loader orgDeleteLoading />
-                      ) : (
-                        <button
-                          className="btn btn-danger shadow btn-xs sharp"
-                          onClick={() => {
-                            orgDeleteHandler(id);
-                          }}
-                        >
-                          <i className="fa fa-trash"></i>
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              )
-            )}
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
           </tbody>
         </Table>
       )}
