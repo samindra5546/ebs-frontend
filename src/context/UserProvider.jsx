@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { createContext, useContext } from "react";
-import { toast } from "react-toastify";
 
 const UserContext = createContext();
 
@@ -15,7 +14,7 @@ const UserProvider = ({ children }) => {
     cacheTime: 0,
     onSuccess: (res) => {},
     onError: (e) => {
-      toast.error(e.message);
+      // toast.error(e.message);
     },
   });
 
