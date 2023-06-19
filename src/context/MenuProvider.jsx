@@ -59,7 +59,7 @@ const MenuProvider = ({ children }) => {
 
   // get services data by module id
   const { data: { data: servicesData = [] } = {} } = useQuery(
-    [`/api/Service/GetUserWiseServiceByModuleId?moduleId=${moduleId}`],
+    [`/api/Service/DropdownForServicesByUserAndModuleId/${moduleId}`],
     {
       enabled: Boolean(moduleId),
       onSuccess: (service) => {

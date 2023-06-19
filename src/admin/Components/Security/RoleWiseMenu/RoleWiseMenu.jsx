@@ -18,7 +18,7 @@ const RoleWiseMenu = () => {
   const [url, setUrl] = useState("");
   const searchRef = useRef(null);
   const { menuDispatch, menus } = useMenuLogicHandler();
-  console.log(menus);
+  console.log(menus, "menus");
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
@@ -35,7 +35,7 @@ const RoleWiseMenu = () => {
     data: allMenu = {},
   } = useQuery(
     [
-      `/api/RoleWiseMenu/roleWiseMenu?RoleId=${roleId}&ServiceId=${serviceId}&PageNumber=${page}&PageSize=1000`,
+      `/api/RoleWiseMenu/GetAll?RoleId=${roleId}&ServiceId=${serviceId}&PageNumber=${page}&PageSize=1000`,
       serviceId,
     ],
 
@@ -55,6 +55,7 @@ const RoleWiseMenu = () => {
       },
     }
   );
+  console.log(allMenu, "allMenu");
 
   //getting Roles
   const { isLoading: allRoleLoading, data: { data: roles = [] } = {} } =
@@ -100,7 +101,7 @@ const RoleWiseMenu = () => {
   //getting Services
   const { isLoading: allServiceLoading, data: { data: services = [] } = {} } =
     useQuery(
-      [`/api/Service/ServiceDrodownByModuleId?ModuleId=${moduleId}`, moduleId],
+      [`/api/Service/DropdownForServicesByModuleId/${moduleId}`, moduleId],
 
       {
         cacheTime: 0,
@@ -319,30 +320,30 @@ const RoleWiseMenu = () => {
             </div>
           </div>
         </div>
-        {Boolean(allMenu?.isSuccess) && (
-          <div className="col-lg-12">
-            <div className="card">
-              <div className="card-header d-flex justify-content-between gap-2">
-                <h4 className="card-title col-lg-8">Menu Table</h4>
-              </div>
-              <div className="card-body">
-                <RoleWiseMenuTable
-                  allMenu={allMenu}
-                  allMenuLoading={allMenuLoading}
-                  page={page}
-                  setPage={setPage}
-                  size={size}
-                  setSize={setSize}
-                  refetch={refetch}
-                  menuDispatch={menuDispatch}
-                  menus={menus}
-                  roleId={roleId}
-                  serviceId={serviceId}
-                />
-              </div>
+        {/* {Boolean(allMenu?.isSuccess) && ( */}
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title col-lg-8">Menu Table</h4>
+            </div>
+            <div className="card-body">
+              <RoleWiseMenuTable
+                allMenu={allMenu}
+                allMenuLoading={allMenuLoading}
+                page={page}
+                setPage={setPage}
+                size={size}
+                setSize={setSize}
+                refetch={refetch}
+                menuDispatch={menuDispatch}
+                menus={menus}
+                roleId={roleId}
+                serviceId={serviceId}
+              />
             </div>
           </div>
-        )}
+        </div>
+        {/* )} */}
       </div>
     </Fragment>
   );
