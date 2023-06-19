@@ -21,7 +21,7 @@ const RoleWiseMenuTable = ({
   serviceId,
 }) => {
   const [open, setOpen] = useState(false);
-
+console.log(allMenu); 
   const remainMenuList = menus?.filter(
     (menu) => menu.isAdd || menu.isUpdate || menu.isView || menu.isDelete
   );
@@ -83,14 +83,14 @@ const RoleWiseMenuTable = ({
           ) : (
             menus.map(
               (
-                { menuText, isAdd, isUpdate, isView, isDelete, menuId },
+                { menuName, isAdd, isUpdate, isView, isDelete, menuId },
                 idx
               ) => (
                 <tr key={idx}>
                   <th className="text-center">
                     {(page - 1) * size + (idx + 1)}
                   </th>
-                  <td>{menuText}</td>
+                  <td>{menuName}</td>
                   <td className="text-center">
                     <input
                       id="isAdd"
