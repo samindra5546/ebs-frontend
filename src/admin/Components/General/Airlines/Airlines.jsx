@@ -65,9 +65,6 @@ const Airlines = () => {
       },
     }
   );
-
-  console.log(allAirlines?.data);
-
   // Post Mutation
   const { mutate: airlinePostMutation, isLoading: airlinePostLoading } =
     useMutation(
@@ -246,7 +243,7 @@ const Airlines = () => {
                           <ImageDropzone
                             control={control}
                             lenghtInfo={"(Width: 50px X Height: 50px)"}
-                            aspectRatioInfo={"50/25"}
+                            aspectRatioInfo={"300/120"}
                             // widthInfo={"350px"}
                             imageWidth={"50px"}
                             imageHeight={"50px"}

@@ -37,7 +37,7 @@ const ImageDropzone = ({
               >
                 <input {...getInputProps()} />
                 {!!value ? (
-                  <div className="dropzone__preview">
+                  <div className="dropzone__preview ">
                     <img
                       src={
                         typeof value === "string"
@@ -49,8 +49,7 @@ const ImageDropzone = ({
                         aspectRatio: aspectRatioInfo,
                         width: imageWidth,
                         height: imageHeight,
-                        inset: 0,
-                        margin: "auto",
+                        objectFit: "contain",
                       }}
                     />
                     <button
@@ -63,14 +62,22 @@ const ImageDropzone = ({
                 ) : (
                   <div className="dropzone__selector">
                     <p className="text-primary ">
-                      Drag and drop your image here..
+                      Drag and drop your image here...
                     </p>
-                    <p className="text-primary ">{lenghtInfo}</p>
+                    <p
+                      className="text-primary "
+                      style={{
+                        fontSize: "12px",
+                        fontStyle: "italic",
+                      }}
+                    >
+                      {lenghtInfo}
+                    </p>
 
                     <button
                       type="button"
                       onClick={open}
-                      className="btn btn-primary mt-2"
+                      className="btn btn-primary mt-2 choose-image-dzone-btn"
                     >
                       Choose image
                     </button>
