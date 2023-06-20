@@ -265,7 +265,7 @@ const Coupon = () => {
                             className="form-select"
                             id="val-paymentMethodType"
                             name="val-paymentMethodType"
-                            defaultValue={""}
+                            defaultValue={singleCoupon.roleId}
                           >
                             <option value={""}>
                               Please Select Payment Method Type
@@ -274,7 +274,6 @@ const Coupon = () => {
                               <option
                                 value={id}
                                 key={id}
-                                selected={singleCoupon.roleId === id}
                               >
                                 {name}
                               </option>
@@ -295,18 +294,14 @@ const Coupon = () => {
                             className="form-select"
                             id="val-paymentMethodId"
                             name="val-paymentMethodId"
-                            defaultValue={""}
+                            defaultValue={singleCoupon.paymentMethodId}
                             {...register("paymentMethodId")}
                           >
                             <option value={""}>
                               Please Select Payment Method
                             </option>
                             {paymentMethodType?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={singleCoupon.paymentMethodId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}

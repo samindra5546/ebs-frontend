@@ -289,11 +289,7 @@ const Supplier = () => {
                               Select a type{" "}
                             </option>
                             {supplierType?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                // selected={singleSupplier.supplierTypeId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}
@@ -327,11 +323,7 @@ const Supplier = () => {
                               Select One{" "}
                             </option>
                             {currency?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                // selected={singleSupplier.currencyId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}

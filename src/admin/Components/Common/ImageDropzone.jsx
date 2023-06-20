@@ -3,11 +3,19 @@ import Dropzone from "react-dropzone";
 import { Controller } from "react-hook-form";
 import { sizeOfFile } from "../../utils/helperUtils";
 
-const ImageDropzone = ({ control }) => {
+const ImageDropzone = ({
+  control,
+  lenghtInfo,
+  widthInfo,
+  aspectRatioInfo,
+  registerName,
+  imageWidth,
+  imageHeight,
+}) => {
   return (
     <Controller
       control={control}
-      name="image"
+      name={registerName}
       render={({ field: { onChange, value }, formState: { errors } }) => (
         <Fragment>
           <Dropzone
@@ -21,6 +29,10 @@ const ImageDropzone = ({ control }) => {
               <div
                 {...getRootProps({
                   className: "dropzone col-lg-10",
+                  style: {
+                    aspectRatio: aspectRatioInfo,
+                    width: widthInfo,
+                  },
                 })}
               >
                 <input {...getInputProps()} />
@@ -33,6 +45,13 @@ const ImageDropzone = ({ control }) => {
                           : URL.createObjectURL(value)
                       }
                       alt=""
+                      style={{
+                        aspectRatio: aspectRatioInfo,
+                        width: imageWidth,
+                        height: imageHeight,
+                        inset: 0,
+                        margin: "auto",
+                      }}
                     />
                     <button
                       className="dropzone__preview__remove"
@@ -46,6 +65,7 @@ const ImageDropzone = ({ control }) => {
                     <p className="text-primary ">
                       Drag and drop your image here..
                     </p>
+                    <p className="text-primary ">{lenghtInfo}</p>
 
                     <button
                       type="button"
@@ -65,7 +85,7 @@ const ImageDropzone = ({ control }) => {
             </p>
           )}
           {!!errors && (
-            <p className="text-danger m-0">{errors.image?.message}</p>
+            <p className="text-danger m-0">{errors[registerName]?.message}</p>
           )}
         </Fragment>
       )}

@@ -1,52 +1,54 @@
 .dropzone {
-    border: 2px dashed #9568FF !important;
-    aspect-ratio: 350/150;
-    border-radius: 0.625rem;
-    background: repeating-linear-gradient(45deg,
-            rgba(128, 128, 128, 0.1),
-            rgba(128, 128, 128, 0.1) 10px,
-            rgba(128, 128, 128, 0.03) 10px,
-            rgba(128, 128, 128, 0.03) 20px);
+  border: 2px dashed #9568ff !important;
+  //   aspect-ratio: 350/150;
+  border-radius: 0.625rem;
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(128, 128, 128, 0.1),
+    rgba(128, 128, 128, 0.1) 10px,
+    rgba(128, 128, 128, 0.03) 10px,
+    rgba(128, 128, 128, 0.03) 20px
+  );
 
-    p {
-        margin: unset;
+  p {
+    margin: unset;
+  }
+
+  img {
+    width: 100%;
+    border-radius: 0.6rem;
+    // aspect-ratio: 350/150;
+  }
+
+  &__selector {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+  }
+
+  &__preview {
+    position: relative;
+
+    &__remove {
+      position: absolute;
+      top: 0px;
+      right: 0px;
+      background-color: rgba(255, 255, 255, 0.8);
+      border-radius: 50px;
+
+      :hover {
+        background-color: #eb5757;
+        border-radius: 50px;
+        color: white;
+      }
+
+      i {
+        display: block;
+        font-size: 18px;
+        padding: 2px;
+      }
     }
-
-    img {
-        width: 100%;
-        border-radius: 0.6rem;
-        aspect-ratio: 350/150;
-    }
-
-    &__selector {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        height: 100%;
-    }
-
-    &__preview {
-        position: relative;
-
-        &__remove {
-            position: absolute;
-            top: 0px;
-            right: 0px;
-            background-color: rgba(255, 255, 255, 0.8);
-            border-radius: 50px;
-
-            :hover {
-                background-color: #eb5757;
-                border-radius: 50px;
-                color: white;
-            }
-
-            i {
-                display: block;
-                font-size: 18px;
-                padding: 2px;
-            }
-        }
-    }
+  }
 }

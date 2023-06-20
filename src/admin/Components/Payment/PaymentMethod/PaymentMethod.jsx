@@ -220,20 +220,14 @@ const PaymentMethod = () => {
                             className="form-select"
                             id="val-payment-method-type"
                             name="val-payment-method-type"
-                            defaultValue={""}
+                            defaultValue={singlePaymentMethod.paymentMethodId}
                             {...register("paymentMethodTypeId")}
                           >
                             <option value={""}>
                               Please select payment method type
                             </option>
                             {paymentMethodTypes?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={
-                                  singlePaymentMethod.paymentMethodId === id
-                                }
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}

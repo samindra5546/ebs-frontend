@@ -8,12 +8,19 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import AirlinesTable from "./AirlinesTable";
+import ImageDropzone from "../../Common/ImageDropzone";
 
 //Airline create schema
 const airline_schema = yup
   .object({
     name: yup.string().required("Airline Name is required"),
     code: yup.string().required("Airline Code is required"),
+    airlineIcon: yup
+      .mixed()
+      .required("Icon is required")
+      .test("fileSize", "The file is too large", (value) => {
+        return value?.size <= 1000000;
+      }),
   })
   .required();
 
@@ -34,9 +41,13 @@ const Airlines = () => {
     setValue,
     setFocus,
     reset,
+    control,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(airline_schema),
+    defaultValues: {
+      airlineIcon: undefined,
+    },
   });
 
   // Airline List Query
@@ -221,6 +232,26 @@ const Airlines = () => {
                           >
                             Reset
                           </button>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-xl-6">
+                      {/* image */}
+                      <div className="form-group mb-3 row">
+                        <label className="col-lg-4 col-form-label">
+                          Airlines Icon
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-8">
+                          <ImageDropzone
+                            control={control}
+                            lenghtInfo={"(Width: 50px X Height: 50px)"}
+                            aspectRatioInfo={"50/25"}
+                            // widthInfo={"350px"}
+                            imageWidth={"50px"}
+                            imageHeight={"50px"}
+                            registerName={"airlineIcon"}
+                          />
                         </div>
                       </div>
                     </div>

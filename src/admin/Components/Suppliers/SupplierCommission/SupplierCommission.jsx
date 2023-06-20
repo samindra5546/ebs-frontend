@@ -274,11 +274,7 @@ const SupplierCommission = () => {
                               Select a type{" "}
                             </option>
                             {suppliersType?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                // selected={singleSupplier.supplierTypeId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}
@@ -312,11 +308,7 @@ const SupplierCommission = () => {
                               Select One{" "}
                             </option>
                             {suppliers?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                // selected={singleSupplier.currencyId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}
@@ -350,11 +342,7 @@ const SupplierCommission = () => {
                               Select One{" "}
                             </option>
                             {commissionType?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                // selected={singleSupplier.currencyId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}

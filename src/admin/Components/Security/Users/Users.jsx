@@ -310,18 +310,14 @@ const Users = () => {
                             className="form-select"
                             id="val-roleId"
                             name="val-roleId"
-                            defaultValue={""}
+                            defaultValue={singleUser.roleId}
                             {...register("roleId")}
                           >
                             <option value={""} hidden>
                               Please Select Role
                             </option>
                             {roles?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                // selected={singleUser.roleId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}
