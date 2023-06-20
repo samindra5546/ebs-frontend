@@ -91,6 +91,21 @@ const MenuActionModal = ({
       }
     );
 
+  // menu delete mutation
+  const { mutate: deleteMenuMutation, isLoading: deleteMenuLoading } =
+    useMutation(
+      () => globalAxiosInstance.delete(`/api/Menu/Delete/${nodeId}`),
+      {
+        onSuccess: ({ data }) => {
+          notifySuccess(data?.message);
+          handleClose();
+        },
+        onError: ({ response }) => {
+          notifyError(response?.data?.message ?? "Something went wrong");
+        },
+      }
+    );
+
   const handleFormSubmit = (data) => {
     data["serviceId"] = serviceId;
 
@@ -227,6 +242,27 @@ const MenuActionModal = ({
               </div>
             </div>
           </form>
+        );
+
+      case "delete":
+        return (
+          <div>
+            <p className="mb-0">
+              Are you sure you want to delete{" "}
+              <strong>{menuAction?.title} ?</strong>
+            </p>
+            <p className="text-danger fw-bold fs-5">
+              This action cannot be undone!
+            </p>
+            <div className="d-flex gap-2 justify-content-end">
+              <button className="btn btn-primary" onClick={deleteMenuMutation}>
+                {deleteMenuLoading ? "Deleting Menu..." : "Delete Menu"}
+              </button>
+              <button onClick={handleClose} className="btn btn-danger">
+                Cancel
+              </button>
+            </div>
+          </div>
         );
 
       default:

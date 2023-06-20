@@ -40,18 +40,20 @@ const ReactTreeView = ({ treeData = [], contextActions = [] }) => {
               //
             }}
           >
-            {contextActions?.map((item) => {
-              return (
-                <Dropdown.Item
-                  as="li"
-                  key={item?.title}
-                  onClick={() => item?.action(menuNode)}
-                  className={`${menuNode[item?.hideFor] ? "d-none" : ""}`}
-                >
-                  {item?.title}
-                </Dropdown.Item>
-              );
-            })}
+            {contextActions?.map(
+              ({ title = "", action = () => null, hideCheck = () => null }) => {
+                return (
+                  <Dropdown.Item
+                    as="li"
+                    key={title}
+                    onClick={() => action(menuNode)}
+                    className={`${hideCheck(menuNode) ? "d-none" : ""}`}
+                  >
+                    {title}
+                  </Dropdown.Item>
+                );
+              }
+            )}
           </Dropdown.Menu>
         </Dropdown>
       )}

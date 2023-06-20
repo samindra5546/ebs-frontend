@@ -3,6 +3,7 @@ import React, { Fragment, useState } from "react";
 import { toast } from "react-toastify";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import ReactTreeView from "../../SharedLayouts/ReactTreeView/ReactTreeView";
+import { notifyError } from "../../SharedLayouts/Toaster";
 import MenuActionModal from "./MenuActionModal";
 
 const convertToTreeNode = (data = [], parentKey = 0) => {
@@ -43,9 +44,8 @@ const Menus = () => {
           toast.error(res.message);
         }
       },
-      onError: (error) => {
-        // console.log(error);
-        toast.error("Unexpected Error");
+      onError: ({ response }) => {
+        notifyError(response.data.message);
       },
     }
   );
@@ -56,16 +56,8 @@ const Menus = () => {
 
     {
       enabled: !!moduleId,
-      onSuccess: (res = []) => {
-        if (res.isSuccess) {
-          //
-        } else {
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        // console.log(error);
-        toast.error("Unexpected Error");
+      onError: ({ response }) => {
+        notifyError(response.data.message);
       },
     }
   );
@@ -84,7 +76,7 @@ const Menus = () => {
   const contextActions = [
     {
       title: "Add",
-      hideFor: "isLeaf",
+      hideCheck: (node) => !!node?.isLeaf,
       action: (node) => {
         node["action"] = "add";
         setMenuActionType(node);
@@ -99,6 +91,7 @@ const Menus = () => {
     },
     {
       title: "Delete",
+      hideCheck: (node) => !!node?.children?.length,
       action: (node) => {
         node["action"] = "delete";
         setMenuActionType(node);

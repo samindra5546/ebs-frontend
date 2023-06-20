@@ -37,6 +37,7 @@ const RolesTable = ({
         },
       }
     );
+
   const roleDeleteHandler = (id) => {
     // setOpen(true);
     if (id) {
