@@ -24,22 +24,15 @@ const AirlinesTable = ({
   // Delete mutation
   const { mutate: airlineDeleteMutation, isLoading: airlineDeleteLoading } =
     useMutation(
-      () =>
-        globalAxiosInstance.delete(
-          `/api/Airline/Delete?AirlineId=${airlineId}`
-        ),
+      () => globalAxiosInstance.delete(`/api/Airline/Delete/${airlineId}`),
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            Swal.fire("Deleted!", "Your file has been deleted.", "success");
-            // notifySuccess(response.data.message);
-            refetch();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          Swal.fire("Deleted!", "Entry has been deleted.", "success");
+          // notifySuccess(response.data.message);
+          refetch();
         },
-        onError: (errors) => {
-          notifyError(errors.message);
+        onError: ({ response }) => {
+          notifyError(response.data.message);
         },
       }
     );
