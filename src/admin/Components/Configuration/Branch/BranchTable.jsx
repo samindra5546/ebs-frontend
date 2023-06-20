@@ -98,18 +98,30 @@ const BranchTable = ({
               </tr>
             )}
             {allBranch?.data?.data?.map(
-              ({ name, companyName, id: branch_id }, idx) => (
+              (
+                {
+                  name,
+                  companyName,
+                  email,
+                  contactnumber,
+                  facebookUrl,
+                  instagramUrl,
+                  youTubeUrl,
+                  id: branch_id,
+                },
+                idx
+              ) => (
                 <tr key={idx}>
                   <th className="text-center">
                     {(page - 1) * size + (idx + 1)}
                   </th>
                   <td>{name}</td>
                   <td>{companyName}</td>
-                  <td>Email</td>
-                  <td>Contact Number</td>
-                  <td>Facebook</td>
-                  <td>Instagram</td>
-                  <td>Youtube</td>
+                  <td>{email}</td>
+                  <td>{contactnumber}</td>
+                  <td>{facebookUrl}</td>
+                  <td>{instagramUrl}</td>
+                  <td>{youTubeUrl}</td>
                   <td>
                     <div className="d-flex gap-1 justify-content-center">
                       <button

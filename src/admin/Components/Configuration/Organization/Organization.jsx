@@ -8,6 +8,7 @@ import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import OrganizationTable from "./OrganizationTable";
+import { set } from "nprogress";
 
 const Organization = () => {
   const [organizationId, setOrganizationId] = useState("");
@@ -88,6 +89,7 @@ const Organization = () => {
     setValue,
     setFocus,
     reset,
+    clearErrors,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(org_schema),
@@ -115,6 +117,7 @@ const Organization = () => {
     {
       enabled: !!organizationId,
       onSuccess: (res) => {
+        clearErrors();
         setValue("name", res.data.name);
         setFocus("name");
         window.scrollTo({
@@ -130,6 +133,7 @@ const Organization = () => {
 
   //search handler
   const searchHandler = () => {
+    setPage(1);
     setOrganizationName(searchRef.current.value);
   };
 

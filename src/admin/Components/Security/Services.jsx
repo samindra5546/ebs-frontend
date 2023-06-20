@@ -8,6 +8,7 @@ import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import { toast } from "react-toastify";
 import ServiceTable from "./ServiceTable";
+import { set } from "nprogress";
 
 const Services = () => {
   const [moduleId, setModuleId] = useState("");
@@ -112,6 +113,7 @@ const Services = () => {
     setValue,
     setFocus,
     reset,
+    clearErrors,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(service_schema),
@@ -142,6 +144,7 @@ const Services = () => {
     {
       enabled: !!serviceId,
       onSuccess: (res) => {
+        clearErrors();
         setValue("name", res.data.name);
         setValue("moduleId", `${res.data.moduleId}`);
         setSingleService(res.data);
@@ -159,6 +162,7 @@ const Services = () => {
 
   //search handler
   const searchHandler = () => {
+    setPage(1);
     setServiceName(searchRef.current.value);
   };
 
