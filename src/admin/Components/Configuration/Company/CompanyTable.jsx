@@ -3,9 +3,10 @@ import React, { useState } from "react";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import Loader from "../../SharedLayouts/Loader";
-import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import { Table } from "react-bootstrap";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import Swal from "sweetalert2";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 
 const CompanyTable = ({
   allcompanies,
@@ -16,8 +17,9 @@ const CompanyTable = ({
   companyUpdateHandler,
   allCompaniesLoading,
   refetch,
+  reset,
+  setCompanyId: setCompanyIdFromParent,
 }) => {
-  const [open, setOpen] = useState(false);
   const [companyId, setCompanyId] = useState("");
 
   // compnay Delete mutation
@@ -25,12 +27,13 @@ const CompanyTable = ({
     useMutation(
       (payload) =>
         globalAxiosInstance.delete(`/api/Company/Delete/${companyId}`),
-
       {
         enabled: !!companyId,
         onSuccess: (response) => {
-          notifySuccess(response.data.message);
+          Swal.fire("Deleted!", `${response.data.message}`, "success");
           refetch();
+          reset();
+          setCompanyIdFromParent("");
         },
         onError: (errors) => {
           notifyError(errors.response.data.message);
@@ -38,25 +41,18 @@ const CompanyTable = ({
       }
     );
   const companyDeleteHandler = (id) => {
-    // eslint-disable-next-line no-restricted-globals
-    // const confirmed = confirm("Are you sure to delete?");
-    setOpen(true);
     if (id) {
-      setCompanyId(id);
-    } else {
-      setCompanyId("");
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setCompanyId(id);
+          companyDeleteMutate();
+        }
+      });
     }
   };
 
   return (
     <>
-      {open && (
-        <ConfirmModal
-          msg={"Are you sure to delete this?"}
-          setOpen={setOpen}
-          mutate={companyDeleteMutate}
-        />
-      )}
       {Boolean(allCompaniesLoading) ? (
         <Loader allCompaniesLoading />
       ) : (

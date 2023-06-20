@@ -505,6 +505,8 @@ const Branch = () => {
                 setSize={setSize}
                 branchUpdateHandler={branchUpdateHandler}
                 refetch={refetch}
+                reset={reset}
+                setBranchId={setBranchId}
               />
             </div>
           </div>

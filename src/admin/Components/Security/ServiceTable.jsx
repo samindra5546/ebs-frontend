@@ -4,8 +4,9 @@ import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { useMutation } from "@tanstack/react-query";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import Loader from "../SharedLayouts/Loader";
-import ConfirmModal from "../SharedLayouts/ConfirmModal";
 import ReactPagination from "../SharedLayouts/ReactPagination";
+import Swal from "sweetalert2";
+import { deleteConfirmation } from "../../helper/deleteConfirmation";
 
 const ServiceTable = ({
   allServices,
@@ -17,7 +18,6 @@ const ServiceTable = ({
   allServicesLoading,
   refetch,
 }) => {
-  const [open, setOpen] = useState(false);
   const [serviceId, setServiceId] = useState("");
 
   // service Delete mutation
@@ -25,11 +25,10 @@ const ServiceTable = ({
     useMutation(
       (payload) =>
         globalAxiosInstance.delete(`/api/Service/Delete/${serviceId}`),
-
       {
         enabled: !!serviceId,
         onSuccess: (response) => {
-          notifySuccess(response.data.message);
+          Swal.fire("Deleted!", `${response.data.message}`, "success");
           refetch();
         },
         onError: (errors) => {
@@ -38,13 +37,13 @@ const ServiceTable = ({
       }
     );
   const serviceDeleteHandler = (id) => {
-    // eslint-disable-next-line no-restricted-globals
-    // const confirmed = confirm("Are you sure to delete?");
-    setOpen(true);
     if (id) {
-      setServiceId(id);
-    } else {
-      setServiceId("");
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setServiceId(id);
+          serviceDeleteMutate();
+        }
+      });
     }
   };
 

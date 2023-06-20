@@ -3,10 +3,11 @@ import { Table } from "react-bootstrap";
 
 import { useMutation } from "@tanstack/react-query";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifyError } from "../../SharedLayouts/Toaster";
 import Loader from "../../SharedLayouts/Loader";
-import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import Swal from "sweetalert2";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 
 const BranchTable = ({
   allBranch,
@@ -17,52 +18,41 @@ const BranchTable = ({
   branchUpdateHandler,
   allBranchLoading,
   refetch,
+  reset,
+  setBranchId: setBranchIdFromParent,
 }) => {
-  const [open, setOpen] = useState(false);
   const [branchId, setBranchId] = useState("");
 
   // service Delete mutation
   const { mutate: branchDeleteMutate, isLoading: branchDeleteLoading } =
     useMutation(
-      (payload) =>
-        globalAxiosInstance.delete(`/api/Branch/Delete?BranchId=${branchId}`),
-
+      (payload) => globalAxiosInstance.delete(`/api/Branch/Delete/${branchId}`),
       {
         enabled: !!branchId,
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          Swal.fire("Deleted!", `${response.data.message}`, "success");
+          refetch();
+          reset();
+          setBranchIdFromParent("");
         },
         onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+          notifyError(errors.response.data.message);
         },
       }
     );
   const branchDeleteHandler = (id) => {
-    // eslint-disable-next-line no-restricted-globals
-    // const confirmed = confirm("Are you sure to delete?");
-    setOpen(true);
     if (id) {
-      setBranchId(id);
-    } else {
-      setBranchId("");
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setBranchId(id);
+          branchDeleteMutate();
+        }
+      });
     }
   };
 
   return (
     <>
-      {open && (
-        <ConfirmModal
-          msg={"Are you sure to delete this?"}
-          setOpen={setOpen}
-          mutate={branchDeleteMutate}
-        />
-      )}
       {Boolean(allBranchLoading) ? (
         <Loader allBranchLoading />
       ) : (

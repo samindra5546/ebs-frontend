@@ -3,9 +3,10 @@ import React, { useState } from "react";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import Loader from "../../SharedLayouts/Loader";
-import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import { Table } from "react-bootstrap";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import Swal from "sweetalert2";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 
 const OrganizationTable = ({
   allOrganizations,
@@ -16,8 +17,9 @@ const OrganizationTable = ({
   organizationUpdateHandler,
   allOrganizationsLoading,
   refetch,
+  reset,
+  setOrganizationId,
 }) => {
-  const [open, setOpen] = useState(false);
   const [orgId, setOrgId] = useState("");
 
   // organization Delete mutation
@@ -28,35 +30,29 @@ const OrganizationTable = ({
     {
       enabled: !!orgId,
       onSuccess: (response) => {
-        notifySuccess(response.data.message);
+        Swal.fire("Deleted!", `${response.data.message}`, "success");
         refetch();
+        reset();
+        setOrganizationId("");
       },
       onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+        notifyError(errors.response.data.message);
       },
     }
   );
   const orgDeleteHandler = (id) => {
-    // eslint-disable-next-line no-restricted-globals
-    // const confirmed = confirm("Are you sure to delete?");
-    setOpen(true);
     if (id) {
-      setOrgId(id);
-    } else {
-      setOrgId("");
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setOrgId(id);
+          orgDeleteMutate();
+        }
+      });
     }
   };
 
   return (
     <>
-      {open && (
-        <ConfirmModal
-          msg={"Are you sure to delete this?"}
-          setOpen={setOpen}
-          mutate={orgDeleteMutate}
-        />
-      )}
       {Boolean(allOrganizationsLoading) ? (
         <Loader allOrganizationsLoading />
       ) : (

@@ -253,6 +253,8 @@ const Modules = () => {
                 moduleUpdateHandler={moduleUpdateHandler}
                 allModulesLoading={allModulesLoading}
                 refetch={refetch}
+                reset={reset}
+                setModuleId={setModuleId}
               />
             </div>
           </div>

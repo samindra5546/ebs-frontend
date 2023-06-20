@@ -249,6 +249,8 @@ const Organization = () => {
                 organizationUpdateHandler={organizationUpdateHandler}
                 allOrganizationsLoading={allOrganizationsLoading}
                 refetch={refetch}
+                reset={reset}
+                setOrganizationId={setOrganizationId}
               />
             </div>
           </div>

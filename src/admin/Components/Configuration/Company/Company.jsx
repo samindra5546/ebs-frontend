@@ -309,6 +309,8 @@ const Company = () => {
                 companyUpdateHandler={companyUpdateHandler}
                 allCompaniesLoading={allCompaniesLoading}
                 refetch={refetch}
+                reset={reset}
+                setCompanyId={setCompanyId}
               />
             </div>
           </div>

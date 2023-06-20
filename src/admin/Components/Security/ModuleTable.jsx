@@ -2,11 +2,11 @@ import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { useMutation } from "@tanstack/react-query";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import { notifyError } from "../SharedLayouts/Toaster";
 import Loader from "../SharedLayouts/Loader";
-import ConfirmModal from "../SharedLayouts/ConfirmModal";
 import ReactPagination from "../SharedLayouts/ReactPagination";
-// import "bootstrap/dist/css/bootstrap.min.css";
+import Swal from "sweetalert2";
+import { deleteConfirmation } from "../../helper/deleteConfirmation";
 
 const ModuleTable = ({
   allModules,
@@ -17,20 +17,22 @@ const ModuleTable = ({
   moduleUpdateHandler,
   allModulesLoading,
   refetch,
+  reset,
+  setModuleId: setModuleIdFromParent,
 }) => {
-  const [open, setOpen] = useState(false);
   const [moduleId, setModuleId] = useState("");
 
   // Module Delete mutation
   const { mutate: moduleDeleteMutate, isLoading: moduleDeleteLoading } =
     useMutation(
       (payload) => globalAxiosInstance.delete(`/api/Module/Delete/${moduleId}`),
-
       {
         enabled: !!moduleId,
         onSuccess: (response) => {
-          notifySuccess(response.data.message);
+          Swal.fire("Deleted!", `${response.data.message}`, "success");
           refetch();
+          reset();
+          setModuleIdFromParent("");
         },
         onError: (errors) => {
           notifyError(errors.response.data.message);
@@ -38,25 +40,18 @@ const ModuleTable = ({
       }
     );
   const moduleDeleteHandler = (id) => {
-    // eslint-disable-next-line no-restricted-globals
-    // const confirmed = confirm("Are you sure to delete?");
-    setOpen(true);
     if (id) {
-      setModuleId(id);
-    } else {
-      setModuleId("");
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setModuleId(id);
+          moduleDeleteMutate();
+        }
+      });
     }
   };
 
   return (
     <>
-      {open && (
-        <ConfirmModal
-          msg={"Are you sure to delete this?"}
-          setOpen={setOpen}
-          mutate={moduleDeleteMutate}
-        />
-      )}
       {Boolean(allModulesLoading) ? (
         <Loader allModulesLoading />
       ) : (
