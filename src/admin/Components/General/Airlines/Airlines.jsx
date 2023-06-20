@@ -55,8 +55,6 @@ const Airlines = () => {
     }
   );
 
-  console.log(allAirlines?.data);
-
   // Post Mutation
   const { mutate: airlinePostMutation, isLoading: airlinePostLoading } =
     useMutation(
