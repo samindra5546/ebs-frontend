@@ -28,7 +28,7 @@ const Organization = () => {
     {
       cacheTime: 0,
       onSuccess: (res) => {
-        setAllOrganizations(res.data.data);
+        setAllOrganizations(res);
       },
       onError: (error) => {
         toast.error(error.response.data.message);

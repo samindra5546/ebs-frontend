@@ -82,12 +82,13 @@ const CompanyTable = ({
           </thead>
 
           <tbody>
-            {allcompanies?.map(({ name, organizationName, id }, i) => (
-              <tr key={i}>
-                <th className="text-center">{(page - 1) * size + (i + 1)}</th>
-                <td>{name}</td>
-                <td>{organizationName}</td>
-                {/* <td>
+            {allcompanies?.data?.data?.map(
+              ({ name, organizationName, id }, i) => (
+                <tr key={i}>
+                  <th className="text-center">{(page - 1) * size + (i + 1)}</th>
+                  <td>{name}</td>
+                  <td>{organizationName}</td>
+                  {/* <td>
                     {isActive ? (
                       <div className="d-flex align-items-center">
                         <i className="fa fa-circle text-success me-1"></i>{" "}
@@ -100,30 +101,31 @@ const CompanyTable = ({
                       </div>
                     )}
                   </td> */}
-                <td>
-                  <div className="d-flex gap-1 justify-content-center">
-                    <button
-                      onClick={() => companyUpdateHandler(id)}
-                      className="btn btn-primary shadow btn-xs sharp me-1"
-                    >
-                      <i className="fas fa-pencil-alt"></i>
-                    </button>
-                    {Boolean(companyDeleteLoading && companyId === id) ? (
-                      <Loader companyDeleteLoading />
-                    ) : (
+                  <td>
+                    <div className="d-flex gap-1 justify-content-center">
                       <button
-                        className="btn btn-danger shadow btn-xs sharp"
-                        onClick={() => {
-                          companyDeleteHandler(id);
-                        }}
+                        onClick={() => companyUpdateHandler(id)}
+                        className="btn btn-primary shadow btn-xs sharp me-1"
                       >
-                        <i className="fa fa-trash"></i>
+                        <i className="fas fa-pencil-alt"></i>
                       </button>
-                    )}
-                  </div>
-                </td>
-              </tr>
-            ))}
+                      {Boolean(companyDeleteLoading && companyId === id) ? (
+                        <Loader companyDeleteLoading />
+                      ) : (
+                        <button
+                          className="btn btn-danger shadow btn-xs sharp"
+                          onClick={() => {
+                            companyDeleteHandler(id);
+                          }}
+                        >
+                          <i className="fa fa-trash"></i>
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              )
+            )}
           </tbody>
         </Table>
       )}

@@ -79,23 +79,10 @@ const OrganizationTable = ({
           </thead>
 
           <tbody>
-            {allOrganizations?.map(({ name, isActive, id }, i) => (
+            {allOrganizations?.data?.data?.map(({ name, id }, i) => (
               <tr key={i}>
                 <th className="text-center">{(page - 1) * size + (i + 1)}</th>
                 <td>{name}</td>
-                {/* <td>
-                    {isActive ? (
-                      <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-success me-1"></i>{" "}
-                        Active
-                      </div>
-                    ) : (
-                      <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-danger me-1"></i>{" "}
-                        Inactive
-                      </div>
-                    )}
-                  </td> */}
                 <td>
                   <div className="d-flex gap-1 justify-content-center">
                     <button

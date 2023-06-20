@@ -30,7 +30,7 @@ const Company = () => {
     {
       cacheTime: 0,
       onSuccess: (res) => {
-        setAllCompanies(res.data.data);
+        setAllCompanies(res);
       },
       onError: (error) => {
         console.log(error);

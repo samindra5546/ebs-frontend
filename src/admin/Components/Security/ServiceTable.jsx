@@ -24,23 +24,16 @@ const ServiceTable = ({
   const { mutate: serviceDeleteMutate, isLoading: serviceDeleteLoading } =
     useMutation(
       (payload) =>
-        globalAxiosInstance.delete(
-          `/api/Service/Delete?ServiceId=${serviceId}`
-        ),
+        globalAxiosInstance.delete(`/api/Service/Delete/${serviceId}`),
 
       {
         enabled: !!serviceId,
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
         },
         onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+          notifyError(errors.response.data.message);
         },
       }
     );

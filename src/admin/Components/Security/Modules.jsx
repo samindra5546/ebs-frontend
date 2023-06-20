@@ -28,7 +28,7 @@ const Modules = () => {
     {
       cacheTime: 0,
       onSuccess: (res) => {
-        setAllModules(res.data.data);
+        setAllModules(res);
       },
       onError: (error) => {
         console.log(error);

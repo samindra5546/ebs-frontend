@@ -100,7 +100,7 @@ const BranchTable = ({
           </thead>
 
           <tbody>
-            {allBranch?.map(
+            {allBranch?.data?.data?.map(
               ({ name, companyName, id: branch_id }, idx) => (
                 <tr key={idx}>
                   <th className="text-center">

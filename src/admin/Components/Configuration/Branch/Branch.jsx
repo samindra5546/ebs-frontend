@@ -35,7 +35,7 @@ const Branch = () => {
     {
       cacheTime: 0,
       onSuccess: (res) => {
-        setAllBranch(res.data.data);
+        setAllBranch(res);
       },
       onError: (error) => {
         toast.error(error.response.data.message);

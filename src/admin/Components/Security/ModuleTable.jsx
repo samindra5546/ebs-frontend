@@ -76,7 +76,7 @@ const ModuleTable = ({
           </thead>
 
           <tbody>
-            {allModules?.map(({ name, id: module_id }, idx) => (
+            {allModules?.data?.data?.map(({ name, id: module_id }, idx) => (
               <tr key={idx}>
                 <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
                 <td>{name}</td>
