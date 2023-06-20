@@ -159,25 +159,27 @@ const MenuActionModal = ({
             </div>
           );
         })}
-        <div className="form-group mb-3 row align-items-center">
-          <label className="col-lg-4 col-form-label" htmlFor="val-isLeaf">
-            Leaf Status
-            <span className="text-danger">&nbsp;*</span>
-          </label>
-          <div className="col-lg-6">
-            <div className="form-check">
-              <input
-                id="val-isLeaf"
-                className="form-check-input"
-                type="checkbox"
-                {...register("isLeaf")}
-              />
-              <label htmlFor="isLeaf" className="form-check-label">
-                Is Leaf
-              </label>
+        {!Boolean(editMenuNode?.data?.id && menuAction?.children?.length) && (
+          <div className="form-group mb-3 row align-items-center">
+            <label className="col-lg-4 col-form-label" htmlFor="val-isLeaf">
+              Leaf Status
+              <span className="text-danger">&nbsp;*</span>
+            </label>
+            <div className="col-lg-6">
+              <div className="form-check">
+                <input
+                  id="val-isLeaf"
+                  className="form-check-input"
+                  type="checkbox"
+                  {...register("isLeaf")}
+                />
+                <label htmlFor="isLeaf" className="form-check-label">
+                  Is Leaf
+                </label>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
     );
   });
