@@ -39,7 +39,6 @@ const Login = () => {
 
   const { mutate, isLoading: loginLoading } = useMutation(
     (payload) => basicAxiosInstance.post("/api/Login/user-login", payload),
-
     {
       onSuccess: (response) => {
         setAccessToken(response?.data?.data?.jwtToken);
@@ -49,7 +48,7 @@ const Login = () => {
       },
       onError: (errors) => {
         removeTokens();
-        notifyError(errors.message);
+        notifyError(errors.response.data.message);
       },
     }
   );

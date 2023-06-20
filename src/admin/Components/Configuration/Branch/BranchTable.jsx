@@ -90,6 +90,13 @@ const BranchTable = ({
           </thead>
 
           <tbody>
+            {allBranch?.data?.data?.length === 0 && (
+              <tr>
+                <td colSpan={9} className="text-center text-danger ">
+                  No data found
+                </td>
+              </tr>
+            )}
             {allBranch?.data?.data?.map(
               ({ name, companyName, id: branch_id }, idx) => (
                 <tr key={idx}>
@@ -133,30 +140,32 @@ const BranchTable = ({
           </tbody>
         </Table>
       )}
-      <div className="d-flex gap-2 justify-content-between align-items-center">
-        <div>
-          <select
-            defaultValue=""
-            name="page"
-            id="page"
-            className="form-select"
-            onChange={(e) => {
-              setSize(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value={10}>10</option>
-            <option value={20}>20</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
+      {allBranch?.data?.data?.length > 0 && (
+        <div className="d-flex gap-2 justify-content-between align-items-center">
+          <div>
+            <select
+              defaultValue=""
+              name="page"
+              id="page"
+              className="form-select"
+              onChange={(e) => {
+                setSize(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
+          <ReactPagination
+            currentPage={page}
+            setCurrentPage={setPage}
+            totalPages={allBranch?.data?.totalPages}
+          />
         </div>
-        <ReactPagination
-          currentPage={page}
-          setCurrentPage={setPage}
-          totalPages={allBranch?.data?.totalPages}
-        />
-      </div>
+      )}
     </>
   );
 };

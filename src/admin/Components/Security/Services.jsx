@@ -293,7 +293,7 @@ const Services = () => {
               <h4 className="card-title">Services List</h4>
               <div className="d-flex gap-2 justify-content-end">
                 <input
-                  type="text"
+                  type="search"
                   className="form-control"
                   id="val-search"
                   name="val-search"
@@ -319,6 +319,8 @@ const Services = () => {
                 setSize={setSize}
                 serviceUpdateHandler={serviceUpdateHandler}
                 refetch={refetch}
+                reset={reset}
+                setServiceId={setServiceId}
               />
             </div>
           </div>

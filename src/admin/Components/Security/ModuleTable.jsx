@@ -71,12 +71,19 @@ const ModuleTable = ({
           </thead>
 
           <tbody>
+            {allModules?.data?.data?.length === 0 && (
+              <tr>
+                <td colSpan={3} className="text-center text-danger ">
+                  No data found
+                </td>
+              </tr>
+            )}
             {allModules?.data?.data?.map(({ name, id: module_id }, idx) => (
               <tr key={idx}>
                 <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
                 <td>{name}</td>
                 <td>
-                  <div className="d-flex gap-1 justify-content-center">
+                  <div className="d-flex gap-1 justify-content-center h4">
                     <button
                       onClick={() => moduleUpdateHandler(module_id)}
                       className="btn btn-primary shadow btn-xs sharp me-1"
@@ -102,30 +109,32 @@ const ModuleTable = ({
           </tbody>
         </Table>
       )}
-      <div className="d-flex gap-2 justify-content-between align-items-center">
-        <div>
-          <select
-            defaultValue=""
-            name="page"
-            id="page"
-            className="form-select"
-            onChange={(e) => {
-              setSize(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value={10}>10</option>
-            <option value={20}>20</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
+      {allModules?.data?.data?.length > 0 && (
+        <div className="d-flex gap-2 justify-content-between align-items-center">
+          <div>
+            <select
+              defaultValue=""
+              name="page"
+              id="page"
+              className="form-select"
+              onChange={(e) => {
+                setSize(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
+          <ReactPagination
+            currentPage={page}
+            setCurrentPage={setPage}
+            totalPages={allModules?.data?.totalPages}
+          />
         </div>
-        <ReactPagination
-          currentPage={page}
-          setCurrentPage={setPage}
-          totalPages={allModules?.data?.totalPages}
-        />
-      </div>
+      )}
     </>
   );
 };

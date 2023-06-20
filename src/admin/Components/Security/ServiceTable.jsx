@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { useMutation } from "@tanstack/react-query";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import { notifyError } from "../SharedLayouts/Toaster";
 import Loader from "../SharedLayouts/Loader";
 import ReactPagination from "../SharedLayouts/ReactPagination";
 import Swal from "sweetalert2";
@@ -17,6 +17,8 @@ const ServiceTable = ({
   serviceUpdateHandler,
   allServicesLoading,
   refetch,
+  reset,
+  setServiceId: setServiceIdFromParent,
 }) => {
   const [serviceId, setServiceId] = useState("");
 
@@ -30,6 +32,8 @@ const ServiceTable = ({
         onSuccess: (response) => {
           Swal.fire("Deleted!", `${response.data.message}`, "success");
           refetch();
+          reset();
+          setServiceIdFromParent("");
         },
         onError: (errors) => {
           notifyError(errors.response.data.message);
@@ -49,13 +53,6 @@ const ServiceTable = ({
 
   return (
     <>
-      {open && (
-        <ConfirmModal
-          msg={"Are you sure to delete this?"}
-          setOpen={setOpen}
-          mutate={serviceDeleteMutate}
-        />
-      )}
       {Boolean(allServicesLoading) ? (
         <Loader allServicesLoading />
       ) : (
@@ -78,6 +75,13 @@ const ServiceTable = ({
           </thead>
 
           <tbody>
+            {allServices?.data?.data?.length === 0 && (
+              <tr>
+                <td colSpan={4} className="text-center text-danger ">
+                  No data found
+                </td>
+              </tr>
+            )}
             {allServices?.data?.data?.map(
               ({ serviceName, moduleName, id: service_id }, idx) => (
                 <tr key={idx}>
@@ -116,30 +120,32 @@ const ServiceTable = ({
           </tbody>
         </Table>
       )}
-      <div className="d-flex gap-2 justify-content-between align-items-center">
-        <div>
-          <select
-            defaultValue=""
-            name="page"
-            id="page"
-            className="form-select"
-            onChange={(e) => {
-              setSize(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value={10}>10</option>
-            <option value={20}>20</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
+      {allServices?.data?.data?.length > 0 && (
+        <div className="d-flex gap-2 justify-content-between align-items-center">
+          <div>
+            <select
+              defaultValue=""
+              name="page"
+              id="page"
+              className="form-select"
+              onChange={(e) => {
+                setSize(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
+          <ReactPagination
+            currentPage={page}
+            setCurrentPage={setPage}
+            totalPages={allServices?.data?.totalPages}
+          />
         </div>
-        <ReactPagination
-          currentPage={page}
-          setCurrentPage={setPage}
-          totalPages={allServices?.data?.totalPages}
-        />
-      </div>
+      )}
     </>
   );
 };

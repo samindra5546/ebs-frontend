@@ -283,7 +283,7 @@ const Company = () => {
               <h4 className="card-title">Companies List</h4>
               <div className="d-flex gap-2 justify-content-end">
                 <input
-                  type="text"
+                  type="search"
                   className="form-control"
                   id="val-search"
                   name="val-search"
