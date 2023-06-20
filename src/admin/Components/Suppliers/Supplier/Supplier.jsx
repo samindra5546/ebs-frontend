@@ -91,7 +91,7 @@ const Supplier = () => {
 
   const supplierSchema = yup
     .object({
-      supplierName: yup.string().required("Supplier name is required"),
+      name: yup.string().required("Supplier name is required"),
       supplierCode: yup.string().required("Supplier code is required"),
       supplierShortCode: yup
         .string()
@@ -179,14 +179,14 @@ const Supplier = () => {
   };
   // getting single service
   const { isLoading: singleSupplierLoading } = useQuery(
-    [`/api/Supplier/Get?SupplierId=${supplierId}`, supplierId],
+    [`/api/Supplier/Get/${supplierId}`, supplierId],
 
     {
       enabled: !!supplierId,
       onSuccess: (res) => {
         if (res.isSuccess) {
-          setValue("supplierName", res.data.supplierName);
-          setValue("supplierDescription", res.data.supplierDescription);
+          setValue("name", res.data.name);
+          setValue("description", res.data.description);
           setValue("isActive", res.data.isActive);
           setValue("supplierTypeId", `${res.data.supplierTypeId}`);
           setValue("currencyId", `${res.data.currencyId}`);
@@ -195,7 +195,7 @@ const Supplier = () => {
           setValue("supplierColorCode", `${res.data.supplierColorCode}`);
           setSingleSupplier(res.data);
 
-          setFocus("supplierName");
+          setFocus("name");
           window.scrollTo({
             behavior: "smooth",
             top: inputFormRef.current?.offsetTop,
@@ -246,7 +246,7 @@ const Supplier = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-supplierName"
+                          htmlFor="val-name"
                         >
                           Supplier Name
                           <span className="text-danger">&nbsp;*</span>
@@ -255,14 +255,14 @@ const Supplier = () => {
                           <input
                             type="text"
                             className="form-control"
-                            id="val-supplierName"
-                            name="val-supplierName"
+                            id="val-name"
+                            name="val-name"
                             placeholder="Enter supplier name"
-                            {...register("supplierName")}
+                            {...register("name")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.supplierName?.message}
+                              {errors.name?.message}
                             </p>
                           )}
                         </div>
@@ -348,7 +348,7 @@ const Supplier = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-supplierDescription"
+                          htmlFor="val-description"
                         >
                           Supplier Description
                           {/* <span className="text-danger">&nbsp;*</span> */}
@@ -356,15 +356,15 @@ const Supplier = () => {
                         <div className="col-lg-6">
                           <textarea
                             className="form-txtarea form-control"
-                            id="val-supplierDescription"
-                            name="val-supplierDescription"
+                            id="val-description"
+                            name="val-description"
                             rows="3"
                             placeholder="Message"
-                            {...register("supplierDescription")}
+                            {...register("description")}
                           ></textarea>
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.supplierDescription?.message}
+                              {errors.description?.message}
                             </p>
                           )}
                         </div>
