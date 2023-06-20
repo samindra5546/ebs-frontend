@@ -78,12 +78,32 @@ const Branch = () => {
   let companyData = company?.map((item = {}) => `${item?.id}`);
   const branch_schema = yup
     .object({
-      name: yup.string().required("Branch name is required"),
+      name: yup
+        .string()
+        .trim()
+        .required("Branch name is required")
+        .max(200, "Branch name can not be more than 200 characters"),
       companyId: yup
         .mixed()
         .oneOf(companyData ?? [], "Choose a company")
         .required(),
-      email: yup.string().email("Must enter valid email"),
+      email: yup.string().trim().email("Must enter valid email"),
+      contactnumber: yup
+        .string()
+        .trim()
+        .max(20, "Contact number can not be more than 20 characters"),
+      facebookUrl: yup
+        .string()
+        .trim()
+        .max(200, "Facebook url can not be more than 200 characters"),
+      instagramUrl: yup
+        .string()
+        .trim()
+        .max(200, "Instagram url can not be more than 200 characters"),
+      youTubeUrl: yup
+        .string()
+        .trim()
+        .max(200, "Youtube url can not be more than 200 characters"),
     })
     .required();
 
@@ -148,7 +168,6 @@ const Branch = () => {
   };
   // service update handler
   const branchUpdateHandler = (id) => {
-    reset();
     setBranchId(id);
   };
   // getting single branch
@@ -336,11 +355,11 @@ const Branch = () => {
                             id="val-contactNo"
                             name="val-contactNo"
                             placeholder="Enter Contact Number"
-                            {...register("contactNo")}
+                            {...register("contactnumber")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.contactNo?.message}
+                              {errors.contactnumber?.message}
                             </p>
                           )}
                         </div>
@@ -359,11 +378,11 @@ const Branch = () => {
                             id="val-facebook"
                             name="val-facebook"
                             placeholder="Enter Facebook url"
-                            {...register("facebook")}
+                            {...register("facebookUrl")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.facebook?.message}
+                              {errors.facebookUrl?.message}
                             </p>
                           )}
                         </div>
@@ -382,11 +401,11 @@ const Branch = () => {
                             id="val-instagram"
                             name="val-instagram"
                             placeholder="Enter instagram url"
-                            {...register("instagram")}
+                            {...register("instagramUrl")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.instagram?.message}
+                              {errors.instagramUrl?.message}
                             </p>
                           )}
                         </div>
@@ -405,11 +424,11 @@ const Branch = () => {
                             id="val-youtube"
                             name="val-youtube"
                             placeholder="Enter youtube url"
-                            {...register("youtube")}
+                            {...register("youTubeUrl")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.youtube?.message}
+                              {errors.youTubeUrl?.message}
                             </p>
                           )}
                         </div>

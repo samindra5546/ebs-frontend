@@ -60,7 +60,11 @@ const Services = () => {
 
   const service_schema = yup
     .object({
-      name: yup.string().required("Service name is required"),
+      name: yup
+        .string()
+        .trim()
+        .required("Service name is required")
+        .max(200, "Service name should be less than 200 characters"),
       moduleId: yup
         .mixed()
         .oneOf(moduleData ?? [], "Choose a module")
@@ -129,7 +133,6 @@ const Services = () => {
   };
   // service update handler
   const serviceUpdateHandler = (id) => {
-    reset();
     setServiceId(id);
   };
   // getting single service

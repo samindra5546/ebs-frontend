@@ -62,7 +62,11 @@ const Company = () => {
   let organizationData = organizations?.map((item = {}) => `${item?.id}`);
   const company_schema = yup
     .object({
-      name: yup.string().required("Company name is required"),
+      name: yup
+        .string()
+        .trim()
+        .required("Company name is required")
+        .max(200, "Company name should be less than 200 characters"),
       organizationId: yup
         .mixed()
         .oneOf(organizationData ?? [], "Choose a organization")
@@ -128,7 +132,6 @@ const Company = () => {
   };
   // company update handler
   const companyUpdateHandler = (id) => {
-    reset();
     setCompanyId(id);
   };
 

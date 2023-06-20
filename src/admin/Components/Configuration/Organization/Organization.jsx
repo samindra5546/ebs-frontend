@@ -39,7 +39,11 @@ const Organization = () => {
   //organization create schema
   const org_schema = yup
     .object({
-      name: yup.string().required("Organization name  required"),
+      name: yup
+        .string()
+        .trim()
+        .required("Organization name  required")
+        .max(200, "Organization name should be less than 200 characters"),
     })
     .required();
 
@@ -101,7 +105,6 @@ const Organization = () => {
   };
   // organization update handler
   const organizationUpdateHandler = (id) => {
-    reset();
     setOrganizationId(id);
   };
 

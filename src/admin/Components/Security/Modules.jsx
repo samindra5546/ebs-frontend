@@ -40,7 +40,11 @@ const Modules = () => {
   //Module create schema
   const module_schema = yup
     .object({
-      name: yup.string().required("Module name is required"),
+      name: yup
+        .string()
+        .trim()
+        .required("Module name is required")
+        .max(200, "Module name should be less than 200 characters"),
     })
     .required();
 
@@ -101,7 +105,6 @@ const Modules = () => {
   };
   // Module update handler
   const moduleUpdateHandler = (id) => {
-    reset();
     setModuleId(id);
   };
   // getting single Module
