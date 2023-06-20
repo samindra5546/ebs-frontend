@@ -20,11 +20,13 @@ const UserTable = ({
   const [open, setOpen] = useState(false);
   const [userId, setUserId] = useState("");
 
+  console.log(allUsers);
+
   // user Delete mutation
   const { mutate: serviceDeleteMutate, isLoading: userDeleteLoading } =
     useMutation(
       (payload) =>
-        globalAxiosInstance.delete(`/api/User/Delete?UserId=${userId}`),
+        globalAxiosInstance.delete(`/api/User/Delete?UserId/${userId}`),
 
       {
         enabled: !!userId,
