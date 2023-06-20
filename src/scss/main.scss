@@ -54,13 +54,6 @@
 
 */
 
-
-
-
-
-
-
-
 ////////////////////
 // Abstracts
 ////////////////////
@@ -69,7 +62,8 @@
 //bootstrap library scss files
 @import "./../vendor/bootstrap/scss/bootstrap.scss";
 
-
+//react-toastify library scss files
+@import "./../vendor/react-toastify/scss/main.scss";
 
 ////////////////////
 // Global
@@ -78,31 +72,25 @@
 
 @import "./preloader";
 
-
 ////////////////////
 // Components
 ////////////////////
 @import "./layout/layout";
-
 
 ////////////////////
 // Components
 ////////////////////
 @import "./components/components";
 
-
 ////////////////////
 // All pages
 ////////////////////
 @import "./pages/pages";
 
-
-
 ////////////////////
 // RTL
 ////////////////////
 @import "./layout/rtl/rtl";
-
 
 ////////////////////
 // Version Color
