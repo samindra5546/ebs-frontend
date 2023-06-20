@@ -62,6 +62,7 @@ const Users = () => {
         .required(),
     })
     .required();
+
   //user update validation schema
   const user_update_schema = yup
     .object({
@@ -141,6 +142,7 @@ const Users = () => {
     reset();
     setUserId(id);
   };
+
   // getting single user
   useQuery(
     [`/api/User/Get/${userId}`, userId],
@@ -279,7 +281,6 @@ const Users = () => {
                             className="form-select"
                             id="val-roleId"
                             name="val-roleId"
-                            defaultValue={singleUser.roleId}
                             {...register("roleId")}
                           >
                             <option value={""} hidden>
