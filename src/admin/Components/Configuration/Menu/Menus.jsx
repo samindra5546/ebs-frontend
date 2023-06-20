@@ -63,15 +63,27 @@ const Menus = () => {
   );
 
   // service wise menu
-  const { data: { data: menuData = [] } = {}, refetch: menuDataRefetch } =
-    useQuery([`/api/Menu/GetAll?serviceId=${serviceId}`], {
+  const { refetch: menuDataRefetch } = useQuery(
+    [`/api/Menu/GetAll?serviceId=${serviceId}`],
+    {
       enabled: !!serviceId,
       onSuccess: ({ data = [] }) => {
         if (data?.length > 0) {
-          setTreeData(convertToTreeNode(data));
+          const rootNode = [
+            {
+              key: "0",
+              title: "Root",
+              isLeaf: false,
+              expanded: true,
+              children: convertToTreeNode(data),
+              icon: <i className="fa-solid fa-folder-tree"></i>,
+            },
+          ];
+          setTreeData(rootNode);
         }
       },
-    });
+    }
+  );
 
   const contextActions = [
     {
@@ -84,6 +96,7 @@ const Menus = () => {
     },
     {
       title: "Edit",
+      hideCheck: (node) => node?.key === "0",
       action: (node) => {
         node["action"] = "edit";
         setMenuActionType(node);
@@ -181,7 +194,7 @@ const Menus = () => {
           </div>
         </div>
 
-        {!!menuData?.length && (
+        {!!treeData?.length && (
           <div className="col-lg-12">
             <div className="row">
               <div className="col-xl-12">

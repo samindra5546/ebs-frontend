@@ -22,13 +22,13 @@ const menuFields = [
     name: "name",
   },
   {
+    title: "Menu Action Path",
+    name: "action",
+  },
+  {
     title: "Menu Order",
     name: "menuOrder",
     type: "number",
-  },
-  {
-    title: "Menu Action Path",
-    name: "action",
   },
 ];
 
@@ -112,7 +112,7 @@ const MenuActionModal = ({
     switch (menuAction?.action) {
       case "add":
         if (!!nodeId) {
-          data["parentId"] = nodeId;
+          data["parentId"] = nodeId === "0" ? null : nodeId;
         }
         addMenuMutation(data);
         break;
@@ -136,13 +136,13 @@ const MenuActionModal = ({
           return (
             <div className="form-group mb-3 row" key={index}>
               <label
-                className="col-lg-4 col-form-label"
+                className="col-lg-5 col-form-label"
                 htmlFor={`val-${menu?.name}`}
               >
                 {menu?.title}
                 <span className="text-danger">&nbsp;*</span>
               </label>
-              <div className="col-lg-8">
+              <div className="col-lg-7">
                 <input
                   type={menu?.type || "text"}
                   className="form-control"
@@ -161,11 +161,11 @@ const MenuActionModal = ({
         })}
         {!Boolean(editMenuNode?.data?.id && menuAction?.children?.length) && (
           <div className="form-group mb-3 row align-items-center">
-            <label className="col-lg-4 col-form-label" htmlFor="val-isLeaf">
+            <label className="col-lg-5 col-form-label" htmlFor="val-isLeaf">
               Leaf Status
               <span className="text-danger">&nbsp;*</span>
             </label>
-            <div className="col-lg-6">
+            <div className="col-lg-7">
               <div className="form-check">
                 <input
                   id="val-isLeaf"
@@ -196,7 +196,7 @@ const MenuActionModal = ({
               <div className="col-xl-12">
                 {renderForm}
                 <div className="form-group mb-3 row gap-2">
-                  <div className="col-lg-8 ms-auto d-flex gap-1">
+                  <div className="col-lg-7 ms-auto d-flex gap-1">
                     <button type="submit" className="btn btn-primary">
                       {addMenuLoading ? "Adding Menu..." : "Add Menu"}
                     </button>

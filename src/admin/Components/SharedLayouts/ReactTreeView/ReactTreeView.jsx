@@ -16,7 +16,6 @@ const ReactTreeView = ({ treeData = [], contextActions = [] }) => {
   return (
     <div className="tree-view">
       <Tree
-        // className="myCls"
         showLine={true}
         selectable={true}
         defaultExpandedKeys={[treeData[0]?.key]}
@@ -25,6 +24,7 @@ const ReactTreeView = ({ treeData = [], contextActions = [] }) => {
         onRightClick={handleContextMenu}
         selectedKeys={[menuNode?.key]}
       />
+
       {!!contextActions?.length && (
         <Dropdown
           show={!!menuNode?.key}
