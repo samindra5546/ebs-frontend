@@ -22,22 +22,17 @@ const Modules = () => {
 
   const { isLoading: allModulesLoading, refetch } = useQuery(
     [
-      `/api/Module/GetAll?ModuleName=${moduleName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Module/GetAll?Name=${moduleName}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
       cacheTime: 0,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setAllModules(res);
-        } else {
-          setModuleName("");
-          toast.error(res.message);
-        }
+        setAllModules(res);
       },
       onError: (error) => {
         console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
@@ -45,7 +40,11 @@ const Modules = () => {
   //Module create schema
   const module_schema = yup
     .object({
-      moduleName: yup.string().required("Module is required"),
+      name: yup
+        .string()
+        .trim()
+        .required("Module name is required")
+        .max(200, "Module name should be less than 200 characters"),
     })
     .required();
 
@@ -55,17 +54,12 @@ const Modules = () => {
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        reset();
+        refetch();
       },
       onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+        notifyError(errors.response.data.message);
       },
     }
   );
@@ -76,18 +70,13 @@ const Modules = () => {
 
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-            reset();
-            setModuleId("");
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
+          setModuleId("");
         },
         onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+          notifyError(errors.response.data.message);
         },
       }
     );
@@ -108,7 +97,7 @@ const Modules = () => {
     if (moduleId) {
       moduleUpdateMutate({
         id: moduleId,
-        moduleName: data.moduleName,
+        name: data.name,
       });
     } else {
       moduleAddMutate(data);
@@ -116,31 +105,24 @@ const Modules = () => {
   };
   // Module update handler
   const moduleUpdateHandler = (id) => {
-    reset();
     setModuleId(id);
   };
   // getting single Module
   useQuery(
-    [`/api/Module/Get?ModuleId=${moduleId}`, moduleId],
+    [`/api/Module/Get/${moduleId}`, moduleId],
 
     {
       enabled: !!moduleId,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setValue("moduleName", res.data.moduleName);
-
-          setFocus("moduleName");
-          window.scrollTo({
-            behavior: "smooth",
-            top: inputFormRef.current?.offsetTop,
-          });
-        } else {
-          toast.error(res.message);
-        }
+        setValue("name", res.data.name);
+        setFocus("name");
+        window.scrollTo({
+          behavior: "smooth",
+          top: inputFormRef.current?.offsetTop,
+        });
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
@@ -192,11 +174,11 @@ const Modules = () => {
                             id="val-modulename"
                             name="val-modulename"
                             placeholder="Enter module name"
-                            {...register("moduleName")}
+                            {...register("name")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.moduleName?.message}
+                              {errors.name?.message}
                             </p>
                           )}
                         </div>
@@ -245,7 +227,7 @@ const Modules = () => {
               <h4 className="card-title">Modules List</h4>
               <div className="d-flex gap-2 justify-content-end">
                 <input
-                  type="text"
+                  type="search"
                   className="form-control"
                   id="val-search"
                   name="val-search"
@@ -271,6 +253,8 @@ const Modules = () => {
                 moduleUpdateHandler={moduleUpdateHandler}
                 allModulesLoading={allModulesLoading}
                 refetch={refetch}
+                reset={reset}
+                setModuleId={setModuleId}
               />
             </div>
           </div>

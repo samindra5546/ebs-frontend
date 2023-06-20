@@ -25,22 +25,16 @@ const Services = () => {
   //getting services data
   const { isLoading: allServicesLoading, refetch } = useQuery(
     [
-      `/api/Service/GetAll?ServiceName=${serviceName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Service/GetAll?Name=${serviceName}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
       cacheTime: 0,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setAllServices(res);
-        } else {
-          setServiceName("");
-          toast.error(res.message);
-        }
+        setAllServices(res);
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
@@ -53,15 +47,10 @@ const Services = () => {
       {
         cacheTime: 0,
         onSuccess: (res = []) => {
-          if (res.isSuccess) {
-            setAllModules(res);
-          } else {
-            toast.error(res.message);
-          }
+          setAllModules(res);
         },
         onError: (error) => {
-          console.log(error);
-          toast.error("Unexpected Error");
+          toast.error(error.response.data.message);
         },
       }
     );
@@ -71,7 +60,11 @@ const Services = () => {
 
   const service_schema = yup
     .object({
-      serviceName: yup.string().required("Service name is required"),
+      name: yup
+        .string()
+        .trim()
+        .required("Service name is required")
+        .max(200, "Service name should be less than 200 characters"),
       moduleId: yup
         .mixed()
         .oneOf(moduleData ?? [], "Choose a module")
@@ -85,17 +78,12 @@ const Services = () => {
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        reset();
+        refetch();
       },
       onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+        notifyError(errors.response.data.message);
       },
     }
   );
@@ -106,18 +94,13 @@ const Services = () => {
 
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-            reset();
-            setServiceId("");
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
+          setServiceId("");
         },
         onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+          notifyError(errors.response.data.message);
         },
       }
     );
@@ -139,44 +122,37 @@ const Services = () => {
       serviceUpdateMutate({
         id: serviceId,
         moduleId: parseInt(data.moduleId),
-        serviceName: data.serviceName,
+        name: data.name,
       });
     } else {
       serviceAddMutate({
         moduleId: parseInt(data.moduleId),
-        serviceName: data.serviceName,
+        name: data.name,
       });
     }
   };
   // service update handler
   const serviceUpdateHandler = (id) => {
-    reset();
     setServiceId(id);
   };
   // getting single service
   const { isLoading: singleServiceLoading } = useQuery(
-    [`/api/Service/Get?ServiceId=${serviceId}`, serviceId],
+    [`/api/Service/Get/${serviceId}`, serviceId],
 
     {
       enabled: !!serviceId,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setValue("serviceName", res.data.serviceName);
-          setValue("moduleId", `${res.data.moduleId}`);
-          setSingleService(res.data);
-
-          setFocus("serviceName");
-          window.scrollTo({
-            behavior: "smooth",
-            top: inputFormRef.current?.offsetTop,
-          });
-        } else {
-          toast.error(res.message);
-        }
+        setValue("name", res.data.name);
+        setValue("moduleId", `${res.data.moduleId}`);
+        setSingleService(res.data);
+        setFocus("name");
+        window.scrollTo({
+          behavior: "smooth",
+          top: inputFormRef.current?.offsetTop,
+        });
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
@@ -228,11 +204,11 @@ const Services = () => {
                             id="val-servicename"
                             name="val-servicename"
                             placeholder="Enter service name"
-                            {...register("serviceName")}
+                            {...register("name")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.serviceName?.message}
+                              {errors.name?.message}
                             </p>
                           )}
                         </div>
@@ -317,7 +293,7 @@ const Services = () => {
               <h4 className="card-title">Services List</h4>
               <div className="d-flex gap-2 justify-content-end">
                 <input
-                  type="text"
+                  type="search"
                   className="form-control"
                   id="val-search"
                   name="val-search"
@@ -343,6 +319,8 @@ const Services = () => {
                 setSize={setSize}
                 serviceUpdateHandler={serviceUpdateHandler}
                 refetch={refetch}
+                reset={reset}
+                setServiceId={setServiceId}
               />
             </div>
           </div>
