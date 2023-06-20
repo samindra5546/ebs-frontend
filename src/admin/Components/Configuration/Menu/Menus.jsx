@@ -28,7 +28,6 @@ const convertToTreeNode = (data = [], parentKey = 0) => {
 const Menus = () => {
   const [moduleId, setModuleId] = useState("");
   const [serviceId, setServiceId] = useState("");
-  const [treeData, setTreeData] = useState([]);
   const [menuActionType, setMenuActionType] = useState({});
 
   //getting modules
@@ -63,27 +62,12 @@ const Menus = () => {
   );
 
   // service wise menu
-  const { refetch: menuDataRefetch } = useQuery(
-    [`/api/Menu/GetAll?serviceId=${serviceId}`],
-    {
+  const { data: { data: menuData = [] } = {}, refetch: menuDataRefetch } =
+    useQuery([`/api/Menu/GetAll?serviceId=${serviceId}`], {
       enabled: !!serviceId,
-      onSuccess: ({ data = [] }) => {
-        if (data?.length > 0) {
-          const rootNode = [
-            {
-              key: "0",
-              title: "Root",
-              isLeaf: false,
-              expanded: true,
-              children: convertToTreeNode(data),
-              icon: <i className="fa-solid fa-folder-tree"></i>,
-            },
-          ];
-          setTreeData(rootNode);
-        }
-      },
-    }
-  );
+    });
+
+  const treeData = convertToTreeNode(menuData);
 
   const contextActions = [
     {
@@ -194,7 +178,7 @@ const Menus = () => {
           </div>
         </div>
 
-        {!!treeData?.length && (
+        {!!serviceId && (
           <div className="col-lg-12">
             <div className="row">
               <div className="col-xl-12">

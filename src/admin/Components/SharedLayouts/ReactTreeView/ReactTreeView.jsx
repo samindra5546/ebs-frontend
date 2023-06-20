@@ -13,14 +13,25 @@ const ReactTreeView = ({ treeData = [], contextActions = [] }) => {
     setMenuNode(node);
   };
 
+  const rootNode = [
+    {
+      key: "0",
+      title: "Root",
+      isLeaf: false,
+      expanded: true,
+      children: treeData,
+      icon: <i className="fa-solid fa-folder-tree"></i>,
+    },
+  ];
+
   return (
     <div className="tree-view">
       <Tree
         showLine={true}
         selectable={true}
-        defaultExpandedKeys={[treeData[0]?.key]}
+        defaultExpandedKeys={["0"]}
         expandAction="click"
-        treeData={treeData}
+        treeData={rootNode}
         onRightClick={handleContextMenu}
         selectedKeys={[menuNode?.key]}
       />
