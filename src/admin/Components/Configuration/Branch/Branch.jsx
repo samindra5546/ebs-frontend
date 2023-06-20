@@ -261,7 +261,7 @@ const Branch = () => {
                             className="form-select"
                             id="val-skill"
                             name="val-skill"
-                            defaultValue={""}
+                            defaultValue={singleBranch?.organizationId}
                             {...register("organizationId")}
                             onChange={(e) => setOrgId(e.target.value)}
                           >
@@ -269,11 +269,7 @@ const Branch = () => {
                               Please select organization
                             </option>
                             {organiazation?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={singleBranch?.organizationId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}
@@ -293,18 +289,14 @@ const Branch = () => {
                             className="form-select"
                             id="val-skill"
                             name="val-skill"
-                            defaultValue={""}
+                            defaultValue={singleBranch?.companyId}
                             {...register("companyId")}
                           >
                             <option value={""} hidden>
                               Please select company
                             </option>
                             {company?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={singleBranch?.companyId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}

@@ -11,7 +11,6 @@ const topAirlines_schema = yup
   .object({
     name: yup.string().required("Name is required"),
     isActive: yup.boolean().required("Status is required"),
-    order: yup.string().required("Order is required"),
     action: yup.string().required("Action URL is required"),
     image: yup
       .mixed()
@@ -43,7 +42,7 @@ const TopAirlines = () => {
   } = useForm({
     resolver: yupResolver(topAirlines_schema),
     defaultValues: {
-      image: undefined,
+      topAirlineImage: undefined,
     },
   });
 
@@ -126,32 +125,7 @@ const TopAirlines = () => {
                           )}
                         </div>
                       </div>
-                      {/* order no */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-order"
-                        >
-                          Order
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="number"
-                            className="form-control"
-                            id="val-order"
-                            name="val-order"
-                            defaultValue={1}
-                            placeholder="Enter Order no"
-                            {...register("order")}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.order?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+
                       {/* supplier Status  */}
                       <div className="form-group mb-3 row align-items-center">
                         <label
@@ -225,7 +199,13 @@ const TopAirlines = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-8">
-                          <ImageDropzone control={control} />
+                          <ImageDropzone
+                            control={control}
+                            lenghtInfo={"(Width: 250px X Height: 100px)"}
+                            aspectRatioInfo={"350/150"}
+                            // widthInfo={"350px"}
+                            registerName={"topAirlineImage"}
+                          />
                         </div>
                       </div>
                     </div>
@@ -241,7 +221,7 @@ const TopAirlines = () => {
               <h4 className="card-title">Top Airlines List</h4>
               <div className="d-flex gap-2 justify-content-end">
                 <input
-                  type="text"
+                  type="search"
                   className="form-control"
                   id="val-search"
                   name="val-search"

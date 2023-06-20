@@ -20,6 +20,8 @@ const UserTable = ({
 }) => {
   const [userId, setUserId] = useState("");
 
+  console.log(allUsers);
+
   // user Delete mutation
   const { mutate: userDeleteMutate, isLoading: userDeleteLoading } =
     useMutation(

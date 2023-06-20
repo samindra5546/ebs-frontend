@@ -34,17 +34,16 @@ const Users = () => {
   );
 
   //getting roles
-  const { isLoading: allRolesLoading, data: { data: roles = [] } = {} } =
-    useQuery(
-      [`/api/Role/DropdownForRoles`],
+  const { data: { data: roles = [] } = {} } = useQuery(
+    [`/api/Role/DropdownForRoles`],
 
-      {
-        cacheTime: 0,
-        onError: ({ response }) => {
-          notifyError(response?.data?.message);
-        },
-      }
-    );
+    {
+      cacheTime: 0,
+      onError: ({ response }) => {
+        notifyError(response?.data?.message);
+      },
+    }
+  );
 
   //user create validation schema
   let rolesData = roles?.map((item = {}) => `${item?.id}`);
@@ -280,7 +279,7 @@ const Users = () => {
                             className="form-select"
                             id="val-roleId"
                             name="val-roleId"
-                            defaultValue={""}
+                            defaultValue={singleUser.roleId}
                             {...register("roleId")}
                           >
                             <option value={""} hidden>
