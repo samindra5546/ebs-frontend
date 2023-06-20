@@ -12,6 +12,7 @@ import CompanyTable from "./CompanyTable";
 const Company = () => {
   const [companyId, setCompanyId] = useState("");
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
 
   // getting company data
   const [page, setPage] = useState(1);
@@ -23,18 +24,13 @@ const Company = () => {
 
   const { isLoading: allCompaniesLoading, refetch } = useQuery(
     [
-      `/api/Company/GetAll?CompanyName=${companyName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Company/GetAll?Name=${companyName}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
       cacheTime: 0,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setAllCompanies(res);
-        } else {
-          setCompanyName("");
-          toast.error(res.message);
-        }
+        setAllCompanies(res);
       },
       onError: (error) => {
         console.log(error);
@@ -48,20 +44,16 @@ const Company = () => {
     isLoading: allOrganizationsLoading,
     data: { data: organizations = [] } = {},
   } = useQuery(
-    [`/api/Organization/DropdownForOrganization`],
+    [`/api/Organization/DropdownForOrganizations`],
 
     {
       cacheTime: 0,
       onSuccess: (res = []) => {
-        if (res.isSuccess) {
-          setAllOrganizations(res);
-        } else {
-          toast.error(res.message);
-        }
+        setAllOrganizations(res);
       },
       onError: (error) => {
         console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
@@ -70,7 +62,11 @@ const Company = () => {
   let organizationData = organizations?.map((item = {}) => `${item?.id}`);
   const company_schema = yup
     .object({
-      companyName: yup.string().required("Company is required"),
+      name: yup
+        .string()
+        .trim()
+        .required("Company name is required")
+        .max(200, "Company name should be less than 200 characters"),
       organizationId: yup
         .mixed()
         .oneOf(organizationData ?? [], "Choose a organization")
@@ -84,17 +80,12 @@ const Company = () => {
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        reset();
+        refetch();
       },
       onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+        notifyError(errors.response.data.message);
       },
     }
   );
@@ -103,21 +94,15 @@ const Company = () => {
   const { mutate: companyUpdateMutate, isLoading: companyUpdateLoading } =
     useMutation(
       (payload) => globalAxiosInstance.put("/api/Company/Update", payload),
-
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-            reset();
-            setCompanyId("");
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
+          setCompanyId("");
         },
         onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+          notifyError(errors.response.data.message);
         },
       }
     );
@@ -127,6 +112,7 @@ const Company = () => {
     register,
     handleSubmit,
     setValue,
+    setFocus,
     reset,
     formState: { errors },
   } = useForm({
@@ -137,7 +123,7 @@ const Company = () => {
     if (companyId) {
       companyUpdateMutate({
         id: companyId,
-        companyName: data.companyName,
+        name: data.name,
         organizationId: parseInt(data.organizationId),
       });
     } else {
@@ -146,27 +132,26 @@ const Company = () => {
   };
   // company update handler
   const companyUpdateHandler = (id) => {
-    reset();
     setCompanyId(id);
   };
 
   // getting single company
   const { isLoading: singleCompanyLoading } = useQuery(
-    [`/api/Company/Get?CompanyId=${companyId}`, companyId],
+    [`/api/Company/Get/${companyId}`, companyId],
 
     {
       enabled: !!companyId,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setValue("companyName", res.data.companyName);
-          setValue("organizationId", `${res.data.organizationId}`);
-        } else {
-          toast.error(res.message);
-        }
+        setValue("name", res.data.name);
+        setValue("organizationId", `${res.data.organizationId}`);
+        setFocus("name");
+        window.scrollTo({
+          behavior: "smooth",
+          top: inputFormRef.current?.offsetTop,
+        });
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
@@ -186,7 +171,7 @@ const Company = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div className="card">
+          <div className="card" ref={inputFormRef}>
             <div className="card-header">
               <h4 className="card-title">
                 {companyId ? "Update" : "Add"} Company
@@ -212,11 +197,11 @@ const Company = () => {
                             id="val-company-name"
                             name="val-company-name"
                             placeholder="Enter company name"
-                            {...register("companyName")}
+                            {...register("name")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.companyName?.message}
+                              {errors.name?.message}
                             </p>
                           )}
                         </div>
@@ -298,7 +283,7 @@ const Company = () => {
               <h4 className="card-title">Companies List</h4>
               <div className="d-flex gap-2 justify-content-end">
                 <input
-                  type="text"
+                  type="search"
                   className="form-control"
                   id="val-search"
                   name="val-search"
@@ -324,6 +309,8 @@ const Company = () => {
                 companyUpdateHandler={companyUpdateHandler}
                 allCompaniesLoading={allCompaniesLoading}
                 refetch={refetch}
+                reset={reset}
+                setCompanyId={setCompanyId}
               />
             </div>
           </div>
