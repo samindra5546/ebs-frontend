@@ -326,8 +326,6 @@ h6,
 
 //change bootstrap default button behaviour on :focus:active 😢
 .btn {
-  min-width: 80px;
-
   &-primary {
     &:not(:disabled):not(.disabled) {
       &:active,
