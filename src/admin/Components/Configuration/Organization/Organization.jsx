@@ -12,6 +12,7 @@ import OrganizationTable from "./OrganizationTable";
 const Organization = () => {
   const [organizationId, setOrganizationId] = useState("");
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
 
   // getting organization data
   const [page, setPage] = useState(1);
@@ -30,8 +31,7 @@ const Organization = () => {
         setAllOrganizations(res.data.data);
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
@@ -82,6 +82,7 @@ const Organization = () => {
     register,
     handleSubmit,
     setValue,
+    setFocus,
     reset,
     formState: { errors },
   } = useForm({
@@ -112,10 +113,14 @@ const Organization = () => {
       enabled: !!organizationId,
       onSuccess: (res) => {
         setValue("name", res.data.name);
+        setFocus("name");
+        window.scrollTo({
+          behavior: "smooth",
+          top: inputFormRef.current?.offsetTop,
+        });
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
@@ -135,71 +140,76 @@ const Organization = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {organizationId ? "Update" : "Add"} Organization
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row">
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-orgname"
-                        >
-                          Organization Name
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-orgname"
-                            name="val-orgname"
-                            placeholder="Enter organization name"
-                            {...register("name")}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!organizationId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={orgLoading}
-                            >
-                              {orgLoading ? `Saving...` : "Save"}
-                            </button>
-                          ) : (
-                            <button type="submit" className="btn btn-primary">
-                              Update
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setOrganizationId("");
-                            }}
-                            className="btn btn-danger"
+          <div ref={inputFormRef}>
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {organizationId ? "Update" : "Add"} Organization
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}
+                  >
+                    <div className="row">
+                      <div className="col-xl-6">
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-4 col-form-label"
+                            htmlFor="val-orgname"
                           >
-                            Reset
-                          </button>
+                            Organization Name
+                            <span className="text-danger ps-1">*</span>
+                          </label>
+                          <div className="col-lg-6">
+                            <input
+                              type="text"
+                              className="form-control"
+                              id="val-orgname"
+                              name="val-orgname"
+                              placeholder="Enter organization name"
+                              {...register("name")}
+                            />
+                            {errors && (
+                              <p className="text-danger m-0">
+                                {errors.name?.message}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <div className="form-group mb-3 row gap-2">
+                          <div className="col-lg-8 ms-auto d-flex gap-1">
+                            {!organizationId ? (
+                              <button
+                                type="submit"
+                                className="btn btn-primary"
+                                disabled={orgLoading}
+                              >
+                                {orgLoading ? `Saving...` : "Save"}
+                              </button>
+                            ) : (
+                              <button type="submit" className="btn btn-primary">
+                                Update
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                reset();
+                                setOrganizationId("");
+                              }}
+                              className="btn btn-danger"
+                            >
+                              Reset
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                </form>
+                  </form>
+                </div>
               </div>
             </div>
           </div>

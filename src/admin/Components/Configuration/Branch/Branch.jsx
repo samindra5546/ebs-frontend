@@ -14,6 +14,7 @@ const Branch = () => {
   const [moduleId, setModuleId] = useState("");
   const [branchId, setBranchId] = useState("");
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
@@ -52,15 +53,10 @@ const Branch = () => {
     {
       cacheTime: 0,
       onSuccess: (res = []) => {
-        if (!res?.isSuccess) {
-          //   setAllOrganization(res);
-          // } else {
-          toast.error(res.message);
-        }
+        toast.error(res.message);
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
@@ -82,7 +78,7 @@ const Branch = () => {
   let companyData = company?.map((item = {}) => `${item?.id}`);
   const branch_schema = yup
     .object({
-      branchName: yup.string().required("Branch name is required"),
+      name: yup.string().required("Branch name is required"),
       companyId: yup
         .mixed()
         .oneOf(companyData ?? [], "Choose a company")
@@ -97,39 +93,29 @@ const Branch = () => {
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        reset();
+        refetch();
       },
       onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+        notifyError(errors.response.data.message);
       },
     }
   );
-  // service Branch mutation
+  // Branch update mutation
   const { mutate: branchUpdateMutate, isLoading: branchUpdateLoading } =
     useMutation(
       (payload) => globalAxiosInstance.put("/api/Branch/Update", payload),
 
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-            reset();
-            setBranchId("");
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
+          setBranchId("");
         },
         onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+          notifyError(errors.response.data.message);
         },
       }
     );
@@ -139,6 +125,7 @@ const Branch = () => {
     register,
     handleSubmit,
     setValue,
+    setFocus,
     reset,
     formState: { errors },
   } = useForm({
@@ -146,17 +133,16 @@ const Branch = () => {
   });
 
   const onSubmit = (data) => {
-    console.log("data", data);
     if (branchId) {
       branchUpdateMutate({
         id: branchId,
         companyId: parseInt(data.companyId),
-        branchName: data.branchName,
+        name: data.name,
       });
     } else {
       branchAddMutate({
         companyId: parseInt(data.companyId),
-        branchName: data.branchName,
+        name: data.name,
       });
     }
   };
@@ -167,24 +153,24 @@ const Branch = () => {
   };
   // getting single branch
   const { isLoading: singleBranchLoading } = useQuery(
-    [`/api/Branch/Get?BranchId=${branchId}`, branchId],
+    [`/api/Branch/Get/${branchId}`, branchId],
 
     {
       enabled: !!branchId,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setOrgId(res.data.organizationId);
-          setValue("branchName", res.data.branchName);
-          setValue("organizationId", `${res.data.organizationId}`);
-          setValue("companyId", `${res.data.companyId}`);
-          setSingleBranch(res.data);
-        } else {
-          toast.error(res.message);
-        }
+        setOrgId(res.data.organizationId);
+        setValue("name", res.data.name);
+        setValue("organizationId", `${res.data.organizationId}`);
+        setValue("companyId", `${res.data.companyId}`);
+        setSingleBranch(res.data);
+        setFocus("name");
+        window.scrollTo({
+          behavior: "smooth",
+          top: inputFormRef.current?.offsetTop,
+        });
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
@@ -204,7 +190,7 @@ const Branch = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div className="card">
+          <div className="card" ref={inputFormRef}>
             <div className="card-header">
               <h4 className="card-title">
                 {branchId ? "Update" : "Add"} Branch
@@ -235,11 +221,11 @@ const Branch = () => {
                             id="val-branchName"
                             name="val-branchName"
                             placeholder="Enter branch name"
-                            {...register("branchName")}
+                            {...register("name")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.branchName?.message}
+                              {errors.name?.message}
                             </p>
                           )}
                         </div>

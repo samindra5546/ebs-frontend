@@ -168,7 +168,7 @@ const Company = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div className="card">
+          <div className="card" ref={inputFormRef}>
             <div className="card-header">
               <h4 className="card-title">
                 {companyId ? "Update" : "Add"} Company
@@ -189,7 +189,6 @@ const Company = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
-                            ref={inputFormRef}
                             type="text"
                             className="form-control"
                             id="val-company-name"
