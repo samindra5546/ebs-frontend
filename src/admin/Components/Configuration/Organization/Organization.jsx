@@ -1,12 +1,12 @@
-import React, { Fragment, useRef, useState } from "react";
-import PageTitle from "../../SharedLayouts/PageTitle";
+import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import React, { Fragment, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
 import OrganizationTable from "./OrganizationTable";
 
 const Organization = () => {
@@ -24,7 +24,6 @@ const Organization = () => {
     [
       `/api/Organization/GetAll?Name=${organizationName}&PageNumber=${page}&PageSize=${size}`,
     ],
-
     {
       cacheTime: 0,
       onSuccess: (res) => {

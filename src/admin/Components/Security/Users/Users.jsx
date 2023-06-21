@@ -36,7 +36,6 @@ const Users = () => {
   //getting roles
   const { data: { data: roles = [] } = {} } = useQuery(
     [`/api/Role/DropdownForRoles`],
-
     {
       cacheTime: 0,
       onError: ({ response }) => {
@@ -137,9 +136,9 @@ const Users = () => {
       userAddMutate(data);
     }
   };
+
   // user update handler
   const userUpdateHandler = (id) => {
-    reset();
     setUserId(id);
   };
 
@@ -150,6 +149,8 @@ const Users = () => {
     {
       enabled: !!userId,
       onSuccess: (res) => {
+        reset();
+
         setValue("userName", res.data.userName);
         setValue("email", res.data.email);
         setValue("roleId", `${res.data.roleId}`);
