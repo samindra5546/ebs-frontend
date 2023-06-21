@@ -30,16 +30,12 @@ const Users = () => {
     {
       cacheTime: 0,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setAllUsers(res);
-        } else {
-          setUserName("");
-          toast.error(res.message);
-        }
+        setAllUsers(res);
       },
       onError: (error) => {
         console.log(error);
-        toast.error("Unexpected Error");
+        setUserName("");
+        notifyError(error.response.data.message);
       },
     }
   );
@@ -71,7 +67,7 @@ const Users = () => {
     .object({
       userName: yup.string().required("User name is required"),
       password: yup.string().required("Password is required"),
-      emailId: yup
+      email: yup
         .string()
         .email("Must enter valid email")
         .required("Email is required"),
@@ -85,7 +81,7 @@ const Users = () => {
   const user_update_schema = yup
     .object({
       userName: yup.string().required("User name is required"),
-      emailId: yup
+      email: yup
         .string()
         .email("Must enter valid email")
         .required("Email is required"),
@@ -157,7 +153,7 @@ const Users = () => {
       userUpdateMutate({
         id: userId,
         userName: data.userName,
-        emailId: data.emailId,
+        email: data.email,
         roleId: data.roleId,
         isActive: data.isActive,
         isSuperAdmin: data.isSuperAdmin,
@@ -181,7 +177,7 @@ const Users = () => {
         if (res.isSuccess) {
           setValue("userName", res.data.userName);
           //   setValue("password", res.data.password);
-          setValue("emailId", res.data.emailId);
+          setValue("email", res.data.email);
           setValue("roleId", `${res.data.roleId}`);
           setValue("isActive", res.data.isActive);
           setValue("isSuperAdmin", res.data.isSuperAdmin);
@@ -278,7 +274,7 @@ const Users = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-emailId"
+                          htmlFor="val-email"
                         >
                           User Email
                           <span className="text-danger">&nbsp;*</span>
@@ -287,14 +283,14 @@ const Users = () => {
                           <input
                             type="email"
                             className="form-control"
-                            id="val-emailId"
-                            name="val-emailId"
+                            id="val-email"
+                            name="val-email"
                             placeholder="Enter email"
-                            {...register("emailId")}
+                            {...register("email")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.emailId?.message}
+                              {errors.email?.message}
                             </p>
                           )}
                         </div>
@@ -314,18 +310,14 @@ const Users = () => {
                             className="form-select"
                             id="val-roleId"
                             name="val-roleId"
-                            defaultValue={""}
+                            defaultValue={singleUser.roleId}
                             {...register("roleId")}
                           >
                             <option value={""} hidden>
                               Please Select Role
                             </option>
                             {roles?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={singleUser.roleId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}

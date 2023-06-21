@@ -230,18 +230,14 @@ const Services = () => {
                             className="form-select"
                             id="val-skill"
                             name="val-skill"
-                            defaultValue={""}
+                            defaultValue={singleService.moduleId}
                             {...register("moduleId")}
                           >
                             <option value={""} hidden>
                               Please select module
                             </option>
                             {allModules?.data?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={singleService.moduleId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}

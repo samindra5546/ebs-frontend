@@ -230,18 +230,14 @@ const DefaultMarkup = () => {
                             className="form-select"
                             id="val-supplierId"
                             name="val-supplierId"
-                            defaultValue={""}
+                            defaultValue={singleMarkUp.supplierId}
                             {...register("supplierId")}
                           >
                             <option value={""} hidden>
                               Please Select Supplier
                             </option>
                             {allSuppliers?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={singleMarkUp.supplierId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}

@@ -21,28 +21,24 @@ const RoleWiseMenuTable = ({
   serviceId,
 }) => {
   const [open, setOpen] = useState(false);
-console.log(allMenu); 
+
   const remainMenuList = menus?.filter(
     (menu) => menu.isAdd || menu.isUpdate || menu.isView || menu.isDelete
   );
 
+  console.log(menus);
   // menu permission create mutation
   const { mutate: menuAddMutate, isLoading: menuAddLoading } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/RoleWiseMenu/Add", payload),
+    (payload) => globalAxiosInstance.put("/api/RoleWiseMenu/Save", payload),
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          // reset();
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        refetch();
       },
       onError: (errors) => {
         console.log("error", errors);
-        notifyError(errors.message);
+        notifyError(errors.response.data.message);
       },
     }
   );
@@ -74,13 +70,7 @@ console.log(allMenu);
         </thead>
 
         <tbody>
-          {!Boolean(allMenu?.isSuccess) ? (
-            <tr>
-              <td colSpan={7} className="text-center fs-5">
-                {allMenu?.message}
-              </td>
-            </tr>
-          ) : (
+          {Boolean(allMenu?.data?.length) &&
             menus.map(
               (
                 { menuName, isAdd, isUpdate, isView, isDelete, menuId },
@@ -150,41 +140,17 @@ console.log(allMenu);
                   </td>
                 </tr>
               )
-            )
-          )}
+            )}
         </tbody>
       </Table>
-      {/* <div className="d-flex gap-2 justify-content-between align-items-center">
-        <div>
-          <select
-            defaultValue=""
-            name="page"
-            id="page"
-            className="form-select"
-            onChange={(e) => {
-              setSize(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value={10}>10</option>
-            <option value={20}>20</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
-        </div>
-        <ReactPagination
-          currentPage={page}
-          setCurrentPage={setPage}
-          totalPages={allMenu?.data?.totalPages}
-        />
-      </div> */}
+
       <button
         className="btn btn-primary w-100 mt-3"
         onClick={() =>
           menuAddMutate({
             roleId: parseInt(roleId),
             serviceId: parseInt(serviceId),
-            menus: remainMenuList ?? [],
+            permissionList: remainMenuList ?? [],
           })
         }
       >
