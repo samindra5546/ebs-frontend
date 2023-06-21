@@ -87,7 +87,11 @@ const Branch = () => {
         .mixed()
         .oneOf(companyData ?? [], "Choose a company")
         .required(),
-      email: yup.string().trim().email("Must enter valid email"),
+      email: yup
+        .string()
+        .trim()
+        .email("Must enter valid email")
+        .max(200, "Email can not be more than 200 characters"),
       contactnumber: yup
         .string()
         .trim()

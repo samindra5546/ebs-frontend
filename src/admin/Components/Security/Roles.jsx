@@ -8,6 +8,7 @@ import globalAxiosInstance from "../../helper/axiosInterceptor";
 import PageTitle from "../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import RolesTable from "./RolesTable";
+import { AiOutlineCloseCircle } from "react-icons/ai";
 
 const Roles = () => {
   const [roleId, setRoleId] = useState("");
@@ -138,6 +139,12 @@ const Roles = () => {
     setRoleName(searchRef.current.value);
   };
 
+  const clearSearch = () => {
+    setPage(1);
+    setRoleName("");
+    searchRef.current.value = "";
+  };
+
   return (
     <Fragment>
       <div ref={inputFormRef} />
@@ -217,14 +224,22 @@ const Roles = () => {
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title ">Roles List</h4>
               <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
+                <div className="search-input">
+                  <input
+                    type="text"
+                    className="form-control"
+                    id="val-search"
+                    name="val-search"
+                    placeholder="Search"
+                    ref={searchRef}
+                  />
+                  {Boolean(roleName) && (
+                    <AiOutlineCloseCircle
+                      className="search-close"
+                      onClick={() => clearSearch()}
+                    />
+                  )}
+                </div>
                 <button
                   type="submit"
                   className="btn btn-primary"
