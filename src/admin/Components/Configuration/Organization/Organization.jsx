@@ -8,6 +8,7 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import OrganizationTable from "./OrganizationTable";
+import { set } from "nprogress";
 
 const Organization = () => {
   const [organizationId, setOrganizationId] = useState("");
@@ -87,6 +88,7 @@ const Organization = () => {
     setValue,
     setFocus,
     reset,
+    clearErrors,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(org_schema),
@@ -114,6 +116,7 @@ const Organization = () => {
     {
       enabled: !!organizationId,
       onSuccess: (res) => {
+        clearErrors();
         setValue("name", res.data.name);
         setFocus("name");
         window.scrollTo({
@@ -129,6 +132,7 @@ const Organization = () => {
 
   //search handler
   const searchHandler = () => {
+    setPage(1);
     setOrganizationName(searchRef.current.value);
   };
 
