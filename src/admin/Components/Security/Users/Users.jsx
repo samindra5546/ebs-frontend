@@ -1,76 +1,58 @@
-import React, { Fragment, useRef, useState } from "react";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import UserTable from "./UserTable";
-import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { toast } from "react-toastify";
+import React, { Fragment, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import UserTable from "./UserTable";
 
 const Users = () => {
   const [userId, setUserId] = useState("");
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
 
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(5);
+  const [size, setSize] = useState(10);
   const [userName, setUserName] = useState("");
-  const [singleUser, setSingleUser] = useState({});
-  const [allRoles, setAllRoles] = useState([]);
-  const [allUsers, setAllUsers] = useState([]);
 
-  //getting services data
-  const { isLoading: allUserLoading, refetch } = useQuery(
+  //getting all users data
+  const {
+    isLoading: allUserLoading,
+    refetch,
+    data: { data: allUsers = {} } = {},
+  } = useQuery(
     [
       `/api/User/GetAll?UserName=${userName}&PageNumber=${page}&PageSize=${size}`,
     ],
-
     {
-      cacheTime: 0,
-      onSuccess: (res) => {
-        if (res.isSuccess) {
-          setAllUsers(res);
-        } else {
-          setUserName("");
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+      onError: ({ response }) => {
+        notifyError(response?.data?.message);
       },
     }
   );
 
-  //getting modules
-  const { isLoading: allRolesLoading, data: { data: roles = [] } = {} } =
-    useQuery(
-      [`/api/Role/DropdownForRoles`],
+  //getting roles
+  const { data: { data: roles = [] } = {} } = useQuery(
+    [`/api/Role/DropdownForRoles`],
 
-      {
-        cacheTime: 0,
-        onSuccess: (res = []) => {
-          if (res.isSuccess) {
-            setAllRoles(res);
-          } else {
-            toast.error(res.message);
-          }
-        },
-        onError: (error) => {
-          console.log(error);
-          toast.error("Unexpected Error");
-        },
-      }
-    );
+    {
+      cacheTime: 0,
+      onError: ({ response }) => {
+        notifyError(response?.data?.message);
+      },
+    }
+  );
 
   //user create validation schema
   let rolesData = roles?.map((item = {}) => `${item?.id}`);
+
   const user_create_schema = yup
     .object({
       userName: yup.string().required("User name is required"),
       password: yup.string().required("Password is required"),
-      emailId: yup
+      email: yup
         .string()
         .email("Must enter valid email")
         .required("Email is required"),
@@ -80,11 +62,12 @@ const Users = () => {
         .required(),
     })
     .required();
+
   //user update validation schema
   const user_update_schema = yup
     .object({
       userName: yup.string().required("User name is required"),
-      emailId: yup
+      email: yup
         .string()
         .email("Must enter valid email")
         .required("Email is required"),
@@ -101,39 +84,29 @@ const Users = () => {
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        refetch();
+        reset();
       },
-      onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+      onError: ({ response }) => {
+        notifyError(response?.data?.message);
       },
     }
   );
-  // service user mutation
+  // user update mutation
   const { mutate: userUpdateMutate, isLoading: userUpdateLoading } =
     useMutation(
       (payload) => globalAxiosInstance.put("/api/User/Update", payload),
 
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-            reset();
-            setUserId("");
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          setUserId("");
+          refetch();
+          reset();
         },
-        onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+        onError: ({ response }) => {
+          notifyError(response?.data?.message);
         },
       }
     );
@@ -142,6 +115,7 @@ const Users = () => {
   const {
     register,
     handleSubmit,
+    setFocus,
     setValue,
     reset,
     formState: { errors },
@@ -150,12 +124,11 @@ const Users = () => {
   });
 
   const onSubmit = (data) => {
-    console.log(data);
     if (userId) {
       userUpdateMutate({
         id: userId,
         userName: data.userName,
-        emailId: data.emailId,
+        email: data.email,
         roleId: data.roleId,
         isActive: data.isActive,
         isSuperAdmin: data.isSuperAdmin,
@@ -164,33 +137,33 @@ const Users = () => {
       userAddMutate(data);
     }
   };
-  // service update handler
+  // user update handler
   const userUpdateHandler = (id) => {
+    reset();
     setUserId(id);
   };
+
   // getting single user
-  const { isLoading: singleUserLoading } = useQuery(
-    [`/api/User/Get?UserId=${userId}`, userId],
+  useQuery(
+    [`/api/User/Get/${userId}`, userId],
 
     {
       enabled: !!userId,
       onSuccess: (res) => {
-        console.log(res);
-        if (res.isSuccess) {
-          setValue("userName", res.data.userName);
-          //   setValue("password", res.data.password);
-          setValue("emailId", res.data.emailId);
-          setValue("roleId", `${res.data.roleId}`);
-          setValue("isActive", res.data.isActive);
-          setValue("isSuperAdmin", res.data.isSuperAdmin);
-          setSingleUser(res.data);
-        } else {
-          toast.error(res.message);
-        }
+        setValue("userName", res.data.userName);
+        setValue("email", res.data.email);
+        setValue("roleId", `${res.data.roleId}`);
+        setValue("isActive", res.data.isActive);
+        setValue("isSuperAdmin", res.data.isSuperAdmin);
+
+        setFocus("userName");
+        window.scrollTo({
+          behavior: "smooth",
+          top: inputFormRef.current?.offsetTop,
+        });
       },
-      onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+      onError: ({ response }) => {
+        notifyError(response?.data?.message);
       },
     }
   );
@@ -199,15 +172,17 @@ const Users = () => {
   const searchHandler = () => {
     setUserName(searchRef.current.value);
   };
+
   return (
     <Fragment>
       <PageTitle activeMenu="User" motherMenu="Security" pageContent="User" />
 
       <div className="row">
         <div className="col-lg-12">
+          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Create User</h4>
+              <h4 className="card-title">{userId ? "Update" : "Add"} User</h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -220,10 +195,11 @@ const Users = () => {
                           htmlFor="val-userName"
                         >
                           User Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
+                            ref={inputFormRef}
                             type="text"
                             className="form-control"
                             id="val-userName"
@@ -246,7 +222,7 @@ const Users = () => {
                             htmlFor="val-password"
                           >
                             User Password
-                            <span className="text-danger">*</span>
+                            <span className="text-danger">&nbsp;*</span>
                           </label>
                           <div className="col-lg-6">
                             <input
@@ -269,50 +245,49 @@ const Users = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-emailId"
+                          htmlFor="val-email"
                         >
                           User Email
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
                             type="email"
                             className="form-control"
-                            id="val-emailId"
-                            name="val-emailId"
+                            id="val-email"
+                            name="val-email"
                             placeholder="Enter email"
-                            {...register("emailId")}
+                            {...register("email")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.emailId?.message}
+                              {errors.email?.message}
                             </p>
                           )}
                         </div>
                       </div>
+                    </div>
+                    <div className="col-xl-6">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-roleId"
                         >
                           Role Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
-                            className="form-control"
+                            className="form-select"
                             id="val-roleId"
                             name="val-roleId"
-                            defaultValue={""}
                             {...register("roleId")}
                           >
-                            <option value={""}>Please Select Role</option>
-                            {allRoles?.data?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={singleUser.roleId === id}
-                              >
+                            <option value={""} hidden>
+                              Please Select Role
+                            </option>
+                            {roles?.map(({ name, id }) => (
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}
@@ -324,12 +299,13 @@ const Users = () => {
                           )}
                         </div>
                       </div>
+
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-isActive"
                         >
-                          isActive
+                          Status
                         </label>
                         <div className="col-lg-6">
                           <div className="form-check">
@@ -358,7 +334,7 @@ const Users = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-isSuperAdmin"
                         >
-                          isSuperAdmin
+                          Is Super Admin
                         </label>
                         <div className="col-lg-6">
                           <div className="form-check">
@@ -372,7 +348,7 @@ const Users = () => {
                               htmlFor="isSuperAdmin"
                               className="form-check-label"
                             >
-                              Is Superadmin
+                              Is Super Admin
                             </label>
                           </div>
                           {errors && (
@@ -382,6 +358,8 @@ const Users = () => {
                           )}
                         </div>
                       </div>
+                    </div>
+                    <div className="col-xl-6">
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
                           {!userId ? (
@@ -401,6 +379,16 @@ const Users = () => {
                               {userUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setUserId("");
+                            }}
+                            className="btn btn-danger"
+                          >
+                            Reset
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -412,9 +400,9 @@ const Users = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header row">
-              <h4 className="card-title col-lg-8">User Table</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title">Users List</h4>
+              <div className="d-flex gap-2 justify-content-end">
                 <input
                   type="text"
                   className="form-control"

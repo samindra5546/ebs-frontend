@@ -8,14 +8,16 @@ import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import { toast } from "react-toastify";
 import ServiceTable from "./ServiceTable";
+import { set } from "nprogress";
 
 const Services = () => {
   const [moduleId, setModuleId] = useState("");
   const [serviceId, setServiceId] = useState("");
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
 
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(5);
+  const [size, setSize] = useState(10);
   const [serviceName, setServiceName] = useState("");
   const [singleService, setSingleService] = useState({});
   const [allModules, setAllModules] = useState([]);
@@ -24,22 +26,16 @@ const Services = () => {
   //getting services data
   const { isLoading: allServicesLoading, refetch } = useQuery(
     [
-      `/api/Service/GetAll?ServiceName=${serviceName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Service/GetAll?Name=${serviceName}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
       cacheTime: 0,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setAllServices(res);
-        } else {
-          setServiceName("");
-          toast.error(res.message);
-        }
+        setAllServices(res);
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
@@ -52,15 +48,10 @@ const Services = () => {
       {
         cacheTime: 0,
         onSuccess: (res = []) => {
-          if (res.isSuccess) {
-            setAllModules(res);
-          } else {
-            toast.error(res.message);
-          }
+          setAllModules(res);
         },
         onError: (error) => {
-          console.log(error);
-          toast.error("Unexpected Error");
+          toast.error(error.response.data.message);
         },
       }
     );
@@ -70,7 +61,11 @@ const Services = () => {
 
   const service_schema = yup
     .object({
-      serviceName: yup.string().required("Service name is required"),
+      name: yup
+        .string()
+        .trim()
+        .required("Service name is required")
+        .max(200, "Service name should be less than 200 characters"),
       moduleId: yup
         .mixed()
         .oneOf(moduleData ?? [], "Choose a module")
@@ -84,17 +79,12 @@ const Services = () => {
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        reset();
+        refetch();
       },
       onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+        notifyError(errors.response.data.message);
       },
     }
   );
@@ -105,18 +95,13 @@ const Services = () => {
 
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-            reset();
-            setServiceId("");
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
+          setServiceId("");
         },
         onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+          notifyError(errors.response.data.message);
         },
       }
     );
@@ -126,7 +111,9 @@ const Services = () => {
     register,
     handleSubmit,
     setValue,
+    setFocus,
     reset,
+    clearErrors,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(service_schema),
@@ -137,12 +124,12 @@ const Services = () => {
       serviceUpdateMutate({
         id: serviceId,
         moduleId: parseInt(data.moduleId),
-        serviceName: data.serviceName,
+        name: data.name,
       });
     } else {
       serviceAddMutate({
         moduleId: parseInt(data.moduleId),
-        serviceName: data.serviceName,
+        name: data.name,
       });
     }
   };
@@ -152,28 +139,30 @@ const Services = () => {
   };
   // getting single service
   const { isLoading: singleServiceLoading } = useQuery(
-    [`/api/Service/Get?ServiceId=${serviceId}`, serviceId],
+    [`/api/Service/Get/${serviceId}`, serviceId],
 
     {
       enabled: !!serviceId,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setValue("serviceName", res.data.serviceName);
-          setValue("moduleId", `${res.data.moduleId}`);
-          setSingleService(res.data);
-        } else {
-          toast.error(res.message);
-        }
+        clearErrors();
+        setValue("name", res.data.name);
+        setValue("moduleId", `${res.data.moduleId}`);
+        setSingleService(res.data);
+        setFocus("name");
+        window.scrollTo({
+          behavior: "smooth",
+          top: inputFormRef.current?.offsetTop,
+        });
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
 
   //search handler
   const searchHandler = () => {
+    setPage(1);
     setServiceName(searchRef.current.value);
   };
 
@@ -187,9 +176,12 @@ const Services = () => {
 
       <div className="row">
         <div className="col-lg-12">
+          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Service</h4>
+              <h4 className="card-title">
+                {serviceId ? "Update" : "Add"} Service
+              </h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -207,7 +199,7 @@ const Services = () => {
                           htmlFor="val-servicename"
                         >
                           Service Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -216,11 +208,11 @@ const Services = () => {
                             id="val-servicename"
                             name="val-servicename"
                             placeholder="Enter service name"
-                            {...register("serviceName")}
+                            {...register("name")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.serviceName?.message}
+                              {errors.name?.message}
                             </p>
                           )}
                         </div>
@@ -231,23 +223,21 @@ const Services = () => {
                           htmlFor="val-modulename"
                         >
                           Module Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
-                            className="form-control"
+                            className="form-select"
                             id="val-skill"
                             name="val-skill"
-                            defaultValue={""}
+                            defaultValue={singleService.moduleId}
                             {...register("moduleId")}
                           >
-                            <option value={""}>Please select module</option>
+                            <option value={""} hidden>
+                              Please select module
+                            </option>
                             {allModules?.data?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={singleService.moduleId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}
@@ -278,6 +268,16 @@ const Services = () => {
                               {serviceUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setServiceId("");
+                            }}
+                            className="btn btn-danger"
+                          >
+                            Reset
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -289,11 +289,11 @@ const Services = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header row">
-              <h4 className="card-title col-lg-8">Service Table</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title">Services List</h4>
+              <div className="d-flex gap-2 justify-content-end">
                 <input
-                  type="text"
+                  type="search"
                   className="form-control"
                   id="val-search"
                   name="val-search"
@@ -319,6 +319,8 @@ const Services = () => {
                 setSize={setSize}
                 serviceUpdateHandler={serviceUpdateHandler}
                 refetch={refetch}
+                reset={reset}
+                setServiceId={setServiceId}
               />
             </div>
           </div>

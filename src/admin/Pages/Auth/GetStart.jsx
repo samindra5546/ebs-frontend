@@ -1,18 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 
 // hook form
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
 
 // image
-import logo from "../../../images/logo/logo-full.svg";
-import bg6 from "../../../images/background/bg6.jpg";
 import { useQuery } from "@tanstack/react-query";
 import { ClipLoader } from "react-spinners";
-import { getStartedState, setStartedState } from "../../helper/localStorage";
 import useUser from "../../../hooks/useUser";
+import bg6 from "../../../images/background/bg.png";
+import logo from "../../../images/logo/logo-full.svg";
+import { getStartedState, setStartedState } from "../../helper/localStorage";
 
 const GetStart = () => {
   const { user_data = {} } = useUser();
@@ -115,7 +112,7 @@ const GetStart = () => {
       companyId: selectComId,
       branchId: selectBrnId,
     });
-    navigate("/dashboard");
+    navigate("/");
   };
 
   return (
@@ -316,7 +313,7 @@ const GetStart = () => {
           </div>
         </div>
       ) : (
-        <Navigate to={"/auth/login"} replace={true} />
+        <Navigate to={"/login"} replace={true} />
       )}
     </>
   );

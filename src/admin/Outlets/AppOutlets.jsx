@@ -1,15 +1,25 @@
-import React from "react";
-import useUser from "../../hooks/useUser";
-import { Outlet } from "react-router-dom";
-import { HashLoader } from "react-spinners";
+import React, { Suspense, useEffect } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import { useUserContext } from "../../context/UserProvider";
 import CustomLoading from "../Components/SharedLayouts/CustomLoading";
 
 const AppOutlets = () => {
-  const { user_loading } = useUser();
+  const { userLoading } = useUserContext();
+
+  // Scroll-to-top
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "smooth",
+    });
+  }, [pathname]);
+
   return (
-    <div>
-      {Boolean(user_loading) ? CustomLoading(user_loading) : <Outlet />}
-    </div>
+    <Suspense fallback={<CustomLoading />}>
+      {userLoading ? <CustomLoading /> : <Outlet />}
+    </Suspense>
   );
 };
 

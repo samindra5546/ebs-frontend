@@ -1,11 +1,11 @@
 // Get access token from localstorage
-const getAccessToken = () => {
+export const getAccessToken = () => {
   const state = JSON.parse(localStorage.getItem("__tkn__sts") ?? "{}");
   return state["__a__t"];
 };
 
 // Set access token to localstorage
-const setAccessToken = (__a__t) => {
+export const setAccessToken = (__a__t) => {
   if (__a__t) {
     const state = JSON.parse(localStorage.getItem("__tkn__sts") ?? "{}");
     const newState = { ...state, __a__t };
@@ -16,13 +16,13 @@ const setAccessToken = (__a__t) => {
 };
 
 // Get refresh token from localstorage
-const getRefreshToken = () => {
+export const getRefreshToken = () => {
   const state = JSON.parse(localStorage.getItem("__tkn__sts") ?? "{}");
   return state["__r__t"];
 };
 
 // Set access token to localstorage
-const setRefreshToken = (__r__t) => {
+export const setRefreshToken = (__r__t) => {
   if (__r__t) {
     const state = JSON.parse(localStorage.getItem("__tkn__sts") ?? "{}");
     const newState = { ...state, __r__t };
@@ -33,12 +33,12 @@ const setRefreshToken = (__r__t) => {
 };
 
 // Remove access token and refresh token from localstorage
-const removeTokens = () => {
+export const removeTokens = () => {
   localStorage.setItem("__tkn__sts", JSON.stringify({}));
 };
 
 // Get state value from localstorage
-const setStartedState = (state_value) => {
+export const setStartedState = (state_value) => {
   if (state_value) {
     const state = JSON.parse(localStorage.getItem("getStart") ?? "{}");
     const newState = { ...state, state_value };
@@ -48,23 +48,85 @@ const setStartedState = (state_value) => {
 };
 
 // Get state value from localstorage
-const getStartedState = () => {
+export const getStartedState = () => {
   const state = JSON.parse(localStorage.getItem("getStart") ?? "{}");
   return state;
 };
 
 // Remove access token and refresh token from localstorage
-const removeStartedState = () => {
+export const removeStartedState = () => {
   localStorage.setItem("getStart", JSON.stringify({}));
 };
 
-export {
-  getAccessToken,
-  setAccessToken,
-  getRefreshToken,
-  setRefreshToken,
-  removeTokens,
-  setStartedState,
-  getStartedState,
-  removeStartedState,
+// Get module id to localstorage
+export const getLocalModuleId = () => {
+  const state = JSON.parse(localStorage.getItem("__menu__sts") ?? "{}");
+  return state["__mod"];
+};
+
+// Set module id to localstorage
+export const setLocalModuleId = (__mod) => {
+  if (__mod) {
+    const state = JSON.parse(localStorage.getItem("__menu__sts") ?? "{}");
+    const newState = { ...state, __mod };
+
+    // mutate local storage state
+    localStorage.setItem("__menu__sts", JSON.stringify(newState));
+  }
+};
+
+// Get service id to localstorage
+export const getLocalServiceId = () => {
+  const state = JSON.parse(localStorage.getItem("__menu__sts") ?? "{}");
+  return state["__srvc"];
+};
+
+// Set service id to localstorage
+export const setLocalServiceId = (__srvc) => {
+  if (__srvc) {
+    const state = JSON.parse(localStorage.getItem("__menu__sts") ?? "{}");
+    const newState = { ...state, __srvc };
+
+    // mutate local storage state
+    localStorage.setItem("__menu__sts", JSON.stringify(newState));
+  }
+};
+
+// Get active menu to localstorage
+export const getLocalActiveMenu = () => {
+  const state = JSON.parse(localStorage.getItem("__menu__sts") ?? "{}");
+  return state["__actv"];
+};
+
+// Set active menu to localstorage
+export const setLocalActiveMenu = (__actv) => {
+  if (__actv) {
+    const state = JSON.parse(localStorage.getItem("__menu__sts") ?? "{}");
+    const newState = { ...state, __actv };
+
+    // mutate local storage state
+    localStorage.setItem("__menu__sts", JSON.stringify(newState));
+  }
+};
+
+// Get active menu to localstorage
+export const getLocalActiveSubMenu = () => {
+  const state = JSON.parse(localStorage.getItem("__menu__sts") ?? "{}");
+  return state["__actv_sub"];
+};
+
+// Set active menu to localstorage
+export const setLocalActiveSubMenu = (__actv_sub) => {
+  if (__actv_sub) {
+    const state = JSON.parse(localStorage.getItem("__menu__sts") ?? "{}");
+    const newState = { ...state, __actv_sub };
+
+    // mutate local storage state
+    localStorage.setItem("__menu__sts", JSON.stringify(newState));
+  }
+};
+
+// Remove module and service from localstorage
+export const removeModSrvcState = () => {
+  localStorage.setItem("__menu__sts", JSON.stringify({}));
 };

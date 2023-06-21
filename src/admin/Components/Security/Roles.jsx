@@ -1,25 +1,29 @@
-import React, { Fragment, useRef, useState } from "react";
-import PageTitle from "../SharedLayouts/PageTitle";
-import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import React, { Fragment, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "react-toastify";
+import * as yup from "yup";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
+import PageTitle from "../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import RolesTable from "./RolesTable";
-import { toast } from "react-toastify";
 
 const Roles = () => {
   const [roleId, setRoleId] = useState("");
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
 
   //getting roles data
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(5);
+  const [size, setSize] = useState(10);
   const [roleName, setRoleName] = useState("");
-  const [allRoles, setAllRoles] = useState([]);
 
-  const { isLoading: allRolesLoading, refetch } = useQuery(
+  const {
+    isLoading: allRolesLoading,
+    refetch,
+    data: { data: allRoles = [] } = {},
+  } = useQuery(
     [
       `/api/Role/GetAll?RoleName=${roleName}&PageNumber=${page}&PageSize=${size}`,
     ],
@@ -28,7 +32,6 @@ const Roles = () => {
       cacheTime: 0,
       onSuccess: (res) => {
         if (res.isSuccess) {
-          setAllRoles(res);
         } else {
           setRoleName("");
           toast.error(res.message);
@@ -44,26 +47,22 @@ const Roles = () => {
   //role create schema
   const role_schema = yup
     .object({
-      roleName: yup.string().required("Role is required"),
+      name: yup.string().required("Role is required"),
     })
     .required();
+
   // role create mutation
   const { mutate: roleAddMutate, isLoading: roleLoading } = useMutation(
     (payload) => globalAxiosInstance.post("/api/Role/Add", payload),
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        reset();
+        refetch();
       },
-      onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+      onError: ({ response }) => {
+        notifyError(response.data.message);
       },
     }
   );
@@ -74,18 +73,13 @@ const Roles = () => {
 
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-            reset();
-            setRoleId("");
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
+          setRoleId("");
         },
-        onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+        onError: ({ response }) => {
+          notifyError(response.data.message);
         },
       }
     );
@@ -95,6 +89,7 @@ const Roles = () => {
     register,
     handleSubmit,
     setValue,
+    setFocus,
     reset,
     formState: { errors },
   } = useForm({
@@ -105,7 +100,7 @@ const Roles = () => {
     if (roleId) {
       roleUpdateMutate({
         id: roleId,
-        roleName: data.roleName,
+        name: data.name,
       });
     } else {
       roleAddMutate(data);
@@ -113,25 +108,27 @@ const Roles = () => {
   };
   // role update handler
   const roleUpdateHandler = (id) => {
+    reset();
     setRoleId(id);
   };
 
   // getting single role
   const { isLoading: singleRoleLoading } = useQuery(
-    [`/api/Role/Get?RoleId=${roleId}`, roleId],
+    [`/api/Role/Get/${roleId}`, roleId],
 
     {
       enabled: !!roleId,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setValue("roleName", res.data.roleName);
-        } else {
-          toast.error(res.message);
-        }
+        setValue("name", res.data.name);
+
+        setFocus("name");
+        window.scrollTo({
+          behavior: "smooth",
+          top: inputFormRef.current?.offsetTop,
+        });
       },
-      onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+      onError: ({ response }) => {
+        toast.error(response?.data?.message);
       },
     }
   );
@@ -147,9 +144,10 @@ const Roles = () => {
 
       <div className="row">
         <div className="col-lg-12">
+          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Role</h4>
+              <h4 className="card-title">{roleId ? `Update` : `Add`} Role</h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -171,11 +169,11 @@ const Roles = () => {
                             id="val-rolename"
                             name="val-rolename"
                             placeholder="Enter role name"
-                            {...register("roleName")}
+                            {...register("name")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.roleName?.message}
+                              {errors.name?.message}
                             </p>
                           )}
                         </div>
@@ -195,6 +193,16 @@ const Roles = () => {
                               Update
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setRoleId("");
+                            }}
+                            className="btn btn-danger"
+                          >
+                            Reset
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -206,9 +214,9 @@ const Roles = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header row">
-              <h4 className="card-title col-lg-8">Roles Table</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title ">Roles List</h4>
+              <div className="d-flex gap-2 justify-content-end">
                 <input
                   type="text"
                   className="form-control"

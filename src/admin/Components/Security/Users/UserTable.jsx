@@ -1,11 +1,12 @@
+import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
-import { useMutation } from "@tanstack/react-query";
+import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import ConfirmModal from "../../SharedLayouts/ConfirmModal";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import Loader from "../../SharedLayouts/Loader";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import { notifyError } from "../../SharedLayouts/Toaster";
 
 const UserTable = ({
   allUsers,
@@ -17,58 +18,45 @@ const UserTable = ({
   allUserLoading,
   refetch,
 }) => {
-  const [open, setOpen] = useState(false);
   const [userId, setUserId] = useState("");
 
-  // service Delete mutation
-  const { mutate: serviceDeleteMutate, isLoading: userDeleteLoading } =
+
+  // user Delete mutation
+  const { mutate: userDeleteMutate, isLoading: userDeleteLoading } =
     useMutation(
-      (payload) =>
-        globalAxiosInstance.delete(`/api/User/Delete?UserId=${userId}`),
+      () => globalAxiosInstance.delete(`/api/User/Delete/${userId}`),
 
       {
-        enabled: !!userId,
-        onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+        onSuccess: () => {
+          Swal.fire("Deleted!", "Entry has been deleted.", "success");
+          refetch();
         },
-        onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+        onError: ({ response }) => {
+          notifyError(response.data.message);
         },
       }
     );
-  const serviceDeleteHandler = (id) => {
-    // eslint-disable-next-line no-restricted-globals
-    // const confirmed = confirm("Are you sure to delete?");
-    setOpen(true);
+
+  const userDeleteHandler = (id) => {
     if (id) {
-      setUserId(id);
-    } else {
-      setUserId("");
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setUserId(id);
+          userDeleteMutate();
+        }
+      });
     }
   };
 
   return (
     <>
-      {open && (
-        <ConfirmModal
-          msg={"Are you sure to delete this?"}
-          setOpen={setOpen}
-          mutate={serviceDeleteMutate}
-        />
-      )}
       {Boolean(allUserLoading) ? (
         <Loader allUserLoading />
       ) : (
         <Table responsive className="primary-table-bordered table-bordered">
           <thead className="thead-primary">
             <tr>
-              <th scope="col" className="text-center">
+              <th scope="col" className="text-center" style={{ width: "5%" }}>
                 SL
               </th>
               <th scope="col" className="">
@@ -86,18 +74,18 @@ const UserTable = ({
               <th scope="col" className="">
                 Super Admin
               </th>
-              <th scope="col" className="text-center">
+              <th scope="col" className="text-center" style={{ width: "7%" }}>
                 Action
               </th>
             </tr>
           </thead>
 
           <tbody>
-            {allUsers?.data?.data?.map(
+            {allUsers?.data?.map(
               (
                 {
                   userName,
-                  emailId,
+                  email,
                   roleName,
                   isActive,
                   isSuperAdmin,
@@ -110,7 +98,7 @@ const UserTable = ({
                     {(page - 1) * size + (idx + 1)}
                   </th>
                   <td>{userName}</td>
-                  <td>{emailId}</td>
+                  <td>{email}</td>
                   <td>{roleName}</td>
                   <td>
                     {isActive ? (
@@ -150,7 +138,7 @@ const UserTable = ({
                         <button
                           className="btn btn-danger shadow btn-xs sharp"
                           onClick={() => {
-                            serviceDeleteHandler(user_id);
+                            userDeleteHandler(user_id);
                           }}
                         >
                           <i className="fa fa-trash"></i>
@@ -170,22 +158,22 @@ const UserTable = ({
             defaultValue=""
             name="page"
             id="page"
-            className="form-control"
+            className="form-select"
             onChange={(e) => {
               setSize(e.target.value);
               setPage(1);
             }}
           >
-            <option value={5}>5</option>
             <option value={10}>10</option>
-            <option value={15}>15</option>
             <option value={20}>20</option>
+            <option value={50}>50</option>
+            <option value={100}>100</option>
           </select>
         </div>
         <ReactPagination
           currentPage={page}
           setCurrentPage={setPage}
-          totalPages={allUsers?.data?.totalPages}
+          totalPages={allUsers?.totalPages}
         />
       </div>
     </>

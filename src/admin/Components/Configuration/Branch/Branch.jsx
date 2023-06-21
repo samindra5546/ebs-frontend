@@ -14,9 +14,10 @@ const Branch = () => {
   const [moduleId, setModuleId] = useState("");
   const [branchId, setBranchId] = useState("");
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
 
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(5);
+  const [size, setSize] = useState(10);
   const [branchName, setBranchName] = useState("");
   const [singleBranch, setSingleBranch] = useState({});
   const [allOrganization, setAllOrganization] = useState([]);
@@ -28,22 +29,16 @@ const Branch = () => {
   //getting branch data
   const { isLoading: allBranchLoading, refetch } = useQuery(
     [
-      `/api/Branch/GetAll?BranchName=${branchName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Branch/GetAll?Name=${branchName}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
       cacheTime: 0,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setAllBranch(res);
-        } else {
-          setBranchName("");
-          toast.error(res.message);
-        }
+        setAllBranch(res);
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
@@ -53,57 +48,62 @@ const Branch = () => {
     isLoading: allOrganizationLoading,
     data: { data: organiazation = [] } = {},
   } = useQuery(
-    [`/api/Organization/DropdownForOrganization`],
+    [`/api/Organization/DropdownForOrganizations`],
 
     {
       cacheTime: 0,
       onSuccess: (res = []) => {
-        if (!res?.isSuccess) {
-          //   setAllOrganization(res);
-          // } else {
-          toast.error(res.message);
-        }
+        toast.error(res.message);
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
   //getting company
   const { isLoading: allCompanyLoading, data: { data: company = [] } = {} } =
     useQuery(
-      [`/api/Company/DropdownForCompanies?OrganizationId=${orgId}`, orgId],
+      [`/api/Company/DropdownForCompaniesByOrganizationId/${orgId}`, orgId],
       {
         enabled: !!orgId,
-        onSuccess: (res) => {
-          if (!res?.isSuccess) {
-            //   setAllCompany(res);
-            // } else {
-            toast.error(res.message);
-          }
-        },
+        onSuccess: () => {},
         onError: (error) => {
-          console.log(error);
-          toast.error("Unexpected Error");
+          toast.error(error.response.data.message);
         },
       }
     );
 
-  //service create validation schema
+  //branch create validation schema
   let organiazationData = organiazation?.map((item = {}) => `${item?.id}`);
   let companyData = company?.map((item = {}) => `${item?.id}`);
-  const service_schema = yup
+  const branch_schema = yup
     .object({
-      branchName: yup.string().required("Branch name is required"),
-      organizationId: yup
-        .mixed()
-        .oneOf(organiazationData ?? [], "Choose a organiazation")
-        .required(),
+      name: yup
+        .string()
+        .trim()
+        .required("Branch name is required")
+        .max(200, "Branch name can not be more than 200 characters"),
       companyId: yup
         .mixed()
         .oneOf(companyData ?? [], "Choose a company")
         .required(),
+      email: yup.string().trim().email("Must enter valid email"),
+      contactnumber: yup
+        .string()
+        .trim()
+        .max(20, "Contact number can not be more than 20 characters"),
+      facebookUrl: yup
+        .string()
+        .trim()
+        .max(200, "Facebook url can not be more than 200 characters"),
+      instagramUrl: yup
+        .string()
+        .trim()
+        .max(200, "Instagram url can not be more than 200 characters"),
+      youTubeUrl: yup
+        .string()
+        .trim()
+        .max(200, "Youtube url can not be more than 200 characters"),
     })
     .required();
 
@@ -113,39 +113,29 @@ const Branch = () => {
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        reset();
+        refetch();
       },
       onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+        notifyError(errors.response.data.message);
       },
     }
   );
-  // service Branch mutation
+  // Branch update mutation
   const { mutate: branchUpdateMutate, isLoading: branchUpdateLoading } =
     useMutation(
       (payload) => globalAxiosInstance.put("/api/Branch/Update", payload),
 
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-            reset();
-            setBranchId("");
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
+          setBranchId("");
         },
         onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+          notifyError(errors.response.data.message);
         },
       }
     );
@@ -155,10 +145,12 @@ const Branch = () => {
     register,
     handleSubmit,
     setValue,
+    setFocus,
     reset,
+    clearErrors,
     formState: { errors },
   } = useForm({
-    resolver: yupResolver(service_schema),
+    resolver: yupResolver(branch_schema),
   });
 
   const onSubmit = (data) => {
@@ -166,12 +158,22 @@ const Branch = () => {
       branchUpdateMutate({
         id: branchId,
         companyId: parseInt(data.companyId),
-        branchName: data.branchName,
+        name: data.name,
+        email: data.email,
+        contactnumber: data.contactnumber,
+        facebookUrl: data.facebookUrl,
+        instagramUrl: data.instagramUrl,
+        youTubeUrl: data.youTubeUrl,
       });
     } else {
       branchAddMutate({
         companyId: parseInt(data.companyId),
-        branchName: data.branchName,
+        name: data.name,
+        email: data.email,
+        contactnumber: data.contactnumber,
+        facebookUrl: data.facebookUrl,
+        instagramUrl: data.instagramUrl,
+        youTubeUrl: data.youTubeUrl,
       });
     }
   };
@@ -181,28 +183,37 @@ const Branch = () => {
   };
   // getting single branch
   const { isLoading: singleBranchLoading } = useQuery(
-    [`/api/Branch/Get?BranchId=${branchId}`, branchId],
+    [`/api/Branch/Get/${branchId}`, branchId],
 
     {
       enabled: !!branchId,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setValue("branchName", res.data.branchName);
-          setValue("companyId", `${res.data.companyId}`);
-          setSingleBranch(res.data);
-        } else {
-          toast.error(res.message);
-        }
+        clearErrors();
+        setOrgId(res.data.organizationId);
+        setValue("name", res.data.name);
+        setValue("organizationId", `${res.data.organizationId}`);
+        setValue("companyId", `${res.data.companyId}`);
+        setValue("email", `${res.data.email}`);
+        setValue("contactnumber", `${res.data.contactnumber}`);
+        setValue("facebookUrl", `${res.data.facebookUrl}`);
+        setValue("instagramUrl", `${res.data.instagramUrl}`);
+        setValue("youTubeUrl", `${res.data.youTubeUrl}`);
+        setSingleBranch(res.data);
+        setFocus("name");
+        window.scrollTo({
+          behavior: "smooth",
+          top: inputFormRef.current?.offsetTop,
+        });
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
 
   //search handler
   const searchHandler = () => {
+    setPage(1);
     setBranchName(searchRef.current.value);
   };
 
@@ -216,9 +227,11 @@ const Branch = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div className="card">
+          <div className="card" ref={inputFormRef}>
             <div className="card-header">
-              <h4 className="card-title">Create Branch</h4>
+              <h4 className="card-title">
+                {branchId ? "Update" : "Add"} Branch
+              </h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -236,7 +249,7 @@ const Branch = () => {
                           htmlFor="val-branchName"
                         >
                           Branch Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -245,11 +258,11 @@ const Branch = () => {
                             id="val-branchName"
                             name="val-branchName"
                             placeholder="Enter branch name"
-                            {...register("branchName")}
+                            {...register("name")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.branchName?.message}
+                              {errors.name?.message}
                             </p>
                           )}
                         </div>
@@ -260,26 +273,48 @@ const Branch = () => {
                           htmlFor="val-modulename"
                         >
                           Organization Name
-                          <span className="text-danger">*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
-                            className="form-control"
+                            className="form-select"
                             id="val-skill"
                             name="val-skill"
-                            defaultValue={""}
+                            defaultValue={singleBranch?.organizationId}
                             {...register("organizationId")}
                             onChange={(e) => setOrgId(e.target.value)}
                           >
-                            <option value={""}>
+                            <option value={""} hidden>
                               Please select organization
                             </option>
                             {organiazation?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={singleBranch?.organizationId === id}
-                              >
+                              <option value={id} key={id}>
+                                {name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-modulename"
+                        >
+                          Company Name
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <select
+                            className="form-select"
+                            id="val-skill"
+                            name="val-skill"
+                            defaultValue={singleBranch?.companyId}
+                            {...register("companyId")}
+                          >
+                            <option value={""} hidden>
+                              Please select company
+                            </option>
+                            {company?.map(({ name, id }) => (
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}
@@ -294,37 +329,122 @@ const Branch = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-modulename"
+                          htmlFor="val-email"
                         >
-                          Company Name
-                          <span className="text-danger">*</span>
+                          Email
                         </label>
                         <div className="col-lg-6">
-                          <select
+                          <input
+                            type="email"
                             className="form-control"
-                            id="val-skill"
-                            name="val-skill"
-                            defaultValue={""}
-                            {...register("companyId")}
-                          >
-                            <option value={""}>Please select company</option>
-                            {company?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={singleBranch?.companyId === id}
-                              >
-                                {name}
-                              </option>
-                            ))}
-                          </select>
+                            id="val-email"
+                            name="val-email"
+                            placeholder="Enter email address"
+                            {...register("email")}
+                          />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.companyId?.message}
+                              {errors.email?.message}
                             </p>
                           )}
                         </div>
                       </div>
+                    </div>
+                    <div className="col-xl-6">
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-contactNo"
+                        >
+                          Contact No
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-contactNo"
+                            name="val-contactNo"
+                            placeholder="Enter Contact Number"
+                            {...register("contactnumber")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.contactnumber?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-facebook"
+                        >
+                          Facebook
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-facebook"
+                            name="val-facebook"
+                            placeholder="Enter Facebook url"
+                            {...register("facebookUrl")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.facebookUrl?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-instagram"
+                        >
+                          Instagram
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-instagram"
+                            name="val-instagram"
+                            placeholder="Enter instagram url"
+                            {...register("instagramUrl")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.instagramUrl?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-youtube"
+                        >
+                          YouTube
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-youtube"
+                            name="val-youtube"
+                            placeholder="Enter youtube url"
+                            {...register("youTubeUrl")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.youTubeUrl?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-xl-6">
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
                           {!branchId ? (
@@ -344,6 +464,16 @@ const Branch = () => {
                               {branchUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setBranchId("");
+                            }}
+                            className="btn btn-danger"
+                          >
+                            Reset
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -355,11 +485,11 @@ const Branch = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header row">
-              <h4 className="card-title col-lg-8">Branch Table</h4>
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title col-lg-8">Branches List</h4>
               <div className="col-lg-4 d-flex gap-2 justify-content-end">
                 <input
-                  type="text"
+                  type="search"
                   className="form-control"
                   id="val-search"
                   name="val-search"
@@ -385,6 +515,8 @@ const Branch = () => {
                 setSize={setSize}
                 branchUpdateHandler={branchUpdateHandler}
                 refetch={refetch}
+                reset={reset}
+                setBranchId={setBranchId}
               />
             </div>
           </div>

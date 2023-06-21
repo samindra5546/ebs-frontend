@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 
 //images
-import logo1 from "../../../../images/logo/logo-full.svg";
+import logo1 from "../../../../images/logo/logo-white.png";
 import logo2 from "../../../../images/logo/logo-mini.svg";
 
 // theme context
@@ -30,7 +30,7 @@ const NavHeader = () => {
         borderRadius: "0",
       }}
     >
-      <Link to="/dashboard" className="brand-logo">
+      <Link to="/" className="brand-logo">
         <img
           src={!toggle ? logo1 : logo2}
           className={

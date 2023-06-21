@@ -1,0 +1,163 @@
+import React, { useState } from "react";
+import { Table } from "react-bootstrap";
+import { useMutation } from "@tanstack/react-query";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import ConfirmModal from "../../SharedLayouts/ConfirmModal";
+import Loader from "../../SharedLayouts/Loader";
+import ReactPagination from "../../SharedLayouts/ReactPagination";
+
+const RoleWiseMenuTable = ({
+  allMenu,
+  page,
+  setPage,
+  size,
+  setSize,
+  allMenuLoading,
+  refetch,
+  menuDispatch,
+  menus,
+  roleId,
+  serviceId,
+}) => {
+  const [open, setOpen] = useState(false);
+
+  const remainMenuList = menus?.filter(
+    (menu) => menu.isAdd || menu.isUpdate || menu.isView || menu.isDelete
+  );
+
+  console.log(menus);
+  // menu permission create mutation
+  const { mutate: menuAddMutate, isLoading: menuAddLoading } = useMutation(
+    (payload) => globalAxiosInstance.put("/api/RoleWiseMenu/Save", payload),
+
+    {
+      onSuccess: (response) => {
+        notifySuccess(response.data.message);
+        refetch();
+      },
+      onError: (errors) => {
+        console.log("error", errors);
+        notifyError(errors.response.data.message);
+      },
+    }
+  );
+
+  return (
+    <>
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              SL
+            </th>
+            <th scope="col" className="w-50">
+              Menu Name
+            </th>
+            <th scope="col" className="text-center">
+              Add
+            </th>
+            <th scope="col" className="text-center">
+              Edit
+            </th>
+            <th scope="col" className="text-center">
+              View
+            </th>
+            <th scope="col" className="text-center">
+              Delete
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {Boolean(allMenu?.data?.length) &&
+            menus.map(
+              (
+                { menuName, isAdd, isUpdate, isView, isDelete, menuId },
+                idx
+              ) => (
+                <tr key={idx}>
+                  <th className="text-center">
+                    {(page - 1) * size + (idx + 1)}
+                  </th>
+                  <td>{menuName}</td>
+                  <td className="text-center">
+                    <input
+                      id="isAdd"
+                      className="form-check-input"
+                      type="checkbox"
+                      checked={isAdd}
+                      onChange={(e) =>
+                        menuDispatch({
+                          type: "ADD",
+                          payload: { status: e.target.checked, menuId },
+                        })
+                      }
+                    />
+                  </td>
+
+                  <td className="text-center">
+                    <input
+                      id="isUpdate"
+                      className="form-check-input"
+                      type="checkbox"
+                      checked={isUpdate}
+                      onChange={(e) =>
+                        menuDispatch({
+                          type: "UPDATE",
+                          payload: { status: e.target.checked, menuId },
+                        })
+                      }
+                    />
+                  </td>
+                  <td className="text-center">
+                    <input
+                      id="isView"
+                      className="form-check-input"
+                      type="checkbox"
+                      checked={isView}
+                      onChange={(e) =>
+                        menuDispatch({
+                          type: "VIEW",
+                          payload: { status: e.target.checked, menuId },
+                        })
+                      }
+                    />
+                  </td>
+                  <td className="text-center">
+                    <input
+                      id="isDelete"
+                      className="form-check-input"
+                      type="checkbox"
+                      checked={isDelete}
+                      onChange={(e) =>
+                        menuDispatch({
+                          type: "DELETE",
+                          payload: { status: e.target.checked, menuId },
+                        })
+                      }
+                    />
+                  </td>
+                </tr>
+              )
+            )}
+        </tbody>
+      </Table>
+
+      <button
+        className="btn btn-primary w-100 mt-3"
+        onClick={() =>
+          menuAddMutate({
+            roleId: parseInt(roleId),
+            serviceId: parseInt(serviceId),
+            permissionList: remainMenuList ?? [],
+          })
+        }
+      >
+        Save
+      </button>
+    </>
+  );
+};
+
+export default RoleWiseMenuTable;

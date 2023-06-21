@@ -1,18 +1,15 @@
 import React from "react";
 import { Navigate, Outlet } from "react-router-dom";
-import useUser from "../../hooks/useUser";
+import { useUserContext } from "../../context/UserProvider";
 
 const AuthOutlets = () => {
-  const { user_data = {} } = useUser();
-  return (
-    <div>
-      {!Boolean(user_data?.data?.id) ? (
-        <Outlet />
-      ) : (
-        <Navigate to={"/"} replace={true} />
-      )}
-    </div>
-  );
+  const { userFound } = useUserContext();
+
+  if (userFound) {
+    return <Navigate to={"/"} replace={true} />;
+  }
+
+  return <Outlet />;
 };
 
 export default AuthOutlets;

@@ -12,22 +12,30 @@
   font-weight: $form-select-font-weight;
   line-height: $form-select-line-height;
   color: $form-select-color;
+  height: 2.5rem !important;
   background-color: $form-select-bg;
   background-image: escape-svg($form-select-indicator);
   background-repeat: no-repeat;
   background-position: $form-select-bg-position;
   background-size: $form-select-bg-size;
-  border: $form-select-border-width solid $form-select-border-color;
+  border: $form-select-border-width solid #9568FF !important;
   @include border-radius($form-select-border-radius, 0);
   @include box-shadow($form-select-box-shadow);
   appearance: none;
 
+  option {
+    font-size: 1.02rem;
+  }
+
   &:focus {
     border-color: $form-select-focus-border-color;
     outline: 0;
+
     @if $enable-shadows {
       @include box-shadow($form-select-box-shadow, $form-select-focus-box-shadow);
-    } @else {
+    }
+
+    @else {
       // Avoid using mixin so we can pass custom focus shadow properly
       box-shadow: $form-select-focus-box-shadow;
     }
@@ -64,4 +72,9 @@
   padding-bottom: $form-select-padding-y-lg;
   padding-left: $form-select-padding-x-lg;
   @include font-size($form-select-font-size-lg);
+}
+
+.select__control{
+  border-color: #9568FF!important;
+  border-radius: 0.625rem!important;
 }

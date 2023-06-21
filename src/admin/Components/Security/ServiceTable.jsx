@@ -2,10 +2,11 @@ import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { useMutation } from "@tanstack/react-query";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import { notifyError } from "../SharedLayouts/Toaster";
 import Loader from "../SharedLayouts/Loader";
-import ConfirmModal from "../SharedLayouts/ConfirmModal";
 import ReactPagination from "../SharedLayouts/ReactPagination";
+import Swal from "sweetalert2";
+import { deleteConfirmation } from "../../helper/deleteConfirmation";
 
 const ServiceTable = ({
   allServices,
@@ -16,61 +17,49 @@ const ServiceTable = ({
   serviceUpdateHandler,
   allServicesLoading,
   refetch,
+  reset,
+  setServiceId: setServiceIdFromParent,
 }) => {
-  const [open, setOpen] = useState(false);
   const [serviceId, setServiceId] = useState("");
 
   // service Delete mutation
   const { mutate: serviceDeleteMutate, isLoading: serviceDeleteLoading } =
     useMutation(
       (payload) =>
-        globalAxiosInstance.delete(
-          `/api/Service/Delete?ServiceId=${serviceId}`
-        ),
-
+        globalAxiosInstance.delete(`/api/Service/Delete/${serviceId}`),
       {
         enabled: !!serviceId,
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          Swal.fire("Deleted!", `${response.data.message}`, "success");
+          refetch();
+          reset();
+          setServiceIdFromParent("");
         },
         onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+          notifyError(errors.response.data.message);
         },
       }
     );
   const serviceDeleteHandler = (id) => {
-    // eslint-disable-next-line no-restricted-globals
-    // const confirmed = confirm("Are you sure to delete?");
-    setOpen(true);
     if (id) {
-      setServiceId(id);
-    } else {
-      setServiceId("");
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setServiceId(id);
+          serviceDeleteMutate();
+        }
+      });
     }
   };
 
   return (
     <>
-      {open && (
-        <ConfirmModal
-          msg={"Are you sure to delete this?"}
-          setOpen={setOpen}
-          mutate={serviceDeleteMutate}
-        />
-      )}
       {Boolean(allServicesLoading) ? (
         <Loader allServicesLoading />
       ) : (
         <Table responsive className="primary-table-bordered table-bordered">
           <thead className="thead-primary">
             <tr>
-              <th scope="col" className="text-center">
+              <th scope="col" className="text-center" style={{ width: "3%" }}>
                 SL
               </th>
               <th scope="col" className="w-25">
@@ -79,13 +68,20 @@ const ServiceTable = ({
               <th scope="col" className="w-25">
                 Module Name
               </th>
-              <th scope="col" className="text-center">
+              <th scope="col" className="text-center" style={{ width: "5%" }}>
                 Action
               </th>
             </tr>
           </thead>
 
           <tbody>
+            {allServices?.data?.data?.length === 0 && (
+              <tr>
+                <td colSpan={4} className="text-center text-danger ">
+                  No data found
+                </td>
+              </tr>
+            )}
             {allServices?.data?.data?.map(
               ({ serviceName, moduleName, id: service_id }, idx) => (
                 <tr key={idx}>
@@ -124,30 +120,32 @@ const ServiceTable = ({
           </tbody>
         </Table>
       )}
-      <div className="d-flex gap-2 justify-content-between align-items-center">
-        <div>
-          <select
-            defaultValue=""
-            name="page"
-            id="page"
-            className="form-control"
-            onChange={(e) => {
-              setSize(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value={5}>5</option>
-            <option value={10}>10</option>
-            <option value={15}>15</option>
-            <option value={20}>20</option>
-          </select>
+      {allServices?.data?.data?.length > 0 && (
+        <div className="d-flex gap-2 justify-content-between align-items-center">
+          <div>
+            <select
+              defaultValue=""
+              name="page"
+              id="page"
+              className="form-select"
+              onChange={(e) => {
+                setSize(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
+          <ReactPagination
+            currentPage={page}
+            setCurrentPage={setPage}
+            totalPages={allServices?.data?.totalPages}
+          />
         </div>
-        <ReactPagination
-          currentPage={page}
-          setCurrentPage={setPage}
-          totalPages={allServices?.data?.totalPages}
-        />
-      </div>
+      )}
     </>
   );
 };

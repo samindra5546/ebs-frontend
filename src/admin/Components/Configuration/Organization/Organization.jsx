@@ -8,35 +8,31 @@ import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import OrganizationTable from "./OrganizationTable";
+import { set } from "nprogress";
 
 const Organization = () => {
   const [organizationId, setOrganizationId] = useState("");
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
 
   // getting organization data
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(5);
+  const [size, setSize] = useState(10);
   const [organizationName, setOrganizationName] = useState("");
   const [allOrganizations, setAllOrganizations] = useState([]);
 
   const { isLoading: allOrganizationsLoading, refetch } = useQuery(
     [
-      `/api/Organization/GetAll?OrganizationName=${organizationName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Organization/GetAll?Name=${organizationName}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
       cacheTime: 0,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setAllOrganizations(res);
-        } else {
-          setOrganizationName("");
-          toast.error(res.message);
-        }
+        setAllOrganizations(res);
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
@@ -44,7 +40,11 @@ const Organization = () => {
   //organization create schema
   const org_schema = yup
     .object({
-      organizationName: yup.string().required("Organization is required"),
+      name: yup
+        .string()
+        .trim()
+        .required("Organization name  required")
+        .max(200, "Organization name should be less than 200 characters"),
     })
     .required();
 
@@ -54,17 +54,13 @@ const Organization = () => {
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        reset();
+        refetch();
+        setOrganizationId("");
       },
       onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+        notifyError(errors.response.data.message);
       },
     }
   );
@@ -75,18 +71,13 @@ const Organization = () => {
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          refetch();
-          reset();
-          setOrganizationId("");
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        reset();
+        refetch();
+        setOrganizationId("");
       },
       onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+        notifyError(errors.response.data.message);
       },
     }
   );
@@ -96,7 +87,9 @@ const Organization = () => {
     register,
     handleSubmit,
     setValue,
+    setFocus,
     reset,
+    clearErrors,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(org_schema),
@@ -106,7 +99,7 @@ const Organization = () => {
     if (organizationId) {
       orgUpdateMutate({
         id: organizationId,
-        organizationName: data.organizationName,
+        name: data.name,
       });
     } else {
       orgAddMutate(data);
@@ -119,26 +112,28 @@ const Organization = () => {
 
   // getting single organization
   const { isLoading: singleOrgLoading } = useQuery(
-    [`/api/Organization/Get?OrganizationId=${organizationId}`, organizationId],
+    [`/api/Organization/Get/${organizationId}`, organizationId],
 
     {
       enabled: !!organizationId,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setValue("organizationName", res.data.organizationName);
-        } else {
-          toast.error(res.message);
-        }
+        clearErrors();
+        setValue("name", res.data.name);
+        setFocus("name");
+        window.scrollTo({
+          behavior: "smooth",
+          top: inputFormRef.current?.offsetTop,
+        });
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
 
   //search handler
   const searchHandler = () => {
+    setPage(1);
     setOrganizationName(searchRef.current.value);
   };
 
@@ -152,70 +147,87 @@ const Organization = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">Organization</h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row">
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-orgname"
-                        >
-                          Organization Name
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-orgname"
-                            name="val-orgname"
-                            placeholder="Enter organization name"
-                            {...register("organizationName")}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.organizationName?.message}
-                            </p>
-                          )}
+          <div ref={inputFormRef}>
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {organizationId ? "Update" : "Add"} Organization
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}
+                  >
+                    <div className="row">
+                      <div className="col-xl-6">
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-4 col-form-label"
+                            htmlFor="val-orgname"
+                          >
+                            Organization Name
+                            <span className="text-danger ps-1">*</span>
+                          </label>
+                          <div className="col-lg-6">
+                            <input
+                              type="text"
+                              className="form-control"
+                              id="val-orgname"
+                              name="val-orgname"
+                              placeholder="Enter organization name"
+                              {...register("name")}
+                            />
+                            {errors && (
+                              <p className="text-danger m-0">
+                                {errors.name?.message}
+                              </p>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!organizationId ? (
+                        <div className="form-group mb-3 row gap-2">
+                          <div className="col-lg-8 ms-auto d-flex gap-1">
+                            {!organizationId ? (
+                              <button
+                                type="submit"
+                                className="btn btn-primary"
+                                disabled={orgLoading}
+                              >
+                                {orgLoading ? `Saving...` : "Save"}
+                              </button>
+                            ) : (
+                              <button type="submit" className="btn btn-primary">
+                                Update
+                              </button>
+                            )}
                             <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={orgLoading}
+                              type="button"
+                              onClick={() => {
+                                reset();
+                                setOrganizationId("");
+                              }}
+                              className="btn btn-danger"
                             >
-                              {orgLoading ? `Saving...` : "Save"}
+                              Reset
                             </button>
-                          ) : (
-                            <button type="submit" className="btn btn-primary">
-                              Update
-                            </button>
-                          )}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                </form>
+                  </form>
+                </div>
               </div>
             </div>
           </div>
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header row">
-              <h4 className="card-title col-lg-8">Organization Table</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title">Organizations List</h4>
+              <div className="d-flex gap-2 justify-content-end">
                 <input
-                  type="text"
+                  type="search"
                   className="form-control"
                   id="val-search"
                   name="val-search"
@@ -241,6 +253,8 @@ const Organization = () => {
                 organizationUpdateHandler={organizationUpdateHandler}
                 allOrganizationsLoading={allOrganizationsLoading}
                 refetch={refetch}
+                reset={reset}
+                setOrganizationId={setOrganizationId}
               />
             </div>
           </div>

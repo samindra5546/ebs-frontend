@@ -1,137 +1,43 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Dropdown } from "react-bootstrap";
-import PerfectScrollbar from "react-perfect-scrollbar";
-import { Link } from "react-router-dom";
-import { AiOutlineSwap } from "react-icons/ai";
-/// Scroll
-//import PerfectScrollbar from "react-perfect-scrollbar";
+import { FaUserAlt } from "react-icons/fa";
+import { RxSwitch } from "react-icons/rx";
 
-/// Image
-//import profile from "../../../images/profile/pic1.jpg";
-//import avatar from "../../../images/avatar/1.jpg";
-//import { Dropdown } from "react-bootstrap";
-//import LogoutPage from './Logout';
-//import RightSideBar from './RightSideBar';
-
+import { useNavigate } from "react-router-dom";
+import { useMenuContext } from "../../../../context/MenuProvider";
 import LogoutPage from "./Logout";
 
-import United from "../../../../images/United.png";
-import avatar from "../../../../images/avatar/1.jpg";
-import profile from "../../../../images/profile/pic1.jpg";
-import { useQuery } from "@tanstack/react-query";
-import useUser from "../../../../hooks/useUser";
-import { getStartedState } from "../../../helper/localStorage";
-import NotificationBlog from "./NotificationBlog";
-
 const Header = ({ onNote }) => {
-  const [rightSelect, setRightSelect] = useState("Eng");
-  //For fix header
+  const navigate = useNavigate();
   const [headerFix, setheaderFix] = useState(false);
+
   useEffect(() => {
     window.addEventListener("scroll", () => {
       setheaderFix(window.scrollY > 50);
     });
   }, []);
 
-  //const [searchBut, setSearchBut] = useState(false);
-  var path = window.location.pathname.split("/");
-  var name = path[path.length - 1].split("-");
-  var filterName = name.length >= 3 ? name.filter((n, i) => i > 0) : name;
-  var finalName = filterName.includes("app")
-    ? filterName.filter((f) => f !== "app")
-    : filterName.includes("ui")
-    ? filterName.filter((f) => f !== "ui")
-    : filterName.includes("uc")
-    ? filterName.filter((f) => f !== "uc")
-    : filterName.includes("basic")
-    ? filterName.filter((f) => f !== "basic")
-    : filterName.includes("jquery")
-    ? filterName.filter((f) => f !== "jquery")
-    : filterName.includes("table")
-    ? filterName.filter((f) => f !== "table")
-    : filterName.includes("page")
-    ? filterName.filter((f) => f !== "page")
-    : filterName.includes("email")
-    ? filterName.filter((f) => f !== "email")
-    : filterName.includes("ecom")
-    ? filterName.filter((f) => f !== "ecom")
-    : filterName.includes("chart")
-    ? filterName.filter((f) => f !== "chart")
-    : filterName.includes("editor")
-    ? filterName.filter((f) => f !== "editor")
-    : filterName;
-
-  const { state_value } = getStartedState();
-  const companyId = state_value?.companyId;
-
-  const [branch, setBranch] = useState([]);
-  const [module, setModule] = useState([]);
-  const [services, setServices] = useState([]);
-
-  const [selectBrnId, setSelectBrnId] = useState("");
-  const [selectModId, setSelectModId] = useState("");
-  const [selectSerId, setSelectSerId] = useState("");
-
-  // get branch data by user id and company id
   const {
-    data: branch_data,
-    error: branch_error,
-    isFetching: branch_fetching,
-    isLoading: branch_loading,
-  } = useQuery([`/api/Branch/DropdownByCompanyId?CompanyId=${companyId}`], {
-    cacheTime: 0,
-    onSuccess: (branch) => {
-      if (Boolean(branch.isSuccess)) {
-        setBranch(branch.data);
-      } else if (!Boolean(branch.isSuccess)) {
-        setBranch([]);
-        return;
-      }
-    },
-  });
+    // states
+    moduleId,
+    serviceId,
+    moduleData,
+    servicesData,
 
-  // get module data by user
-  const {
-    data: module_data,
-    error: module_error,
-    isFetching: module_fetching,
-    isLoading: moduleLoading,
-  } = useQuery([`/api/Module/GetUserWiseModule`], {
-    cacheTime: 0,
-    onSuccess: (module) => {
-      if (Boolean(module.isSuccess)) {
-        setModule(module?.data);
-      } else if (!Boolean(module.isSuccess)) {
-        setModule([]);
-        return;
-      }
-    },
-  });
+    // methods
+    handleModuleIdChange,
+    handleServiceIdChange,
+  } = useMenuContext();
 
-  // get services data by module id
+  const handleModuleChange = (id) => {
+    navigate("/");
+    handleModuleIdChange(id);
+  };
 
-  const {
-    data: services_data,
-    error: services_error,
-    isFetching: services_fetching,
-    isLoading: servicesLoading,
-  } = useQuery(
-    [
-      `/api/Service/GetUserWiseServiceByModuleId?moduleId=${selectModId}`,
-      selectModId,
-    ],
-    {
-      cacheTime: 0,
-      onSuccess: (services) => {
-        if (Boolean(services.isSuccess && selectModId)) {
-          setServices(services.data);
-        } else if (!Boolean(services.isSuccess)) {
-          setServices([]);
-          return;
-        }
-      },
-    }
-  );
+  const handleServiceChange = (id) => {
+    navigate("/");
+    handleServiceIdChange(id);
+  };
 
   return (
     <div className={`header ${headerFix ? "is-fixed" : ""}`}>
@@ -158,115 +64,124 @@ const Header = ({ onNote }) => {
             </div>
             <div className="navbar-nav header-right">
               <div className="nav-item d-flex align-items-center row gap-3">
-                {/* <div
-                  className="form-group col-md-4 p-0"
-                  style={{ width: "150px" }}
-                >
-                  <select
-                    className="form-control form-control-sm"
-                    id="val-skill"
-                    name="val-skill"
-                    onChange={(e) => {
-                      setSelectBrnId(e.target.value);
-                    }}
-                    defaultValue={""}
-                  >
-                    {branch?.map(({ id, name }) => (
-                      <option
-                        key={id}
-                        value={id}
-                        selected={id === parseInt(state_value?.branchId)}
-                      >
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </div> */}
-
                 <div
-                  className="form-group col-md-3 p-0"
+                  className="form-group col-md-3 p-0 d-none d-md-block"
                   style={{ width: "150px" }}
                 >
                   <select
-                    className="form-control form-control-sm"
+                    className="form-select"
                     id="val-skill"
                     name="val-skill"
+                    value={moduleId}
                     onChange={(e) => {
-                      setSelectModId(e.target.value);
+                      handleModuleChange(e.target.value);
                     }}
-                    defaultValue={""}
                   >
-                    <option value="">Select Module</option>
-                    {module?.map(({ id, name }) => (
-                      <option key={id} value={id}>
-                        {name}
-                      </option>
-                    ))}
+                    {!!moduleData?.length ? (
+                      moduleData?.map(({ id, name }) => (
+                        <option key={id} value={id}>
+                          {name}
+                        </option>
+                      ))
+                    ) : (
+                      <option value="">No Modules</option>
+                    )}
                   </select>
                 </div>
                 <div
-                  className="form-group col-md-3 p-0"
+                  className="form-group col-md-3 p-0 d-none d-md-block"
                   style={{ width: "150px" }}
                 >
                   <select
-                    className="form-control form-control-sm"
+                    className="form-select"
                     id="val-skill"
                     name="val-skill"
-                    defaultValue={""}
+                    value={serviceId}
+                    onChange={(e) => handleServiceChange(e.target.value)}
+                    // style={{ height: "2rem", lineHeight: "1rem" }}
                   >
-                    <option value="">Select Service</option>
-                    {services?.map(({ id, name }) => (
-                      <option key={id} value={id}>
-                        {name}
-                      </option>
-                    ))}
+                    {!!servicesData?.length ? (
+                      servicesData?.map(({ id, name }) => (
+                        <option key={id} value={id}>
+                          {name}
+                        </option>
+                      ))
+                    ) : (
+                      <option value="">No Services</option>
+                    )}
                   </select>
-                </div>
-                <div
-                  className="form-group col-md-3 p-0"
-                  style={{ width: "25px" }}
-                >
-                  <Link to={"/"}>
-                    <div
-                      className="px-3 py-1 d-flex align-items-center justify-content-center rounded-circle shadow"
-                      style={{
-                        backgroundColor: "#15073A",
-                      }}
-                    >
-                      <div>
-                        <AiOutlineSwap className="fs-3 fw-bold text-white" />
-                      </div>
-                    </div>
-                  </Link>
                 </div>
               </div>
               <div className="dz-side-menu">
-                <div className="search-coundry d-flex align-items-center">
-                  <img src={United} alt="" className="mx-2" />
-                  <Dropdown className="sidebar-dropdown me-2 mt-2">
-                    <Dropdown.Toggle
-                      as="div"
-                      className="i-false sidebar-select"
-                    >
-                      {rightSelect}{" "}
-                      <i className="fa-solid fa-angle-down ms-2" />
-                    </Dropdown.Toggle>
-                    <Dropdown.Menu>
-                      <Dropdown.Item onClick={() => setRightSelect("Eng")}>
-                        Eng
-                      </Dropdown.Item>
-                      <Dropdown.Item onClick={() => setRightSelect("Af")}>
-                        Af
-                      </Dropdown.Item>
-                      <Dropdown.Item onClick={() => setRightSelect("Al")}>
-                        Al
-                      </Dropdown.Item>
-                    </Dropdown.Menu>
-                  </Dropdown>
-                </div>
+                <Dropdown as="li" className="nav-item dropdown d-md-none">
+                  <Dropdown.Toggle
+                    className="nav-link  ai-icon i-false c-pointer"
+                    variant=""
+                    as="a"
+                  >
+                    <RxSwitch className="" />
+                  </Dropdown.Toggle>
+                  <Dropdown.Menu
+                    align="	right"
+                    className="mt-4 dropdown-menu dropdown-menu-end"
+                  >
+                    {/* <PerfectScrollbar className="widget-media dz-scroll p-3 height380"> */}
+                    <div className="d-flex gap-2 px-2">
+                      <div
+                        className="form-group col-md-3 p-0"
+                        style={{ width: "150px" }}
+                      >
+                        <select
+                          className="form-select"
+                          id="val-skill"
+                          name="val-skill"
+                          value={moduleId}
+                          onChange={(e) => {
+                            handleModuleChange(e.target.value);
+                          }}
+                        >
+                          {!!moduleData?.length ? (
+                            moduleData?.map(({ id, name }) => (
+                              <option key={id} value={id}>
+                                {name}
+                              </option>
+                            ))
+                          ) : (
+                            <option value="">No Modules</option>
+                          )}
+                        </select>
+                      </div>
+                      <div
+                        className="form-group col-md-3 p-0"
+                        style={{ width: "150px" }}
+                      >
+                        <select
+                          className="form-select"
+                          id="val-skill"
+                          name="val-skill"
+                          value={serviceId}
+                          onChange={(e) => handleServiceChange(e.target.value)}
+                          // style={{ height: "2rem", lineHeight: "1rem" }}
+                        >
+                          {!!servicesData?.length ? (
+                            servicesData?.map(({ id, name }) => (
+                              <option key={id} value={id}>
+                                {name}
+                              </option>
+                            ))
+                          ) : (
+                            <option value="">No Services</option>
+                          )}
+                        </select>
+                      </div>
+                    </div>
+                    {/* </PerfectScrollbar> */}
+                  </Dropdown.Menu>
+                </Dropdown>
                 <div className="sidebar-social-link ">
                   <ul className="">
-                    <Dropdown
+                    {/* commented - need in future */}
+                    {/* <Dropdown
                       as="li"
                       className="nav-item dropdown notification_dropdown "
                     >
@@ -471,8 +386,8 @@ const Header = ({ onNote }) => {
                           </div>
                         </PerfectScrollbar>
                       </Dropdown.Menu>
-                    </Dropdown>
-                    <Dropdown
+                    </Dropdown> */}
+                    {/* <Dropdown
                       as="li"
                       className="nav-item dropdown notification_dropdown "
                     >
@@ -558,7 +473,7 @@ const Header = ({ onNote }) => {
                           See all notifications <i className="ti-arrow-right" />
                         </Link>
                       </Dropdown.Menu>
-                    </Dropdown>
+                    </Dropdown> */}
                   </ul>
                 </div>
                 <ul>
@@ -571,13 +486,15 @@ const Header = ({ onNote }) => {
                       as="a"
                       className="nav-link i-false c-pointer"
                     >
-                      <img src={profile} width={20} alt="" />
+                      {/* <img src={profile} width={20} alt="" /> */}
+                      <FaUserAlt className="" />
                     </Dropdown.Toggle>
                     <Dropdown.Menu
                       align="right"
                       className="dropdown-menu dropdown-menu-end"
                     >
-                      <Link to="/app-profile" className="dropdown-item ai-icon">
+                      {/* comment - need in future */}
+                      {/* <Link to="/app-profile" className="dropdown-item ai-icon">
                         <svg
                           id="icon-user1"
                           xmlns="http://www.w3.org/2000/svg"
@@ -614,7 +531,7 @@ const Header = ({ onNote }) => {
                           <polyline points="22,6 12,13 2,6" />
                         </svg>
                         <span className="ms-2">Inbox </span>
-                      </Link>
+                      </Link> */}
                       <LogoutPage />
                     </Dropdown.Menu>
                   </Dropdown>

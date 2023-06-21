@@ -1,43 +1,38 @@
-import React, { Fragment, useRef, useState } from "react";
-import PageTitle from "../SharedLayouts/PageTitle";
-import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import React, { Fragment, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
+import * as yup from "yup";
+import globalAxiosInstance from "../../helper/axiosInterceptor";
+import PageTitle from "../SharedLayouts/PageTitle";
+import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import ModuleTable from "./ModuleTable";
 
 const Modules = () => {
   const [moduleId, setModuleId] = useState("");
-  const [singleModule, setSingleModule] = useState({});
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
 
   //getting modules data
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(5);
+  const [size, setSize] = useState(10);
   const [moduleName, setModuleName] = useState("");
   const [allModules, setAllModules] = useState([]);
 
   const { isLoading: allModulesLoading, refetch } = useQuery(
     [
-      `/api/Module/GetAll?ModuleName=${moduleName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Module/GetAll?Name=${moduleName}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
       cacheTime: 0,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setAllModules(res);
-        } else {
-          setModuleName("");
-          toast.error(res.message);
-        }
+        setAllModules(res);
       },
       onError: (error) => {
         console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
@@ -45,7 +40,11 @@ const Modules = () => {
   //Module create schema
   const module_schema = yup
     .object({
-      moduleName: yup.string().required("Module is required"),
+      name: yup
+        .string()
+        .trim()
+        .required("Module name is required")
+        .max(200, "Module name should be less than 200 characters"),
     })
     .required();
 
@@ -55,17 +54,12 @@ const Modules = () => {
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        reset();
+        refetch();
       },
       onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+        notifyError(errors.response.data.message);
       },
     }
   );
@@ -76,18 +70,13 @@ const Modules = () => {
 
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-            reset();
-            setModuleId("");
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
+          setModuleId("");
         },
         onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+          notifyError(errors.response.data.message);
         },
       }
     );
@@ -97,7 +86,9 @@ const Modules = () => {
     register,
     handleSubmit,
     setValue,
+    setFocus,
     reset,
+    clearErrors,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(module_schema),
@@ -107,7 +98,7 @@ const Modules = () => {
     if (moduleId) {
       moduleUpdateMutate({
         id: moduleId,
-        moduleName: data.moduleName,
+        name: data.name,
       });
     } else {
       moduleAddMutate(data);
@@ -118,28 +109,28 @@ const Modules = () => {
     setModuleId(id);
   };
   // getting single Module
-  const { isLoading: singleModuleLoading } = useQuery(
-    [`/api/Module/Get?ModuleId=${moduleId}`, moduleId],
-
+  useQuery(
+    [`/api/Module/Get/${moduleId}`, moduleId],
     {
       enabled: !!moduleId,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setValue("moduleName", res.data.moduleName);
-          setSingleModule(res.data);
-        } else {
-          toast.error(res.message);
-        }
+        clearErrors();
+        setValue("name", res.data.name);
+        setFocus("name");
+        window.scrollTo({
+          behavior: "smooth",
+          top: inputFormRef.current?.offsetTop,
+        });
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
 
   //search handler
   const searchHandler = () => {
+    setPage(1);
     setModuleName(searchRef.current.value);
   };
 
@@ -153,9 +144,12 @@ const Modules = () => {
 
       <div className="row">
         <div className="col-lg-12">
+          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Module</h4>
+              <h4 className="card-title">
+                {moduleId ? "Update" : "Add"} Module
+              </h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -173,7 +167,7 @@ const Modules = () => {
                           htmlFor="val-modulename"
                         >
                           Module Name
-                          <span className="text-danger">*</span>
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -182,11 +176,11 @@ const Modules = () => {
                             id="val-modulename"
                             name="val-modulename"
                             placeholder="Enter module name"
-                            {...register("moduleName")}
+                            {...register("name")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.moduleName?.message}
+                              {errors.name?.message}
                             </p>
                           )}
                         </div>
@@ -210,6 +204,16 @@ const Modules = () => {
                               {moduleUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setModuleId("");
+                            }}
+                            className="btn btn-danger"
+                          >
+                            Reset
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -221,11 +225,11 @@ const Modules = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header row">
-              <h4 className="card-title col-lg-8">Module Table</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title">Modules List</h4>
+              <div className="d-flex gap-2 justify-content-end">
                 <input
-                  type="text"
+                  type="search"
                   className="form-control"
                   id="val-search"
                   name="val-search"
@@ -251,6 +255,8 @@ const Modules = () => {
                 moduleUpdateHandler={moduleUpdateHandler}
                 allModulesLoading={allModulesLoading}
                 refetch={refetch}
+                reset={reset}
+                setModuleId={setModuleId}
               />
             </div>
           </div>

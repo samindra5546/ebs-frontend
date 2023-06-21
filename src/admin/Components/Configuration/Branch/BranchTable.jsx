@@ -3,10 +3,11 @@ import { Table } from "react-bootstrap";
 
 import { useMutation } from "@tanstack/react-query";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifyError } from "../../SharedLayouts/Toaster";
 import Loader from "../../SharedLayouts/Loader";
-import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import Swal from "sweetalert2";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 
 const BranchTable = ({
   allBranch,
@@ -17,59 +18,48 @@ const BranchTable = ({
   branchUpdateHandler,
   allBranchLoading,
   refetch,
+  reset,
+  setBranchId: setBranchIdFromParent,
 }) => {
-  const [open, setOpen] = useState(false);
   const [branchId, setBranchId] = useState("");
 
   // service Delete mutation
   const { mutate: branchDeleteMutate, isLoading: branchDeleteLoading } =
     useMutation(
-      (payload) =>
-        globalAxiosInstance.delete(`/api/Branch/Delete?BranchId=${branchId}`),
-
+      (payload) => globalAxiosInstance.delete(`/api/Branch/Delete/${branchId}`),
       {
         enabled: !!branchId,
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          Swal.fire("Deleted!", `${response.data.message}`, "success");
+          refetch();
+          reset();
+          setBranchIdFromParent("");
         },
         onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+          notifyError(errors.response.data.message);
         },
       }
     );
   const branchDeleteHandler = (id) => {
-    // eslint-disable-next-line no-restricted-globals
-    // const confirmed = confirm("Are you sure to delete?");
-    setOpen(true);
     if (id) {
-      setBranchId(id);
-    } else {
-      setBranchId("");
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setBranchId(id);
+          branchDeleteMutate();
+        }
+      });
     }
   };
 
   return (
     <>
-      {open && (
-        <ConfirmModal
-          msg={"Are you sure to delete this?"}
-          setOpen={setOpen}
-          mutate={branchDeleteMutate}
-        />
-      )}
       {Boolean(allBranchLoading) ? (
         <Loader allBranchLoading />
       ) : (
         <Table responsive className="primary-table-bordered table-bordered">
           <thead className="thead-primary">
             <tr>
-              <th scope="col" className="text-center">
+              <th scope="col" className="text-center" style={{ width: "3%" }}>
                 SL
               </th>
               <th scope="col" className="w-25">
@@ -78,21 +68,60 @@ const BranchTable = ({
               <th scope="col" className="w-25">
                 Company Name
               </th>
-              <th scope="col" className="text-center">
+              <th scope="col" className="w-25">
+                Email
+              </th>
+              <th scope="col" className="w-25">
+                Contact Number
+              </th>
+              <th scope="col" className="w-25">
+                Facebook
+              </th>
+              <th scope="col" className="w-25">
+                Instagram
+              </th>
+              <th scope="col" className="w-25">
+                Youtube
+              </th>
+              <th scope="col" className="text-center" style={{ width: "5%" }}>
                 Action
               </th>
             </tr>
           </thead>
 
           <tbody>
+            {allBranch?.data?.data?.length === 0 && (
+              <tr>
+                <td colSpan={9} className="text-center text-danger ">
+                  No data found
+                </td>
+              </tr>
+            )}
             {allBranch?.data?.data?.map(
-              ({ branchName, companyName, id: branch_id }, idx) => (
+              (
+                {
+                  name,
+                  companyName,
+                  email,
+                  contactnumber,
+                  facebookUrl,
+                  instagramUrl,
+                  youTubeUrl,
+                  id: branch_id,
+                },
+                idx
+              ) => (
                 <tr key={idx}>
                   <th className="text-center">
                     {(page - 1) * size + (idx + 1)}
                   </th>
-                  <td>{branchName}</td>
+                  <td>{name}</td>
                   <td>{companyName}</td>
+                  <td>{email}</td>
+                  <td>{contactnumber}</td>
+                  <td>{facebookUrl}</td>
+                  <td>{instagramUrl}</td>
+                  <td>{youTubeUrl}</td>
                   <td>
                     <div className="d-flex gap-1 justify-content-center">
                       <button
@@ -123,30 +152,32 @@ const BranchTable = ({
           </tbody>
         </Table>
       )}
-      <div className="d-flex gap-2 justify-content-between align-items-center">
-        <div>
-          <select
-            defaultValue=""
-            name="page"
-            id="page"
-            className="form-control"
-            onChange={(e) => {
-              setSize(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value={5}>5</option>
-            <option value={10}>10</option>
-            <option value={15}>15</option>
-            <option value={20}>20</option>
-          </select>
+      {allBranch?.data?.data?.length > 0 && (
+        <div className="d-flex gap-2 justify-content-between align-items-center">
+          <div>
+            <select
+              defaultValue=""
+              name="page"
+              id="page"
+              className="form-select"
+              onChange={(e) => {
+                setSize(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
+          <ReactPagination
+            currentPage={page}
+            setCurrentPage={setPage}
+            totalPages={allBranch?.data?.totalPages}
+          />
         </div>
-        <ReactPagination
-          currentPage={page}
-          setCurrentPage={setPage}
-          totalPages={allBranch?.data?.totalPages}
-        />
-      </div>
+      )}
     </>
   );
 };

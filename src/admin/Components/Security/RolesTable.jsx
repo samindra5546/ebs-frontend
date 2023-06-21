@@ -1,13 +1,12 @@
+import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
-import CustomPagination from "../SharedLayouts/CustomPagination";
+import Swal from "sweetalert2";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { useMutation } from "@tanstack/react-query";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import { deleteConfirmation } from "../../helper/deleteConfirmation";
 import Loader from "../SharedLayouts/Loader";
-import ConfirmModal from "../SharedLayouts/ConfirmModal";
 import ReactPagination from "../SharedLayouts/ReactPagination";
-// import "bootstrap/dist/css/bootstrap.min.css";
+import { notifyError } from "../SharedLayouts/Toaster";
 
 const RolesTable = ({
   allRoles,
@@ -19,120 +18,87 @@ const RolesTable = ({
   allRolesLoading,
   refetch,
 }) => {
-  const [open, setOpen] = useState(false);
   const [roleId, setRoleId] = useState("");
 
   // role Delete mutation
   const { mutate: roleDeleteMutate, isLoading: roleDeleteLoading } =
     useMutation(
-      (payload) =>
-        globalAxiosInstance.delete(`/api/Role/Delete?RoleId=${roleId}`),
+      () => globalAxiosInstance.delete(`/api/Role/Delete/${roleId}`),
 
       {
         enabled: !!roleId,
-        onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+        onSuccess: () => {
+          Swal.fire("Deleted!", "Entry has been deleted.", "success");
+          // notifySuccess(response.data.message);
+          refetch();
         },
-        onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+        onError: ({ response }) => {
+          notifyError(response.data.message);
         },
       }
     );
+
   const roleDeleteHandler = (id) => {
-    // eslint-disable-next-line no-restricted-globals
-    // const confirmed = confirm("Are you sure to delete?");
-    setOpen(true);
+    // setOpen(true);
     if (id) {
-      setRoleId(id);
-    } else {
-      setRoleId("");
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setRoleId(id);
+          roleDeleteMutate();
+        }
+      });
     }
   };
-  // if (roleDeleteLoading || allRolesLoading) {
-  //   return <Loader roleDeleteLoading />;
-  // }
+
   return (
     <>
-      {open && (
-        <ConfirmModal
-          msg={"Are you sure to delete this?"}
-          setOpen={setOpen}
-          mutate={roleDeleteMutate}
-        />
-      )}
       {Boolean(allRolesLoading) ? (
         <Loader allRolesLoading />
       ) : (
         <Table responsive className="primary-table-bordered table-bordered">
           <thead className="thead-primary">
             <tr>
-              <th scope="col" className="text-center">
+              <th scope="col" className="text-center" style={{ width: "5%" }}>
                 SL
               </th>
               <th scope="col" className="w-50">
                 Role Name
               </th>
-              <th scope="col" className="">
-                Status
-              </th>
-              <th scope="col" className="text-center">
+              <th scope="col" className="text-center" style={{ width: "7%" }}>
                 Action
               </th>
             </tr>
           </thead>
 
           <tbody>
-            {allRoles?.data?.data?.map(
-              ({ roleName, isActive, roleId: role_id }, idx) => (
-                <tr key={idx}>
-                  <th className="text-center">
-                    {(page - 1) * size + (idx + 1)}
-                  </th>
-                  <td>{roleName}</td>
-                  <td>
-                    {isActive ? (
-                      <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-success me-1"></i>{" "}
-                        Active
-                      </div>
+            {allRoles?.data?.map(({ name, id: role_id }, idx) => (
+              <tr key={idx}>
+                <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
+                <td>{name}</td>
+                <td>
+                  <div className="d-flex gap-1 justify-content-center">
+                    <button
+                      onClick={() => roleUpdateHandler(role_id)}
+                      className="btn btn-primary shadow btn-xs sharp me-1"
+                    >
+                      <i className="fas fa-pencil-alt"></i>
+                    </button>
+                    {Boolean(roleDeleteLoading && roleId === role_id) ? (
+                      <Loader roleDeleteLoading />
                     ) : (
-                      <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-danger me-1"></i>{" "}
-                        Inactive
-                      </div>
-                    )}
-                  </td>
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
                       <button
-                        onClick={() => roleUpdateHandler(role_id)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
+                        className="btn btn-danger shadow btn-xs sharp"
+                        onClick={() => {
+                          roleDeleteHandler(role_id);
+                        }}
                       >
-                        <i className="fas fa-pencil-alt"></i>
+                        <i className="fa fa-trash"></i>
                       </button>
-                      {Boolean(roleDeleteLoading && roleId === role_id) ? (
-                        <Loader roleDeleteLoading />
-                      ) : (
-                        <button
-                          className="btn btn-danger shadow btn-xs sharp"
-                          onClick={() => {
-                            roleDeleteHandler(role_id);
-                          }}
-                        >
-                          <i className="fa fa-trash"></i>
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              )
-            )}
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
           </tbody>
         </Table>
       )}
@@ -142,22 +108,22 @@ const RolesTable = ({
             defaultValue=""
             name="page"
             id="page"
-            className="form-control"
+            className="form-select"
             onChange={(e) => {
               setSize(e.target.value);
               setPage(1);
             }}
           >
-            <option value={5}>5</option>
             <option value={10}>10</option>
-            <option value={15}>15</option>
             <option value={20}>20</option>
+            <option value={50}>50</option>
+            <option value={100}>100</option>
           </select>
         </div>
         <ReactPagination
           currentPage={page}
           setCurrentPage={setPage}
-          totalPages={allRoles?.data?.totalPages}
+          totalPages={allRoles?.totalPages}
         />
       </div>
     </>
