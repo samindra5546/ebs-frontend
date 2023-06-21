@@ -230,18 +230,14 @@ const Company = () => {
                             className="form-select"
                             id="val-skill"
                             name="val-skill"
-                            defaultValue={""}
+                            defaultValue={singleCompany.organizationId}
                             {...register("organizationId")}
                           >
                             <option value={""} hidden>
                               Please select organization
                             </option>
                             {organizations?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={singleCompany.companyId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}

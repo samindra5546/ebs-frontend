@@ -236,16 +236,12 @@ const CurrencyConversion = () => {
                             className="form-select"
                             id="val-from-currency"
                             name="val-from-currency"
-                            defaultValue={""}
+                            defaultValue={singleCurrencyCon.currencyId}
                             {...register("fromCurrencyId")}
                           >
                             <option>Please select from currency</option>
                             {allCurrencies?.data?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={singleCurrencyCon.currencyId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}
@@ -270,16 +266,12 @@ const CurrencyConversion = () => {
                             className="form-select"
                             id="val-to-currency"
                             name="val-to-currency"
-                            defaultValue={""}
+                            defaultValue={singleCurrencyCon.currencyId}
                             {...register("toCurrencyId")}
                           >
                             <option>Please select to currency</option>
                             {allCurrencies?.data?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={singleCurrencyCon.currencyId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}

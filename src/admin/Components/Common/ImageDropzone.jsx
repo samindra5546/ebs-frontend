@@ -3,11 +3,19 @@ import Dropzone from "react-dropzone";
 import { Controller } from "react-hook-form";
 import { sizeOfFile } from "../../utils/helperUtils";
 
-const ImageDropzone = ({ control }) => {
+const ImageDropzone = ({
+  control,
+  lenghtInfo,
+  widthInfo,
+  aspectRatioInfo,
+  registerName,
+  imageWidth,
+  imageHeight,
+}) => {
   return (
     <Controller
       control={control}
-      name="image"
+      name={registerName}
       render={({ field: { onChange, value }, formState: { errors } }) => (
         <Fragment>
           <Dropzone
@@ -21,11 +29,15 @@ const ImageDropzone = ({ control }) => {
               <div
                 {...getRootProps({
                   className: "dropzone col-lg-10",
+                  style: {
+                    aspectRatio: aspectRatioInfo,
+                    width: widthInfo,
+                  },
                 })}
               >
                 <input {...getInputProps()} />
                 {!!value ? (
-                  <div className="dropzone__preview">
+                  <div className="dropzone__preview ">
                     <img
                       src={
                         typeof value === "string"
@@ -33,6 +45,12 @@ const ImageDropzone = ({ control }) => {
                           : URL.createObjectURL(value)
                       }
                       alt=""
+                      style={{
+                        aspectRatio: aspectRatioInfo,
+                        width: imageWidth,
+                        height: imageHeight,
+                        objectFit: "contain",
+                      }}
                     />
                     <button
                       className="dropzone__preview__remove"
@@ -44,13 +62,22 @@ const ImageDropzone = ({ control }) => {
                 ) : (
                   <div className="dropzone__selector">
                     <p className="text-primary ">
-                      Drag and drop your image here..
+                      Drag and drop your image here...
+                    </p>
+                    <p
+                      className="text-primary "
+                      style={{
+                        fontSize: "12px",
+                        fontStyle: "italic",
+                      }}
+                    >
+                      {lenghtInfo}
                     </p>
 
                     <button
                       type="button"
                       onClick={open}
-                      className="btn btn-primary mt-2"
+                      className="btn btn-primary mt-2 choose-image-dzone-btn"
                     >
                       Choose image
                     </button>
@@ -65,7 +92,7 @@ const ImageDropzone = ({ control }) => {
             </p>
           )}
           {!!errors && (
-            <p className="text-danger m-0">{errors.image?.message}</p>
+            <p className="text-danger m-0">{errors[registerName]?.message}</p>
           )}
         </Fragment>
       )}

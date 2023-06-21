@@ -10,7 +10,6 @@ import PageTitle from "../../SharedLayouts/PageTitle";
 import ServiceTable from "../../Security/ServiceTable";
 import CurrencyTable from "./CurrencyTable";
 
-
 const Currency = () => {
   const [moduleId, setModuleId] = useState("");
   const [branchId, setBranchId] = useState("");
@@ -26,11 +25,10 @@ const Currency = () => {
   const [allBranch, setAllBranch] = useState([]);
   const [allCurrency, setAllCurrency] = useState({
     data: [],
-    totalPages: '',
-    pageSize: ''
-
+    totalPages: "",
+    pageSize: "",
   });
-  const [isEdit, setIsEdit] = useState(false)
+  const [isEdit, setIsEdit] = useState(false);
   const [dataArray, setDataArray] = useState([]);
 
   // console.log(allOrganization.data);
@@ -111,7 +109,7 @@ const Currency = () => {
       //   .mixed()
       //   .oneOf(organiazationData ?? [], "Choose a country")
       //   .required(),
-      symbol: yup.string().required("Symbol is required")
+      symbol: yup.string().required("Symbol is required"),
     })
     .required();
 
@@ -173,20 +171,18 @@ const Currency = () => {
     if (isEdit) {
       allCurrency.data.map((item, index) => {
         if (index + 1 === branchId) {
-          allCurrency.data[branchId] = data
-          setIsEdit(false)
-          return
+          allCurrency.data[branchId] = data;
+          setIsEdit(false);
+          return;
         }
-      })
-
+      });
     } else {
       setAllCurrency({
         data: [...allCurrency.data, data],
         totalPages: allCurrency.data.length,
-        pageSize: (allCurrency.data.length) / 2
+        pageSize: allCurrency.data.length / 2,
       });
     }
-
 
     // if (branchId) {
     //   branchUpdateMutate({
@@ -205,7 +201,7 @@ const Currency = () => {
   const branchUpdateHandler = (id) => {
     reset();
     setBranchId(id);
-    setIsEdit(true)
+    setIsEdit(true);
   };
   // getting single branch
   const { isLoading: singleBranchLoading } = useQuery(
@@ -235,38 +231,36 @@ const Currency = () => {
     setBranchName(searchRef.current.value);
   };
 
-
   //dummy data
   let countryList = [
-
     {
-      name: 'Bangladesh',
-      id: 1
+      name: "Bangladesh",
+      id: 1,
     },
     {
-      name: 'India',
-      id: 2
+      name: "India",
+      id: 2,
     },
     {
-      name: 'Canada',
-      id: 3
+      name: "Canada",
+      id: 3,
     },
-  ]
+  ];
 
   const deleteList = (id) => {
     let deletedIndex = [];
     allCurrency.data.map((item, index) => {
       if (index !== id) {
-        deletedIndex.push(item)
+        deletedIndex.push(item);
       }
-    })
+    });
 
     setAllCurrency({
       data: deletedIndex,
       totalPages: allCurrency.data.length,
-      pageSize: (allCurrency.data.length) / 2
+      pageSize: allCurrency.data.length / 2,
     });
-  }
+  };
 
   return (
     <Fragment>
@@ -331,19 +325,13 @@ const Currency = () => {
                             className="form-select"
                             id="val-skill"
                             name="val-skill"
-                            defaultValue={""}
+                            defaultValue={singleBranch?.countryId}
                             {...register("countryId")}
                             onChange={(e) => setOrgId(e.target.value)}
                           >
-                            <option value={""}>
-                              Please select country
-                            </option>
+                            <option value={""}>Please select country</option>
                             {countryList?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                                selected={singleBranch?.countryId === id}
-                              >
+                              <option value={id} key={id}>
                                 {name}
                               </option>
                             ))}

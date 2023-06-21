@@ -3,16 +3,32 @@ import React, { Fragment, useState } from "react";
 import { toast } from "react-toastify";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import ReactTreeView from "../../SharedLayouts/ReactTreeView/ReactTreeView";
+import { notifyError } from "../../SharedLayouts/Toaster";
 import MenuActionModal from "./MenuActionModal";
+
+const convertToTreeNode = (data = [], parentKey = 0) => {
+  return data?.map((item) => {
+    const key = `${parentKey}-${item.id}`;
+    const node = {
+      key,
+      title: item.name,
+      isLeaf: item?.isLeaf,
+    };
+
+    if (!item?.isLeaf) {
+      node.children = convertToTreeNode(item.children, key);
+      node.icon = <i className="fa-solid fa-folder-tree"></i>;
+    } else {
+      node.icon = <i className="fa-solid fa-arrow-right"></i>;
+    }
+    return node;
+  });
+};
 
 const Menus = () => {
   const [moduleId, setModuleId] = useState("");
   const [serviceId, setServiceId] = useState("");
-
-  const [menuActionId, setMenuActionId] = useState({
-    type: "",
-    id: "",
-  });
+  const [menuActionType, setMenuActionType] = useState({});
 
   //getting modules
   const { data: { data: modules = [] } = {} } = useQuery(
@@ -27,58 +43,62 @@ const Menus = () => {
           toast.error(res.message);
         }
       },
-      onError: (error) => {
-        // console.log(error);
-        toast.error("Unexpected Error");
+      onError: ({ response }) => {
+        notifyError(response.data.message);
       },
     }
   );
 
   //getting Services
   const { data: { data: services = [] } = {} } = useQuery(
-    [`/api/Service/ServiceDrodownByModuleId?ModuleId=${moduleId}`, moduleId],
+    [`/api/Service/DropdownForServicesByModuleId/${moduleId}`, moduleId],
 
     {
       enabled: !!moduleId,
-      onSuccess: (res = []) => {
-        if (res.isSuccess) {
-          //
-        } else {
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        // console.log(error);
-        toast.error("Unexpected Error");
+      onError: ({ response }) => {
+        notifyError(response.data.message);
       },
     }
   );
 
   // service wise menu
-  const { data: { data: menuData = [] } = {} } = useQuery(
-    [`/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`],
-    {
+  const { data: { data: menuData = [] } = {}, refetch: menuDataRefetch } =
+    useQuery([`/api/Menu/GetAll?serviceId=${serviceId}`], {
       enabled: !!serviceId,
-    }
-  );
+    });
+
+  const treeData = convertToTreeNode(menuData);
 
   const contextActions = [
     {
       title: "Add",
-      action: (id) => setMenuActionId({ type: "add", id }),
+      hideCheck: (node) => !!node?.isLeaf,
+      action: (node) => {
+        node["action"] = "add";
+        setMenuActionType(node);
+      },
     },
     {
       title: "Edit",
-      action: (id) => setMenuActionId({ type: "edit", id }),
+      hideCheck: (node) => node?.key === "0",
+      action: (node) => {
+        node["action"] = "edit";
+        setMenuActionType(node);
+      },
     },
     {
       title: "Delete",
-      action: (id) => setMenuActionId({ type: "delete", id }),
+      hideCheck: (node) => !!node?.children?.length,
+      action: (node) => {
+        node["action"] = "delete";
+        setMenuActionType(node);
+      },
     },
   ];
 
   const clearMenuIds = () => {
-    setMenuActionId({ type: "", id: "" });
+    menuDataRefetch();
+    setMenuActionType({});
   };
 
   return (
@@ -158,7 +178,7 @@ const Menus = () => {
           </div>
         </div>
 
-        {!!menuData?.length && (
+        {!!serviceId && (
           <div className="col-lg-12">
             <div className="row">
               <div className="col-xl-12">
@@ -168,7 +188,7 @@ const Menus = () => {
                   </div>
                   <div className="card-body p-4">
                     <ReactTreeView
-                      data={menuData}
+                      treeData={treeData}
                       contextActions={contextActions}
                     />
                   </div>
@@ -178,10 +198,11 @@ const Menus = () => {
           </div>
         )}
       </div>
-      {!!menuActionId?.id && (
+
+      {!!menuActionType?.action && (
         <MenuActionModal
-          action={menuActionId?.type}
-          menuId={menuActionId?.id}
+          serviceId={serviceId}
+          menuAction={menuActionType}
           handleClose={clearMenuIds}
         />
       )}

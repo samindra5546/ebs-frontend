@@ -1,11 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
+import Swal from "sweetalert2";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
-import ConfirmModal from "../SharedLayouts/ConfirmModal";
+import { deleteConfirmation } from "../../helper/deleteConfirmation";
 import Loader from "../SharedLayouts/Loader";
 import ReactPagination from "../SharedLayouts/ReactPagination";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import { notifyError } from "../SharedLayouts/Toaster";
 
 const RolesTable = ({
   allRoles,
@@ -17,18 +18,18 @@ const RolesTable = ({
   allRolesLoading,
   refetch,
 }) => {
-  const [open, setOpen] = useState(false);
   const [roleId, setRoleId] = useState("");
 
   // role Delete mutation
   const { mutate: roleDeleteMutate, isLoading: roleDeleteLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.delete(`/api/Role/Delete/${roleId}`),
+      () => globalAxiosInstance.delete(`/api/Role/Delete/${roleId}`),
 
       {
         enabled: !!roleId,
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
+          Swal.fire("Deleted!", "Entry has been deleted.", "success");
+          // notifySuccess(response.data.message);
           refetch();
         },
         onError: ({ response }) => {
@@ -36,28 +37,21 @@ const RolesTable = ({
         },
       }
     );
+
   const roleDeleteHandler = (id) => {
-    // eslint-disable-next-line no-restricted-globals
-    // const confirmed = confirm("Are you sure to delete?");
-    setOpen(true);
+    // setOpen(true);
     if (id) {
-      setRoleId(id);
-    } else {
-      setRoleId("");
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setRoleId(id);
+          roleDeleteMutate();
+        }
+      });
     }
   };
-  // if (roleDeleteLoading || allRolesLoading) {
-  //   return <Loader roleDeleteLoading />;
-  // }
+
   return (
     <>
-      {open && (
-        <ConfirmModal
-          msg={"Are you sure to delete this?"}
-          setOpen={setOpen}
-          mutate={roleDeleteMutate}
-        />
-      )}
       {Boolean(allRolesLoading) ? (
         <Loader allRolesLoading />
       ) : (

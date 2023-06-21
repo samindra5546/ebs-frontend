@@ -91,10 +91,10 @@ const SupplierTable = ({
             {allSupplier?.data?.data?.map(
               (
                 {
-                  supplierName,
+                  name,
                   supplierTypeName,
                   currencyName,
-                  supplierDescription,
+                  description,
                   supplierCode,
                   supplierShortCode,
                   id: supplier_id,
@@ -107,10 +107,10 @@ const SupplierTable = ({
                   <th className="text-center">
                     {(page - 1) * size + (idx + 1)}
                   </th>
-                  <td>{supplierName}</td>
+                  <td>{name}</td>
                   <td>{supplierTypeName}</td>
                   <td>{currencyName}</td>
-                  <td>{supplierDescription}</td>
+                  <td>{description}</td>
                   <td>{supplierCode}</td>
                   <td>{supplierShortCode}</td>
 

@@ -43,6 +43,7 @@ const Login = lazy(() => import("./admin/Pages/Auth/Login"));
 
 //not found page
 const Error404 = lazy(() => import("./admin/Pages/Error/Error404"));
+const ErrorComponent = lazy(() => import("./admin/Pages/Error/ErrorComponent"));
 
 //initialize page
 // const GetStart = lazy(() => import("./admin/Pages/Auth/GetStart"));
@@ -196,6 +197,10 @@ const MainApp = () => {
             {
               path: "menu",
               element: <Menus />,
+            },
+            {
+              path: "*",
+              element: <ErrorComponent />,
             },
           ],
         },

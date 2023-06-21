@@ -77,9 +77,9 @@ const MenuProvider = ({ children }) => {
     {
       enabled: Boolean(serviceId),
       onSuccess: (menu) => {
-        const exist = menu?.data?.find((item) => item?.menuId === activeMenu);
+        const exist = menu?.data?.find((item) => item?.id === activeMenu);
         if (!exist) {
-          handleActiveMenuChange(menu?.data[0]?.menuId);
+          handleActiveMenuChange(menu?.data[0]?.id);
           handleActiveSubmenuChange("");
         }
       },
