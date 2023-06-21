@@ -114,6 +114,7 @@ const Company = () => {
     setValue,
     setFocus,
     reset,
+    clearErrors,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(company_schema),
@@ -142,6 +143,7 @@ const Company = () => {
     {
       enabled: !!companyId,
       onSuccess: (res) => {
+        clearErrors();
         setValue("name", res.data.name);
         setValue("organizationId", `${res.data.organizationId}`);
         setFocus("name");
@@ -158,6 +160,7 @@ const Company = () => {
 
   //search handler
   const searchHandler = () => {
+    setPage(1);
     setCompanyName(searchRef.current.value);
   };
 

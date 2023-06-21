@@ -147,6 +147,7 @@ const Branch = () => {
     setValue,
     setFocus,
     reset,
+    clearErrors,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(branch_schema),
@@ -158,11 +159,21 @@ const Branch = () => {
         id: branchId,
         companyId: parseInt(data.companyId),
         name: data.name,
+        email: data.email,
+        contactnumber: data.contactnumber,
+        facebookUrl: data.facebookUrl,
+        instagramUrl: data.instagramUrl,
+        youTubeUrl: data.youTubeUrl,
       });
     } else {
       branchAddMutate({
         companyId: parseInt(data.companyId),
         name: data.name,
+        email: data.email,
+        contactnumber: data.contactnumber,
+        facebookUrl: data.facebookUrl,
+        instagramUrl: data.instagramUrl,
+        youTubeUrl: data.youTubeUrl,
       });
     }
   };
@@ -177,10 +188,16 @@ const Branch = () => {
     {
       enabled: !!branchId,
       onSuccess: (res) => {
+        clearErrors();
         setOrgId(res.data.organizationId);
         setValue("name", res.data.name);
         setValue("organizationId", `${res.data.organizationId}`);
         setValue("companyId", `${res.data.companyId}`);
+        setValue("email", `${res.data.email}`);
+        setValue("contactnumber", `${res.data.contactnumber}`);
+        setValue("facebookUrl", `${res.data.facebookUrl}`);
+        setValue("instagramUrl", `${res.data.instagramUrl}`);
+        setValue("youTubeUrl", `${res.data.youTubeUrl}`);
         setSingleBranch(res.data);
         setFocus("name");
         window.scrollTo({
@@ -196,6 +213,7 @@ const Branch = () => {
 
   //search handler
   const searchHandler = () => {
+    setPage(1);
     setBranchName(searchRef.current.value);
   };
 
@@ -407,7 +425,7 @@ const Branch = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-youtube"
                         >
-                          Youtube
+                          YouTube
                         </label>
                         <div className="col-lg-6">
                           <input

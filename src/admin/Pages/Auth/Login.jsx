@@ -19,7 +19,13 @@ import {
 //login schema
 const login_schema = yup
   .object({
-    email: yup.string().required("Email is required"),
+    email: yup
+      .string()
+      .required("Email is required")
+      .matches(
+        /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/,
+        "Valid email is required"
+      ),
     password: yup.string().required("Password is required"),
   })
   .required();
