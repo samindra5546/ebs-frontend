@@ -384,3 +384,24 @@
 	border-top-left-radius:0!important;
 	border-bottom-left-radius:0!important;
 }
+
+.search-input{
+	position: relative;
+}
+.search-close{
+	font-size: 25px;
+	position: absolute;
+	right: 5px;
+	top: 8px;
+	color: #9568FF;
+	cursor: pointer;
+}
+
+@media screen and (max-width: 1600px) {
+	.search-close{
+		font-size: 23px;
+		right: 5px;
+		top: 6px;
+	}
+}
+	

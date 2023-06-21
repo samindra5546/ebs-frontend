@@ -83,12 +83,12 @@ const ServiceTable = ({
               </tr>
             )}
             {allServices?.data?.data?.map(
-              ({ serviceName, moduleName, id: service_id }, idx) => (
+              ({ name, moduleName, id: service_id }, idx) => (
                 <tr key={idx}>
                   <th className="text-center">
                     {(page - 1) * size + (idx + 1)}
                   </th>
-                  <td>{serviceName}</td>
+                  <td>{name}</td>
                   <td>{moduleName}</td>
                   <td>
                     <div className="d-flex gap-1 justify-content-center">

@@ -8,7 +8,7 @@ import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import OrganizationTable from "./OrganizationTable";
-import { set } from "nprogress";
+import { AiOutlineCloseCircle } from "react-icons/ai";
 
 const Organization = () => {
   const [organizationId, setOrganizationId] = useState("");
@@ -137,6 +137,12 @@ const Organization = () => {
     setOrganizationName(searchRef.current.value);
   };
 
+  const clearSearch = () => {
+    setPage(1);
+    setOrganizationName("");
+    searchRef.current.value = "";
+  };
+
   return (
     <Fragment>
       <PageTitle
@@ -226,14 +232,20 @@ const Organization = () => {
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Organizations List</h4>
               <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="search"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
+                <div className="search-input">
+                  <input
+                    type="text"
+                    className="form-control"
+                    id="val-search"
+                    name="val-search"
+                    placeholder="Search"
+                    ref={searchRef}
+                  />
+                  {Boolean(organizationName) && <AiOutlineCloseCircle
+                    className="search-close"
+                    onClick={() => clearSearch()}
+                  />}
+                </div>
                 <button
                   type="submit"
                   className="btn btn-primary"
