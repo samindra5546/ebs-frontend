@@ -1,12 +1,12 @@
+import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
+import Swal from "sweetalert2";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { useMutation } from "@tanstack/react-query";
-import { notifyError } from "../SharedLayouts/Toaster";
+import { deleteConfirmation } from "../../helper/deleteConfirmation";
 import Loader from "../SharedLayouts/Loader";
 import ReactPagination from "../SharedLayouts/ReactPagination";
-import Swal from "sweetalert2";
-import { deleteConfirmation } from "../../helper/deleteConfirmation";
+import { notifyError } from "../SharedLayouts/Toaster";
 
 const ServiceTable = ({
   allServices,
@@ -83,12 +83,12 @@ const ServiceTable = ({
               </tr>
             )}
             {allServices?.data?.data?.map(
-              ({ serviceName, moduleName, id: service_id }, idx) => (
+              ({ name, moduleName, id: service_id }, idx) => (
                 <tr key={idx}>
                   <th className="text-center">
                     {(page - 1) * size + (idx + 1)}
                   </th>
-                  <td>{serviceName}</td>
+                  <td>{name}</td>
                   <td>{moduleName}</td>
                   <td>
                     <div className="d-flex gap-1 justify-content-center">
