@@ -1,13 +1,12 @@
-import React, { Fragment, useRef, useState } from "react";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import UserTable from "./UserTable";
-import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { toast } from "react-toastify";
+import React, { Fragment, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import UserTable from "./UserTable";
 
 const Users = () => {
   const [userId, setUserId] = useState("");
@@ -17,52 +16,38 @@ const Users = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [userName, setUserName] = useState("");
-  const [singleUser, setSingleUser] = useState({});
-  const [allRoles, setAllRoles] = useState([]);
-  const [allUsers, setAllUsers] = useState([]);
 
   //getting all users data
-  const { isLoading: allUserLoading, refetch } = useQuery(
+  const {
+    isLoading: allUserLoading,
+    refetch,
+    data: { data: allUsers = {} } = {},
+  } = useQuery(
     [
       `/api/User/GetAll?UserName=${userName}&PageNumber=${page}&PageSize=${size}`,
     ],
-
     {
-      cacheTime: 0,
-      onSuccess: (res) => {
-        setAllUsers(res);
-      },
-      onError: (error) => {
-        console.log(error);
-        setUserName("");
-        notifyError(error.response.data.message);
+      onError: ({ response }) => {
+        notifyError(response?.data?.message);
       },
     }
   );
 
   //getting roles
-  const { isLoading: allRolesLoading, data: { data: roles = [] } = {} } =
-    useQuery(
-      [`/api/Role/DropdownForRoles`],
+  const { data: { data: roles = [] } = {} } = useQuery(
+    [`/api/Role/DropdownForRoles`],
 
-      {
-        cacheTime: 0,
-        onSuccess: (res = []) => {
-          if (!res.isSuccess) {
-            //   setAllRoles(res);
-            // } else {
-            toast.error(res.message);
-          }
-        },
-        onError: (error) => {
-          console.log(error);
-          toast.error("Unexpected Error");
-        },
-      }
-    );
+    {
+      cacheTime: 0,
+      onError: ({ response }) => {
+        notifyError(response?.data?.message);
+      },
+    }
+  );
 
   //user create validation schema
   let rolesData = roles?.map((item = {}) => `${item?.id}`);
+
   const user_create_schema = yup
     .object({
       userName: yup.string().required("User name is required"),
@@ -77,6 +62,7 @@ const Users = () => {
         .required(),
     })
     .required();
+
   //user update validation schema
   const user_update_schema = yup
     .object({
@@ -98,17 +84,12 @@ const Users = () => {
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        refetch();
+        reset();
       },
-      onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+      onError: ({ response }) => {
+        notifyError(response?.data?.message);
       },
     }
   );
@@ -119,18 +100,13 @@ const Users = () => {
 
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-            reset();
-            setUserId("");
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          setUserId("");
+          refetch();
+          reset();
         },
-        onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+        onError: ({ response }) => {
+          notifyError(response?.data?.message);
         },
       }
     );
@@ -139,8 +115,8 @@ const Users = () => {
   const {
     register,
     handleSubmit,
-    setValue,
     setFocus,
+    setValue,
     reset,
     formState: { errors },
   } = useForm({
@@ -148,7 +124,6 @@ const Users = () => {
   });
 
   const onSubmit = (data) => {
-    console.log(data);
     if (userId) {
       userUpdateMutate({
         id: userId,
@@ -167,33 +142,28 @@ const Users = () => {
     reset();
     setUserId(id);
   };
+
   // getting single user
-  const { isLoading: singleUserLoading } = useQuery(
-    [`/api/User/Get?UserId=${userId}`, userId],
+  useQuery(
+    [`/api/User/Get/${userId}`, userId],
 
     {
       enabled: !!userId,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setValue("userName", res.data.userName);
-          //   setValue("password", res.data.password);
-          setValue("email", res.data.email);
-          setValue("roleId", `${res.data.roleId}`);
-          setValue("isActive", res.data.isActive);
-          setValue("isSuperAdmin", res.data.isSuperAdmin);
-          setSingleUser(res.data);
-          setFocus("userName");
-          window.scrollTo({
-            behavior: "smooth",
-            top: inputFormRef.current?.offsetTop,
-          });
-        } else {
-          toast.error(res.message);
-        }
+        setValue("userName", res.data.userName);
+        setValue("email", res.data.email);
+        setValue("roleId", `${res.data.roleId}`);
+        setValue("isActive", res.data.isActive);
+        setValue("isSuperAdmin", res.data.isSuperAdmin);
+
+        setFocus("userName");
+        window.scrollTo({
+          behavior: "smooth",
+          top: inputFormRef.current?.offsetTop,
+        });
       },
-      onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+      onError: ({ response }) => {
+        notifyError(response?.data?.message);
       },
     }
   );
@@ -202,6 +172,7 @@ const Users = () => {
   const searchHandler = () => {
     setUserName(searchRef.current.value);
   };
+
   return (
     <Fragment>
       <PageTitle activeMenu="User" motherMenu="Security" pageContent="User" />
@@ -310,7 +281,6 @@ const Users = () => {
                             className="form-select"
                             id="val-roleId"
                             name="val-roleId"
-                            defaultValue={singleUser.roleId}
                             {...register("roleId")}
                           >
                             <option value={""} hidden>

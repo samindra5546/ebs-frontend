@@ -1,38 +1,45 @@
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useMemo } from "react";
 import { Modal } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 
 //Menu create schema
 const menu_schema = yup
   .object({
     name: yup.string().required("Menu name is required"),
     menuOrder: yup.string().required("Menu Order is required"),
-    actionPath: yup.string().required("Menu Action Path is required"),
+    action: yup.string().required("Menu Action Path is required"),
   })
   .required();
 
-const menu_fields = [
+const menuFields = [
   {
     title: "Menu Name",
     name: "name",
   },
   {
-    title: "Menu Order",
-    name: "menuOrder",
+    title: "Menu Action Path",
+    name: "action",
   },
   {
-    title: "Menu Action Path",
-    name: "actionPath",
+    title: "Menu Order",
+    name: "menuOrder",
+    type: "number",
   },
 ];
 
 const MenuActionModal = ({
-  action = "",
-  menuId = null,
+  menuAction = {},
   handleClose = () => null,
+  serviceId = null,
 }) => {
+  const nodeHistory = menuAction?.key?.split("-");
+  const nodeId = nodeHistory[nodeHistory.length - 1];
+
   // Menu submit form
   const {
     register,
@@ -41,78 +48,144 @@ const MenuActionModal = ({
     formState: { errors },
   } = useForm({
     resolver: yupResolver(menu_schema),
+    defaultValues: {
+      isLeaf: true,
+    },
   });
 
+  // get menu query
+  const { data: editMenuNode } = useQuery([`/api/Menu/Get/${nodeId}`], {
+    cacheTime: 0,
+    enabled: menuAction?.action === "edit",
+    onSuccess: (data) => {
+      reset(data?.data);
+    },
+  });
+
+  // add menu mutation
+  const { mutate: addMenuMutation, isLoading: addMenuLoading } = useMutation(
+    (payload) => globalAxiosInstance.post("/api/Menu/Add", payload),
+    {
+      onSuccess: ({ data }) => {
+        notifySuccess(data?.message);
+        handleClose();
+      },
+      onError: ({ response }) => {
+        notifyError(response?.data?.message ?? "Something went wrong");
+      },
+    }
+  );
+
+  // update menu mutation
+  const { mutate: updateMenuMutation, isLoading: updateMenuLoading } =
+    useMutation(
+      (payload) => globalAxiosInstance.put("/api/Menu/Update", payload),
+      {
+        onSuccess: ({ data }) => {
+          notifySuccess(data?.message);
+          handleClose();
+        },
+        onError: ({ response }) => {
+          notifyError(response?.data?.message ?? "Something went wrong");
+        },
+      }
+    );
+
+  // menu delete mutation
+  const { mutate: deleteMenuMutation, isLoading: deleteMenuLoading } =
+    useMutation(
+      () => globalAxiosInstance.delete(`/api/Menu/Delete/${nodeId}`),
+      {
+        onSuccess: ({ data }) => {
+          notifySuccess(data?.message);
+          handleClose();
+        },
+        onError: ({ response }) => {
+          notifyError(response?.data?.message ?? "Something went wrong");
+        },
+      }
+    );
+
   const handleFormSubmit = (data) => {
-    console.log(data);
+    data["serviceId"] = serviceId;
+
+    switch (menuAction?.action) {
+      case "add":
+        if (!!nodeId) {
+          data["parentId"] = nodeId === "0" ? null : nodeId;
+        }
+        addMenuMutation(data);
+        break;
+
+      case "edit":
+        updateMenuMutation({
+          ...editMenuNode,
+          ...data,
+        });
+        break;
+
+      default:
+        break;
+    }
   };
 
   const renderForm = useMemo(() => {
     return (
       <div>
-        <div className="form-group mb-3 row">
-          <label className="col-lg-4 col-form-label" htmlFor="val-airlineName">
-            Menu name
-            <span className="text-danger">&nbsp;*</span>
-          </label>
-          <div className="col-lg-8">
-            <input
-              type="text"
-              className="form-control"
-              id="val-airlineName"
-              name="val-airlineName"
-              placeholder="Enter Menu name"
-              {...register("name")}
-            />
-            {errors && (
-              <p className="text-danger m-0">{errors.name?.message}</p>
-            )}
+        {menuFields?.map((menu, index) => {
+          return (
+            <div className="form-group mb-3 row" key={index}>
+              <label
+                className="col-lg-5 col-form-label"
+                htmlFor={`val-${menu?.name}`}
+              >
+                {menu?.title}
+                <span className="text-danger">&nbsp;*</span>
+              </label>
+              <div className="col-lg-7">
+                <input
+                  type={menu?.type || "text"}
+                  className="form-control"
+                  id={`val-${menu?.name}`}
+                  placeholder={`Enter ${menu?.title}`}
+                  {...register(menu?.name)}
+                />
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors[menu.name]?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          );
+        })}
+        {!Boolean(editMenuNode?.data?.id && menuAction?.children?.length) && (
+          <div className="form-group mb-3 row align-items-center">
+            <label className="col-lg-5 col-form-label" htmlFor="val-isLeaf">
+              Leaf Status
+              <span className="text-danger">&nbsp;*</span>
+            </label>
+            <div className="col-lg-7">
+              <div className="form-check">
+                <input
+                  id="val-isLeaf"
+                  className="form-check-input"
+                  type="checkbox"
+                  {...register("isLeaf")}
+                />
+                <label htmlFor="isLeaf" className="form-check-label">
+                  Is Leaf
+                </label>
+              </div>
+            </div>
           </div>
-        </div>
-        <div className="form-group mb-3 row">
-          <label className="col-lg-4 col-form-label" htmlFor="val-airlineCode">
-            Menu Order
-            <span className="text-danger">&nbsp;*</span>
-          </label>
-          <div className="col-lg-8">
-            <input
-              type="text"
-              className="form-control"
-              id="val-airlineCode"
-              name="val-airlineCode"
-              placeholder="Enter Menu Order"
-              {...register("menuOrder")}
-            />
-            {errors && (
-              <p className="text-danger m-0">{errors.menuOrder?.message}</p>
-            )}
-          </div>
-        </div>
-        <div className="form-group mb-3 row">
-          <label className="col-lg-4 col-form-label" htmlFor="val-actionPath">
-            Menu Action
-            <span className="text-danger">&nbsp;*</span>
-          </label>
-          <div className="col-lg-8">
-            <input
-              type="text"
-              className="form-control"
-              id="val-actionPath"
-              name="val-actionPath"
-              placeholder="Enter Menu Action Path"
-              {...register("actionPath")}
-            />
-            {errors && (
-              <p className="text-danger m-0">{errors.actionPath?.message}</p>
-            )}
-          </div>
-        </div>
+        )}
       </div>
     );
   });
 
   const renderModalBody = useMemo(() => {
-    switch (action) {
+    switch (menuAction?.action) {
       case "add":
         return (
           <form
@@ -123,9 +196,9 @@ const MenuActionModal = ({
               <div className="col-xl-12">
                 {renderForm}
                 <div className="form-group mb-3 row gap-2">
-                  <div className="col-lg-8 ms-auto d-flex gap-1">
+                  <div className="col-lg-7 ms-auto d-flex gap-1">
                     <button type="submit" className="btn btn-primary">
-                      Add
+                      {addMenuLoading ? "Adding Menu..." : "Add Menu"}
                     </button>
                     <button
                       type="button"
@@ -155,12 +228,12 @@ const MenuActionModal = ({
                 <div className="form-group mb-3 row gap-2">
                   <div className="col-lg-8 ms-auto d-flex gap-1">
                     <button type="submit" className="btn btn-primary">
-                      Edit
+                      {updateMenuLoading ? "Editing Menu..." : "Edit Menu"}
                     </button>
                     <button
                       type="button"
                       onClick={() => {
-                        reset();
+                        reset(editMenuNode?.data);
                       }}
                       className="btn btn-danger"
                     >
@@ -176,12 +249,17 @@ const MenuActionModal = ({
       case "delete":
         return (
           <div>
-            <p>
-              Are you sure you want to delete this menu? This action cannot be
-              undone.
+            <p className="mb-0">
+              Are you sure you want to delete{" "}
+              <strong>{menuAction?.title} ?</strong>
+            </p>
+            <p className="text-danger fw-bold fs-5">
+              This action cannot be undone!
             </p>
             <div className="d-flex gap-2 justify-content-end">
-              <button className="btn btn-primary">Delete</button>
+              <button className="btn btn-primary" onClick={deleteMenuMutation}>
+                {deleteMenuLoading ? "Deleting Menu..." : "Delete Menu"}
+              </button>
               <button onClick={handleClose} className="btn btn-danger">
                 Cancel
               </button>
@@ -196,7 +274,7 @@ const MenuActionModal = ({
 
   return (
     <Modal
-      show={!!menuId && !!action}
+      show={!!menuAction?.key}
       aria-labelledby="contained-modal-title-vcenter"
       centered
       onHide={handleClose}
@@ -206,7 +284,7 @@ const MenuActionModal = ({
           id="contained-modal-title-vcenter"
           className="text-capitalize"
         >
-          {action} Menu
+          {menuAction?.action} Menu
         </Modal.Title>
       </Modal.Header>
       <Modal.Body>{renderModalBody}</Modal.Body>

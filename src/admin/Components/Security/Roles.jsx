@@ -44,8 +44,6 @@ const Roles = () => {
     }
   );
 
-  console.log(allRoles);
-
   //role create schema
   const role_schema = yup
     .object({
