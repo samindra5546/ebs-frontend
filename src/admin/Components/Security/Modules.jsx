@@ -88,6 +88,7 @@ const Modules = () => {
     setValue,
     setFocus,
     reset,
+    clearErrors,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(module_schema),
@@ -110,10 +111,10 @@ const Modules = () => {
   // getting single Module
   useQuery(
     [`/api/Module/Get/${moduleId}`, moduleId],
-
     {
       enabled: !!moduleId,
       onSuccess: (res) => {
+        clearErrors();
         setValue("name", res.data.name);
         setFocus("name");
         window.scrollTo({
@@ -129,6 +130,7 @@ const Modules = () => {
 
   //search handler
   const searchHandler = () => {
+    setPage(1);
     setModuleName(searchRef.current.value);
   };
 
