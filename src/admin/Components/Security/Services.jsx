@@ -174,6 +174,7 @@ const Services = () => {
 
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Service"
         motherMenu="Security"
@@ -182,7 +183,6 @@ const Services = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">

@@ -90,6 +90,7 @@ const Roles = () => {
     handleSubmit,
     setValue,
     setFocus,
+    clearErrors,
     reset,
     formState: { errors },
   } = useForm({
@@ -108,7 +109,6 @@ const Roles = () => {
   };
   // role update handler
   const roleUpdateHandler = (id) => {
-    reset();
     setRoleId(id);
   };
 
@@ -119,8 +119,8 @@ const Roles = () => {
     {
       enabled: !!roleId,
       onSuccess: (res) => {
+        clearErrors();
         setValue("name", res.data.name);
-
         setFocus("name");
         window.scrollTo({
           behavior: "smooth",
@@ -140,11 +140,11 @@ const Roles = () => {
 
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle activeMenu="Roles" motherMenu="Security" pageContent="Roles" />
 
       <div className="row">
         <div className="col-lg-12">
-          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">{roleId ? `Update` : `Add`} Role</h4>

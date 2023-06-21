@@ -143,6 +143,7 @@ const Modules = () => {
 
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Module"
         motherMenu="Security"
@@ -151,7 +152,6 @@ const Modules = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
@@ -244,10 +244,12 @@ const Modules = () => {
                     placeholder="Search"
                     ref={searchRef}
                   />
-                  {Boolean(moduleName) && <AiOutlineCloseCircle
-                    className="search-close"
-                    onClick={() => clearSearch()}
-                  />}
+                  {Boolean(moduleName) && (
+                    <AiOutlineCloseCircle
+                      className="search-close"
+                      onClick={() => clearSearch()}
+                    />
+                  )}
                 </div>
                 <button
                   type="submit"

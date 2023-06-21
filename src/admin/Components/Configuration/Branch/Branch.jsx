@@ -224,6 +224,7 @@ const Branch = () => {
 
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Branch"
         motherMenu="Configuration"
@@ -232,7 +233,7 @@ const Branch = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div className="card" ref={inputFormRef}>
+          <div className="card">
             <div className="card-header">
               <h4 className="card-title">
                 {branchId ? "Update" : "Add"} Branch

@@ -173,6 +173,7 @@ const Company = () => {
 
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Company"
         motherMenu="Configuration"
@@ -181,7 +182,7 @@ const Company = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div className="card" ref={inputFormRef}>
+          <div className="card">
             <div className="card-header">
               <h4 className="card-title">
                 {companyId ? "Update" : "Add"} Company
