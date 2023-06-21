@@ -8,7 +8,7 @@ import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import { toast } from "react-toastify";
 import ServiceTable from "./ServiceTable";
-import { set } from "nprogress";
+import { AiOutlineCloseCircle } from "react-icons/ai";
 
 const Services = () => {
   const [moduleId, setModuleId] = useState("");
@@ -166,8 +166,15 @@ const Services = () => {
     setServiceName(searchRef.current.value);
   };
 
+  const clearSearch = () => {
+    setPage(1);
+    setServiceName("");
+    searchRef.current.value = "";
+  };
+
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Service"
         motherMenu="Security"
@@ -176,7 +183,6 @@ const Services = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
@@ -292,14 +298,22 @@ const Services = () => {
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Services List</h4>
               <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="search"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
+                <div className="search-input">
+                  <input
+                    type="text"
+                    className="form-control"
+                    id="val-search"
+                    name="val-search"
+                    placeholder="Search"
+                    ref={searchRef}
+                  />
+                  {Boolean(serviceName) && (
+                    <AiOutlineCloseCircle
+                      className="search-close"
+                      onClick={() => clearSearch()}
+                    />
+                  )}
+                </div>
                 <button
                   type="submit"
                   className="btn btn-primary"

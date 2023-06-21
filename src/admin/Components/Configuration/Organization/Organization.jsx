@@ -8,7 +8,7 @@ import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import OrganizationTable from "./OrganizationTable";
-import { set } from "nprogress";
+import { AiOutlineCloseCircle } from "react-icons/ai";
 
 const Organization = () => {
   const [organizationId, setOrganizationId] = useState("");
@@ -137,8 +137,15 @@ const Organization = () => {
     setOrganizationName(searchRef.current.value);
   };
 
+  const clearSearch = () => {
+    setPage(1);
+    setOrganizationName("");
+    searchRef.current.value = "";
+  };
+
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Organization"
         motherMenu="Configuration"
@@ -147,76 +154,71 @@ const Organization = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div ref={inputFormRef}>
-            <div className="card">
-              <div className="card-header">
-                <h4 className="card-title">
-                  {organizationId ? "Update" : "Add"} Organization
-                </h4>
-              </div>
-              <div className="card-body">
-                <div className="form-validation">
-                  <form
-                    className="form-valide"
-                    onSubmit={handleSubmit(onSubmit)}
-                  >
-                    <div className="row">
-                      <div className="col-xl-6">
-                        <div className="form-group mb-3 row">
-                          <label
-                            className="col-lg-4 col-form-label"
-                            htmlFor="val-orgname"
-                          >
-                            Organization Name
-                            <span className="text-danger ps-1">*</span>
-                          </label>
-                          <div className="col-lg-6">
-                            <input
-                              type="text"
-                              className="form-control"
-                              id="val-orgname"
-                              name="val-orgname"
-                              placeholder="Enter organization name"
-                              {...register("name")}
-                            />
-                            {errors && (
-                              <p className="text-danger m-0">
-                                {errors.name?.message}
-                              </p>
-                            )}
-                          </div>
+          <div className="card">
+            <div className="card-header">
+              <h4 className="card-title">
+                {organizationId ? "Update" : "Add"} Organization
+              </h4>
+            </div>
+            <div className="card-body">
+              <div className="form-validation">
+                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+                  <div className="row">
+                    <div className="col-xl-6">
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-orgname"
+                        >
+                          Organization Name
+                          <span className="text-danger ps-1">*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-orgname"
+                            name="val-orgname"
+                            placeholder="Enter organization name"
+                            {...register("name")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.name?.message}
+                            </p>
+                          )}
                         </div>
-                        <div className="form-group mb-3 row gap-2">
-                          <div className="col-lg-8 ms-auto d-flex gap-1">
-                            {!organizationId ? (
-                              <button
-                                type="submit"
-                                className="btn btn-primary"
-                                disabled={orgLoading}
-                              >
-                                {orgLoading ? `Saving...` : "Save"}
-                              </button>
-                            ) : (
-                              <button type="submit" className="btn btn-primary">
-                                Update
-                              </button>
-                            )}
+                      </div>
+                      <div className="form-group mb-3 row gap-2">
+                        <div className="col-lg-8 ms-auto d-flex gap-1">
+                          {!organizationId ? (
                             <button
-                              type="button"
-                              onClick={() => {
-                                reset();
-                                setOrganizationId("");
-                              }}
-                              className="btn btn-danger"
+                              type="submit"
+                              className="btn btn-primary"
+                              disabled={orgLoading}
                             >
-                              Reset
+                              {orgLoading ? `Saving...` : "Save"}
                             </button>
-                          </div>
+                          ) : (
+                            <button type="submit" className="btn btn-primary">
+                              Update
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setOrganizationId("");
+                            }}
+                            className="btn btn-danger"
+                          >
+                            Reset
+                          </button>
                         </div>
                       </div>
                     </div>
-                  </form>
-                </div>
+                  </div>
+                </form>
               </div>
             </div>
           </div>
@@ -226,14 +228,22 @@ const Organization = () => {
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Organizations List</h4>
               <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="search"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
+                <div className="search-input">
+                  <input
+                    type="text"
+                    className="form-control"
+                    id="val-search"
+                    name="val-search"
+                    placeholder="Search"
+                    ref={searchRef}
+                  />
+                  {Boolean(organizationName) && (
+                    <AiOutlineCloseCircle
+                      className="search-close"
+                      onClick={() => clearSearch()}
+                    />
+                  )}
+                </div>
                 <button
                   type="submit"
                   className="btn btn-primary"

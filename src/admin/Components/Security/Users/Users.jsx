@@ -7,6 +7,7 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import UserTable from "./UserTable";
+import { AiOutlineCloseCircle } from "react-icons/ai";
 
 const Users = () => {
   const [userId, setUserId] = useState("");
@@ -50,12 +51,22 @@ const Users = () => {
 
   const user_create_schema = yup
     .object({
-      userName: yup.string().required("User name is required"),
-      password: yup.string().required("Password is required"),
+      userName: yup
+        .string()
+        .trim()
+        .required("User name is required")
+        .max(200, "User name should be less than 200 characters"),
+      password: yup
+        .string()
+        .trim()
+        .required("Password is required")
+        .max(200, "Password should be less than 200 characters"),
       email: yup
         .string()
+        .trim()
         .email("Must enter valid email")
-        .required("Email is required"),
+        .required("Email is required")
+        .max(200, "Email should be less than 200 characters"),
       roleId: yup
         .mixed()
         .oneOf(rolesData ?? [], "Choose a Role")
@@ -66,11 +77,17 @@ const Users = () => {
   //user update validation schema
   const user_update_schema = yup
     .object({
-      userName: yup.string().required("User name is required"),
+      userName: yup
+        .string()
+        .trim()
+        .required("User name is required")
+        .max(200, "User name should be less than 200 characters"),
       email: yup
         .string()
+        .trim()
         .email("Must enter valid email")
-        .required("Email is required"),
+        .required("Email is required")
+        .max(200, "Email should be less than 200 characters"),
       roleId: yup
         .mixed()
         .oneOf(rolesData ?? [], "Choose a Role")
@@ -117,6 +134,7 @@ const Users = () => {
     handleSubmit,
     setFocus,
     setValue,
+    clearErrors,
     reset,
     formState: { errors },
   } = useForm({
@@ -139,7 +157,6 @@ const Users = () => {
   };
   // user update handler
   const userUpdateHandler = (id) => {
-    reset();
     setUserId(id);
   };
 
@@ -150,6 +167,7 @@ const Users = () => {
     {
       enabled: !!userId,
       onSuccess: (res) => {
+        clearErrors();
         setValue("userName", res.data.userName);
         setValue("email", res.data.email);
         setValue("roleId", `${res.data.roleId}`);
@@ -170,16 +188,23 @@ const Users = () => {
 
   //search handler
   const searchHandler = () => {
+    setPage(1);
     setUserName(searchRef.current.value);
+  };
+
+  const clearSearch = () => {
+    setPage(1);
+    searchRef.current.value = "";
+    setUserName("");
   };
 
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle activeMenu="User" motherMenu="Security" pageContent="User" />
 
       <div className="row">
         <div className="col-lg-12">
-          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">{userId ? "Update" : "Add"} User</h4>
@@ -403,14 +428,22 @@ const Users = () => {
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Users List</h4>
               <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
+                <div className="search-input">
+                  <input
+                    type="text"
+                    className="form-control"
+                    id="val-search"
+                    name="val-search"
+                    placeholder="Search"
+                    ref={searchRef}
+                  />
+                  {Boolean(userName) && (
+                    <AiOutlineCloseCircle
+                      className="search-close"
+                      onClick={() => clearSearch()}
+                    />
+                  )}
+                </div>
                 <button
                   type="submit"
                   className="btn btn-primary"

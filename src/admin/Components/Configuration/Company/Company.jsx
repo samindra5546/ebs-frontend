@@ -8,6 +8,7 @@ import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import CompanyTable from "./CompanyTable";
+import { AiOutlineCloseCircle } from "react-icons/ai";
 
 const Company = () => {
   const [companyId, setCompanyId] = useState("");
@@ -164,8 +165,15 @@ const Company = () => {
     setCompanyName(searchRef.current.value);
   };
 
+  const clearSearch = () => {
+    setPage(1);
+    setCompanyName("");
+    searchRef.current.value = "";
+  };
+
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Company"
         motherMenu="Configuration"
@@ -174,7 +182,7 @@ const Company = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div className="card" ref={inputFormRef}>
+          <div className="card">
             <div className="card-header">
               <h4 className="card-title">
                 {companyId ? "Update" : "Add"} Company
@@ -281,14 +289,22 @@ const Company = () => {
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Companies List</h4>
               <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="search"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
+                <div className="search-input">
+                  <input
+                    type="text"
+                    className="form-control"
+                    id="val-search"
+                    name="val-search"
+                    placeholder="Search"
+                    ref={searchRef}
+                  />
+                  {Boolean(companyName) && (
+                    <AiOutlineCloseCircle
+                      className="search-close"
+                      onClick={() => clearSearch()}
+                    />
+                  )}
+                </div>
                 <button
                   type="submit"
                   className="btn btn-primary"
