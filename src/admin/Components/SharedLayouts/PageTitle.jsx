@@ -1,7 +1,7 @@
 import React from "react";
 import { Helmet } from "react-helmet-async";
 
-const PageTitle = ({ motherMenu, activeMenu, pageContent }) => {
+const PageTitle = ({ motherMenu, activeMenu }) => {
   return (
     <>
       <Helmet>
