@@ -17,7 +17,6 @@ const SupplierTypeTable = ({
   setSize,
   refetch,
 }) => {
-  const [open, setOpen] = useState(false);
   const [supplierTypeId, setSupplierTypeId] = useState("");
 
   // service Delete mutation
@@ -45,7 +44,6 @@ const SupplierTypeTable = ({
   );
 
   const deleteHandler = (id) => {
-    setOpen(true);
     setSupplierTypeId(id);
   };
 

@@ -1,16 +1,19 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import PageTitle from "../../SharedLayouts/PageTitle";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import SupplierTypeTable from "./SupplierTypesTable";
 
 // supplier type validation schema
 const supplierTypeSchema = yup
   .object({
     name: yup.string().required("Name is required"),
+    description: yup.string(),
   })
   .required();
 
@@ -21,6 +24,17 @@ const SupplierTypes = () => {
   const [size, setSize] = useState(10);
   const [supplierTypeName, setSupplierTypeName] = useState("");
   const [supplierTypeUpdateId, setSupplierTypeUpdateId] = useState("");
+
+  // Module submit form
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(supplierTypeSchema),
+  });
 
   //getting supplierType data
   const {
@@ -38,20 +52,22 @@ const SupplierTypes = () => {
     }
   );
 
-  // Module submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    reset,
-    formState: { errors },
-  } = useForm({
-    resolver: yupResolver(supplierTypeSchema),
-  });
+  // Add Mutation
+  const { mutate: addSupplierTypeMutation, isLoading: addSupplierTypeLoading } =
+    useMutation(
+      (payload) => globalAxiosInstance.post("/api/SupplierType/Add", payload),
+      {
+        onSuccess: (response) => {
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
+        },
+        onError: ({ response }) => {
+          notifyError(response?.data?.message ?? "Something went wrong!");
+        },
+      }
+    );
 
-  const onSubmit = (data) => {
-    console.log("data", data);
-  };
   //search handler
   const searchHandler = () => {
     setSupplierTypeName(searchRef.current.value);
@@ -71,9 +87,14 @@ const SupplierTypes = () => {
             </div>
             <div className="card-body">
               <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+                {/* input form section */}
+                <form
+                  className="form-valide"
+                  onSubmit={handleSubmit(addSupplierTypeMutation)}
+                >
                   <div className="row">
                     <div className="col-xl-6">
+                      {/* name input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -98,6 +119,7 @@ const SupplierTypes = () => {
                           )}
                         </div>
                       </div>
+                      {/* description input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -122,6 +144,7 @@ const SupplierTypes = () => {
                           )}
                         </div>
                       </div>
+                      {/* action buttons */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
                           {!supplierTypeUpdateId ? (
@@ -130,7 +153,7 @@ const SupplierTypes = () => {
                               className="btn btn-primary"
                               // disabled={branchLoading}
                             >
-                              {/* {branchLoading ? `Saving...` : "Save"} */}
+                              {addSupplierTypeLoading ? `Saving...` : "Save"}
                             </button>
                           ) : (
                             <button
