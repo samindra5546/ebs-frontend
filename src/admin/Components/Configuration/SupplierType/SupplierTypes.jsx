@@ -19,17 +19,19 @@ const supplierTypeSchema = yup
 
 const SupplierTypes = () => {
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [supplierTypeName, setSupplierTypeName] = useState("");
-  const [supplierTypeUpdateId, setSupplierTypeUpdateId] = useState("");
+  const [supplierTypeUpdate, setSupplierTypeUpdate] = useState("");
 
   // Module submit form
   const {
     register,
     handleSubmit,
     setValue,
+    setFocus,
     reset,
     formState: { errors },
   } = useForm({
@@ -68,9 +70,51 @@ const SupplierTypes = () => {
       }
     );
 
+  // Update Mutation
+  const {
+    mutate: updateSupplierTypeMutation,
+    isLoading: updateSupplierTypeLoading,
+  } = useMutation(
+    (payload) => globalAxiosInstance.put("/api/SupplierType/Update", payload),
+    {
+      onSuccess: ({ data }) => {
+        notifySuccess(data.message);
+        setSupplierTypeUpdate(null);
+        refetch();
+        reset();
+      },
+      onError: ({ response }) => {
+        notifyError(response?.data?.message ?? "Something went wrong!");
+      },
+    }
+  );
+
+  const formSubmitHandler = (data) => {
+    if (!supplierTypeUpdate?.id) {
+      addSupplierTypeMutation({ ...data });
+    } else {
+      updateSupplierTypeMutation({
+        ...supplierTypeUpdate,
+        ...data,
+      });
+    }
+  };
+
   //search handler
   const searchHandler = () => {
     setSupplierTypeName(searchRef.current.value);
+  };
+
+  const selectForUpdateHandler = (data) => {
+    setSupplierTypeUpdate(data);
+    setValue("name", data?.name);
+    setValue("description", data?.description);
+    setFocus("name");
+
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop - 100,
+    });
   };
 
   return (
@@ -79,10 +123,11 @@ const SupplierTypes = () => {
 
       <div className="row">
         <div className="col-lg-12">
+          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {supplierTypeUpdateId ? "Update" : "Add"} Supplier Type
+                {!!supplierTypeUpdate?.id ? "Update" : "Add"} Supplier Type
               </h4>
             </div>
             <div className="card-body">
@@ -90,7 +135,7 @@ const SupplierTypes = () => {
                 {/* input form section */}
                 <form
                   className="form-valide"
-                  onSubmit={handleSubmit(addSupplierTypeMutation)}
+                  onSubmit={handleSubmit(formSubmitHandler)}
                 >
                   <div className="row">
                     <div className="col-xl-6">
@@ -147,11 +192,11 @@ const SupplierTypes = () => {
                       {/* action buttons */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!supplierTypeUpdateId ? (
+                          {!supplierTypeUpdate?.id ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              // disabled={branchLoading}
+                              disabled={addSupplierTypeLoading}
                             >
                               {addSupplierTypeLoading ? `Saving...` : "Save"}
                             </button>
@@ -159,16 +204,18 @@ const SupplierTypes = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              // disabled={branchUpdateLoading}
+                              disabled={updateSupplierTypeLoading}
                             >
-                              {/* {branchUpdateLoading ? "Updating..." : "Update"} */}
+                              {updateSupplierTypeLoading
+                                ? "Updating..."
+                                : "Update"}
                             </button>
                           )}
                           <button
                             type="button"
                             onClick={() => {
                               reset();
-                              setSupplierTypeUpdateId("");
+                              setSupplierTypeUpdate(null);
                             }}
                             className="btn btn-danger"
                           >
@@ -213,7 +260,7 @@ const SupplierTypes = () => {
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                // branchUpdateHandler={branchUpdateHandler}
+                updateHandler={selectForUpdateHandler}
                 refetch={refetch}
               />
             </div>

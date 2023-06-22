@@ -122,7 +122,7 @@ const Airlines = () => {
 
     window.scrollTo({
       behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
+      top: inputFormRef.current?.offsetTop - 100,
     });
   };
 

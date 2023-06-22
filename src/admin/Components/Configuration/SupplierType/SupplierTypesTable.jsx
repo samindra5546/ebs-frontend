@@ -72,8 +72,13 @@ const SupplierTypeTable = ({
             </thead>
 
             <tbody>
-              {data?.data?.map(
-                ({ name = "", description = "", id: branch_id = "" }, idx) => (
+              {data?.data?.map((item, idx) => {
+                const {
+                  name = "",
+                  description = "",
+                  id: branch_id = "",
+                } = item;
+                return (
                   <tr key={idx}>
                     <th className="text-center">
                       {(page - 1) * size + (idx + 1)}
@@ -84,7 +89,7 @@ const SupplierTypeTable = ({
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
-                          onClick={() => updateHandler(branch_id)}
+                          onClick={() => updateHandler(item)}
                           className="btn btn-primary shadow btn-xs sharp me-1"
                         >
                           <i className="fas fa-pencil-alt"></i>
@@ -106,8 +111,8 @@ const SupplierTypeTable = ({
                       </div>
                     </td>
                   </tr>
-                )
-              )}
+                );
+              })}
             </tbody>
           </Table>
           <div className="d-flex gap-2 justify-content-between align-items-center">
