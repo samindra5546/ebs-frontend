@@ -1,54 +1,47 @@
-import React from "react";
+import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import { useMutation } from "@tanstack/react-query";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { notifyError } from "../../SharedLayouts/Toaster";
+import Swal from "sweetalert2";
 
 const TopAirlinesTable = ({
-  allTopAirlines,
+  topAirlinesData,
   allTopAirlinesLoading,
-  page,
-  setPage,
-  size,
-  setSize,
   airlineUpdateHandler,
   refetch,
 }) => {
-  //   const [airlineId, setAirlineId] = useState("");
+  const [topAirlineId, setTopAirlineId] = useState("");
 
   // Delete mutation
-  //   const { mutate: airlineDeleteMutation, isLoading: airlineDeleteLoading } =
-  //     useMutation(
-  //       () =>
-  //         globalAxiosInstance.delete(
-  //           `/api/TopAirlines/Delete?AirlineId=${airlineId}`
-  //         ),
-  //       {
-  //         onSuccess: (response) => {
-  //           if (response.data.isSuccess) {
-  //             Swal.fire("Deleted!", "Your file has been deleted.", "success");
-  //             // notifySuccess(response.data.message);
-  //             refetch();
-  //           } else if (!response.data.isSuccess) {
-  //             notifyError(response.data.message);
-  //           }
-  //         },
-  //         onError: (errors) => {
-  //           notifyError(errors.message);
-  //         },
-  //       }
-  //     );
+  const { mutate: airlineDeleteMutation, isLoading: airlineDeleteLoading } =
+    useMutation(
+      () =>
+        globalAxiosInstance.delete(`/api/TopAirline/Delete/${topAirlineId}`),
+      {
+        onSuccess: (response) => {
+          Swal.fire("Deleted!", `${response.data.message}`, "success");
+          refetch();
+        },
+        onError: (errors) => {
+          notifyError(errors.data.message);
+        },
+      }
+    );
 
-  //   const airlineDeleteHandler = (id) => {
-  //     // setOpen(true);
-  //     if (id) {
-  //       deleteConfirmation().then((result) => {
-  //         if (result.isConfirmed) {
-  //           setAirlineId(id);
-  //           airlineDeleteMutation();
-  //         }
-  //       });
-  //     }
-  //   };
+  const topAirlineDeleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setTopAirlineId(id);
+          airlineDeleteMutation();
+        }
+      });
+    }
+  };
 
   return (
     <>
@@ -65,8 +58,6 @@ const TopAirlinesTable = ({
               </th>
               <th scope="col">Image</th>
               <th scope="col">Airlines Name</th>
-              <th scope="col">Action URL</th>
-              <th scope="col">Order</th>
               <th scope="col">Status</th>
               <th scope="col" className="text-center" style={{ width: "5%" }}>
                 Action
@@ -75,22 +66,34 @@ const TopAirlinesTable = ({
           </thead>
 
           <tbody>
-            {new Array(10).fill(null).map((topAirlines, i) => (
+            {topAirlinesData?.data?.map((topAirlines, i) => (
               <tr key={i}>
-                <td className="text-center">{(page - 1) * size + (i + 1)}</td>
+                <td className="text-center">{++i}</td>
                 <td>
                   <div className="d-flex justify-content-center align-items-center">
                     <img
-                      src="https://via.placeholder.com/150x40"
+                      src={
+                        topAirlines?.imageUrl ??
+                        "https://via.placeholder.com/150x40"
+                      }
                       alt=""
                       className="rounded"
                     />
                   </div>
                 </td>
-                <td>Airlines Name</td>
-                <td>Action URL</td>
-                <td>Order</td>
-                <td>Status</td>
+                <td>{topAirlines?.airlineName}</td>
+
+                <td>
+                  {topAirlines?.isActive ? (
+                    <div className="d-flex align-items-center">
+                      <i className="fa fa-circle text-success me-1"></i> Active
+                    </div>
+                  ) : (
+                    <div className="d-flex align-items-center">
+                      <i className="fa fa-circle text-danger me-1"></i> Inactive
+                    </div>
+                  )}
+                </td>
                 <td>
                   <div className="d-flex gap-1 justify-content-center">
                     <button
@@ -106,9 +109,9 @@ const TopAirlinesTable = ({
                     ) : ( */}
                     <button
                       className="btn btn-danger shadow btn-xs sharp"
-                      // onClick={() => {
-                      //   airlineDeleteHandler(topAirlines?.id);
-                      // }}
+                      onClick={() => {
+                        topAirlineDeleteHandler(topAirlines?.id);
+                      }}
                     >
                       <i className="fa fa-trash"></i>
                     </button>
@@ -120,30 +123,6 @@ const TopAirlinesTable = ({
           </tbody>
         </Table>
       )}
-      <div className="d-flex gap-2 justify-content-between align-items-center">
-        <div>
-          <select
-            defaultValue=""
-            name="page"
-            id="page"
-            className="form-select"
-            onChange={(e) => {
-              setSize(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value={10}>10</option>
-            <option value={20}>20</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
-        </div>
-        <ReactPagination
-          currentPage={page}
-          setCurrentPage={setPage}
-          totalPages={allTopAirlines?.totalPages}
-        />
-      </div>
     </>
   );
 };
