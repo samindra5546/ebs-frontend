@@ -1,0 +1,134 @@
+import React, { Fragment, useState } from "react";
+import { Table } from "react-bootstrap";
+
+import { useMutation } from "@tanstack/react-query";
+import Swal from "sweetalert2";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import Loader from "../../SharedLayouts/Loader";
+import ReactPagination from "../../SharedLayouts/ReactPagination";
+import { notifyError } from "../../SharedLayouts/Toaster";
+
+const CountryTable = ({
+  data,
+  dataLoading,
+  updateHandler,
+  page,
+  setPage,
+  size,
+  setSize,
+  refetch,
+}) => {
+  const [countryId, setCountryId] = useState("");
+
+  // service Delete mutation
+  const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
+    () => globalAxiosInstance.delete(`/api/Country/Delete/${countryId}`),
+    {
+      onSuccess: () => {
+        Swal.fire("Deleted!", "Entry has been deleted.", "success");
+        refetch();
+      },
+      onError: ({ response }) => {
+        notifyError(response.data.message ?? "Something went wrong!");
+      },
+    }
+  );
+
+  const deleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setCountryId(id);
+          deleteMutate();
+        }
+      });
+    }
+  };
+
+  return (
+    <>
+      {Boolean(dataLoading) ? (
+        <Loader />
+      ) : (
+        <Fragment>
+          <Table responsive className="primary-table-bordered table-bordered">
+            <thead className="thead-primary">
+              <tr>
+                <th scope="col" className="text-center" style={{ width: "3%" }}>
+                  SL
+                </th>
+                <th scope="col">Name</th>
+                <th scope="col" className="text-center" style={{ width: "5%" }}>
+                  Action
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {data?.data?.map((item, idx) => {
+                const { id = "", name = "" } = item;
+                return (
+                  <tr key={idx}>
+                    <th className="text-center">
+                      {(page - 1) * size + (idx + 1)}
+                    </th>
+                    <td>{name}</td>
+                    <td>
+                      <div className="d-flex gap-1 justify-content-center">
+                        <button
+                          onClick={() => updateHandler(item)}
+                          className="btn btn-primary shadow btn-xs sharp me-1"
+                        >
+                          <i className="fas fa-pencil-alt"></i>
+                        </button>
+                        {Boolean(deleteLoading && countryId === id) ? (
+                          <Loader deleteLoading />
+                        ) : (
+                          <button
+                            className="btn btn-danger shadow btn-xs sharp"
+                            onClick={() => {
+                              deleteHandler(id);
+                            }}
+                          >
+                            <i className="fa fa-trash"></i>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </Table>
+          <div className="d-flex gap-2 justify-content-between align-items-center">
+            <div>
+              <select
+                defaultValue=""
+                name="page"
+                id="page"
+                className="form-select"
+                onChange={(e) => {
+                  setSize(e.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value={10}>10</option>
+                <option value={20}>20</option>
+                <option value={50}>50</option>
+                <option value={100}>100</option>
+              </select>
+            </div>
+            <ReactPagination
+              currentPage={page}
+              setCurrentPage={setPage}
+              totalPages={data?.totalPages}
+            />
+          </div>
+        </Fragment>
+      )}
+    </>
+  );
+};
+
+export default CountryTable;

@@ -80,6 +80,9 @@ const Branch = lazy(() =>
 const Currency = lazy(() =>
   import("./admin/Components/Configuration/Currency/Currency")
 );
+const Country = lazy(() =>
+  import("./admin/Components/Configuration/Country/Country")
+);
 
 const SupplierType = lazy(() =>
   import("./admin/Components/Configuration/SupplierType/SupplierTypes")
@@ -189,6 +192,10 @@ const MainApp = () => {
             {
               path: "currency",
               element: <Currency />,
+            },
+            {
+              path: "country",
+              element: <Country />,
             },
             {
               path: "currency-conversion",
