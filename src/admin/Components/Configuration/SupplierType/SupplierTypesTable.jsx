@@ -2,10 +2,12 @@ import React, { Fragment, useState } from "react";
 import { Table } from "react-bootstrap";
 
 import { useMutation } from "@tanstack/react-query";
+import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifyError } from "../../SharedLayouts/Toaster";
 
 const SupplierTypeTable = ({
   data,
@@ -21,30 +23,28 @@ const SupplierTypeTable = ({
 
   // service Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
-    (payload) =>
-      globalAxiosInstance.delete(
-        `/api/Branch/Delete?BranchId=${supplierTypeId}`
-      ),
-
+    () =>
+      globalAxiosInstance.delete(`/api/SupplierType/Delete/${supplierTypeId}`),
     {
-      enabled: !!supplierTypeId,
-      onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+      onSuccess: () => {
+        Swal.fire("Deleted!", "Entry has been deleted.", "success");
+        refetch();
       },
-      onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+      onError: ({ response }) => {
+        notifyError(response.data.message ?? "Something went wrong!");
       },
     }
   );
 
   const deleteHandler = (id) => {
-    setSupplierTypeId(id);
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setSupplierTypeId(id);
+          deleteMutate();
+        }
+      });
+    }
   };
 
   return (
@@ -73,11 +73,7 @@ const SupplierTypeTable = ({
 
             <tbody>
               {data?.data?.map((item, idx) => {
-                const {
-                  name = "",
-                  description = "",
-                  id: branch_id = "",
-                } = item;
+                const { name = "", description = "", id = "" } = item;
                 return (
                   <tr key={idx}>
                     <th className="text-center">
@@ -94,15 +90,13 @@ const SupplierTypeTable = ({
                         >
                           <i className="fas fa-pencil-alt"></i>
                         </button>
-                        {Boolean(
-                          deleteLoading && supplierTypeId === branch_id
-                        ) ? (
+                        {Boolean(deleteLoading && supplierTypeId === id) ? (
                           <Loader deleteLoading />
                         ) : (
                           <button
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
-                              deleteHandler(idx);
+                              deleteHandler(id);
                             }}
                           >
                             <i className="fa fa-trash"></i>
