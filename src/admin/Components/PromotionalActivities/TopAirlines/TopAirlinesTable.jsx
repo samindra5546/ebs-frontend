@@ -11,7 +11,7 @@ import Swal from "sweetalert2";
 const TopAirlinesTable = ({
   topAirlinesData,
   allTopAirlinesLoading,
-  airlineUpdateHandler,
+  topAirlineUpdateHandler,
   refetch,
 }) => {
   const [topAirlineId, setTopAirlineId] = useState("");
@@ -97,7 +97,7 @@ const TopAirlinesTable = ({
                 <td>
                   <div className="d-flex gap-1 justify-content-center">
                     <button
-                      onClick={() => airlineUpdateHandler(topAirlines)}
+                      onClick={() => topAirlineUpdateHandler(topAirlines?.id)}
                       className="btn btn-primary shadow btn-xs sharp me-1"
                     >
                       <i className="fas fa-pencil-alt"></i>

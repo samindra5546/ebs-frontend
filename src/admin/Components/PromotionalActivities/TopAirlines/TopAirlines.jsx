@@ -13,6 +13,7 @@ import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 const TopAirlines = () => {
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
+  const [topAirlineId, setTopAirlineId] = useState("");
 
   //getting all top airlines
   const {
@@ -26,17 +27,45 @@ const TopAirlines = () => {
     "/api/Airline/DropdownForAirlines",
   ]);
 
+  //getting single top-airlines
+  const {
+    data: topSingleAirlineData = {},
+    isLoading: topSingleAirlineLoading,
+  } = useQuery([`/api/TopAirline/Get/${topAirlineId}`], {
+    enabled: !!topAirlineId,
+    onSuccess: (res) => {
+      console.log(res.data);
+      setValue("airlineId", `${res.data.airlineId}`);
+      setValue("isActive", res.data.isActive);
+    },
+  });
+
   //POST Add top airlines
   const { isLoading: addTopAirlinesLoading, mutate: addTopAirlines } =
     useMutation(
       (payload) => globalAxiosInstance.post("/api/TopAirline/Add", payload),
       {
         onSuccess: (response) => {
-          console.log(response.data.message);
-          console.log(response);
           notifySuccess(response.data.message);
           reset();
           refetch();
+        },
+        onError: ({ response }) => {
+          response?.data?.data?.map((msg) => notifyError(msg));
+        },
+      }
+    );
+
+  //update top airlines
+  const { isLoading: updateTopAirlinesLoading, mutate: updateTopAirlines } =
+    useMutation(
+      (payload) => globalAxiosInstance.put("/api/TopAirline/Update", payload),
+      {
+        onSuccess: (response) => {
+          notifySuccess(response.data.message);
+          setTopAirlineId("");
+          refetch();
+          reset();
         },
         onError: ({ response }) => {
           response?.data?.data?.map((msg) => notifyError(msg));
@@ -54,33 +83,69 @@ const TopAirlines = () => {
         .mixed()
         .oneOf(airlineDataId ?? [], "Airline is required")
         .required("Airline is required"),
-      // isActive: yup.boolean().required("Status is required"),
-      // image: yup
-      //   .mixed()
-      //   .required("Airline image is required")
-      //   .test("fileSize", "Maximum file size 3MB", (value) => {
-      //     return value?.size <= 300000;
-      //   })
-      //   .test(
-      //     "fileDimension",
-      //     "Image should be width 240px and height 88px",
-      //     async (value) => await imageDimensionChecker(240, 88, value)
-      //   ),
+      image: yup
+        .mixed()
+        .test("fileSize", "Maximum file size 3MB", (value) => {
+          return value?.size <= 300000;
+        })
+        .test(
+          "fileDimension",
+          "Image should be width 240px and height 88px",
+          async (value) => await imageDimensionChecker(240, 88, value)
+        )
+        .required("Image is required"),
     })
+    .required();
+
+  //Top Airlines update schema
+  const topAirlines_update_schema = yup
+    .object(
+      {
+        airlineId: yup
+          .mixed()
+          .oneOf(airlineDataId ?? [], "Airline is required")
+          .required("Airline is required"),
+        image: yup
+          .mixed()
+          .test("fileSize", "Maximum file size 3MB", function (value) {
+            if (value) {
+              return value?.size <= 300000;
+            } else {
+              return true;
+            }
+          })
+          .test(
+            "fileDimension",
+            "Image should be width 240px and height 88px",
+            function (value) {
+              if (value) {
+                return async (value) =>
+                  await imageDimensionChecker(240, 88, value);
+              } else {
+                return true;
+              }
+            }
+          )
+          .nullable(),
+      },
+      [["image", "image"]]
+    )
     .required();
 
   // hook form
   const {
     register,
     handleSubmit,
-    // setValue,
+    setValue,
     // setFocus,
     // watch,
     control,
     reset,
     formState: { errors },
   } = useForm({
-    resolver: yupResolver(topAirlines_schema),
+    resolver: yupResolver(
+      topAirlineId ? topAirlines_update_schema : topAirlines_schema
+    ),
     defaultValues: {
       image: undefined,
     },
@@ -92,8 +157,18 @@ const TopAirlines = () => {
     formData.append("isActive", data.isActive);
     formData.append("image", data.image);
 
-    addTopAirlines(formData);
-    console.log(data.image);
+    if (!topAirlineId) {
+      // top airlines add mutatio
+      addTopAirlines(formData);
+    } else {
+      formData.append("id", topAirlineId);
+      // top airlines update mutation
+      updateTopAirlines(formData);
+    }
+  };
+
+  const topAirlineUpdateHandler = (id) => {
+    setTopAirlineId(id);
   };
 
   return (
@@ -188,34 +263,38 @@ const TopAirlines = () => {
                       {/* form actions */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {true ? (
+                          {!topAirlineId ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              //   disabled={airlinePostLoading}
+                              disabled={addTopAirlinesLoading}
                             >
-                              {/* {airlinePostLoading ? `Saving...` : "Save"} */}
-                              Save
+                              {addTopAirlinesLoading ? `Saving...` : "Save"}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              //   disabled={airlineUpdateLoading}
+                              disabled={updateTopAirlinesLoading}
                             >
-                              {/* {airlineUpdateLoading ? "Updating..." : "Update"} */}
-                              update
+                              {updateTopAirlinesLoading
+                                ? "Updating..."
+                                : "Update"}
                             </button>
                           )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                            }}
-                            className="btn btn-danger"
-                          >
-                            Reset
-                          </button>
+
+                          {topAirlineId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                reset();
+                                setTopAirlineId("");
+                              }}
+                              className="btn btn-danger"
+                            >
+                              Cancel
+                            </button>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -229,7 +308,7 @@ const TopAirlines = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={"(Width: 250px X Height: 100px)"}
+                            lenghtInfo={"(Width: 240px X Height: 88px)"}
                             aspectRatioInfo={"350/150"}
                             // widthInfo={"350px"}
                             registerName={"image"}
@@ -247,28 +326,11 @@ const TopAirlines = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Top Airlines List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="search"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  // onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
             </div>
             <div className="card-body">
               <TopAirlinesTable
                 topAirlinesData={topAirlinesData}
-                // airlineUpdateHandler={airlineUpdateHandler}
+                topAirlineUpdateHandler={topAirlineUpdateHandler}
                 // allAirlinesLoading={allAirlinesLoading}
                 refetch={refetch}
               />

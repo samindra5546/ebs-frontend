@@ -12,9 +12,11 @@ export const sizeOfFile = (bytes) => {
   );
 };
 
-export const imageDimensionChecker = async (w, h, image) => {
-  let img = new Image();
-  img.src = URL.createObjectURL(image);
-  await img.decode();
-  return img.width === w && img.height === h;
+export const imageDimensionChecker = async (w = 0, h = 0, image = "") => {
+  if (image) {
+    let img = new Image();
+    img.src = URL.createObjectURL(image);
+    await img.decode();
+    return img.width === w && img.height === h;
+  }
 };
