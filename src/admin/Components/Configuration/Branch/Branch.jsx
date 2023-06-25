@@ -201,8 +201,6 @@ const Branch = () => {
   };
 
   const singleUpdate = (data) => {
-    setSingleBranch(data);
-    setBranchId(data.id);
     setOrgId(data?.organizationId);
     setValue("name", data.name);
     setValue("organizationId", `${data.organizationId}`);
