@@ -18,6 +18,8 @@ const SupplierTypeTable = ({
   size,
   setSize,
   refetch,
+  reset,
+  setSupplierTypeId: setSupplierTypeIdFromParent,
 }) => {
   const [supplierTypeId, setSupplierTypeId] = useState("");
 
@@ -29,9 +31,11 @@ const SupplierTypeTable = ({
       onSuccess: () => {
         Swal.fire("Deleted!", "Entry has been deleted.", "success");
         refetch();
+        reset();
+        setSupplierTypeIdFromParent("");
       },
       onError: ({ response }) => {
-        notifyError(response.data.message ?? "Something went wrong!");
+        notifyError(response?.data?.message);
       },
     }
   );
@@ -72,6 +76,13 @@ const SupplierTypeTable = ({
             </thead>
 
             <tbody>
+              {data?.data?.legth === 0 && (
+                <tr>
+                  <td colSpan="4" className="text-center text-danger">
+                    No data found
+                  </td>
+                </tr>
+              )}
               {data?.data?.map((item, idx) => {
                 const { name = "", description = "", id = "" } = item;
                 return (
