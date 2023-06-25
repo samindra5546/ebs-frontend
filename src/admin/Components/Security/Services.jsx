@@ -98,6 +98,7 @@ const Services = () => {
           refetch();
           reset();
           setServiceId("");
+          setSingleService(null);
         },
         onError: (errors) => {
           notifyError(errors.response.data.message);
@@ -119,11 +120,10 @@ const Services = () => {
   });
 
   const onSubmit = (data) => {
-    if (serviceId) {
+    if (singleService?.id) {
       serviceUpdateMutate({
-        id: serviceId,
-        moduleId: parseInt(data.moduleId),
-        name: data.name,
+        ...singleService,
+        ...data,
       });
     } else {
       serviceAddMutate({
@@ -133,31 +133,24 @@ const Services = () => {
     }
   };
   // service update handler
-  const serviceUpdateHandler = (id) => {
-    setServiceId(id);
+  const serviceUpdateHandler = (data) => {
+    setServiceId(data?.id);
+    setSingleService(data);
+    clearErrors();
+    setValue("name", data.name);
+    setValue("moduleId", `${data.moduleId}`);
+    setFocus("name");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
   };
-  // getting single service
-  const { isLoading: singleServiceLoading } = useQuery(
-    [`/api/Service/Get/${serviceId}`, serviceId],
 
-    {
-      enabled: !!serviceId,
-      onSuccess: (res) => {
-        clearErrors();
-        setValue("name", res.data.name);
-        setValue("moduleId", `${res.data.moduleId}`);
-        setSingleService(res.data);
-        setFocus("name");
-        window.scrollTo({
-          behavior: "smooth",
-          top: inputFormRef.current?.offsetTop,
-        });
-      },
-      onError: (error) => {
-        toast.error(error.response.data.message);
-      },
-    }
-  );
+  const singleUpdate = (data) => {
+    clearErrors();
+    setValue("name", data.name);
+    setValue("moduleId", `${data.moduleId}`);
+  };
 
   //search handler
   const searchHandler = () => {
@@ -235,7 +228,7 @@ const Services = () => {
                             className="form-select"
                             id="val-skill"
                             name="val-skill"
-                            defaultValue={singleService.moduleId}
+                            defaultValue={singleService?.moduleId}
                             {...register("moduleId")}
                           >
                             <option value={""} hidden>
@@ -273,6 +266,17 @@ const Services = () => {
                               {serviceUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
+                          {serviceId && (
+                            <button
+                              type="button"
+                              className="btn btn-info"
+                              onClick={() => {
+                                singleUpdate(singleService);
+                              }}
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
@@ -281,7 +285,7 @@ const Services = () => {
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {serviceId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>

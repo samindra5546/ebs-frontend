@@ -119,11 +119,10 @@ const Company = () => {
   });
 
   const onSubmit = (data) => {
-    if (companyId) {
+    if (singleCompany?.id) {
       companyUpdateMutate({
-        id: companyId,
-        name: data.name,
-        organizationId: parseInt(data.organizationId),
+        ...singleCompany,
+        ...data,
       });
     } else {
       companyAddMutate(data);
@@ -148,28 +147,6 @@ const Company = () => {
     setValue("name", data.name);
     setValue("organizationId", `${data.organizationId}`);
   };
-
-  // getting single company
-  const { isLoading: singleCompanyLoading } = useQuery(
-    [`/api/Company/Get/${companyId}`, companyId],
-
-    {
-      enabled: !!companyId,
-      onSuccess: (res) => {
-        clearErrors();
-        setValue("name", res.data.name);
-        setValue("organizationId", `${res.data.organizationId}`);
-        setFocus("name");
-        window.scrollTo({
-          behavior: "smooth",
-          top: inputFormRef.current?.offsetTop,
-        });
-      },
-      onError: (error) => {
-        toast.error(error.response.data.message);
-      },
-    }
-  );
 
   //search handler
   const searchHandler = () => {
