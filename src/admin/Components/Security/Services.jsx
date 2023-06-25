@@ -1,17 +1,16 @@
-import React, { Fragment, useRef, useState } from "react";
-import PageTitle from "../SharedLayouts/PageTitle";
-import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
-import { toast } from "react-toastify";
-import ServiceTable from "./ServiceTable";
+import React, { Fragment, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
 import { AiOutlineCloseCircle } from "react-icons/ai";
+import { toast } from "react-toastify";
+import * as yup from "yup";
+import globalAxiosInstance from "../../helper/axiosInterceptor";
+import PageTitle from "../SharedLayouts/PageTitle";
+import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import ServiceTable from "./ServiceTable";
 
 const Services = () => {
-  const [moduleId, setModuleId] = useState("");
   const [serviceId, setServiceId] = useState("");
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);

@@ -12,18 +12,7 @@ export default defineConfig({
   build: {
     outDir: "build",
     minify: true,
-    chunkSizeWarningLimit: 1500,
-    rollupOptions: {
-      output: {
-        manualChunks: (id) => {
-          if (id?.includes("node_modules")) {
-            return "vendor";
-          }
-        },
-        compact: true,
-        minifyInternalExports: true,
-      },
-    },
+    chunkSizeWarningLimit: 2000,
   },
   resolve: {
     alias: {

@@ -11,3 +11,12 @@ export const sizeOfFile = (bytes) => {
     (bytes / Math.pow(1024, e)).toFixed(2) + " " + " KMGTP".charAt(e) + "B"
   );
 };
+
+export const imageDimensionChecker = async (w = 0, h = 0, image = "") => {
+  if (image) {
+    let img = new Image();
+    img.src = URL.createObjectURL(image);
+    await img.decode();
+    return img.width === w && img.height === h;
+  }
+};

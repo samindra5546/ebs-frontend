@@ -25,22 +25,13 @@ const Roles = () => {
     refetch,
     data: { data: allRoles = [] } = {},
   } = useQuery(
-    [
-      `/api/Role/GetAll?RoleName=${roleName}&PageNumber=${page}&PageSize=${size}`,
-    ],
+    [`/api/Role/GetAll?Name=${roleName}&PageNumber=${page}&PageSize=${size}`],
 
     {
       cacheTime: 0,
-      onSuccess: (res) => {
-        if (res.isSuccess) {
-        } else {
-          setRoleName("");
-          toast.error(res.message);
-        }
-      },
+      onSuccess: () => {},
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error?.response?.data?.message);
       },
     }
   );

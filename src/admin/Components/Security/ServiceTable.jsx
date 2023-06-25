@@ -1,12 +1,12 @@
+import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
+import Swal from "sweetalert2";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { useMutation } from "@tanstack/react-query";
-import { notifyError } from "../SharedLayouts/Toaster";
+import { deleteConfirmation } from "../../helper/deleteConfirmation";
 import Loader from "../SharedLayouts/Loader";
 import ReactPagination from "../SharedLayouts/ReactPagination";
-import Swal from "sweetalert2";
-import { deleteConfirmation } from "../../helper/deleteConfirmation";
+import { notifyError } from "../SharedLayouts/Toaster";
 
 const ServiceTable = ({
   allServices,

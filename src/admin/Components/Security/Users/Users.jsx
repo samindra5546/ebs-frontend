@@ -2,12 +2,12 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { AiOutlineCloseCircle } from "react-icons/ai";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import UserTable from "./UserTable";
-import { AiOutlineCloseCircle } from "react-icons/ai";
 
 const Users = () => {
   const [userId, setUserId] = useState("");
@@ -37,7 +37,6 @@ const Users = () => {
   //getting roles
   const { data: { data: roles = [] } = {} } = useQuery(
     [`/api/Role/DropdownForRoles`],
-
     {
       cacheTime: 0,
       onError: ({ response }) => {
@@ -155,6 +154,7 @@ const Users = () => {
       userAddMutate(data);
     }
   };
+
   // user update handler
   const userUpdateHandler = (id) => {
     setUserId(id);
@@ -167,7 +167,7 @@ const Users = () => {
     {
       enabled: !!userId,
       onSuccess: (res) => {
-        clearErrors();
+        reset();
         setValue("userName", res.data.userName);
         setValue("email", res.data.email);
         setValue("roleId", `${res.data.roleId}`);

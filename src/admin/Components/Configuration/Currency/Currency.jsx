@@ -1,293 +1,160 @@
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "react-toastify";
+import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import ServiceTable from "../../Security/ServiceTable";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import CurrencyTable from "./CurrencyTable";
 
 const Currency = () => {
-  const [moduleId, setModuleId] = useState("");
-  const [branchId, setBranchId] = useState("");
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const [branchName, setBranchName] = useState("");
-  const [singleBranch, setSingleBranch] = useState({});
-  const [allOrganization, setAllOrganization] = useState([]);
-  const [allCompany, setAllCompany] = useState([]);
-  const [orgId, setOrgId] = useState("");
-  const [allBranch, setAllBranch] = useState([]);
-  const [allCurrency, setAllCurrency] = useState({
-    data: [],
-    totalPages: "",
-    pageSize: "",
-  });
-  const [isEdit, setIsEdit] = useState(false);
-  const [dataArray, setDataArray] = useState([]);
+  const [currencyName, setCurrencyName] = useState("");
+  const [currencyUpdate, setCurrencyUpdate] = useState("");
 
-  // console.log(allOrganization.data);
-
-  //getting branch data
-  const { isLoading: allBranchLoading, refetch } = useQuery(
-    [
-      `/api/Branch/GetAll?BranchName=${branchName}&PageNumber=${page}&PageSize=${size}`,
-    ],
-
-    {
-      cacheTime: 0,
-      onSuccess: (res) => {
-        if (res.isSuccess) {
-          setAllBranch(res);
-        } else {
-          setBranchName("");
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
-      },
-    }
-  );
-
-  //getting Organization
+  //getting currency data
   const {
-    isLoading: allOrganizationLoading,
-    data: { data: organiazation = [] } = {},
+    refetch,
+    isLoading: currencyDataLoading,
+    data: { data: currencyData = {} } = {},
   } = useQuery(
-    [`/api/Organization/DropdownForOrganization`],
-
+    [
+      `/api/Currency/GetAll?Name=${currencyName}&PageNumber=${page}&PageSize=${size}`,
+    ],
     {
-      cacheTime: 0,
-      onSuccess: (res = []) => {
-        if (!res?.isSuccess) {
-          //   setAllOrganization(res);
-          // } else {
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+      onError: ({ response }) => {
+        toast.error(response?.data?.message);
       },
     }
   );
 
-  //getting company
-  const { isLoading: allCompanyLoading, data: { data: company = [] } = {} } =
-    useQuery(
-      [`/api/Company/DropdownForCompanies?OrganizationId=${orgId}`, orgId],
-      {
-        enabled: !!orgId,
-        onSuccess: (res) => {
-          if (!res?.isSuccess) {
-            //   setAllCompany(res);
-            // } else {
-            toast.error(res.message);
-          }
-        },
-        onError: (error) => {
-          console.log(error);
-          toast.error("Unexpected Error");
-        },
-      }
-    );
-
-  //branch create validation schema
-  let organiazationData = organiazation?.map((item = {}) => `${item?.id}`);
-  let companyData = company?.map((item = {}) => `${item?.id}`);
-  const service_schema = yup
-    .object({
-      name: yup.string().required("Name is required"),
-      // countryId: yup
-      //   .mixed()
-      //   .oneOf(organiazationData ?? [], "Choose a country")
-      //   .required(),
-      symbol: yup.string().required("Symbol is required"),
-    })
-    .required();
-
-  // branch create mutation
-  const { mutate: branchAddMutate, isLoading: branchLoading } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/Branch/Add", payload),
-
+  //getting currency data
+  const { data: { data: countryData = [] } = {} } = useQuery(
+    ["/api/Country/DropdownForCountries"],
     {
-      onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
-      },
-      onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
-      },
+      refetchOnMount: false,
+      refetchOnReconnect: false,
+      refetchOnWindowFocus: false,
     }
   );
-  // service Branch mutation
-  const { mutate: branchUpdateMutate, isLoading: branchUpdateLoading } =
+
+  // Add Mutation
+  const { mutate: addCurrencyMutation, isLoading: addCurrencyLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.put("/api/Branch/Update", payload),
-
+      (payload) => globalAxiosInstance.post("/api/Currency/Add", payload),
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-            reset();
-            setBranchId("");
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
         },
-        onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+        onError: ({ response }) => {
+          notifyError(response?.data?.message ?? "Something went wrong!");
         },
       }
     );
+
+  // Update Mutation
+  const { mutate: updateCurrencyMutation, isLoading: updateCurrencyLoading } =
+    useMutation(
+      (payload) => globalAxiosInstance.put("/api/Currency/Update", payload),
+      {
+        onSuccess: ({ data }) => {
+          notifySuccess(data.message);
+          setCurrencyUpdate(null);
+          refetch();
+          reset();
+        },
+        onError: ({ response }) => {
+          notifyError(response?.data?.message ?? "Something went wrong!");
+        },
+      }
+    );
+
+  // Currency validation schema
+  const currencySchema = yup
+    .object({
+      name: yup.string().required("Name is required"),
+      countryId: yup.string().required("Country is required"),
+      code: yup.string().required("Code is required"),
+      symbol: yup.string(),
+      isActive: yup.boolean().required("Status is required"),
+    })
+    .required();
 
   // Module submit form
   const {
     register,
     handleSubmit,
     setValue,
+    setFocus,
     reset,
     formState: { errors },
   } = useForm({
-    resolver: yupResolver(service_schema),
+    resolver: yupResolver(currencySchema),
   });
 
-  const onSubmit = (data) => {
-    if (isEdit) {
-      allCurrency.data.map((item, index) => {
-        if (index + 1 === branchId) {
-          allCurrency.data[branchId] = data;
-          setIsEdit(false);
-          return;
-        }
-      });
+  const formSubmitHandler = (data) => {
+    console.log(data);
+    if (!currencyUpdate?.id) {
+      addCurrencyMutation({ ...data });
     } else {
-      setAllCurrency({
-        data: [...allCurrency.data, data],
-        totalPages: allCurrency.data.length,
-        pageSize: allCurrency.data.length / 2,
+      updateCurrencyMutation({
+        ...currencyUpdate,
+        ...data,
       });
     }
-
-    // if (branchId) {
-    //   branchUpdateMutate({
-    //     id: branchId,
-    //     companyId: parseInt(data.companyId),
-    //     branchName: data.branchName,
-    //   });
-    // } else {
-    //   branchAddMutate({
-    //     companyId: parseInt(data.companyId),
-    //     branchName: data.branchName,
-    //   });
-    // }
   };
-  // service update handler
-  const branchUpdateHandler = (id) => {
-    reset();
-    setBranchId(id);
-    setIsEdit(true);
-  };
-  // getting single branch
-  const { isLoading: singleBranchLoading } = useQuery(
-    [`/api/Branch/Get?BranchId=${branchId}`, branchId],
-    {
-      enabled: !!branchId,
-      onSuccess: (res) => {
-        if (res.isSuccess) {
-          setOrgId(res.data.organizationId);
-          setValue("branchName", res.data.branchName);
-          setValue("organizationId", `${res.data.organizationId}`);
-          setValue("companyId", `${res.data.companyId}`);
-          setSingleBranch(res.data);
-        } else {
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
-      },
-    }
-  );
 
   //search handler
   const searchHandler = () => {
-    setBranchName(searchRef.current.value);
+    setCurrencyName(searchRef.current.value);
   };
 
-  //dummy data
-  let countryList = [
-    {
-      name: "Bangladesh",
-      id: 1,
-    },
-    {
-      name: "India",
-      id: 2,
-    },
-    {
-      name: "Canada",
-      id: 3,
-    },
-  ];
+  const selectForUpdateHandler = (data) => {
+    setCurrencyUpdate(data);
+    setValue("name", data?.name);
+    setValue("countryId", data?.countryId);
+    setValue("code", data?.code);
+    setValue("symbol", data?.symbol);
+    setValue("isActive", data?.isActive);
 
-  const deleteList = (id) => {
-    let deletedIndex = [];
-    allCurrency.data.map((item, index) => {
-      if (index !== id) {
-        deletedIndex.push(item);
-      }
-    });
-
-    setAllCurrency({
-      data: deletedIndex,
-      totalPages: allCurrency.data.length,
-      pageSize: allCurrency.data.length / 2,
+    setFocus("name");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop - 100,
     });
   };
 
   return (
     <Fragment>
-      <PageTitle
-        activeMenu="Currency"
-        motherMenu="Configuration"
-        pageContent="Currency"
-      />
+      <PageTitle activeMenu="Currency" motherMenu="Configuration" />
 
       <div className="row">
         <div className="col-lg-12">
+          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {branchId ? "Update" : "Add"} Currency
+                {!!currencyUpdate?.id ? "Update" : "Add"} Currency
               </h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
+                {/* input form section */}
                 <form
                   className="form-valide"
-                  action="#"
-                  method="post"
-                  onSubmit={handleSubmit(onSubmit)}
+                  onSubmit={handleSubmit(formSubmitHandler)}
                 >
                   <div className="row">
                     <div className="col-xl-6">
+                      {/* name input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -312,10 +179,36 @@ const Currency = () => {
                           )}
                         </div>
                       </div>
+                      {/* code input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-modulename"
+                          htmlFor="val-code"
+                        >
+                          Code
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-code"
+                            name="val-code"
+                            placeholder="Enter Code"
+                            {...register("code")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.code?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* country input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-countryId"
                         >
                           Country
                           <span className="text-danger">&nbsp;*</span>
@@ -323,14 +216,14 @@ const Currency = () => {
                         <div className="col-lg-6">
                           <select
                             className="form-select"
-                            id="val-skill"
-                            name="val-skill"
-                            defaultValue={singleBranch?.countryId}
+                            id="val-countryId"
+                            name="val-countryId"
                             {...register("countryId")}
-                            onChange={(e) => setOrgId(e.target.value)}
                           >
-                            <option value={""}>Please select country</option>
-                            {countryList?.map(({ name, id }) => (
+                            <option value={""} hidden>
+                              Please select country
+                            </option>
+                            {countryData?.map(({ name = "", id = "" }) => (
                               <option value={id} key={id}>
                                 {name}
                               </option>
@@ -338,18 +231,18 @@ const Currency = () => {
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.countryId?.message}
+                              {errors?.countryId?.message}
                             </p>
                           )}
                         </div>
                       </div>
+                      {/* symbol input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-symbol"
                         >
                           Symbol
-                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -367,30 +260,61 @@ const Currency = () => {
                           )}
                         </div>
                       </div>
+                      {/* supplier Status  */}
+                      <div className="form-group mb-3 row align-items-center">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-isActive"
+                        >
+                          Status
+                        </label>
+                        <div className="col-lg-6">
+                          <div className="form-check">
+                            <input
+                              id="isActive"
+                              className="form-check-input"
+                              type="checkbox"
+                              {...register("isActive")}
+                            />
+                            <label
+                              htmlFor="isActive"
+                              className="form-check-label"
+                            >
+                              Is Active
+                            </label>
+                          </div>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.isActive?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* action buttons */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!branchId ? (
+                          {!currencyUpdate?.id ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={branchLoading}
+                              disabled={addCurrencyLoading}
                             >
-                              {branchLoading ? `Saving...` : "Save"}
+                              {addCurrencyLoading ? `Saving...` : "Save"}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={branchUpdateLoading}
+                              disabled={updateCurrencyLoading}
                             >
-                              {branchUpdateLoading ? "Updating..." : "Update"}
+                              {updateCurrencyLoading ? "Updating..." : "Update"}
                             </button>
                           )}
                           <button
                             type="button"
                             onClick={() => {
                               reset();
-                              setBranchId("");
+                              setCurrencyUpdate(null);
                             }}
                             className="btn btn-danger"
                           >
@@ -429,15 +353,14 @@ const Currency = () => {
             </div>
             <div className="card-body">
               <CurrencyTable
-                allCurrency={allCurrency}
-                allBranchLoading={allBranchLoading}
+                data={currencyData}
+                dataLoading={currencyDataLoading}
                 page={page}
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                branchUpdateHandler={branchUpdateHandler}
+                updateHandler={selectForUpdateHandler}
                 refetch={refetch}
-                deleteList={deleteList}
               />
             </div>
           </div>

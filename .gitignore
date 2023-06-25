@@ -26,3 +26,4 @@ build
 
 *.env
 *build.rar
+/.vs

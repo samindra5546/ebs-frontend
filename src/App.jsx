@@ -5,7 +5,9 @@ import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
+import DndTest from "./admin/Components/General/DND/DndTest";
 
+const ChangePassword = lazy(() => import("./admin/Pages/Auth/ChangePassword"));
 const Menus = lazy(() => import("./admin/Components/Configuration/Menu/Menus"));
 const Coupon = lazy(() => import("./admin/Components/Coupon/Coupon"));
 const CurrencyConversion = lazy(() =>
@@ -80,6 +82,9 @@ const Branch = lazy(() =>
 const Currency = lazy(() =>
   import("./admin/Components/Configuration/Currency/Currency")
 );
+const Country = lazy(() =>
+  import("./admin/Components/Configuration/Country/Country")
+);
 
 const SupplierType = lazy(() =>
   import("./admin/Components/Configuration/SupplierType/SupplierTypes")
@@ -113,6 +118,10 @@ const MainApp = () => {
             {
               path: "",
               element: <OTADashboard />,
+            },
+            {
+              path: "change-password",
+              element: <ChangePassword />,
             },
             {
               path: "roles",
@@ -191,12 +200,20 @@ const MainApp = () => {
               element: <Currency />,
             },
             {
+              path: "country",
+              element: <Country />,
+            },
+            {
               path: "currency-conversion",
               element: <CurrencyConversion />,
             },
             {
               path: "menu",
               element: <Menus />,
+            },
+            {
+              path: "test",
+              element: <DndTest />,
             },
             {
               path: "*",
