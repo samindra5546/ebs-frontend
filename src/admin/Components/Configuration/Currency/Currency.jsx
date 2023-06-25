@@ -328,7 +328,7 @@ const Currency = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setServiceId("");
+                              setCurrencyUpdate({});
                             }}
                             className="btn btn-danger"
                           >

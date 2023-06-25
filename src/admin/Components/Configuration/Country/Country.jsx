@@ -202,7 +202,7 @@ const Country = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setCountryUpdate(null);
+                              setCountryUpdate({});
                             }}
                             className="btn btn-danger"
                           >
