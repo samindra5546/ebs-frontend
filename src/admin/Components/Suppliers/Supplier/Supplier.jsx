@@ -138,6 +138,7 @@ const Supplier = () => {
     handleSubmit,
     setValue,
     setFocus,
+    clearErrors,
     reset,
     formState: { errors },
   } = useForm({
@@ -154,6 +155,7 @@ const Supplier = () => {
   };
   // service update handler
   const supplierUpdateHandler = (data) => {
+    clearErrors();
     setSupplierId(data?.id);
     setSingleSupplier(data);
     setValue("name", data.name);
@@ -466,7 +468,7 @@ const Supplier = () => {
                               onClick={() => {
                                 singleUpdate(singleSupplier);
                               }}
-                              className="btn btn-danger"
+                              className="btn btn-info"
                             >
                               Reset
                             </button>
@@ -479,7 +481,7 @@ const Supplier = () => {
                             }}
                             className="btn btn-danger"
                           >
-                            {supplierId ? "Cancel" : "Reset" }
+                            {supplierId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
@@ -522,6 +524,8 @@ const Supplier = () => {
                 setSize={setSize}
                 supplierUpdateHandler={supplierUpdateHandler}
                 refetch={refetch}
+                reset={reset}
+                setSupplierId={setSupplierId}
               />
             </div>
           </div>

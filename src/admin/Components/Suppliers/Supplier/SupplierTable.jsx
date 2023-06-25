@@ -6,6 +6,8 @@ import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import Swal from "sweetalert2";
 
 const SupplierTable = ({
   allSupplier,
@@ -17,25 +19,21 @@ const SupplierTable = ({
   allSupplierLoading,
   refetch,
   reset,
-  setSupplierId: setSuplierIdFromParent,
+  setSupplierId: setSupplierIdFromParent,
 }) => {
-  const [open, setOpen] = useState(false);
   const [supplierId, setSupplierId] = useState("");
 
   // Supplier Delete mutation
   const { mutate: supplierDeleteMutate, isLoading: supplierDeleteLoading } =
     useMutation(
-      (payload) =>
-        globalAxiosInstance.delete(
-          `/api/Supplier/Delete?SupplierId=${supplierId}`
-        ),
+      () => globalAxiosInstance.delete(`/api/Supplier/Delete/${supplierId}`),
       {
         enabled: !!supplierId,
         onSuccess: (response) => {
           Swal.fire("Deleted!", `${response.data.message}`, "success");
           refetch();
           reset();
-          setSuplierIdFromParent("");
+          setSupplierIdFromParent("");
         },
         onError: (errors) => {
           notifyError(errors.response.data.message);
@@ -46,8 +44,8 @@ const SupplierTable = ({
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          setOrgId(id);
-          orgDeleteMutate();
+          setSupplierId(id);
+          supplierDeleteMutate();
         }
       });
     }
