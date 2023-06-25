@@ -9,6 +9,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { imageDimensionChecker } from "../../../utils/helperUtils";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import CustomLoader from "../../SharedLayouts/CustomLoader";
 
 const TopAirlines = () => {
   const searchRef = useRef(null);
@@ -86,7 +87,7 @@ const TopAirlines = () => {
       image: yup
         .mixed()
         .test("fileSize", "Maximum file size 3MB", (value) => {
-          return value?.size <= 300000;
+          return value?.size <= 3000000;
         })
         .test(
           "fileDimension",
@@ -109,7 +110,7 @@ const TopAirlines = () => {
           .mixed()
           .test("fileSize", "Maximum file size 3MB", function (value) {
             if (value) {
-              return value?.size <= 300000;
+              return value?.size <= 3000000;
             } else {
               return true;
             }
@@ -137,6 +138,7 @@ const TopAirlines = () => {
     register,
     handleSubmit,
     setValue,
+    clearErrors,
     // setFocus,
     // watch,
     control,
@@ -168,6 +170,7 @@ const TopAirlines = () => {
   };
 
   const topAirlineUpdateHandler = (id) => {
+    clearErrors();
     setTopAirlineId(id);
   };
 
@@ -313,6 +316,15 @@ const TopAirlines = () => {
                             // widthInfo={"350px"}
                             registerName={"image"}
                           />
+                          {topSingleAirlineData?.data?.imageUrl && (
+                            <a
+                              href={topSingleAirlineData?.data?.imageUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Click to view
+                            </a>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -328,12 +340,17 @@ const TopAirlines = () => {
               <h4 className="card-title">Top Airlines List</h4>
             </div>
             <div className="card-body">
-              <TopAirlinesTable
-                topAirlinesData={topAirlinesData}
-                topAirlineUpdateHandler={topAirlineUpdateHandler}
-                // allAirlinesLoading={allAirlinesLoading}
-                refetch={refetch}
-              />
+              {topAirlinesLoading ? (
+                <CustomLoader />
+              ) : (
+                <TopAirlinesTable
+                  topAirlinesData={topAirlinesData.data}
+                  topAirlineUpdateHandler={topAirlineUpdateHandler}
+                  topAirlinesLoading={topAirlinesLoading}
+                  refetch={refetch}
+                  clearErrors={clearErrors}
+                />
+              )}
             </div>
           </div>
         </div>

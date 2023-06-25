@@ -5,12 +5,20 @@ import ReactPagination from "../../SharedLayouts/ReactPagination";
 import { useMutation } from "@tanstack/react-query";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError } from "../../SharedLayouts/Toaster";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import Swal from "sweetalert2";
+import { DndContext, closestCenter } from "@dnd-kit/core";
+import TopAirlinesDraggableItem from "./TopAirlinesDraggableItem";
+import {
+  SortableContext,
+  arrayMove,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import CustomLoader from "../../SharedLayouts/CustomLoader";
 
 const TopAirlinesTable = ({
   topAirlinesData,
-  allTopAirlinesLoading,
+  topAirlinesLoading,
   topAirlineUpdateHandler,
   refetch,
 }) => {
@@ -43,9 +51,50 @@ const TopAirlinesTable = ({
     }
   };
 
+  const { mutate: reorderMutation, isLoading: reorderLoading } = useMutation(
+    (payload) => globalAxiosInstance.post("/api/TopAirline/Reorder", payload),
+    {
+      onSuccess: (response) => {
+        notifySuccess(response.data.message);
+        refetch();
+      },
+      onError: ({ response }) => {
+        notifyError(response.data.message);
+      },
+    }
+  );
+
+  // on draggable handler
+  const handleDragEnd = ({ active, over }) => {
+    const payload = {
+      reOrderList: topAirlinesData?.map((item, idx) => {
+        const priority = idx + 1;
+
+        if (item?.id === active.id) {
+          return {
+            id: over?.id,
+            priority,
+          };
+        } else if (item?.id === over.id) {
+          return {
+            id: active.id,
+            priority,
+          };
+        } else {
+          return {
+            id: item?.id,
+            priority,
+          };
+        }
+      }),
+    };
+
+    reorderMutation(payload);
+  };
+
   return (
     <>
-      {Boolean(false) ? (
+      {Boolean(topAirlinesLoading) ? (
         <div className="loader-indicator d-flex justify-content-center align-items-center">
           <Loader />
         </div>
@@ -54,9 +103,14 @@ const TopAirlinesTable = ({
           <thead className="thead-primary">
             <tr>
               <th scope="col" className="text-center" style={{ width: "3%" }}>
+                Move
+              </th>
+              <th scope="col" className="text-center" style={{ width: "4%" }}>
                 SL
               </th>
-              <th scope="col">Image</th>
+              <th scope="col" style={{ width: "10%" }}>
+                Image
+              </th>
               <th scope="col">Airlines Name</th>
               <th scope="col">Status</th>
               <th scope="col" className="text-center" style={{ width: "5%" }}>
@@ -66,60 +120,29 @@ const TopAirlinesTable = ({
           </thead>
 
           <tbody>
-            {topAirlinesData?.data?.map((topAirlines, i) => (
-              <tr key={i}>
-                <td className="text-center">{++i}</td>
-                <td>
-                  <div className="d-flex justify-content-center align-items-center">
-                    <img
-                      src={
-                        topAirlines?.imageUrl ??
-                        "https://via.placeholder.com/150x40"
-                      }
-                      alt=""
-                      className="rounded"
+            {reorderLoading ? (
+              <CustomLoader />
+            ) : (
+              <DndContext
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext
+                  items={topAirlinesData}
+                  strategy={verticalListSortingStrategy}
+                >
+                  {topAirlinesData?.map((topAirline = {}, i) => (
+                    <TopAirlinesDraggableItem
+                      i={i}
+                      key={i}
+                      topAirline={topAirline}
+                      topAirlineUpdateHandler={topAirlineUpdateHandler}
+                      topAirlineDeleteHandler={topAirlineDeleteHandler}
                     />
-                  </div>
-                </td>
-                <td>{topAirlines?.airlineName}</td>
-
-                <td>
-                  {topAirlines?.isActive ? (
-                    <div className="d-flex align-items-center">
-                      <i className="fa fa-circle text-success me-1"></i> Active
-                    </div>
-                  ) : (
-                    <div className="d-flex align-items-center">
-                      <i className="fa fa-circle text-danger me-1"></i> Inactive
-                    </div>
-                  )}
-                </td>
-                <td>
-                  <div className="d-flex gap-1 justify-content-center">
-                    <button
-                      onClick={() => topAirlineUpdateHandler(topAirlines?.id)}
-                      className="btn btn-primary shadow btn-xs sharp me-1"
-                    >
-                      <i className="fas fa-pencil-alt"></i>
-                    </button>
-                    {/* {Boolean(
-                      airlineDeleteLoading && airlineId === topAirlines?.id
-                    ) ? (
-                      <Loader />
-                    ) : ( */}
-                    <button
-                      className="btn btn-danger shadow btn-xs sharp"
-                      onClick={() => {
-                        topAirlineDeleteHandler(topAirlines?.id);
-                      }}
-                    >
-                      <i className="fa fa-trash"></i>
-                    </button>
-                    {/* )} */}
-                  </div>
-                </td>
-              </tr>
-            ))}
+                  ))}
+                </SortableContext>
+              </DndContext>
+            )}
           </tbody>
         </Table>
       )}
