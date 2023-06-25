@@ -14,6 +14,7 @@ import {
   arrayMove,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
+import CustomLoader from "../../SharedLayouts/CustomLoader";
 
 const TopAirlinesTable = ({
   topAirlinesData,
@@ -119,25 +120,29 @@ const TopAirlinesTable = ({
           </thead>
 
           <tbody>
-            <DndContext
-              collisionDetection={closestCenter}
-              onDragEnd={handleDragEnd}
-            >
-              <SortableContext
-                items={topAirlinesData}
-                strategy={verticalListSortingStrategy}
+            {reorderLoading ? (
+              <CustomLoader />
+            ) : (
+              <DndContext
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
               >
-                {topAirlinesData?.map((topAirline = {}, i) => (
-                  <TopAirlinesDraggableItem
-                    i={i}
-                    key={i}
-                    topAirline={topAirline}
-                    topAirlineUpdateHandler={topAirlineUpdateHandler}
-                    topAirlineDeleteHandler={topAirlineDeleteHandler}
-                  />
-                ))}
-              </SortableContext>
-            </DndContext>
+                <SortableContext
+                  items={topAirlinesData}
+                  strategy={verticalListSortingStrategy}
+                >
+                  {topAirlinesData?.map((topAirline = {}, i) => (
+                    <TopAirlinesDraggableItem
+                      i={i}
+                      key={i}
+                      topAirline={topAirline}
+                      topAirlineUpdateHandler={topAirlineUpdateHandler}
+                      topAirlineDeleteHandler={topAirlineDeleteHandler}
+                    />
+                  ))}
+                </SortableContext>
+              </DndContext>
+            )}
           </tbody>
         </Table>
       )}
