@@ -11,7 +11,6 @@ import BranchTable from "./BranchTable";
 import { AiOutlineCloseCircle } from "react-icons/ai";
 
 const Branch = () => {
-  const [moduleId, setModuleId] = useState("");
   const [branchId, setBranchId] = useState("");
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
@@ -20,11 +19,8 @@ const Branch = () => {
   const [size, setSize] = useState(10);
   const [branchName, setBranchName] = useState("");
   const [singleBranch, setSingleBranch] = useState({});
-  const [allOrganization, setAllOrganization] = useState([]);
-  const [allCompany, setAllCompany] = useState([]);
   const [orgId, setOrgId] = useState("");
   const [allBranch, setAllBranch] = useState([]);
-  // console.log(allOrganization.data);
 
   //getting branch data
   const { isLoading: allBranchLoading, refetch } = useQuery(
@@ -120,6 +116,7 @@ const Branch = () => {
         notifySuccess(response.data.message);
         reset();
         refetch();
+        setSingleBranch(null);
       },
       onError: (errors) => {
         notifyError(errors.response.data.message);
@@ -182,38 +179,40 @@ const Branch = () => {
     }
   };
   // service update handler
-  const branchUpdateHandler = (id) => {
-    setBranchId(id);
+  const branchUpdateHandler = (data) => {
+    clearErrors();
+    console.log(data);
+    setBranchId(data?.id);
+    setSingleBranch(data);
+    setOrgId(data?.organizationId);
+    setValue("name", data?.name);
+    setValue("organizationId", `${data?.organizationId}`);
+    setValue("companyId", `${data?.companyId}`);
+    setValue("email", `${data?.email}`);
+    setValue("contactnumber", `${data?.contactnumber}`);
+    setValue("facebookUrl", `${data?.facebookUrl}`);
+    setValue("instagramUrl", `${data?.instagramUrl}`);
+    setValue("youTubeUrl", `${data?.youTubeUrl}`);
+    setFocus("name");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
   };
-  // getting single branch
-  const { isLoading: singleBranchLoading } = useQuery(
-    [`/api/Branch/Get/${branchId}`, branchId],
 
-    {
-      enabled: !!branchId,
-      onSuccess: (res) => {
-        clearErrors();
-        setOrgId(res.data.organizationId);
-        setValue("name", res.data.name);
-        setValue("organizationId", `${res.data.organizationId}`);
-        setValue("companyId", `${res.data.companyId}`);
-        setValue("email", `${res.data.email}`);
-        setValue("contactnumber", `${res.data.contactnumber}`);
-        setValue("facebookUrl", `${res.data.facebookUrl}`);
-        setValue("instagramUrl", `${res.data.instagramUrl}`);
-        setValue("youTubeUrl", `${res.data.youTubeUrl}`);
-        setSingleBranch(res.data);
-        setFocus("name");
-        window.scrollTo({
-          behavior: "smooth",
-          top: inputFormRef.current?.offsetTop,
-        });
-      },
-      onError: (error) => {
-        toast.error(error.response.data.message);
-      },
-    }
-  );
+  const singleUpdate = (data) => {
+    setSingleBranch(data);
+    setBranchId(data.id);
+    setOrgId(data?.organizationId);
+    setValue("name", data.name);
+    setValue("organizationId", `${data.organizationId}`);
+    setValue("companyId", `${data.companyId}`);
+    setValue("email", `${data.email}`);
+    setValue("contactnumber", `${data.contactnumber}`);
+    setValue("facebookUrl", `${data.facebookUrl}`);
+    setValue("instagramUrl", `${data.instagramUrl}`);
+    setValue("youTubeUrl", `${data.youTubeUrl}`);
+  };
 
   //search handler
   const searchHandler = () => {
@@ -474,6 +473,17 @@ const Branch = () => {
                               {branchUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
+                          {branchId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                singleUpdate(singleBranch);
+                              }}
+                              className="btn btn-info"
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
@@ -482,7 +492,7 @@ const Branch = () => {
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {branchId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
