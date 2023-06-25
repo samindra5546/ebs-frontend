@@ -5,6 +5,7 @@ import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
+import DndTest from "./admin/Components/General/DND/DndTest";
 
 const ChangePassword = lazy(() => import("./admin/Pages/Auth/ChangePassword"));
 const Menus = lazy(() => import("./admin/Components/Configuration/Menu/Menus"));
@@ -209,6 +210,10 @@ const MainApp = () => {
             {
               path: "menu",
               element: <Menus />,
+            },
+            {
+              path: "test",
+              element: <DndTest />,
             },
             {
               path: "*",

@@ -22,7 +22,10 @@ const ImageDropzone = ({
             onDrop={(files) => onChange(files[0])}
             noClick
             accept={{
-              "image/*": [],
+              "image/jpeg": [],
+              "image/png": [],
+              "image/svg": [],
+              "image/webp": [],
             }}
           >
             {({ getRootProps, getInputProps, open }) => (
