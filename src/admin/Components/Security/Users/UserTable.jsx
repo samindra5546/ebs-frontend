@@ -20,7 +20,6 @@ const UserTable = ({
 }) => {
   const [userId, setUserId] = useState("");
 
-
   // user Delete mutation
   const { mutate: userDeleteMutate, isLoading: userDeleteLoading } =
     useMutation(
@@ -81,6 +80,13 @@ const UserTable = ({
           </thead>
 
           <tbody>
+            {allUsers?.data?.length === 0 && (
+              <tr>
+                <td colSpan={7} className="text-center text-danger ">
+                  No data found
+                </td>
+              </tr>
+            )}
             {allUsers?.data?.map(
               (
                 {
@@ -152,30 +158,32 @@ const UserTable = ({
           </tbody>
         </Table>
       )}
-      <div className="d-flex gap-2 justify-content-between align-items-center">
-        <div>
-          <select
-            defaultValue=""
-            name="page"
-            id="page"
-            className="form-select"
-            onChange={(e) => {
-              setSize(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value={10}>10</option>
-            <option value={20}>20</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
+      {allUsers?.data?.length > 0 && (
+        <div className="d-flex gap-2 justify-content-between align-items-center">
+          <div>
+            <select
+              defaultValue=""
+              name="page"
+              id="page"
+              className="form-select"
+              onChange={(e) => {
+                setSize(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
+          <ReactPagination
+            currentPage={page}
+            setCurrentPage={setPage}
+            totalPages={allUsers?.totalPages}
+          />
         </div>
-        <ReactPagination
-          currentPage={page}
-          setCurrentPage={setPage}
-          totalPages={allUsers?.totalPages}
-        />
-      </div>
+      )}
     </>
   );
 };

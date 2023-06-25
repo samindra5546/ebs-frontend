@@ -71,6 +71,13 @@ const RolesTable = ({
           </thead>
 
           <tbody>
+            {allRoles?.data?.length === 0 && (
+              <tr>
+                <td colSpan={3} className="text-center text-danger ">
+                  No data found
+                </td>
+              </tr>
+            )}
             {allRoles?.data?.map(({ name, id: role_id }, idx) => (
               <tr key={idx}>
                 <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
@@ -102,30 +109,32 @@ const RolesTable = ({
           </tbody>
         </Table>
       )}
-      <div className="d-flex gap-2 justify-content-between align-items-center">
-        <div>
-          <select
-            defaultValue=""
-            name="page"
-            id="page"
-            className="form-select"
-            onChange={(e) => {
-              setSize(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value={10}>10</option>
-            <option value={20}>20</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
+      {allRoles?.data?.length > 0 && (
+        <div className="d-flex gap-2 justify-content-between align-items-center">
+          <div>
+            <select
+              defaultValue=""
+              name="page"
+              id="page"
+              className="form-select"
+              onChange={(e) => {
+                setSize(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
+          <ReactPagination
+            currentPage={page}
+            setCurrentPage={setPage}
+            totalPages={allRoles?.totalPages}
+          />
         </div>
-        <ReactPagination
-          currentPage={page}
-          setCurrentPage={setPage}
-          totalPages={allRoles?.totalPages}
-        />
-      </div>
+      )}
     </>
   );
 };

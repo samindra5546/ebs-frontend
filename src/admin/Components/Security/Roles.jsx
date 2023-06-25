@@ -8,6 +8,7 @@ import globalAxiosInstance from "../../helper/axiosInterceptor";
 import PageTitle from "../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import RolesTable from "./RolesTable";
+import { AiOutlineCloseCircle } from "react-icons/ai";
 
 const Roles = () => {
   const [roleId, setRoleId] = useState("");
@@ -24,22 +25,13 @@ const Roles = () => {
     refetch,
     data: { data: allRoles = [] } = {},
   } = useQuery(
-    [
-      `/api/Role/GetAll?RoleName=${roleName}&PageNumber=${page}&PageSize=${size}`,
-    ],
+    [`/api/Role/GetAll?Name=${roleName}&PageNumber=${page}&PageSize=${size}`],
 
     {
       cacheTime: 0,
-      onSuccess: (res) => {
-        if (res.isSuccess) {
-        } else {
-          setRoleName("");
-          toast.error(res.message);
-        }
-      },
+      onSuccess: () => {},
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error?.response?.data?.message);
       },
     }
   );
@@ -90,6 +82,7 @@ const Roles = () => {
     handleSubmit,
     setValue,
     setFocus,
+    clearErrors,
     reset,
     formState: { errors },
   } = useForm({
@@ -108,7 +101,6 @@ const Roles = () => {
   };
   // role update handler
   const roleUpdateHandler = (id) => {
-    reset();
     setRoleId(id);
   };
 
@@ -119,8 +111,8 @@ const Roles = () => {
     {
       enabled: !!roleId,
       onSuccess: (res) => {
+        clearErrors();
         setValue("name", res.data.name);
-
         setFocus("name");
         window.scrollTo({
           behavior: "smooth",
@@ -138,13 +130,19 @@ const Roles = () => {
     setRoleName(searchRef.current.value);
   };
 
+  const clearSearch = () => {
+    setPage(1);
+    setRoleName("");
+    searchRef.current.value = "";
+  };
+
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle activeMenu="Roles" motherMenu="Security" pageContent="Roles" />
 
       <div className="row">
         <div className="col-lg-12">
-          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">{roleId ? `Update` : `Add`} Role</h4>
@@ -217,14 +215,22 @@ const Roles = () => {
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title ">Roles List</h4>
               <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
+                <div className="search-input">
+                  <input
+                    type="text"
+                    className="form-control"
+                    id="val-search"
+                    name="val-search"
+                    placeholder="Search"
+                    ref={searchRef}
+                  />
+                  {Boolean(roleName) && (
+                    <AiOutlineCloseCircle
+                      className="search-close"
+                      onClick={() => clearSearch()}
+                    />
+                  )}
+                </div>
                 <button
                   type="submit"
                   className="btn btn-primary"

@@ -7,8 +7,8 @@ import { toast } from "react-toastify";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import ServiceTable from "../../Security/ServiceTable";
 import BranchTable from "./BranchTable";
+import { AiOutlineCloseCircle } from "react-icons/ai";
 
 const Branch = () => {
   const [moduleId, setModuleId] = useState("");
@@ -87,7 +87,11 @@ const Branch = () => {
         .mixed()
         .oneOf(companyData ?? [], "Choose a company")
         .required(),
-      email: yup.string().trim().email("Must enter valid email"),
+      email: yup
+        .string()
+        .trim()
+        .email("Must enter valid email")
+        .max(200, "Email can not be more than 200 characters"),
       contactnumber: yup
         .string()
         .trim()
@@ -216,9 +220,15 @@ const Branch = () => {
     setPage(1);
     setBranchName(searchRef.current.value);
   };
+  const clearSearch = () => {
+    setPage(1);
+    setBranchName("");
+    searchRef.current.value = "";
+  };
 
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Branch"
         motherMenu="Configuration"
@@ -227,7 +237,7 @@ const Branch = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div className="card" ref={inputFormRef}>
+          <div className="card">
             <div className="card-header">
               <h4 className="card-title">
                 {branchId ? "Update" : "Add"} Branch
@@ -488,14 +498,22 @@ const Branch = () => {
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title col-lg-8">Branches List</h4>
               <div className="col-lg-4 d-flex gap-2 justify-content-end">
-                <input
-                  type="search"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
+                <div className="search-input">
+                  <input
+                    type="text"
+                    className="form-control"
+                    id="val-search"
+                    name="val-search"
+                    placeholder="Search"
+                    ref={searchRef}
+                  />
+                  {Boolean(branchName) && (
+                    <AiOutlineCloseCircle
+                      className="search-close"
+                      onClick={() => clearSearch()}
+                    />
+                  )}
+                </div>
                 <button
                   type="submit"
                   className="btn btn-primary"
