@@ -238,7 +238,7 @@ const Organization = () => {
                             }}
                             className="btn btn-danger"
                           >
-                            Clear
+                            {organizationId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
