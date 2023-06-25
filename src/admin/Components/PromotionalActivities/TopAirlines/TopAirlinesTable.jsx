@@ -5,7 +5,7 @@ import ReactPagination from "../../SharedLayouts/ReactPagination";
 import { useMutation } from "@tanstack/react-query";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError } from "../../SharedLayouts/Toaster";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import Swal from "sweetalert2";
 import { DndContext, closestCenter } from "@dnd-kit/core";
 import TopAirlinesDraggableItem from "./TopAirlinesDraggableItem";
@@ -22,9 +22,6 @@ const TopAirlinesTable = ({
   refetch,
 }) => {
   const [topAirlineId, setTopAirlineId] = useState("");
-  const [topAirlinesSortingData, setTopAirlinesSortingData] = useState(
-    topAirlinesData ?? []
-  );
 
   // Delete mutation
   const { mutate: airlineDeleteMutation, isLoading: airlineDeleteLoading } =
@@ -52,20 +49,46 @@ const TopAirlinesTable = ({
       });
     }
   };
-  // on draggable handler
-  const handleDragEnd = (event) => {
-    const { active, over } = event;
-    if (!active.id !== over.id) {
-      const oldIndex = topAirlinesSortingData?.findIndex(
-        (topAirline) => topAirline.id === active.id
-      );
-      const newIndex = topAirlinesSortingData?.findIndex(
-        (topAirline) => topAirline.id === over.id
-      );
-      return setTopAirlinesSortingData((topAirlinesSortingData) =>
-        arrayMove(topAirlinesSortingData, oldIndex, newIndex)
-      );
+
+  const { mutate: reorderMutation, isLoading: reorderLoading } = useMutation(
+    (payload) => globalAxiosInstance.post("/api/TopAirline/Reorder", payload),
+    {
+      onSuccess: (response) => {
+        notifySuccess(response.data.message);
+        refetch();
+      },
+      onError: ({ response }) => {
+        notifyError(response.data.message);
+      },
     }
+  );
+
+  // on draggable handler
+  const handleDragEnd = ({ active, over }) => {
+    const payload = {
+      reOrderList: topAirlinesData?.map((item, idx) => {
+        const priority = idx + 1;
+
+        if (item?.id === active.id) {
+          return {
+            id: over?.id,
+            priority,
+          };
+        } else if (item?.id === over.id) {
+          return {
+            id: active.id,
+            priority,
+          };
+        } else {
+          return {
+            id: item?.id,
+            priority,
+          };
+        }
+      }),
+    };
+
+    reorderMutation(payload);
   };
 
   return (
@@ -75,36 +98,36 @@ const TopAirlinesTable = ({
           <Loader />
         </div>
       ) : (
-        <DndContext
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-        >
-          <Table responsive className="primary-table-bordered table-bordered">
-            <thead className="thead-primary">
-              <tr>
-                <th scope="col" className="text-center" style={{ width: "3%" }}>
-                  Move
-                </th>
-                <th scope="col" className="text-center" style={{ width: "4%" }}>
-                  SL
-                </th>
-                <th scope="col" style={{ width: "10%" }}>
-                  Image
-                </th>
-                <th scope="col">Airlines Name</th>
-                <th scope="col">Status</th>
-                <th scope="col" className="text-center" style={{ width: "5%" }}>
-                  Action
-                </th>
-              </tr>
-            </thead>
+        <Table responsive className="primary-table-bordered table-bordered">
+          <thead className="thead-primary">
+            <tr>
+              <th scope="col" className="text-center" style={{ width: "3%" }}>
+                Move
+              </th>
+              <th scope="col" className="text-center" style={{ width: "4%" }}>
+                SL
+              </th>
+              <th scope="col" style={{ width: "10%" }}>
+                Image
+              </th>
+              <th scope="col">Airlines Name</th>
+              <th scope="col">Status</th>
+              <th scope="col" className="text-center" style={{ width: "5%" }}>
+                Action
+              </th>
+            </tr>
+          </thead>
 
-            <tbody>
+          <tbody>
+            <DndContext
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
               <SortableContext
-                items={topAirlinesSortingData}
+                items={topAirlinesData}
                 strategy={verticalListSortingStrategy}
               >
-                {topAirlinesSortingData?.map((topAirline = {}, i) => (
+                {topAirlinesData?.map((topAirline = {}, i) => (
                   <TopAirlinesDraggableItem
                     i={i}
                     key={i}
@@ -114,9 +137,9 @@ const TopAirlinesTable = ({
                   />
                 ))}
               </SortableContext>
-            </tbody>
-          </Table>
-        </DndContext>
+            </DndContext>
+          </tbody>
+        </Table>
       )}
     </>
   );

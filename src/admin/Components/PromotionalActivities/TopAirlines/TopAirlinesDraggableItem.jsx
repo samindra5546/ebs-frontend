@@ -16,6 +16,7 @@ const TopAirlinesDraggableItem = ({
     transform,
     transition,
     isDragging,
+    isOver,
   } = useSortable({
     id: topAirline.id,
     transition: {
@@ -27,22 +28,19 @@ const TopAirlinesDraggableItem = ({
     transform: CSS.Transform.toString(transform),
     opacity: isDragging ? 0.5 : 1,
     transition,
+    color: isOver ? "blue" : undefined,
   };
 
   return (
-    <tr>
-      <td
-        className="text-center"
-        style={style}
-        ref={setNodeRef}
-        {...attributes}
-        {...listeners}
-      >
+    <tr style={style} ref={setNodeRef}>
+      <td className="text-center" {...attributes} {...listeners}>
         <RxDragHandleHorizontal className="d-block mx-auto fs-2" />
       </td>
-      <td className="text-center">{++i}</td>
+      <td className="text-center" {...attributes} {...listeners}>
+        {++i}
+      </td>
 
-      <td>
+      <td {...attributes} {...listeners}>
         <div className="">
           <img
             src={topAirline?.imageUrl ?? "https://via.placeholder.com/150x40"}
@@ -53,9 +51,11 @@ const TopAirlinesDraggableItem = ({
           />
         </div>
       </td>
-      <td>{topAirline?.airlineName}</td>
+      <td {...attributes} {...listeners}>
+        {topAirline?.airlineName}
+      </td>
 
-      <td>
+      <td {...attributes} {...listeners}>
         {topAirline?.isActive ? (
           <div className="d-flex align-items-center">
             <i className="fa fa-circle text-success me-1"></i> Active
@@ -67,7 +67,7 @@ const TopAirlinesDraggableItem = ({
         )}
       </td>
       <td>
-        <div className="d-flex gap-1 justify-content-center">
+        <div className="d-flex gap-1 justify-content-center ">
           <button
             onClick={() => topAirlineUpdateHandler(topAirline?.id)}
             className="btn btn-primary shadow btn-xs sharp me-1"
