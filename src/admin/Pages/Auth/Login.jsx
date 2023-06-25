@@ -108,7 +108,7 @@ const Login = () => {
                         type="submit"
                         className="btn btn-primary dz-xs-flex m-r5"
                       >
-                        {loginLoading ? "Loading..." : "Login"}
+                        {loginLoading ? "Logging..." : "Login"}
                       </button>
                       {/* <span className="form-check d-inline-block ms-2">
                                   <input

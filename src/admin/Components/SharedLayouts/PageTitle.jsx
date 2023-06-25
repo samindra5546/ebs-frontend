@@ -8,7 +8,6 @@ const PageTitle = ({ motherMenu, activeMenu }) => {
         <title>
           {activeMenu} - {motherMenu} - FirstTrip - Admin
         </title>
-        <link rel="canonical" href="https://www.tacobell.com/" />
       </Helmet>
       <div className="row page-titles mx-0">
         <ol className="breadcrumb">
