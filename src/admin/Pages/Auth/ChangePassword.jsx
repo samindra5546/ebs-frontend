@@ -17,7 +17,10 @@ const passwordChangeSchema = yup
     newPassword: yup
       .string()
       .required("Please enter your password.")
-      .min(8, "Your password is too short."),
+      .matches(
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*[\]{}()?"\\,><':;|_~`=+-])[a-zA-Z\d!@#$%^&*[\]{}()?"\\,><':;|_~`=+-]{8,99}$/,
+        "Must contain at least 8 Characters, 1 Uppercase, 1 Lowercase, 1 Special Character, and 1 Number"
+      ),
     confirmPassword: yup
       .string()
       .required("Please retype your password.")
@@ -156,7 +159,9 @@ const ChangePassword = () => {
                       <button
                         type="submit"
                         className="btn btn-primary"
-                        disabled={isPasswordLoading}
+                        disabled={
+                          isPasswordLoading || Object.keys(errors).length > 0
+                        }
                       >
                         {isPasswordLoading ? "Please wait" : "Change Password"}
                       </button>
