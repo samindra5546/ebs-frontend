@@ -8,8 +8,14 @@ import PageTitle from "../../Components/SharedLayouts/PageTitle";
 const passwordChangeSchema = yup
   .object({
     oldPassword: yup.string().required("Old password is required"),
-    newPassword: yup.string().required("New password is required"),
-    confirmPassword: yup.string().required("Confirm password is required"),
+    newPassword: yup
+      .string()
+      .required("Please enter your password.")
+      .min(8, "Your password is too short."),
+    confirmPassword: yup
+      .string()
+      .required("Please retype your password.")
+      .oneOf([yup.ref("newPassword")], "Your passwords do not match."),
   })
   .required();
 
@@ -136,7 +142,7 @@ const ChangePassword = () => {
                       <button
                         type="button"
                         onClick={() => {
-                          //   reset();
+                          reset();
                           //   setCurrencyConId("");
                         }}
                         className="btn btn-danger"
