@@ -479,7 +479,7 @@ const Supplier = () => {
                             }}
                             className="btn btn-danger"
                           >
-                            {supplierId ? "Cancel" : "Reset"}
+                            {supplierId ? "Cancel" : "Reset" }
                           </button>
                         </div>
                       </div>
