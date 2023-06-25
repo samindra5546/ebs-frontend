@@ -1,15 +1,30 @@
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useMutation } from "@tanstack/react-query";
 import React, { Fragment } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
+import {
+  notifyError,
+  notifySuccess,
+} from "../../Components/SharedLayouts/Toaster";
+import globalAxiosInstance from "../../helper/axiosInterceptor";
 
 // change password form schema
 const passwordChangeSchema = yup
   .object({
     oldPassword: yup.string().required("Old password is required"),
-    newPassword: yup.string().required("New password is required"),
-    confirmPassword: yup.string().required("Confirm password is required"),
+    newPassword: yup
+      .string()
+      .required("Please enter your password.")
+      .matches(
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*[\]{}()?"\\,><':;|_~`=+-])[a-zA-Z\d!@#$%^&*[\]{}()?"\\,><':;|_~`=+-]{8,99}$/,
+        "Must contain at least 8 Characters, 1 Uppercase, 1 Lowercase, 1 Special Character, and 1 Number"
+      ),
+    confirmPassword: yup
+      .string()
+      .required("Please retype your password.")
+      .oneOf([yup.ref("newPassword")], "Your passwords do not match."),
   })
   .required();
 
@@ -18,16 +33,31 @@ const ChangePassword = () => {
   const {
     register,
     handleSubmit,
-    setValue,
-    setFocus,
     reset,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(passwordChangeSchema),
   });
 
-  const handleFormSubmit = (data) => {
-    console.log(data);
+  const { mutate: changePassword, isLoading: isPasswordLoading } = useMutation(
+    (payload) =>
+      globalAxiosInstance.post("/api/User/ChangeUserOwnPassword", payload),
+    {
+      onSuccess: ({ data = {} }) => {
+        notifySuccess(data?.message);
+        reset();
+      },
+      onError: ({ response = {} }) => {
+        notifyError(response?.data?.message);
+      },
+    }
+  );
+
+  const handleFormSubmit = ({ oldPassword = "", newPassword = "" }) => {
+    changePassword({
+      oldPassword,
+      newPassword,
+    });
   };
 
   return (
@@ -56,7 +86,7 @@ const ChangePassword = () => {
                     </label>
                     <div className="col-lg-6">
                       <input
-                        type="text"
+                        type="password"
                         className="form-control"
                         id="val-oldPassword"
                         name="val-oldPassword"
@@ -82,7 +112,7 @@ const ChangePassword = () => {
                     </label>
                     <div className="col-lg-6">
                       <input
-                        type="text"
+                        type="password"
                         className="form-control"
                         id="val-newPassword"
                         name="val-newPassword"
@@ -108,7 +138,7 @@ const ChangePassword = () => {
                     </label>
                     <div className="col-lg-6">
                       <input
-                        type="text"
+                        type="password"
                         className="form-control"
                         id="val-confirmPassword"
                         name="val-confirmPassword"
@@ -129,16 +159,15 @@ const ChangePassword = () => {
                       <button
                         type="submit"
                         className="btn btn-primary"
-                        // disabled={currencyConvLoading}
+                        disabled={
+                          isPasswordLoading || Object.keys(errors).length > 0
+                        }
                       >
-                        Submit
+                        {isPasswordLoading ? "Please wait" : "Change Password"}
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          //   reset();
-                          //   setCurrencyConId("");
-                        }}
+                        onClick={reset}
                         className="btn btn-danger"
                       >
                         Reset

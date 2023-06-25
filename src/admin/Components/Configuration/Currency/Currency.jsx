@@ -101,7 +101,6 @@ const Currency = () => {
   });
 
   const formSubmitHandler = (data) => {
-    console.log(data);
     if (!currencyUpdate?.id) {
       addCurrencyMutation({ ...data });
     } else {
@@ -117,13 +116,17 @@ const Currency = () => {
     setCurrencyName(searchRef.current.value);
   };
 
-  const selectForUpdateHandler = (data) => {
-    setCurrencyUpdate(data);
+  const setFormData = (data) => {
     setValue("name", data?.name);
     setValue("countryId", data?.countryId);
     setValue("code", data?.code);
     setValue("symbol", data?.symbol);
     setValue("isActive", data?.isActive);
+  };
+
+  const selectForUpdateHandler = (data) => {
+    setCurrencyUpdate(data);
+    setFormData(data);
 
     setFocus("name");
     window.scrollTo({
@@ -310,15 +313,26 @@ const Currency = () => {
                               {updateCurrencyLoading ? "Updating..." : "Update"}
                             </button>
                           )}
+                          {currencyUpdate?.id && (
+                            <button
+                              type="button"
+                              className="btn btn-info"
+                              onClick={() => {
+                                setFormData(currencyUpdate);
+                              }}
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
                               reset();
-                              setCurrencyUpdate(null);
+                              setCurrencyUpdate({});
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {currencyUpdate?.id ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>

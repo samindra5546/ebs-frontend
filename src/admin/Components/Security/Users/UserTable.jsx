@@ -40,6 +40,22 @@ const UserTable = ({
       }
     );
 
+  // password reset mutation
+  const { mutate: passwordResetMutate, isLoading: passwordResetLoading } =
+    useMutation(
+      (payload) =>
+        globalAxiosInstance.post("/api/User/ResetUserPasswordByAdmin", payload),
+      {
+        onSuccess: () => {
+          Swal.fire("Reset Password!", "Password has been reset.", "success");
+          refetch();
+        },
+        onError: ({ response }) => {
+          notifyError(response.data.message);
+        },
+      }
+    );
+
   const userDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
@@ -48,6 +64,24 @@ const UserTable = ({
           userDeleteMutate();
         }
       });
+    }
+  };
+
+  const passwordResetHandler = async (id, userName = "") => {
+    if (!!id) {
+      const { isConfirmed } = await Swal.fire({
+        title: `Reset Password ${!!userName && "for " + userName}?`,
+        text: "You won't be able to revert this!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#9568FF",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, reset it!",
+      });
+
+      if (isConfirmed) {
+        passwordResetMutate({ id });
+      }
     }
   };
 
@@ -77,7 +111,7 @@ const UserTable = ({
               <th scope="col" className="">
                 Super Admin
               </th>
-              <th scope="col" className="text-center" style={{ width: "7%" }}>
+              <th scope="col" className="text-center" style={{ width: "10%" }}>
                 Action
               </th>
             </tr>
@@ -139,6 +173,12 @@ const UserTable = ({
                         className="btn btn-primary shadow btn-xs sharp me-1"
                       >
                         <i className="fas fa-pencil-alt"></i>
+                      </button>
+                      <button
+                        onClick={() => passwordResetHandler(user_id, userName)}
+                        className="btn btn-warning shadow btn-xs sharp me-1"
+                      >
+                        <i className="fas fa-key"></i>
                       </button>
                       {Boolean(userDeleteLoading && userId === user_id) ? (
                         <Loader userDeleteLoading />

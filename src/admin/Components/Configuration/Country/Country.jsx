@@ -103,9 +103,13 @@ const Country = () => {
     setCountryName(searchRef.current.value);
   };
 
+  const setFormValues = (data) => {
+    setValue("name", data?.name);
+  };
+
   const selectForUpdateHandler = (data) => {
     setCountryUpdate(data);
-    setValue("name", data?.name);
+    setFormValues(data);
 
     setFocus("name");
     window.scrollTo({
@@ -182,15 +186,27 @@ const Country = () => {
                               {updateCountryLoading ? "Updating..." : "Update"}
                             </button>
                           )}
+
+                          {countryUpdate?.id && (
+                            <button
+                              type="button"
+                              className="btn btn-info"
+                              onClick={() => {
+                                setFormValues(countryUpdate);
+                              }}
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
                               reset();
-                              setCountryUpdate(null);
+                              setCountryUpdate({});
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {countryUpdate?.id ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
