@@ -7,14 +7,24 @@ import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { notifyError } from "../../SharedLayouts/Toaster";
 import Swal from "sweetalert2";
+import { DndContext, closestCenter } from "@dnd-kit/core";
+import TopAirlinesDraggableItem from "./TopAirlinesDraggableItem";
+import {
+  SortableContext,
+  arrayMove,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 
 const TopAirlinesTable = ({
   topAirlinesData,
-  allTopAirlinesLoading,
+  topAirlinesLoading,
   topAirlineUpdateHandler,
   refetch,
 }) => {
   const [topAirlineId, setTopAirlineId] = useState("");
+  const [topAirlinesSortingData, setTopAirlinesSortingData] = useState(
+    topAirlinesData ?? []
+  );
 
   // Delete mutation
   const { mutate: airlineDeleteMutation, isLoading: airlineDeleteLoading } =
@@ -42,86 +52,71 @@ const TopAirlinesTable = ({
       });
     }
   };
+  // on draggable handler
+  const handleDragEnd = (event) => {
+    const { active, over } = event;
+    if (!active.id !== over.id) {
+      const oldIndex = topAirlinesSortingData?.findIndex(
+        (topAirline) => topAirline.id === active.id
+      );
+      const newIndex = topAirlinesSortingData?.findIndex(
+        (topAirline) => topAirline.id === over.id
+      );
+      return setTopAirlinesSortingData((topAirlinesSortingData) =>
+        arrayMove(topAirlinesSortingData, oldIndex, newIndex)
+      );
+    }
+  };
 
   return (
     <>
-      {Boolean(false) ? (
+      {Boolean(topAirlinesLoading) ? (
         <div className="loader-indicator d-flex justify-content-center align-items-center">
           <Loader />
         </div>
       ) : (
-        <Table responsive className="primary-table-bordered table-bordered">
-          <thead className="thead-primary">
-            <tr>
-              <th scope="col" className="text-center" style={{ width: "3%" }}>
-                SL
-              </th>
-              <th scope="col">Image</th>
-              <th scope="col">Airlines Name</th>
-              <th scope="col">Status</th>
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
-                Action
-              </th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {topAirlinesData?.data?.map((topAirlines, i) => (
-              <tr key={i}>
-                <td className="text-center">{++i}</td>
-                <td>
-                  <div className="d-flex justify-content-center align-items-center">
-                    <img
-                      src={
-                        topAirlines?.imageUrl ??
-                        "https://via.placeholder.com/150x40"
-                      }
-                      alt=""
-                      className="rounded"
-                    />
-                  </div>
-                </td>
-                <td>{topAirlines?.airlineName}</td>
-
-                <td>
-                  {topAirlines?.isActive ? (
-                    <div className="d-flex align-items-center">
-                      <i className="fa fa-circle text-success me-1"></i> Active
-                    </div>
-                  ) : (
-                    <div className="d-flex align-items-center">
-                      <i className="fa fa-circle text-danger me-1"></i> Inactive
-                    </div>
-                  )}
-                </td>
-                <td>
-                  <div className="d-flex gap-1 justify-content-center">
-                    <button
-                      onClick={() => topAirlineUpdateHandler(topAirlines?.id)}
-                      className="btn btn-primary shadow btn-xs sharp me-1"
-                    >
-                      <i className="fas fa-pencil-alt"></i>
-                    </button>
-                    {/* {Boolean(
-                      airlineDeleteLoading && airlineId === topAirlines?.id
-                    ) ? (
-                      <Loader />
-                    ) : ( */}
-                    <button
-                      className="btn btn-danger shadow btn-xs sharp"
-                      onClick={() => {
-                        topAirlineDeleteHandler(topAirlines?.id);
-                      }}
-                    >
-                      <i className="fa fa-trash"></i>
-                    </button>
-                    {/* )} */}
-                  </div>
-                </td>
+        <DndContext
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <Table responsive className="primary-table-bordered table-bordered">
+            <thead className="thead-primary">
+              <tr>
+                <th scope="col" className="text-center" style={{ width: "3%" }}>
+                  Move
+                </th>
+                <th scope="col" className="text-center" style={{ width: "4%" }}>
+                  SL
+                </th>
+                <th scope="col" style={{ width: "10%" }}>
+                  Image
+                </th>
+                <th scope="col">Airlines Name</th>
+                <th scope="col">Status</th>
+                <th scope="col" className="text-center" style={{ width: "5%" }}>
+                  Action
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </Table>
+            </thead>
+
+            <tbody>
+              <SortableContext
+                items={topAirlinesSortingData}
+                strategy={verticalListSortingStrategy}
+              >
+                {topAirlinesSortingData?.map((topAirline = {}, i) => (
+                  <TopAirlinesDraggableItem
+                    i={i}
+                    key={i}
+                    topAirline={topAirline}
+                    topAirlineUpdateHandler={topAirlineUpdateHandler}
+                    topAirlineDeleteHandler={topAirlineDeleteHandler}
+                  />
+                ))}
+              </SortableContext>
+            </tbody>
+          </Table>
+        </DndContext>
       )}
     </>
   );
