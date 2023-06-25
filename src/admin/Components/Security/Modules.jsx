@@ -20,6 +20,7 @@ const Modules = () => {
   const [size, setSize] = useState(10);
   const [moduleName, setModuleName] = useState("");
   const [allModules, setAllModules] = useState([]);
+  const [singleModule, setSingleModule] = useState("");
 
   const { isLoading: allModulesLoading, refetch } = useQuery(
     [
@@ -32,7 +33,6 @@ const Modules = () => {
         setAllModules(res);
       },
       onError: (error) => {
-        console.log(error);
         toast.error(error.response.data.message);
       },
     }
@@ -75,6 +75,7 @@ const Modules = () => {
           refetch();
           reset();
           setModuleId("");
+          setSingleModule(null);
         },
         onError: (errors) => {
           notifyError(errors.response.data.message);
@@ -98,36 +99,31 @@ const Modules = () => {
   const onSubmit = (data) => {
     if (moduleId) {
       moduleUpdateMutate({
-        id: moduleId,
-        name: data.name,
+        ...singleModule,
+        ...data,
       });
+      setModuleId(null);
     } else {
       moduleAddMutate(data);
     }
   };
   // Module update handler
-  const moduleUpdateHandler = (id) => {
-    setModuleId(id);
+  const moduleUpdateHandler = (data) => {
+    clearErrors();
+    setSingleModule(data);
+    setModuleId(data?.id);
+    setValue("name", data?.name);
+    setFocus("name");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
   };
-  // getting single Module
-  useQuery(
-    [`/api/Module/Get/${moduleId}`, moduleId],
-    {
-      enabled: !!moduleId,
-      onSuccess: (res) => {
-        clearErrors();
-        setValue("name", res.data.name);
-        setFocus("name");
-        window.scrollTo({
-          behavior: "smooth",
-          top: inputFormRef.current?.offsetTop,
-        });
-      },
-      onError: (error) => {
-        toast.error(error.response.data.message);
-      },
-    }
-  );
+
+  const singleUpdate = (data) => {
+    clearErrors();
+    setValue("name", data?.name);
+  };
 
   //search handler
   const searchHandler = () => {
@@ -139,7 +135,7 @@ const Modules = () => {
     setPage(1);
     setModuleName("");
     searchRef.current.value = "";
-  }
+  };
 
   return (
     <Fragment>
@@ -211,15 +207,27 @@ const Modules = () => {
                               {moduleUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
+                          {moduleId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                singleUpdate(singleModule);
+                              }}
+                              className="btn btn-info"
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
                               reset();
                               setModuleId("");
+                              setSingleModule(null);
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {moduleId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>

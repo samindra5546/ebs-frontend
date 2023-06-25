@@ -19,6 +19,7 @@ const Roles = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [roleName, setRoleName] = useState("");
+  const [singleRole, setSingleRole] = useState({});
 
   const {
     isLoading: allRolesLoading,
@@ -100,30 +101,22 @@ const Roles = () => {
     }
   };
   // role update handler
-  const roleUpdateHandler = (id) => {
-    setRoleId(id);
+  const roleUpdateHandler = (data) => {
+    setRoleId(data?.id);
+    setSingleRole(data);
+    clearErrors();
+    setValue("name", data.name);
+    setFocus("name");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
   };
 
-  // getting single role
-  const { isLoading: singleRoleLoading } = useQuery(
-    [`/api/Role/Get/${roleId}`, roleId],
-
-    {
-      enabled: !!roleId,
-      onSuccess: (res) => {
-        clearErrors();
-        setValue("name", res.data.name);
-        setFocus("name");
-        window.scrollTo({
-          behavior: "smooth",
-          top: inputFormRef.current?.offsetTop,
-        });
-      },
-      onError: ({ response }) => {
-        toast.error(response?.data?.message);
-      },
-    }
-  );
+  const singleUpdate = (data) => {
+    clearErrors();
+    setValue("name", data.name);
+  };
 
   //search handler
   const searchHandler = () => {
@@ -191,6 +184,17 @@ const Roles = () => {
                               Update
                             </button>
                           )}
+                          {roleId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                singleUpdate(singleRole);
+                              }}
+                              className="btn btn-info"
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
@@ -199,7 +203,7 @@ const Roles = () => {
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {roleId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
@@ -250,6 +254,8 @@ const Roles = () => {
                 roleUpdateHandler={roleUpdateHandler}
                 allRolesLoading={allRolesLoading}
                 refetch={refetch}
+                reset={reset}
+                setRoleId={setRoleId}
               />
             </div>
           </div>

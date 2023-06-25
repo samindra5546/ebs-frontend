@@ -17,6 +17,7 @@ const Users = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [userName, setUserName] = useState("");
+  const [singleUser, setSingleUser] = useState({});
 
   //getting all users data
   const {
@@ -156,35 +157,30 @@ const Users = () => {
   };
 
   // user update handler
-  const userUpdateHandler = (id) => {
-    setUserId(id);
+  const userUpdateHandler = (data) => {
+    setSingleUser(data);
+    clearErrors();
+    setUserId(data?.id);
+    setValue("userName", data.userName);
+    setValue("email", data.email);
+    setValue("roleId", `${data.roleId}`);
+    setValue("isActive", data.isActive);
+    setValue("isSuperAdmin", data.isSuperAdmin);
+    setFocus("userName");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
   };
 
-  // getting single user
-  useQuery(
-    [`/api/User/Get/${userId}`, userId],
-
-    {
-      enabled: !!userId,
-      onSuccess: (res) => {
-        reset();
-        setValue("userName", res.data.userName);
-        setValue("email", res.data.email);
-        setValue("roleId", `${res.data.roleId}`);
-        setValue("isActive", res.data.isActive);
-        setValue("isSuperAdmin", res.data.isSuperAdmin);
-
-        setFocus("userName");
-        window.scrollTo({
-          behavior: "smooth",
-          top: inputFormRef.current?.offsetTop,
-        });
-      },
-      onError: ({ response }) => {
-        notifyError(response?.data?.message);
-      },
-    }
-  );
+  const singleUpdate = (data) => {
+    setUserId(data?.id);
+    setValue("userName", data.userName);
+    setValue("email", data.email);
+    setValue("roleId", `${data.roleId}`);
+    setValue("isActive", data.isActive);
+    setValue("isSuperAdmin", data.isSuperAdmin);
+  };
 
   //search handler
   const searchHandler = () => {
@@ -404,6 +400,17 @@ const Users = () => {
                               {userUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
+                          {userId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                singleUpdate(singleUser);
+                              }}
+                              className="btn btn-info"
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
@@ -412,7 +419,7 @@ const Users = () => {
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {userId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>

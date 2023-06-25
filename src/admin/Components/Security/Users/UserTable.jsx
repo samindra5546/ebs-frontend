@@ -17,6 +17,8 @@ const UserTable = ({
   userUpdateHandler,
   allUserLoading,
   refetch,
+  reset,
+  setUserId: setUserIdFromParent,
 }) => {
   const [userId, setUserId] = useState("");
 
@@ -29,6 +31,8 @@ const UserTable = ({
         onSuccess: () => {
           Swal.fire("Deleted!", "Entry has been deleted.", "success");
           refetch();
+          reset();
+          setUserIdFromParent("");
         },
         onError: ({ response }) => {
           notifyError(response.data.message);
@@ -121,18 +125,16 @@ const UserTable = ({
                 </td>
               </tr>
             )}
-            {allUsers?.data?.map(
-              (
-                {
-                  userName,
-                  email,
-                  roleName,
-                  isActive,
-                  isSuperAdmin,
-                  id: user_id,
-                },
-                idx
-              ) => (
+            {allUsers?.data?.map((item, idx) => {
+              const {
+                userName,
+                email,
+                roleName,
+                isActive,
+                isSuperAdmin,
+                id: user_id,
+              } = item;
+              return (
                 <tr key={idx}>
                   <th className="text-center">
                     {(page - 1) * size + (idx + 1)}
@@ -167,7 +169,7 @@ const UserTable = ({
                   <td>
                     <div className="d-flex gap-1 justify-content-center">
                       <button
-                        onClick={() => userUpdateHandler(user_id)}
+                        onClick={() => userUpdateHandler(item)}
                         className="btn btn-primary shadow btn-xs sharp me-1"
                       >
                         <i className="fas fa-pencil-alt"></i>
@@ -193,8 +195,8 @@ const UserTable = ({
                     </div>
                   </td>
                 </tr>
-              )
-            )}
+              );
+            })}
           </tbody>
         </Table>
       )}

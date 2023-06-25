@@ -17,6 +17,8 @@ const RolesTable = ({
   roleUpdateHandler,
   allRolesLoading,
   refetch,
+  reset,
+  setRoleId: setRoleIdFromParent,
 }) => {
   const [roleId, setRoleId] = useState("");
 
@@ -31,6 +33,8 @@ const RolesTable = ({
           Swal.fire("Deleted!", "Entry has been deleted.", "success");
           // notifySuccess(response.data.message);
           refetch();
+          reset();
+          setRoleIdFromParent("");
         },
         onError: ({ response }) => {
           notifyError(response.data.message);
@@ -78,34 +82,39 @@ const RolesTable = ({
                 </td>
               </tr>
             )}
-            {allRoles?.data?.map(({ name, id: role_id }, idx) => (
-              <tr key={idx}>
-                <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
-                <td>{name}</td>
-                <td>
-                  <div className="d-flex gap-1 justify-content-center">
-                    <button
-                      onClick={() => roleUpdateHandler(role_id)}
-                      className="btn btn-primary shadow btn-xs sharp me-1"
-                    >
-                      <i className="fas fa-pencil-alt"></i>
-                    </button>
-                    {Boolean(roleDeleteLoading && roleId === role_id) ? (
-                      <Loader roleDeleteLoading />
-                    ) : (
+            {allRoles?.data?.map((item, idx) => {
+              const { name, id: role_id } = item;
+              return (
+                <tr key={idx}>
+                  <th className="text-center">
+                    {(page - 1) * size + (idx + 1)}
+                  </th>
+                  <td>{name}</td>
+                  <td>
+                    <div className="d-flex gap-1 justify-content-center">
                       <button
-                        className="btn btn-danger shadow btn-xs sharp"
-                        onClick={() => {
-                          roleDeleteHandler(role_id);
-                        }}
+                        onClick={() => roleUpdateHandler(item)}
+                        className="btn btn-primary shadow btn-xs sharp me-1"
                       >
-                        <i className="fa fa-trash"></i>
+                        <i className="fas fa-pencil-alt"></i>
                       </button>
-                    )}
-                  </div>
-                </td>
-              </tr>
-            ))}
+                      {Boolean(roleDeleteLoading && roleId === role_id) ? (
+                        <Loader roleDeleteLoading />
+                      ) : (
+                        <button
+                          className="btn btn-danger shadow btn-xs sharp"
+                          onClick={() => {
+                            roleDeleteHandler(role_id);
+                          }}
+                        >
+                          <i className="fa fa-trash"></i>
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </Table>
       )}

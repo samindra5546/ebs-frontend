@@ -20,6 +20,7 @@ const Organization = () => {
   const [size, setSize] = useState(10);
   const [organizationName, setOrganizationName] = useState("");
   const [allOrganizations, setAllOrganizations] = useState([]);
+  const [singleOrganization, setSingleOrganization] = useState("");
 
   const { isLoading: allOrganizationsLoading, refetch } = useQuery(
     [
@@ -56,7 +57,6 @@ const Organization = () => {
         notifySuccess(response.data.message);
         reset();
         refetch();
-        setOrganizationId("");
       },
       onError: (errors) => {
         notifyError(errors.response.data.message);
@@ -73,7 +73,8 @@ const Organization = () => {
         notifySuccess(response.data.message);
         reset();
         refetch();
-        setOrganizationId("");
+        setSingleOrganization(null);
+        setOrganizationId(null);
       },
       onError: (errors) => {
         notifyError(errors.response.data.message);
@@ -95,40 +96,34 @@ const Organization = () => {
   });
 
   const onSubmit = (data) => {
-    if (organizationId) {
+    if (singleOrganization?.id) {
       orgUpdateMutate({
-        id: organizationId,
-        name: data.name,
+        ...singleOrganization,
+        ...data,
       });
+      setOrganizationId(null);
     } else {
       orgAddMutate(data);
     }
   };
+
   // organization update handler
-  const organizationUpdateHandler = (id) => {
-    setOrganizationId(id);
+  const organizationUpdateHandler = (data) => {
+    clearErrors();
+    setSingleOrganization(data);
+    setOrganizationId(data?.id);
+    setValue("name", data?.name);
+    setFocus("name");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
   };
 
-  // getting single organization
-  const { isLoading: singleOrgLoading } = useQuery(
-    [`/api/Organization/Get/${organizationId}`, organizationId],
-
-    {
-      enabled: !!organizationId,
-      onSuccess: (res) => {
-        clearErrors();
-        setValue("name", res.data.name);
-        setFocus("name");
-        window.scrollTo({
-          behavior: "smooth",
-          top: inputFormRef.current?.offsetTop,
-        });
-      },
-      onError: (error) => {
-        toast.error(error.response.data.message);
-      },
-    }
-  );
+  const singleUpdate = (data) => {
+    clearErrors();
+    setValue("name", data?.name);
+  };
 
   //search handler
   const searchHandler = () => {
@@ -203,15 +198,27 @@ const Organization = () => {
                               Update
                             </button>
                           )}
+                          {organizationId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                singleUpdate(singleOrganization);
+                              }}
+                              className="btn btn-info"
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
                               reset();
-                              setOrganizationId("");
+                              setSingleOrganization(null);
+                              setOrganizationId(null);
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {organizationId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>

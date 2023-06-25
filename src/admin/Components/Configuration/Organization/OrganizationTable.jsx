@@ -24,8 +24,7 @@ const OrganizationTable = ({
 
   // organization Delete mutation
   const { mutate: orgDeleteMutate, isLoading: orgDeleteLoading } = useMutation(
-    (payload) =>
-      globalAxiosInstance.delete(`/api/Organization/Delete/${orgId}`),
+    () => globalAxiosInstance.delete(`/api/Organization/Delete/${orgId}`),
 
     {
       enabled: !!orgId,
@@ -82,34 +81,37 @@ const OrganizationTable = ({
                 </td>
               </tr>
             )}
-            {allOrganizations?.data?.data?.map(({ name, id }, i) => (
-              <tr key={i}>
-                <th className="text-center">{(page - 1) * size + (i + 1)}</th>
-                <td>{name}</td>
-                <td>
-                  <div className="d-flex gap-1 justify-content-center">
-                    <button
-                      onClick={() => organizationUpdateHandler(id)}
-                      className="btn btn-primary shadow btn-xs sharp me-1"
-                    >
-                      <i className="fas fa-pencil-alt"></i>
-                    </button>
-                    {Boolean(orgDeleteLoading && orgId === id) ? (
-                      <Loader orgDeleteLoading />
-                    ) : (
+            {allOrganizations?.data?.data?.map((item, i) => {
+              const { name, id } = item;
+              return (
+                <tr key={i}>
+                  <th className="text-center">{(page - 1) * size + (i + 1)}</th>
+                  <td>{name}</td>
+                  <td>
+                    <div className="d-flex gap-1 justify-content-center">
                       <button
-                        className="btn btn-danger shadow btn-xs sharp"
-                        onClick={() => {
-                          orgDeleteHandler(id);
-                        }}
+                        onClick={() => organizationUpdateHandler(item)}
+                        className="btn btn-primary shadow btn-xs sharp me-1"
                       >
-                        <i className="fa fa-trash"></i>
+                        <i className="fas fa-pencil-alt"></i>
                       </button>
-                    )}
-                  </div>
-                </td>
-              </tr>
-            ))}
+                      {Boolean(orgDeleteLoading && orgId === id) ? (
+                        <Loader orgDeleteLoading />
+                      ) : (
+                        <button
+                          className="btn btn-danger shadow btn-xs sharp"
+                          onClick={() => {
+                            orgDeleteHandler(id);
+                          }}
+                        >
+                          <i className="fa fa-trash"></i>
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </Table>
       )}
