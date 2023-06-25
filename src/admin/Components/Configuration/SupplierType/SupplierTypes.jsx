@@ -13,7 +13,7 @@ import SupplierTypeTable from "./SupplierTypesTable";
 const supplierTypeSchema = yup
   .object({
     name: yup.string().required("Name is required"),
-    description: yup.string(),
+    description: yup.string().required("Description is required"),
   })
   .required();
 
@@ -23,8 +23,9 @@ const SupplierTypes = () => {
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
+  const [supplierTypeId, setSupplierTypeId] = useState("");
   const [supplierTypeName, setSupplierTypeName] = useState("");
-  const [supplierTypeUpdate, setSupplierTypeUpdate] = useState("");
+  const [singleSupplierType, setSingleSupplierType] = useState("");
 
   // Module submit form
   const {
@@ -33,6 +34,7 @@ const SupplierTypes = () => {
     setValue,
     setFocus,
     reset,
+    clearErrors,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(supplierTypeSchema),
@@ -79,7 +81,7 @@ const SupplierTypes = () => {
     {
       onSuccess: ({ data }) => {
         notifySuccess(data.message);
-        setSupplierTypeUpdate(null);
+        setSingleSupplierType(null);
         refetch();
         reset();
       },
@@ -90,13 +92,14 @@ const SupplierTypes = () => {
   );
 
   const formSubmitHandler = (data) => {
-    if (!supplierTypeUpdate?.id) {
+    if (!supplierTypeId) {
       addSupplierTypeMutation({ ...data });
     } else {
       updateSupplierTypeMutation({
-        ...supplierTypeUpdate,
+        ...singleSupplierType,
         ...data,
       });
+      setSupplierTypeId("");
     }
   };
 
@@ -106,15 +109,21 @@ const SupplierTypes = () => {
   };
 
   const selectForUpdateHandler = (data) => {
-    setSupplierTypeUpdate(data);
+    clearErrors();
+    setSingleSupplierType(data);
+    setSupplierTypeId(data?.id);
     setValue("name", data?.name);
     setValue("description", data?.description);
     setFocus("name");
-
     window.scrollTo({
       behavior: "smooth",
       top: inputFormRef.current?.offsetTop - 100,
     });
+  };
+
+  const singleUpdate = (data) => {
+    setValue("name", data?.name);
+    setValue("description", data?.description);
   };
 
   return (
@@ -127,7 +136,7 @@ const SupplierTypes = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {!!supplierTypeUpdate?.id ? "Update" : "Add"} Supplier Type
+                {!!supplierTypeId ? "Update" : "Add"} Supplier Type
               </h4>
             </div>
             <div className="card-body">
@@ -171,7 +180,7 @@ const SupplierTypes = () => {
                           htmlFor="val-description"
                         >
                           Description
-                          {/* <span className="text-danger">&nbsp;*</span> */}
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <textarea
@@ -192,7 +201,7 @@ const SupplierTypes = () => {
                       {/* action buttons */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!supplierTypeUpdate?.id ? (
+                          {!supplierTypeId ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
@@ -211,15 +220,26 @@ const SupplierTypes = () => {
                                 : "Update"}
                             </button>
                           )}
+                          {supplierTypeId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                singleUpdate(singleSupplierType);
+                              }}
+                              className="btn btn-info"
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
                               reset();
-                              setSupplierTypeUpdate(null);
+                              setSupplierTypeId(null);
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {supplierTypeId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
@@ -262,6 +282,8 @@ const SupplierTypes = () => {
                 setSize={setSize}
                 updateHandler={selectForUpdateHandler}
                 refetch={refetch}
+                reset={reset}
+                setSupplierTypeId={setSupplierTypeId}
               />
             </div>
           </div>
