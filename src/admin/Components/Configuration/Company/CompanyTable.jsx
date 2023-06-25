@@ -85,8 +85,9 @@ const CompanyTable = ({
                 </td>
               </tr>
             )}
-            {allcompanies?.data?.data?.map(
-              ({ name, organizationName, id }, i) => (
+            {allcompanies?.data?.data?.map((item, i) => {
+              const { id, name, organizationName } = item;
+              return (
                 <tr key={i}>
                   <th className="text-center">{(page - 1) * size + (i + 1)}</th>
                   <td>{name}</td>
@@ -94,7 +95,7 @@ const CompanyTable = ({
                   <td>
                     <div className="d-flex gap-1 justify-content-center">
                       <button
-                        onClick={() => companyUpdateHandler(id)}
+                        onClick={() => companyUpdateHandler(item)}
                         className="btn btn-primary shadow btn-xs sharp me-1"
                       >
                         <i className="fas fa-pencil-alt"></i>
@@ -114,8 +115,8 @@ const CompanyTable = ({
                     </div>
                   </td>
                 </tr>
-              )
-            )}
+              );
+            })}
           </tbody>
         </Table>
       )}

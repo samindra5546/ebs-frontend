@@ -20,8 +20,7 @@ const Company = () => {
   const [size, setSize] = useState(10);
   const [companyName, setCompanyName] = useState("");
   const [allcompanies, setAllCompanies] = useState([]);
-  const [singleCompany, setSingleCompany] = useState({});
-  const [allOrganizations, setAllOrganizations] = useState([]);
+  const [singleCompany, setSingleCompany] = useState("");
 
   const { isLoading: allCompaniesLoading, refetch } = useQuery(
     [
@@ -34,8 +33,7 @@ const Company = () => {
         setAllCompanies(res);
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
@@ -49,9 +47,7 @@ const Company = () => {
 
     {
       cacheTime: 0,
-      onSuccess: (res = []) => {
-        setAllOrganizations(res);
-      },
+      onSuccess: (res = []) => {},
       onError: (error) => {
         console.log(error);
         toast.error(error.response.data.message);
@@ -101,6 +97,7 @@ const Company = () => {
           refetch();
           reset();
           setCompanyId("");
+          setSingleCompany("");
         },
         onError: (errors) => {
           notifyError(errors.response.data.message);
@@ -122,42 +119,34 @@ const Company = () => {
   });
 
   const onSubmit = (data) => {
-    if (companyId) {
+    if (singleCompany?.id) {
       companyUpdateMutate({
-        id: companyId,
-        name: data.name,
-        organizationId: parseInt(data.organizationId),
+        ...singleCompany,
+        ...data,
       });
     } else {
       companyAddMutate(data);
     }
   };
   // company update handler
-  const companyUpdateHandler = (id) => {
-    setCompanyId(id);
+  const companyUpdateHandler = (data) => {
+    setSingleCompany(data);
+    setCompanyId(data?.id);
+    clearErrors();
+    setValue("name", data.name);
+    setValue("organizationId", `${data.organizationId}`);
+    setFocus("name");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
   };
 
-  // getting single company
-  const { isLoading: singleCompanyLoading } = useQuery(
-    [`/api/Company/Get/${companyId}`, companyId],
-
-    {
-      enabled: !!companyId,
-      onSuccess: (res) => {
-        clearErrors();
-        setValue("name", res.data.name);
-        setValue("organizationId", `${res.data.organizationId}`);
-        setFocus("name");
-        window.scrollTo({
-          behavior: "smooth",
-          top: inputFormRef.current?.offsetTop,
-        });
-      },
-      onError: (error) => {
-        toast.error(error.response.data.message);
-      },
-    }
-  );
+  const singleUpdate = (data) => {
+    clearErrors();
+    setValue("name", data.name);
+    setValue("organizationId", `${data.organizationId}`);
+  };
 
   //search handler
   const searchHandler = () => {
@@ -265,6 +254,17 @@ const Company = () => {
                               Update
                             </button>
                           )}
+                          {companyId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                singleUpdate(singleCompany);
+                              }}
+                              className="btn btn-info"
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
@@ -273,7 +273,7 @@ const Company = () => {
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {companyId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>

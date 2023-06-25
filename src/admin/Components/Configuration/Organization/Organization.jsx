@@ -20,7 +20,7 @@ const Organization = () => {
   const [size, setSize] = useState(10);
   const [organizationName, setOrganizationName] = useState("");
   const [allOrganizations, setAllOrganizations] = useState([]);
-  const [organizationUpdate, setOrganizationUpdate] = useState("");
+  const [singleOrganization, setSingleOrganization] = useState("");
 
   const { isLoading: allOrganizationsLoading, refetch } = useQuery(
     [
@@ -73,7 +73,8 @@ const Organization = () => {
         notifySuccess(response.data.message);
         reset();
         refetch();
-        setOrganizationUpdate(null);
+        setSingleOrganization(null);
+        setOrganizationId(null);
       },
       onError: (errors) => {
         notifyError(errors.response.data.message);
@@ -95,12 +96,12 @@ const Organization = () => {
   });
 
   const onSubmit = (data) => {
-    if (organizationUpdate?.id) {
-      setOrganizationId(null);
+    if (singleOrganization?.id) {
       orgUpdateMutate({
-        ...organizationUpdate,
+        ...singleOrganization,
         ...data,
       });
+      setOrganizationId(null);
     } else {
       orgAddMutate(data);
     }
@@ -109,7 +110,7 @@ const Organization = () => {
   // organization update handler
   const organizationUpdateHandler = (data) => {
     clearErrors();
-    setOrganizationUpdate(data);
+    setSingleOrganization(data);
     setOrganizationId(data?.id);
     setValue("name", data?.name);
     setFocus("name");
@@ -118,27 +119,6 @@ const Organization = () => {
       top: inputFormRef.current?.offsetTop,
     });
   };
-
-  // getting single organization
-  // const { isLoading: singleOrgLoading } = useQuery(
-  //   [`/api/Organization/Get/${organizationId}`, organizationId],
-
-  //   {
-  //     enabled: !!organizationId,
-  //     onSuccess: (res) => {
-  //       clearErrors();
-  //       setValue("name", res.data.name);
-  //       setFocus("name");
-  //       window.scrollTo({
-  //         behavior: "smooth",
-  //         top: inputFormRef.current?.offsetTop,
-  //       });
-  //     },
-  //     onError: (error) => {
-  //       toast.error(error.response.data.message);
-  //     },
-  //   }
-  // );
 
   const singleUpdate = (data) => {
     clearErrors();
@@ -222,7 +202,7 @@ const Organization = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                singleUpdate(organizationUpdate);
+                                singleUpdate(singleOrganization);
                               }}
                               className="btn btn-info"
                             >
@@ -233,12 +213,12 @@ const Organization = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setOrganizationUpdate(null);
+                              setSingleOrganization(null);
                               setOrganizationId(null);
                             }}
                             className="btn btn-danger"
                           >
-                            Clear
+                            {organizationId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
