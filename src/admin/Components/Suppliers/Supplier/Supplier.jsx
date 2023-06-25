@@ -6,7 +6,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import ServiceTable from "../../Security/ServiceTable";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import SupplierTable from "./SupplierTable";
 
@@ -27,21 +26,14 @@ const Supplier = () => {
     refetch,
   } = useQuery(
     [
-      `/api/Supplier/GetAll?SupplierName=${supplierName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Supplier/GetAll?Name=${supplierName}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
       cacheTime: 0,
-      onSuccess: (res) => {
-        if (res.isSuccess) {
-        } else {
-          setSupplierName("");
-          toast.error(res.message);
-        }
-      },
+      onSuccess: (res) => {},
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        notifyError(error?.response?.data?.message);
       },
     }
   );
@@ -51,25 +43,20 @@ const Supplier = () => {
     isLoading: supplierTypeLoading,
     data: { data: supplierType = [] } = {},
   } = useQuery(
-    [`/api/Supplier/DropdownForSuppliers`],
+    [`/api/SupplierType/DropdownForSupplierTypes`],
 
     {
       cacheTime: 0,
-      onSuccess: (res = []) => {
-        if (!res.isSuccess) {
-          toast.error(res.message);
-        }
-      },
+      onSuccess: (res = []) => {},
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        notifyError(error?.response?.data?.message);
       },
     }
   );
   //getting currency
   const { isLoading: currencyLoading, data: { data: currency = [] } = {} } =
     useQuery(
-      [`/api/Supplier/DropdownForCurrency`],
+      [`/api/Currency/DropdownForCurrencies`],
 
       {
         cacheTime: 0,
@@ -79,8 +66,7 @@ const Supplier = () => {
           }
         },
         onError: (error) => {
-          console.log(error);
-          toast.error("Unexpected Error");
+          toast.error(error.response.data.message);
         },
       }
     );
@@ -115,17 +101,12 @@ const Supplier = () => {
 
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            reset();
-            refetch();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          reset();
+          refetch();
         },
         onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+          notifyError(errors.response.data.message);
         },
       }
     );
@@ -146,8 +127,7 @@ const Supplier = () => {
           }
         },
         onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+          notifyError(errors.response?.data?.message);
         },
       }
     );
@@ -173,43 +153,34 @@ const Supplier = () => {
     }
   };
   // service update handler
-  const supplierUpdateHandler = (id) => {
-    reset();
-    setSupplierId(id);
+  const supplierUpdateHandler = (data) => {
+    setSupplierId(data?.id);
+    setSingleSupplier(data);
+    setValue("name", data.name);
+    setValue("description", data.description);
+    setValue("isActive", data.isActive);
+    setValue("supplierTypeId", `${data.supplierTypeId}`);
+    setValue("currencyId", `${data.currencyId}`);
+    setValue("supplierCode", `${data.supplierCode}`);
+    setValue("supplierShortCode", `${data.supplierShortCode}`);
+    setValue("supplierColorCode", `${data.supplierColorCode}`);
+    setFocus("name");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
   };
-  // getting single service
-  const { isLoading: singleSupplierLoading } = useQuery(
-    [`/api/Supplier/Get/${supplierId}`, supplierId],
 
-    {
-      enabled: !!supplierId,
-      onSuccess: (res) => {
-        if (res.isSuccess) {
-          setValue("name", res.data.name);
-          setValue("description", res.data.description);
-          setValue("isActive", res.data.isActive);
-          setValue("supplierTypeId", `${res.data.supplierTypeId}`);
-          setValue("currencyId", `${res.data.currencyId}`);
-          setValue("supplierCode", `${res.data.supplierCode}`);
-          setValue("supplierShortCode", `${res.data.supplierShortCode}`);
-          setValue("supplierColorCode", `${res.data.supplierColorCode}`);
-          setSingleSupplier(res.data);
-
-          setFocus("name");
-          window.scrollTo({
-            behavior: "smooth",
-            top: inputFormRef.current?.offsetTop,
-          });
-        } else {
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
-      },
-    }
-  );
+  const singleUpdate = (data) => {
+    setValue("name", data.name);
+    setValue("description", data.description);
+    setValue("isActive", data.isActive);
+    setValue("supplierTypeId", `${data.supplierTypeId}`);
+    setValue("currencyId", `${data.currencyId}`);
+    setValue("supplierCode", `${data.supplierCode}`);
+    setValue("supplierShortCode", `${data.supplierShortCode}`);
+    setValue("supplierColorCode", `${data.supplierColorCode}`);
+  };
 
   //search handler
   const searchHandler = () => {
@@ -218,6 +189,7 @@ const Supplier = () => {
 
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Supplier"
         motherMenu="Suppliers"
@@ -226,7 +198,6 @@ const Supplier = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
@@ -361,39 +332,6 @@ const Supplier = () => {
                           )}
                         </div>
                       </div>
-
-                      {/* button section  */}
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!supplierId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={supplierCreateLoading}
-                            >
-                              {supplierCreateLoading ? `Saving...` : "Save"}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={supplierUpdateLoading}
-                            >
-                              {supplierUpdateLoading ? "Updating..." : "Update"}
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setSupplierId("");
-                            }}
-                            className="btn btn-danger"
-                          >
-                            Reset
-                          </button>
-                        </div>
-                      </div>
                     </div>
                     <div className="col-xl-6">
                       {/* supplier Code  */}
@@ -499,6 +437,50 @@ const Supplier = () => {
                               {errors.isActive?.message}
                             </p>
                           )}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-xl-6">
+                      <div className="form-group mb-3 row gap-2">
+                        <div className="col-lg-8 ms-auto d-flex gap-1">
+                          {!supplierId ? (
+                            <button
+                              type="submit"
+                              className="btn btn-primary"
+                              disabled={supplierCreateLoading}
+                            >
+                              {supplierCreateLoading ? `Saving...` : "Save"}
+                            </button>
+                          ) : (
+                            <button
+                              type="submit"
+                              className="btn btn-primary"
+                              disabled={supplierUpdateLoading}
+                            >
+                              {supplierUpdateLoading ? "Updating..." : "Update"}
+                            </button>
+                          )}
+                          {supplierId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                singleUpdate(singleSupplier);
+                              }}
+                              className="btn btn-danger"
+                            >
+                              Reset
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setSupplierId("");
+                            }}
+                            className="btn btn-danger"
+                          >
+                            {supplierId ? "Cancel" : "Reset"}
+                          </button>
                         </div>
                       </div>
                     </div>
