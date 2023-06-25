@@ -1,8 +1,14 @@
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useMutation } from "@tanstack/react-query";
 import React, { Fragment } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
+import {
+  notifyError,
+  notifySuccess,
+} from "../../Components/SharedLayouts/Toaster";
+import globalAxiosInstance from "../../helper/axiosInterceptor";
 
 // change password form schema
 const passwordChangeSchema = yup
@@ -24,16 +30,31 @@ const ChangePassword = () => {
   const {
     register,
     handleSubmit,
-    setValue,
-    setFocus,
     reset,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(passwordChangeSchema),
   });
 
-  const handleFormSubmit = (data) => {
-    console.log(data);
+  const { mutate: changePassword, isLoading: isPasswordLoading } = useMutation(
+    (payload) =>
+      globalAxiosInstance.post("/api/User/ChangeUserOwnPassword", payload),
+    {
+      onSuccess: ({ data = {} }) => {
+        notifySuccess(data?.message);
+        reset();
+      },
+      onError: ({ response = {} }) => {
+        notifyError(response?.data?.message);
+      },
+    }
+  );
+
+  const handleFormSubmit = ({ oldPassword = "", newPassword = "" }) => {
+    changePassword({
+      oldPassword,
+      newPassword,
+    });
   };
 
   return (
@@ -62,7 +83,7 @@ const ChangePassword = () => {
                     </label>
                     <div className="col-lg-6">
                       <input
-                        type="text"
+                        type="password"
                         className="form-control"
                         id="val-oldPassword"
                         name="val-oldPassword"
@@ -88,7 +109,7 @@ const ChangePassword = () => {
                     </label>
                     <div className="col-lg-6">
                       <input
-                        type="text"
+                        type="password"
                         className="form-control"
                         id="val-newPassword"
                         name="val-newPassword"
@@ -114,7 +135,7 @@ const ChangePassword = () => {
                     </label>
                     <div className="col-lg-6">
                       <input
-                        type="text"
+                        type="password"
                         className="form-control"
                         id="val-confirmPassword"
                         name="val-confirmPassword"
@@ -135,16 +156,13 @@ const ChangePassword = () => {
                       <button
                         type="submit"
                         className="btn btn-primary"
-                        // disabled={currencyConvLoading}
+                        disabled={isPasswordLoading}
                       >
-                        Submit
+                        {isPasswordLoading ? "Please wait" : "Change Password"}
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          reset();
-                          //   setCurrencyConId("");
-                        }}
+                        onClick={reset}
                         className="btn btn-danger"
                       >
                         Reset

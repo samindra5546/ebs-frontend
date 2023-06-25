@@ -36,6 +36,22 @@ const UserTable = ({
       }
     );
 
+  // password reset mutation
+  const { mutate: passwordResetMutate, isLoading: passwordResetLoading } =
+    useMutation(
+      (payload) =>
+        globalAxiosInstance.post("/api/User/ResetUserPasswordByAdmin", payload),
+      {
+        onSuccess: () => {
+          Swal.fire("Reset Password!", "Password has been reset.", "success");
+          refetch();
+        },
+        onError: ({ response }) => {
+          notifyError(response.data.message);
+        },
+      }
+    );
+
   const userDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
@@ -59,7 +75,9 @@ const UserTable = ({
         confirmButtonText: "Yes, reset it!",
       });
 
-      console.log(isConfirmed, id);
+      if (isConfirmed) {
+        passwordResetMutate({ id });
+      }
     }
   };
 
