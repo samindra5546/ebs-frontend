@@ -8,7 +8,6 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import AirlinesTable from "./AirlinesTable";
-import ImageDropzone from "../../Common/ImageDropzone";
 
 //Airline create schema
 const airline_schema = yup
@@ -28,7 +27,7 @@ const Airlines = () => {
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
   // airline state
-  const [airlineId, setAirlineId] = useState("");
+  const [airlineUpdate, setAirlineUpdate] = useState({});
   const [airlineSearch, setAirlineSearch] = useState("");
   // pagination state
   const [page, setPage] = useState(1);
@@ -88,7 +87,7 @@ const Airlines = () => {
       {
         onSuccess: (response) => {
           notifySuccess(response.data.message);
-          setAirlineId("");
+          setAirlineUpdate({});
           refetch();
           reset();
         },
@@ -100,10 +99,10 @@ const Airlines = () => {
 
   // Form submit handler
   const handleFormSubmit = (data) => {
-    if (!airlineId) {
+    if (!airlineUpdate?.id) {
       airlinePostMutation(data);
     } else {
-      data["id"] = airlineId;
+      data["id"] = airlineUpdate?.id;
       airlineUpdateMutation(data);
     }
   };
@@ -113,13 +112,16 @@ const Airlines = () => {
     setAirlineSearch(searchRef.current.value);
   };
 
-  // airline update handler
-  const airlineUpdateHandler = (airline) => {
-    console.log(airline);
-    setAirlineId(airline?.id);
+  const setFormValue = (airline) => {
     setValue("name", airline?.name);
     setValue("code", airline?.code);
     setFocus("name");
+  };
+
+  // airline update handler
+  const airlineUpdateHandler = (airline) => {
+    setAirlineUpdate(airline);
+    setFormValue(airline);
 
     window.scrollTo({
       behavior: "smooth",
@@ -140,7 +142,7 @@ const Airlines = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {airlineId ? "Update" : "Create"} Airline
+                {airlineUpdate?.id ? "Update" : "Create"} Airline
               </h4>
             </div>
             <div className="card-body">
@@ -203,7 +205,7 @@ const Airlines = () => {
                       </div>
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!airlineId ? (
+                          {!airlineUpdate?.id ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
@@ -220,18 +222,28 @@ const Airlines = () => {
                               {airlineUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
-                          {airlineId && (
+
+                          {airlineUpdate?.id && (
                             <button
                               type="button"
                               onClick={() => {
-                                reset();
-                                setAirlineId("");
+                                setFormValue(airlineUpdate);
                               }}
-                              className="btn btn-danger"
+                              className="btn btn-info"
                             >
-                              Cancel
+                              Reset
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setAirlineUpdate({});
+                            }}
+                            className="btn btn-danger"
+                          >
+                            {airlineUpdate?.id ? "Cancel" : "Reset"}
+                          </button>
                         </div>
                       </div>
                     </div>
