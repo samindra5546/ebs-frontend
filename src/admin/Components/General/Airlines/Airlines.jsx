@@ -15,12 +15,12 @@ const airline_schema = yup
   .object({
     name: yup.string().required("Airline Name is required"),
     code: yup.string().required("Airline Code is required"),
-    airlineIcon: yup
-      .mixed()
-      .required("Icon is required")
-      .test("fileSize", "The file is too large", (value) => {
-        return value?.size <= 1000000;
-      }),
+    // airlineIcon: yup
+    //   .mixed()
+    //   .required("Icon is required")
+    //   .test("fileSize", "The file is too large", (value) => {
+    //     return value?.size <= 1000000;
+    //   }),
   })
   .required();
 
@@ -88,6 +88,7 @@ const Airlines = () => {
       {
         onSuccess: (response) => {
           notifySuccess(response.data.message);
+          setAirlineId("");
           refetch();
           reset();
         },
@@ -139,7 +140,7 @@ const Airlines = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {airlineId ? "Update" : "Add"} Airline
+                {airlineId ? "Update" : "Create"} Airline
               </h4>
             </div>
             <div className="card-body">
@@ -219,21 +220,23 @@ const Airlines = () => {
                               {airlineUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setAirlineId("");
-                            }}
-                            className="btn btn-danger"
-                          >
-                            Reset
-                          </button>
+                          {airlineId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                reset();
+                                setAirlineId("");
+                              }}
+                              className="btn btn-danger"
+                            >
+                              Cancel
+                            </button>
+                          )}
                         </div>
                       </div>
                     </div>
-                    <div className="col-xl-6">
-                      {/* image */}
+                    {/* image */}
+                    {/* <div className="col-xl-6">
                       <div className="form-group mb-3 row">
                         <label className="col-lg-4 col-form-label">
                           Airlines Icon
@@ -251,7 +254,7 @@ const Airlines = () => {
                           />
                         </div>
                       </div>
-                    </div>
+                    </div> */}
                   </div>
                 </form>
               </div>
