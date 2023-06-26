@@ -46,7 +46,6 @@ const SideBar = () => {
   //   }
   // }, [menuData]);
 
-  console.log(menuData);
 
   return (
     <div

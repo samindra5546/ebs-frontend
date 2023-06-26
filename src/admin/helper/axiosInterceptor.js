@@ -51,13 +51,14 @@ globalAxiosInstance.interceptors.response.use(
     if (Boolean(error?.response?.status === 401)) {
       if (!isRefreshingToken) {
         isRefreshingToken = true;
+        console.log(getRefreshToken());
 
         basicAxiosInstance
           .post("/api/Login/refresh-token", {
             refreshToken: getRefreshToken(),
           })
-          .then(({ data: { access } = {} }) => {
-            setAccessToken(access);
+          .then(({ data = {} }) => {
+            setAccessToken(data?.data?.jwtToken);
             resolveQueueRequests();
           })
           .catch(() => {
@@ -71,7 +72,7 @@ globalAxiosInstance.interceptors.response.use(
       const retryOriginalRequest = new Promise((resolve, reject) => {
         addRequestToQueue((refreshed = true) => {
           if (refreshed) {
-            resolve(axiosApi(originalRequest));
+            resolve(globalAxiosInstance(originalRequest));
           }
           reject(originalRequest);
         });
