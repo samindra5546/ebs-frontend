@@ -123,6 +123,7 @@ const Modules = () => {
   const singleUpdate = (data) => {
     clearErrors();
     setValue("name", data?.name);
+    setFocus("name");
   };
 
   //search handler
