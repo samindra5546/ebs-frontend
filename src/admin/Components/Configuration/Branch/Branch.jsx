@@ -87,6 +87,7 @@ const Branch = () => {
         .string()
         .trim()
         .email("Must enter valid email")
+        .required("Email is required")
         .max(200, "Email can not be more than 200 characters"),
       contactnumber: yup
         .string()
@@ -181,7 +182,6 @@ const Branch = () => {
   // service update handler
   const branchUpdateHandler = (data) => {
     clearErrors();
-    console.log(data);
     setBranchId(data?.id);
     setSingleBranch(data);
     setOrgId(data?.organizationId);
@@ -210,6 +210,7 @@ const Branch = () => {
     setValue("facebookUrl", `${data.facebookUrl}`);
     setValue("instagramUrl", `${data.instagramUrl}`);
     setValue("youTubeUrl", `${data.youTubeUrl}`);
+    setFocus("name");
   };
 
   //search handler

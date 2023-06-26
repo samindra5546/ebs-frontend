@@ -12,8 +12,16 @@ import SupplierTypeTable from "./SupplierTypesTable";
 // supplier type validation schema
 const supplierTypeSchema = yup
   .object({
-    name: yup.string().required("Name is required"),
-    description: yup.string().required("Description is required"),
+    name: yup
+      .string()
+      .trim()
+      .required("Name is required")
+      .max(200, "Supplier Name should be less than 200 characters"),
+    description: yup
+      .string()
+      .trim()
+      .required("Description is required")
+      .max(500, "Description should be less than 500 characters"),
   })
   .required();
 
@@ -124,6 +132,7 @@ const SupplierTypes = () => {
   const singleUpdate = (data) => {
     setValue("name", data?.name);
     setValue("description", data?.description);
+    setFocus("name");
   };
 
   return (

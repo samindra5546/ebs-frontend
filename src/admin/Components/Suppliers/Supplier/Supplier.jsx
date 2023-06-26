@@ -60,11 +60,7 @@ const Supplier = () => {
 
       {
         cacheTime: 0,
-        onSuccess: (res = []) => {
-          if (!res.isSuccess) {
-            toast.error(res.message);
-          }
-        },
+        onSuccess: (res = []) => {},
         onError: (error) => {
           toast.error(error.response.data.message);
         },
@@ -77,7 +73,8 @@ const Supplier = () => {
 
   const supplierSchema = yup
     .object({
-      name: yup.string().required("Supplier name is required"),
+      name: yup.string().trim().required("Supplier name is required").max(200, "Supplier name should be less than 200 characters"),
+      description: yup.string().trim().required("Description is required").max(500, "Description should be less than 500 characters"),
       supplierCode: yup.string().required("Supplier code is required"),
       supplierShortCode: yup
         .string()
@@ -182,6 +179,7 @@ const Supplier = () => {
     setValue("supplierCode", `${data.supplierCode}`);
     setValue("supplierShortCode", `${data.supplierShortCode}`);
     setValue("supplierColorCode", `${data.supplierColorCode}`);
+    setFocus("name");
   };
 
   //search handler
@@ -316,7 +314,7 @@ const Supplier = () => {
                           htmlFor="val-description"
                         >
                           Supplier Description
-                          {/* <span className="text-danger">&nbsp;*</span> */}
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <textarea

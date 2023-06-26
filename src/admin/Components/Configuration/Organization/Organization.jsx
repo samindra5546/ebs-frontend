@@ -123,6 +123,7 @@ const Organization = () => {
   const singleUpdate = (data) => {
     clearErrors();
     setValue("name", data?.name);
+    setFocus("name");gthyjukjyhtrgfd;
   };
 
   //search handler

@@ -146,6 +146,7 @@ const Company = () => {
     clearErrors();
     setValue("name", data.name);
     setValue("organizationId", `${data.organizationId}`);
+    setFocus("name");
   };
 
   //search handler
