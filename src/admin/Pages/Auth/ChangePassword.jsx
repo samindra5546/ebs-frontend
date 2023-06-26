@@ -170,7 +170,7 @@ const ChangePassword = () => {
                         onClick={reset}
                         className="btn btn-danger"
                       >
-                        Reset
+                        Clear
                       </button>
                     </div>
                   </div>
