@@ -15,7 +15,7 @@ const supplierTypeSchema = yup
     name: yup
       .string()
       .trim()
-      .required("Name is required")
+      .required("Supplier Name is required")
       .max(200, "Supplier Name should be less than 200 characters"),
     description: yup
       .string()

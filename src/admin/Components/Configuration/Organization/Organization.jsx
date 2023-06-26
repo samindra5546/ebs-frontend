@@ -43,7 +43,7 @@ const Organization = () => {
       name: yup
         .string()
         .trim()
-        .required("Organization name  required")
+        .required("Organization name required")
         .max(200, "Organization name should be less than 200 characters"),
     })
     .required();
