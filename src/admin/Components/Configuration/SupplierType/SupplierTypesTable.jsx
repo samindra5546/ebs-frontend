@@ -28,8 +28,8 @@ const SupplierTypeTable = ({
     () =>
       globalAxiosInstance.delete(`/api/SupplierType/Delete/${supplierTypeId}`),
     {
-      onSuccess: () => {
-        Swal.fire("Deleted!", "Entry has been deleted.", "success");
+      onSuccess: (response) => {
+        Swal.fire("Deleted!", `${response.data.message}`, "success");
         refetch();
         reset();
         setSupplierTypeIdFromParent("");

@@ -40,7 +40,11 @@ const Roles = () => {
   //role create schema
   const role_schema = yup
     .object({
-      name: yup.string().required("Role is required"),
+      name: yup
+        .string()
+        .trim()
+        .required("Role is required")
+        .max(200, "Role should be less than 200 characters"),
     })
     .required();
 
@@ -116,6 +120,7 @@ const Roles = () => {
   const singleUpdate = (data) => {
     clearErrors();
     setValue("name", data.name);
+    setFocus("name");
   };
 
   //search handler

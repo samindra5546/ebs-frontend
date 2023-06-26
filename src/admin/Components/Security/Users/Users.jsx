@@ -180,6 +180,7 @@ const Users = () => {
     setValue("roleId", `${data.roleId}`);
     setValue("isActive", data.isActive);
     setValue("isSuperAdmin", data.isSuperAdmin);
+    setFocus("name");
   };
 
   //search handler
