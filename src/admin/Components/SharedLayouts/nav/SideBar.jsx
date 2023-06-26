@@ -46,6 +46,8 @@ const SideBar = () => {
   //   }
   // }, [menuData]);
 
+  console.log(menuData);
+
   return (
     <div
       className={`deznav  border-right ${iconHover} ${
@@ -80,9 +82,7 @@ const SideBar = () => {
             } else {
               return (
                 <li
-                  className={` ${
-                    activeMenu === data?.id ? "mm-active" : ""
-                  }`}
+                  className={` ${activeMenu === data?.id ? "mm-active" : ""}`}
                   key={index}
                 >
                   {data?.children && data?.children.length > 0 ? (
@@ -115,9 +115,7 @@ const SideBar = () => {
                               <li
                                 key={index}
                                 className={`${
-                                  activeSubmenu === data?.id
-                                    ? "mm-active"
-                                    : ""
+                                  activeSubmenu === data?.id ? "mm-active" : ""
                                 }`}
                               >
                                 {data?.children && data?.children.length > 0 ? (

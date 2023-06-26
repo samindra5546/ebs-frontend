@@ -1,7 +1,9 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import React from "react";
 import { Link } from "react-router-dom";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import {
+  getRefreshToken,
   removeModSrvcState,
   removeStartedState,
   removeTokens,
@@ -10,11 +12,22 @@ import {
 const ProfileMenu = () => {
   const queryClient = useQueryClient();
 
-  const logoutHandler = () => {
-    removeTokens();
-    removeStartedState();
-    removeModSrvcState();
-    queryClient.resetQueries();
+  const { mutateAsync: logoutMutation } = useMutation(
+    (payload) => globalAxiosInstance.post("/api/Login/user-logout", payload),
+    {
+      onSuccess: () => {
+        removeTokens();
+        queryClient.resetQueries();
+        removeStartedState();
+        removeModSrvcState();
+      },
+    }
+  );
+
+  const logoutHandler = async () => {
+    await logoutMutation({
+      refreshToken: getRefreshToken(),
+    });
   };
 
   return (
