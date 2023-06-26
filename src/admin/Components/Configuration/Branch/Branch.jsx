@@ -340,6 +340,7 @@ const Branch = () => {
                           htmlFor="val-email"
                         >
                           Email
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
