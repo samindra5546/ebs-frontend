@@ -150,6 +150,7 @@ const Services = () => {
     clearErrors();
     setValue("name", data.name);
     setValue("moduleId", `${data.moduleId}`);
+    setFocus("name");
   };
 
   //search handler
