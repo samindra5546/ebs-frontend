@@ -8,19 +8,18 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import AirlinesTable from "./AirlinesTable";
-import ImageDropzone from "../../Common/ImageDropzone";
 
 //Airline create schema
 const airline_schema = yup
   .object({
     name: yup.string().required("Airline Name is required"),
     code: yup.string().required("Airline Code is required"),
-    airlineIcon: yup
-      .mixed()
-      .required("Icon is required")
-      .test("fileSize", "The file is too large", (value) => {
-        return value?.size <= 1000000;
-      }),
+    // airlineIcon: yup
+    //   .mixed()
+    //   .required("Icon is required")
+    //   .test("fileSize", "The file is too large", (value) => {
+    //     return value?.size <= 1000000;
+    //   }),
   })
   .required();
 
@@ -28,7 +27,7 @@ const Airlines = () => {
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
   // airline state
-  const [airlineId, setAirlineId] = useState("");
+  const [airlineUpdate, setAirlineUpdate] = useState({});
   const [airlineSearch, setAirlineSearch] = useState("");
   // pagination state
   const [page, setPage] = useState(1);
@@ -88,6 +87,7 @@ const Airlines = () => {
       {
         onSuccess: (response) => {
           notifySuccess(response.data.message);
+          setAirlineUpdate({});
           refetch();
           reset();
         },
@@ -99,10 +99,10 @@ const Airlines = () => {
 
   // Form submit handler
   const handleFormSubmit = (data) => {
-    if (!airlineId) {
+    if (!airlineUpdate?.id) {
       airlinePostMutation(data);
     } else {
-      data["id"] = airlineId;
+      data["id"] = airlineUpdate?.id;
       airlineUpdateMutation(data);
     }
   };
@@ -112,13 +112,16 @@ const Airlines = () => {
     setAirlineSearch(searchRef.current.value);
   };
 
-  // airline update handler
-  const airlineUpdateHandler = (airline) => {
-    console.log(airline);
-    setAirlineId(airline?.id);
+  const setFormValue = (airline) => {
     setValue("name", airline?.name);
     setValue("code", airline?.code);
     setFocus("name");
+  };
+
+  // airline update handler
+  const airlineUpdateHandler = (airline) => {
+    setAirlineUpdate(airline);
+    setFormValue(airline);
 
     window.scrollTo({
       behavior: "smooth",
@@ -139,7 +142,7 @@ const Airlines = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {airlineId ? "Update" : "Add"} Airline
+                {airlineUpdate?.id ? "Update" : "Create"} Airline
               </h4>
             </div>
             <div className="card-body">
@@ -202,7 +205,7 @@ const Airlines = () => {
                       </div>
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!airlineId ? (
+                          {!airlineUpdate?.id ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
@@ -219,21 +222,33 @@ const Airlines = () => {
                               {airlineUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
+
+                          {airlineUpdate?.id && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setFormValue(airlineUpdate);
+                              }}
+                              className="btn btn-info"
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
                               reset();
-                              setAirlineId("");
+                              setAirlineUpdate({});
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {airlineUpdate?.id ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
                     </div>
-                    <div className="col-xl-6">
-                      {/* image */}
+                    {/* image */}
+                    {/* <div className="col-xl-6">
                       <div className="form-group mb-3 row">
                         <label className="col-lg-4 col-form-label">
                           Airlines Icon
@@ -251,7 +266,7 @@ const Airlines = () => {
                           />
                         </div>
                       </div>
-                    </div>
+                    </div> */}
                   </div>
                 </form>
               </div>

@@ -124,7 +124,7 @@ const CompanyTable = ({
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
-              defaultValue=""
+              value={size}
               name="page"
               id="page"
               className="form-select"

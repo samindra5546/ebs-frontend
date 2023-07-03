@@ -1,11 +1,11 @@
+import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
-import { useMutation } from "@tanstack/react-query";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 
 const SupplierCommissionTable = ({
   allSupplier,
@@ -139,7 +139,7 @@ const SupplierCommissionTable = ({
       <div className="d-flex gap-2 justify-content-between align-items-center">
         <div>
           <select
-            defaultValue=""
+            value={size}
             name="page"
             id="page"
             className="form-select"

@@ -212,10 +212,6 @@ const MainApp = () => {
               element: <Menus />,
             },
             {
-              path: "test",
-              element: <DndTest />,
-            },
-            {
               path: "*",
               element: <ErrorComponent />,
             },
