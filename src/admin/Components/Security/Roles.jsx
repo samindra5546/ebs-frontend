@@ -2,13 +2,13 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { AiOutlineCloseCircle } from "react-icons/ai";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
 import PageTitle from "../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import RolesTable from "./RolesTable";
-import { AiOutlineCloseCircle } from "react-icons/ai";
 
 const Roles = () => {
   const [roleId, setRoleId] = useState("");

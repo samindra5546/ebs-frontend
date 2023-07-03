@@ -2,12 +2,12 @@ import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 
 import { useMutation } from "@tanstack/react-query";
+import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError } from "../../SharedLayouts/Toaster";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
-import Swal from "sweetalert2";
-import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import { notifyError } from "../../SharedLayouts/Toaster";
 
 const BranchTable = ({
   allBranch,
@@ -154,10 +154,10 @@ const BranchTable = ({
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
-              defaultValue=""
               name="page"
               id="page"
               className="form-select"
+              value={size}
               onChange={(e) => {
                 setSize(e.target.value);
                 setPage(1);
