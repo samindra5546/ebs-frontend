@@ -1,7 +1,7 @@
 import React from "react";
 import { Table } from "react-bootstrap";
-import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 
 const CampaignTable = ({
   allCampaign,
@@ -52,28 +52,25 @@ const CampaignTable = ({
 
   return (
     <>
-      {Boolean(false) ? (
-        <div className="loader-indicator d-flex justify-content-center align-items-center">
-          <Loader />
-        </div>
-      ) : (
-        <Table responsive className="primary-table-bordered table-bordered">
-          <thead className="thead-primary">
-            <tr>
-              <th scope="col" className="text-center" style={{ width: "3%" }}>
-                SL
-              </th>
-              <th scope="col">Image</th>
-              <th scope="col">Name</th>
-              <th scope="col">Action URL</th>
-              <th scope="col">Order</th>
-              <th scope="col">Status</th>
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
-                Action
-              </th>
-            </tr>
-          </thead>
-
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "3%" }}>
+              SL
+            </th>
+            <th scope="col">Image</th>
+            <th scope="col">Name</th>
+            <th scope="col">Action URL</th>
+            <th scope="col">Order</th>
+            <th scope="col">Status</th>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              Action
+            </th>
+          </tr>
+        </thead>
+        {allCampaignLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
           <tbody>
             {new Array(10).fill(null).map((campaign, i) => (
               <tr key={i}>
@@ -110,8 +107,8 @@ const CampaignTable = ({
               </tr>
             ))}
           </tbody>
-        </Table>
-      )}
+        )}
+      </Table>
       <div className="d-flex gap-2 justify-content-between align-items-center">
         <div>
           <select

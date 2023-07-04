@@ -1,20 +1,18 @@
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
-import Loader from "../../SharedLayouts/Loader";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
-import { useMutation } from "@tanstack/react-query";
-import { deleteConfirmation } from "../../../helper/deleteConfirmation";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import Swal from "sweetalert2";
 import { DndContext, closestCenter } from "@dnd-kit/core";
-import TopAirlinesDraggableItem from "./TopAirlinesDraggableItem";
 import {
   SortableContext,
-  arrayMove,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
+import { useMutation } from "@tanstack/react-query";
+import React, { useState } from "react";
+import { Table } from "react-bootstrap";
+import Swal from "sweetalert2";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import CustomLoader from "../../SharedLayouts/CustomLoader";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import TopAirlinesDraggableItem from "./TopAirlinesDraggableItem";
 
 const TopAirlinesTable = ({
   topAirlinesData,
@@ -94,31 +92,29 @@ const TopAirlinesTable = ({
 
   return (
     <>
-      {Boolean(topAirlinesLoading) ? (
-        <div className="loader-indicator d-flex justify-content-center align-items-center">
-          <Loader />
-        </div>
-      ) : (
-        <Table responsive className="primary-table-bordered table-bordered">
-          <thead className="thead-primary">
-            <tr>
-              <th scope="col" className="text-center" style={{ width: "3%" }}>
-                Move
-              </th>
-              <th scope="col" className="text-center" style={{ width: "4%" }}>
-                SL
-              </th>
-              <th scope="col" style={{ width: "10%" }}>
-                Image
-              </th>
-              <th scope="col">Airlines Name</th>
-              <th scope="col">Status</th>
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
-                Action
-              </th>
-            </tr>
-          </thead>
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "3%" }}>
+              Move
+            </th>
+            <th scope="col" className="text-center" style={{ width: "4%" }}>
+              SL
+            </th>
+            <th scope="col" style={{ width: "10%" }}>
+              Image
+            </th>
+            <th scope="col">Airlines Name</th>
+            <th scope="col">Status</th>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              Action
+            </th>
+          </tr>
+        </thead>
 
+        {topAirlinesLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
           <tbody>
             {reorderLoading ? (
               <CustomLoader />
@@ -144,8 +140,8 @@ const TopAirlinesTable = ({
               </DndContext>
             )}
           </tbody>
-        </Table>
-      )}
+        )}
+      </Table>
     </>
   );
 };
