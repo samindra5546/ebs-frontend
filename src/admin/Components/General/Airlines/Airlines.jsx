@@ -203,6 +203,27 @@ const Airlines = () => {
                           )}
                         </div>
                       </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="isActive"
+                        >
+                          Is Payment First
+                        </label>
+                        <div className="col-lg-6">
+                          <div class="form-check form-switch">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              role="switch"
+                              id="isActive"
+                            />
+                            <label class="form-check-label" for="isActive">
+                              Is Payment First
+                            </label>
+                          </div>
+                        </div>
+                      </div>
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
                           {!airlineUpdate?.id ? (

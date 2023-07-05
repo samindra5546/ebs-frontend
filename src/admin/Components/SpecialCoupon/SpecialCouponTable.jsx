@@ -18,6 +18,7 @@ const SpecialCouponTable = ({
   refetch,
 }) => {
   const [couponId, setCouponId] = useState("");
+  const [open, setOpen] = useState(false)
 
   // coupon Delete mutation
   const { mutate: couponDeleteMutate, isLoading: couponDeleteLoading } =

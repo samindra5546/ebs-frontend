@@ -330,11 +330,12 @@ const Users = () => {
                           Status
                         </label>
                         <div className="col-lg-6">
-                          <div className="form-check">
+                          <div className="form-check form-switch">
                             <input
                               id="isActive"
                               className="form-check-input"
                               type="checkbox"
+                              role="switch"
                               {...register("isActive")}
                             />
                             <label
@@ -359,11 +360,12 @@ const Users = () => {
                           Is Super Admin
                         </label>
                         <div className="col-lg-6">
-                          <div className="form-check">
+                          <div className="form-check form-switch">
                             <input
                               id="isSuperAdmin"
                               className="form-check-input"
                               type="checkbox"
+                              role="switch"
                               {...register("isSuperAdmin")}
                             />
                             <label
