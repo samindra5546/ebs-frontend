@@ -180,8 +180,7 @@ const Banner = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {/* {airlineId ? "Update" : "Add"} Airline */}
-                Create Banner
+                {bannerId ? "Update" : "Create"} Banner
               </h4>
             </div>
             <div className="card-body">
@@ -252,9 +251,10 @@ const Banner = () => {
                           Status
                         </label>
                         <div className="col-lg-6">
-                          <div className="form-check">
+                          <div className="form-check form-switch">
                             <input
                               id="isActive"
+                              role="switch"
                               className="form-check-input"
                               type="checkbox"
                               defaultChecked={true}
