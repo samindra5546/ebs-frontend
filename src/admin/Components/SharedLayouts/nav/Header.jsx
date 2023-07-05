@@ -182,16 +182,11 @@ const Header = ({ onNote }) => {
                   <ul className=""></ul>
                 </div>
                 <ul>
-                  <Dropdown
-                    as="li"
-                    className="nav-item dropdown header-profile"
-                  >
+                  <Dropdown className="nav-item dropdown header-profile">
                     <Dropdown.Toggle
-                      variant=""
-                      as="a"
+                      variant="none"
                       className="nav-link i-false c-pointer"
                     >
-                      {/* <img src={profile} width={20} alt="" /> */}
                       <FaUserAlt className="" />
                     </Dropdown.Toggle>
                     <Dropdown.Menu
