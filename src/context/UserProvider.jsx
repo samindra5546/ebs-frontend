@@ -22,7 +22,7 @@ const UserProvider = ({ children }) => {
     // states
     userData,
     userLoading,
-    userFound: Boolean(!userLoading && !!userData?.id),
+    userFound: Boolean(!userLoading),
 
     // methods
     userRefetch,
