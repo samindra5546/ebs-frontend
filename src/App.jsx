@@ -5,13 +5,17 @@ import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
-import DndTest from "./admin/Components/General/DND/DndTest";
 
 const ChangePassword = lazy(() => import("./admin/Pages/Auth/ChangePassword"));
 const Menus = lazy(() => import("./admin/Components/Configuration/Menu/Menus"));
 const Coupon = lazy(() => import("./admin/Components/Coupon/Coupon"));
 const CurrencyConversion = lazy(() =>
   import("./admin/Components/Currency Conversion/CurrencyConversion")
+);
+const BookingRestrictions = lazy(() =>
+  import(
+    "./admin/Components/Restrictions/BookingRestrictions/BookingRestrictions"
+  )
 );
 const DefaultMarkup = lazy(() =>
   import("./admin/Components/Markup/Default Markup/DefaultMarkup")
@@ -210,6 +214,10 @@ const MainApp = () => {
             {
               path: "menu",
               element: <Menus />,
+            },
+            {
+              path: "booking-restrictions",
+              element: <BookingRestrictions />,
             },
             {
               path: "*",
