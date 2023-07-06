@@ -7,6 +7,7 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError } from "../../SharedLayouts/Toaster";
 
 const SupplierTypeTable = ({
@@ -53,28 +54,27 @@ const SupplierTypeTable = ({
 
   return (
     <>
-      {Boolean(dataLoading) ? (
-        <Loader />
-      ) : (
-        <Fragment>
-          <Table responsive className="primary-table-bordered table-bordered">
-            <thead className="thead-primary">
-              <tr>
-                <th scope="col" className="text-center" style={{ width: "3%" }}>
-                  SL
-                </th>
-                <th scope="col" className="w-25">
-                  Name
-                </th>
-                <th scope="col" className="w-25">
-                  Description
-                </th>
-                <th scope="col" className="text-center" style={{ width: "5%" }}>
-                  Action
-                </th>
-              </tr>
-            </thead>
-
+      <Fragment>
+        <Table responsive className="primary-table-bordered table-bordered">
+          <thead className="thead-primary">
+            <tr>
+              <th scope="col" className="text-center" style={{ width: "3%" }}>
+                SL
+              </th>
+              <th scope="col" className="w-25">
+                Name
+              </th>
+              <th scope="col" className="w-25">
+                Description
+              </th>
+              <th scope="col" className="text-center" style={{ width: "5%" }}>
+                Action
+              </th>
+            </tr>
+          </thead>
+          {dataLoading ? (
+            <TableLoaderSkeleton rowCount={size} />
+          ) : (
             <tbody>
               {data?.data?.legth === 0 && (
                 <tr>
@@ -119,33 +119,33 @@ const SupplierTypeTable = ({
                 );
               })}
             </tbody>
-          </Table>
-          <div className="d-flex gap-2 justify-content-between align-items-center">
-            <div>
-              <select
-                value={size}
-                name="page"
-                id="page"
-                className="form-select"
-                onChange={(e) => {
-                  setSize(e.target.value);
-                  setPage(1);
-                }}
-              >
-                <option value={10}>10</option>
-                <option value={20}>20</option>
-                <option value={50}>50</option>
-                <option value={100}>100</option>
-              </select>
-            </div>
-            <ReactPagination
-              currentPage={page}
-              setCurrentPage={setPage}
-              totalPages={data?.totalPages}
-            />
+          )}
+        </Table>
+        <div className="d-flex gap-2 justify-content-between align-items-center">
+          <div>
+            <select
+              value={size}
+              name="page"
+              id="page"
+              className="form-select"
+              onChange={(e) => {
+                setSize(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
           </div>
-        </Fragment>
-      )}
+          <ReactPagination
+            currentPage={page}
+            setCurrentPage={setPage}
+            totalPages={data?.totalPages}
+          />
+        </div>
+      </Fragment>
     </>
   );
 };

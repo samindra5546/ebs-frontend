@@ -6,6 +6,7 @@ import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../helper/deleteConfirmation";
 import Loader from "../SharedLayouts/Loader";
 import ReactPagination from "../SharedLayouts/ReactPagination";
+import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
 import { notifyError } from "../SharedLayouts/Toaster";
 
 const RolesTable = ({
@@ -56,24 +57,24 @@ const RolesTable = ({
 
   return (
     <>
-      {Boolean(allRolesLoading) ? (
-        <Loader allRolesLoading />
-      ) : (
-        <Table responsive className="primary-table-bordered table-bordered">
-          <thead className="thead-primary">
-            <tr>
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
-                SL
-              </th>
-              <th scope="col" className="w-50">
-                Role Name
-              </th>
-              <th scope="col" className="text-center" style={{ width: "7%" }}>
-                Action
-              </th>
-            </tr>
-          </thead>
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              SL
+            </th>
+            <th scope="col" className="w-50">
+              Role Name
+            </th>
+            <th scope="col" className="text-center" style={{ width: "7%" }}>
+              Action
+            </th>
+          </tr>
+        </thead>
 
+        {allRolesLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
           <tbody>
             {allRoles?.data?.length === 0 && (
               <tr>
@@ -116,8 +117,8 @@ const RolesTable = ({
               );
             })}
           </tbody>
-        </Table>
-      )}
+        )}
+      </Table>
       {allRoles?.data?.length > 0 && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>

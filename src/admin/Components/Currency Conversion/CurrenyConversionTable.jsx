@@ -1,11 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
+import { Table } from "react-bootstrap";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import ConfirmModal from "../SharedLayouts/ConfirmModal";
 import Loader from "../SharedLayouts/Loader";
-import { Table } from "react-bootstrap";
 import ReactPagination from "../SharedLayouts/ReactPagination";
+import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
+import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 
 const CurrenyConversionTable = ({
   allCurrencyCon,
@@ -66,30 +67,29 @@ const CurrenyConversionTable = ({
             mutate={currencyConvDeleteMutate}
           />
         )}
-        {Boolean(allCurrencyConversionLoading) ? (
-          <Loader allCurrencyConversionLoading />
-        ) : (
-          <Table responsive className="primary-table-bordered table-bordered">
-            <thead className="thead-primary">
-              <tr>
-                <th scope="col" className="text-center" style={{ width: "3%" }}>
-                  SL
-                </th>
-                <th scope="col" className="w-25">
-                  From Currency
-                </th>
-                <th scope="col" className="w-25">
-                  To Currency
-                </th>
-                <th scope="col" className="w-25">
-                  Rate
-                </th>
-                <th scope="col" className="text-center" style={{ width: "5%" }}>
-                  Action
-                </th>
-              </tr>
-            </thead>
-
+        <Table responsive className="primary-table-bordered table-bordered">
+          <thead className="thead-primary">
+            <tr>
+              <th scope="col" className="text-center" style={{ width: "3%" }}>
+                SL
+              </th>
+              <th scope="col" className="w-25">
+                From Currency
+              </th>
+              <th scope="col" className="w-25">
+                To Currency
+              </th>
+              <th scope="col" className="w-25">
+                Rate
+              </th>
+              <th scope="col" className="text-center" style={{ width: "5%" }}>
+                Action
+              </th>
+            </tr>
+          </thead>
+          {allCurrencyConversionLoading ? (
+            <TableLoaderSkeleton rowCount={size} />
+          ) : (
             <tbody>
               {allCurrencyCon?.data?.data?.map(
                 ({ fromCurrency, toCurrency, rate, id: service_id }, idx) => (
@@ -129,8 +129,8 @@ const CurrenyConversionTable = ({
                 )
               )}
             </tbody>
-          </Table>
-        )}
+          )}
+        </Table>
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select

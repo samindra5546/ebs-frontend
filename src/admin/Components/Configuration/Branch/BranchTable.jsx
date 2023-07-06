@@ -7,6 +7,7 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError } from "../../SharedLayouts/Toaster";
 
 const BranchTable = ({
@@ -53,42 +54,42 @@ const BranchTable = ({
 
   return (
     <>
-      {Boolean(allBranchLoading) ? (
-        <Loader allBranchLoading />
-      ) : (
-        <Table responsive className="primary-table-bordered table-bordered">
-          <thead className="thead-primary">
-            <tr>
-              <th scope="col" className="text-center" style={{ width: "3%" }}>
-                SL
-              </th>
-              <th scope="col" className="w-25">
-                Branch Name
-              </th>
-              <th scope="col" className="w-25">
-                Company Name
-              </th>
-              <th scope="col" className="w-25">
-                Email
-              </th>
-              <th scope="col" className="w-25">
-                Contact Number
-              </th>
-              <th scope="col" className="w-25">
-                Facebook
-              </th>
-              <th scope="col" className="w-25">
-                Instagram
-              </th>
-              <th scope="col" className="w-25">
-                Youtube
-              </th>
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
-                Action
-              </th>
-            </tr>
-          </thead>
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "3%" }}>
+              SL
+            </th>
+            <th scope="col" className="w-25">
+              Branch Name
+            </th>
+            <th scope="col" className="w-25">
+              Company Name
+            </th>
+            <th scope="col" className="w-25">
+              Email
+            </th>
+            <th scope="col" className="w-25">
+              Contact Number
+            </th>
+            <th scope="col" className="w-25">
+              Facebook
+            </th>
+            <th scope="col" className="w-25">
+              Instagram
+            </th>
+            <th scope="col" className="w-25">
+              Youtube
+            </th>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              Action
+            </th>
+          </tr>
+        </thead>
 
+        {allBranchLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
           <tbody>
             {allBranch?.data?.data?.length === 0 && (
               <tr>
@@ -148,8 +149,8 @@ const BranchTable = ({
               );
             })}
           </tbody>
-        </Table>
-      )}
+        )}
+      </Table>
       {allBranch?.data?.data?.length > 0 && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>

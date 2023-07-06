@@ -1,11 +1,12 @@
-import React, { useState } from "react";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
 import { useMutation } from "@tanstack/react-query";
+import React, { useState } from "react";
+import { Table } from "react-bootstrap";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import Loader from "../../SharedLayouts/Loader";
-import { Table } from "react-bootstrap";
+import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 
 const PaymentMethodTypeTable = ({
   allPaymentMethodTypes,
@@ -66,24 +67,23 @@ const PaymentMethodTypeTable = ({
           mutate={paymentDeleteMutate}
         />
       )}
-      {Boolean(allPaymentMethodTypesLoading) ? (
-        <Loader allPaymentMethodTypesLoading />
-      ) : (
-        <Table responsive className="primary-table-bordered table-bordered">
-          <thead className="thead-primary">
-            <tr>
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
-                SL
-              </th>
-              <th scope="col" className="w-50">
-                Payment Method Type
-              </th>
-              <th scope="col" className="text-center" style={{ width: "7%" }}>
-                Action
-              </th>
-            </tr>
-          </thead>
-
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              SL
+            </th>
+            <th scope="col" className="w-50">
+              Payment Method Type
+            </th>
+            <th scope="col" className="text-center" style={{ width: "7%" }}>
+              Action
+            </th>
+          </tr>
+        </thead>
+        {allPaymentMethodTypesLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
           <tbody>
             {allPaymentMethodTypes?.data?.data?.map(
               ({ roleName, roleId: role_id }, idx) => (
@@ -120,8 +120,8 @@ const PaymentMethodTypeTable = ({
               )
             )}
           </tbody>
-        </Table>
-      )}
+        )}
+      </Table>
       <div className="d-flex gap-2 justify-content-between align-items-center">
         <div>
           <select
