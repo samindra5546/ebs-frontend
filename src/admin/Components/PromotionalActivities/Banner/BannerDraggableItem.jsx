@@ -57,8 +57,10 @@ const BannerDraggableItem = ({
       <td {...attributes} {...listeners}>
         {bannerItem?.name}
       </td>
-      <td {...attributes} {...listeners}>
-        {bannerItem?.action}
+      <td>
+        <a href={bannerItem?.action} target="_blank" rel="noreferrer">
+          {bannerItem?.action}
+        </a>
       </td>
 
       <td {...attributes} {...listeners}>
