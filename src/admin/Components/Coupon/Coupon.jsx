@@ -84,6 +84,7 @@ const Coupon = () => {
         .required("Email is required"),
       discountType: yup.string().required("Discount Type is required"),
       discountAmount: yup.string().required("Discount Amount is required"),
+      description: yup.string().required("Description is required"),
       validFrom: yup.string().required("Valid From is required"),
       validTo: yup.string().required("Valid To is required"),
     })
@@ -298,6 +299,32 @@ const Coupon = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
+                          htmlFor="val-description"
+                        >
+                          Description
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <textarea
+                            className="form-txtarea form-control"
+                            id="val-description"
+                            name="val-description"
+                            rows="6"
+                            placeholder="Enter description"
+                            {...register("description")}
+                          ></textarea>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.description?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-xl-6">
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
                           htmlFor="val-discountType"
                         >
                           Discount Type
@@ -349,8 +376,6 @@ const Coupon = () => {
                           )}
                         </div>
                       </div>
-                    </div>
-                    <div className="col-xl-6">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"

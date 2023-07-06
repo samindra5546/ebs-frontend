@@ -3,6 +3,7 @@ import "./scss/main.scss";
 import { lazy } from "@loadable/component";
 import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import SpecialCoupon from "./admin/Components/SpecialCoupon/SpecialCoupon";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
 
@@ -216,6 +217,10 @@ const MainApp = () => {
             {
               path: "menu",
               element: <Menus />,
+            },
+            {
+              path: "special-coupon",
+              element: <SpecialCoupon />,
             },
             {
               path: "booking-restrictions",
