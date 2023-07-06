@@ -36,13 +36,15 @@ const Supplier = lazy(() =>
   import("./admin/Components/Suppliers/Supplier/Supplier")
 );
 const SupplierCommission = lazy(() =>
-  import("./admin/Components/Suppliers/SupplierCommission/SupplierCommission")
+  import(
+    "./admin/Components/Suppliers/SupplierCommission/DefaultSupplierCommission"
+  )
 );
 
 //outlets
 const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
 // const MainOutlets = lazy(() => import("./admin/Outlets/MainOutlets"));
-const PrivateOutlets = lazy(() => import("./admin/Outlets/AppOutlets"));
+// const PrivateOutlets = lazy(() => import("./admin/Outlets/AppOutlets"));
 
 // auth
 const Login = lazy(() => import("./admin/Pages/Auth/Login"));

@@ -8,7 +8,7 @@ import ReactPagination from "../../SharedLayouts/ReactPagination";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 
-const SupplierCommissionTable = ({
+const DefaultSupplierCommissionTable = ({
   allSupplier,
   page,
   setPage,
@@ -155,6 +155,7 @@ const SupplierCommissionTable = ({
             <option value={100}>100</option>
           </select>
         </div>
+
         <ReactPagination
           currentPage={page}
           setCurrentPage={setPage}
@@ -165,4 +166,4 @@ const SupplierCommissionTable = ({
   );
 };
 
-export default SupplierCommissionTable;
+export default DefaultSupplierCommissionTable;
