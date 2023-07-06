@@ -46,7 +46,6 @@ const SideBar = () => {
   //   }
   // }, [menuData]);
 
-
   return (
     <div
       className={`deznav  border-right ${iconHover} ${
@@ -64,7 +63,7 @@ const SideBar = () => {
     >
       <PerfectScrollbar className="deznav-scroll">
         <ul className="metismenu" id="menu">
-          <li className={"mm-show"}>
+          <li className={"mm-show " + (pathname === "/" ? "mm-active" : "")}>
             <NavLink to={"/"}>
               <i className="material-icons">grid_view</i>
               <span className="nav-text">Dashboard</span>

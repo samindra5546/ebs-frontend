@@ -1,0 +1,16 @@
+.select__control {
+  .select__multi {
+    &-value {
+      border-radius: 5px;
+
+      &__label {
+        font-size: 0.8rem;
+      }
+    }
+  }
+
+  .select__value-container {
+    max-height: 130px;
+    overflow-y: auto;
+  }
+}

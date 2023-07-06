@@ -1,15 +1,15 @@
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "react-toastify";
+import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import SupplierCommissionTable from "./SupplierCommissionTable";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import SupplierCommissionTable from "./DefaultSupplierCommissionTable";
 
-const SupplierCommission = () => {
+const DefaultSupplierCommission = () => {
   const suppliersType = [
     { id: 1, name: "GDS" },
     { id: 2, name: "Direct Connect" },
@@ -229,9 +229,8 @@ const SupplierCommission = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Supplier Commission"
+        activeMenu="Default Supplier Commission"
         motherMenu="Suppliers"
-        pageContent="Supplier Commission"
       />
 
       <div className="row">
@@ -461,4 +460,4 @@ const SupplierCommission = () => {
   );
 };
 
-export default SupplierCommission;
+export default DefaultSupplierCommission;

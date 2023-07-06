@@ -1045,6 +1045,11 @@ $pagination-transition: color 0.15s ease-in-out,
 $pagination-border-radius-sm: $border-radius-sm !default;
 $pagination-border-radius-lg: $border-radius-lg !default;
 
+// Placeholders
+
+$placeholder-opacity-max: 0.5 !default;
+$placeholder-opacity-min: 0.2 !default;
+
 // Cards
 
 $card-spacer-y: $spacer !default;

@@ -6,6 +6,7 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError } from "../../SharedLayouts/Toaster";
 
 const UserTable = ({
@@ -87,36 +88,36 @@ const UserTable = ({
 
   return (
     <>
-      {Boolean(allUserLoading) ? (
-        <Loader allUserLoading />
-      ) : (
-        <Table responsive className="primary-table-bordered table-bordered">
-          <thead className="thead-primary">
-            <tr>
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
-                SL
-              </th>
-              <th scope="col" className="">
-                User Name
-              </th>
-              <th scope="col" className="">
-                User Email
-              </th>
-              <th scope="col" className="">
-                User Role
-              </th>
-              <th scope="col" className="">
-                Status
-              </th>
-              <th scope="col" className="">
-                Super Admin
-              </th>
-              <th scope="col" className="text-center" style={{ width: "10%" }}>
-                Action
-              </th>
-            </tr>
-          </thead>
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              SL
+            </th>
+            <th scope="col" className="">
+              User Name
+            </th>
+            <th scope="col" className="">
+              User Email
+            </th>
+            <th scope="col" className="">
+              User Role
+            </th>
+            <th scope="col" className="">
+              Status
+            </th>
+            <th scope="col" className="">
+              Super Admin
+            </th>
+            <th scope="col" className="text-center" style={{ width: "10%" }}>
+              Action
+            </th>
+          </tr>
+        </thead>
 
+        {allUserLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
           <tbody>
             {allUsers?.data?.length === 0 && (
               <tr>
@@ -198,8 +199,8 @@ const UserTable = ({
               );
             })}
           </tbody>
-        </Table>
-      )}
+        )}
+      </Table>
       {allUsers?.data?.length > 0 && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>

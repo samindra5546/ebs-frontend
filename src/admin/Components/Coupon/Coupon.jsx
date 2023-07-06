@@ -262,24 +262,6 @@ const Coupon = () => {
                             classNamePrefix="select"
                             placeholder="Select Payment Method Type"
                           />
-                          {/* <select
-                            className="form-select"
-                            id="val-paymentMethodType"
-                            name="val-paymentMethodType"
-                            defaultValue={singleCoupon.roleId}
-                          >
-                            <option value={""}>
-                              Please Select Payment Method Type
-                            </option>
-                            {paymentMethodType?.map(({ name, id }) => (
-                              <option
-                                value={id}
-                                key={id}
-                              >
-                                {name}
-                              </option>
-                            ))}
-                          </select> */}
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
