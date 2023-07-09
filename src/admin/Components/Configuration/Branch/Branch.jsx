@@ -1,14 +1,14 @@
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { toast } from "react-toastify";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import BranchTable from "./BranchTable";
 import { AiOutlineCloseCircle } from "react-icons/ai";
+import { toast } from "react-toastify";
+import * as yup from "yup";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import PageTitle from "../../SharedLayouts/PageTitle";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import BranchTable from "./BranchTable";
 
 const Branch = () => {
   const [branchId, setBranchId] = useState("");
@@ -40,37 +40,35 @@ const Branch = () => {
   );
 
   //getting Organization
-  const {
-    isLoading: allOrganizationLoading,
-    data: { data: organiazation = [] } = {},
-  } = useQuery(
+  const { data: { data: organiazation = [] } = {} } = useQuery(
     [`/api/Organization/DropdownForOrganizations`],
 
     {
       cacheTime: 0,
-      onSuccess: (res = []) => {
-        toast.error(res.message);
-      },
       onError: (error) => {
         toast.error(error.response.data.message);
       },
     }
   );
   //getting company
-  const { isLoading: allCompanyLoading, data: { data: company = [] } = {} } =
-    useQuery(
-      [`/api/Company/DropdownForCompaniesByOrganizationId/${orgId}`, orgId],
-      {
-        enabled: !!orgId,
-        onSuccess: () => {},
-        onError: (error) => {
-          toast.error(error.response.data.message);
-        },
-      }
-    );
+  const { data: { data: company = [] } = {} } = useQuery(
+    [`/api/Company/DropdownForCompaniesByOrganizationId/${orgId}`, orgId],
+    {
+      enabled: !!orgId,
+      onError: (error) => {
+        toast.error(error.response.data.message);
+      },
+      onSuccess: () => {
+        setTimeout(() => {
+          if (!!singleBranch?.companyId) {
+            setValue("companyId", `${singleBranch?.companyId}`);
+          }
+        }, 0);
+      },
+    }
+  );
 
   //branch create validation schema
-  let organiazationData = organiazation?.map((item = {}) => `${item?.id}`);
   let companyData = company?.map((item = {}) => `${item?.id}`);
   const branch_schema = yup
     .object({
@@ -179,11 +177,8 @@ const Branch = () => {
       });
     }
   };
-  // service update handler
-  const branchUpdateHandler = (data) => {
-    clearErrors();
-    setBranchId(data?.id);
-    setSingleBranch(data);
+
+  const setFormValues = (data) => {
     setOrgId(data?.organizationId);
     setValue("name", data?.name);
     setValue("organizationId", `${data?.organizationId}`);
@@ -193,6 +188,7 @@ const Branch = () => {
     setValue("facebookUrl", `${data?.facebookUrl}`);
     setValue("instagramUrl", `${data?.instagramUrl}`);
     setValue("youTubeUrl", `${data?.youTubeUrl}`);
+
     setFocus("name");
     window.scrollTo({
       behavior: "smooth",
@@ -200,17 +196,12 @@ const Branch = () => {
     });
   };
 
-  const singleUpdate = (data) => {
-    setOrgId(data?.organizationId);
-    setValue("name", data.name);
-    setValue("organizationId", `${data.organizationId}`);
-    setValue("companyId", `${data.companyId}`);
-    setValue("email", `${data.email}`);
-    setValue("contactnumber", `${data.contactnumber}`);
-    setValue("facebookUrl", `${data.facebookUrl}`);
-    setValue("instagramUrl", `${data.instagramUrl}`);
-    setValue("youTubeUrl", `${data.youTubeUrl}`);
-    setFocus("name");
+  // service update handler
+  const branchUpdateHandler = (data) => {
+    reset();
+    setBranchId(data?.id);
+    setSingleBranch(data);
+    setFormValues(data);
   };
 
   //search handler
@@ -287,7 +278,6 @@ const Branch = () => {
                             className="form-select"
                             id="val-skill"
                             name="val-skill"
-                            defaultValue={singleBranch?.organizationId}
                             {...register("organizationId")}
                             onChange={(e) => setOrgId(e.target.value)}
                           >
@@ -315,7 +305,6 @@ const Branch = () => {
                             className="form-select"
                             id="val-skill"
                             name="val-skill"
-                            defaultValue={singleBranch?.companyId}
                             {...register("companyId")}
                           >
                             <option value={""} hidden>
@@ -477,7 +466,7 @@ const Branch = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                singleUpdate(singleBranch);
+                                setFormValues(singleBranch);
                               }}
                               className="btn btn-info"
                             >

@@ -166,10 +166,11 @@ const MenuActionModal = ({
               <span className="text-danger">&nbsp;*</span>
             </label>
             <div className="col-lg-7">
-              <div className="form-check">
+              <div className="form-check form-switch">
                 <input
                   id="val-isLeaf"
                   className="form-check-input"
+                  role="switch"
                   type="checkbox"
                   {...register("isLeaf")}
                 />

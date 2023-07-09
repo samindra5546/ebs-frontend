@@ -1,13 +1,13 @@
+import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
-import { useMutation } from "@tanstack/react-query";
+import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import ConfirmModal from "../../SharedLayouts/ConfirmModal";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
-import { deleteConfirmation } from "../../../helper/deleteConfirmation";
-import Swal from "sweetalert2";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { notifyError } from "../../SharedLayouts/Toaster";
 
 const SupplierTable = ({
   allSupplier,
@@ -53,31 +53,31 @@ const SupplierTable = ({
 
   return (
     <>
-      {Boolean(allSupplierLoading) ? (
-        <Loader allSupplierLoading />
-      ) : (
-        <Table responsive className="primary-table-bordered table-bordered">
-          <thead className="thead-primary">
-            <tr>
-              <th scope="col" className="text-center" style={{ width: "3%" }}>
-                SL
-              </th>
-              <th scope="col">Supplier Name</th>
-              <th scope="col">Type</th>
-              <th scope="col">Currency</th>
-              <th scope="col">Description</th>
-              <th scope="col">Code</th>
-              <th scope="col">Short Code</th>
-              <th scope="col" className="text-center">
-                Color
-              </th>
-              <th scope="col">Status</th>
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
-                Action
-              </th>
-            </tr>
-          </thead>
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "3%" }}>
+              SL
+            </th>
+            <th scope="col">Supplier Name</th>
+            <th scope="col">Type</th>
+            <th scope="col">Currency</th>
+            <th scope="col">Description</th>
+            <th scope="col">Code</th>
+            <th scope="col">Short Code</th>
+            <th scope="col" className="text-center">
+              Color
+            </th>
+            <th scope="col">Status</th>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              Action
+            </th>
+          </tr>
+        </thead>
 
+        {allSupplierLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
           <tbody>
             {allSupplier?.data?.data?.length === 0 && (
               <tr>
@@ -159,13 +159,13 @@ const SupplierTable = ({
               );
             })}
           </tbody>
-        </Table>
-      )}
+        )}
+      </Table>
       {allSupplier?.data?.data?.length > 0 && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
-              defaultValue=""
+              value={size}
               name="page"
               id="page"
               className="form-select"

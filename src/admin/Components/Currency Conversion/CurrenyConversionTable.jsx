@@ -1,14 +1,17 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
+import { Table } from "react-bootstrap";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import ConfirmModal from "../SharedLayouts/ConfirmModal";
 import Loader from "../SharedLayouts/Loader";
-import { Table } from "react-bootstrap";
 import ReactPagination from "../SharedLayouts/ReactPagination";
+import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
+import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import { deleteConfirmation } from "../../helper/deleteConfirmation";
+import Swal from "sweetalert2";
 
 const CurrenyConversionTable = ({
-  allCurrencyCon,
+  allCurrencyConversionData,
   allCurrencyConversionLoading,
   page,
   setPage,
@@ -27,114 +30,118 @@ const CurrenyConversionTable = ({
   } = useMutation(
     (payload) =>
       globalAxiosInstance.delete(
-        `/api/Service/Delete?ServiceId=${currencyConvId}`
+        `/api/CurrencyConversion/Delete/${currencyConvId}`
       ),
-
     {
-      enabled: !!currencyConvId,
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        Swal.fire("Deleted!", `${response.data.message}`, "success");
+        refetch();
       },
       onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+        notifyError(errors.data.message);
       },
     }
   );
+
   const currencyConvDeleteHandler = (id) => {
-    // eslint-disable-next-line no-restricted-globals
-    // const confirmed = confirm("Are you sure to delete?");
-    setOpen(true);
     if (id) {
-      setCurrencyConvId(id);
-    } else {
-      setCurrencyConvId("");
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setCurrencyConvId(id);
+          currencyConvDeleteMutate();
+        }
+      });
     }
   };
   return (
     <div>
       <>
-        {open && (
-          <ConfirmModal
-            msg={"Are you sure to delete this?"}
-            setOpen={setOpen}
-            mutate={currencyConvDeleteMutate}
-          />
-        )}
-        {Boolean(allCurrencyConversionLoading) ? (
-          <Loader allCurrencyConversionLoading />
-        ) : (
-          <Table responsive className="primary-table-bordered table-bordered">
-            <thead className="thead-primary">
-              <tr>
-                <th scope="col" className="text-center" style={{ width: "3%" }}>
-                  SL
-                </th>
-                <th scope="col" className="w-25">
-                  From Currency
-                </th>
-                <th scope="col" className="w-25">
-                  To Currency
-                </th>
-                <th scope="col" className="w-25">
-                  Rate
-                </th>
-                <th scope="col" className="text-center" style={{ width: "5%" }}>
-                  Action
-                </th>
-              </tr>
-            </thead>
-
+        <Table responsive className="primary-table-bordered table-bordered">
+          <thead className="thead-primary">
+            <tr>
+              <th scope="col" className="text-center" style={{ width: "3%" }}>
+                SL
+              </th>
+              <th scope="col" className="w-25">
+                From Currency
+              </th>
+              <th scope="col" className="w-25">
+                To Currency
+              </th>
+              <th scope="col" className="w-25">
+                Rate
+              </th>
+              <th scope="col" className="text-center" style={{ width: "5%" }}>
+                Action
+              </th>
+            </tr>
+          </thead>
+          {allCurrencyConversionLoading ? (
+            <TableLoaderSkeleton rowCount={size} />
+          ) : (
             <tbody>
-              {allCurrencyCon?.data?.data?.map(
-                ({ fromCurrency, toCurrency, rate, id: service_id }, idx) => (
-                  <tr key={idx}>
-                    <th className="text-center">
-                      {(page - 1) * size + (idx + 1)}
-                    </th>
-                    <td>{fromCurrency}</td>
-                    <td>{toCurrency}</td>
-                    <td>{rate}</td>
-                    <td>
-                      <div className="d-flex gap-1 justify-content-center">
-                        <button
-                          onClick={() => currencyConvUpdateHandler(service_id)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
-                          <i className="fas fa-pencil-alt"></i>
-                        </button>
-                        {Boolean(
-                          currencyConvDeleteLoading &&
-                            currencyConvId === service_id
-                        ) ? (
-                          <Loader roleDeleteLoading />
-                        ) : (
+              {Boolean(allCurrencyConversionData?.data?.data.length) ? (
+                allCurrencyConversionData?.data?.data?.map(
+                  (
+                    {
+                      fromCurrencyName,
+                      toCurrencyName,
+                      rate,
+                      id: currencyConId,
+                    },
+                    idx
+                  ) => (
+                    <tr key={idx}>
+                      <th className="text-center">
+                        {(page - 1) * size + (idx + 1)}
+                      </th>
+                      <td>{fromCurrencyName}</td>
+                      <td>{toCurrencyName}</td>
+                      <td>{rate}</td>
+                      <td>
+                        <div className="d-flex gap-1 justify-content-center">
                           <button
-                            className="btn btn-danger shadow btn-xs sharp"
-                            onClick={() => {
-                              currencyConvDeleteHandler(service_id);
-                            }}
+                            onClick={() =>
+                              currencyConvUpdateHandler(currencyConId)
+                            }
+                            className="btn btn-primary shadow btn-xs sharp me-1"
                           >
-                            <i className="fa fa-trash"></i>
+                            <i className="fas fa-pencil-alt"></i>
                           </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
+                          {Boolean(
+                            currencyConvDeleteLoading &&
+                              currencyConvId === currencyConId
+                          ) ? (
+                            <Loader />
+                          ) : (
+                            <button
+                              className="btn btn-danger shadow btn-xs sharp"
+                              onClick={() => {
+                                currencyConvDeleteHandler(currencyConId);
+                              }}
+                            >
+                              <i className="fa fa-trash"></i>
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )
                 )
+              ) : (
+                <tr>
+                  <td colSpan={4} className="text-center text-danger ">
+                    No data found
+                  </td>
+                </tr>
               )}
             </tbody>
-          </Table>
-        )}
+          )}
+        </Table>
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
-              defaultValue=""
+              value={size}
               name="page"
               id="page"
               className="form-select"
@@ -152,7 +159,7 @@ const CurrenyConversionTable = ({
           <ReactPagination
             currentPage={page}
             setCurrentPage={setPage}
-            totalPages={allCurrencyCon?.data?.totalPages}
+            totalPages={allCurrencyConversionData?.data?.totalPages}
           />
         </div>
       </>

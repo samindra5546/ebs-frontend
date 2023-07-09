@@ -1,11 +1,12 @@
-import React, { useState } from "react";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { useMutation } from "@tanstack/react-query";
+import React, { useState } from "react";
+import { Table } from "react-bootstrap";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import Loader from "../../SharedLayouts/Loader";
-import { Table } from "react-bootstrap";
+import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 
 const DefaultMarkupTable = ({
   allMarkUp,
@@ -63,36 +64,35 @@ const DefaultMarkupTable = ({
           mutate={serviceDeleteMutate}
         />
       )}
-      {Boolean(allDefaultMarkUpLoading) ? (
-        <Loader allDefaultMarkUpLoading />
-      ) : (
-        <Table responsive className="primary-table-bordered table-bordered">
-          <thead className="thead-primary">
-            <tr>
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
-                SL
-              </th>
-              <th scope="col" className="">
-                Supplier Name
-              </th>
-              <th scope="col" className="">
-                Mark Up Type
-              </th>
-              <th scope="col" className="">
-                Mark Up Amount
-              </th>
-              <th scope="col" className="">
-                Discount Type
-              </th>
-              <th scope="col" className="">
-                Discount Amount
-              </th>
-              <th scope="col" className="text-center" style={{ width: "7%" }}>
-                Action
-              </th>
-            </tr>
-          </thead>
-
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              SL
+            </th>
+            <th scope="col" className="">
+              Supplier Name
+            </th>
+            <th scope="col" className="">
+              Mark Up Type
+            </th>
+            <th scope="col" className="">
+              Mark Up Amount
+            </th>
+            <th scope="col" className="">
+              Discount Type
+            </th>
+            <th scope="col" className="">
+              Discount Amount
+            </th>
+            <th scope="col" className="text-center" style={{ width: "7%" }}>
+              Action
+            </th>
+          </tr>
+        </thead>
+        {allDefaultMarkUpLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
           <tbody>
             {allMarkUp?.data?.data?.map(
               (
@@ -141,12 +141,12 @@ const DefaultMarkupTable = ({
               )
             )}
           </tbody>
-        </Table>
-      )}
+        )}
+      </Table>
       <div className="d-flex gap-2 justify-content-between align-items-center">
         <div>
           <select
-            defaultValue=""
+            value={size}
             name="page"
             id="page"
             className="form-select"

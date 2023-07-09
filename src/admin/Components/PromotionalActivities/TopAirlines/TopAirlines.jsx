@@ -241,10 +241,11 @@ const TopAirlines = () => {
                           Status
                         </label>
                         <div className="col-lg-6">
-                          <div className="form-check">
+                          <div className="form-check form-switch">
                             <input
                               id="isActive"
                               className="form-check-input"
+                              role="switch"
                               type="checkbox"
                               defaultChecked={true}
                               {...register("isActive")}

@@ -1,24 +1,17 @@
 import { useMutation } from "@tanstack/react-query";
-import React, { useState } from "react";
+import React from "react";
 import { Table } from "react-bootstrap";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 
 const RoleWiseMenuTable = ({
   allMenu,
-  page,
-  setPage,
-  size,
-  setSize,
-  allMenuLoading,
   refetch,
   menuDispatch,
   menus,
   roleId,
   serviceId,
 }) => {
-  const [open, setOpen] = useState(false);
-
   const remainMenuList = menus?.filter(
     (menu) => menu.isAdd || menu.isUpdate || menu.isView || menu.isDelete
   );
@@ -74,9 +67,7 @@ const RoleWiseMenuTable = ({
                 idx
               ) => (
                 <tr key={idx}>
-                  <th className="text-center">
-                    {(page - 1) * size + (idx + 1)}
-                  </th>
+                  <th className="text-center">{idx + 1}</th>
                   <td>{menuName}</td>
                   <td className="text-center">
                     <input

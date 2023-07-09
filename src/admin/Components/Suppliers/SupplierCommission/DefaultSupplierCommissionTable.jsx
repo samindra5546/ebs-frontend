@@ -1,13 +1,14 @@
+import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
-import { useMutation } from "@tanstack/react-query";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 
-const SupplierCommissionTable = ({
+const DefaultSupplierCommissionTable = ({
   allSupplier,
   page,
   setPage,
@@ -62,25 +63,25 @@ const SupplierCommissionTable = ({
           mutate={supplierDeleteMutate}
         />
       )}
-      {Boolean(allSupplierLoading) ? (
-        <Loader allSupplierLoading />
-      ) : (
-        <Table responsive className="primary-table-bordered table-bordered">
-          <thead className="thead-primary">
-            <tr>
-              <th scope="col" className="text-center" style={{ width: "3%" }}>
-                SL
-              </th>
-              <th scope="col">Supplier Type</th>
-              <th scope="col">Supplier</th>
-              <th scope="col">Commission Type</th>
-              <th scope="col">Commission Value</th>
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
-                Action
-              </th>
-            </tr>
-          </thead>
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "3%" }}>
+              SL
+            </th>
+            <th scope="col">Supplier Type</th>
+            <th scope="col">Supplier</th>
+            <th scope="col">Commission Type</th>
+            <th scope="col">Commission Value</th>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              Action
+            </th>
+          </tr>
+        </thead>
 
+        {allSupplierLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
           <tbody>
             {allSupplier?.data?.data?.map(
               (
@@ -134,12 +135,12 @@ const SupplierCommissionTable = ({
               )
             )}
           </tbody>
-        </Table>
-      )}
+        )}
+      </Table>
       <div className="d-flex gap-2 justify-content-between align-items-center">
         <div>
           <select
-            defaultValue=""
+            value={size}
             name="page"
             id="page"
             className="form-select"
@@ -154,6 +155,7 @@ const SupplierCommissionTable = ({
             <option value={100}>100</option>
           </select>
         </div>
+
         <ReactPagination
           currentPage={page}
           setCurrentPage={setPage}
@@ -164,4 +166,4 @@ const SupplierCommissionTable = ({
   );
 };
 
-export default SupplierCommissionTable;
+export default DefaultSupplierCommissionTable;

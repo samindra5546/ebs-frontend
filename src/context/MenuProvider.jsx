@@ -46,6 +46,8 @@ const MenuProvider = ({ children }) => {
     [`/api/Module/DropdownForUserWiseModules`],
     {
       cacheTime: 0,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
       onSuccess: (module) => {
         if (!moduleId && !!getLocalModuleId()) {
           setModuleId(getLocalModuleId());
@@ -62,6 +64,8 @@ const MenuProvider = ({ children }) => {
     [`/api/Service/DropdownForServicesByUserAndModuleId/${moduleId}`],
     {
       enabled: Boolean(moduleId),
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
       onSuccess: (service) => {
         if (!serviceId && !!getLocalServiceId()) {
           setServiceId(getLocalServiceId());
@@ -76,6 +80,8 @@ const MenuProvider = ({ children }) => {
     [`/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`],
     {
       enabled: Boolean(serviceId),
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
       onSuccess: (menu) => {
         const exist = menu?.data?.find((item) => item?.id === activeMenu);
         if (!exist) {

@@ -1,12 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import Loader from "../../SharedLayouts/Loader";
 import { Table } from "react-bootstrap";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
 import Swal from "sweetalert2";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import Loader from "../../SharedLayouts/Loader";
+import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { notifyError } from "../../SharedLayouts/Toaster";
 
 const OrganizationTable = ({
   allOrganizations,
@@ -52,27 +53,27 @@ const OrganizationTable = ({
 
   return (
     <>
-      {Boolean(allOrganizationsLoading) ? (
-        <Loader allOrganizationsLoading />
-      ) : (
-        <Table responsive className="primary-table-bordered table-bordered">
-          <thead className="thead-primary">
-            <tr>
-              <th scope="col" className="text-center" style={{ width: "3%" }}>
-                SL
-              </th>
-              <th scope="col" className="w-50">
-                Orgnization Name
-              </th>
-              {/* <th scope="col" className="">
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "3%" }}>
+              SL
+            </th>
+            <th scope="col" className="w-50">
+              Orgnization Name
+            </th>
+            {/* <th scope="col" className="">
                 Status
               </th> */}
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
-                Action
-              </th>
-            </tr>
-          </thead>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              Action
+            </th>
+          </tr>
+        </thead>
 
+        {allOrganizationsLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
           <tbody>
             {allOrganizations?.data?.data?.length === 0 && (
               <tr>
@@ -113,13 +114,13 @@ const OrganizationTable = ({
               );
             })}
           </tbody>
-        </Table>
-      )}
+        )}
+      </Table>
       {allOrganizations?.data?.data?.length > 0 && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
-              defaultValue=""
+              value={size}
               name="page"
               id="page"
               className="form-select"
