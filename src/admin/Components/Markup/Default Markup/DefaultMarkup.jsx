@@ -12,7 +12,6 @@ import { set } from "nprogress";
 
 const DefaultMarkup = () => {
   const [markUpId, setMarkUpId] = useState("");
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
   const [page, setPage] = useState(1);
@@ -98,6 +97,7 @@ const DefaultMarkup = () => {
   );
 
   const setFormValues = (data) => {
+    clearErrors();
     setValue("supplierId", data?.supplierId);
     setValue("markupType", data?.markupType);
     setValue("markupValue", `${data?.markupValue}`);
@@ -141,6 +141,7 @@ const DefaultMarkup = () => {
     setValue,
     setFocus,
     reset,
+    clearErrors,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(markup_create_schema),
