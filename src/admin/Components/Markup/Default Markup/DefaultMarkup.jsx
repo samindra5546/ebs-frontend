@@ -118,10 +118,10 @@ const DefaultMarkup = () => {
 
   // markup update handler
   const defaultMarkUpUpdateHandler = (data) => {
-    reset();
     setMarkUpId(data?.id);
     setFormValues(data);
     setSingleMarkUp(data);
+    setFocus("supplierId");
   };
 
   // submit mark up form
