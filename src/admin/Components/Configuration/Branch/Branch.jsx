@@ -196,7 +196,7 @@ const Branch = () => {
     });
   };
 
-  // service update handler
+  // branch update handler
   const branchUpdateHandler = (data) => {
     reset();
     setBranchId(data?.id);
