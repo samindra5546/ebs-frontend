@@ -17,11 +17,7 @@ const DefaultMarkup = () => {
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const [userName, setUserName] = useState("");
   const [singleMarkUp, setSingleMarkUp] = useState({});
-  const [allMarkUp, setAllMarkUp] = useState([]);
-  const [markUpName, setMarkUpName] = useState("");
-  const [supplierId, setSupplierId] = useState("");
 
   //getting suppliers
   const { data: { data: suppliers = [] } = {} } = useQuery(
@@ -39,7 +35,6 @@ const DefaultMarkup = () => {
   } = useQuery(
     [
       `/api/DefaultMarkup/GetAll?PageNumber=${page}&PageSize=${size}`,
-      // markUpName,
       page,
       size,
     ],
@@ -121,7 +116,6 @@ const DefaultMarkup = () => {
     setMarkUpId(data?.id);
     setFormValues(data);
     setSingleMarkUp(data);
-    setFocus("supplierId");
   };
 
   // submit mark up form
@@ -152,23 +146,6 @@ const DefaultMarkup = () => {
     resolver: yupResolver(markup_create_schema),
   });
 
-  const singleUpdate = (data) => {
-    clearErrors();
-    setValue("name", data?.name);
-    setFocus("name");
-  };
-
-  //search handler
-  const searchHandler = () => {
-    setPage(1);
-    setUserName(searchRef.current.value);
-  };
-
-  const clearSearch = () => {
-    setPage(1);
-    setMarkUpName("");
-    searchRef.current.value = "";
-  };
   return (
     <Fragment>
       <div ref={inputFormRef} />
@@ -391,7 +368,7 @@ const DefaultMarkup = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Default Markup List</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
+              {/* <div className="col-lg-4 d-flex gap-2 justify-content-end">
                 <div className="search-input">
                   <input
                     type="text"
@@ -415,7 +392,7 @@ const DefaultMarkup = () => {
                 >
                   Search
                 </button>
-              </div>
+              </div> */}
             </div>
             <div className="card-body">
               <DefaultMarkupTable
