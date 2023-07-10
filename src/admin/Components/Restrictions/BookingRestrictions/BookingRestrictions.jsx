@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import Select from "react-select";
@@ -6,8 +7,31 @@ import PageTitle from "../../SharedLayouts/PageTitle";
 
 const BookingRestrictions = () => {
   const [activeFields, setActiveFields] = useState({});
-
   const { control, handleSubmit } = useForm();
+
+  const { data: { data: supplierOptions = [] } = {} } = useQuery([
+    "/api/Supplier/DropdownForSuppliers",
+  ]);
+
+  const { data: { data: airlinesOptions = [] } = {} } = useQuery([
+    "/api/Airline/DropdownForAirlines",
+  ]);
+
+  const { data: { data: tripTypeOptions = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForTripTypes",
+  ]);
+
+  const { data: { data: airportOptions = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForAirports",
+  ]);
+
+  const { data: { data: cityOptions = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForCities",
+  ]);
+
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    "/api/Country/DropdownForCountries",
+  ]);
 
   const isFieldActive = (fieldName) => {
     return !!activeFields[fieldName];
@@ -76,11 +100,9 @@ const BookingRestrictions = () => {
                         isMulti
                         isDisabled={!isFieldActive("supplier-switch")}
                         inputId="val-supplier"
-                        options={new Array(50).fill(null).map((_, i) => ({
-                          value: `option-${Math.floor(Math.random() * 100)}`,
-                          label: `very loooooooooooooooong label ${Math.floor(
-                            Math.random() * 100
-                          )}`,
+                        options={supplierOptions.map((option, i) => ({
+                          value: option?.id,
+                          label: option?.name,
                         }))}
                         classNamePrefix="select"
                         placeholder="Select Suppliers"
@@ -113,6 +135,7 @@ const BookingRestrictions = () => {
                 </div>
                 <div className="col-lg-8">
                   <CustomConditionalSelector
+                    options={airlinesOptions}
                     control={control}
                     fieldPrefix="airlines"
                     isDisabled={!isFieldActive("airlines-switch")}
@@ -144,7 +167,10 @@ const BookingRestrictions = () => {
                         isMulti
                         isDisabled={!isFieldActive("trip-type-switch")}
                         inputId="val-trip-type"
-                        // options={options}
+                        options={tripTypeOptions.map((option, i) => ({
+                          value: option?.id,
+                          label: option?.name,
+                        }))}
                         classNamePrefix="select"
                         placeholder="Select Trip Type"
                         style={{
@@ -186,6 +212,7 @@ const BookingRestrictions = () => {
                     </div>
                     <div className="col-lg-11">
                       <CustomConditionalSelector
+                        options={airportOptions}
                         control={control}
                         fieldPrefix="airlines-origin"
                         isDisabled={
@@ -200,6 +227,7 @@ const BookingRestrictions = () => {
                     </div>
                     <div className="col-lg-11">
                       <CustomConditionalSelector
+                        options={airportOptions}
                         control={control}
                         fieldPrefix="airlines-destination"
                         isDisabled={
@@ -238,6 +266,7 @@ const BookingRestrictions = () => {
                     </div>
                     <div className="col-lg-11">
                       <CustomConditionalSelector
+                        options={cityOptions}
                         control={control}
                         fieldPrefix="city-origin"
                         isDisabled={
@@ -252,6 +281,7 @@ const BookingRestrictions = () => {
                     </div>
                     <div className="col-lg-11">
                       <CustomConditionalSelector
+                        options={cityOptions}
                         control={control}
                         fieldPrefix="city-destination"
                         isDisabled={
@@ -290,6 +320,7 @@ const BookingRestrictions = () => {
                     </div>
                     <div className="col-lg-11">
                       <CustomConditionalSelector
+                        options={countryOptions}
                         control={control}
                         fieldPrefix="country-origin"
                         isDisabled={
@@ -304,6 +335,7 @@ const BookingRestrictions = () => {
                     </div>
                     <div className="col-lg-11">
                       <CustomConditionalSelector
+                        options={countryOptions}
                         control={control}
                         fieldPrefix="country-destination"
                         isDisabled={
@@ -338,6 +370,7 @@ const BookingRestrictions = () => {
                     render={({ field }) => (
                       <input
                         className="form-control"
+                        disabled={!isFieldActive("remarks-switch")}
                         id="val-remarks"
                         name="val-remarks"
                         placeholder="Enter remarks"
