@@ -6,6 +6,11 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
 
+const PaymentMethodCardInformation = lazy(() =>
+  import(
+    "./admin/Components/Payment/PaymentMethodCardInformation/PaymentMethodCardInformation"
+  )
+);
 const Banner = lazy(() =>
   import("./admin/Components/PromotionalActivities/Banner/Banner")
 );
@@ -194,6 +199,10 @@ const MainApp = () => {
             {
               path: "payment-method-type",
               element: <PaymentMethodType />,
+            },
+            {
+              path: "payment-method-card-information",
+              element: <PaymentMethodCardInformation />,
             },
             {
               path: "campaign",
