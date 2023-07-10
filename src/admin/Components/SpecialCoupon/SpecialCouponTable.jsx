@@ -152,30 +152,32 @@ const SpecialCouponTable = ({
           </tbody>
         </Table>
       )}
-      <div className="d-flex gap-2 justify-content-between align-items-center">
-        <div>
-          <select
-            value={size}
-            name="page"
-            id="page"
-            className="form-select"
-            onChange={(e) => {
-              setSize(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value={10}>10</option>
-            <option value={20}>20</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
+      {allCoupons?.data?.data?.length > 0 && (
+        <div className="d-flex gap-2 justify-content-between align-items-center">
+          <div>
+            <select
+              value={size}
+              name="page"
+              id="page"
+              className="form-select"
+              onChange={(e) => {
+                setSize(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
+          <ReactPagination
+            currentPage={page}
+            setCurrentPage={setPage}
+            totalPages={allCoupons?.data?.totalPages}
+          />
         </div>
-        <ReactPagination
-          currentPage={page}
-          setCurrentPage={setPage}
-          totalPages={allCoupons?.data?.totalPages}
-        />
-      </div>
+      )}
     </>
   );
 };
