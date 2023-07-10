@@ -269,13 +269,13 @@ const OTADashboard = () => {
                       <div className="buy-sell">
                         <Nav
                           className="nav nav-tabs"
-                          eventKey="nav-tab2"
+                          eventkey="nav-tab2"
                           role="tablist"
                         >
                           <Nav.Link
                             as="button"
                             className="nav-link"
-                            eventKey="Navbuy"
+                            eventkey="Navbuy"
                             type="button"
                           >
                             buy
@@ -283,7 +283,7 @@ const OTADashboard = () => {
                           <Nav.Link
                             as="button"
                             className="nav-link"
-                            eventKey="Navsell"
+                            eventkey="Navsell"
                             type="button"
                           >
                             sell
@@ -291,7 +291,7 @@ const OTADashboard = () => {
                         </Nav>
                       </div>
                       <Tab.Content>
-                        <Tab.Pane eventKey="Navbuy">
+                        <Tab.Pane eventkey="Navbuy">
                           <Tab.Container defaultActiveKey="Navbuymarket">
                             <div className="limit-sell">
                               <Nav
@@ -301,14 +301,14 @@ const OTADashboard = () => {
                               >
                                 <Nav.Link
                                   as="button"
-                                  eventKey="Navbuymarket"
+                                  eventkey="Navbuymarket"
                                   type="button"
                                 >
                                   market order
                                 </Nav.Link>
                                 <Nav.Link
                                   as="button"
-                                  eventKey="Navbuylimit"
+                                  eventkey="Navbuylimit"
                                   type="button"
                                 >
                                   limit order
@@ -316,28 +316,28 @@ const OTADashboard = () => {
                               </Nav>
                             </div>
                             <Tab.Content id="nav-tabContent1">
-                              <Tab.Pane eventKey="Navbuymarket"></Tab.Pane>
-                              <Tab.Pane eventKey="Navbuylimit"></Tab.Pane>
+                              <Tab.Pane eventkey="Navbuymarket"></Tab.Pane>
+                              <Tab.Pane eventkey="Navbuylimit"></Tab.Pane>
                             </Tab.Content>
                             <div className="sell-element">
                               <OrderForm />
                             </div>
                           </Tab.Container>
                         </Tab.Pane>
-                        <Tab.Pane eventKey="Navsell">
+                        <Tab.Pane eventkey="Navsell">
                           <Tab.Container defaultActiveKey="Navsellmarket">
                             <div className="limit-sell">
                               <Nav className="nav nav-tabs">
                                 <Nav.Link
                                   as="button"
-                                  eventKey="Navsellmarket"
+                                  eventkey="Navsellmarket"
                                   type="button"
                                 >
                                   market order
                                 </Nav.Link>
                                 <Nav.Link
                                   as="button"
-                                  eventKey="Navselllimit"
+                                  eventkey="Navselllimit"
                                   type="button"
                                 >
                                   limit order
@@ -373,7 +373,7 @@ const OTADashboard = () => {
                         <Nav.Link
                           as="button"
                           className="nav-link "
-                          eventKey="Openorder"
+                          eventkey="Openorder"
                           type="button"
                         >
                           Open Orders
@@ -381,7 +381,7 @@ const OTADashboard = () => {
                         <Nav.Link
                           as="button"
                           className="nav-link"
-                          eventKey="Orderhistory"
+                          eventkey="Orderhistory"
                           type="button"
                         >
                           Order History
@@ -389,7 +389,7 @@ const OTADashboard = () => {
                       </Nav>
                     </nav>
                     <Tab.Content>
-                      <Tab.Pane eventKey="Openorder">
+                      <Tab.Pane eventkey="Openorder">
                         <div className="list-row-head">
                           <span>Price</span>
                           <span>Size</span>
@@ -421,7 +421,7 @@ const OTADashboard = () => {
                           ))}
                         </div>
                       </Tab.Pane>
-                      <Tab.Pane eventKey="Orderhistory">
+                      <Tab.Pane eventkey="Orderhistory">
                         <div className="list-row-head">
                           <span>Price</span>
                           <span>Size</span>

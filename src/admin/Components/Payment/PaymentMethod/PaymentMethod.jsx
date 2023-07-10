@@ -19,88 +19,53 @@ const PaymentMethod = () => {
   const [singlePaymentMethod, setSinglePaymentMethod] = useState({});
   const [allPaymentMethodTypes, setAllPaymentMethodTypes] = useState([]);
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
 
-  const { isLoading: allCompaniesLoading, refetch } = useQuery(
+  const { isLoading: allPaymentMethodLoading, refetch } = useQuery(
     [
       `/api/PaymentMethod/GetAll?PaymentMethodName=${paymentMethodName}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       cacheTime: 0,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setAllPaymentMethods(res);
-        } else {
-          setPaymentMethodName("");
-          toast.error(res.message);
-        }
+        setAllPaymentMethods(res);
       },
       onError: (error) => {
-        console.log(error);
-        // toast.error("Unexpected Error");
-      },
-    }
-  );
-
-  //getting payment method types
-  const {
-    isLoading: allPaymentMethodTypesLoading,
-    data: { data: paymentMethodTypes = [] } = {},
-  } = useQuery(
-    [`/api/PaymentMethodTypes/DropdownForOrganization`],
-
-    {
-      cacheTime: 0,
-      onSuccess: (res = []) => {
-        if (res.isSuccess) {
-          setAllPaymentMethodTypes(res);
-        } else {
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        // toast.error("Unexpected Error");
+        toast.error(error?.response?.data?.message);
       },
     }
   );
 
   //payment method create schema
-  let paymentMethodTypeData = paymentMethodTypes?.map(
-    (item = {}) => `${item?.id}`
-  );
+
   const paymentMethodSchema = yup
     .object({
-      paymentMethodName: yup
-        .string()
-        .required("Payment method name is required"),
-      paymentMethodTypeId: yup
-        .mixed()
-        .oneOf(paymentMethodTypeData ?? [], "Choose a payment method type")
-        .required(),
+      name: yup.string().trim().required("Payment method name is required"),
+      logo: yup.string().trim().required("Payment method logo is required"),
+      channel: yup.string().trim().required("Channel is required"),
+      isCard: yup.string().trim().required("Is Card is required"),
+      status: yup.string().trim().required("Status is required"),
     })
     .required();
 
   // payment method  create mutation
-  const { mutate: paymentMethodAddMutate, isLoading: paymentMethodLoading } =
-    useMutation(
-      (payload) => globalAxiosInstance.post("/api/PaymentMethod/Add", payload),
+  const {
+    mutate: paymentMethodAddMutate,
+    isLoading: paymentMethodCreationLoading,
+  } = useMutation(
+    (payload) => globalAxiosInstance.post("/api/PaymentMethod/Add", payload),
 
-      {
-        onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            reset();
-            refetch();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
-        },
-        onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
-        },
-      }
-    );
+    {
+      onSuccess: (response) => {
+        notifySuccess(response.data.message);
+        reset();
+        refetch();
+      },
+      onError: (errors) => {
+        notifyError(errors.response.data.message);
+      },
+    }
+  );
 
   // payment method update mutation
   const {
@@ -111,18 +76,13 @@ const PaymentMethod = () => {
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          refetch();
-          reset();
-          setPaymentMethodId("");
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        refetch();
+        reset();
+        setPaymentMethodId("");
       },
       onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+        notifyError(errors.response.data.message);
       },
     }
   );
@@ -133,6 +93,8 @@ const PaymentMethod = () => {
     handleSubmit,
     setValue,
     reset,
+    clearErrors,
+    setFocus,
     control,
     formState: { errors },
   } = useForm({
@@ -151,43 +113,40 @@ const PaymentMethod = () => {
     }
   };
   // payment method update handler
-  const paymentMethodUpdateHandler = (id) => {
+  const paymentMethodUpdateHandler = (data) => {
     reset();
-    setPaymentMethodId(id);
+    setPaymentMethodId(data);
+    setFormValues(data);
+    setSinglePaymentMethod(data);
   };
 
-  // getting single payment method
-  const { isLoading: singlePaymentMethodLoading } = useQuery(
-    [
-      `/api/PaymentMethod/Get?PaymentMethodId=${paymentMethodId}`,
-      paymentMethodId,
-    ],
+  const setFormValues = (data) => {
+    setValue("paymentMethodName", data.paymentMethodName);
+    setValue("paymentMethodTypeId", `${data.paymentMethodTypeId}`);
+    setValue("logo", `${data.logo}`);
 
-    {
-      enabled: !!paymentMethodId,
-      onSuccess: (res) => {
-        if (res.isSuccess) {
-          setValue("paymentMethodName", res.data.paymentMethodName);
-          setValue("paymentMethodTypeId", `${res.data.paymentMethodTypeId}`);
-          setValue("logo", `${res.data.logo}`);
-        } else {
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        // toast.error("Unexpected Error");
-      },
-    }
-  );
+    setFocus("name");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
+  };
 
   //search handler
   const searchHandler = () => {
+    setPage(1);
     setPaymentMethodName(searchRef.current.value);
+  };
+
+  const clearSearch = () => {
+    searchRef.current.value = "";
+    setPaymentMethodName("");
+    setPage(1);
   };
 
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Payment Method"
         motherMenu="Common"
@@ -210,38 +169,6 @@ const PaymentMethod = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-payment-method-type"
-                        >
-                          Payment Method Type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-payment-method-type"
-                            name="val-payment-method-type"
-                            defaultValue={singlePaymentMethod.paymentMethodId}
-                            {...register("paymentMethodTypeId")}
-                          >
-                            <option value={""}>
-                              Please select payment method type
-                            </option>
-                            {paymentMethodTypes?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.paymentMethodTypeId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
                           htmlFor="val-payment-method"
                         >
                           Payment Method Name
@@ -254,37 +181,121 @@ const PaymentMethod = () => {
                             id="val-payment-method"
                             name="val-payment-method"
                             placeholder="Enter payment method name"
-                            {...register("paymentMethodName")}
+                            {...register("name")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.paymentMethodName?.message}
+                              {errors.name?.message}
                             </p>
                           )}
                         </div>
                       </div>
-                      {/* image */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-name"
+                          htmlFor="val-channel"
                         >
-                          Campaign Image
+                          Channel
+                          <span className="text-danger ps-1">*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-channel"
+                            name="val-channel"
+                            placeholder="Enter channel"
+                            {...register("channel")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.channel?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="isCard"
+                        >
+                          Is Card
+                        </label>
+                        <div className="col-lg-6">
+                          <div class="form-check form-switch">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              role="switch"
+                              id="isCard"
+                            />
+                            <label class="form-check-label" for="isCard">
+                              Is Card
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="isActive"
+                        >
+                          Status
+                        </label>
+                        <div className="col-lg-6">
+                          <div class="form-check form-switch">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              role="switch"
+                              id="isActive"
+                            />
+                            <label class="form-check-label" for="isActive">
+                              Is Active
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-xl-6">
+                      {/* image */}
+                      <div className="form-group mb-3 row">
+                        <label className="col-lg-4 col-form-label">
+                          Image
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-7">
-                          <ImageDropzone control={control} />
+                          <ImageDropzone
+                            control={control}
+                            lenghtInfo={"(Width: 240px X Height: 88px)"}
+                            aspectRatioInfo={"350/150"}
+                            // widthInfo={"350px"}
+                            registerName={"image"}
+                          />
+                          {singlePaymentMethod?.data?.imageUrl && (
+                            <a
+                              href={singlePaymentMethod?.data?.imageUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Click to view
+                            </a>
+                          )}
                         </div>
                       </div>
+                    </div>
+                    <div className="col-xl-6">
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
                           {!paymentMethodId ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={paymentMethodLoading}
+                              disabled={paymentMethodCreationLoading}
                             >
-                              {paymentMethodLoading ? `Saving...` : "Save"}
+                              {paymentMethodCreationLoading
+                                ? `Saving...`
+                                : "Save"}
                             </button>
                           ) : (
                             <button type="submit" className="btn btn-primary">
@@ -340,7 +351,7 @@ const PaymentMethod = () => {
                 size={size}
                 setSize={setSize}
                 paymentMethodUpdateHandler={paymentMethodUpdateHandler}
-                allCompaniesLoading={allCompaniesLoading}
+                allCompaniesLoading={allPaymentMethodLoading}
                 refetch={refetch}
               />
             </div>

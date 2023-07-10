@@ -5,12 +5,14 @@ import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
-import Banner from "./admin/Components/PromotionalActivities/Banner/Banner";
 
 const PaymentMethodCardInformation = lazy(() =>
   import(
     "./admin/Components/Payment/PaymentMethodCardInformation/PaymentMethodCardInformation"
   )
+);
+const Banner = lazy(() =>
+  import("./admin/Components/PromotionalActivities/Banner/Banner")
 );
 const SpecialCoupon = lazy(() =>
   import("./admin/Components/SpecialCoupon/SpecialCoupon")
