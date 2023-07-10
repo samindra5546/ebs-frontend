@@ -6,6 +6,7 @@ const CustomConditionalSelector = ({
   control = {},
   fieldPrefix = "",
   isDisabled = false,
+  options = [],
 }) => {
   const conditions = [
     { id: 1, value: "only" },
@@ -18,6 +19,7 @@ const CustomConditionalSelector = ({
     <Controller
       control={control}
       name={`${fieldPrefix}.condition`}
+      defaultValue={"1"}
       render={({ field: { value: condition, ...restField } }) => {
         const selectorDisabled = !Boolean(["1", "2"].includes(condition));
 
@@ -51,11 +53,9 @@ const CustomConditionalSelector = ({
                       isMulti
                       isDisabled={selectorDisabled || isDisabled}
                       inputId="val-supplier"
-                      options={new Array(50).fill(null).map((_, i) => ({
-                        value: `option-${Math.floor(Math.random() * 100)}`,
-                        label: `very loooooooooooooooong label ${Math.floor(
-                          Math.random() * 100
-                        )}`,
+                      options={options?.map((option, i) => ({
+                        value: option?.id,
+                        label: option?.name,
                       }))}
                       classNamePrefix="select"
                       placeholder="Select one or more"

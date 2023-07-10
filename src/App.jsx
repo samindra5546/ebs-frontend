@@ -3,11 +3,13 @@ import "./scss/main.scss";
 import { lazy } from "@loadable/component";
 import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import SpecialCoupon from "./admin/Components/SpecialCoupon/SpecialCoupon";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
 import Banner from "./admin/Components/PromotionalActivities/Banner/Banner";
 
+const SpecialCoupon = lazy(() =>
+  import("./admin/Components/SpecialCoupon/SpecialCoupon")
+);
 const ChangePassword = lazy(() => import("./admin/Pages/Auth/ChangePassword"));
 const Menus = lazy(() => import("./admin/Components/Configuration/Menu/Menus"));
 const Coupon = lazy(() => import("./admin/Components/Coupon/Coupon"));
