@@ -5,6 +5,7 @@ import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
+import Banner from "./admin/Components/PromotionalActivities/Banner/Banner";
 
 const SpecialCoupon = lazy(() =>
   import("./admin/Components/SpecialCoupon/SpecialCoupon")
@@ -177,7 +178,7 @@ const MainApp = () => {
               element: <SupplierType />,
             },
             {
-              path: "supplier-commission",
+              path: "default-supplier-commission",
               element: <SupplierCommission />,
             },
             {
@@ -219,6 +220,10 @@ const MainApp = () => {
             {
               path: "menu",
               element: <Menus />,
+            },
+            {
+              path: "banner",
+              element: <Banner />,
             },
             {
               path: "special-coupon",

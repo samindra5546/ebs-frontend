@@ -8,59 +8,38 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import { useForm } from "react-hook-form";
 import DefaultMarkupTable from "./DefaultMarkupTable";
+import { set } from "nprogress";
 
 const DefaultMarkup = () => {
   const [markUpId, setMarkUpId] = useState("");
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const [userName, setUserName] = useState("");
   const [singleMarkUp, setSingleMarkUp] = useState({});
-  const [allMarkUp, setAllMarkUp] = useState([]);
-  const [markUpName, setMarkUpName] = useState("");
-  const [supplierId, setSupplierId] = useState("");
-  const [allSuppliers, setAllSuppliers] = useState([]);
 
   //getting suppliers
-  const {
-    isLoading: allSuppliersLoading,
-    data: { data: suppliers = [] } = {},
-  } = useQuery([`/api/Suppliers/DropdownForSupplers`], {
-    cacheTime: 0,
-    onSuccess: (res = []) => {
-      if (!res.isSuccess) {
-        setAllSuppliers(res);
-      } else {
-        toast.error(res.message);
-      }
-    },
-    onError: (error) => {
-      console.log(error);
-      //   toast.error("Unexpected Error");
-    },
-  });
-
-  //getting all dfault mark up data
-  const { isLoading: allDefaultMarkUpLoading, refetch } = useQuery(
-    [
-      `/api/DefaultMarkup/GetAll?MarkUpName=${markUpName}&PageNumber=${page}&PageSize=${size}`,
-    ],
-
+  const { data: { data: suppliers = [] } = {} } = useQuery(
+    [`/api/Supplier/DropdownForSuppliers`],
     {
       cacheTime: 0,
-      onSuccess: (res) => {
-        if (res.isSuccess) {
-          setAllMarkUp(res);
-        } else {
-          setMarkUpName("");
-          toast.error(res.message);
-        }
-      },
+    }
+  );
+
+  //getting all dfault mark up data
+  const {
+    data: allMarkups = {},
+    isLoading: allDefaultMarkUpLoading,
+    refetch,
+  } = useQuery(
+    [
+      `/api/DefaultMarkup/GetAll?PageNumber=${page}&PageSize=${size}`,
+      page,
+      size,
+    ],
+    {
       onError: (error) => {
-        console.log(error);
-        // toast.error("Unexpected Error");
+        toast.error(error?.response?.data?.message);
       },
     }
   );
@@ -69,13 +48,13 @@ const DefaultMarkup = () => {
   let suppliersData = suppliers?.map((item = {}) => `${item?.id}`);
   const markup_create_schema = yup
     .object({
-      markUpType: yup.string().required("Markup Type is required"),
-      markUpAmount: yup.string().required("Mark Up amount is required"),
+      markupType: yup.string().required("Markup Type is required"),
+      markupValue: yup.string().required("Mark Up value is required"),
       discountType: yup.string().required("Discount Type is required"),
-      discountAmount: yup.string().required("Discount amount is required"),
+      discountValue: yup.string().required("Discount value is required"),
       supplierId: yup
         .mixed()
-        .oneOf(suppliersData ?? [], "Choose a Role")
+        .oneOf(suppliersData ?? [], "Please select a supplier")
         .required(),
     })
     .required();
@@ -84,20 +63,16 @@ const DefaultMarkup = () => {
   const { mutate: defaultMarkUpAddMutate, isLoading: defaultMarkUpAddLoading } =
     useMutation(
       (payload) => globalAxiosInstance.post("/api/DefaultMarkUp/Add", payload),
-
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            reset();
-            refetch();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          setMarkUpId("");
+          reset();
+          refetch();
+          setSingleMarkUp(null);
         },
         onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+          notifyError(errors.response.data.message);
         },
       }
     );
@@ -108,76 +83,56 @@ const DefaultMarkup = () => {
     isLoading: defaultMarkUpUpdateLoading,
   } = useMutation(
     (payload) => globalAxiosInstance.put("/api/DefaultMarkup/Update", payload),
-
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          refetch();
-          reset();
-          setSupplierId("");
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        refetch();
+        reset();
+        setMarkUpId("");
       },
       onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+        notifyError(errors.response.data.message);
       },
     }
   );
 
+  const setFormValues = (data) => {
+    clearErrors();
+    setValue("supplierId", data?.supplierId);
+    setValue("markupType", data?.markupType);
+    setValue("markupValue", `${data?.markupValue}`);
+    setValue("discountType", data?.discountType);
+    setValue("discountValue", `${data?.discountValue}`);
+
+    setFocus("supplierId");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
+  };
+
   // markup update handler
-  const defaultMarkUpUpdateHandler = (id) => {
-    reset();
-    setMarkUpId(id);
+  const defaultMarkUpUpdateHandler = (data) => {
+    setMarkUpId(data?.id);
+    setFormValues(data);
+    setSingleMarkUp(data);
   };
 
   // submit mark up form
   const onSubmit = (data) => {
-    console.log(data);
     if (markUpId) {
       defaultMarkUpUpdateMutate({
         id: markUpId,
-        markUpType: data.markUpType,
-        markUpAmount: data.markUpAmount,
+        supplierId: data.supplierId,
+        markupType: data.markupType,
+        markupValue: data.markupValue,
         discountType: data.discountType,
-        discountAmount: data.discountAmount,
+        discountValue: data.discountValue,
       });
     } else {
       defaultMarkUpAddMutate(data);
     }
   };
-
-  // get single mark up data
-  const { isLoading: singleUserLoading } = useQuery(
-    [`/api/User/Get?UserId=${markUpId}`, markUpId],
-
-    {
-      enabled: !!markUpId,
-      onSuccess: (res) => {
-        if (res.isSuccess) {
-          setValue("supplierName", res.data.supplierName);
-          setValue("markUpType", res.data.markUpType);
-          setValue("markUpValue", `${res.data.markUpValue}`);
-          setValue("discountType", res.data.discountType);
-          setValue("discountValue", `${res.data.discountValue}`);
-          setSingleMarkUp(res.data);
-          setFocus("supplierName");
-          window.scrollTo({
-            behavior: "smooth",
-            top: inputFormRef.current?.offsetTop,
-          });
-        } else {
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
-      },
-    }
-  );
 
   // markup submit form
   const {
@@ -186,17 +141,15 @@ const DefaultMarkup = () => {
     setValue,
     setFocus,
     reset,
+    clearErrors,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(markup_create_schema),
   });
 
-  //search handler
-  const searchHandler = () => {
-    setUserName(searchRef.current.value);
-  };
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Default Markup"
         motherMenu="Default Markup"
@@ -205,7 +158,6 @@ const DefaultMarkup = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
@@ -230,13 +182,13 @@ const DefaultMarkup = () => {
                             className="form-select"
                             id="val-supplierId"
                             name="val-supplierId"
-                            defaultValue={singleMarkUp.supplierId}
+                            defaultValue={singleMarkUp?.supplierId}
                             {...register("supplierId")}
                           >
                             <option value={""} hidden>
                               Please Select Supplier
                             </option>
-                            {allSuppliers?.map(({ name, id }) => (
+                            {suppliers?.map(({ name, id }) => (
                               <option value={id} key={id}>
                                 {name}
                               </option>
@@ -263,18 +215,18 @@ const DefaultMarkup = () => {
                             id="val-markUpType"
                             name="val-markUpType"
                             defaultValue={""}
-                            {...register("markUpType")}
+                            {...register("markupType")}
                           >
                             <option value={""} hidden>
                               Please Select Markup Type
                             </option>
 
-                            <option value={"F"}>Fixed</option>
-                            <option value={"P"}>Percentage</option>
+                            <option value={1}>Fixed</option>
+                            <option value={2}>Percentage</option>
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.markUpType?.message}
+                              {errors.markupType?.message}
                             </p>
                           )}
                         </div>
@@ -284,7 +236,7 @@ const DefaultMarkup = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-markUpType"
                         >
-                          Markup Amount
+                          Markup Value
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -292,14 +244,14 @@ const DefaultMarkup = () => {
                             ref={inputFormRef}
                             type="text"
                             className="form-control"
-                            id="val-markUpAmount"
-                            name="val-markUpAmount"
-                            placeholder="Enter markup amount"
-                            {...register("markUpAmount")}
+                            id="val-markUpValue"
+                            name="val-markUpValue"
+                            placeholder="Enter markup value"
+                            {...register("markupValue")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.markUpAmount?.message}
+                              {errors.markupValue?.message}
                             </p>
                           )}
                         </div>
@@ -326,8 +278,8 @@ const DefaultMarkup = () => {
                               Please Select Discount Type
                             </option>
 
-                            <option value={"F"}>Fixed</option>
-                            <option value={"P"}>Percentage</option>
+                            <option value={1}>Fixed</option>
+                            <option value={2}>Percentage</option>
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
@@ -341,21 +293,21 @@ const DefaultMarkup = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-markUpType"
                         >
-                          Discount Amount
+                          Discount Value
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
                             type="text"
                             className="form-control"
-                            id="val-discountAmount"
-                            name="val-discountAmount"
-                            placeholder="Enter discount amount"
-                            {...register("discountAmount")}
+                            id="val-discountValue"
+                            name="val-discountValue"
+                            placeholder="Enter discount value"
+                            {...register("discountValue")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.discountAmount?.message}
+                              {errors.discountValue?.message}
                             </p>
                           )}
                         </div>
@@ -383,6 +335,17 @@ const DefaultMarkup = () => {
                                 : "Update"}
                             </button>
                           )}
+                          {markUpId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setFormValues(singleMarkUp);
+                              }}
+                              className="btn btn-info"
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
@@ -391,7 +354,7 @@ const DefaultMarkup = () => {
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {markUpId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
@@ -406,15 +369,23 @@ const DefaultMarkup = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Default Markup List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
+              {/* <div className="col-lg-4 d-flex gap-2 justify-content-end">
+                <div className="search-input">
+                  <input
+                    type="text"
+                    className="form-control"
+                    id="val-search"
+                    name="val-search"
+                    placeholder="Search"
+                    ref={searchRef}
+                  />
+                  {Boolean(markUpName) && (
+                    <AiOutlineCloseCircle
+                      className="search-close"
+                      onClick={() => clearSearch()}
+                    />
+                  )}
+                </div>
                 <button
                   type="submit"
                   className="btn btn-primary"
@@ -422,18 +393,20 @@ const DefaultMarkup = () => {
                 >
                   Search
                 </button>
-              </div>
+              </div> */}
             </div>
             <div className="card-body">
               <DefaultMarkupTable
-                allMarkUp={allMarkUp}
+                allMarkups={allMarkups}
                 allDefaultMarkUpLoading={allDefaultMarkUpLoading}
                 page={page}
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                userUpdateHandler={defaultMarkUpUpdateHandler}
+                defaultMarkUpUpdateHandler={defaultMarkUpUpdateHandler}
                 refetch={refetch}
+                reset={reset}
+                setMarkUpId={setMarkUpId}
               />
             </div>
           </div>

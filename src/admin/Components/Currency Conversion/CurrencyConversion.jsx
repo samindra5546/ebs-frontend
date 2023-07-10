@@ -22,50 +22,20 @@ const CurrencyConversion = () => {
   const [allCurrencyCon, setAllCurrencyCon] = useState([]);
 
   //getting currency conv data
-  const { isLoading: allCurrencyConversionLoading, refetch } = useQuery(
-    [
-      `/api/CurrencyCon/GetAll?currencyConName=${currencyConName}&PageNumber=${page}&PageSize=${size}`,
-    ],
-
-    {
-      cacheTime: 0,
-      onSuccess: (res) => {
-        if (res.isSuccess) {
-          setAllCurrencyCon(res);
-        } else {
-          setCurrencyConName("");
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        //    toast.error("Unexpected Error");
-      },
-    }
-  );
-
-  //getting currencies
   const {
-    isLoading: allCurrenciesLoading,
-    data: { data: currencies = [] } = {},
-  } = useQuery(
-    [`/api/Module/DropdownForCurrencies`],
+    data: allCurrencyConversionData = {},
+    isLoading: allCurrencyConversionLoading,
+    refetch,
+  } = useQuery([
+    `/api/CurrencyConversion/GetAll?CurrencyName=${currencyConName}&PageNumber=${page}&PageSize=${size}`,
+    currencyConName,
+    page,
+    size,
+  ]);
 
-    {
-      cacheTime: 0,
-      onSuccess: (res = []) => {
-        if (res.isSuccess) {
-          setAllCurrencies(res);
-        } else {
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        //  toast.error("Unexpected Error");
-      },
-    }
-  );
+  //getting currencies for dropdown
+  const { data: { data: currencies = [] } = {}, isLoading: currenciesLoading } =
+    useQuery(["/api/Currency/DropdownForCurrencies"]);
 
   //currency conv create validation schema
   let currenciesData = currencies?.map((item = {}) => `${item?.id}`);
@@ -89,23 +59,18 @@ const CurrencyConversion = () => {
     useMutation(
       (payload) =>
         globalAxiosInstance.post("/api/CurrencyConversion/Add", payload),
-
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            reset();
-            refetch();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          reset();
+          refetch();
         },
-        onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+        onError: ({ response }) => {
+          notifyError(response.data.message);
         },
       }
     );
+
   // currency conversion update mutation
   const {
     mutate: currencyConversionUpdateMutate,
@@ -116,18 +81,13 @@ const CurrencyConversion = () => {
 
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          refetch();
-          reset();
-          setCurrencyConId("");
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        setCurrencyConId("");
+        refetch();
+        reset();
       },
-      onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+      onError: ({ response }) => {
+        notifyError(response.data.message);
       },
     }
   );
@@ -148,14 +108,12 @@ const CurrencyConversion = () => {
     if (currencyConId) {
       currencyConversionUpdateMutate({
         id: currencyConId,
-        moduleId: parseInt(data.moduleId),
-        serviceName: data.serviceName,
+        fromCurrencyId: parseInt(data.fromCurrencyId),
+        toCurrencyId: parseInt(data.toCurrencyId),
+        rate: data.rate,
       });
     } else {
-      currencyConvAddMutate({
-        moduleId: parseInt(data.moduleId),
-        serviceName: data.serviceName,
-      });
+      currencyConvAddMutate(data);
     }
   };
   // currency conversion update handler
@@ -164,32 +122,18 @@ const CurrencyConversion = () => {
     setCurrencyConId(id);
   };
   // getting single currecny conv data
-  const { isLoading: singleCurrencyConvLoading } = useQuery(
-    [`/api/Service/Get?currencyConId=${currencyConId}`, currencyConId],
 
-    {
-      enabled: !!currencyConId,
-      onSuccess: (res) => {
-        if (res.isSuccess) {
-          setValue("serviceName", res.data.serviceName);
-          setValue("moduleId", `${res.data.moduleId}`);
-          setSingleCurrencyCon(res.data);
-
-          setFocus("serviceName");
-          window.scrollTo({
-            behavior: "smooth",
-            top: inputFormRef.current?.offsetTop,
-          });
-        } else {
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        //    toast.error("Unexpected Error");
-      },
-    }
-  );
+  const {
+    data: currencyConversionSingleData = {},
+    isLoading: currencyConversionSingleDataLoading,
+  } = useQuery([`/api/CurrencyConversion/Get/${currencyConId}`], {
+    enabled: !!currencyConId,
+    onSuccess: (res) => {
+      setValue("fromCurrencyId", `${res.data.fromCurrencyId}`);
+      setValue("toCurrencyId", `${res.data.toCurrencyId}`);
+      setValue("rate", `${res.data.rate}`);
+    },
+  });
 
   //search handler
   const searchHandler = () => {
@@ -236,11 +180,10 @@ const CurrencyConversion = () => {
                             className="form-select"
                             id="val-from-currency"
                             name="val-from-currency"
-                            defaultValue={singleCurrencyCon.currencyId}
                             {...register("fromCurrencyId")}
                           >
-                            <option>Please select from currency</option>
-                            {allCurrencies?.data?.map(({ name, id }) => (
+                            <option hidden>Please select from currency</option>
+                            {currencies?.map(({ name, id }) => (
                               <option value={id} key={id}>
                                 {name}
                               </option>
@@ -266,11 +209,10 @@ const CurrencyConversion = () => {
                             className="form-select"
                             id="val-to-currency"
                             name="val-to-currency"
-                            defaultValue={singleCurrencyCon.currencyId}
                             {...register("toCurrencyId")}
                           >
-                            <option>Please select to currency</option>
-                            {allCurrencies?.data?.map(({ name, id }) => (
+                            <option hidden>Please select to currency</option>
+                            {currencies?.map(({ name, id }) => (
                               <option value={id} key={id}>
                                 {name}
                               </option>
@@ -293,11 +235,12 @@ const CurrencyConversion = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="text"
+                            type="number"
                             className="form-control"
                             id="val-rate"
                             name="val-rate"
-                            placeholder="Enter conversion rate"
+                            placeholder="Enter conversion rate 0.00"
+                            step="0.01"
                             {...register("rate")}
                           />
                           {errors && (
@@ -372,7 +315,7 @@ const CurrencyConversion = () => {
             </div>
             <div className="card-body">
               <CurrenyConversionTable
-                allCurrencyCon={allCurrencyCon}
+                allCurrencyConversionData={allCurrencyConversionData}
                 allCurrencyConversionLoading={allCurrencyConversionLoading}
                 page={page}
                 setPage={setPage}
