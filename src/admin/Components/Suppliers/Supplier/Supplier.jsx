@@ -132,14 +132,10 @@ const Supplier = () => {
 
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-            reset();
-            setSupplierId("");
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
+          setSupplierId("");
         },
         onError: (errors) => {
           notifyError(errors.response?.data?.message);

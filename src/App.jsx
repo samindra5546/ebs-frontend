@@ -178,7 +178,7 @@ const MainApp = () => {
               element: <SupplierType />,
             },
             {
-              path: "supplier-commission",
+              path: "default-supplier-commission",
               element: <SupplierCommission />,
             },
             {

@@ -7,63 +7,55 @@ import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import Swal from "sweetalert2";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 
 const DefaultMarkupTable = ({
-  allMarkUp,
+  allMarkups,
   allDefaultMarkUpLoading,
   page,
   setPage,
   size,
   setSize,
-  userUpdateHandler,
+  defaultMarkUpUpdateHandler,
   refetch,
+  reset,
+  setMarkUpId: setMarkUpIdFromParent,
 }) => {
-  const [open, setOpen] = useState(false);
   const [markUpId, setMarkUpId] = useState("");
 
   // user Delete mutation
-  const { mutate: serviceDeleteMutate, isLoading: userDeleteLoading } =
+  const { mutate: markupDeleteMutate, isLoading: userDeleteLoading } =
     useMutation(
       (payload) =>
-        globalAxiosInstance.delete(
-          `/api/DefaultMarkUp/Delete?MarkUpId=${markUpId}`
-        ),
-
+        globalAxiosInstance.delete(`/api/DefaultMarkUp/Delete/${markUpId}`),
       {
         enabled: !!markUpId,
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          Swal.fire("Deleted!", `${response.data.message}`, "success");
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
+          setMarkUpId("");
+          setMarkUpIdFromParent("");
         },
         onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
+          notifyError(errors.response.data.message);
         },
       }
     );
-  const markUpDaleteHandler = (id) => {
-    // eslint-disable-next-line no-restricted-globals
-    // const confirmed = confirm("Are you sure to delete?");
-    setOpen(true);
+  const markUpDeleteHandler = (id) => {
     if (id) {
-      setMarkUpId(id);
-    } else {
-      setMarkUpId("");
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setMarkUpId(id);
+          markupDeleteMutate();
+        }
+      });
     }
   };
   return (
     <>
-      {open && (
-        <ConfirmModal
-          msg={"Are you sure to delete this?"}
-          setOpen={setOpen}
-          mutate={serviceDeleteMutate}
-        />
-      )}
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
@@ -74,16 +66,16 @@ const DefaultMarkupTable = ({
               Supplier Name
             </th>
             <th scope="col" className="">
-              Mark Up Type
+              Markup Type
             </th>
             <th scope="col" className="">
-              Mark Up Amount
+              Markup Value
             </th>
             <th scope="col" className="">
               Discount Type
             </th>
             <th scope="col" className="">
-              Discount Amount
+              Discount Value
             </th>
             <th scope="col" className="text-center" style={{ width: "7%" }}>
               Action
@@ -94,31 +86,36 @@ const DefaultMarkupTable = ({
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-            {allMarkUp?.data?.data?.map(
-              (
-                {
-                  supplierName,
-                  markUpType,
-                  markUpAmount,
-                  discountType,
-                  discountAmount,
-                  id: markup_id,
-                },
-                idx
-              ) => (
+            {allMarkups?.data?.data?.length === 0 && (
+              <tr>
+                <td colSpan={7} className="text-center text-danger ">
+                  No data found
+                </td>
+              </tr>
+            )}
+            {allMarkups?.data?.data?.map((item, idx) => {
+              const {
+                supplierName,
+                markupType,
+                markupValue,
+                discountType,
+                discountValue,
+                id: markup_id,
+              } = item;
+              return (
                 <tr key={idx}>
                   <th className="text-center">
                     {(page - 1) * size + (idx + 1)}
                   </th>
                   <td>{supplierName}</td>
-                  <td>{markUpType}</td>
-                  <td>{markUpAmount}</td>
-                  <td>{discountType}</td>
-                  <td>{discountAmount}</td>
+                  <td>{markupType === 1 ? "Fixed" : "Percentage"}</td>
+                  <td>{markupValue}</td>
+                  <td>{discountType === 1 ? "Fixed" : "Percentage"}</td>
+                  <td>{discountValue}</td>
                   <td>
                     <div className="d-flex gap-1 justify-content-center">
                       <button
-                        onClick={() => userUpdateHandler(markup_id)}
+                        onClick={() => defaultMarkUpUpdateHandler(item)}
                         className="btn btn-primary shadow btn-xs sharp me-1"
                       >
                         <i className="fas fa-pencil-alt"></i>
@@ -129,7 +126,7 @@ const DefaultMarkupTable = ({
                         <button
                           className="btn btn-danger shadow btn-xs sharp"
                           onClick={() => {
-                            markUpDaleteHandler(markup_id);
+                            markUpDeleteHandler(markup_id);
                           }}
                         >
                           <i className="fa fa-trash"></i>
@@ -138,35 +135,37 @@ const DefaultMarkupTable = ({
                     </div>
                   </td>
                 </tr>
-              )
-            )}
+              );
+            })}
           </tbody>
         )}
       </Table>
-      <div className="d-flex gap-2 justify-content-between align-items-center">
-        <div>
-          <select
-            value={size}
-            name="page"
-            id="page"
-            className="form-select"
-            onChange={(e) => {
-              setSize(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value={10}>10</option>
-            <option value={20}>20</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
+      {allMarkups?.data?.data?.length > 0 && (
+        <div className="d-flex gap-2 justify-content-between align-items-center">
+          <div>
+            <select
+              value={size}
+              name="page"
+              id="page"
+              className="form-select"
+              onChange={(e) => {
+                setSize(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
+          <ReactPagination
+            currentPage={page}
+            setCurrentPage={setPage}
+            totalPages={allMarkups?.data?.totalPages}
+          />
         </div>
-        <ReactPagination
-          currentPage={page}
-          setCurrentPage={setPage}
-          totalPages={allMarkUp?.data?.totalPages}
-        />
-      </div>
+      )}
     </>
   );
 };

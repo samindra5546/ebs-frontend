@@ -143,10 +143,7 @@ const Company = () => {
   };
 
   const singleUpdate = (data) => {
-    clearErrors();
-    setValue("name", data.name);
-    setValue("organizationId", `${data.organizationId}`);
-    setFocus("name");
+    companyUpdateHandler(data);
   };
 
   //search handler
