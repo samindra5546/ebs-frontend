@@ -5,8 +5,10 @@ import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
-import Banner from "./admin/Components/PromotionalActivities/Banner/Banner";
 
+const Banner = lazy(() =>
+  import("./admin/Components/PromotionalActivities/Banner/Banner")
+);
 const SpecialCoupon = lazy(() =>
   import("./admin/Components/SpecialCoupon/SpecialCoupon")
 );
