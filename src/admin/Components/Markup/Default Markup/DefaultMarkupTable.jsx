@@ -44,7 +44,7 @@ const DefaultMarkupTable = ({
         },
       }
     );
-  const markUpDaleteHandler = (id) => {
+  const markUpDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
@@ -126,7 +126,7 @@ const DefaultMarkupTable = ({
                         <button
                           className="btn btn-danger shadow btn-xs sharp"
                           onClick={() => {
-                            markUpDaleteHandler(markup_id);
+                            markUpDeleteHandler(markup_id);
                           }}
                         >
                           <i className="fa fa-trash"></i>

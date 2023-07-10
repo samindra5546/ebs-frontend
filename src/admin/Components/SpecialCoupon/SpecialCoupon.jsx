@@ -8,7 +8,6 @@ import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import PageTitle from "../SharedLayouts/PageTitle";
-import Select from "react-select";
 
 const SpecialCoupon = () => {
   const [specialCouponId, setSpecialCouponId] = useState("");
@@ -24,45 +23,15 @@ const SpecialCoupon = () => {
   //getting all coupons data
   const { isLoading: allCouponsLoading, refetch } = useQuery(
     [
-      `/api/Coupon/GetAll?CouponCode=${couponCode}&PageNumber=${page}&PageSize=${size}`,
+      `/api/SpecialCoupon/GetAll?Code=${couponCode}&PageNumber=${page}&PageSize=${size}`,
     ],
-
     {
       cacheTime: 0,
       onSuccess: (res) => {
-        if (res.isSuccess) {
-          setAllCoupons(res);
-        } else {
-          setCouponCode("");
-          toast.error(res.message);
-        }
+        setAllCoupons(res);
       },
       onError: (error) => {
-        console.log(error);
-        // toast.error("Unexpected Error");
-      },
-    }
-  );
-
-  //getting payment method type
-  const {
-    isLoading: allPaymentMethodTypeLoading,
-    data: { data: paymentMethodType = [] } = {},
-  } = useQuery(
-    [`/api/Role/DropdownForPaymentMethodType`],
-
-    {
-      cacheTime: 0,
-      onSuccess: (res = []) => {
-        if (!res.isSuccess) {
-          //   setAllRoles(res);
-          // } else {
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        // toast.error("Unexpected Error");
+        toast.error(error?.response?.data?.message);
       },
     }
   );
@@ -76,54 +45,47 @@ const SpecialCoupon = () => {
         .required("Code is required")
         .max(200, "Coupon code can not be more than 200 characters"),
       discountType: yup.string().trim().required("Discount Type is required"),
-      discountAmount: yup
+      discountValue: yup
         .string()
         .trim()
         .required("Discount Amount is required"),
       validFrom: yup.string().trim().required("Valid From is required"),
       validTo: yup.string().trim().required("Valid To is required"),
-      maxLimit: yup.string().trim().required("Maximum use limit is required"),
+      maximumUseLimit: yup
+        .string()
+        .trim()
+        .required("Maximum use limit is required"),
     })
     .required();
 
   // coupon create mutation
   const { mutate: couponAddMutate, isLoading: couponLoading } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/Coupon/Add", payload),
-
+    (payload) => globalAxiosInstance.post("/api/SpecialCoupon/Add", payload),
     {
       onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+        notifySuccess(response.data.message);
+        reset();
+        refetch();
       },
       onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
+        notifyError(errors.response.data.message);
       },
     }
   );
   // coupon update mutation
   const { mutate: couponUpdateMutate, isLoading: couponUpdateLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.put("/api/Coupon/Update", payload),
-
+      (payload) =>
+        globalAxiosInstance.put("/api/SpecialCoupon/Update", payload),
       {
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-            reset();
-            setSpecialCouponId("");
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
+          setSpecialCouponId("");
         },
         onError: (errors) => {
-          notifyError(errors.message);
+          notifyError(errors.response.data.message);
         },
       }
     );
@@ -135,6 +97,7 @@ const SpecialCoupon = () => {
     setValue,
     setFocus,
     reset,
+    clearErrors,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(couponCreateSchema),
@@ -145,57 +108,55 @@ const SpecialCoupon = () => {
     if (specialCouponId) {
       couponUpdateMutate({
         id: specialCouponId,
-        userName: data.userName,
-        emailId: data.emailId,
-        roleId: data.roleId,
-        isActive: data.isActive,
-        isSuperAdmin: data.isSuperAdmin,
+        code: data.code,
+        discountType: data.discountType,
+        discountValue: data.discountValue,
+        validFrom: data.validFrom,
+        validTo: data.validTo,
+        maximumUseLimit: data.maximumUseLimit,
       });
     } else {
       couponAddMutate(data);
     }
   };
   // coupon update handler
-  const couponUpdateHandler = (id) => {
-    reset();
-    setSpecialCouponId(id);
+  const couponUpdateHandler = (data) => {
+    setSpecialCouponId(data?.id);
+    setFormValues(data);
+    setSingleCoupon(data);
   };
-  // getting single coupon
-  const { isLoading: singleCouponLoading } = useQuery(
-    [`/api/Coupon/Get?CouponId=${specialCouponId}`, specialCouponId],
 
-    {
-      enabled: !!specialCouponId,
-      onSuccess: (res) => {
-        if (res.isSuccess) {
-          setValue("userName", res.data.userName);
-          setValue("emailId", res.data.emailId);
-          setValue("roleId", `${res.data.roleId}`);
-          setValue("isActive", res.data.isActive);
-          setValue("isSuperAdmin", res.data.isSuperAdmin);
-          setSingleCoupon(res.data);
-          setFocus("code");
-          window.scrollTo({
-            behavior: "smooth",
-            top: inputFormRef.current?.offsetTop,
-          });
-        } else {
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        // toast.error("Unexpected Error");
-      },
-    }
-  );
+  const setFormValues = (data) => {
+    clearErrors();
+    setValue("code", data?.code);
+    setValue("discountType", data?.discountType);
+    setValue("discountValue", data?.discountValue);
+    setValue("validFrom", data?.validFrom);
+    setValue("validTo", data?.validTo);
+    setValue("maximumUseLimit", data?.maximumUseLimit);
+    setFocus("code");
+
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
+  };
 
   //search handler
   const searchHandler = () => {
+    setPage(1);
     setCouponCode(searchRef.current.value);
   };
+
+  const clearSearch = () => {
+    setPage(1);
+    setCouponCode("");
+    searchRef.current.value = "";
+  };
+
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Special Coupon"
         motherMenu="Special Coupon"
@@ -204,7 +165,6 @@ const SpecialCoupon = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
@@ -261,8 +221,8 @@ const SpecialCoupon = () => {
                               Please Select Discount Type
                             </option>
 
-                            <option value={"F"}>Fixed</option>
-                            <option value={"P"}>Percentage</option>
+                            <option value={1}>Fixed</option>
+                            <option value={2}>Percentage</option>
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
@@ -285,12 +245,12 @@ const SpecialCoupon = () => {
                             className="form-control"
                             id="val-discountAmount"
                             name="val-discountAmount"
-                            placeholder="Enter discount amount"
-                            {...register("discountAmount")}
+                            placeholder="Enter discount value"
+                            {...register("discountValue")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.discountAmount?.message}
+                              {errors.discountValue?.message}
                             </p>
                           )}
                         </div>
@@ -357,11 +317,11 @@ const SpecialCoupon = () => {
                             id="val-max-limit"
                             name="val-max-limit"
                             placeholder="Enter maximum use limit"
-                            {...register("maxLimit")}
+                            {...register("maximumUseLimit")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.maxLimit?.message}
+                              {errors.maximumUseLimit?.message}
                             </p>
                           )}
                         </div>
@@ -387,15 +347,27 @@ const SpecialCoupon = () => {
                               {couponUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
+                          {specialCouponId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setFormValues(singleSpecialCoupon);
+                              }}
+                              className="btn btn-info"
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
                               reset();
                               setSpecialCouponId("");
+                              setSingleCoupon(null);
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {specialCouponId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
@@ -438,6 +410,8 @@ const SpecialCoupon = () => {
                 setSize={setSize}
                 couponUpdateHandler={couponUpdateHandler}
                 refetch={refetch}
+                reset={reset}
+                setSpecialCouponId={setSpecialCouponId}
               />
             </div>
           </div>
