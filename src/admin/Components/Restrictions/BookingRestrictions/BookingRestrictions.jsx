@@ -87,7 +87,7 @@ const BookingRestrictions = () => {
                     value={isFieldActive("supplier-switch")}
                     onChange={() => toggleActiveField("supplier-switch")}
                   />
-                  <label htmlFor="val-supplier" className="mb-1">
+                  <label htmlFor="supplier-switch" className="mb-1">
                     Supplier
                   </label>
                 </div>
@@ -129,7 +129,7 @@ const BookingRestrictions = () => {
                     value={isFieldActive("airlines-switch")}
                     onChange={() => toggleActiveField("airlines-switch")}
                   />
-                  <label htmlFor="val-airlines" className="mb-1">
+                  <label htmlFor="airlines-switch" className="mb-1">
                     Airlines
                   </label>
                 </div>
@@ -154,7 +154,7 @@ const BookingRestrictions = () => {
                     value={isFieldActive("trip-type-switch")}
                     onChange={() => toggleActiveField("trip-type-switch")}
                   />
-                  <label htmlFor="val-trip-type" className="mb-1">
+                  <label htmlFor="trip-type-switch" className="mb-1">
                     Trip Type
                   </label>
                 </div>
@@ -199,7 +199,7 @@ const BookingRestrictions = () => {
                     }
                   />
                   <label
-                    htmlFor="val-airport-origin-destination"
+                    htmlFor="airport-origin-destination-switch"
                     className="mb-1"
                   >
                     Origin Airport - Destination Airport
@@ -253,7 +253,7 @@ const BookingRestrictions = () => {
                     }
                   />
                   <label
-                    htmlFor="val-airport-origin-destination"
+                    htmlFor="city-origin-destination-switch"
                     className="mb-1"
                   >
                     Origin City - Destination City
@@ -307,7 +307,7 @@ const BookingRestrictions = () => {
                     }
                   />
                   <label
-                    htmlFor="val-country-origin-destination"
+                    htmlFor="country-origin-destination-switch"
                     className="mb-1"
                   >
                     Origin Country - Destination Country
@@ -358,7 +358,7 @@ const BookingRestrictions = () => {
                     value={isFieldActive("remarks-switch")}
                     onChange={() => toggleActiveField("remarks-switch")}
                   />
-                  <label htmlFor="val-remarks" className="mb-1">
+                  <label htmlFor="remarks-switch" className="mb-1">
                     Remarks
                   </label>
                 </div>
