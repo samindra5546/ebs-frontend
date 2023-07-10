@@ -7,6 +7,11 @@ import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
 import Banner from "./admin/Components/PromotionalActivities/Banner/Banner";
 
+const PaymentMethodCardInformation = lazy(() =>
+  import(
+    "./admin/Components/Payment/PaymentMethodCardInformation/PaymentMethodCardInformation"
+  )
+);
 const SpecialCoupon = lazy(() =>
   import("./admin/Components/SpecialCoupon/SpecialCoupon")
 );
@@ -192,6 +197,10 @@ const MainApp = () => {
             {
               path: "payment-method-type",
               element: <PaymentMethodType />,
+            },
+            {
+              path: "payment-method-card-information",
+              element: <PaymentMethodCardInformation />,
             },
             {
               path: "campaign",
