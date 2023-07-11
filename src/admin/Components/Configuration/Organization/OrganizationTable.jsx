@@ -1,12 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import Loader from "../../SharedLayouts/Loader";
 import { Table } from "react-bootstrap";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
 import Swal from "sweetalert2";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import Loader from "../../SharedLayouts/Loader";
+import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { notifyError } from "../../SharedLayouts/Toaster";
 
 const OrganizationTable = ({
   allOrganizations,
@@ -24,8 +25,7 @@ const OrganizationTable = ({
 
   // organization Delete mutation
   const { mutate: orgDeleteMutate, isLoading: orgDeleteLoading } = useMutation(
-    (payload) =>
-      globalAxiosInstance.delete(`/api/Organization/Delete/${orgId}`),
+    () => globalAxiosInstance.delete(`/api/Organization/Delete/${orgId}`),
 
     {
       enabled: !!orgId,
@@ -53,27 +53,27 @@ const OrganizationTable = ({
 
   return (
     <>
-      {Boolean(allOrganizationsLoading) ? (
-        <Loader allOrganizationsLoading />
-      ) : (
-        <Table responsive className="primary-table-bordered table-bordered">
-          <thead className="thead-primary">
-            <tr>
-              <th scope="col" className="text-center" style={{ width: "3%" }}>
-                SL
-              </th>
-              <th scope="col" className="w-50">
-                Orgnization Name
-              </th>
-              {/* <th scope="col" className="">
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "3%" }}>
+              SL
+            </th>
+            <th scope="col" className="w-50">
+              Orgnization Name
+            </th>
+            {/* <th scope="col" className="">
                 Status
               </th> */}
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
-                Action
-              </th>
-            </tr>
-          </thead>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              Action
+            </th>
+          </tr>
+        </thead>
 
+        {allOrganizationsLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
           <tbody>
             {allOrganizations?.data?.data?.length === 0 && (
               <tr>
@@ -82,42 +82,45 @@ const OrganizationTable = ({
                 </td>
               </tr>
             )}
-            {allOrganizations?.data?.data?.map(({ name, id }, i) => (
-              <tr key={i}>
-                <th className="text-center">{(page - 1) * size + (i + 1)}</th>
-                <td>{name}</td>
-                <td>
-                  <div className="d-flex gap-1 justify-content-center">
-                    <button
-                      onClick={() => organizationUpdateHandler(id)}
-                      className="btn btn-primary shadow btn-xs sharp me-1"
-                    >
-                      <i className="fas fa-pencil-alt"></i>
-                    </button>
-                    {Boolean(orgDeleteLoading && orgId === id) ? (
-                      <Loader orgDeleteLoading />
-                    ) : (
+            {allOrganizations?.data?.data?.map((item, i) => {
+              const { name, id } = item;
+              return (
+                <tr key={i}>
+                  <th className="text-center">{(page - 1) * size + (i + 1)}</th>
+                  <td>{name}</td>
+                  <td>
+                    <div className="d-flex gap-1 justify-content-center">
                       <button
-                        className="btn btn-danger shadow btn-xs sharp"
-                        onClick={() => {
-                          orgDeleteHandler(id);
-                        }}
+                        onClick={() => organizationUpdateHandler(item)}
+                        className="btn btn-primary shadow btn-xs sharp me-1"
                       >
-                        <i className="fa fa-trash"></i>
+                        <i className="fas fa-pencil-alt"></i>
                       </button>
-                    )}
-                  </div>
-                </td>
-              </tr>
-            ))}
+                      {Boolean(orgDeleteLoading && orgId === id) ? (
+                        <Loader orgDeleteLoading />
+                      ) : (
+                        <button
+                          className="btn btn-danger shadow btn-xs sharp"
+                          onClick={() => {
+                            orgDeleteHandler(id);
+                          }}
+                        >
+                          <i className="fa fa-trash"></i>
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
-        </Table>
-      )}
+        )}
+      </Table>
       {allOrganizations?.data?.data?.length > 0 && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
-              defaultValue=""
+              value={size}
               name="page"
               id="page"
               className="form-select"

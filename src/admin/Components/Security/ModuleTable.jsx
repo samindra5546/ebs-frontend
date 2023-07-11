@@ -1,12 +1,13 @@
+import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
+import Swal from "sweetalert2";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { useMutation } from "@tanstack/react-query";
-import { notifyError } from "../SharedLayouts/Toaster";
+import { deleteConfirmation } from "../../helper/deleteConfirmation";
 import Loader from "../SharedLayouts/Loader";
 import ReactPagination from "../SharedLayouts/ReactPagination";
-import Swal from "sweetalert2";
-import { deleteConfirmation } from "../../helper/deleteConfirmation";
+import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
+import { notifyError } from "../SharedLayouts/Toaster";
 
 const ModuleTable = ({
   allModules,
@@ -52,24 +53,24 @@ const ModuleTable = ({
 
   return (
     <>
-      {Boolean(allModulesLoading) ? (
-        <Loader allModulesLoading />
-      ) : (
-        <Table responsive className="primary-table-bordered table-bordered">
-          <thead className="thead-primary">
-            <tr>
-              <th scope="col" className="text-center" style={{ width: "3%" }}>
-                SL
-              </th>
-              <th scope="col" className="w-50">
-                Module Name
-              </th>
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
-                Action
-              </th>
-            </tr>
-          </thead>
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "3%" }}>
+              SL
+            </th>
+            <th scope="col" className="w-50">
+              Module Name
+            </th>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              Action
+            </th>
+          </tr>
+        </thead>
 
+        {allModulesLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
           <tbody>
             {allModules?.data?.data?.length === 0 && (
               <tr>
@@ -78,42 +79,49 @@ const ModuleTable = ({
                 </td>
               </tr>
             )}
-            {allModules?.data?.data?.map(({ name, id: module_id }, idx) => (
-              <tr key={idx}>
-                <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
-                <td>{name}</td>
-                <td>
-                  <div className="d-flex gap-1 justify-content-center h4">
-                    <button
-                      onClick={() => moduleUpdateHandler(module_id)}
-                      className="btn btn-primary shadow btn-xs sharp me-1"
-                    >
-                      <i className="fas fa-pencil-alt"></i>
-                    </button>
-                    {Boolean(moduleDeleteLoading && moduleId === module_id) ? (
-                      <Loader moduleDeleteLoading />
-                    ) : (
+            {allModules?.data?.data?.map((item, idx) => {
+              const { name, id: module_id } = item;
+              return (
+                <tr key={idx}>
+                  <th className="text-center">
+                    {(page - 1) * size + (idx + 1)}
+                  </th>
+                  <td>{name}</td>
+                  <td>
+                    <div className="d-flex gap-1 justify-content-center h4">
                       <button
-                        className="btn btn-danger shadow btn-xs sharp"
-                        onClick={() => {
-                          moduleDeleteHandler(module_id);
-                        }}
+                        onClick={() => moduleUpdateHandler(item)}
+                        className="btn btn-primary shadow btn-xs sharp me-1"
                       >
-                        <i className="fa fa-trash"></i>
+                        <i className="fas fa-pencil-alt"></i>
                       </button>
-                    )}
-                  </div>
-                </td>
-              </tr>
-            ))}
+                      {Boolean(
+                        moduleDeleteLoading && moduleId === module_id
+                      ) ? (
+                        <Loader moduleDeleteLoading />
+                      ) : (
+                        <button
+                          className="btn btn-danger shadow btn-xs sharp"
+                          onClick={() => {
+                            moduleDeleteHandler(module_id);
+                          }}
+                        >
+                          <i className="fa fa-trash"></i>
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
-        </Table>
-      )}
+        )}
+      </Table>
       {allModules?.data?.data?.length > 0 && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
-              defaultValue=""
+              value={size}
               name="page"
               id="page"
               className="form-select"

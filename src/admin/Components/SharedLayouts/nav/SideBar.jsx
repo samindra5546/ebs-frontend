@@ -63,7 +63,7 @@ const SideBar = () => {
     >
       <PerfectScrollbar className="deznav-scroll">
         <ul className="metismenu" id="menu">
-          <li className={"mm-show"}>
+          <li className={"mm-show " + (pathname === "/" ? "mm-active" : "")}>
             <NavLink to={"/"}>
               <i className="material-icons">grid_view</i>
               <span className="nav-text">Dashboard</span>
@@ -80,9 +80,7 @@ const SideBar = () => {
             } else {
               return (
                 <li
-                  className={` ${
-                    activeMenu === data?.id ? "mm-active" : ""
-                  }`}
+                  className={` ${activeMenu === data?.id ? "mm-active" : ""}`}
                   key={index}
                 >
                   {data?.children && data?.children.length > 0 ? (
@@ -115,9 +113,7 @@ const SideBar = () => {
                               <li
                                 key={index}
                                 className={`${
-                                  activeSubmenu === data?.id
-                                    ? "mm-active"
-                                    : ""
+                                  activeSubmenu === data?.id ? "mm-active" : ""
                                 }`}
                               >
                                 {data?.children && data?.children.length > 0 ? (

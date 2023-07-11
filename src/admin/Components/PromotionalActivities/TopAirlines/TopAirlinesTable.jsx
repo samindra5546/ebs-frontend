@@ -1,149 +1,147 @@
-import React from "react";
+import { DndContext, closestCenter } from "@dnd-kit/core";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { useMutation } from "@tanstack/react-query";
+import React, { useState } from "react";
 import { Table } from "react-bootstrap";
-import Loader from "../../SharedLayouts/Loader";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
+import Swal from "sweetalert2";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import CustomLoader from "../../SharedLayouts/CustomLoader";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import TopAirlinesDraggableItem from "./TopAirlinesDraggableItem";
 
 const TopAirlinesTable = ({
-  allTopAirlines,
-  allTopAirlinesLoading,
-  page,
-  setPage,
-  size,
-  setSize,
-  airlineUpdateHandler,
+  topAirlinesData,
+  topAirlinesLoading,
+  topAirlineUpdateHandler,
   refetch,
 }) => {
-  //   const [airlineId, setAirlineId] = useState("");
+  const [topAirlineId, setTopAirlineId] = useState("");
 
   // Delete mutation
-  //   const { mutate: airlineDeleteMutation, isLoading: airlineDeleteLoading } =
-  //     useMutation(
-  //       () =>
-  //         globalAxiosInstance.delete(
-  //           `/api/TopAirlines/Delete?AirlineId=${airlineId}`
-  //         ),
-  //       {
-  //         onSuccess: (response) => {
-  //           if (response.data.isSuccess) {
-  //             Swal.fire("Deleted!", "Your file has been deleted.", "success");
-  //             // notifySuccess(response.data.message);
-  //             refetch();
-  //           } else if (!response.data.isSuccess) {
-  //             notifyError(response.data.message);
-  //           }
-  //         },
-  //         onError: (errors) => {
-  //           notifyError(errors.message);
-  //         },
-  //       }
-  //     );
+  const { mutate: airlineDeleteMutation, isLoading: airlineDeleteLoading } =
+    useMutation(
+      () =>
+        globalAxiosInstance.delete(`/api/TopAirline/Delete/${topAirlineId}`),
+      {
+        onSuccess: (response) => {
+          Swal.fire("Deleted!", `${response.data.message}`, "success");
+          refetch();
+        },
+        onError: (errors) => {
+          notifyError(errors.data.message);
+        },
+      }
+    );
 
-  //   const airlineDeleteHandler = (id) => {
-  //     // setOpen(true);
-  //     if (id) {
-  //       deleteConfirmation().then((result) => {
-  //         if (result.isConfirmed) {
-  //           setAirlineId(id);
-  //           airlineDeleteMutation();
-  //         }
-  //       });
-  //     }
-  //   };
+  const topAirlineDeleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setTopAirlineId(id);
+          airlineDeleteMutation();
+        }
+      });
+    }
+  };
+
+  const { mutate: reorderMutation, isLoading: reorderLoading } = useMutation(
+    (payload) => globalAxiosInstance.post("/api/TopAirline/Reorder", payload),
+    {
+      onSuccess: (response) => {
+        notifySuccess(response.data.message);
+        refetch();
+      },
+      onError: ({ response }) => {
+        notifyError(response.data.message);
+      },
+    }
+  );
+
+  // on draggable handler
+  const handleDragEnd = ({ active, over }) => {
+    const payload = {
+      reOrderList: topAirlinesData?.map((item, idx) => {
+        const priority = idx + 1;
+
+        if (item?.id === active.id) {
+          return {
+            id: over?.id,
+            priority,
+          };
+        } else if (item?.id === over.id) {
+          return {
+            id: active.id,
+            priority,
+          };
+        } else {
+          return {
+            id: item?.id,
+            priority,
+          };
+        }
+      }),
+    };
+
+    reorderMutation(payload);
+  };
 
   return (
     <>
-      {Boolean(false) ? (
-        <div className="loader-indicator d-flex justify-content-center align-items-center">
-          <Loader />
-        </div>
-      ) : (
-        <Table responsive className="primary-table-bordered table-bordered">
-          <thead className="thead-primary">
-            <tr>
-              <th scope="col" className="text-center" style={{ width: "3%" }}>
-                SL
-              </th>
-              <th scope="col">Image</th>
-              <th scope="col">Airlines Name</th>
-              <th scope="col">Action URL</th>
-              <th scope="col">Order</th>
-              <th scope="col">Status</th>
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
-                Action
-              </th>
-            </tr>
-          </thead>
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "3%" }}>
+              Move
+            </th>
+            <th scope="col" className="text-center" style={{ width: "4%" }}>
+              SL
+            </th>
+            <th scope="col" style={{ width: "10%" }}>
+              Image
+            </th>
+            <th scope="col">Airlines Name</th>
+            <th scope="col">Status</th>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              Action
+            </th>
+          </tr>
+        </thead>
 
+        {topAirlinesLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
           <tbody>
-            {new Array(10).fill(null).map((topAirlines, i) => (
-              <tr key={i}>
-                <td className="text-center">{(page - 1) * size + (i + 1)}</td>
-                <td>
-                  <div className="d-flex justify-content-center align-items-center">
-                    <img
-                      src="https://via.placeholder.com/150x40"
-                      alt=""
-                      className="rounded"
+            {reorderLoading ? (
+              <CustomLoader />
+            ) : (
+              <DndContext
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext
+                  items={topAirlinesData}
+                  strategy={verticalListSortingStrategy}
+                >
+                  {topAirlinesData?.map((topAirline = {}, i) => (
+                    <TopAirlinesDraggableItem
+                      i={i}
+                      key={i}
+                      topAirline={topAirline}
+                      topAirlineUpdateHandler={topAirlineUpdateHandler}
+                      topAirlineDeleteHandler={topAirlineDeleteHandler}
                     />
-                  </div>
-                </td>
-                <td>Airlines Name</td>
-                <td>Action URL</td>
-                <td>Order</td>
-                <td>Status</td>
-                <td>
-                  <div className="d-flex gap-1 justify-content-center">
-                    <button
-                      onClick={() => airlineUpdateHandler(topAirlines)}
-                      className="btn btn-primary shadow btn-xs sharp me-1"
-                    >
-                      <i className="fas fa-pencil-alt"></i>
-                    </button>
-                    {/* {Boolean(
-                      airlineDeleteLoading && airlineId === topAirlines?.id
-                    ) ? (
-                      <Loader />
-                    ) : ( */}
-                    <button
-                      className="btn btn-danger shadow btn-xs sharp"
-                      // onClick={() => {
-                      //   airlineDeleteHandler(topAirlines?.id);
-                      // }}
-                    >
-                      <i className="fa fa-trash"></i>
-                    </button>
-                    {/* )} */}
-                  </div>
-                </td>
-              </tr>
-            ))}
+                  ))}
+                </SortableContext>
+              </DndContext>
+            )}
           </tbody>
-        </Table>
-      )}
-      <div className="d-flex gap-2 justify-content-between align-items-center">
-        <div>
-          <select
-            defaultValue=""
-            name="page"
-            id="page"
-            className="form-select"
-            onChange={(e) => {
-              setSize(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value={10}>10</option>
-            <option value={20}>20</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
-        </div>
-        <ReactPagination
-          currentPage={page}
-          setCurrentPage={setPage}
-          totalPages={allTopAirlines?.totalPages}
-        />
-      </div>
+        )}
+      </Table>
     </>
   );
 };

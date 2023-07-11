@@ -8,6 +8,7 @@ import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import CompanyTable from "./CompanyTable";
+import { AiOutlineCloseCircle } from "react-icons/ai";
 
 const Company = () => {
   const [companyId, setCompanyId] = useState("");
@@ -19,8 +20,7 @@ const Company = () => {
   const [size, setSize] = useState(10);
   const [companyName, setCompanyName] = useState("");
   const [allcompanies, setAllCompanies] = useState([]);
-  const [singleCompany, setSingleCompany] = useState({});
-  const [allOrganizations, setAllOrganizations] = useState([]);
+  const [singleCompany, setSingleCompany] = useState("");
 
   const { isLoading: allCompaniesLoading, refetch } = useQuery(
     [
@@ -33,8 +33,7 @@ const Company = () => {
         setAllCompanies(res);
       },
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error.response.data.message);
       },
     }
   );
@@ -48,9 +47,7 @@ const Company = () => {
 
     {
       cacheTime: 0,
-      onSuccess: (res = []) => {
-        setAllOrganizations(res);
-      },
+      onSuccess: (res = []) => {},
       onError: (error) => {
         console.log(error);
         toast.error(error.response.data.message);
@@ -100,6 +97,7 @@ const Company = () => {
           refetch();
           reset();
           setCompanyId("");
+          setSingleCompany("");
         },
         onError: (errors) => {
           notifyError(errors.response.data.message);
@@ -121,42 +119,32 @@ const Company = () => {
   });
 
   const onSubmit = (data) => {
-    if (companyId) {
+    if (singleCompany?.id) {
       companyUpdateMutate({
-        id: companyId,
-        name: data.name,
-        organizationId: parseInt(data.organizationId),
+        ...singleCompany,
+        ...data,
       });
     } else {
       companyAddMutate(data);
     }
   };
   // company update handler
-  const companyUpdateHandler = (id) => {
-    setCompanyId(id);
+  const companyUpdateHandler = (data) => {
+    setSingleCompany(data);
+    setCompanyId(data?.id);
+    clearErrors();
+    setValue("name", data.name);
+    setValue("organizationId", `${data.organizationId}`);
+    setFocus("name");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
   };
 
-  // getting single company
-  const { isLoading: singleCompanyLoading } = useQuery(
-    [`/api/Company/Get/${companyId}`, companyId],
-
-    {
-      enabled: !!companyId,
-      onSuccess: (res) => {
-        clearErrors();
-        setValue("name", res.data.name);
-        setValue("organizationId", `${res.data.organizationId}`);
-        setFocus("name");
-        window.scrollTo({
-          behavior: "smooth",
-          top: inputFormRef.current?.offsetTop,
-        });
-      },
-      onError: (error) => {
-        toast.error(error.response.data.message);
-      },
-    }
-  );
+  const singleUpdate = (data) => {
+    companyUpdateHandler(data);
+  };
 
   //search handler
   const searchHandler = () => {
@@ -164,8 +152,15 @@ const Company = () => {
     setCompanyName(searchRef.current.value);
   };
 
+  const clearSearch = () => {
+    setPage(1);
+    setCompanyName("");
+    searchRef.current.value = "";
+  };
+
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Company"
         motherMenu="Configuration"
@@ -174,7 +169,7 @@ const Company = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div className="card" ref={inputFormRef}>
+          <div className="card">
             <div className="card-header">
               <h4 className="card-title">
                 {companyId ? "Update" : "Add"} Company
@@ -257,6 +252,17 @@ const Company = () => {
                               Update
                             </button>
                           )}
+                          {companyId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                singleUpdate(singleCompany);
+                              }}
+                              className="btn btn-info"
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
@@ -265,7 +271,7 @@ const Company = () => {
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {companyId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
@@ -281,14 +287,22 @@ const Company = () => {
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Companies List</h4>
               <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="search"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
+                <div className="search-input">
+                  <input
+                    type="text"
+                    className="form-control"
+                    id="val-search"
+                    name="val-search"
+                    placeholder="Search"
+                    ref={searchRef}
+                  />
+                  {Boolean(companyName) && (
+                    <AiOutlineCloseCircle
+                      className="search-close"
+                      onClick={() => clearSearch()}
+                    />
+                  )}
+                </div>
                 <button
                   type="submit"
                   className="btn btn-primary"

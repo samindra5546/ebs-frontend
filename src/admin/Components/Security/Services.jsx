@@ -1,17 +1,16 @@
-import React, { Fragment, useRef, useState } from "react";
-import PageTitle from "../SharedLayouts/PageTitle";
-import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import React, { Fragment, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { AiOutlineCloseCircle } from "react-icons/ai";
 import { toast } from "react-toastify";
+import * as yup from "yup";
+import globalAxiosInstance from "../../helper/axiosInterceptor";
+import PageTitle from "../SharedLayouts/PageTitle";
+import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import ServiceTable from "./ServiceTable";
-import { set } from "nprogress";
 
 const Services = () => {
-  const [moduleId, setModuleId] = useState("");
   const [serviceId, setServiceId] = useState("");
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
@@ -99,6 +98,7 @@ const Services = () => {
           refetch();
           reset();
           setServiceId("");
+          setSingleService(null);
         },
         onError: (errors) => {
           notifyError(errors.response.data.message);
@@ -120,11 +120,10 @@ const Services = () => {
   });
 
   const onSubmit = (data) => {
-    if (serviceId) {
+    if (singleService?.id) {
       serviceUpdateMutate({
-        id: serviceId,
-        moduleId: parseInt(data.moduleId),
-        name: data.name,
+        ...singleService,
+        ...data,
       });
     } else {
       serviceAddMutate({
@@ -134,31 +133,25 @@ const Services = () => {
     }
   };
   // service update handler
-  const serviceUpdateHandler = (id) => {
-    setServiceId(id);
+  const serviceUpdateHandler = (data) => {
+    setServiceId(data?.id);
+    setSingleService(data);
+    clearErrors();
+    setValue("name", data.name);
+    setValue("moduleId", `${data.moduleId}`);
+    setFocus("name");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
   };
-  // getting single service
-  const { isLoading: singleServiceLoading } = useQuery(
-    [`/api/Service/Get/${serviceId}`, serviceId],
 
-    {
-      enabled: !!serviceId,
-      onSuccess: (res) => {
-        clearErrors();
-        setValue("name", res.data.name);
-        setValue("moduleId", `${res.data.moduleId}`);
-        setSingleService(res.data);
-        setFocus("name");
-        window.scrollTo({
-          behavior: "smooth",
-          top: inputFormRef.current?.offsetTop,
-        });
-      },
-      onError: (error) => {
-        toast.error(error.response.data.message);
-      },
-    }
-  );
+  const singleUpdate = (data) => {
+    clearErrors();
+    setValue("name", data.name);
+    setValue("moduleId", `${data.moduleId}`);
+    setFocus("name");
+  };
 
   //search handler
   const searchHandler = () => {
@@ -166,8 +159,15 @@ const Services = () => {
     setServiceName(searchRef.current.value);
   };
 
+  const clearSearch = () => {
+    setPage(1);
+    setServiceName("");
+    searchRef.current.value = "";
+  };
+
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Service"
         motherMenu="Security"
@@ -176,7 +176,6 @@ const Services = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
@@ -230,7 +229,7 @@ const Services = () => {
                             className="form-select"
                             id="val-skill"
                             name="val-skill"
-                            defaultValue={singleService.moduleId}
+                            defaultValue={singleService?.moduleId}
                             {...register("moduleId")}
                           >
                             <option value={""} hidden>
@@ -268,6 +267,17 @@ const Services = () => {
                               {serviceUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
+                          {serviceId && (
+                            <button
+                              type="button"
+                              className="btn btn-info"
+                              onClick={() => {
+                                singleUpdate(singleService);
+                              }}
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
@@ -276,7 +286,7 @@ const Services = () => {
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {serviceId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
@@ -292,14 +302,22 @@ const Services = () => {
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Services List</h4>
               <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="search"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
+                <div className="search-input">
+                  <input
+                    type="text"
+                    className="form-control"
+                    id="val-search"
+                    name="val-search"
+                    placeholder="Search"
+                    ref={searchRef}
+                  />
+                  {Boolean(serviceName) && (
+                    <AiOutlineCloseCircle
+                      className="search-close"
+                      onClick={() => clearSearch()}
+                    />
+                  )}
+                </div>
                 <button
                   type="submit"
                   className="btn btn-primary"

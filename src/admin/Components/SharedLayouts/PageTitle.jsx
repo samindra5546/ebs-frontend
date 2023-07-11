@@ -1,14 +1,13 @@
 import React from "react";
 import { Helmet } from "react-helmet-async";
 
-const PageTitle = ({ motherMenu, activeMenu, pageContent }) => {
+const PageTitle = ({ motherMenu, activeMenu }) => {
   return (
     <>
       <Helmet>
         <title>
           {activeMenu} - {motherMenu} - FirstTrip - Admin
         </title>
-        <link rel="canonical" href="https://www.tacobell.com/" />
       </Helmet>
       <div className="row page-titles mx-0">
         <ol className="breadcrumb">

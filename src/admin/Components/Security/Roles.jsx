@@ -2,6 +2,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { AiOutlineCloseCircle } from "react-icons/ai";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
@@ -18,28 +19,20 @@ const Roles = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [roleName, setRoleName] = useState("");
+  const [singleRole, setSingleRole] = useState({});
 
   const {
     isLoading: allRolesLoading,
     refetch,
     data: { data: allRoles = [] } = {},
   } = useQuery(
-    [
-      `/api/Role/GetAll?RoleName=${roleName}&PageNumber=${page}&PageSize=${size}`,
-    ],
+    [`/api/Role/GetAll?Name=${roleName}&PageNumber=${page}&PageSize=${size}`],
 
     {
       cacheTime: 0,
-      onSuccess: (res) => {
-        if (res.isSuccess) {
-        } else {
-          setRoleName("");
-          toast.error(res.message);
-        }
-      },
+      onSuccess: () => {},
       onError: (error) => {
-        console.log(error);
-        toast.error("Unexpected Error");
+        toast.error(error?.response?.data?.message);
       },
     }
   );
@@ -47,7 +40,11 @@ const Roles = () => {
   //role create schema
   const role_schema = yup
     .object({
-      name: yup.string().required("Role is required"),
+      name: yup
+        .string()
+        .trim()
+        .required("Role is required")
+        .max(200, "Role should be less than 200 characters"),
     })
     .required();
 
@@ -90,6 +87,7 @@ const Roles = () => {
     handleSubmit,
     setValue,
     setFocus,
+    clearErrors,
     reset,
     formState: { errors },
   } = useForm({
@@ -107,44 +105,42 @@ const Roles = () => {
     }
   };
   // role update handler
-  const roleUpdateHandler = (id) => {
-    reset();
-    setRoleId(id);
+  const roleUpdateHandler = (data) => {
+    setRoleId(data?.id);
+    setSingleRole(data);
+    clearErrors();
+    setValue("name", data.name);
+    setFocus("name");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
   };
 
-  // getting single role
-  const { isLoading: singleRoleLoading } = useQuery(
-    [`/api/Role/Get/${roleId}`, roleId],
-
-    {
-      enabled: !!roleId,
-      onSuccess: (res) => {
-        setValue("name", res.data.name);
-
-        setFocus("name");
-        window.scrollTo({
-          behavior: "smooth",
-          top: inputFormRef.current?.offsetTop,
-        });
-      },
-      onError: ({ response }) => {
-        toast.error(response?.data?.message);
-      },
-    }
-  );
+  const singleUpdate = (data) => {
+    clearErrors();
+    setValue("name", data.name);
+    setFocus("name");
+  };
 
   //search handler
   const searchHandler = () => {
     setRoleName(searchRef.current.value);
   };
 
+  const clearSearch = () => {
+    setPage(1);
+    setRoleName("");
+    searchRef.current.value = "";
+  };
+
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle activeMenu="Roles" motherMenu="Security" pageContent="Roles" />
 
       <div className="row">
         <div className="col-lg-12">
-          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">{roleId ? `Update` : `Add`} Role</h4>
@@ -193,6 +189,17 @@ const Roles = () => {
                               Update
                             </button>
                           )}
+                          {roleId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                singleUpdate(singleRole);
+                              }}
+                              className="btn btn-info"
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
@@ -201,7 +208,7 @@ const Roles = () => {
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {roleId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
@@ -217,14 +224,22 @@ const Roles = () => {
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title ">Roles List</h4>
               <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
+                <div className="search-input">
+                  <input
+                    type="text"
+                    className="form-control"
+                    id="val-search"
+                    name="val-search"
+                    placeholder="Search"
+                    ref={searchRef}
+                  />
+                  {Boolean(roleName) && (
+                    <AiOutlineCloseCircle
+                      className="search-close"
+                      onClick={() => clearSearch()}
+                    />
+                  )}
+                </div>
                 <button
                   type="submit"
                   className="btn btn-primary"
@@ -244,6 +259,8 @@ const Roles = () => {
                 roleUpdateHandler={roleUpdateHandler}
                 allRolesLoading={allRolesLoading}
                 refetch={refetch}
+                reset={reset}
+                setRoleId={setRoleId}
               />
             </div>
           </div>

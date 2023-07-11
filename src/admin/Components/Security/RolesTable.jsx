@@ -6,6 +6,7 @@ import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../helper/deleteConfirmation";
 import Loader from "../SharedLayouts/Loader";
 import ReactPagination from "../SharedLayouts/ReactPagination";
+import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
 import { notifyError } from "../SharedLayouts/Toaster";
 
 const RolesTable = ({
@@ -17,6 +18,8 @@ const RolesTable = ({
   roleUpdateHandler,
   allRolesLoading,
   refetch,
+  reset,
+  setRoleId: setRoleIdFromParent,
 }) => {
   const [roleId, setRoleId] = useState("");
 
@@ -31,6 +34,8 @@ const RolesTable = ({
           Swal.fire("Deleted!", "Entry has been deleted.", "success");
           // notifySuccess(response.data.message);
           refetch();
+          reset();
+          setRoleIdFromParent("");
         },
         onError: ({ response }) => {
           notifyError(response.data.message);
@@ -52,80 +57,94 @@ const RolesTable = ({
 
   return (
     <>
-      {Boolean(allRolesLoading) ? (
-        <Loader allRolesLoading />
-      ) : (
-        <Table responsive className="primary-table-bordered table-bordered">
-          <thead className="thead-primary">
-            <tr>
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
-                SL
-              </th>
-              <th scope="col" className="w-50">
-                Role Name
-              </th>
-              <th scope="col" className="text-center" style={{ width: "7%" }}>
-                Action
-              </th>
-            </tr>
-          </thead>
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              SL
+            </th>
+            <th scope="col" className="w-50">
+              Role Name
+            </th>
+            <th scope="col" className="text-center" style={{ width: "7%" }}>
+              Action
+            </th>
+          </tr>
+        </thead>
 
+        {allRolesLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
           <tbody>
-            {allRoles?.data?.map(({ name, id: role_id }, idx) => (
-              <tr key={idx}>
-                <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
-                <td>{name}</td>
-                <td>
-                  <div className="d-flex gap-1 justify-content-center">
-                    <button
-                      onClick={() => roleUpdateHandler(role_id)}
-                      className="btn btn-primary shadow btn-xs sharp me-1"
-                    >
-                      <i className="fas fa-pencil-alt"></i>
-                    </button>
-                    {Boolean(roleDeleteLoading && roleId === role_id) ? (
-                      <Loader roleDeleteLoading />
-                    ) : (
-                      <button
-                        className="btn btn-danger shadow btn-xs sharp"
-                        onClick={() => {
-                          roleDeleteHandler(role_id);
-                        }}
-                      >
-                        <i className="fa fa-trash"></i>
-                      </button>
-                    )}
-                  </div>
+            {allRoles?.data?.length === 0 && (
+              <tr>
+                <td colSpan={3} className="text-center text-danger ">
+                  No data found
                 </td>
               </tr>
-            ))}
+            )}
+            {allRoles?.data?.map((item, idx) => {
+              const { name, id: role_id } = item;
+              return (
+                <tr key={idx}>
+                  <th className="text-center">
+                    {(page - 1) * size + (idx + 1)}
+                  </th>
+                  <td>{name}</td>
+                  <td>
+                    <div className="d-flex gap-1 justify-content-center">
+                      <button
+                        onClick={() => roleUpdateHandler(item)}
+                        className="btn btn-primary shadow btn-xs sharp me-1"
+                      >
+                        <i className="fas fa-pencil-alt"></i>
+                      </button>
+                      {Boolean(roleDeleteLoading && roleId === role_id) ? (
+                        <Loader roleDeleteLoading />
+                      ) : (
+                        <button
+                          className="btn btn-danger shadow btn-xs sharp"
+                          onClick={() => {
+                            roleDeleteHandler(role_id);
+                          }}
+                        >
+                          <i className="fa fa-trash"></i>
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
-        </Table>
-      )}
-      <div className="d-flex gap-2 justify-content-between align-items-center">
-        <div>
-          <select
-            defaultValue=""
-            name="page"
-            id="page"
-            className="form-select"
-            onChange={(e) => {
-              setSize(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value={10}>10</option>
-            <option value={20}>20</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
+        )}
+      </Table>
+      {allRoles?.data?.length > 0 && (
+        <div className="d-flex gap-2 justify-content-between align-items-center">
+          <div>
+            <select
+              name="page"
+              id="page"
+              className="form-select"
+              value={size}
+              onChange={(e) => {
+                setSize(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
+          <ReactPagination
+            currentPage={page}
+            setCurrentPage={setPage}
+            totalPages={allRoles?.totalPages}
+          />
         </div>
-        <ReactPagination
-          currentPage={page}
-          setCurrentPage={setPage}
-          totalPages={allRoles?.totalPages}
-        />
-      </div>
+      )}
     </>
   );
 };

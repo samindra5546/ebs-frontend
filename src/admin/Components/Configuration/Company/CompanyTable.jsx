@@ -1,12 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import Loader from "../../SharedLayouts/Loader";
 import { Table } from "react-bootstrap";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
 import Swal from "sweetalert2";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import Loader from "../../SharedLayouts/Loader";
+import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { notifyError } from "../../SharedLayouts/Toaster";
 
 const CompanyTable = ({
   allcompanies,
@@ -53,40 +54,40 @@ const CompanyTable = ({
 
   return (
     <>
-      {Boolean(allCompaniesLoading) ? (
-        <Loader allCompaniesLoading />
-      ) : (
-        <Table responsive className="primary-table-bordered table-bordered">
-          <thead className="thead-primary">
-            <tr>
-              <th scope="col" className="text-center" style={{ width: "3%" }}>
-                SL
-              </th>
-              <th scope="col" className="w-25">
-                Company Name
-              </th>
-              <th scope="col" className="w-25">
-                Organization Name
-              </th>
-              {/* <th scope="col" className="">
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "3%" }}>
+              SL
+            </th>
+            <th scope="col" className="w-25">
+              Company Name
+            </th>
+            <th scope="col" className="w-25">
+              Organization Name
+            </th>
+            {/* <th scope="col" className="">
                 Status
               </th> */}
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
-                Action
-              </th>
-            </tr>
-          </thead>
-
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              Action
+            </th>
+          </tr>
+        </thead>
+        {allCompaniesLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
           <tbody>
             {allcompanies?.data?.data?.length === 0 && (
               <tr>
-                <td colSpan={3} className="text-center text-danger ">
+                <td colSpan={4} className="text-center text-danger ">
                   No data found
                 </td>
               </tr>
             )}
-            {allcompanies?.data?.data?.map(
-              ({ name, organizationName, id }, i) => (
+            {allcompanies?.data?.data?.map((item, i) => {
+              const { id, name, organizationName } = item;
+              return (
                 <tr key={i}>
                   <th className="text-center">{(page - 1) * size + (i + 1)}</th>
                   <td>{name}</td>
@@ -94,7 +95,7 @@ const CompanyTable = ({
                   <td>
                     <div className="d-flex gap-1 justify-content-center">
                       <button
-                        onClick={() => companyUpdateHandler(id)}
+                        onClick={() => companyUpdateHandler(item)}
                         className="btn btn-primary shadow btn-xs sharp me-1"
                       >
                         <i className="fas fa-pencil-alt"></i>
@@ -114,16 +115,16 @@ const CompanyTable = ({
                     </div>
                   </td>
                 </tr>
-              )
-            )}
+              );
+            })}
           </tbody>
-        </Table>
-      )}
+        )}
+      </Table>
       {allcompanies?.data?.data?.length > 0 && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
-              defaultValue=""
+              value={size}
               name="page"
               id="page"
               className="form-select"

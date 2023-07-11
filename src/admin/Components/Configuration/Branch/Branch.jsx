@@ -1,17 +1,16 @@
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { AiOutlineCloseCircle } from "react-icons/ai";
 import { toast } from "react-toastify";
+import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import ServiceTable from "../../Security/ServiceTable";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import BranchTable from "./BranchTable";
 
 const Branch = () => {
-  const [moduleId, setModuleId] = useState("");
   const [branchId, setBranchId] = useState("");
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
@@ -20,11 +19,8 @@ const Branch = () => {
   const [size, setSize] = useState(10);
   const [branchName, setBranchName] = useState("");
   const [singleBranch, setSingleBranch] = useState({});
-  const [allOrganization, setAllOrganization] = useState([]);
-  const [allCompany, setAllCompany] = useState([]);
   const [orgId, setOrgId] = useState("");
   const [allBranch, setAllBranch] = useState([]);
-  // console.log(allOrganization.data);
 
   //getting branch data
   const { isLoading: allBranchLoading, refetch } = useQuery(
@@ -44,37 +40,35 @@ const Branch = () => {
   );
 
   //getting Organization
-  const {
-    isLoading: allOrganizationLoading,
-    data: { data: organiazation = [] } = {},
-  } = useQuery(
+  const { data: { data: organiazation = [] } = {} } = useQuery(
     [`/api/Organization/DropdownForOrganizations`],
 
     {
       cacheTime: 0,
-      onSuccess: (res = []) => {
-        toast.error(res.message);
-      },
       onError: (error) => {
         toast.error(error.response.data.message);
       },
     }
   );
   //getting company
-  const { isLoading: allCompanyLoading, data: { data: company = [] } = {} } =
-    useQuery(
-      [`/api/Company/DropdownForCompaniesByOrganizationId/${orgId}`, orgId],
-      {
-        enabled: !!orgId,
-        onSuccess: () => {},
-        onError: (error) => {
-          toast.error(error.response.data.message);
-        },
-      }
-    );
+  const { data: { data: company = [] } = {} } = useQuery(
+    [`/api/Company/DropdownForCompaniesByOrganizationId/${orgId}`, orgId],
+    {
+      enabled: !!orgId,
+      onError: (error) => {
+        toast.error(error.response.data.message);
+      },
+      onSuccess: () => {
+        setTimeout(() => {
+          if (!!singleBranch?.companyId) {
+            setValue("companyId", `${singleBranch?.companyId}`);
+          }
+        }, 0);
+      },
+    }
+  );
 
   //branch create validation schema
-  let organiazationData = organiazation?.map((item = {}) => `${item?.id}`);
   let companyData = company?.map((item = {}) => `${item?.id}`);
   const branch_schema = yup
     .object({
@@ -87,7 +81,12 @@ const Branch = () => {
         .mixed()
         .oneOf(companyData ?? [], "Choose a company")
         .required(),
-      email: yup.string().trim().email("Must enter valid email"),
+      email: yup
+        .string()
+        .trim()
+        .email("Must enter valid email")
+        .required("Email is required")
+        .max(200, "Email can not be more than 200 characters"),
       contactnumber: yup
         .string()
         .trim()
@@ -116,6 +115,7 @@ const Branch = () => {
         notifySuccess(response.data.message);
         reset();
         refetch();
+        setSingleBranch(null);
       },
       onError: (errors) => {
         notifyError(errors.response.data.message);
@@ -177,48 +177,47 @@ const Branch = () => {
       });
     }
   };
-  // service update handler
-  const branchUpdateHandler = (id) => {
-    setBranchId(id);
-  };
-  // getting single branch
-  const { isLoading: singleBranchLoading } = useQuery(
-    [`/api/Branch/Get/${branchId}`, branchId],
 
-    {
-      enabled: !!branchId,
-      onSuccess: (res) => {
-        clearErrors();
-        setOrgId(res.data.organizationId);
-        setValue("name", res.data.name);
-        setValue("organizationId", `${res.data.organizationId}`);
-        setValue("companyId", `${res.data.companyId}`);
-        setValue("email", `${res.data.email}`);
-        setValue("contactnumber", `${res.data.contactnumber}`);
-        setValue("facebookUrl", `${res.data.facebookUrl}`);
-        setValue("instagramUrl", `${res.data.instagramUrl}`);
-        setValue("youTubeUrl", `${res.data.youTubeUrl}`);
-        setSingleBranch(res.data);
-        setFocus("name");
-        window.scrollTo({
-          behavior: "smooth",
-          top: inputFormRef.current?.offsetTop,
-        });
-      },
-      onError: (error) => {
-        toast.error(error.response.data.message);
-      },
-    }
-  );
+  const setFormValues = (data) => {
+    setOrgId(data?.organizationId);
+    setValue("name", data?.name);
+    setValue("organizationId", `${data?.organizationId}`);
+    setValue("companyId", `${data?.companyId}`);
+    setValue("email", `${data?.email}`);
+    setValue("contactnumber", `${data?.contactnumber}`);
+    setValue("facebookUrl", `${data?.facebookUrl}`);
+    setValue("instagramUrl", `${data?.instagramUrl}`);
+    setValue("youTubeUrl", `${data?.youTubeUrl}`);
+
+    setFocus("name");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
+  };
+
+  // branch update handler
+  const branchUpdateHandler = (data) => {
+    reset();
+    setBranchId(data?.id);
+    setSingleBranch(data);
+    setFormValues(data);
+  };
 
   //search handler
   const searchHandler = () => {
     setPage(1);
     setBranchName(searchRef.current.value);
   };
+  const clearSearch = () => {
+    setPage(1);
+    setBranchName("");
+    searchRef.current.value = "";
+  };
 
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Branch"
         motherMenu="Configuration"
@@ -227,7 +226,7 @@ const Branch = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div className="card" ref={inputFormRef}>
+          <div className="card">
             <div className="card-header">
               <h4 className="card-title">
                 {branchId ? "Update" : "Add"} Branch
@@ -279,7 +278,6 @@ const Branch = () => {
                             className="form-select"
                             id="val-skill"
                             name="val-skill"
-                            defaultValue={singleBranch?.organizationId}
                             {...register("organizationId")}
                             onChange={(e) => setOrgId(e.target.value)}
                           >
@@ -307,7 +305,6 @@ const Branch = () => {
                             className="form-select"
                             id="val-skill"
                             name="val-skill"
-                            defaultValue={singleBranch?.companyId}
                             {...register("companyId")}
                           >
                             <option value={""} hidden>
@@ -332,6 +329,7 @@ const Branch = () => {
                           htmlFor="val-email"
                         >
                           Email
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -464,6 +462,17 @@ const Branch = () => {
                               {branchUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
+                          {branchId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setFormValues(singleBranch);
+                              }}
+                              className="btn btn-info"
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
@@ -472,7 +481,7 @@ const Branch = () => {
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {branchId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
@@ -488,14 +497,22 @@ const Branch = () => {
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title col-lg-8">Branches List</h4>
               <div className="col-lg-4 d-flex gap-2 justify-content-end">
-                <input
-                  type="search"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
+                <div className="search-input">
+                  <input
+                    type="text"
+                    className="form-control"
+                    id="val-search"
+                    name="val-search"
+                    placeholder="Search"
+                    ref={searchRef}
+                  />
+                  {Boolean(branchName) && (
+                    <AiOutlineCloseCircle
+                      className="search-close"
+                      onClick={() => clearSearch()}
+                    />
+                  )}
+                </div>
                 <button
                   type="submit"
                   className="btn btn-primary"

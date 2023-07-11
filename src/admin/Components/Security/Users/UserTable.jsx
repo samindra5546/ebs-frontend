@@ -6,6 +6,7 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError } from "../../SharedLayouts/Toaster";
 
 const UserTable = ({
@@ -17,9 +18,10 @@ const UserTable = ({
   userUpdateHandler,
   allUserLoading,
   refetch,
+  reset,
+  setUserId: setUserIdFromParent,
 }) => {
   const [userId, setUserId] = useState("");
-
 
   // user Delete mutation
   const { mutate: userDeleteMutate, isLoading: userDeleteLoading } =
@@ -29,6 +31,24 @@ const UserTable = ({
       {
         onSuccess: () => {
           Swal.fire("Deleted!", "Entry has been deleted.", "success");
+          refetch();
+          reset();
+          setUserIdFromParent("");
+        },
+        onError: ({ response }) => {
+          notifyError(response.data.message);
+        },
+      }
+    );
+
+  // password reset mutation
+  const { mutate: passwordResetMutate, isLoading: passwordResetLoading } =
+    useMutation(
+      (payload) =>
+        globalAxiosInstance.post("/api/User/ResetUserPasswordByAdmin", payload),
+      {
+        onSuccess: () => {
+          Swal.fire("Reset Password!", "Password has been reset.", "success");
           refetch();
         },
         onError: ({ response }) => {
@@ -48,51 +68,74 @@ const UserTable = ({
     }
   };
 
+  const passwordResetHandler = async (id, userName = "") => {
+    if (!!id) {
+      const { isConfirmed } = await Swal.fire({
+        title: `Reset Password ${!!userName && "for " + userName}?`,
+        text: "You won't be able to revert this!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#9568FF",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, reset it!",
+      });
+
+      if (isConfirmed) {
+        passwordResetMutate({ id });
+      }
+    }
+  };
+
   return (
     <>
-      {Boolean(allUserLoading) ? (
-        <Loader allUserLoading />
-      ) : (
-        <Table responsive className="primary-table-bordered table-bordered">
-          <thead className="thead-primary">
-            <tr>
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
-                SL
-              </th>
-              <th scope="col" className="">
-                User Name
-              </th>
-              <th scope="col" className="">
-                User Email
-              </th>
-              <th scope="col" className="">
-                User Role
-              </th>
-              <th scope="col" className="">
-                Status
-              </th>
-              <th scope="col" className="">
-                Super Admin
-              </th>
-              <th scope="col" className="text-center" style={{ width: "7%" }}>
-                Action
-              </th>
-            </tr>
-          </thead>
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              SL
+            </th>
+            <th scope="col" className="">
+              User Name
+            </th>
+            <th scope="col" className="">
+              User Email
+            </th>
+            <th scope="col" className="">
+              User Role
+            </th>
+            <th scope="col" className="">
+              Status
+            </th>
+            <th scope="col" className="">
+              Super Admin
+            </th>
+            <th scope="col" className="text-center" style={{ width: "10%" }}>
+              Action
+            </th>
+          </tr>
+        </thead>
 
+        {allUserLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
           <tbody>
-            {allUsers?.data?.map(
-              (
-                {
-                  userName,
-                  email,
-                  roleName,
-                  isActive,
-                  isSuperAdmin,
-                  id: user_id,
-                },
-                idx
-              ) => (
+            {allUsers?.data?.length === 0 && (
+              <tr>
+                <td colSpan={7} className="text-center text-danger ">
+                  No data found
+                </td>
+              </tr>
+            )}
+            {allUsers?.data?.map((item, idx) => {
+              const {
+                userName,
+                email,
+                roleName,
+                isActive,
+                isSuperAdmin,
+                id: user_id,
+              } = item;
+              return (
                 <tr key={idx}>
                   <th className="text-center">
                     {(page - 1) * size + (idx + 1)}
@@ -127,10 +170,16 @@ const UserTable = ({
                   <td>
                     <div className="d-flex gap-1 justify-content-center">
                       <button
-                        onClick={() => userUpdateHandler(user_id)}
+                        onClick={() => userUpdateHandler(item)}
                         className="btn btn-primary shadow btn-xs sharp me-1"
                       >
                         <i className="fas fa-pencil-alt"></i>
+                      </button>
+                      <button
+                        onClick={() => passwordResetHandler(user_id, userName)}
+                        className="btn btn-warning shadow btn-xs sharp me-1"
+                      >
+                        <i className="fas fa-key"></i>
                       </button>
                       {Boolean(userDeleteLoading && userId === user_id) ? (
                         <Loader userDeleteLoading />
@@ -147,35 +196,37 @@ const UserTable = ({
                     </div>
                   </td>
                 </tr>
-              )
-            )}
+              );
+            })}
           </tbody>
-        </Table>
-      )}
-      <div className="d-flex gap-2 justify-content-between align-items-center">
-        <div>
-          <select
-            defaultValue=""
-            name="page"
-            id="page"
-            className="form-select"
-            onChange={(e) => {
-              setSize(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value={10}>10</option>
-            <option value={20}>20</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
+        )}
+      </Table>
+      {allUsers?.data?.length > 0 && (
+        <div className="d-flex gap-2 justify-content-between align-items-center">
+          <div>
+            <select
+              value={size}
+              name="page"
+              id="page"
+              className="form-select"
+              onChange={(e) => {
+                setSize(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
+          <ReactPagination
+            currentPage={page}
+            setCurrentPage={setPage}
+            totalPages={allUsers?.totalPages}
+          />
         </div>
-        <ReactPagination
-          currentPage={page}
-          setCurrentPage={setPage}
-          totalPages={allUsers?.totalPages}
-        />
-      </div>
+      )}
     </>
   );
 };

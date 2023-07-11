@@ -1,27 +1,17 @@
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
 import { useMutation } from "@tanstack/react-query";
+import React from "react";
+import { Table } from "react-bootstrap";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import ConfirmModal from "../../SharedLayouts/ConfirmModal";
-import Loader from "../../SharedLayouts/Loader";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
 
 const RoleWiseMenuTable = ({
   allMenu,
-  page,
-  setPage,
-  size,
-  setSize,
-  allMenuLoading,
   refetch,
   menuDispatch,
   menus,
   roleId,
   serviceId,
 }) => {
-  const [open, setOpen] = useState(false);
-
   const remainMenuList = menus?.filter(
     (menu) => menu.isAdd || menu.isUpdate || menu.isView || menu.isDelete
   );
@@ -55,13 +45,13 @@ const RoleWiseMenuTable = ({
               Menu Name
             </th>
             <th scope="col" className="text-center">
+              View
+            </th>
+            <th scope="col" className="text-center">
               Add
             </th>
             <th scope="col" className="text-center">
               Edit
-            </th>
-            <th scope="col" className="text-center">
-              View
             </th>
             <th scope="col" className="text-center">
               Delete
@@ -77,10 +67,22 @@ const RoleWiseMenuTable = ({
                 idx
               ) => (
                 <tr key={idx}>
-                  <th className="text-center">
-                    {(page - 1) * size + (idx + 1)}
-                  </th>
+                  <th className="text-center">{idx + 1}</th>
                   <td>{menuName}</td>
+                  <td className="text-center">
+                    <input
+                      id="isView"
+                      className="form-check-input"
+                      type="checkbox"
+                      checked={isView}
+                      onChange={(e) =>
+                        menuDispatch({
+                          type: "VIEW",
+                          payload: { status: e.target.checked, menuId },
+                        })
+                      }
+                    />
+                  </td>
                   <td className="text-center">
                     <input
                       id="isAdd"
@@ -105,20 +107,6 @@ const RoleWiseMenuTable = ({
                       onChange={(e) =>
                         menuDispatch({
                           type: "UPDATE",
-                          payload: { status: e.target.checked, menuId },
-                        })
-                      }
-                    />
-                  </td>
-                  <td className="text-center">
-                    <input
-                      id="isView"
-                      className="form-check-input"
-                      type="checkbox"
-                      checked={isView}
-                      onChange={(e) =>
-                        menuDispatch({
-                          type: "VIEW",
                           payload: { status: e.target.checked, menuId },
                         })
                       }

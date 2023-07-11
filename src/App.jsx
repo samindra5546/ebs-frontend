@@ -6,10 +6,27 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
 
+const PaymentMethodCardInformation = lazy(() =>
+  import(
+    "./admin/Components/Payment/PaymentMethodCardInformation/PaymentMethodCardInformation"
+  )
+);
+const Banner = lazy(() =>
+  import("./admin/Components/PromotionalActivities/Banner/Banner")
+);
+const SpecialCoupon = lazy(() =>
+  import("./admin/Components/SpecialCoupon/SpecialCoupon")
+);
+const ChangePassword = lazy(() => import("./admin/Pages/Auth/ChangePassword"));
 const Menus = lazy(() => import("./admin/Components/Configuration/Menu/Menus"));
 const Coupon = lazy(() => import("./admin/Components/Coupon/Coupon"));
 const CurrencyConversion = lazy(() =>
   import("./admin/Components/Currency Conversion/CurrencyConversion")
+);
+const BookingRestrictions = lazy(() =>
+  import(
+    "./admin/Components/Restrictions/BookingRestrictions/BookingRestrictions"
+  )
 );
 const DefaultMarkup = lazy(() =>
   import("./admin/Components/Markup/Default Markup/DefaultMarkup")
@@ -30,13 +47,15 @@ const Supplier = lazy(() =>
   import("./admin/Components/Suppliers/Supplier/Supplier")
 );
 const SupplierCommission = lazy(() =>
-  import("./admin/Components/Suppliers/SupplierCommission/SupplierCommission")
+  import(
+    "./admin/Components/Suppliers/SupplierCommission/DefaultSupplierCommission"
+  )
 );
 
 //outlets
 const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
 // const MainOutlets = lazy(() => import("./admin/Outlets/MainOutlets"));
-const PrivateOutlets = lazy(() => import("./admin/Outlets/AppOutlets"));
+// const PrivateOutlets = lazy(() => import("./admin/Outlets/AppOutlets"));
 
 // auth
 const Login = lazy(() => import("./admin/Pages/Auth/Login"));
@@ -80,6 +99,9 @@ const Branch = lazy(() =>
 const Currency = lazy(() =>
   import("./admin/Components/Configuration/Currency/Currency")
 );
+const Country = lazy(() =>
+  import("./admin/Components/Configuration/Country/Country")
+);
 
 const SupplierType = lazy(() =>
   import("./admin/Components/Configuration/SupplierType/SupplierTypes")
@@ -113,6 +135,10 @@ const MainApp = () => {
             {
               path: "",
               element: <OTADashboard />,
+            },
+            {
+              path: "change-password",
+              element: <ChangePassword />,
             },
             {
               path: "roles",
@@ -159,7 +185,7 @@ const MainApp = () => {
               element: <SupplierType />,
             },
             {
-              path: "supplier-commission",
+              path: "default-supplier-commission",
               element: <SupplierCommission />,
             },
             {
@@ -173,6 +199,10 @@ const MainApp = () => {
             {
               path: "payment-method-type",
               element: <PaymentMethodType />,
+            },
+            {
+              path: "payment-method-card-information",
+              element: <PaymentMethodCardInformation />,
             },
             {
               path: "campaign",
@@ -191,12 +221,28 @@ const MainApp = () => {
               element: <Currency />,
             },
             {
+              path: "country",
+              element: <Country />,
+            },
+            {
               path: "currency-conversion",
               element: <CurrencyConversion />,
             },
             {
               path: "menu",
               element: <Menus />,
+            },
+            {
+              path: "banner",
+              element: <Banner />,
+            },
+            {
+              path: "special-coupon",
+              element: <SpecialCoupon />,
+            },
+            {
+              path: "booking-restrictions",
+              element: <BookingRestrictions />,
             },
             {
               path: "*",

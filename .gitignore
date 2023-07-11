@@ -26,3 +26,6 @@ build
 
 *.env
 *build.rar
+/.vs
+pnpm-lock.yaml
+
