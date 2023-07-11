@@ -9,19 +9,19 @@ const CustomConditionalSelector = ({
   options = [],
 }) => {
   const conditions = [
-    { id: 1, value: "only" },
-    { id: 2, value: "all-except" },
-    { id: 3, value: "all" },
-    { id: 4, value: "none" },
+    { id: 0, value: "none" },
+    { id: 1, value: "all" },
+    { id: 2, value: "only" },
+    { id: 3, value: "all-except" },
   ];
 
   return (
     <Controller
       control={control}
       name={`${fieldPrefix}.condition`}
-      defaultValue={"1"}
+      defaultValue={"0"}
       render={({ field: { value: condition, ...restField } }) => {
-        const selectorDisabled = !Boolean(["1", "2"].includes(condition));
+        const selectorDisabled = !Boolean(["2", "3"].includes(condition));
 
         return (
           <div className="row">

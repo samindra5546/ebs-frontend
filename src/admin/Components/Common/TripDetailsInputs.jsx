@@ -72,15 +72,15 @@ const TripDetailsInputs = ({ submitCallback = () => null }) => {
         {/* suppliers */}
         <div className="form-group mb-3 row">
           <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-            <input
+            {/* <input
               className="form-check-input mb-2"
               type="checkbox"
               name="supplier-switch"
               id="supplier-switch"
               value={isFieldActive("supplier-switch")}
               onChange={() => toggleActiveField("supplier-switch")}
-            />
-            <label htmlFor="supplier-switch" className="mb-1">
+            /> */}
+            <label htmlFor="val-supplier" className="mb-1 ms-4 ps-1">
               Supplier
             </label>
           </div>
@@ -91,7 +91,7 @@ const TripDetailsInputs = ({ submitCallback = () => null }) => {
               render={({ field }) => (
                 <Select
                   isMulti
-                  isDisabled={!isFieldActive("supplier-switch")}
+                  // isDisabled={!isFieldActive("supplier-switch")}
                   inputId="val-supplier"
                   options={supplierOptions.map((option, i) => ({
                     value: option?.id,
