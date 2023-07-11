@@ -397,11 +397,6 @@ const SpecialCoupon = () => {
                     <AiOutlineCloseCircle
                       className="search-close"
                       onClick={() => clearSearch()}
-                      পত্র
-                      কেনার
-                      পর
-                      মেয়েটির
-                      ডিমের
                     />
                   )}
                 </div>
