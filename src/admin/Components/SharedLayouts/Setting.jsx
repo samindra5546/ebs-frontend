@@ -80,7 +80,7 @@ const Setting = () => {
                     as="a"
                     className="nav-link c-pointer"
                     data-toggle="tab"
-                    eventKey="Theme"
+                    eventkey="Theme"
                     role="tab"
                   >
                     {" "}
@@ -92,7 +92,7 @@ const Setting = () => {
                     as="a"
                     className="nav-link c-pointer"
                     data-toggle="tab"
-                    eventKey="Header"
+                    eventkey="Header"
                     role="tab"
                   >
                     {" "}
@@ -104,7 +104,7 @@ const Setting = () => {
                     as="a"
                     className="nav-link c-pointer"
                     data-toggle="tab"
-                    eventKey="Content"
+                    eventkey="Content"
                     role="tab"
                   >
                     Content
@@ -113,7 +113,7 @@ const Setting = () => {
               </Nav>
             </div>
             <Tab.Content className="">
-              <Tab.Pane className="tab-pane fade " eventKey="Theme">
+              <Tab.Pane className="tab-pane fade " eventkey="Theme">
                 <div className="admin-settings">
                   <div className="row">
                     <div className="col-sm-12">
@@ -225,7 +225,7 @@ const Setting = () => {
                   </div>
                 </div>
               </Tab.Pane>
-              <Tab.Pane className="tab-pane fade" eventKey="Header">
+              <Tab.Pane className="tab-pane fade" eventkey="Header">
                 <div className="admin-settings">
                   <div className="row">
                     <div className="col-sm-6">
@@ -283,7 +283,7 @@ const Setting = () => {
                   </div>
                 </div>
               </Tab.Pane>
-              <Tab.Pane className="tab-pane fade" eventKey="Content">
+              <Tab.Pane className="tab-pane fade" eventkey="Content">
                 <div className="admin-settings">
                   <div className="row">
                     <div className="col-sm-6">
