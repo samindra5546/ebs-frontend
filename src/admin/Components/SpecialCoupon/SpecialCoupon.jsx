@@ -105,7 +105,6 @@ const SpecialCoupon = () => {
   });
 
   const onSubmit = (data) => {
-    console.log(data);
     if (specialCouponId) {
       couponUpdateMutate({
         id: specialCouponId,

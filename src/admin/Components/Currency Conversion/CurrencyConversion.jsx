@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import PageTitle from "../SharedLayouts/PageTitle";
 import CurrenyConversionTable from "./CurrenyConversionTable";
+import { AiOutlineCloseCircle } from "react-icons/ai";
 
 const CurrencyConversion = () => {
   const [currencyConId, setCurrencyConId] = useState("");
@@ -117,31 +118,39 @@ const CurrencyConversion = () => {
     }
   };
   // currency conversion update handler
-  const currencyConvUpdateHandler = (id) => {
-    reset();
-    setCurrencyConId(id);
+  const currencyConvUpdateHandler = (data) => {
+    setFormValues(data);
+    setCurrencyConId(data.id);
+    setSingleCurrencyCon(data);
   };
-  // getting single currecny conv data
 
-  const {
-    data: currencyConversionSingleData = {},
-    isLoading: currencyConversionSingleDataLoading,
-  } = useQuery([`/api/CurrencyConversion/Get/${currencyConId}`], {
-    enabled: !!currencyConId,
-    onSuccess: (res) => {
-      setValue("fromCurrencyId", `${res.data.fromCurrencyId}`);
-      setValue("toCurrencyId", `${res.data.toCurrencyId}`);
-      setValue("rate", `${res.data.rate}`);
-    },
-  });
+  const setFormValues = (data) => {
+    setValue("fromCurrencyId", `${data.fromCurrencyId}`);
+    setValue("toCurrencyId", `${data.toCurrencyId}`);
+    setValue("rate", `${data.rate}`);
+    setFocus("fromCurrencyId");
+
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
+  };
 
   //search handler
   const searchHandler = () => {
+    setPage(1);
     setCurrencyConName(searchRef.current.value);
+  };
+
+  const clearSearch = () => {
+    setPage(1);
+    setCurrencyConName("");
+    searchRef.current.value = "";
   };
 
   return (
     <Fragment>
+      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Currency Conversion"
         motherMenu="Currency"
@@ -150,7 +159,6 @@ const CurrencyConversion = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
@@ -272,6 +280,17 @@ const CurrencyConversion = () => {
                                 : "Update"}
                             </button>
                           )}
+                          {currencyConId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setFormValues(singleCurrencyCon);
+                              }}
+                              className="btn btn-info"
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
@@ -280,7 +299,7 @@ const CurrencyConversion = () => {
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {currencyConId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
@@ -296,14 +315,22 @@ const CurrencyConversion = () => {
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Currency Conversions List</h4>
               <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
+                <div className="search-input">
+                  <input
+                    type="text"
+                    className="form-control"
+                    id="val-search"
+                    name="val-search"
+                    placeholder="Search"
+                    ref={searchRef}
+                  />
+                  {Boolean(currencyConId) && (
+                    <AiOutlineCloseCircle
+                      className="search-close"
+                      onClick={() => clearSearch()}
+                    />
+                  )}
+                </div>
                 <button
                   type="submit"
                   className="btn btn-primary"
@@ -323,6 +350,8 @@ const CurrencyConversion = () => {
                 setSize={setSize}
                 currencyConvUpdateHandler={currencyConvUpdateHandler}
                 refetch={refetch}
+                reset={reset}
+                setCurrencyConId={setCurrencyConId}
               />
             </div>
           </div>
