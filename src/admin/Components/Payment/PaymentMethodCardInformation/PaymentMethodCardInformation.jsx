@@ -7,6 +7,7 @@ import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import PaymentMethodCardInformationTable from "./PaymentMethodCardInformationTable";
 
 const PaymentMethodCardInformation = () => {
   const searchRef = useRef(null);
@@ -14,17 +15,19 @@ const PaymentMethodCardInformation = () => {
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const [currencyName, setCurrencyName] = useState("");
-  const [currencyUpdate, setCurrencyUpdate] = useState("");
+  const [paymentMethodCardInfoName, setPaymentMethodCardInfoName] =
+    useState("");
+  const [paymentMethodCardInfoUpdate, setPaymentMethodCardInfoUpdate] =
+    useState("");
 
   //getting currency data
   const {
     refetch,
-    isLoading: currencyDataLoading,
-    data: { data: currencyData = {} } = {},
+    isLoading: paymentMethodCardInfoAllLoading,
+    data: { data: paymentMethodCardInfoAll = {} } = {},
   } = useQuery(
     [
-      `/api/Currency/GetAll?Name=${currencyName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/PaymentMethodCardInformation/GetAll?Name=${paymentMethodCardInfoName}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onError: ({ response }) => {
@@ -33,22 +36,21 @@ const PaymentMethodCardInformation = () => {
     }
   );
 
-  //getting currency data
-  const { data: { data: countryData = [] } = {} } = useQuery(
-    ["/api/Country/DropdownForCountries"],
-    {
-      refetchOnMount: false,
-      refetchOnReconnect: false,
-      refetchOnWindowFocus: false,
-    }
-  );
+  //getting payment Method Type data
+  const { data: { data: paymentMethodTypeData = [] } = {} } = useQuery([
+    "/api/PaymentMethod/DropdownForPaymentMethods",
+  ]);
 
   // Add Mutation
   const {
     mutate: paymentMethodCardInfoMutate,
     isLoading: paymentMethodCardInfoCreateLoading,
   } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/Currency/Add", payload),
+    (payload) =>
+      globalAxiosInstance.post(
+        "/api/PaymentMethodCardInformation/Add",
+        payload
+      ),
     {
       onSuccess: (response) => {
         notifySuccess(response.data.message);
@@ -62,21 +64,27 @@ const PaymentMethodCardInformation = () => {
   );
 
   // Update Mutation
-  const { mutate: updateCurrencyMutation, isLoading: updateCurrencyLoading } =
-    useMutation(
-      (payload) => globalAxiosInstance.put("/api/Currency/Update", payload),
-      {
-        onSuccess: ({ data }) => {
-          notifySuccess(data.message);
-          setCurrencyUpdate(null);
-          refetch();
-          reset();
-        },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message ?? "Something went wrong!");
-        },
-      }
-    );
+  const {
+    mutate: updatePaymentMethodCardInfoMutation,
+    isLoading: updatePaymentMethodCardInfoLoading,
+  } = useMutation(
+    (payload) =>
+      globalAxiosInstance.put(
+        "/api/PaymentMethodCardInformation/Update",
+        payload
+      ),
+    {
+      onSuccess: ({ data }) => {
+        notifySuccess(data.message);
+        setPaymentMethodCardInfoUpdate(null);
+        refetch();
+        reset();
+      },
+      onError: ({ response }) => {
+        notifyError(response?.data?.message ?? "Something went wrong!");
+      },
+    }
+  );
 
   // payment method card info validation schema
   const paymentMethodCardInfoSchema = yup
@@ -84,7 +92,7 @@ const PaymentMethodCardInformation = () => {
     .shape({
       name: yup.string().required("Name is required"),
       paymentMethodId: yup.string().required("Choose payment method"),
-      channel: yup
+      chanel: yup
         .string()
         .test("channel", "Channel number must be greater then 0 ", (value) => {
           return parseInt(value) > 0;
@@ -106,11 +114,11 @@ const PaymentMethodCardInformation = () => {
   });
 
   const formSubmitHandler = (data) => {
-    if (!currencyUpdate?.id) {
+    if (!paymentMethodCardInfoUpdate?.id) {
       paymentMethodCardInfoMutate({ ...data });
     } else {
-      updateCurrencyMutation({
-        ...currencyUpdate,
+      updatePaymentMethodCardInfoMutation({
+        ...paymentMethodCardInfoUpdate,
         ...data,
       });
     }
@@ -118,19 +126,19 @@ const PaymentMethodCardInformation = () => {
 
   //search handler
   const searchHandler = () => {
-    setCurrencyName(searchRef.current.value);
+    setPaymentMethodCardInfoName(searchRef.current.value);
   };
 
   const setFormData = (data) => {
     setValue("name", data?.name);
-    setValue("countryId", data?.countryId);
-    setValue("code", data?.code);
-    setValue("symbol", data?.symbol);
+    setValue("paymentMethodId", data?.paymentMethodId);
+    setValue("chanel", data?.chanel);
+    setValue("isDefault", data?.isDefault);
     setValue("isActive", data?.isActive);
   };
 
   const selectForUpdateHandler = (data) => {
-    setCurrencyUpdate(data);
+    setPaymentMethodCardInfoUpdate(data);
     setFormData(data);
 
     setFocus("name");
@@ -153,7 +161,8 @@ const PaymentMethodCardInformation = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {!!currencyUpdate?.id ? "Update" : "Create"} Payment Card info
+                {!!paymentMethodCardInfoUpdate?.id ? "Update" : "Create"}{" "}
+                Payment Card info
               </h4>
             </div>
             <div className="card-body">
@@ -210,11 +219,13 @@ const PaymentMethodCardInformation = () => {
                             <option value={""} hidden>
                               Select one
                             </option>
-                            {countryData?.map(({ name = "", id = "" }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
+                            {paymentMethodTypeData?.map(
+                              ({ name = "", id = "" }) => (
+                                <option value={id} key={id}>
+                                  {name}
+                                </option>
+                              )
+                            )}
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
@@ -239,11 +250,11 @@ const PaymentMethodCardInformation = () => {
                             id="val-channel"
                             name="val-channel"
                             placeholder="Enter channel number"
-                            {...register("channel")}
+                            {...register("chanel")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.channel?.message}
+                              {errors.chanel?.message}
                             </p>
                           )}
                         </div>
@@ -270,7 +281,7 @@ const PaymentMethodCardInformation = () => {
                               htmlFor="default"
                               className="form-check-label"
                             >
-                              Is Active
+                              Is Default
                             </label>
                           </div>
                           {errors && (
@@ -314,7 +325,7 @@ const PaymentMethodCardInformation = () => {
                       {/* action buttons */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!currencyUpdate?.id ? (
+                          {!paymentMethodCardInfoUpdate?.id ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
@@ -328,17 +339,19 @@ const PaymentMethodCardInformation = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={updateCurrencyLoading}
+                              disabled={updatePaymentMethodCardInfoLoading}
                             >
-                              {updateCurrencyLoading ? "Updating..." : "Update"}
+                              {updatePaymentMethodCardInfoLoading
+                                ? "Updating..."
+                                : "Update"}
                             </button>
                           )}
-                          {currencyUpdate?.id && (
+                          {paymentMethodCardInfoUpdate?.id && (
                             <button
                               type="button"
                               className="btn btn-info"
                               onClick={() => {
-                                setFormData(currencyUpdate);
+                                setFormData(paymentMethodCardInfoUpdate);
                               }}
                             >
                               Reset
@@ -348,11 +361,13 @@ const PaymentMethodCardInformation = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setCurrencyUpdate({});
+                              setPaymentMethodCardInfoUpdate({});
                             }}
                             className="btn btn-danger"
                           >
-                            {currencyUpdate?.id ? "Cancel" : "Reset"}
+                            {paymentMethodCardInfoUpdate?.id
+                              ? "Cancel"
+                              : "Reset"}
                           </button>
                         </div>
                       </div>
@@ -385,10 +400,10 @@ const PaymentMethodCardInformation = () => {
                 </button>
               </div>
             </div>
-            {/* <div className="card-body">
-              <CurrencyTable
-                data={currencyData}
-                dataLoading={currencyDataLoading}
+            <div className="card-body">
+              <PaymentMethodCardInformationTable
+                data={paymentMethodCardInfoAll}
+                dataLoading={paymentMethodCardInfoAllLoading}
                 page={page}
                 setPage={setPage}
                 size={size}
@@ -396,7 +411,7 @@ const PaymentMethodCardInformation = () => {
                 updateHandler={selectForUpdateHandler}
                 refetch={refetch}
               />
-            </div> */}
+            </div>
           </div>
         </div>
       </div>
