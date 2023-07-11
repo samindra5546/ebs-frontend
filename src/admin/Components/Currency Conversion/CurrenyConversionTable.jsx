@@ -19,9 +19,11 @@ const CurrenyConversionTable = ({
   setSize,
   currencyConvUpdateHandler,
   refetch,
+  reset,
+  setCurrencyConId: setCurrencyConIdFromParent,
 }) => {
   const [open, setOpen] = useState(false);
-  const [currencyConvId, setCurrencyConvId] = useState("");
+  const [currencyConId, setCurrencyConId] = useState("");
 
   // currency coversrion Delete mutation
   const {
@@ -30,15 +32,18 @@ const CurrenyConversionTable = ({
   } = useMutation(
     (payload) =>
       globalAxiosInstance.delete(
-        `/api/CurrencyConversion/Delete/${currencyConvId}`
+        `/api/CurrencyConversion/Delete/${currencyConId}`
       ),
     {
       onSuccess: (response) => {
         Swal.fire("Deleted!", `${response.data.message}`, "success");
         refetch();
+        reset();
+        setCurrencyConIdFromParent("");
+        setCurrencyConId("");
       },
       onError: (errors) => {
-        notifyError(errors.data.message);
+        notifyError(errors.response.data.message);
       },
     }
   );
@@ -47,7 +52,7 @@ const CurrenyConversionTable = ({
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          setCurrencyConvId(id);
+          setCurrencyConId(id);
           currencyConvDeleteMutate();
         }
       });
@@ -80,17 +85,22 @@ const CurrenyConversionTable = ({
             <TableLoaderSkeleton rowCount={size} />
           ) : (
             <tbody>
+              {allCurrencyConversionData?.data?.data.length === 0 && (
+                <tr>
+                  <td colSpan="5" className="text-center">
+                    No data found
+                  </td>
+                </tr>
+              )}
               {Boolean(allCurrencyConversionData?.data?.data.length) ? (
-                allCurrencyConversionData?.data?.data?.map(
-                  (
-                    {
-                      fromCurrencyName,
-                      toCurrencyName,
-                      rate,
-                      id: currencyConId,
-                    },
-                    idx
-                  ) => (
+                allCurrencyConversionData?.data?.data?.map((item, idx) => {
+                  const {
+                    fromCurrencyName,
+                    toCurrencyName,
+                    rate,
+                    id: currencyConId,
+                  } = item;
+                  return (
                     <tr key={idx}>
                       <th className="text-center">
                         {(page - 1) * size + (idx + 1)}
@@ -102,7 +112,7 @@ const CurrenyConversionTable = ({
                         <div className="d-flex gap-1 justify-content-center">
                           <button
                             onClick={() =>
-                              currencyConvUpdateHandler(currencyConId)
+                              currencyConvUpdateHandler(item)
                             }
                             className="btn btn-primary shadow btn-xs sharp me-1"
                           >
@@ -110,7 +120,7 @@ const CurrenyConversionTable = ({
                           </button>
                           {Boolean(
                             currencyConvDeleteLoading &&
-                              currencyConvId === currencyConId
+                              currencyConId === currencyConId
                           ) ? (
                             <Loader />
                           ) : (
@@ -126,8 +136,8 @@ const CurrenyConversionTable = ({
                         </div>
                       </td>
                     </tr>
-                  )
-                )
+                  );
+                })
               ) : (
                 <tr>
                   <td colSpan={4} className="text-center text-danger ">
