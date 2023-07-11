@@ -69,19 +69,15 @@ const PaymentMethod = () => {
   const paymentMethodUpdateSchema = yup
     .object(
       {
-        // airlineId: yup
-        //   .mixed()
-        //   .oneOf(airlineDataId ?? [], "Airline is required")
-        //   .required("Airline is required"),
         logo: yup
           .mixed()
-          .test("fileSize", "Maximum file size 3MB", function (value) {
-            if (value) {
-              return value?.size <= 3000000;
-            } else {
-              return true;
-            }
-          })
+          // .test("fileSize", "Maximum file size 3MB", function (value) {
+          //   if (value) {
+          //     return value?.size <= 3000000;
+          //   } else {
+          //     return true;
+          //   }
+          // })
           .test(
             "fileDimension",
             "Image should be width 240px and height 88px",
@@ -152,6 +148,9 @@ const PaymentMethod = () => {
     resolver: yupResolver(
       paymentMethodId ? paymentMethodUpdateSchema : paymentMethodCreateSchema
     ),
+    defaultValues: {
+      logo: undefined,
+    },
   });
 
   const onSubmit = (data) => {
@@ -162,26 +161,17 @@ const PaymentMethod = () => {
     formData.append("isActive", data.isActive);
     formData.append("logo", data.logo);
     if (paymentMethodId) {
-      paymentMethodUpdateMutate({
-        id: paymentMethodId,
-        ...formData,
-      });
+      formData.append("id", paymentMethodId);
+      paymentMethodUpdateMutate(formData);
     } else {
       paymentMethodAddMutate(formData);
     }
-  };
-  // payment method update handler
-  const paymentMethodUpdateHandler = (data) => {
-    reset();
-    setPaymentMethodId(data);
-    setFormValues(data);
-    setSinglePaymentMethod(data);
   };
 
   const setFormValues = (data) => {
     clearErrors();
     setValue("name", data.name);
-    setValue("logo", data.logo);
+    setValue("logo", data.logoUrl);
     setValue("chanel", data.chanel);
     setValue("isCard", data.isCard);
     setValue("isActive", data.isActive);
@@ -191,6 +181,13 @@ const PaymentMethod = () => {
       behavior: "smooth",
       top: inputFormRef.current?.offsetTop,
     });
+  };
+  // payment method update handler
+  const paymentMethodUpdateHandler = (data) => {
+    reset();
+    setPaymentMethodId(data.id);
+    setFormValues(data);
+    setSinglePaymentMethod(data);
   };
 
   //search handler
@@ -342,12 +339,11 @@ const PaymentMethod = () => {
                             control={control}
                             lenghtInfo={"(Width: 240px X Height: 88px)"}
                             aspectRatioInfo={"350/150"}
-                            // widthInfo={"350px"}
                             registerName={"logo"}
                           />
-                          {singlePaymentMethod?.data?.logoUrl && (
+                          {singlePaymentMethod?.logoUrl && paymentMethodId && (
                             <a
-                              href={singlePaymentMethod?.data?.logoUrl}
+                              href={singlePaymentMethod?.logoUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                             >
@@ -375,6 +371,17 @@ const PaymentMethod = () => {
                               Update
                             </button>
                           )}
+                          {paymentMethodId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setFormValues(singlePaymentMethod);
+                              }}
+                              className="btn btn-info"
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
@@ -383,7 +390,7 @@ const PaymentMethod = () => {
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {paymentMethodId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
