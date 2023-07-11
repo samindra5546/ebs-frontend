@@ -38,8 +38,9 @@ const PaymentMethodCardInformation = () => {
 
   //getting payment Method Type data
   const { data: { data: paymentMethodTypeData = [] } = {} } = useQuery([
-    "/api/PaymentMethod/DropdownForPaymentMethods",
+    "/api/PaymentMethod/DropdownForCardTypePaymentMethods",
   ]);
+  console.log(paymentMethodTypeData);
 
   // Add Mutation
   const {
@@ -87,11 +88,18 @@ const PaymentMethodCardInformation = () => {
   );
 
   // payment method card info validation schema
+  //paymentMethodType
+  let paymentMethodType = paymentMethodTypeData?.map(
+    (item = {}) => `${item?.id}`
+  );
   const paymentMethodCardInfoSchema = yup
     .object()
     .shape({
       name: yup.string().required("Name is required"),
-      paymentMethodId: yup.string().required("Choose payment method"),
+      paymentMethodId: yup
+        .mixed()
+        .oneOf(paymentMethodType ?? [], "Choose a payment method")
+        .required(),
       chanel: yup
         .string()
         .test("channel", "Channel number must be greater then 0 ", (value) => {
@@ -130,8 +138,9 @@ const PaymentMethodCardInformation = () => {
   };
 
   const setFormData = (data) => {
+    console.log(data);
     setValue("name", data?.name);
-    setValue("paymentMethodId", data?.paymentMethodId);
+    setValue("paymentMethodId", `${data?.paymentMethodId}`);
     setValue("chanel", data?.chanel);
     setValue("isDefault", data?.isDefault);
     setValue("isActive", data?.isActive);
@@ -381,7 +390,9 @@ const PaymentMethodCardInformation = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title col-lg-8">Currency List</h4>
+              <h4 className="card-title col-lg-8">
+                Payment Method Card Information list
+              </h4>
               <div className="col-lg-4 d-flex gap-2 justify-content-end">
                 <input
                   type="text"
