@@ -3,6 +3,7 @@ import "./scss/main.scss";
 import { lazy } from "@loadable/component";
 import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import Test from "./admin/Components/Accounting/Test/Test";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
 
@@ -243,6 +244,10 @@ const MainApp = () => {
             {
               path: "booking-restrictions",
               element: <BookingRestrictions />,
+            },
+            {
+              path: "test",
+              element: <Test />,
             },
             {
               path: "*",

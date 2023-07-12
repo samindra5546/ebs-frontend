@@ -4,24 +4,25 @@ import Select from "react-select";
 
 const CustomConditionalSelector = ({
   control = {},
-  fieldPrefix = "",
+  flagFieldName = "",
+  listFieldName = "",
   isDisabled = false,
   options = [],
 }) => {
   const conditions = [
-    { id: 1, value: "only" },
-    { id: 2, value: "all-except" },
-    { id: 3, value: "all" },
-    { id: 4, value: "none" },
+    { title: "None", value: "None" },
+    { title: "All", value: "All" },
+    { title: "Only", value: "Only" },
+    { title: "All Except", value: "AllExcept" },
   ];
 
   return (
     <Controller
       control={control}
-      name={`${fieldPrefix}.condition`}
-      defaultValue={"1"}
+      name={flagFieldName}
+      defaultValue={"None"}
       render={({ field: { value: condition, ...restField } }) => {
-        const selectorDisabled = !Boolean(["1", "2"].includes(condition));
+        const selectorDisabled = Boolean(["None", "All"].includes(condition));
 
         return (
           <div className="row">
@@ -35,8 +36,8 @@ const CustomConditionalSelector = ({
                 {...restField}
               >
                 {conditions?.map((item) => (
-                  <option value={item.id} key={item.id}>
-                    {item.value?.replace("-", " ")}
+                  <option value={item.value} key={item.value}>
+                    {item.title}
                   </option>
                 ))}
               </select>
@@ -44,7 +45,7 @@ const CustomConditionalSelector = ({
             <div className="col-lg-8">
               <Controller
                 control={control}
-                name={`${fieldPrefix}.value`}
+                name={listFieldName}
                 defaultValue={[]}
                 rules={{ required: !selectorDisabled && !isDisabled }}
                 render={({ field, fieldState: { error } }) => (
@@ -53,10 +54,9 @@ const CustomConditionalSelector = ({
                       isMulti
                       isDisabled={selectorDisabled || isDisabled}
                       inputId="val-supplier"
-                      options={options?.map((option, i) => ({
-                        value: option?.id,
-                        label: option?.name,
-                      }))}
+                      options={options}
+                      getOptionLabel={(option) => option?.name}
+                      getOptionValue={(option) => option?.id}
                       classNamePrefix="select"
                       placeholder="Select one or more"
                       style={{
@@ -66,7 +66,7 @@ const CustomConditionalSelector = ({
                       }}
                       {...field}
                     />
-                    {!!error && !selectorDisabled && (
+                    {!!error && !selectorDisabled && !isDisabled && (
                       <p className="text-danger m-0">
                         Must select at least one option
                       </p>
