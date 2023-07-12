@@ -9,13 +9,12 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { imageDimensionChecker } from "../../../utils/helperUtils";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import CustomLoader from "../../SharedLayouts/CustomLoader";
-import TopAirlinesTable from "../TopAirlines/TopAirlinesTable";
 import BannersTable from "./BannersTable";
 
 const Banner = () => {
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
   const [bannerId, setBannerId] = useState("");
+  const [bannerSingleData, setBannerSingleData] = useState({});
 
   //getting all Banners
   const {
@@ -23,19 +22,6 @@ const Banner = () => {
     isLoading: bannerDataLoading,
     refetch,
   } = useQuery(["/api/Banner/GetAll"]);
-
-  //getting single banner
-  const { data: bannerSingleData = {}, isLoading: bannerSingleDataLoading } =
-    useQuery([`/api/Banner/Get/${bannerId}`], {
-      enabled: !!bannerId,
-      onSuccess: (res) => {
-        console.log(res.data);
-        setValue("name", `${res.data.name}`);
-        setValue("action", `${res.data.action}`);
-        setValue("bannerId", `${res.data.bannerId}`);
-        setValue("isActive", res.data.isActive);
-      },
-    });
 
   //POST Add Banner
   const { isLoading: addBannerLoading, mutate: addBannerMutate } = useMutation(
@@ -102,13 +88,13 @@ const Banner = () => {
           .required("This field is required"),
         image: yup
           .mixed()
-          .test("fileSize", "Maximum file size 3MB", function (value) {
-            if (value) {
-              return value?.size <= 3000000;
-            } else {
-              return true;
-            }
-          })
+          // .test("fileSize", "Maximum file size 3MB", function (value) {
+          //   if (value) {
+          //     return value?.size <= 3000000;
+          //   } else {
+          //     return true;
+          //   }
+          // })
           .test(
             "fileDimension",
             "Image should be width 662px and height 200px",
@@ -133,7 +119,7 @@ const Banner = () => {
     handleSubmit,
     setValue,
     clearErrors,
-    // setFocus,
+    setFocus,
     // watch,
     control,
     reset,
@@ -162,13 +148,31 @@ const Banner = () => {
     }
   };
 
-  const bannerUpdateHandler = (id) => {
+  const setFormValues = (data) => {
+    setValue("name", data?.name);
+    setValue("action", data?.action);
+    setValue("isActive", data?.isActive);
+    setValue("image", data?.imageUrl);
+
+    setFocus("name");
+  };
+
+  const bannerUpdateHandler = (data) => {
     clearErrors();
-    setBannerId(id);
+    setBannerId(data?.id);
+    setBannerSingleData(data);
+    setFormValues(data);
+
+    setFocus("name");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
   };
 
   return (
     <div>
+      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Banner"
         motherMenu="Promotional Activities"
@@ -176,7 +180,6 @@ const Banner = () => {
       />
       <div className="row">
         <div className="col-lg-12">
-          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
@@ -294,19 +297,27 @@ const Banner = () => {
                               {bannerUpdateLoading ? "Updating..." : "Update"}
                             </button>
                           )}
-
                           {bannerId && (
                             <button
                               type="button"
                               onClick={() => {
-                                reset();
-                                setBannerId("");
+                                setFormValues(bannerSingleData);
                               }}
-                              className="btn btn-danger"
+                              className="btn btn-info"
                             >
-                              Cancel
+                              Reset
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setBannerId("");
+                            }}
+                            className="btn btn-danger"
+                          >
+                            {bannerId ? "Cancel" : "Reset"}
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -358,6 +369,8 @@ const Banner = () => {
                   bannerDataLoading={bannerDataLoading}
                   refetch={refetch}
                   clearErrors={clearErrors}
+                  reset={reset}
+                  setBannerId={setBannerId}
                 />
               )}
             </div>
