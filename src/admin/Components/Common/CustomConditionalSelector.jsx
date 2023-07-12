@@ -9,10 +9,10 @@ const CustomConditionalSelector = ({
   options = [],
 }) => {
   const conditions = [
-    { id: 0, value: "none" },
-    { id: 1, value: "all" },
-    { id: 2, value: "only" },
-    { id: 3, value: "all-except" },
+    { title: "None", value: "None" },
+    { title: "All", value: "All" },
+    { title: "Only", value: "Only" },
+    { title: "All Except", value: "AllExcept" },
   ];
 
   return (
@@ -21,7 +21,7 @@ const CustomConditionalSelector = ({
       name={`${fieldPrefix}.condition`}
       defaultValue={"0"}
       render={({ field: { value: condition, ...restField } }) => {
-        const selectorDisabled = !Boolean(["2", "3"].includes(condition));
+        const selectorDisabled = Boolean(["None", "All"].includes(condition));
 
         return (
           <div className="row">
@@ -35,8 +35,8 @@ const CustomConditionalSelector = ({
                 {...restField}
               >
                 {conditions?.map((item) => (
-                  <option value={item.id} key={item.id}>
-                    {item.value?.replace("-", " ")}
+                  <option value={item.value} key={item.value}>
+                    {item.title}
                   </option>
                 ))}
               </select>
@@ -66,7 +66,7 @@ const CustomConditionalSelector = ({
                       }}
                       {...field}
                     />
-                    {!!error && !selectorDisabled && (
+                    {!!error && !selectorDisabled && !isDisabled && (
                       <p className="text-danger m-0">
                         Must select at least one option
                       </p>
