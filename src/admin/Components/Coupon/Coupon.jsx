@@ -4,11 +4,12 @@ import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import PageTitle from "../SharedLayouts/PageTitle";
 import CouponTable from "./CouponTable";
-import Select from "react-select";
+import CouponPaymentMethodTable from "./CouponPaymentMethodTable";
+import CouponPaymentAddContainer from "./CouponPaymentAddContainer";
 
 const options = [
   { value: "1", label: "One" },
@@ -24,71 +25,28 @@ const Coupon = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [couponCode, setCouponCode] = useState("");
-  const [singleCoupon, setSingleCoupon] = useState({});
-  const [allCoupons, setAllCoupons] = useState([]);
 
   //getting all coupons data
-  const { isLoading: allCouponsLoading, refetch } = useQuery(
-    [
-      `/api/Coupon/GetAll?CouponCode=${couponCode}&PageNumber=${page}&PageSize=${size}`,
-    ],
-
-    {
-      cacheTime: 0,
-      onSuccess: (res) => {
-        if (res.isSuccess) {
-          setAllCoupons(res);
-        } else {
-          setCouponCode("");
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        // toast.error("Unexpected Error");
-      },
-    }
-  );
-
-  //getting payment method type
   const {
-    isLoading: allPaymentMethodTypeLoading,
-    data: { data: paymentMethodType = [] } = {},
+    refetch,
+    isLoading: allCouponsLoading,
+    data: { data: allCouponsData = {} } = {},
   } = useQuery(
-    [`/api/Role/DropdownForPaymentMethodType`],
-
+    [
+      `/api/Coupon/GetAll?Code=${couponCode}&PageNumber=${page}&PageSize=${size}`,
+    ],
     {
       cacheTime: 0,
-      onSuccess: (res = []) => {
-        if (!res.isSuccess) {
-          //   setAllRoles(res);
-          // } else {
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        // toast.error("Unexpected Error");
+      onError: ({ response }) => {
+        toast.error(response?.data?.message);
       },
     }
   );
 
-  //coupon create validation schema
-  const couponCreateSchema = yup
-    .object({
-      code: yup.string().required("Code is required"),
-      paymentMethodId: yup.string().required("Payment Method Id is required"),
-      emailId: yup
-        .string()
-        .email("Must enter valid email")
-        .required("Email is required"),
-      discountType: yup.string().required("Discount Type is required"),
-      discountAmount: yup.string().required("Discount Amount is required"),
-      description: yup.string().required("Description is required"),
-      validFrom: yup.string().required("Valid From is required"),
-      validTo: yup.string().required("Valid To is required"),
-    })
-    .required();
+  //.........getting discount Type data.........//
+  const { data: { data: discountTypeData = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForCalculationTypes",
+  ]);
 
   // coupon create mutation
   const { mutate: couponAddMutate, isLoading: couponLoading } = useMutation(
@@ -133,12 +91,31 @@ const Coupon = () => {
       }
     );
 
+  //..........coupon create validation...............//
+
+  //discountType
+  let discountType = discountTypeData?.map((item = {}) => `${item?.id}`);
+
+  //coupon create validation schema
+  const couponCreateSchema = yup.object({
+    code: yup.string().required("Code is required"),
+    description: yup.string().required("Description is required"),
+    discountType: yup
+      .mixed()
+      .oneOf(discountType ?? [], "Choose discount type")
+      .required(),
+    discountValue: yup.string().required("Discount Amount is required"),
+    validFrom: yup.string().required("Valid From is required"),
+    validTo: yup.string().required("Valid To is required"),
+  });
+
   // coupon submit form
   const {
     register,
     handleSubmit,
     setValue,
     setFocus,
+    control,
     reset,
     formState: { errors },
   } = useForm({
@@ -146,7 +123,17 @@ const Coupon = () => {
   });
 
   const onSubmit = (data) => {
-    console.log(data);
+    console.log({
+      ...data,
+      couponPaymentMethods: [
+        {
+          paymentMethodId: 1,
+          paymentMethodCardInformationId: 0,
+          cardType: 0,
+          brandType: 0,
+        },
+      ],
+    });
     if (couponId) {
       couponUpdateMutate({
         id: couponId,
@@ -160,6 +147,7 @@ const Coupon = () => {
       couponAddMutate(data);
     }
   };
+
   // coupon update handler
   const couponUpdateHandler = (id) => {
     reset();
@@ -214,7 +202,7 @@ const Coupon = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {couponId ? "Update" : "Add"} Coupon
+                {couponId ? "Update" : "Create"} Coupon
               </h4>
             </div>
             <div className="card-body">
@@ -222,6 +210,7 @@ const Coupon = () => {
                 <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
                     <div className="col-xl-6">
+                      {/* Code input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -247,43 +236,26 @@ const Coupon = () => {
                           )}
                         </div>
                       </div>
+                      {/* Discount type input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-paymentMethodType"
+                          htmlFor="val-discount-type-id"
                         >
-                          Payment Method Type
-                        </label>
-                        <div className="col-lg-6">
-                          <Select
-                            isMulti
-                            name="colors"
-                            options={options}
-                            classNamePrefix="select"
-                            placeholder="Select Payment Method Type"
-                          />
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-paymentMethodId"
-                        >
-                          Payment Method
+                          Discount type
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
                             className="form-select"
-                            id="val-paymentMethodId"
-                            name="val-paymentMethodId"
-                            defaultValue={singleCoupon.paymentMethodId}
-                            {...register("paymentMethodId")}
+                            id="val-discount-type-id"
+                            name="discountType"
+                            {...register("discountType")}
                           >
-                            <option value={""}>
-                              Please Select Payment Method
+                            <option value={""} hidden>
+                              Select one
                             </option>
-                            {paymentMethodType?.map(({ name, id }) => (
+                            {discountTypeData?.map(({ name = "", id = "" }) => (
                               <option value={id} key={id}>
                                 {name}
                               </option>
@@ -291,11 +263,136 @@ const Coupon = () => {
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.paymentMethodId?.message}
+                              {errors?.discountType?.message}
                             </p>
                           )}
                         </div>
                       </div>
+                      {/* Discount amount input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-discountValue"
+                        >
+                          Discount Amount
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-discountValue"
+                            name="discountValue"
+                            placeholder="Enter discount amount"
+                            {...register("discountValue")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.discountValue?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* isActrive input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="isActive"
+                        >
+                          Status
+                        </label>
+                        <div className="col-lg-6">
+                          <div className="form-check form-switch">
+                            <input
+                              className="form-check-input"
+                              type="checkbox"
+                              role="switch"
+                              id="isActive"
+                            />
+                            {/* <label className="form-check-label" for="isActive">
+                              Is Active
+                            </label> */}
+                          </div>
+                        </div>
+                      </div>
+                      {/* Is Apply With Special Coupon  input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="isApplyWithSpecialCoupon"
+                        >
+                          Special Coupon
+                        </label>
+                        <div className="col-lg-6">
+                          <div className="form-check form-switch">
+                            <input
+                              id="isApplyWithSpecialCoupon"
+                              className="form-check-input"
+                              type="checkbox"
+                            />
+                            {/* <label
+                              htmlFor="isApplyWithSpecialCoupon"
+                              className="form-check-label"
+                            >
+                              Is Apply With Special Coupon
+                            </label> */}
+                          </div>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.isSuperadmin?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-xl-6">
+                      {/* valid from input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-validFrom"
+                        >
+                          Valid From
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            id="val-validFrom"
+                            type="datetime-local"
+                            className="form-control"
+                            {...register("validFrom")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.validFrom?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* valid To input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-validTo"
+                        >
+                          Valid To
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            id="val-validTo"
+                            type="datetime-local"
+                            className="form-control"
+                            {...register("validTo")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.validTo?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* Description input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -321,157 +418,11 @@ const Coupon = () => {
                         </div>
                       </div>
                     </div>
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-discountType"
-                        >
-                          Discount Type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-discountType"
-                            name="val-discountType"
-                            defaultValue={""}
-                            {...register("discountType")}
-                          >
-                            <option value={""}>
-                              Please Select Discount Type
-                            </option>
+                    <hr />
 
-                            <option value={"F"}>Fixed</option>
-                            <option value={"P"}>Percentage</option>
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.discountType?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-markUpType"
-                        >
-                          Discount Amount
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-discountAmount"
-                            name="val-discountAmount"
-                            placeholder="Enter discount amount"
-                            {...register("discountAmount")}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.discountAmount?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-validFrom"
-                        >
-                          Valid From
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            id="val-validFrom"
-                            type="datetime-local"
-                            className="form-control"
-                            {...register("validFrom")}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.validFrom?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-validTo"
-                        >
-                          Valid To
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            id="val-validTo"
-                            type="datetime-local"
-                            className="form-control"
-                            {...register("validTo")}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.validTo?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                    <CouponPaymentAddContainer />
 
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="isActive"
-                        >
-                          Is Active
-                        </label>
-                        <div className="col-lg-6">
-                          <div class="form-check form-switch">
-                            <input
-                              class="form-check-input"
-                              type="checkbox"
-                              role="switch"
-                              id="isActive"
-                            />
-                            <label class="form-check-label" for="isActive">
-                              Is Active
-                            </label>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="isApplyWithSpecialCoupon"
-                        >
-                          Is Apply With Special Coupon
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              id="isApplyWithSpecialCoupon"
-                              className="form-check-input"
-                              type="checkbox"
-                            />
-                            <label
-                              htmlFor="isApplyWithSpecialCoupon"
-                              className="form-check-label"
-                            >
-                              Is Apply With Special Coupon
-                            </label>
-                          </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.isSuperadmin?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
+                    <div className="col-xl-12">
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
                           {!couponId ? (
@@ -534,13 +485,13 @@ const Coupon = () => {
             </div>
             <div className="card-body">
               <CouponTable
-                allCoupons={allCoupons}
-                allCouponsLoading={allCouponsLoading}
+                data={allCouponsData}
+                dataLoading={allCouponsLoading}
                 page={page}
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                couponUpdateHandler={couponUpdateHandler}
+                updateHandler={couponUpdateHandler}
                 refetch={refetch}
               />
             </div>

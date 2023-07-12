@@ -45,11 +45,11 @@ const PaymentMethod = () => {
         .trim()
         .required("Payment method name is required")
         .max(200, "Payment method name can not be more than 200 characters"),
-      chanel: yup
+      channel: yup
         .string()
         .trim()
-        .required("Chanel is required")
-        .max(10, "Chanel can not be more than 10 characters"),
+        .required("channel is required")
+        .max(10, "channel can not be more than 10 characters"),
       isCard: yup.string().trim().required("Is Card is required"),
       isActive: yup.string().trim().required("Status is required"),
       logo: yup
@@ -156,7 +156,7 @@ const PaymentMethod = () => {
   const onSubmit = (data) => {
     const formData = new FormData();
     formData.append("name", data.name);
-    formData.append("chanel", data.chanel);
+    formData.append("channel", data.channel);
     formData.append("isCard", data.isCard);
     formData.append("isActive", data.isActive);
     formData.append("logo", data.logo);
@@ -172,7 +172,7 @@ const PaymentMethod = () => {
     clearErrors();
     setValue("name", data.name);
     setValue("logo", data.logoUrl);
-    setValue("chanel", data.chanel);
+    setValue("channel", data.channel);
     setValue("isCard", data.isCard);
     setValue("isActive", data.isActive);
 
@@ -253,7 +253,7 @@ const PaymentMethod = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-channel"
                         >
-                          Chanel
+                          channel
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
@@ -263,11 +263,11 @@ const PaymentMethod = () => {
                             id="val-channel"
                             name="val-channel"
                             placeholder="Enter channel"
-                            {...register("chanel")}
+                            {...register("channel")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.chanel?.message}
+                              {errors.channel?.message}
                             </p>
                           )}
                         </div>

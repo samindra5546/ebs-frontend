@@ -72,7 +72,7 @@ const PaymentMethodTable = ({
               Logo
             </th>
             <th scope="col" className="">
-              Chanel
+              channel
             </th>
             <th scope="col" className="">
               Priority
@@ -101,14 +101,14 @@ const PaymentMethodTable = ({
               </tr>
             )}
             {allPaymentMethods?.data?.data?.map((item, i) => {
-              const { name, logoUrl, chanel, isCard, isActive, priority, id } =
+              const { name, logoUrl, channel, isCard, isActive, priority, id } =
                 item;
               return (
                 <tr key={i}>
                   <th className="text-center">{(page - 1) * size + (i + 1)}</th>
                   <td>{name}</td>
                   <td>{logoUrl}</td>
-                  <td>{chanel}</td>
+                  <td>{channel}</td>
                   <td>{priority}</td>
                   <td>
                     {isCard ? (

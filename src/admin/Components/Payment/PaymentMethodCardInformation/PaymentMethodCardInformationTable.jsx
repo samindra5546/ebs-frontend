@@ -60,7 +60,7 @@ const PaymentMethodCardInformationTable = ({
             </th>
             <th scope="col">Name</th>
             <th scope="col">Method Name</th>
-            <th scope="col">chanel</th>
+            <th scope="col">channel</th>
             <th scope="col">Default</th>
             <th scope="col">Status</th>
             <th scope="col" className="text-center" style={{ width: "5%" }}>
@@ -77,7 +77,7 @@ const PaymentMethodCardInformationTable = ({
                 id = "",
                 name = "",
                 paymentMethodName = "",
-                chanel = "",
+                channel = "",
                 isDefault = false,
                 isActive = false,
               } = item;
@@ -88,7 +88,7 @@ const PaymentMethodCardInformationTable = ({
                   </th>
                   <td>{name}</td>
                   <td>{paymentMethodName}</td>
-                  <td>{chanel}</td>
+                  <td>{channel}</td>
 
                   <td>
                     {isDefault ? (

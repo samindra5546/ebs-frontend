@@ -40,7 +40,6 @@ const PaymentMethodCardInformation = () => {
   const { data: { data: paymentMethodTypeData = [] } = {} } = useQuery([
     "/api/PaymentMethod/DropdownForCardTypePaymentMethods",
   ]);
-  console.log(paymentMethodTypeData);
 
   // Add Mutation
   const {
@@ -100,7 +99,7 @@ const PaymentMethodCardInformation = () => {
         .mixed()
         .oneOf(paymentMethodType ?? [], "Choose a payment method")
         .required(),
-      chanel: yup
+      channel: yup
         .string()
         .test("channel", "Channel number must be greater then 0 ", (value) => {
           return parseInt(value) > 0;
@@ -141,7 +140,7 @@ const PaymentMethodCardInformation = () => {
     console.log(data);
     setValue("name", data?.name);
     setValue("paymentMethodId", `${data?.paymentMethodId}`);
-    setValue("chanel", data?.chanel);
+    setValue("channel", data?.channel);
     setValue("isDefault", data?.isDefault);
     setValue("isActive", data?.isActive);
   };
@@ -259,11 +258,11 @@ const PaymentMethodCardInformation = () => {
                             id="val-channel"
                             name="val-channel"
                             placeholder="Enter channel number"
-                            {...register("chanel")}
+                            {...register("channel")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.chanel?.message}
+                              {errors.channel?.message}
                             </p>
                           )}
                         </div>
