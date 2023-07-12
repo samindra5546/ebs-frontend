@@ -36,6 +36,7 @@ const BannersTable = ({
           Swal.fire("Deleted!", `${response.data.message}`, "success");
           refetch();
           reset();
+          setBannerIdFromParent("");
         },
         onError: (errors) => {
           notifyError(errors.response.data.message);
