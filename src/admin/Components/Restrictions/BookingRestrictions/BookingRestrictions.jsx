@@ -1,11 +1,21 @@
+import { useMutation } from "@tanstack/react-query";
 import React from "react";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import TripDetailsInputs from "../../Common/TripDetailsInputs";
 import PageTitle from "../../SharedLayouts/PageTitle";
 
 const BookingRestrictions = () => {
-  const submitCallback = (data) => {
-    console.log(data);
-  };
+  const {
+    mutate: restrictionSubmission,
+    isLoading: restrictionSubmissionLoading,
+  } = useMutation(
+    (payload) =>
+      globalAxiosInstance.post("/api/BookingRestriction/Add", payload),
+    {
+      onSuccess: console.log,
+      onError: console.log,
+    }
+  );
 
   return (
     <div>
@@ -15,7 +25,10 @@ const BookingRestrictions = () => {
           <h4 className="card-title">Add Booking Restriction</h4>
         </div>
         <div className="card-body">
-          <TripDetailsInputs submitCallback={submitCallback} />
+          <TripDetailsInputs
+            submitCallback={restrictionSubmission}
+            submitLoading={restrictionSubmissionLoading}
+          />
         </div>
       </div>
     </div>

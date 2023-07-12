@@ -204,6 +204,10 @@ textarea {
   &.form-control-lg {
     min-height: $input-height-lg;
   }
+
+  &.no-resize {
+    resize: none;
+  }
 }
 // stylelint-enable selector-no-qualifying-type
 

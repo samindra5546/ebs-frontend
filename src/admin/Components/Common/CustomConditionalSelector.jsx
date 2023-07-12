@@ -4,7 +4,8 @@ import Select from "react-select";
 
 const CustomConditionalSelector = ({
   control = {},
-  fieldPrefix = "",
+  flagFieldName = "",
+  listFieldName = "",
   isDisabled = false,
   options = [],
 }) => {
@@ -18,8 +19,8 @@ const CustomConditionalSelector = ({
   return (
     <Controller
       control={control}
-      name={`${fieldPrefix}.condition`}
-      defaultValue={"0"}
+      name={flagFieldName}
+      defaultValue={"None"}
       render={({ field: { value: condition, ...restField } }) => {
         const selectorDisabled = Boolean(["None", "All"].includes(condition));
 
@@ -44,7 +45,7 @@ const CustomConditionalSelector = ({
             <div className="col-lg-8">
               <Controller
                 control={control}
-                name={`${fieldPrefix}.value`}
+                name={listFieldName}
                 defaultValue={[]}
                 rules={{ required: !selectorDisabled && !isDisabled }}
                 render={({ field, fieldState: { error } }) => (
@@ -53,10 +54,9 @@ const CustomConditionalSelector = ({
                       isMulti
                       isDisabled={selectorDisabled || isDisabled}
                       inputId="val-supplier"
-                      options={options?.map((option, i) => ({
-                        value: option?.id,
-                        label: option?.name,
-                      }))}
+                      options={options}
+                      getOptionLabel={(option) => option?.name}
+                      getOptionValue={(option) => option?.id}
                       classNamePrefix="select"
                       placeholder="Select one or more"
                       style={{

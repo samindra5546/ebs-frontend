@@ -4,7 +4,10 @@ import { Controller, useForm } from "react-hook-form";
 import Select from "react-select";
 import CustomConditionalSelector from "./CustomConditionalSelector";
 
-const TripDetailsInputs = ({ submitCallback = () => null }) => {
+const TripDetailsInputs = ({
+  submitCallback = () => null,
+  submitLoading = false,
+}) => {
   const [activeFields, setActiveFields] = useState({});
   const { control, handleSubmit, reset } = useForm();
 
@@ -47,22 +50,22 @@ const TripDetailsInputs = ({ submitCallback = () => null }) => {
     for (let key in obj) {
       if (typeof obj[key] === "object" && obj[key] !== null) {
         if (Array.isArray(obj[key])) {
-          obj[key] = obj[key].map((item) => item.value).filter(Boolean);
+          obj[key] = obj[key]
+            .map(({ id }) => ({
+              id,
+            }))
+            .filter(Boolean);
         } else {
           sanitizeObject(obj[key]);
-          if (Object.keys(obj[key]).length === 0) {
-            delete obj[key];
-          }
         }
-      } else if (!obj[key]) {
-        delete obj[key];
       }
     }
     return obj;
   };
 
   const handleFormSubmit = (data) => {
-    submitCallback(sanitizeObject({ ...data }));
+    // submitCallback(sanitizeObject(data));
+    console.log(sanitizeObject(data));
   };
 
   return (
@@ -109,7 +112,7 @@ const TripDetailsInputs = ({ submitCallback = () => null }) => {
           </div>
           <Controller
             control={control}
-            name="supplier"
+            name="suppliers"
             rules={{
               required: "Must select atleast one supplier",
             }}
@@ -118,10 +121,9 @@ const TripDetailsInputs = ({ submitCallback = () => null }) => {
                 <Select
                   isMulti
                   inputId="val-supplier"
-                  options={supplierOptions.map((option, i) => ({
-                    value: option?.id,
-                    label: option?.name,
-                  }))}
+                  options={supplierOptions}
+                  getOptionLabel={(option) => option?.name}
+                  getOptionValue={(option) => option?.id}
                   classNamePrefix="select"
                   placeholder="Select Suppliers"
                   style={{
@@ -156,7 +158,8 @@ const TripDetailsInputs = ({ submitCallback = () => null }) => {
             <CustomConditionalSelector
               options={airlinesOptions}
               control={control}
-              fieldPrefix="airlines"
+              flagFieldName="airlineFlag"
+              listFieldName="airlines"
               isDisabled={!isFieldActive("airlines-switch")}
             />
           </div>
@@ -180,17 +183,16 @@ const TripDetailsInputs = ({ submitCallback = () => null }) => {
           <div className="col-lg-8">
             <Controller
               control={control}
-              name="trip-type"
+              name="tripTypes"
               defaultValue={[]}
               render={({ field }) => (
                 <Select
                   isMulti
                   isDisabled={!isFieldActive("trip-type-switch")}
                   inputId="val-trip-type"
-                  options={tripTypeOptions.map((option) => ({
-                    value: option?.id,
-                    label: option?.name,
-                  }))}
+                  options={tripTypeOptions}
+                  getOptionLabel={(option) => option?.name}
+                  getOptionValue={(option) => option?.id}
                   classNamePrefix="select"
                   placeholder="Select Trip Type"
                   style={{
@@ -223,17 +225,16 @@ const TripDetailsInputs = ({ submitCallback = () => null }) => {
           <div className="col-lg-8">
             <Controller
               control={control}
-              name="cabin-class"
+              name="cabinClasses"
               defaultValue={[]}
               render={({ field }) => (
                 <Select
                   isMulti
                   isDisabled={!isFieldActive("cabin-class-switch")}
                   inputId="val-cabin-class"
-                  options={tripTypeOptions.map((option) => ({
-                    value: option?.id,
-                    label: option?.name,
-                  }))}
+                  options={tripTypeOptions}
+                  getOptionLabel={(option) => option?.name}
+                  getOptionValue={(option) => option?.id}
                   classNamePrefix="select"
                   placeholder="Select Cabin Class"
                   style={{
@@ -274,7 +275,8 @@ const TripDetailsInputs = ({ submitCallback = () => null }) => {
                 <CustomConditionalSelector
                   options={airportOptions}
                   control={control}
-                  fieldPrefix="airport-origin"
+                  flagFieldName="originAirportFlag"
+                  listFieldName="originAirports"
                   isDisabled={
                     !isFieldActive("airport-origin-destination-switch")
                   }
@@ -289,7 +291,8 @@ const TripDetailsInputs = ({ submitCallback = () => null }) => {
                 <CustomConditionalSelector
                   options={airportOptions}
                   control={control}
-                  fieldPrefix="airport-destination"
+                  flagFieldName="destinationAirportFlag"
+                  listFieldName="destinationAirports"
                   isDisabled={
                     !isFieldActive("airport-origin-destination-switch")
                   }
@@ -325,7 +328,8 @@ const TripDetailsInputs = ({ submitCallback = () => null }) => {
                 <CustomConditionalSelector
                   options={cityOptions}
                   control={control}
-                  fieldPrefix="city-origin"
+                  flagFieldName="originCityFlag"
+                  listFieldName="originCities"
                   isDisabled={!isFieldActive("city-origin-destination-switch")}
                 />
               </div>
@@ -338,7 +342,8 @@ const TripDetailsInputs = ({ submitCallback = () => null }) => {
                 <CustomConditionalSelector
                   options={cityOptions}
                   control={control}
-                  fieldPrefix="city-destination"
+                  flagFieldName="destinationCityFlag"
+                  listFieldName="destinationCities"
                   isDisabled={!isFieldActive("city-origin-destination-switch")}
                 />
               </div>
@@ -372,7 +377,8 @@ const TripDetailsInputs = ({ submitCallback = () => null }) => {
                 <CustomConditionalSelector
                   options={countryOptions}
                   control={control}
-                  fieldPrefix="country-origin"
+                  flagFieldName="originCountryFlag"
+                  listFieldName="originCountries"
                   isDisabled={
                     !isFieldActive("country-origin-destination-switch")
                   }
@@ -387,7 +393,8 @@ const TripDetailsInputs = ({ submitCallback = () => null }) => {
                 <CustomConditionalSelector
                   options={countryOptions}
                   control={control}
-                  fieldPrefix="country-destination"
+                  flagFieldName="destinationCountryFlag"
+                  listFieldName="destinationCountries"
                   isDisabled={
                     !isFieldActive("country-origin-destination-switch")
                   }
@@ -397,45 +404,123 @@ const TripDetailsInputs = ({ submitCallback = () => null }) => {
           </div>
         </div>
 
-        {/* Remarks */}
-        <div className="form-group mb-3 row">
-          <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-            <input
-              className="form-check-input mb-2"
-              type="checkbox"
-              name="remarks-switch"
-              id="remarks-switch"
-              value={isFieldActive("remarks-switch")}
-              onChange={() => toggleActiveField("remarks-switch")}
-            />
-            <label htmlFor="remarks-switch" className="mb-1">
-              Remarks
-            </label>
-          </div>
-          <div className="col-lg-8">
-            <Controller
-              control={control}
-              name="remarks"
-              defaultValue={""}
-              render={({ field }) => (
-                <textarea
-                  className="form-txtarea form-control"
-                  disabled={!isFieldActive("remarks-switch")}
-                  id="val-remarks"
-                  name="val-remarks"
-                  placeholder="Enter remarks"
-                  {...field}
+        <hr />
+
+        <div className="row">
+          <div className="col-lg-6">
+            <div className="form-group mb-3 row">
+              <div className="col-lg-4 col-form-label d-flex gap-2 align-items-start">
+                <label htmlFor="remarks-switch" className="mb-1 ms-4 ps-1">
+                  Remarks
+                </label>
+              </div>
+              <div className="col-lg-8">
+                <Controller
+                  control={control}
+                  name="remarks"
+                  defaultValue={""}
+                  render={({ field }) => (
+                    <textarea
+                      className="form-txtarea form-control no-resize"
+                      id="val-remarks"
+                      name="val-remarks"
+                      rows="6"
+                      placeholder="Enter remarks"
+                      {...field}
+                    />
+                  )}
                 />
-              )}
-            />
+              </div>
+            </div>
+          </div>
+
+          <div className="col-xl-6">
+            <div className="form-group mb-3 row">
+              <label
+                className="col-lg-4 col-form-label"
+                htmlFor="val-validFrom"
+              >
+                Valid From
+                <span className="text-danger">&nbsp;*</span>
+              </label>
+              <div className="col-lg-6">
+                <Controller
+                  control={control}
+                  name="validFrom"
+                  defaultValue={new Date().toISOString().slice(0, 16)}
+                  render={({ field }) => (
+                    <input
+                      id="val-validFrom"
+                      type="datetime-local"
+                      className="form-control"
+                      {...field}
+                    />
+                  )}
+                />
+              </div>
+            </div>
+
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label" htmlFor="val-validTo">
+                Valid To
+                <span className="text-danger">&nbsp;*</span>
+              </label>
+              <div className="col-lg-6">
+                <Controller
+                  control={control}
+                  name="validTo"
+                  defaultValue={new Date().toISOString().slice(0, 16)}
+                  render={({ field }) => (
+                    <input
+                      id="val-validTo"
+                      type="datetime-local"
+                      className="form-control"
+                      {...field}
+                    />
+                  )}
+                />
+              </div>
+            </div>
+
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label" htmlFor="isActive">
+                Status
+              </label>
+              <div className="col-lg-6">
+                <div className="form-check form-switch">
+                  <Controller
+                    control={control}
+                    name="isActive"
+                    defaultValue={true}
+                    render={({ field }) => (
+                      <input
+                        className="form-check-input"
+                        type="checkbox"
+                        role="switch"
+                        id="isActive"
+                        checked={field.value}
+                        {...field}
+                      />
+                    )}
+                  />
+                  <label className="form-check-label" htmlFor="isActive">
+                    Is Active
+                  </label>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* actions */}
         <div className="form-group mb-3 row gap-2">
-          <div className="col-lg-9 ms-auto d-flex gap-1">
-            <button type="submit" className="btn btn-primary">
-              Submit
+          <div className="col-lg-10 ms-auto d-flex gap-1">
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={submitLoading}
+            >
+              {submitLoading ? "Loading..." : "Submit"}
             </button>
             <button type="button" className="btn btn-danger" onClick={reset}>
               Reset
