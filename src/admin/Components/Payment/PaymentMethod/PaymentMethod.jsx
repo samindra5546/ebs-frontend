@@ -48,8 +48,8 @@ const PaymentMethod = () => {
       channel: yup
         .string()
         .trim()
-        .required("channel is required")
-        .max(10, "channel can not be more than 10 characters"),
+        .required("Channel is required")
+        .max(10, "Channel can not be more than 10 characters"),
       isCard: yup.string().trim().required("Is Card is required"),
       isActive: yup.string().trim().required("Status is required"),
       logo: yup
@@ -253,7 +253,7 @@ const PaymentMethod = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-channel"
                         >
-                          channel
+                          Channel
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">

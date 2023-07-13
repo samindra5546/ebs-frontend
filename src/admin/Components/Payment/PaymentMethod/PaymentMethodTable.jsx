@@ -1,13 +1,19 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import Swal from "sweetalert2";
-import { notifyError } from "../../SharedLayouts/Toaster";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import { Table } from "react-bootstrap";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
-import Loader from "../../SharedLayouts/Loader";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { DndContext, closestCenter } from "@dnd-kit/core";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import PaymentMethodDraggableItem from "./PaymentMethodDraggableItem";
+import CustomLoader from "../../SharedLayouts/CustomLoader";
 
 const PaymentMethodTable = ({
   allPaymentMethods,
@@ -57,11 +63,57 @@ const PaymentMethodTable = ({
       });
     }
   };
+
+  const { mutate: reorderMutation, isLoading: reorderLoading } = useMutation(
+    (payload) =>
+      globalAxiosInstance.post("/api/PaymentMethod/Reorder", payload),
+    {
+      onSuccess: (response) => {
+        notifySuccess(response.data.message);
+        refetch();
+      },
+      onError: ({ response }) => {
+        notifyError(response.data.message);
+      },
+    }
+  );
+
+  // on draggable handler
+  const handleDragEnd = ({ active, over }) => {
+    const payload = {
+      reOrderList: allPaymentMethods?.data?.data?.map((item, idx) => {
+        const priority = idx + 1;
+
+        if (item?.id === active.id) {
+          return {
+            id: over?.id,
+            priority,
+          };
+        } else if (item?.id === over.id) {
+          return {
+            id: active.id,
+            priority,
+          };
+        } else {
+          return {
+            id: item?.id,
+            priority,
+          };
+        }
+      }),
+    };
+
+    reorderMutation(payload);
+  };
+
   return (
     <>
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
+            <th scope="col" className="text-center" style={{ width: "3%" }}>
+              Move
+            </th>
             <th scope="col" className="text-center" style={{ width: "3%" }}>
               SL
             </th>
@@ -72,7 +124,7 @@ const PaymentMethodTable = ({
               Logo
             </th>
             <th scope="col" className="">
-              channel
+              Channel
             </th>
             <th scope="col" className="">
               Priority
@@ -93,103 +145,34 @@ const PaymentMethodTable = ({
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-            {allPaymentMethods?.data?.data?.length === 0 && (
-              <tr>
-                <td colSpan={3} className="text-center text-danger ">
-                  No data found
-                </td>
-              </tr>
+            {reorderLoading ? (
+              <CustomLoader />
+            ) : (
+              <DndContext
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext
+                  items={allPaymentMethods?.data?.data}
+                  strategy={verticalListSortingStrategy}
+                >
+                  {allPaymentMethods.data?.data?.map(
+                    (paymentMethod = {}, i) => (
+                      <PaymentMethodDraggableItem
+                        i={i}
+                        key={i}
+                        paymentMethod={paymentMethod}
+                        paymentMethodUpdateHandler={paymentMethodUpdateHandler}
+                        paymentMethodDeleteHandler={paymentMethodDeleteHandler}
+                      />
+                    )
+                  )}
+                </SortableContext>
+              </DndContext>
             )}
-            {allPaymentMethods?.data?.data?.map((item, i) => {
-              const { name, logoUrl, channel, isCard, isActive, priority, id } =
-                item;
-              return (
-                <tr key={i}>
-                  <th className="text-center">{(page - 1) * size + (i + 1)}</th>
-                  <td>{name}</td>
-                  <td>{logoUrl}</td>
-                  <td>{channel}</td>
-                  <td>{priority}</td>
-                  <td>
-                    {isCard ? (
-                      <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-success me-1"></i> Yes
-                      </div>
-                    ) : (
-                      <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-danger me-1"></i> No
-                      </div>
-                    )}
-                  </td>
-                  <td>
-                    {isActive ? (
-                      <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-success me-1"></i>{" "}
-                        Active
-                      </div>
-                    ) : (
-                      <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-danger me-1"></i>{" "}
-                        Inactive
-                      </div>
-                    )}
-                  </td>
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
-                      <button
-                        onClick={() => paymentMethodUpdateHandler(item)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
-                      >
-                        <i className="fas fa-pencil-alt"></i>
-                      </button>
-                      {Boolean(
-                        paymentMethodDeleteLoading && paymentMethodId === id
-                      ) ? (
-                        <Loader paymentMethodDeleteLoading />
-                      ) : (
-                        <button
-                          className="btn btn-danger shadow btn-xs sharp"
-                          onClick={() => {
-                            paymentMethodDeleteHandler(id);
-                          }}
-                        >
-                          <i className="fa fa-trash"></i>
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
           </tbody>
         )}
       </Table>
-      {allPaymentMethods?.data?.data?.length > 0 && (
-        <div className="d-flex gap-2 justify-content-between align-items-center">
-          <div>
-            <select
-              value={size}
-              name="page"
-              id="page"
-              className="form-select"
-              onChange={(e) => {
-                setSize(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value={10}>10</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-            </select>
-          </div>
-          <ReactPagination
-            currentPage={page}
-            setCurrentPage={setPage}
-            totalPages={allPaymentMethods?.data?.totalPages}
-          />
-        </div>
-      )}
     </>
   );
 };

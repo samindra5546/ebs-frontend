@@ -69,7 +69,7 @@ const TopAirlinesDraggableItem = ({
       <td>
         <div className="d-flex gap-1 justify-content-center ">
           <button
-            onClick={() => topAirlineUpdateHandler(topAirline?.id)}
+            onClick={() => topAirlineUpdateHandler(topAirline)}
             className="btn btn-primary shadow btn-xs sharp me-1"
           >
             <i className="fas fa-pencil-alt"></i>

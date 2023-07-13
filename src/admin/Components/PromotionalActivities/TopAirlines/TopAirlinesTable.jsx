@@ -19,6 +19,8 @@ const TopAirlinesTable = ({
   topAirlinesLoading,
   topAirlineUpdateHandler,
   refetch,
+  reset,
+  setTopAirlineId: setTopAirlineIdFromParent,
 }) => {
   const [topAirlineId, setTopAirlineId] = useState("");
 
@@ -31,6 +33,8 @@ const TopAirlinesTable = ({
         onSuccess: (response) => {
           Swal.fire("Deleted!", `${response.data.message}`, "success");
           refetch();
+          reset();
+          setTopAirlineIdFromParent("");
         },
         onError: (errors) => {
           notifyError(errors.data.message);
