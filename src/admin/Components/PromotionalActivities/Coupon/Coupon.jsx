@@ -1,10 +1,10 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 import * as yup from "yup";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import CouponPaymentMethodContainer from "./CouponPaymentMethodContainer";
+import CouponPaymentMethod from "./CouponPaymentMethod";
 import CouponTable from "./CouponTable";
 
 const Coupon = () => {
@@ -50,6 +50,33 @@ const Coupon = () => {
     discountValue: yup.string().required("Discount Amount is required"),
     validFrom: yup.string().required("Valid From is required"),
     validTo: yup.string().required("Valid To is required"),
+    couponPaymentMethods: yup.array().of(
+      yup.object().shape({
+        paymentMethodId: yup.string().required("Payment Method is required"),
+        isCardType: yup.string().notRequired(),
+        paymentMethodCardInformationId: yup
+          .string()
+          .when("isCardType", (isCardType, schema) =>
+            isCardType[0] === "true"
+              ? schema.required("Payment Card is required")
+              : schema
+          ),
+        brandType: yup
+          .string()
+          .when("isCardType", (isCardType, schema) =>
+            isCardType[0] === "true"
+              ? schema.required("Brand is required")
+              : schema
+          ),
+        cardType: yup
+          .string()
+          .when("isCardType", (isCardType, schema) =>
+            isCardType[0] === "true"
+              ? schema.required("Card Type is required")
+              : schema
+          ),
+      })
+    ),
   });
 
   // coupon submit form
@@ -57,12 +84,21 @@ const Coupon = () => {
     register,
     handleSubmit,
     setValue,
+    watch,
     setFocus,
     control,
     reset,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(couponCreateSchema),
+    defaultValues: {
+      couponPaymentMethods: [{ paymentMethodId: "" }],
+    },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "couponPaymentMethods",
   });
 
   // form submit handler
@@ -300,12 +336,33 @@ const Coupon = () => {
                         </div>
                       </div>
                     </div>
+
                     <hr />
-                    <CouponPaymentMethodContainer />
+                    <div className="row mb-2 justify-content-between g-4">
+                      {fields.map((field, index) => (
+                        <div className="col-xl-6">
+                          <CouponPaymentMethod
+                            key={field.id}
+                            index={index}
+                            control={control}
+                            remove={remove}
+                            watch={watch}
+                            setValue={setValue}
+                          />
+                        </div>
+                      ))}
+                    </div>
 
                     <div className="col-xl-12">
                       <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
+                        <div className="col-lg-10 ms-auto d-flex gap-1">
+                          <button
+                            type="button"
+                            className="btn btn-info"
+                            onClick={() => append({})}
+                          >
+                            Add More Payment Method
+                          </button>
                           {!couponId ? (
                             <button
                               type="submit"
