@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import Swal from "sweetalert2";
-import { notifyError } from "../../SharedLayouts/Toaster";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import { Table } from "react-bootstrap";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
@@ -13,6 +13,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import PaymentMethodDraggableItem from "./PaymentMethodDraggableItem";
+import CustomLoader from "../../SharedLayouts/CustomLoader";
 
 const PaymentMethodTable = ({
   allPaymentMethods,
