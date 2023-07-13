@@ -1,13 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
-import globalAxiosInstance from "../../helper/axiosInterceptor";
-import ConfirmModal from "../SharedLayouts/ConfirmModal";
-import Loader from "../SharedLayouts/Loader";
-import ReactPagination from "../SharedLayouts/ReactPagination";
-import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
-import { deleteConfirmation } from "../../helper/deleteConfirmation";
+import Swal from "sweetalert2";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { notifyError } from "../../SharedLayouts/Toaster";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import ReactPagination from "../../SharedLayouts/ReactPagination";
+import Loader from "../../SharedLayouts/Loader";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 
 const CouponTable = ({
   data,
@@ -23,10 +23,7 @@ const CouponTable = ({
 
   // coupon Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
-    () =>
-      globalAxiosInstance.delete(
-        `/api/Coupon/Delete/${paymentMethodCardInfoId}`
-      ),
+    () => globalAxiosInstance.delete(`/api/Coupon/Delete/${couponId}`),
     {
       onSuccess: () => {
         Swal.fire("Deleted!", "Entry has been deleted.", "success");
@@ -95,7 +92,7 @@ const CouponTable = ({
               (
                 {
                   code,
-                  coupoId: coupon_id,
+                  id: coupon_id,
                   discountType,
                   discountValue,
                   couponPaymentMethods,

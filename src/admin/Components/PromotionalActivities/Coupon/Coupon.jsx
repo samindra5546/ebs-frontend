@@ -1,97 +1,40 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
-import { toast } from "react-toastify";
+import React, { Fragment, useState, useRef } from "react";
 import * as yup from "yup";
-import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
-import { Controller, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import PageTitle from "../SharedLayouts/PageTitle";
+import { useForm } from "react-hook-form";
+import PageTitle from "../../SharedLayouts/PageTitle";
+import { useQuery } from "@tanstack/react-query";
 import CouponTable from "./CouponTable";
-import CouponPaymentMethodTable from "./CouponPaymentMethodTable";
-import CouponPaymentAddContainer from "./CouponPaymentAddContainer";
-
-const options = [
-  { value: "1", label: "One" },
-  { value: "2", label: "Two" },
-  { value: "3", label: "Three" },
-];
+import CouponPaymentMethodContainer from "./CouponPaymentMethodContainer";
 
 const Coupon = () => {
+  // coupon id setup
   const [couponId, setCouponId] = useState("");
-  const searchRef = useRef(null);
-  const inputFormRef = useRef(null);
+  const [couponLoading, setCouponLoading] = useState("");
 
+  //   coupon code for search
+  const [couponCode, setCouponCode] = useState("");
+  const searchRef = useRef(null);
+
+  // page and size for pagination
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const [couponCode, setCouponCode] = useState("");
+
+  const inputFormRef = useRef(null);
 
   //getting all coupons data
   const {
     refetch,
     isLoading: allCouponsLoading,
     data: { data: allCouponsData = {} } = {},
-  } = useQuery(
-    [
-      `/api/Coupon/GetAll?Code=${couponCode}&PageNumber=${page}&PageSize=${size}`,
-    ],
-    {
-      cacheTime: 0,
-      onError: ({ response }) => {
-        toast.error(response?.data?.message);
-      },
-    }
-  );
+  } = useQuery([
+    `/api/Coupon/GetAll?Code=${couponCode}&PageNumber=${page}&PageSize=${size}`,
+  ]);
 
   //.........getting discount Type data.........//
   const { data: { data: discountTypeData = [] } = {} } = useQuery([
     "/api/CommonDropdown/DropdownForCalculationTypes",
   ]);
-
-  // coupon create mutation
-  const { mutate: couponAddMutate, isLoading: couponLoading } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/Coupon/Add", payload),
-
-    {
-      onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
-      },
-      onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
-      },
-    }
-  );
-  // coupon update mutation
-  const { mutate: couponUpdateMutate, isLoading: couponUpdateLoading } =
-    useMutation(
-      (payload) => globalAxiosInstance.put("/api/Coupon/Update", payload),
-
-      {
-        onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-            reset();
-            setCouponId("");
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
-        },
-        onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
-        },
-      }
-    );
-
-  //..........coupon create validation...............//
 
   //discountType
   let discountType = discountTypeData?.map((item = {}) => `${item?.id}`);
@@ -122,80 +65,19 @@ const Coupon = () => {
     resolver: yupResolver(couponCreateSchema),
   });
 
+  // form submit handler
   const onSubmit = (data) => {
-    console.log({
-      ...data,
-      couponPaymentMethods: [
-        {
-          paymentMethodId: 1,
-          paymentMethodCardInformationId: 0,
-          cardType: 0,
-          brandType: 0,
-        },
-      ],
-    });
-    if (couponId) {
-      couponUpdateMutate({
-        id: couponId,
-        userName: data.userName,
-        emailId: data.emailId,
-        roleId: data.roleId,
-        isActive: data.isActive,
-        isSuperAdmin: data.isSuperAdmin,
-      });
-    } else {
-      couponAddMutate(data);
-    }
+    console.log(data);
   };
-
-  // coupon update handler
-  const couponUpdateHandler = (id) => {
-    reset();
-    setCouponId(id);
-  };
-  // getting single coupon
-  const { isLoading: singleCouponLoading } = useQuery(
-    [`/api/Coupon/Get?CouponId=${couponId}`, couponId],
-
-    {
-      enabled: !!couponId,
-      onSuccess: (res) => {
-        if (res.isSuccess) {
-          setValue("userName", res.data.userName);
-          setValue("emailId", res.data.emailId);
-          setValue("roleId", `${res.data.roleId}`);
-          setValue("isActive", res.data.isActive);
-          setValue("isSuperAdmin", res.data.isSuperAdmin);
-          setSingleCoupon(res.data);
-          setFocus("code");
-          window.scrollTo({
-            behavior: "smooth",
-            top: inputFormRef.current?.offsetTop,
-          });
-        } else {
-          toast.error(res.message);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        // toast.error("Unexpected Error");
-      },
-    }
-  );
 
   //search handler
   const searchHandler = () => {
     setCouponCode(searchRef.current.value);
   };
 
-  const time = (e) => {
-    console.log(e);
-  };
-
   return (
     <Fragment>
       <PageTitle activeMenu="Coupon" motherMenu="Coupon" pageContent="Coupon" />
-
       <div className="row">
         <div className="col-lg-12">
           <div ref={inputFormRef} />
@@ -419,8 +301,7 @@ const Coupon = () => {
                       </div>
                     </div>
                     <hr />
-
-                    <CouponPaymentAddContainer />
+                    <CouponPaymentMethodContainer />
 
                     <div className="col-xl-12">
                       <div className="form-group mb-3 row gap-2">
@@ -437,9 +318,10 @@ const Coupon = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={couponUpdateLoading}
+                              //   disabled={couponUpdateLoading}
                             >
-                              {couponUpdateLoading ? "Updating..." : "Update"}
+                              Update
+                              {/* {couponUpdateLoading ? "Updating..." : "Update"} */}
                             </button>
                           )}
                           <button
@@ -461,6 +343,7 @@ const Coupon = () => {
             </div>
           </div>
         </div>
+
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
@@ -491,7 +374,7 @@ const Coupon = () => {
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                updateHandler={couponUpdateHandler}
+                // updateHandler={couponUpdateHandler}
                 refetch={refetch}
               />
             </div>
