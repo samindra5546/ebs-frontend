@@ -105,7 +105,6 @@ const SpecialCoupon = () => {
   });
 
   const onSubmit = (data) => {
-    console.log(data);
     if (specialCouponId) {
       couponUpdateMutate({
         id: specialCouponId,
@@ -397,11 +396,6 @@ const SpecialCoupon = () => {
                     <AiOutlineCloseCircle
                       className="search-close"
                       onClick={() => clearSearch()}
-                      পত্র
-                      কেনার
-                      পর
-                      মেয়েটির
-                      ডিমের
                     />
                   )}
                 </div>

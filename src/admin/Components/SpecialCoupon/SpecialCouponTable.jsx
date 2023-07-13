@@ -3,10 +3,8 @@ import React, { useState } from "react";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import Loader from "../SharedLayouts/Loader";
-import ConfirmModal from "../SharedLayouts/ConfirmModal";
 import { Table } from "react-bootstrap";
 import ReactPagination from "../SharedLayouts/ReactPagination";
-import { set } from "nprogress";
 import Swal from "sweetalert2";
 import { deleteConfirmation } from "../../helper/deleteConfirmation";
 
@@ -108,7 +106,7 @@ const SpecialCouponTable = ({
                 validFrom,
                 validTo,
                 maximumUseLimit,
-                coupoId: coupon_id,
+                id: coupon_id,
                 discountType,
               } = item;
               return (

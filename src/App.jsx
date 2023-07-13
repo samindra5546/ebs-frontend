@@ -7,6 +7,11 @@ import Test from "./admin/Components/Accounting/Test/Test";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
 
+const PaymentMethodCardInformation = lazy(() =>
+  import(
+    "./admin/Components/Payment/PaymentMethodCardInformation/PaymentMethodCardInformation"
+  )
+);
 const Banner = lazy(() =>
   import("./admin/Components/PromotionalActivities/Banner/Banner")
 );
@@ -15,7 +20,9 @@ const SpecialCoupon = lazy(() =>
 );
 const ChangePassword = lazy(() => import("./admin/Pages/Auth/ChangePassword"));
 const Menus = lazy(() => import("./admin/Components/Configuration/Menu/Menus"));
-const Coupon = lazy(() => import("./admin/Components/Coupon/Coupon"));
+const Coupon = lazy(() =>
+  import("./admin/Components/PromotionalActivities/Coupon/Coupon")
+);
 const CurrencyConversion = lazy(() =>
   import("./admin/Components/Currency Conversion/CurrencyConversion")
 );
@@ -195,6 +202,10 @@ const MainApp = () => {
             {
               path: "payment-method-type",
               element: <PaymentMethodType />,
+            },
+            {
+              path: "payment-method-card-information",
+              element: <PaymentMethodCardInformation />,
             },
             {
               path: "campaign",
