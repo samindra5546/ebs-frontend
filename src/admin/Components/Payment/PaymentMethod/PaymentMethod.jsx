@@ -288,7 +288,10 @@ const PaymentMethod = () => {
                               id="isCard"
                               {...register("isCard")}
                             />
-                            <label className="form-check-label" for="isCard">
+                            <label
+                              className="form-check-label"
+                              htmlFor="isCard"
+                            >
                               Is Card
                             </label>
                             {errors && (
@@ -315,7 +318,10 @@ const PaymentMethod = () => {
                               id="isActive"
                               {...register("isActive")}
                             />
-                            <label className="form-check-label" for="isActive">
+                            <label
+                              className="form-check-label"
+                              htmlFor="isActive"
+                            >
                               Is Active
                             </label>
                             {errors && (

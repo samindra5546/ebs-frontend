@@ -436,7 +436,7 @@ const Coupon = () => {
                               role="switch"
                               id="isActive"
                             />
-                            <label class="form-check-label" for="isActive">
+                            <label class="form-check-label" htmlFor="isActive">
                               Is Active
                             </label>
                           </div>
