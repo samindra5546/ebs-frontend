@@ -12,9 +12,10 @@ import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import CustomLoader from "../../SharedLayouts/CustomLoader";
 
 const TopAirlines = () => {
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
   const [topAirlineId, setTopAirlineId] = useState("");
+  const [singleTopAirline, setSingleTopAirline] = useState({});
+  // const
 
   //getting all top airlines
   const {
@@ -27,19 +28,6 @@ const TopAirlines = () => {
   const { data: airlinesData = {}, isLoading: airlinesLoading } = useQuery([
     "/api/Airline/DropdownForAirlines",
   ]);
-
-  //getting single top-airlines
-  const {
-    data: topSingleAirlineData = {},
-    isLoading: topSingleAirlineLoading,
-  } = useQuery([`/api/TopAirline/Get/${topAirlineId}`], {
-    enabled: !!topAirlineId,
-    onSuccess: (res) => {
-      console.log(res.data);
-      setValue("airlineId", `${res.data.airlineId}`);
-      setValue("isActive", res.data.isActive);
-    },
-  });
 
   //POST Add top airlines
   const { isLoading: addTopAirlinesLoading, mutate: addTopAirlines } =
@@ -108,13 +96,13 @@ const TopAirlines = () => {
           .required("Airline is required"),
         image: yup
           .mixed()
-          .test("fileSize", "Maximum file size 3MB", function (value) {
-            if (value) {
-              return value?.size <= 3000000;
-            } else {
-              return true;
-            }
-          })
+          // .test("fileSize", "Maximum file size 3MB", function (value) {
+          //   if (value) {
+          //     return value?.size <= 3000000;
+          //   } else {
+          //     return true;
+          //   }
+          // })
           .test(
             "fileDimension",
             "Image should be width 240px and height 88px",
@@ -139,7 +127,7 @@ const TopAirlines = () => {
     handleSubmit,
     setValue,
     clearErrors,
-    // setFocus,
+    setFocus,
     // watch,
     control,
     reset,
@@ -160,7 +148,7 @@ const TopAirlines = () => {
     formData.append("image", data.image);
 
     if (!topAirlineId) {
-      // top airlines add mutatio
+      // top airlines add mutation
       addTopAirlines(formData);
     } else {
       formData.append("id", topAirlineId);
@@ -169,13 +157,28 @@ const TopAirlines = () => {
     }
   };
 
-  const topAirlineUpdateHandler = (id) => {
+  const topAirlineUpdateHandler = (data) => {
     clearErrors();
-    setTopAirlineId(id);
+    setTopAirlineId(data.id);
+    setFormValues(data);
+    setFocus("airlineId");
+    setSingleTopAirline(data);
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
+  };
+
+  const setFormValues = (data) => {
+    setValue("airlineId", data.airlineId);
+    setValue("image", data.imageUrl);
+
+    setFocus("airlineId");
   };
 
   return (
     <div>
+      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Top Airlines"
         motherMenu="Promotional Activities"
@@ -183,12 +186,10 @@ const TopAirlines = () => {
       />
       <div className="row">
         <div className="col-lg-12">
-          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {/* {airlineId ? "Update" : "Add"} Airline */}
-                Create Top Airlines
+                {topAirlineId ? "Update" : "Add"} Top Airline
               </h4>
             </div>
             <div className="card-body">
@@ -286,19 +287,27 @@ const TopAirlines = () => {
                                 : "Update"}
                             </button>
                           )}
-
                           {topAirlineId && (
                             <button
                               type="button"
                               onClick={() => {
-                                reset();
-                                setTopAirlineId("");
+                                setFormValues(singleTopAirline);
                               }}
-                              className="btn btn-danger"
+                              className="btn btn-info"
                             >
-                              Cancel
+                              Reset
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setTopAirlineId("");
+                            }}
+                            className="btn btn-danger"
+                          >
+                            {topAirlineId ? "Cancel" : "Reset"}
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -317,9 +326,9 @@ const TopAirlines = () => {
                             // widthInfo={"350px"}
                             registerName={"image"}
                           />
-                          {topSingleAirlineData?.data?.imageUrl && (
+                          {singleTopAirline?.data?.imageUrl && (
                             <a
-                              href={topSingleAirlineData?.data?.imageUrl}
+                              href={singleTopAirline?.data?.imageUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                             >
@@ -350,6 +359,8 @@ const TopAirlines = () => {
                   topAirlinesLoading={topAirlinesLoading}
                   refetch={refetch}
                   clearErrors={clearErrors}
+                  reset={reset}
+                  setTopAirlineId={setTopAirlineId}
                 />
               )}
             </div>

@@ -122,6 +122,7 @@ const Currency = () => {
     setValue("code", data?.code);
     setValue("symbol", data?.symbol);
     setValue("isActive", data?.isActive);
+    setFocus("name");
   };
 
   const selectForUpdateHandler = (data) => {

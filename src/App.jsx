@@ -35,9 +35,6 @@ const DefaultMarkup = lazy(() =>
 const PaymentMethod = lazy(() =>
   import("./admin/Components/Payment/PaymentMethod/PaymentMethod")
 );
-const PaymentMethodType = lazy(() =>
-  import("./admin/Components/Payment/PaymentMethodType/PaymentMethodType")
-);
 const TopAirlines = lazy(() =>
   import("./admin/Components/PromotionalActivities/TopAirlines/TopAirlines")
 );
@@ -196,10 +193,6 @@ const MainApp = () => {
             {
               path: "payment-method",
               element: <PaymentMethod />,
-            },
-            {
-              path: "payment-method-type",
-              element: <PaymentMethodType />,
             },
             {
               path: "payment-method-card-information",
