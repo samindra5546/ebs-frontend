@@ -212,14 +212,14 @@ const CouponPaymentMethod = ({ index, control, remove, watch, setValue }) => {
       )}
 
       {index !== 0 && (
-        <div className="form-group mb-3 row gap-2">
+        <div className="form-group row gap-2">
           <div className="col-lg-8 ms-auto d-flex gap-1">
             <button
               type="button"
               className="btn btn-danger"
               onClick={() => remove(index)}
             >
-              Remove Payment Method
+              Remove
             </button>
           </div>
         </div>

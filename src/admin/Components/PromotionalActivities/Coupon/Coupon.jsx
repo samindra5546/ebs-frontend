@@ -1,11 +1,13 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useFieldArray, useForm } from "react-hook-form";
 import * as yup from "yup";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import CouponPaymentMethod from "./CouponPaymentMethod";
 import CouponTable from "./CouponTable";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 
 const Coupon = () => {
   // coupon id setup
@@ -30,6 +32,28 @@ const Coupon = () => {
   } = useQuery([
     `/api/Coupon/GetAll?Code=${couponCode}&PageNumber=${page}&PageSize=${size}`,
   ]);
+  //getting single coupon data
+  const {
+    refetch: singleCouponRefetch,
+    isLoading: singleCouponLoading,
+    data: { data: singleCouponData = {} } = {},
+  } = useQuery([`/api/Coupon/Get/${couponId}`, couponId], {
+    enabled: !!couponId,
+    onSuccess: (data) => {
+      setFocus("code");
+      console.log(data);
+      setValue("code", data.data.code);
+      setValue("discountType", data.data.discountType);
+      setValue("discountValue", data.data.discountValue);
+      setValue("isActive", data.data.isActive);
+      setValue("isApplyWithSpecialCoupon", data.data.isApplyWithSpecialCoupon);
+      setValue("validFrom", data.data.validFrom);
+      setValue("validTo", data.data.validTo);
+      setValue("validTo", data.data.validTo);
+      setValue("couponPaymentMethods", data.data.couponPaymentMethods);
+    },
+  });
+  console.log(singleCouponData);
 
   //.........getting discount Type data.........//
   const { data: { data: discountTypeData = [] } = {} } = useQuery([
@@ -104,11 +128,64 @@ const Coupon = () => {
   // form submit handler
   const onSubmit = (data) => {
     console.log(data);
+    if (!couponId) {
+      couponCreateMutate(data);
+    } else {
+      updateCouponMutation({
+        id: couponId,
+        ...data,
+      });
+    }
   };
+
+  // Add Mutation
+  const { mutate: couponCreateMutate, isLoading: couponCreateLoading } =
+    useMutation(
+      (payload) => globalAxiosInstance.post("/api/Coupon/Add", payload),
+      {
+        onSuccess: (response) => {
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
+        },
+        onError: ({ response }) => {
+          if (response.data.data) {
+            response?.data?.data?.map((msg) => notifyError(msg));
+          } else {
+            notifyError(response.data.message);
+          }
+        },
+      }
+    );
+
+  // Update Mutation
+  const { mutate: updateCouponMutation, isLoading: updateCouponLoading } =
+    useMutation(
+      (payload) => globalAxiosInstance.put("/api/Coupon/Update", payload),
+      {
+        onSuccess: ({ data }) => {
+          notifySuccess(data.message);
+          setCouponId(null);
+          refetch();
+          reset();
+        },
+        onError: ({ response }) => {
+          notifyError(response?.data?.message ?? "Something went wrong!");
+        },
+      }
+    );
 
   //search handler
   const searchHandler = () => {
     setCouponCode(searchRef.current.value);
+  };
+  const couponUpdateHandler = (id) => {
+    setCouponId(id);
+    setFocus("code");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
   };
 
   return (
@@ -226,10 +303,11 @@ const Coupon = () => {
                               type="checkbox"
                               role="switch"
                               id="isActive"
+                              {...register("isActive")}
                             />
-                            {/* <label className="form-check-label" for="isActive">
-                              Is Active
-                            </label> */}
+                            <label className="form-check-label" for="isActive">
+                              Active
+                            </label>
                           </div>
                         </div>
                       </div>
@@ -247,19 +325,15 @@ const Coupon = () => {
                               id="isApplyWithSpecialCoupon"
                               className="form-check-input"
                               type="checkbox"
+                              {...register("isApplyWithSpecialCoupon")}
                             />
-                            {/* <label
+                            <label
                               htmlFor="isApplyWithSpecialCoupon"
                               className="form-check-label"
                             >
-                              Is Apply With Special Coupon
-                            </label> */}
+                              Yes
+                            </label>
                           </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.isSuperadmin?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -340,7 +414,7 @@ const Coupon = () => {
                     <hr />
                     <div className="row mb-2 justify-content-between g-4">
                       {fields.map((field, index) => (
-                        <div className="col-xl-6">
+                        <div className="col-xl-6" key={index}>
                           <CouponPaymentMethod
                             key={field.id}
                             index={index}
@@ -358,10 +432,10 @@ const Coupon = () => {
                         <div className="col-lg-10 ms-auto d-flex gap-1">
                           <button
                             type="button"
-                            className="btn btn-info"
+                            className="btn btn-success"
                             onClick={() => append({})}
                           >
-                            Add More Payment Method
+                            + Payment Method
                           </button>
                           {!couponId ? (
                             <button
@@ -381,6 +455,18 @@ const Coupon = () => {
                               {/* {couponUpdateLoading ? "Updating..." : "Update"} */}
                             </button>
                           )}
+
+                          {couponId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                singleCouponRefetch();
+                              }}
+                              className="btn btn-info"
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
@@ -389,7 +475,7 @@ const Coupon = () => {
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {couponId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
@@ -431,7 +517,7 @@ const Coupon = () => {
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                // updateHandler={couponUpdateHandler}
+                updateHandler={couponUpdateHandler}
                 refetch={refetch}
               />
             </div>
