@@ -34,7 +34,7 @@ const Airlines = () => {
   const inputFormRef = useRef(null);
   // airline state
   const [airlineUpdate, setAirlineUpdate] = useState({});
-  const [airlineSearch, setAirlineSearch] = useState("");
+  const [searchParam, setSearchParam] = useState("");
   // pagination state
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
@@ -62,7 +62,7 @@ const Airlines = () => {
     refetch,
   } = useQuery(
     [
-      `/api/Airline/GetAll?AirlineName=${airlineSearch}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Airline/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onError: ({ response }) => {
@@ -115,7 +115,19 @@ const Airlines = () => {
 
   //search handler
   const searchHandler = () => {
-    setAirlineSearch(searchRef.current.value);
+    setSearchParam(searchRef.current.value);
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.keyCode === 13) {
+      // Enter key code is 13
+      searchHandler();
+    }
+  };
+
+  const searchClearHandler = () => {
+    setSearchParam("");
+    searchRef.current.value = "";
   };
 
   const setFormValue = (airline) => {
@@ -305,16 +317,26 @@ const Airlines = () => {
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Airlines List</h4>
               <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
+                <div className="input-group transparent-append mb-2">
+                  <input
+                    className="form-control"
+                    id="val-search"
+                    name="val-search"
+                    placeholder="Search"
+                    ref={searchRef}
+                    onKeyDown={handleKeyDown}
+                  />
+
+                  {!!searchParam && (
+                    <div
+                      className="input-group-text c-pointer"
+                      onClick={() => searchClearHandler()}
+                    >
+                      <i className="fa fa-xmark" />
+                    </div>
+                  )}
+                </div>
                 <button
-                  type="submit"
                   className="btn btn-primary"
                   onClick={() => searchHandler()}
                 >
