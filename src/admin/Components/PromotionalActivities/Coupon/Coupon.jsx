@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import * as yup from "yup";
+import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import CouponPaymentMethod from "./CouponPaymentMethod";
 import CouponTable from "./CouponTable";
@@ -13,7 +14,7 @@ const Coupon = () => {
   const [couponLoading, setCouponLoading] = useState("");
 
   //   coupon code for search
-  const [couponCode, setCouponCode] = useState("");
+  const [searchParam, setSearchParam] = useState("");
   const searchRef = useRef(null);
 
   // page and size for pagination
@@ -28,7 +29,7 @@ const Coupon = () => {
     isLoading: allCouponsLoading,
     data: { data: allCouponsData = {} } = {},
   } = useQuery([
-    `/api/Coupon/GetAll?Code=${couponCode}&PageNumber=${page}&PageSize=${size}`,
+    `/api/Coupon/GetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}`,
   ]);
 
   //.........getting discount Type data.........//
@@ -104,11 +105,6 @@ const Coupon = () => {
   // form submit handler
   const onSubmit = (data) => {
     console.log(data);
-  };
-
-  //search handler
-  const searchHandler = () => {
-    setCouponCode(searchRef.current.value);
   };
 
   return (
@@ -405,23 +401,12 @@ const Coupon = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Coupons List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <CouponTable

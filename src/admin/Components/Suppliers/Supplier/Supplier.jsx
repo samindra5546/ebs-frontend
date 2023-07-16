@@ -1,12 +1,13 @@
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "react-toastify";
+import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import SupplierTable from "./SupplierTable";
 
 const Supplier = () => {
@@ -16,7 +17,7 @@ const Supplier = () => {
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const [supplierName, setSupplierName] = useState("");
+  const [searchParam, setSearchParam] = useState("");
   const [singleSupplier, setSingleSupplier] = useState({});
 
   //getting all supplier data
@@ -26,7 +27,7 @@ const Supplier = () => {
     refetch,
   } = useQuery(
     [
-      `/api/Supplier/GetAll?Name=${supplierName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Supplier/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
@@ -194,11 +195,6 @@ const Supplier = () => {
     setValue("supplierShortCode", `${data.supplierShortCode}`);
     setValue("supplierColorCode", `${data.supplierColorCode}`);
     setFocus("name");
-  };
-
-  //search handler
-  const searchHandler = () => {
-    setSupplierName(searchRef.current.value);
   };
 
   return (
@@ -509,23 +505,12 @@ const Supplier = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Supllier List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <SupplierTable

@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import PaymentMethodCardInformationTable from "./PaymentMethodCardInformationTable";
@@ -15,8 +16,7 @@ const PaymentMethodCardInformation = () => {
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const [paymentMethodCardInfoName, setPaymentMethodCardInfoName] =
-    useState("");
+  const [searchParam, setSearchParam] = useState("");
   const [paymentMethodCardInfoUpdate, setPaymentMethodCardInfoUpdate] =
     useState("");
 
@@ -27,7 +27,7 @@ const PaymentMethodCardInformation = () => {
     data: { data: paymentMethodCardInfoAll = {} } = {},
   } = useQuery(
     [
-      `/api/PaymentMethodCardInformation/GetAll?Name=${paymentMethodCardInfoName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/PaymentMethodCardInformation/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onError: ({ response }) => {
@@ -129,11 +129,6 @@ const PaymentMethodCardInformation = () => {
         ...data,
       });
     }
-  };
-
-  //search handler
-  const searchHandler = () => {
-    setPaymentMethodCardInfoName(searchRef.current.value);
   };
 
   const setFormData = (data) => {
@@ -392,23 +387,12 @@ const PaymentMethodCardInformation = () => {
               <h4 className="card-title col-lg-8">
                 Payment Method Card Information list
               </h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <PaymentMethodCardInformationTable

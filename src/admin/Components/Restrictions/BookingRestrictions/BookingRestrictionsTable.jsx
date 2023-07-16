@@ -1,36 +1,13 @@
 import React from "react";
 import { Table } from "react-bootstrap";
+import TableSearchBar from "../../Common/TableSearchBar";
 
 const BookingRestrictionsTable = () => {
   return (
     <div className="card">
       <div className="card-header d-flex justify-content-between gap-2">
         <h4 className="card-title col-lg-8">Booking Restriction List</h4>
-        <div className="col-lg-4 d-flex gap-2 justify-content-end">
-          <div className="search-input">
-            <input
-              type="text"
-              className="form-control"
-              id="val-search"
-              name="val-search"
-              placeholder="Search"
-              // ref={searchRef}
-            />
-            {/* {Boolean(branchName) && (
-              <AiOutlineCloseCircle
-                className="search-close"
-                onClick={() => clearSearch()}
-              />
-            )} */}
-          </div>
-          <button
-            type="submit"
-            className="btn btn-primary"
-            // onClick={() => searchHandler()}
-          >
-            Search
-          </button>
-        </div>
+        <TableSearchBar />
       </div>
       <div className="card-body">
         <Table responsive className="primary-table-bordered table-bordered">

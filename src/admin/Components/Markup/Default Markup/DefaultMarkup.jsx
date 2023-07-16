@@ -1,14 +1,13 @@
-import React, { Fragment, useRef, useState } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import PageTitle from "../../SharedLayouts/PageTitle";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { toast } from "react-toastify";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "react-toastify";
+import * as yup from "yup";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import PageTitle from "../../SharedLayouts/PageTitle";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import DefaultMarkupTable from "./DefaultMarkupTable";
-import { set } from "nprogress";
 
 const DefaultMarkup = () => {
   const [markUpId, setMarkUpId] = useState("");
@@ -369,31 +368,6 @@ const DefaultMarkup = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Default Markup List</h4>
-              {/* <div className="col-lg-4 d-flex gap-2 justify-content-end">
-                <div className="search-input">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-search"
-                    name="val-search"
-                    placeholder="Search"
-                    ref={searchRef}
-                  />
-                  {Boolean(markUpName) && (
-                    <AiOutlineCloseCircle
-                      className="search-close"
-                      onClick={() => clearSearch()}
-                    />
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div> */}
             </div>
             <div className="card-body">
               <DefaultMarkupTable

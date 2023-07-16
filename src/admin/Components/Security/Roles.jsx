@@ -2,10 +2,10 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { AiOutlineCloseCircle } from "react-icons/ai";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
+import TableSearchBar from "../Common/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import RolesTable from "./RolesTable";
@@ -18,7 +18,7 @@ const Roles = () => {
   //getting roles data
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const [roleName, setRoleName] = useState("");
+  const [searchParam, setSearchParam] = useState("");
   const [singleRole, setSingleRole] = useState({});
 
   const {
@@ -26,7 +26,9 @@ const Roles = () => {
     refetch,
     data: { data: allRoles = [] } = {},
   } = useQuery(
-    [`/api/Role/GetAll?Name=${roleName}&PageNumber=${page}&PageSize=${size}`],
+    [
+      `/api/Role/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+    ],
 
     {
       cacheTime: 0,
@@ -123,17 +125,6 @@ const Roles = () => {
     setFocus("name");
   };
 
-  //search handler
-  const searchHandler = () => {
-    setRoleName(searchRef.current.value);
-  };
-
-  const clearSearch = () => {
-    setPage(1);
-    setRoleName("");
-    searchRef.current.value = "";
-  };
-
   return (
     <Fragment>
       <div ref={inputFormRef} />
@@ -223,31 +214,12 @@ const Roles = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title ">Roles List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <div className="search-input">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-search"
-                    name="val-search"
-                    placeholder="Search"
-                    ref={searchRef}
-                  />
-                  {Boolean(roleName) && (
-                    <AiOutlineCloseCircle
-                      className="search-close"
-                      onClick={() => clearSearch()}
-                    />
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <RolesTable

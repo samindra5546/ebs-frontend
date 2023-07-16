@@ -1,14 +1,14 @@
-import React, { Fragment, useRef, useState } from "react";
-import PageTitle from "../../SharedLayouts/PageTitle";
+import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import React, { Fragment, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import TableSearchBar from "../../Common/TableSearchBar";
+import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
 import CompanyTable from "./CompanyTable";
-import { AiOutlineCloseCircle } from "react-icons/ai";
 
 const Company = () => {
   const [companyId, setCompanyId] = useState("");
@@ -18,13 +18,13 @@ const Company = () => {
   // getting company data
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const [companyName, setCompanyName] = useState("");
+  const [searchParam, setSearchParam] = useState("");
   const [allcompanies, setAllCompanies] = useState([]);
   const [singleCompany, setSingleCompany] = useState("");
 
   const { isLoading: allCompaniesLoading, refetch } = useQuery(
     [
-      `/api/Company/GetAll?Name=${companyName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Company/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
@@ -39,15 +39,11 @@ const Company = () => {
   );
 
   //getting organizations
-  const {
-    isLoading: allOrganizationsLoading,
-    data: { data: organizations = [] } = {},
-  } = useQuery(
+  const { data: { data: organizations = [] } = {} } = useQuery(
     [`/api/Organization/DropdownForOrganizations`],
 
     {
       cacheTime: 0,
-      onSuccess: (res = []) => {},
       onError: (error) => {
         console.log(error);
         toast.error(error.response.data.message);
@@ -88,22 +84,21 @@ const Company = () => {
   );
 
   // company update mutation
-  const { mutate: companyUpdateMutate, isLoading: companyUpdateLoading } =
-    useMutation(
-      (payload) => globalAxiosInstance.put("/api/Company/Update", payload),
-      {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
-          refetch();
-          reset();
-          setCompanyId("");
-          setSingleCompany("");
-        },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
-      }
-    );
+  const { mutate: companyUpdateMutate } = useMutation(
+    (payload) => globalAxiosInstance.put("/api/Company/Update", payload),
+    {
+      onSuccess: (response) => {
+        notifySuccess(response.data.message);
+        refetch();
+        reset();
+        setCompanyId("");
+        setSingleCompany("");
+      },
+      onError: (errors) => {
+        notifyError(errors.response.data.message);
+      },
+    }
+  );
 
   // company submit form
   const {
@@ -144,18 +139,6 @@ const Company = () => {
 
   const singleUpdate = (data) => {
     companyUpdateHandler(data);
-  };
-
-  //search handler
-  const searchHandler = () => {
-    setPage(1);
-    setCompanyName(searchRef.current.value);
-  };
-
-  const clearSearch = () => {
-    setPage(1);
-    setCompanyName("");
-    searchRef.current.value = "";
   };
 
   return (
@@ -286,31 +269,12 @@ const Company = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Companies List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <div className="search-input">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-search"
-                    name="val-search"
-                    placeholder="Search"
-                    ref={searchRef}
-                  />
-                  {Boolean(companyName) && (
-                    <AiOutlineCloseCircle
-                      className="search-close"
-                      onClick={() => clearSearch()}
-                    />
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <CompanyTable

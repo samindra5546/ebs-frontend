@@ -1,14 +1,14 @@
-import React, { Fragment, useRef, useState } from "react";
-import SpecialCouponTable from "./SpecialCouponTable";
+import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import React, { Fragment, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
+import TableSearchBar from "../Common/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
-import { AiOutlineCloseCircle } from "react-icons/ai";
+import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import SpecialCouponTable from "./SpecialCouponTable";
 
 const SpecialCoupon = () => {
   const [specialCouponId, setSpecialCouponId] = useState("");
@@ -17,14 +17,14 @@ const SpecialCoupon = () => {
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const [couponCode, setCouponCode] = useState("");
+  const [searchParam, setSearchParam] = useState("");
   const [singleSpecialCoupon, setSingleCoupon] = useState({});
   const [allCoupons, setAllCoupons] = useState([]);
 
   //getting all coupons data
   const { isLoading: allCouponsLoading, refetch } = useQuery(
     [
-      `/api/SpecialCoupon/GetAll?Code=${couponCode}&PageNumber=${page}&PageSize=${size}`,
+      `/api/SpecialCoupon/GetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       cacheTime: 0,
@@ -140,18 +140,6 @@ const SpecialCoupon = () => {
       behavior: "smooth",
       top: inputFormRef.current?.offsetTop,
     });
-  };
-
-  //search handler
-  const searchHandler = () => {
-    setPage(1);
-    setCouponCode(searchRef.current.value);
-  };
-
-  const clearSearch = () => {
-    setPage(1);
-    setCouponCode("");
-    searchRef.current.value = "";
   };
 
   return (
@@ -382,31 +370,12 @@ const SpecialCoupon = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Special Coupons List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <div className="search-input">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-search"
-                    name="val-search"
-                    placeholder="Search"
-                    ref={searchRef}
-                  />
-                  {Boolean(couponCode) && (
-                    <AiOutlineCloseCircle
-                      className="search-close"
-                      onClick={() => clearSearch()}
-                    />
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <SpecialCouponTable

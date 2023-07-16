@@ -1,14 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
+import Swal from "sweetalert2";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
-import ConfirmModal from "../SharedLayouts/ConfirmModal";
+import { deleteConfirmation } from "../../helper/deleteConfirmation";
 import Loader from "../SharedLayouts/Loader";
 import ReactPagination from "../SharedLayouts/ReactPagination";
 import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
-import { deleteConfirmation } from "../../helper/deleteConfirmation";
-import Swal from "sweetalert2";
+import { notifyError } from "../SharedLayouts/Toaster";
 
 const CurrenyConversionTable = ({
   allCurrencyConversionData,
@@ -85,13 +84,6 @@ const CurrenyConversionTable = ({
             <TableLoaderSkeleton rowCount={size} />
           ) : (
             <tbody>
-              {allCurrencyConversionData?.data?.data.length === 0 && (
-                <tr>
-                  <td colSpan="5" className="text-center">
-                    No data found
-                  </td>
-                </tr>
-              )}
               {Boolean(allCurrencyConversionData?.data?.data.length) ? (
                 allCurrencyConversionData?.data?.data?.map((item, idx) => {
                   const {
@@ -111,9 +103,7 @@ const CurrenyConversionTable = ({
                       <td>
                         <div className="d-flex gap-1 justify-content-center">
                           <button
-                            onClick={() =>
-                              currencyConvUpdateHandler(item)
-                            }
+                            onClick={() => currencyConvUpdateHandler(item)}
                             className="btn btn-primary shadow btn-xs sharp me-1"
                           >
                             <i className="fas fa-pencil-alt"></i>

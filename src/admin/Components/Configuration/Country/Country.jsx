@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 import CountryTable from "./CountryTable";
@@ -99,23 +100,6 @@ const Country = () => {
         ...data,
       });
     }
-  };
-
-  //search handler
-  const searchHandler = () => {
-    setSearchParam(searchRef.current.value);
-  };
-
-  const handleKeyDown = (event) => {
-    if (event.keyCode === 13) {
-      // Enter key code is 13
-      searchHandler();
-    }
-  };
-
-  const searchClearHandler = () => {
-    setSearchParam("");
-    searchRef.current.value = "";
   };
 
   const setFormValues = (data) => {
@@ -236,33 +220,12 @@ const Country = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title col-lg-8">Country List</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
-                <div className="input-group transparent-append mb-2">
-                  <input
-                    className="form-control"
-                    id="val-search"
-                    name="val-search"
-                    placeholder="Search"
-                    ref={searchRef}
-                    onKeyDown={handleKeyDown}
-                  />
-
-                  {!!searchParam && (
-                    <div
-                      className="input-group-text c-pointer"
-                      onClick={() => searchClearHandler()}
-                    >
-                      <i className="fa fa-xmark" />
-                    </div>
-                  )}
-                </div>
-                <button
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <CountryTable

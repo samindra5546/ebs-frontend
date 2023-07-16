@@ -1,21 +1,22 @@
-import React, { Fragment, useRef, useState } from "react";
-import PageTitle from "../../SharedLayouts/PageTitle";
+import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import React, { Fragment, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import PaymentMethodTable from "./PaymentMethodTable";
-import ImageDropzone from "../../Common/ImageDropzone";
 import { imageDimensionChecker } from "../../../utils/helperUtils";
+import ImageDropzone from "../../Common/ImageDropzone";
+import TableSearchBar from "../../Common/TableSearchBar";
+import PageTitle from "../../SharedLayouts/PageTitle";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import PaymentMethodTable from "./PaymentMethodTable";
 
 const PaymentMethod = () => {
   const [paymentMethodId, setPaymentMethodId] = useState("");
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const [paymentMethodName, setPaymentMethodName] = useState("");
+  const [searchParam, setSearchParam] = useState("");
   const [allPaymentMethods, setAllPaymentMethods] = useState([]);
   const [singlePaymentMethod, setSinglePaymentMethod] = useState({});
   const searchRef = useRef(null);
@@ -23,7 +24,7 @@ const PaymentMethod = () => {
 
   const { isLoading: allPaymentMethodLoading, refetch } = useQuery(
     [
-      `/api/PaymentMethod/GetAll?Name=${paymentMethodName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/PaymentMethod/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       cacheTime: 0,
@@ -188,18 +189,6 @@ const PaymentMethod = () => {
     setPaymentMethodId(data.id);
     setFormValues(data);
     setSinglePaymentMethod(data);
-  };
-
-  //search handler
-  const searchHandler = () => {
-    setPage(1);
-    setPaymentMethodName(searchRef.current.value);
-  };
-
-  const clearSearch = () => {
-    searchRef.current.value = "";
-    setPaymentMethodName("");
-    setPage(1);
   };
 
   return (
@@ -405,23 +394,12 @@ const PaymentMethod = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Payment Method List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <PaymentMethodTable
