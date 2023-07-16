@@ -1,3 +1,8 @@
+import { DndContext, closestCenter } from "@dnd-kit/core";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
@@ -6,6 +11,7 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import PaymentMethodDraggableItem from "./PaymentMethodDraggableItem";
 
 const PaymentMethodTable = ({
   allPaymentMethods,
@@ -133,35 +139,29 @@ const PaymentMethodTable = ({
           </tr>
         </thead>
 
-        {allPaymentMethodLoading ? (
+        {allPaymentMethodLoading || reorderLoading ? (
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-            {reorderLoading ? (
-              <CustomLoader />
-            ) : (
-              <DndContext
-                collisionDetection={closestCenter}
-                onDragEnd={handleDragEnd}
+            <DndContext
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <SortableContext
+                items={allPaymentMethods?.data?.data}
+                strategy={verticalListSortingStrategy}
               >
-                <SortableContext
-                  items={allPaymentMethods?.data?.data}
-                  strategy={verticalListSortingStrategy}
-                >
-                  {allPaymentMethods.data?.data?.map(
-                    (paymentMethod = {}, i) => (
-                      <PaymentMethodDraggableItem
-                        i={i}
-                        key={i}
-                        paymentMethod={paymentMethod}
-                        paymentMethodUpdateHandler={paymentMethodUpdateHandler}
-                        paymentMethodDeleteHandler={paymentMethodDeleteHandler}
-                      />
-                    )
-                  )}
-                </SortableContext>
-              </DndContext>
-            )}
+                {allPaymentMethods.data?.data?.map((paymentMethod = {}, i) => (
+                  <PaymentMethodDraggableItem
+                    i={i}
+                    key={i}
+                    paymentMethod={paymentMethod}
+                    paymentMethodUpdateHandler={paymentMethodUpdateHandler}
+                    paymentMethodDeleteHandler={paymentMethodDeleteHandler}
+                  />
+                ))}
+              </SortableContext>
+            </DndContext>
           </tbody>
         )}
       </Table>
