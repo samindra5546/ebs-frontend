@@ -161,11 +161,7 @@ const Users = () => {
     setSingleUser(data);
     clearErrors();
     setUserId(data?.id);
-    setValue("userName", data.userName);
-    setValue("email", data.email);
-    setValue("roleId", `${data.roleId}`);
-    setValue("isActive", data.isActive);
-    setValue("isSuperAdmin", data.isSuperAdmin);
+    setFormValues(data);
     setFocus("userName");
     window.scrollTo({
       behavior: "smooth",
@@ -173,14 +169,14 @@ const Users = () => {
     });
   };
 
-  const singleUpdate = (data) => {
+  const setFormValues = (data) => {
     setUserId(data?.id);
     setValue("userName", data.userName);
     setValue("email", data.email);
     setValue("roleId", `${data.roleId}`);
     setValue("isActive", data.isActive);
     setValue("isSuperAdmin", data.isSuperAdmin);
-    setFocus("name");
+    setFocus("userName");
   };
 
   return (
@@ -395,7 +391,7 @@ const Users = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                singleUpdate(singleUser);
+                                setFormValues(singleUser);
                               }}
                               className="btn btn-info"
                             >
