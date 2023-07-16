@@ -85,37 +85,30 @@ const TopAirlines = () => {
 
   //Top Airlines update schema
   const topAirlines_update_schema = yup
-    .object(
-      {
-        airlineId: yup
-          .mixed()
-          .oneOf(airlineDataId ?? [], "Airline is required")
-          .required("Airline is required"),
-        image: yup
-          .mixed()
-          .test("fileSize", "Maximum file size 3MB", function (value) {
-            if (value) {
+    .object()
+    .shape({
+      airlineId: yup
+        .mixed()
+        .oneOf(airlineDataId ?? [], "Airline is required")
+        .required("Airline is required"),
+      image: yup.lazy((value) => {
+        if (typeof value === "object") {
+          return yup
+            .mixed()
+            .test("fileSize", "Maximum file size 3MB", (value) => {
               return value?.size <= 3000000;
-            } else {
-              return true;
-            }
-          })
-          .test(
-            "fileDimension",
-            "Image should be width 240px and height 88px",
-            function (value) {
-              if (value) {
-                return async (value) =>
-                  await imageDimensionChecker(240, 88, value);
-              } else {
-                return true;
-              }
-            }
-          )
-          .nullable(),
-      },
-      [["image", "image"]]
-    )
+            })
+            .test(
+              "fileDimension",
+              "Image should be width 240px and height 88px",
+              async (value) => await imageDimensionChecker(240, 88, value)
+            )
+            .required("Image is required");
+        } else {
+          return yup.string().notRequired();
+        }
+      }),
+    })
     .required();
 
   // hook form
@@ -142,13 +135,16 @@ const TopAirlines = () => {
     const formData = new FormData();
     formData.append("airlineId", data.airlineId);
     formData.append("isActive", data.isActive);
-    formData.append("image", data.image);
+    if (typeof data?.image === "object") {
+      formData.append("image", data.image);
+    }
 
     if (!topAirlineUpdate?.id) {
       // top airlines add mutatio
       addTopAirlines(formData);
     } else {
       formData.append("id", topAirlineUpdate?.id);
+
       // top airlines update mutation
       updateTopAirlines(formData);
     }
@@ -203,7 +199,7 @@ const TopAirlines = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-airlineId"
                         >
-                          Airline
+                          Airline Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
