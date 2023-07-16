@@ -61,46 +61,56 @@ const CountryTable = ({
             </th>
           </tr>
         </thead>
+
         {dataLoading ? (
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-            {data?.data?.map((item, idx) => {
-              const { id = "", name = "" } = item;
-              return (
-                <tr key={idx}>
-                  <th className="text-center">
-                    {(page - 1) * size + (idx + 1)}
-                  </th>
-                  <td>{name}</td>
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
-                      <button
-                        onClick={() => updateHandler(item)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
-                      >
-                        <i className="fas fa-pencil-alt"></i>
-                      </button>
-                      {Boolean(deleteLoading && countryId === id) ? (
-                        <Loader deleteLoading />
-                      ) : (
+            {!data?.data?.length ? (
+              <tr>
+                <td colSpan={99} className="text-center py-5">
+                  <div className="text-danger fs-5">No data available.</div>
+                </td>
+              </tr>
+            ) : (
+              data?.data?.map((item, idx) => {
+                const { id = "", name = "" } = item;
+                return (
+                  <tr key={idx}>
+                    <th className="text-center">
+                      {(page - 1) * size + (idx + 1)}
+                    </th>
+                    <td>{name}</td>
+                    <td>
+                      <div className="d-flex gap-1 justify-content-center">
                         <button
-                          className="btn btn-danger shadow btn-xs sharp"
-                          onClick={() => {
-                            deleteHandler(id);
-                          }}
+                          onClick={() => updateHandler(item)}
+                          className="btn btn-primary shadow btn-xs sharp me-1"
                         >
-                          <i className="fa fa-trash"></i>
+                          <i className="fas fa-pencil-alt"></i>
                         </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
+                        {Boolean(deleteLoading && countryId === id) ? (
+                          <Loader deleteLoading />
+                        ) : (
+                          <button
+                            className="btn btn-danger shadow btn-xs sharp"
+                            onClick={() => {
+                              deleteHandler(id);
+                            }}
+                          >
+                            <i className="fa fa-trash"></i>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         )}
       </Table>
+
       <div className="d-flex gap-2 justify-content-between align-items-center">
         <div>
           <select
