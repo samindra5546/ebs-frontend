@@ -16,8 +16,8 @@ const airline_schema = yup
       .string()
       .required("Airline Name is required")
       .matches(
-        /^[a-zA-Z0-9]+$/,
-        "Airline Name should not contain special characters"
+        /^[a-zA-Z\s]+$/,
+        "Airline Name should not contain special characters or numbers"
       ),
     code: yup
       .string()
