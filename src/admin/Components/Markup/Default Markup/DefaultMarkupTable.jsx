@@ -1,14 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
+import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import ConfirmModal from "../../SharedLayouts/ConfirmModal";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import Swal from "sweetalert2";
-import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 
 const DefaultMarkupTable = ({
   allMarkups,
@@ -86,57 +86,56 @@ const DefaultMarkupTable = ({
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-            {allMarkups?.data?.data?.length === 0 && (
-              <tr>
-                <td colSpan={7} className="text-center text-danger ">
-                  No data found
-                </td>
-              </tr>
-            )}
-            {allMarkups?.data?.data?.map((item, idx) => {
-              const {
-                supplierName,
-                markupType,
-                markupValue,
-                discountType,
-                discountValue,
-                id: markup_id,
-              } = item;
-              return (
-                <tr key={idx}>
-                  <th className="text-center">
-                    {(page - 1) * size + (idx + 1)}
-                  </th>
-                  <td>{supplierName}</td>
-                  <td>{markupType === 1 ? "Fixed" : "Percentage"}</td>
-                  <td>{markupValue}</td>
-                  <td>{discountType === 1 ? "Fixed" : "Percentage"}</td>
-                  <td>{discountValue}</td>
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
-                      <button
-                        onClick={() => defaultMarkUpUpdateHandler(item)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
-                      >
-                        <i className="fas fa-pencil-alt"></i>
-                      </button>
-                      {Boolean(userDeleteLoading && markUpId === markup_id) ? (
-                        <Loader userDeleteLoading />
-                      ) : (
+            {!allMarkups?.data?.data?.length ? (
+              <TableEmptyMessage />
+            ) : (
+              allMarkups?.data?.data?.map((item, idx) => {
+                const {
+                  supplierName,
+                  markupType,
+                  markupValue,
+                  discountType,
+                  discountValue,
+                  id: markup_id,
+                } = item;
+                return (
+                  <tr key={idx}>
+                    <th className="text-center">
+                      {(page - 1) * size + (idx + 1)}
+                    </th>
+                    <td>{supplierName}</td>
+                    <td>{markupType === 1 ? "Fixed" : "Percentage"}</td>
+                    <td>{markupValue}</td>
+                    <td>{discountType === 1 ? "Fixed" : "Percentage"}</td>
+                    <td>{discountValue}</td>
+                    <td>
+                      <div className="d-flex gap-1 justify-content-center">
                         <button
-                          className="btn btn-danger shadow btn-xs sharp"
-                          onClick={() => {
-                            markUpDeleteHandler(markup_id);
-                          }}
+                          onClick={() => defaultMarkUpUpdateHandler(item)}
+                          className="btn btn-primary shadow btn-xs sharp me-1"
                         >
-                          <i className="fa fa-trash"></i>
+                          <i className="fas fa-pencil-alt"></i>
                         </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
+                        {Boolean(
+                          userDeleteLoading && markUpId === markup_id
+                        ) ? (
+                          <Loader userDeleteLoading />
+                        ) : (
+                          <button
+                            className="btn btn-danger shadow btn-xs sharp"
+                            onClick={() => {
+                              markUpDeleteHandler(markup_id);
+                            }}
+                          >
+                            <i className="fa fa-trash"></i>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         )}
       </Table>

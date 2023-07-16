@@ -79,88 +79,86 @@ const SupplierTable = ({
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-            {allSupplier?.data?.data?.length === 0 && (
-              <tr>
-                <td colSpan={10} className="text-center text-danger ">
-                  No data found
-                </td>
-              </tr>
-            )}
-            {allSupplier?.data?.data?.map((item, idx) => {
-              const {
-                name,
-                supplierTypeName,
-                currencyName,
-                description,
-                supplierCode,
-                supplierShortCode,
-                id: supplier_id,
-                supplierColorCode,
-                isActive,
-              } = item;
-              return (
-                <tr key={idx}>
-                  <th className="text-center">
-                    {(page - 1) * size + (idx + 1)}
-                  </th>
-                  <td>{name}</td>
-                  <td>{supplierTypeName}</td>
-                  <td>{currencyName}</td>
-                  <td>{description}</td>
-                  <td>{supplierCode}</td>
-                  <td>{supplierShortCode}</td>
+            {!allSupplier?.data?.data?.length ? (
+              <TableEmptyMessage />
+            ) : (
+              allSupplier?.data?.data?.map((item, idx) => {
+                const {
+                  name,
+                  supplierTypeName,
+                  currencyName,
+                  description,
+                  supplierCode,
+                  supplierShortCode,
+                  id: supplier_id,
+                  supplierColorCode,
+                  isActive,
+                } = item;
+                return (
+                  <tr key={idx}>
+                    <th className="text-center">
+                      {(page - 1) * size + (idx + 1)}
+                    </th>
+                    <td>{name}</td>
+                    <td>{supplierTypeName}</td>
+                    <td>{currencyName}</td>
+                    <td>{description}</td>
+                    <td>{supplierCode}</td>
+                    <td>{supplierShortCode}</td>
 
-                  <td className="text-center">
-                    <input
-                      type="color"
-                      className=""
-                      disabled
-                      defaultValue={supplierColorCode ?? ""}
-                    />
-                  </td>
-                  <td>
-                    {isActive ? (
-                      <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-success me-1"></i>{" "}
-                        Active
-                      </div>
-                    ) : (
-                      <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-danger me-1"></i>{" "}
-                        Inactive
-                      </div>
-                    )}
-                  </td>
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
-                      <button
-                        onClick={() => supplierUpdateHandler(item)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
-                      >
-                        <i className="fas fa-pencil-alt"></i>
-                      </button>
-                      {Boolean(
-                        supplierDeleteLoading && supplierId === supplier_id
-                      ) ? (
-                        <Loader supplierDeleteLoading />
+                    <td className="text-center">
+                      <input
+                        type="color"
+                        className=""
+                        disabled
+                        defaultValue={supplierColorCode ?? ""}
+                      />
+                    </td>
+                    <td>
+                      {isActive ? (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-success me-1"></i>{" "}
+                          Active
+                        </div>
                       ) : (
-                        <button
-                          className="btn btn-danger shadow btn-xs sharp"
-                          onClick={() => {
-                            supplierDeleteHandler(supplier_id);
-                          }}
-                        >
-                          <i className="fa fa-trash"></i>
-                        </button>
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-danger me-1"></i>{" "}
+                          Inactive
+                        </div>
                       )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
+                    </td>
+                    <td>
+                      <div className="d-flex gap-1 justify-content-center">
+                        <button
+                          onClick={() => supplierUpdateHandler(item)}
+                          className="btn btn-primary shadow btn-xs sharp me-1"
+                        >
+                          <i className="fas fa-pencil-alt"></i>
+                        </button>
+                        {Boolean(
+                          supplierDeleteLoading && supplierId === supplier_id
+                        ) ? (
+                          <Loader supplierDeleteLoading />
+                        ) : (
+                          <button
+                            className="btn btn-danger shadow btn-xs sharp"
+                            onClick={() => {
+                              supplierDeleteHandler(supplier_id);
+                            }}
+                          >
+                            <i className="fa fa-trash"></i>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         )}
       </Table>
+
       {allSupplier?.data?.data?.length > 0 && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>

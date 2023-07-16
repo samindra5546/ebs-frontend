@@ -6,6 +6,7 @@ import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../helper/deleteConfirmation";
 import Loader from "../SharedLayouts/Loader";
 import ReactPagination from "../SharedLayouts/ReactPagination";
+import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
 import { notifyError } from "../SharedLayouts/Toaster";
 
@@ -84,7 +85,9 @@ const CurrenyConversionTable = ({
             <TableLoaderSkeleton rowCount={size} />
           ) : (
             <tbody>
-              {Boolean(allCurrencyConversionData?.data?.data.length) ? (
+              {!allCurrencyConversionData?.data?.data?.length ? (
+                <TableEmptyMessage />
+              ) : (
                 allCurrencyConversionData?.data?.data?.map((item, idx) => {
                   const {
                     fromCurrencyName,
@@ -128,40 +131,36 @@ const CurrenyConversionTable = ({
                     </tr>
                   );
                 })
-              ) : (
-                <tr>
-                  <td colSpan={4} className="text-center text-danger ">
-                    No data found
-                  </td>
-                </tr>
               )}
             </tbody>
           )}
         </Table>
-        <div className="d-flex gap-2 justify-content-between align-items-center">
-          <div>
-            <select
-              value={size}
-              name="page"
-              id="page"
-              className="form-select"
-              onChange={(e) => {
-                setSize(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value={10}>10</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-            </select>
+        {!!allCurrencyConversionData?.data?.data?.length && (
+          <div className="d-flex gap-2 justify-content-between align-items-center">
+            <div>
+              <select
+                value={size}
+                name="page"
+                id="page"
+                className="form-select"
+                onChange={(e) => {
+                  setSize(e.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value={10}>10</option>
+                <option value={20}>20</option>
+                <option value={50}>50</option>
+                <option value={100}>100</option>
+              </select>
+            </div>
+            <ReactPagination
+              currentPage={page}
+              setCurrentPage={setPage}
+              totalPages={allCurrencyConversionData?.data?.totalPages}
+            />
           </div>
-          <ReactPagination
-            currentPage={page}
-            setCurrentPage={setPage}
-            totalPages={allCurrencyConversionData?.data?.totalPages}
-          />
-        </div>
+        )}
       </>
     </div>
   );

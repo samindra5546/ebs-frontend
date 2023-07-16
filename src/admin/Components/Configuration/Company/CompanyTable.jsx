@@ -6,6 +6,7 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError } from "../../SharedLayouts/Toaster";
 
@@ -78,45 +79,44 @@ const CompanyTable = ({
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-            {allcompanies?.data?.data?.length === 0 && (
-              <tr>
-                <td colSpan={4} className="text-center text-danger ">
-                  No data found
-                </td>
-              </tr>
-            )}
-            {allcompanies?.data?.data?.map((item, i) => {
-              const { id, name, organizationName } = item;
-              return (
-                <tr key={i}>
-                  <th className="text-center">{(page - 1) * size + (i + 1)}</th>
-                  <td>{name}</td>
-                  <td>{organizationName}</td>
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
-                      <button
-                        onClick={() => companyUpdateHandler(item)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
-                      >
-                        <i className="fas fa-pencil-alt"></i>
-                      </button>
-                      {Boolean(companyDeleteLoading && companyId === id) ? (
-                        <Loader companyDeleteLoading />
-                      ) : (
+            {!allcompanies?.data?.data?.length ? (
+              <TableEmptyMessage />
+            ) : (
+              allcompanies?.data?.data?.map((item, i) => {
+                const { id, name, organizationName } = item;
+                return (
+                  <tr key={i}>
+                    <th className="text-center">
+                      {(page - 1) * size + (i + 1)}
+                    </th>
+                    <td>{name}</td>
+                    <td>{organizationName}</td>
+                    <td>
+                      <div className="d-flex gap-1 justify-content-center">
                         <button
-                          className="btn btn-danger shadow btn-xs sharp"
-                          onClick={() => {
-                            companyDeleteHandler(id);
-                          }}
+                          onClick={() => companyUpdateHandler(item)}
+                          className="btn btn-primary shadow btn-xs sharp me-1"
                         >
-                          <i className="fa fa-trash"></i>
+                          <i className="fas fa-pencil-alt"></i>
                         </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
+                        {Boolean(companyDeleteLoading && companyId === id) ? (
+                          <Loader companyDeleteLoading />
+                        ) : (
+                          <button
+                            className="btn btn-danger shadow btn-xs sharp"
+                            onClick={() => {
+                              companyDeleteHandler(id);
+                            }}
+                          >
+                            <i className="fa fa-trash"></i>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         )}
       </Table>

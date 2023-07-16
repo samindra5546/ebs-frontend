@@ -1,13 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
-import Swal from "sweetalert2";
-import { notifyError } from "../../SharedLayouts/Toaster";
-import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import { Table } from "react-bootstrap";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
-import Loader from "../../SharedLayouts/Loader";
+import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import Loader from "../../SharedLayouts/Loader";
+import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { notifyError } from "../../SharedLayouts/Toaster";
 
 const PaymentMethodTable = ({
   allPaymentMethods,
@@ -93,74 +94,80 @@ const PaymentMethodTable = ({
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-            {allPaymentMethods?.data?.data?.length === 0 && (
-              <tr>
-                <td colSpan={3} className="text-center text-danger ">
-                  No data found
-                </td>
-              </tr>
-            )}
-            {allPaymentMethods?.data?.data?.map((item, i) => {
-              const { name, logoUrl, channel, isCard, isActive, priority, id } =
-                item;
-              return (
-                <tr key={i}>
-                  <th className="text-center">{(page - 1) * size + (i + 1)}</th>
-                  <td>{name}</td>
-                  <td>{logoUrl}</td>
-                  <td>{channel}</td>
-                  <td>{priority}</td>
-                  <td>
-                    {isCard ? (
-                      <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-success me-1"></i> Yes
-                      </div>
-                    ) : (
-                      <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-danger me-1"></i> No
-                      </div>
-                    )}
-                  </td>
-                  <td>
-                    {isActive ? (
-                      <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-success me-1"></i>{" "}
-                        Active
-                      </div>
-                    ) : (
-                      <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-danger me-1"></i>{" "}
-                        Inactive
-                      </div>
-                    )}
-                  </td>
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
-                      <button
-                        onClick={() => paymentMethodUpdateHandler(item)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
-                      >
-                        <i className="fas fa-pencil-alt"></i>
-                      </button>
-                      {Boolean(
-                        paymentMethodDeleteLoading && paymentMethodId === id
-                      ) ? (
-                        <Loader paymentMethodDeleteLoading />
+            {!allPaymentMethods?.data?.data?.length ? (
+              <TableEmptyMessage />
+            ) : (
+              allPaymentMethods?.data?.data?.map((item, i) => {
+                const {
+                  name,
+                  logoUrl,
+                  channel,
+                  isCard,
+                  isActive,
+                  priority,
+                  id,
+                } = item;
+                return (
+                  <tr key={i}>
+                    <th className="text-center">
+                      {(page - 1) * size + (i + 1)}
+                    </th>
+                    <td>{name}</td>
+                    <td>{logoUrl}</td>
+                    <td>{channel}</td>
+                    <td>{priority}</td>
+                    <td>
+                      {isCard ? (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-success me-1"></i> Yes
+                        </div>
                       ) : (
-                        <button
-                          className="btn btn-danger shadow btn-xs sharp"
-                          onClick={() => {
-                            paymentMethodDeleteHandler(id);
-                          }}
-                        >
-                          <i className="fa fa-trash"></i>
-                        </button>
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-danger me-1"></i> No
+                        </div>
                       )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
+                    </td>
+                    <td>
+                      {isActive ? (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-success me-1"></i>{" "}
+                          Active
+                        </div>
+                      ) : (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-danger me-1"></i>{" "}
+                          Inactive
+                        </div>
+                      )}
+                    </td>
+                    <td>
+                      <div className="d-flex gap-1 justify-content-center">
+                        <button
+                          onClick={() => paymentMethodUpdateHandler(item)}
+                          className="btn btn-primary shadow btn-xs sharp me-1"
+                        >
+                          <i className="fas fa-pencil-alt"></i>
+                        </button>
+                        {Boolean(
+                          paymentMethodDeleteLoading && paymentMethodId === id
+                        ) ? (
+                          <Loader paymentMethodDeleteLoading />
+                        ) : (
+                          <button
+                            className="btn btn-danger shadow btn-xs sharp"
+                            onClick={() => {
+                              paymentMethodDeleteHandler(id);
+                            }}
+                          >
+                            <i className="fa fa-trash"></i>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         )}
       </Table>
