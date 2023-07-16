@@ -1,18 +1,16 @@
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import ImageDropzone from "../../Common/ImageDropzone";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import TopAirlinesTable from "./TopAirlinesTable";
-import { useMutation, useQuery } from "@tanstack/react-query";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { imageDimensionChecker } from "../../../utils/helperUtils";
+import ImageDropzone from "../../Common/ImageDropzone";
+import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import CustomLoader from "../../SharedLayouts/CustomLoader";
+import TopAirlinesTable from "./TopAirlinesTable";
 
 const TopAirlines = () => {
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
   const [topAirlineId, setTopAirlineId] = useState("");
 
@@ -24,22 +22,22 @@ const TopAirlines = () => {
   } = useQuery(["/api/TopAirline/GetAll"]);
 
   //getting airlines
-  const { data: airlinesData = {}, isLoading: airlinesLoading } = useQuery([
+  const { data: airlinesData = {} } = useQuery([
     "/api/Airline/DropdownForAirlines",
   ]);
 
   //getting single top-airlines
-  const {
-    data: topSingleAirlineData = {},
-    isLoading: topSingleAirlineLoading,
-  } = useQuery([`/api/TopAirline/Get/${topAirlineId}`], {
-    enabled: !!topAirlineId,
-    onSuccess: (res) => {
-      console.log(res.data);
-      setValue("airlineId", `${res.data.airlineId}`);
-      setValue("isActive", res.data.isActive);
-    },
-  });
+  const { data: topSingleAirlineData = {} } = useQuery(
+    [`/api/TopAirline/Get/${topAirlineId}`],
+    {
+      enabled: !!topAirlineId,
+      onSuccess: (res) => {
+        console.log(res.data);
+        setValue("airlineId", `${res.data.airlineId}`);
+        setValue("isActive", res.data.isActive);
+      },
+    }
+  );
 
   //POST Add top airlines
   const { isLoading: addTopAirlinesLoading, mutate: addTopAirlines } =
@@ -341,17 +339,13 @@ const TopAirlines = () => {
               <h4 className="card-title">Top Airlines List</h4>
             </div>
             <div className="card-body">
-              {topAirlinesLoading ? (
-                <CustomLoader />
-              ) : (
-                <TopAirlinesTable
-                  topAirlinesData={topAirlinesData.data}
-                  topAirlineUpdateHandler={topAirlineUpdateHandler}
-                  topAirlinesLoading={topAirlinesLoading}
-                  refetch={refetch}
-                  clearErrors={clearErrors}
-                />
-              )}
+              <TopAirlinesTable
+                topAirlinesData={topAirlinesData.data}
+                topAirlineUpdateHandler={topAirlineUpdateHandler}
+                topAirlinesLoading={topAirlinesLoading}
+                refetch={refetch}
+                clearErrors={clearErrors}
+              />
             </div>
           </div>
         </div>

@@ -9,7 +9,6 @@ import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
-import CustomLoader from "../../SharedLayouts/CustomLoader";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import TopAirlinesDraggableItem from "./TopAirlinesDraggableItem";
@@ -23,20 +22,18 @@ const TopAirlinesTable = ({
   const [topAirlineId, setTopAirlineId] = useState("");
 
   // Delete mutation
-  const { mutate: airlineDeleteMutation, isLoading: airlineDeleteLoading } =
-    useMutation(
-      () =>
-        globalAxiosInstance.delete(`/api/TopAirline/Delete/${topAirlineId}`),
-      {
-        onSuccess: (response) => {
-          Swal.fire("Deleted!", `${response.data.message}`, "success");
-          refetch();
-        },
-        onError: (errors) => {
-          notifyError(errors.data.message);
-        },
-      }
-    );
+  const { mutate: airlineDeleteMutation } = useMutation(
+    () => globalAxiosInstance.delete(`/api/TopAirline/Delete/${topAirlineId}`),
+    {
+      onSuccess: (response) => {
+        Swal.fire("Deleted!", `${response.data.message}`, "success");
+        refetch();
+      },
+      onError: (errors) => {
+        notifyError(errors.data.message);
+      },
+    }
+  );
 
   const topAirlineDeleteHandler = (id) => {
     if (id) {
@@ -64,26 +61,27 @@ const TopAirlinesTable = ({
 
   // on draggable handler
   const handleDragEnd = ({ active, over }) => {
-    const payload = {
-      reOrderList: topAirlinesData?.map((item, idx) => {
-        const priority = idx + 1;
+    if (active?.id === over?.id) {
+      return;
+    }
 
-        if (item?.id === active.id) {
-          return {
-            id: over?.id,
-            priority,
-          };
-        } else if (item?.id === over.id) {
-          return {
-            id: active.id,
-            priority,
-          };
-        } else {
-          return {
-            id: item?.id,
-            priority,
-          };
+    const targetIndex = topAirlinesData.findIndex((e) => e.id === over?.id);
+    const activeIndex = topAirlinesData.findIndex((e) => e.id === active?.id);
+
+    const payload = {
+      reOrderList: topAirlinesData?.map((item, index) => {
+        let priority = index + 1;
+
+        if (index === activeIndex) {
+          priority = targetIndex + 1;
+        } else if (index >= targetIndex && index < activeIndex) {
+          priority += 1;
+        } else if (index > activeIndex && index <= targetIndex) {
+          priority -= 1;
         }
+
+        item.priority = priority;
+        return item;
       }),
     };
 
@@ -112,33 +110,29 @@ const TopAirlinesTable = ({
           </tr>
         </thead>
 
-        {topAirlinesLoading ? (
-          <TableLoaderSkeleton rowCount={size} />
+        {topAirlinesLoading || reorderLoading ? (
+          <TableLoaderSkeleton rowCount={topAirlinesData?.length ?? 5} />
         ) : (
           <tbody>
-            {reorderLoading ? (
-              <CustomLoader />
-            ) : (
-              <DndContext
-                collisionDetection={closestCenter}
-                onDragEnd={handleDragEnd}
+            <DndContext
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <SortableContext
+                items={topAirlinesData}
+                strategy={verticalListSortingStrategy}
               >
-                <SortableContext
-                  items={topAirlinesData}
-                  strategy={verticalListSortingStrategy}
-                >
-                  {topAirlinesData?.map((topAirline = {}, i) => (
-                    <TopAirlinesDraggableItem
-                      i={i}
-                      key={i}
-                      topAirline={topAirline}
-                      topAirlineUpdateHandler={topAirlineUpdateHandler}
-                      topAirlineDeleteHandler={topAirlineDeleteHandler}
-                    />
-                  ))}
-                </SortableContext>
-              </DndContext>
-            )}
+                {topAirlinesData?.map((topAirline = {}, i) => (
+                  <TopAirlinesDraggableItem
+                    i={i}
+                    key={i}
+                    topAirline={topAirline}
+                    topAirlineUpdateHandler={topAirlineUpdateHandler}
+                    topAirlineDeleteHandler={topAirlineDeleteHandler}
+                  />
+                ))}
+              </SortableContext>
+            </DndContext>
           </tbody>
         )}
       </Table>
