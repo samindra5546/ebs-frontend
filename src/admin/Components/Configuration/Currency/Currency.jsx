@@ -5,8 +5,9 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import CurrencyTable from "./CurrencyTable";
 
 const Currency = () => {
@@ -54,9 +55,7 @@ const Currency = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message ?? "Something went wrong!");
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -71,19 +70,26 @@ const Currency = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message ?? "Something went wrong!");
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
   // Currency validation schema
   const currencySchema = yup
     .object({
-      name: yup.string().required("Name is required"),
+      name: yup
+        .string()
+        .required("Name is required")
+        .max(200, "Name should not be more than 200 characters"),
       countryId: yup.string().required("Country is required"),
-      code: yup.string().required("Code is required"),
-      symbol: yup.string(),
+      code: yup
+        .string()
+        .required("Code is required")
+        .max(50, "Code should not be more than 50 characters"),
+      symbol: yup
+        .string()
+        .required("Symbol is required")
+        .max(20, "Symbol should not be more than 20 characters"),
       isActive: yup.boolean().required("Status is required"),
     })
     .required();
@@ -173,6 +179,7 @@ const Currency = () => {
                             id="val-name"
                             name="val-name"
                             placeholder="Enter name"
+                            maxLength={200}
                             {...register("name")}
                           />
                           {errors && (
@@ -197,6 +204,7 @@ const Currency = () => {
                             className="form-control"
                             id="val-code"
                             name="val-code"
+                            maxLength={50}
                             placeholder="Enter Code"
                             {...register("code")}
                           />
@@ -252,6 +260,7 @@ const Currency = () => {
                             type="text"
                             className="form-control"
                             id="val-symbol"
+                            maxLength={20}
                             name="val-symbol"
                             placeholder="Enter symbol"
                             {...register("symbol")}
@@ -278,6 +287,7 @@ const Currency = () => {
                               className="form-check-input"
                               role="switch"
                               type="checkbox"
+                              defaultChecked={true}
                               {...register("isActive")}
                             />
                             <label
