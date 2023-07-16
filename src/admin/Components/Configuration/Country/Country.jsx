@@ -16,7 +16,7 @@ const Country = () => {
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const [countryName, setCountryName] = useState("");
+  const [searchParam, setSearchParam] = useState("");
   const [countryUpdate, setCountryUpdate] = useState("");
 
   //getting country data
@@ -26,7 +26,7 @@ const Country = () => {
     data: { data: countryData = {} } = {},
   } = useQuery(
     [
-      `/api/Country/GetAll?Name=${countryName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Country/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onError: ({ response }) => {
@@ -103,7 +103,7 @@ const Country = () => {
 
   //search handler
   const searchHandler = () => {
-    setCountryName(searchRef.current.value);
+    setSearchParam(searchRef.current.value);
   };
 
   const handleKeyDown = (event) => {
@@ -114,7 +114,7 @@ const Country = () => {
   };
 
   const searchClearHandler = () => {
-    setCountryName("");
+    setSearchParam("");
     searchRef.current.value = "";
   };
 
@@ -247,7 +247,7 @@ const Country = () => {
                     onKeyDown={handleKeyDown}
                   />
 
-                  {!!countryName && (
+                  {!!searchParam && (
                     <div
                       className="input-group-text c-pointer"
                       onClick={() => searchClearHandler()}
