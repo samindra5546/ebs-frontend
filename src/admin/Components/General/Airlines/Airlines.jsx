@@ -12,14 +12,20 @@ import AirlinesTable from "./AirlinesTable";
 //Airline create schema
 const airline_schema = yup
   .object({
-    name: yup.string().required("Airline Name is required"),
-    code: yup.string().required("Airline Code is required"),
-    // airlineIcon: yup
-    //   .mixed()
-    //   .required("Icon is required")
-    //   .test("fileSize", "The file is too large", (value) => {
-    //     return value?.size <= 1000000;
-    //   }),
+    name: yup
+      .string()
+      .required("Airline Name is required")
+      .matches(
+        /^[a-zA-Z0-9]+$/,
+        "Airline Name should not contain special characters"
+      ),
+    code: yup
+      .string()
+      .required("Airline Code is required")
+      .matches(
+        /^[a-zA-Z0-9]+$/,
+        "Airline Code should not contain special characters"
+      ),
   })
   .required();
 
