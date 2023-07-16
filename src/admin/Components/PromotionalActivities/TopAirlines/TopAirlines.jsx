@@ -155,8 +155,9 @@ const TopAirlines = () => {
   };
 
   const setFormValues = (airline) => {
-    setValue("airlineId", `${airline.airlineId}`);
-    setValue("isActive", airline.isActive);
+    setValue("airlineId", `${airline?.airlineId}`);
+    setValue("isActive", airline?.isActive);
+    setValue("image", airline?.imageUrl);
 
     setFocus("airlineId");
     window.scrollTo({
