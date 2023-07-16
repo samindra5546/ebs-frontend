@@ -6,6 +6,7 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError } from "../../SharedLayouts/Toaster";
 
@@ -76,37 +77,41 @@ const AirlinesTable = ({
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-            {allAirlines?.data?.map((airline, i) => (
-              <tr key={i}>
-                <th className="text-center">{(page - 1) * size + (i + 1)}</th>
-                <td>{airline?.name}</td>
-                <td>{airline?.code}</td>
-                <td>
-                  <div className="d-flex gap-1 justify-content-center">
-                    <button
-                      onClick={() => airlineUpdateHandler(airline)}
-                      className="btn btn-primary shadow btn-xs sharp me-1"
-                    >
-                      <i className="fas fa-pencil-alt"></i>
-                    </button>
-                    {Boolean(
-                      airlineDeleteLoading && airlineId === airline?.id
-                    ) ? (
-                      <Loader />
-                    ) : (
+            {!allAirlines?.data?.length ? (
+              <TableEmptyMessage />
+            ) : (
+              allAirlines?.data?.map((airline, i) => (
+                <tr key={i}>
+                  <th className="text-center">{(page - 1) * size + (i + 1)}</th>
+                  <td>{airline?.name}</td>
+                  <td>{airline?.code}</td>
+                  <td>
+                    <div className="d-flex gap-1 justify-content-center">
                       <button
-                        className="btn btn-danger shadow btn-xs sharp"
-                        onClick={() => {
-                          airlineDeleteHandler(airline?.id);
-                        }}
+                        onClick={() => airlineUpdateHandler(airline)}
+                        className="btn btn-primary shadow btn-xs sharp me-1"
                       >
-                        <i className="fa fa-trash"></i>
+                        <i className="fas fa-pencil-alt"></i>
                       </button>
-                    )}
-                  </div>
-                </td>
-              </tr>
-            ))}
+                      {Boolean(
+                        airlineDeleteLoading && airlineId === airline?.id
+                      ) ? (
+                        <Loader />
+                      ) : (
+                        <button
+                          className="btn btn-danger shadow btn-xs sharp"
+                          onClick={() => {
+                            airlineDeleteHandler(airline?.id);
+                          }}
+                        >
+                          <i className="fa fa-trash"></i>
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         )}
       </Table>

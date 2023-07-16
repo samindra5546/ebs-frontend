@@ -7,6 +7,7 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError } from "../../SharedLayouts/Toaster";
 
@@ -67,11 +68,7 @@ const CountryTable = ({
         ) : (
           <tbody>
             {!data?.data?.length ? (
-              <tr>
-                <td colSpan={99} className="text-center py-5">
-                  <div className="text-danger fs-5">No data available.</div>
-                </td>
-              </tr>
+              <TableEmptyMessage />
             ) : (
               data?.data?.map((item, idx) => {
                 const { id = "", name = "" } = item;
