@@ -5,8 +5,9 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import AirlinesTable from "./AirlinesTable";
 
 //Airline create schema
@@ -15,6 +16,7 @@ const airline_schema = yup
     name: yup
       .string()
       .required("Airline Name is required")
+      .max(200, "Airline Name should not be more than 200 characters")
       .matches(
         /^[a-zA-Z\s]+$/,
         "Airline Name should not contain special characters or numbers"
@@ -22,6 +24,7 @@ const airline_schema = yup
     code: yup
       .string()
       .required("Airline Code is required")
+      .max(50, "Airline Code should not be more than 50 characters")
       .matches(
         /^[a-zA-Z0-9]+$/,
         "Airline Code should not contain special characters"
@@ -80,9 +83,7 @@ const Airlines = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -97,9 +98,7 @@ const Airlines = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 

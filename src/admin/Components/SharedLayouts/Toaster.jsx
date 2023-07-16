@@ -4,7 +4,7 @@ import "react-toastify/dist/ReactToastify.css";
 export const notifySuccess = (message) => {
   toast.success(message, {
     position: "top-right",
-    autoClose: 2000,
+    autoClose: 5000,
     hideProgressBar: false,
     closeOnClick: true,
     pauseOnHover: true,
@@ -15,7 +15,7 @@ export const notifySuccess = (message) => {
 export const notifyError = (error) => {
   toast.error(error, {
     position: "top-right",
-    autoClose: 2000,
+    autoClose: 5000,
     hideProgressBar: false,
     closeOnClick: true,
     pauseOnHover: true,
@@ -26,7 +26,7 @@ export const notifyError = (error) => {
 export const notifyInfo = (info) => {
   toast.info(info, {
     position: "top-right",
-    autoClose: 2000,
+    autoClose: 5000,
     hideProgressBar: false,
     closeOnClick: true,
     pauseOnHover: true,
@@ -37,7 +37,7 @@ export const notifyInfo = (info) => {
 export const notifyWarning = (warning) => {
   toast.warn(warning, {
     position: "top-right",
-    autoClose: 2000,
+    autoClose: 5000,
     hideProgressBar: false,
     closeOnClick: true,
     pauseOnHover: true,
