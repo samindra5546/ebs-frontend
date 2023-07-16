@@ -2,10 +2,10 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { AiOutlineCloseCircle } from "react-icons/ai";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import BranchTable from "./BranchTable";
@@ -17,7 +17,7 @@ const Branch = () => {
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const [branchName, setBranchName] = useState("");
+  const [searchParam, setSearchParam] = useState("");
   const [singleBranch, setSingleBranch] = useState({});
   const [orgId, setOrgId] = useState("");
   const [allBranch, setAllBranch] = useState([]);
@@ -25,7 +25,7 @@ const Branch = () => {
   //getting branch data
   const { isLoading: allBranchLoading, refetch } = useQuery(
     [
-      `/api/Branch/GetAll?Name=${branchName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Branch/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
@@ -202,17 +202,6 @@ const Branch = () => {
     setBranchId(data?.id);
     setSingleBranch(data);
     setFormValues(data);
-  };
-
-  //search handler
-  const searchHandler = () => {
-    setPage(1);
-    setBranchName(searchRef.current.value);
-  };
-  const clearSearch = () => {
-    setPage(1);
-    setBranchName("");
-    searchRef.current.value = "";
   };
 
   return (
@@ -496,31 +485,12 @@ const Branch = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title col-lg-8">Branches List</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
-                <div className="search-input">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-search"
-                    name="val-search"
-                    placeholder="Search"
-                    ref={searchRef}
-                  />
-                  {Boolean(branchName) && (
-                    <AiOutlineCloseCircle
-                      className="search-close"
-                      onClick={() => clearSearch()}
-                    />
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <BranchTable

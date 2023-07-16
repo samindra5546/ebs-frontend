@@ -5,8 +5,10 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import CurrencyTable from "./CurrencyTable";
 
 const Currency = () => {
@@ -15,7 +17,7 @@ const Currency = () => {
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const [currencyName, setCurrencyName] = useState("");
+  const [searchParam, setSearchParam] = useState("");
   const [currencyUpdate, setCurrencyUpdate] = useState("");
 
   //getting currency data
@@ -25,7 +27,7 @@ const Currency = () => {
     data: { data: currencyData = {} } = {},
   } = useQuery(
     [
-      `/api/Currency/GetAll?Name=${currencyName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Currency/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onError: ({ response }) => {
@@ -54,9 +56,7 @@ const Currency = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message ?? "Something went wrong!");
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -71,19 +71,26 @@ const Currency = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message ?? "Something went wrong!");
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
   // Currency validation schema
   const currencySchema = yup
     .object({
-      name: yup.string().required("Name is required"),
+      name: yup
+        .string()
+        .required("Name is required")
+        .max(200, "Name should not be more than 200 characters"),
       countryId: yup.string().required("Country is required"),
-      code: yup.string().required("Code is required"),
-      symbol: yup.string(),
+      code: yup
+        .string()
+        .required("Code is required")
+        .max(50, "Code should not be more than 50 characters"),
+      symbol: yup
+        .string()
+        .required("Symbol is required")
+        .max(20, "Symbol should not be more than 20 characters"),
       isActive: yup.boolean().required("Status is required"),
     })
     .required();
@@ -109,11 +116,6 @@ const Currency = () => {
         ...data,
       });
     }
-  };
-
-  //search handler
-  const searchHandler = () => {
-    setCurrencyName(searchRef.current.value);
   };
 
   const setFormData = (data) => {
@@ -174,6 +176,7 @@ const Currency = () => {
                             id="val-name"
                             name="val-name"
                             placeholder="Enter name"
+                            maxLength={200}
                             {...register("name")}
                           />
                           {errors && (
@@ -198,6 +201,7 @@ const Currency = () => {
                             className="form-control"
                             id="val-code"
                             name="val-code"
+                            maxLength={50}
                             placeholder="Enter Code"
                             {...register("code")}
                           />
@@ -253,6 +257,7 @@ const Currency = () => {
                             type="text"
                             className="form-control"
                             id="val-symbol"
+                            maxLength={20}
                             name="val-symbol"
                             placeholder="Enter symbol"
                             {...register("symbol")}
@@ -279,6 +284,7 @@ const Currency = () => {
                               className="form-check-input"
                               role="switch"
                               type="checkbox"
+                              defaultChecked={true}
                               {...register("isActive")}
                             />
                             <label
@@ -349,23 +355,12 @@ const Currency = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title col-lg-8">Currency List</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <CurrencyTable

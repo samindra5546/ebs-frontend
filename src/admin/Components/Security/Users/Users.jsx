@@ -2,9 +2,9 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { AiOutlineCloseCircle } from "react-icons/ai";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import UserTable from "./UserTable";
@@ -16,7 +16,7 @@ const Users = () => {
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const [userName, setUserName] = useState("");
+  const [searchParam, setSearchParam] = useState("");
   const [singleUser, setSingleUser] = useState({});
 
   //getting all users data
@@ -26,7 +26,7 @@ const Users = () => {
     data: { data: allUsers = {} } = {},
   } = useQuery(
     [
-      `/api/User/GetAll?UserName=${userName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/User/GetAll?UserName=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onError: ({ response }) => {
@@ -177,18 +177,6 @@ const Users = () => {
     setValue("isActive", data.isActive);
     setValue("isSuperAdmin", data.isSuperAdmin);
     setFocus("userName");
-  };
-
-  //search handler
-  const searchHandler = () => {
-    setPage(1);
-    setUserName(searchRef.current.value);
-  };
-
-  const clearSearch = () => {
-    setPage(1);
-    searchRef.current.value = "";
-    setUserName("");
   };
 
   return (
@@ -433,31 +421,12 @@ const Users = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Users List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <div className="search-input">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-search"
-                    name="val-search"
-                    placeholder="Search"
-                    ref={searchRef}
-                  />
-                  {Boolean(userName) && (
-                    <AiOutlineCloseCircle
-                      className="search-close"
-                      onClick={() => clearSearch()}
-                    />
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <UserTable

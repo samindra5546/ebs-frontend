@@ -1,14 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
+import Swal from "sweetalert2";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
-import ConfirmModal from "../SharedLayouts/ConfirmModal";
+import { deleteConfirmation } from "../../helper/deleteConfirmation";
 import Loader from "../SharedLayouts/Loader";
 import ReactPagination from "../SharedLayouts/ReactPagination";
+import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
-import { deleteConfirmation } from "../../helper/deleteConfirmation";
-import Swal from "sweetalert2";
+import { notifyError } from "../SharedLayouts/Toaster";
 
 const CurrenyConversionTable = ({
   allCurrencyConversionData,
@@ -85,14 +85,9 @@ const CurrenyConversionTable = ({
             <TableLoaderSkeleton rowCount={size} />
           ) : (
             <tbody>
-              {allCurrencyConversionData?.data?.data.length === 0 && (
-                <tr>
-                  <td colSpan="5" className="text-center">
-                    No data found
-                  </td>
-                </tr>
-              )}
-              {Boolean(allCurrencyConversionData?.data?.data.length) ? (
+              {!allCurrencyConversionData?.data?.data?.length ? (
+                <TableEmptyMessage />
+              ) : (
                 allCurrencyConversionData?.data?.data?.map((item, idx) => {
                   const {
                     fromCurrencyName,
@@ -111,9 +106,7 @@ const CurrenyConversionTable = ({
                       <td>
                         <div className="d-flex gap-1 justify-content-center">
                           <button
-                            onClick={() =>
-                              currencyConvUpdateHandler(item)
-                            }
+                            onClick={() => currencyConvUpdateHandler(item)}
                             className="btn btn-primary shadow btn-xs sharp me-1"
                           >
                             <i className="fas fa-pencil-alt"></i>
@@ -138,40 +131,36 @@ const CurrenyConversionTable = ({
                     </tr>
                   );
                 })
-              ) : (
-                <tr>
-                  <td colSpan={4} className="text-center text-danger ">
-                    No data found
-                  </td>
-                </tr>
               )}
             </tbody>
           )}
         </Table>
-        <div className="d-flex gap-2 justify-content-between align-items-center">
-          <div>
-            <select
-              value={size}
-              name="page"
-              id="page"
-              className="form-select"
-              onChange={(e) => {
-                setSize(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value={10}>10</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-            </select>
+        {!!allCurrencyConversionData?.data?.data?.length && (
+          <div className="d-flex gap-2 justify-content-between align-items-center">
+            <div>
+              <select
+                value={size}
+                name="page"
+                id="page"
+                className="form-select"
+                onChange={(e) => {
+                  setSize(e.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value={10}>10</option>
+                <option value={20}>20</option>
+                <option value={50}>50</option>
+                <option value={100}>100</option>
+              </select>
+            </div>
+            <ReactPagination
+              currentPage={page}
+              setCurrentPage={setPage}
+              totalPages={allCurrencyConversionData?.data?.totalPages}
+            />
           </div>
-          <ReactPagination
-            currentPage={page}
-            setCurrentPage={setPage}
-            totalPages={allCurrencyConversionData?.data?.totalPages}
-          />
-        </div>
+        )}
       </>
     </div>
   );

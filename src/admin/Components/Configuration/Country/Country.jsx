@@ -5,8 +5,10 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import CountryTable from "./CountryTable";
 
 const Country = () => {
@@ -15,7 +17,7 @@ const Country = () => {
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const [countryName, setCountryName] = useState("");
+  const [searchParam, setSearchParam] = useState("");
   const [countryUpdate, setCountryUpdate] = useState("");
 
   //getting country data
@@ -25,7 +27,7 @@ const Country = () => {
     data: { data: countryData = {} } = {},
   } = useQuery(
     [
-      `/api/Country/GetAll?Name=${countryName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Country/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onError: ({ response }) => {
@@ -44,9 +46,7 @@ const Country = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message ?? "Something went wrong!");
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -61,16 +61,21 @@ const Country = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message ?? "Something went wrong!");
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
   // Country validation schema
   const countrySchema = yup
     .object({
-      name: yup.string().required("Name is required"),
+      name: yup
+        .string()
+        .required("Country Name is required")
+        .max(200, "Country Name should not be more than 200 characters")
+        .matches(
+          /^[a-zA-Z\s]+$/,
+          "Country Name should not contain special characters or numbers"
+        ),
     })
     .required();
 
@@ -87,7 +92,6 @@ const Country = () => {
   });
 
   const formSubmitHandler = (data) => {
-    console.log(data);
     if (!countryUpdate?.id) {
       addCountryMutation({ ...data });
     } else {
@@ -96,11 +100,6 @@ const Country = () => {
         ...data,
       });
     }
-  };
-
-  //search handler
-  const searchHandler = () => {
-    setCountryName(searchRef.current.value);
   };
 
   const setFormValues = (data) => {
@@ -221,23 +220,12 @@ const Country = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title col-lg-8">Country List</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <CountryTable

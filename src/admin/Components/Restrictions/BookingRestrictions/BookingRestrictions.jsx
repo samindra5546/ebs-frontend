@@ -3,6 +3,7 @@ import React from "react";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import TripDetailsInputs from "../../Common/TripDetailsInputs";
 import PageTitle from "../../SharedLayouts/PageTitle";
+import BookingRestrictionsTable from "./BookingRestrictionsTable";
 
 const BookingRestrictions = () => {
   const {
@@ -30,6 +31,9 @@ const BookingRestrictions = () => {
             submitLoading={restrictionSubmissionLoading}
           />
         </div>
+      </div>
+      <div className="col-lg-12">
+        <BookingRestrictionsTable />
       </div>
     </div>
   );

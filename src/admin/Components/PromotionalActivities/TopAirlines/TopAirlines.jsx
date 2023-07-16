@@ -1,21 +1,18 @@
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import ImageDropzone from "../../Common/ImageDropzone";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import TopAirlinesTable from "./TopAirlinesTable";
-import { useMutation, useQuery } from "@tanstack/react-query";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { imageDimensionChecker } from "../../../utils/helperUtils";
+import ImageDropzone from "../../Common/ImageDropzone";
+import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import CustomLoader from "../../SharedLayouts/CustomLoader";
+import TopAirlinesTable from "./TopAirlinesTable";
 
 const TopAirlines = () => {
   const inputFormRef = useRef(null);
-  const [topAirlineId, setTopAirlineId] = useState("");
-  const [singleTopAirline, setSingleTopAirline] = useState({});
-  // const
+  const [topAirlineUpdate, setTopAirlineUpdate] = useState({});
 
   //getting all top airlines
   const {
@@ -25,7 +22,7 @@ const TopAirlines = () => {
   } = useQuery(["/api/TopAirline/GetAll"]);
 
   //getting airlines
-  const { data: airlinesData = {}, isLoading: airlinesLoading } = useQuery([
+  const { data: airlinesData = {} } = useQuery([
     "/api/Airline/DropdownForAirlines",
   ]);
 
@@ -52,7 +49,7 @@ const TopAirlines = () => {
       {
         onSuccess: (response) => {
           notifySuccess(response.data.message);
-          setTopAirlineId("");
+          setTopAirlineUpdate({});
           refetch();
           reset();
         },
@@ -88,37 +85,30 @@ const TopAirlines = () => {
 
   //Top Airlines update schema
   const topAirlines_update_schema = yup
-    .object(
-      {
-        airlineId: yup
-          .mixed()
-          .oneOf(airlineDataId ?? [], "Airline is required")
-          .required("Airline is required"),
-        image: yup
-          .mixed()
-          // .test("fileSize", "Maximum file size 3MB", function (value) {
-          //   if (value) {
-          //     return value?.size <= 3000000;
-          //   } else {
-          //     return true;
-          //   }
-          // })
-          .test(
-            "fileDimension",
-            "Image should be width 240px and height 88px",
-            function (value) {
-              if (value) {
-                return async (value) =>
-                  await imageDimensionChecker(240, 88, value);
-              } else {
-                return true;
-              }
-            }
-          )
-          .nullable(),
-      },
-      [["image", "image"]]
-    )
+    .object()
+    .shape({
+      airlineId: yup
+        .mixed()
+        .oneOf(airlineDataId ?? [], "Airline is required")
+        .required("Airline is required"),
+      image: yup.lazy((value) => {
+        if (typeof value === "object") {
+          return yup
+            .mixed()
+            .test("fileSize", "Maximum file size 3MB", (value) => {
+              return value?.size <= 3000000;
+            })
+            .test(
+              "fileDimension",
+              "Image should be width 240px and height 88px",
+              async (value) => await imageDimensionChecker(240, 88, value)
+            )
+            .required("Image is required");
+        } else {
+          return yup.string().notRequired();
+        }
+      }),
+    })
     .required();
 
   // hook form
@@ -134,7 +124,7 @@ const TopAirlines = () => {
     formState: { errors },
   } = useForm({
     resolver: yupResolver(
-      topAirlineId ? topAirlines_update_schema : topAirlines_schema
+      topAirlineUpdate?.id ? topAirlines_update_schema : topAirlines_schema
     ),
     defaultValues: {
       image: undefined,
@@ -145,40 +135,41 @@ const TopAirlines = () => {
     const formData = new FormData();
     formData.append("airlineId", data.airlineId);
     formData.append("isActive", data.isActive);
-    formData.append("image", data.image);
+    if (typeof data?.image === "object") {
+      formData.append("image", data.image);
+    }
 
-    if (!topAirlineId) {
-      // top airlines add mutation
+    if (!topAirlineUpdate?.id) {
+      // top airlines add mutatio
       addTopAirlines(formData);
     } else {
-      formData.append("id", topAirlineId);
+      formData.append("id", topAirlineUpdate?.id);
+
       // top airlines update mutation
       updateTopAirlines(formData);
     }
   };
 
-  const topAirlineUpdateHandler = (data) => {
-    clearErrors();
-    setTopAirlineId(data.id);
-    setFormValues(data);
+  const setFormValues = (airline) => {
+    setValue("airlineId", `${airline?.airlineId}`);
+    setValue("isActive", airline?.isActive);
+    setValue("image", airline?.imageUrl);
+
     setFocus("airlineId");
-    setSingleTopAirline(data);
     window.scrollTo({
       behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
+      top: inputFormRef.current?.offsetTop - 100,
     });
   };
 
-  const setFormValues = (data) => {
-    setValue("airlineId", data.airlineId);
-    setValue("image", data.imageUrl);
-
-    setFocus("airlineId");
+  const topAirlineUpdateHandler = (airline) => {
+    clearErrors();
+    setTopAirlineUpdate(airline);
+    setFormValues(airline);
   };
 
   return (
     <div>
-      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Top Airlines"
         motherMenu="Promotional Activities"
@@ -186,10 +177,12 @@ const TopAirlines = () => {
       />
       <div className="row">
         <div className="col-lg-12">
+          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {topAirlineId ? "Update" : "Add"} Top Airline
+                {/* {airlineId ? "Update" : "Add"} Airline */}
+                Create Top Airlines
               </h4>
             </div>
             <div className="card-body">
@@ -206,7 +199,7 @@ const TopAirlines = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-airlineId"
                         >
-                          Airline
+                          Airline Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -268,7 +261,7 @@ const TopAirlines = () => {
                       {/* form actions */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!topAirlineId ? (
+                          {!topAirlineUpdate?.id ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
@@ -287,27 +280,28 @@ const TopAirlines = () => {
                                 : "Update"}
                             </button>
                           )}
-                          {topAirlineId && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setFormValues(singleTopAirline);
-                              }}
-                              className="btn btn-info"
-                            >
-                              Reset
-                            </button>
-                          )}
+
                           <button
                             type="button"
                             onClick={() => {
                               reset();
-                              setTopAirlineId("");
+                              setTopAirlineUpdate({});
                             }}
                             className="btn btn-danger"
                           >
-                            {topAirlineId ? "Cancel" : "Reset"}
+                            Cancel
                           </button>
+                          {topAirlineUpdate?.id && (
+                            <button
+                              type="button"
+                              className="btn btn-info"
+                              onClick={() => {
+                                setFormValues(topAirlineUpdate);
+                              }}
+                            >
+                              Reset
+                            </button>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -326,9 +320,9 @@ const TopAirlines = () => {
                             // widthInfo={"350px"}
                             registerName={"image"}
                           />
-                          {singleTopAirline?.data?.imageUrl && (
+                          {topAirlineUpdate?.imageUrl && (
                             <a
-                              href={singleTopAirline?.data?.imageUrl}
+                              href={topAirlineUpdate?.imageUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                             >
@@ -350,19 +344,13 @@ const TopAirlines = () => {
               <h4 className="card-title">Top Airlines List</h4>
             </div>
             <div className="card-body">
-              {topAirlinesLoading ? (
-                <CustomLoader />
-              ) : (
-                <TopAirlinesTable
-                  topAirlinesData={topAirlinesData.data}
-                  topAirlineUpdateHandler={topAirlineUpdateHandler}
-                  topAirlinesLoading={topAirlinesLoading}
-                  refetch={refetch}
-                  clearErrors={clearErrors}
-                  reset={reset}
-                  setTopAirlineId={setTopAirlineId}
-                />
-              )}
+              <TopAirlinesTable
+                topAirlinesData={topAirlinesData.data}
+                topAirlineUpdateHandler={topAirlineUpdateHandler}
+                topAirlinesLoading={topAirlinesLoading}
+                refetch={refetch}
+                clearErrors={clearErrors}
+              />
             </div>
           </div>
         </div>

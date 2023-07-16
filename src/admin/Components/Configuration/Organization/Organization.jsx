@@ -5,10 +5,10 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import OrganizationTable from "./OrganizationTable";
-import { AiOutlineCloseCircle } from "react-icons/ai";
 
 const Organization = () => {
   const [organizationId, setOrganizationId] = useState("");
@@ -18,13 +18,13 @@ const Organization = () => {
   // getting organization data
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const [organizationName, setOrganizationName] = useState("");
+  const [searchParam, setSearchParam] = useState("");
   const [allOrganizations, setAllOrganizations] = useState([]);
   const [singleOrganization, setSingleOrganization] = useState("");
 
   const { isLoading: allOrganizationsLoading, refetch } = useQuery(
     [
-      `/api/Organization/GetAll?Name=${organizationName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Organization/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       cacheTime: 0,
@@ -126,18 +126,6 @@ const Organization = () => {
     setFocus("name");
   };
 
-  //search handler
-  const searchHandler = () => {
-    setPage(1);
-    setOrganizationName(searchRef.current.value);
-  };
-
-  const clearSearch = () => {
-    setPage(1);
-    setOrganizationName("");
-    searchRef.current.value = "";
-  };
-
   return (
     <Fragment>
       <div ref={inputFormRef} />
@@ -234,31 +222,12 @@ const Organization = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Organizations List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <div className="search-input">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-search"
-                    name="val-search"
-                    placeholder="Search"
-                    ref={searchRef}
-                  />
-                  {Boolean(organizationName) && (
-                    <AiOutlineCloseCircle
-                      className="search-close"
-                      onClick={() => clearSearch()}
-                    />
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <OrganizationTable

@@ -1,12 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
-import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
-import Loader from "../SharedLayouts/Loader";
 import { Table } from "react-bootstrap";
-import ReactPagination from "../SharedLayouts/ReactPagination";
 import Swal from "sweetalert2";
+import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../helper/deleteConfirmation";
+import Loader from "../SharedLayouts/Loader";
+import ReactPagination from "../SharedLayouts/ReactPagination";
+import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
+import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 
 const SpecialCouponTable = ({
   allCoupons,
@@ -92,64 +93,62 @@ const SpecialCouponTable = ({
           </thead>
 
           <tbody>
-            {allCoupons?.data?.data?.length === 0 && (
-              <tr>
-                <td colSpan={8} className="text-center text-danger ">
-                  No data found
-                </td>
-              </tr>
-            )}
-            {allCoupons?.data?.data?.map((item, idx) => {
-              const {
-                code,
-                discountValue,
-                validFrom,
-                validTo,
-                maximumUseLimit,
-                id: coupon_id,
-                discountType,
-              } = item;
-              return (
-                <tr key={idx}>
-                  <th className="text-center">
-                    {(page - 1) * size + (idx + 1)}
-                  </th>
-                  <td>{code}</td>
-                  <td>{discountType === 1 ? "Fixed" : "Percentage"}</td>
-                  <td>{discountValue}</td>
-                  <td>{validFrom}</td>
-                  <td>{validTo}</td>
-                  <td>{maximumUseLimit}</td>
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
-                      <button
-                        onClick={() => couponUpdateHandler(item)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
-                      >
-                        <i className="fas fa-pencil-alt"></i>
-                      </button>
-                      {Boolean(
-                        couponDeleteLoading && couponId === coupon_id
-                      ) ? (
-                        <Loader couponDeleteLoading />
-                      ) : (
+            {!allCoupons?.data?.data?.length ? (
+              <TableEmptyMessage />
+            ) : (
+              allCoupons?.data?.data?.map((item, idx) => {
+                const {
+                  code,
+                  discountValue,
+                  validFrom,
+                  validTo,
+                  maximumUseLimit,
+                  id: coupon_id,
+                  discountType,
+                } = item;
+                return (
+                  <tr key={idx}>
+                    <th className="text-center">
+                      {(page - 1) * size + (idx + 1)}
+                    </th>
+                    <td>{code}</td>
+                    <td>{discountType === 1 ? "Fixed" : "Percentage"}</td>
+                    <td>{discountValue}</td>
+                    <td>{validFrom}</td>
+                    <td>{validTo}</td>
+                    <td>{maximumUseLimit}</td>
+                    <td>
+                      <div className="d-flex gap-1 justify-content-center">
                         <button
-                          className="btn btn-danger shadow btn-xs sharp"
-                          onClick={() => {
-                            couponDeleteHandler(coupon_id);
-                          }}
+                          onClick={() => couponUpdateHandler(item)}
+                          className="btn btn-primary shadow btn-xs sharp me-1"
                         >
-                          <i className="fa fa-trash"></i>
+                          <i className="fas fa-pencil-alt"></i>
                         </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
+                        {Boolean(
+                          couponDeleteLoading && couponId === coupon_id
+                        ) ? (
+                          <Loader couponDeleteLoading />
+                        ) : (
+                          <button
+                            className="btn btn-danger shadow btn-xs sharp"
+                            onClick={() => {
+                              couponDeleteHandler(coupon_id);
+                            }}
+                          >
+                            <i className="fa fa-trash"></i>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         </Table>
       )}
+
       {allCoupons?.data?.data?.length > 0 && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>

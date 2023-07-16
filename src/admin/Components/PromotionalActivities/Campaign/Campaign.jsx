@@ -3,6 +3,7 @@ import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import ImageDropzone from "../../Common/ImageDropzone";
+import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import CampaignTable from "./CampaignTable";
 
@@ -246,23 +247,12 @@ const Campaign = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Campaign List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  // onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+              // searchRef={searchRef}
+              // searchParam={searchParam}
+              // setSearchParam={setSearchParam}
+              // setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <CampaignTable

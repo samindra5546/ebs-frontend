@@ -1,14 +1,13 @@
+import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
-import { toast } from "react-toastify";
+import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
+import TableSearchBar from "../Common/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
+import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import CurrenyConversionTable from "./CurrenyConversionTable";
-import { AiOutlineCloseCircle } from "react-icons/ai";
 
 const CurrencyConversion = () => {
   const [currencyConId, setCurrencyConId] = useState("");
@@ -17,10 +16,8 @@ const CurrencyConversion = () => {
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const [currencyConName, setCurrencyConName] = useState("");
+  const [searchParam, setSearchParam] = useState("");
   const [singleCurrencyCon, setSingleCurrencyCon] = useState({});
-  const [allCurrencies, setAllCurrencies] = useState([]);
-  const [allCurrencyCon, setAllCurrencyCon] = useState([]);
 
   //getting currency conv data
   const {
@@ -28,8 +25,8 @@ const CurrencyConversion = () => {
     isLoading: allCurrencyConversionLoading,
     refetch,
   } = useQuery([
-    `/api/CurrencyConversion/GetAll?CurrencyName=${currencyConName}&PageNumber=${page}&PageSize=${size}`,
-    currencyConName,
+    `/api/CurrencyConversion/GetAll?CurrencyName=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+    searchParam,
     page,
     size,
   ]);
@@ -134,18 +131,6 @@ const CurrencyConversion = () => {
       behavior: "smooth",
       top: inputFormRef.current?.offsetTop,
     });
-  };
-
-  //search handler
-  const searchHandler = () => {
-    setPage(1);
-    setCurrencyConName(searchRef.current.value);
-  };
-
-  const clearSearch = () => {
-    setPage(1);
-    setCurrencyConName("");
-    searchRef.current.value = "";
   };
 
   return (
@@ -314,31 +299,12 @@ const CurrencyConversion = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Currency Conversions List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <div className="search-input">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-search"
-                    name="val-search"
-                    placeholder="Search"
-                    ref={searchRef}
-                  />
-                  {Boolean(currencyConId) && (
-                    <AiOutlineCloseCircle
-                      className="search-close"
-                      onClick={() => clearSearch()}
-                    />
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <CurrenyConversionTable

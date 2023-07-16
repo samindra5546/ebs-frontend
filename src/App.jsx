@@ -21,7 +21,9 @@ const SpecialCoupon = lazy(() =>
 );
 const ChangePassword = lazy(() => import("./admin/Pages/Auth/ChangePassword"));
 const Menus = lazy(() => import("./admin/Components/Configuration/Menu/Menus"));
-const Coupon = lazy(() => import("./admin/Components/Coupon/Coupon"));
+const Coupon = lazy(() =>
+  import("./admin/Components/PromotionalActivities/Coupon/Coupon")
+);
 const CurrencyConversion = lazy(() =>
   import("./admin/Components/Currency Conversion/CurrencyConversion")
 );

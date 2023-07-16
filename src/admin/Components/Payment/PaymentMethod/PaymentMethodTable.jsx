@@ -1,19 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
-import Swal from "sweetalert2";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import { Table } from "react-bootstrap";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
+import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { DndContext, closestCenter } from "@dnd-kit/core";
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import PaymentMethodDraggableItem from "./PaymentMethodDraggableItem";
-import CustomLoader from "../../SharedLayouts/CustomLoader";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 
 const PaymentMethodTable = ({
   allPaymentMethods,

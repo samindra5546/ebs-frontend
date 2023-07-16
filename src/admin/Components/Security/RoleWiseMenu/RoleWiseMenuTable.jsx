@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import React from "react";
 import { Table } from "react-bootstrap";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 
 const RoleWiseMenuTable = ({
@@ -60,8 +61,10 @@ const RoleWiseMenuTable = ({
         </thead>
 
         <tbody>
-          {Boolean(allMenu?.data?.length) &&
-            menus.map(
+          {!menus?.length ? (
+            <TableEmptyMessage />
+          ) : (
+            menus?.map(
               (
                 { menuName, isAdd, isUpdate, isView, isDelete, menuId },
                 idx
@@ -128,7 +131,8 @@ const RoleWiseMenuTable = ({
                   </td>
                 </tr>
               )
-            )}
+            )
+          )}
         </tbody>
       </Table>
 
