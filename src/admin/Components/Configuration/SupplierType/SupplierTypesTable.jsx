@@ -7,6 +7,7 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError } from "../../SharedLayouts/Toaster";
 
@@ -76,48 +77,45 @@ const SupplierTypeTable = ({
             <TableLoaderSkeleton rowCount={size} />
           ) : (
             <tbody>
-              {data?.data?.legth === 0 && (
-                <tr>
-                  <td colSpan="4" className="text-center text-danger">
-                    No data found
-                  </td>
-                </tr>
-              )}
-              {data?.data?.map((item, idx) => {
-                const { name = "", description = "", id = "" } = item;
-                return (
-                  <tr key={idx}>
-                    <th className="text-center">
-                      {(page - 1) * size + (idx + 1)}
-                    </th>
-                    <td>{name}</td>
-                    <td>{description}</td>
+              {!data?.data?.length ? (
+                <TableEmptyMessage />
+              ) : (
+                data?.data?.map((item, idx) => {
+                  const { name = "", description = "", id = "" } = item;
+                  return (
+                    <tr key={idx}>
+                      <th className="text-center">
+                        {(page - 1) * size + (idx + 1)}
+                      </th>
+                      <td>{name}</td>
+                      <td>{description}</td>
 
-                    <td>
-                      <div className="d-flex gap-1 justify-content-center">
-                        <button
-                          onClick={() => updateHandler(item)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
-                          <i className="fas fa-pencil-alt"></i>
-                        </button>
-                        {Boolean(deleteLoading && supplierTypeId === id) ? (
-                          <Loader deleteLoading />
-                        ) : (
+                      <td>
+                        <div className="d-flex gap-1 justify-content-center">
                           <button
-                            className="btn btn-danger shadow btn-xs sharp"
-                            onClick={() => {
-                              deleteHandler(id);
-                            }}
+                            onClick={() => updateHandler(item)}
+                            className="btn btn-primary shadow btn-xs sharp me-1"
                           >
-                            <i className="fa fa-trash"></i>
+                            <i className="fas fa-pencil-alt"></i>
                           </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
+                          {Boolean(deleteLoading && supplierTypeId === id) ? (
+                            <Loader deleteLoading />
+                          ) : (
+                            <button
+                              className="btn btn-danger shadow btn-xs sharp"
+                              onClick={() => {
+                                deleteHandler(id);
+                              }}
+                            >
+                              <i className="fa fa-trash"></i>
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           )}
         </Table>

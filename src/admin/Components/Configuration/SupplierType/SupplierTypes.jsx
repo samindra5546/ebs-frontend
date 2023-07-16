@@ -5,8 +5,9 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import SupplierTypeTable from "./SupplierTypesTable";
 
 // supplier type validation schema
@@ -32,7 +33,7 @@ const SupplierTypes = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [supplierTypeId, setSupplierTypeId] = useState("");
-  const [supplierTypeName, setSupplierTypeName] = useState("");
+  const [searchParam, setSearchParam] = useState("");
   const [singleSupplierType, setSingleSupplierType] = useState("");
 
   // Module submit form
@@ -55,7 +56,7 @@ const SupplierTypes = () => {
     data: { data: supplierTypeData = {} } = {},
   } = useQuery(
     [
-      `/api/SupplierType/GetAll?Name=${supplierTypeName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/SupplierType/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onError: ({ response }) => {
@@ -74,9 +75,7 @@ const SupplierTypes = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message ?? "Something went wrong!");
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -93,9 +92,7 @@ const SupplierTypes = () => {
         refetch();
         reset();
       },
-      onError: ({ response }) => {
-        notifyError(response?.data?.message ?? "Something went wrong!");
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
@@ -113,7 +110,19 @@ const SupplierTypes = () => {
 
   //search handler
   const searchHandler = () => {
-    setSupplierTypeName(searchRef.current.value);
+    setSearchParam(searchRef.current.value);
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.keyCode === 13) {
+      // Enter key code is 13
+      searchHandler();
+    }
+  };
+
+  const searchClearHandler = () => {
+    setSearchParam("");
+    searchRef.current.value = "";
   };
 
   const selectForUpdateHandler = (data) => {
@@ -264,16 +273,26 @@ const SupplierTypes = () => {
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title col-lg-8">Supplier Type List</h4>
               <div className="col-lg-4 d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
+                <div className="input-group transparent-append mb-2">
+                  <input
+                    className="form-control"
+                    id="val-search"
+                    name="val-search"
+                    placeholder="Search"
+                    ref={searchRef}
+                    onKeyDown={handleKeyDown}
+                  />
+
+                  {!!searchParam && (
+                    <div
+                      className="input-group-text c-pointer"
+                      onClick={() => searchClearHandler()}
+                    >
+                      <i className="fa fa-xmark" />
+                    </div>
+                  )}
+                </div>
                 <button
-                  type="submit"
                   className="btn btn-primary"
                   onClick={() => searchHandler()}
                 >
