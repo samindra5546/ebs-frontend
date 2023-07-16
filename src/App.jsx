@@ -6,6 +6,7 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Test from "./admin/Components/Accounting/Test/Test";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
+import ChargeManagement from "./admin/Components/ChargeManagement/ChargeManagement";
 
 const PaymentMethodCardInformation = lazy(() =>
   import(
@@ -83,6 +84,9 @@ const Roles = lazy(() => import("./admin/Components/Security/Roles"));
 const Users = lazy(() => import("./admin/Components/Security/Users/Users"));
 const Modules = lazy(() => import("./admin/Components/Security/Modules"));
 const Services = lazy(() => import("./admin/Components/Security/Services"));
+const NotificationArea = lazy(() =>
+  import("./admin/Components/Notification/NotificationArea")
+);
 
 // configuration module
 const Organization = lazy(() =>
@@ -237,6 +241,14 @@ const MainApp = () => {
             {
               path: "booking-restrictions",
               element: <BookingRestrictions />,
+            },
+            {
+              path: "notification-area",
+              element: <NotificationArea />,
+            },
+            {
+              path: "charge-management",
+              element: <ChargeManagement />,
             },
             {
               path: "test",
