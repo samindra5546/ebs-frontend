@@ -5,8 +5,9 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import CountryTable from "./CountryTable";
 
 const Country = () => {
@@ -44,9 +45,7 @@ const Country = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message ?? "Something went wrong!");
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -61,9 +60,7 @@ const Country = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message ?? "Something went wrong!");
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -73,6 +70,7 @@ const Country = () => {
       name: yup
         .string()
         .required("Country Name is required")
+        .max(200, "Country Name should not be more than 200 characters")
         .matches(
           /^[a-zA-Z\s]+$/,
           "Country Name should not contain special characters or numbers"
@@ -93,7 +91,6 @@ const Country = () => {
   });
 
   const formSubmitHandler = (data) => {
-    console.log(data);
     if (!countryUpdate?.id) {
       addCountryMutation({ ...data });
     } else {
