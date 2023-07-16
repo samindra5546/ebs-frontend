@@ -109,6 +109,11 @@ const Country = () => {
     setCountryName(searchRef.current.value);
   };
 
+  const searchClearHandler = () => {
+    setCountryName("");
+    searchRef.current.value = "";
+  };
+
   const setFormValues = (data) => {
     setValue("name", data?.name);
   };
@@ -228,16 +233,25 @@ const Country = () => {
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title col-lg-8">Country List</h4>
               <div className="col-lg-4 d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
+                <div className="input-group transparent-append mb-2">
+                  <input
+                    className="form-control"
+                    id="val-search"
+                    name="val-search"
+                    placeholder="Search"
+                    ref={searchRef}
+                  />
+
+                  {!!countryName && (
+                    <div
+                      className="input-group-text c-pointer"
+                      onClick={() => searchClearHandler()}
+                    >
+                      <i className="fa fa-xmark" />
+                    </div>
+                  )}
+                </div>
                 <button
-                  type="submit"
                   className="btn btn-primary"
                   onClick={() => searchHandler()}
                 >
