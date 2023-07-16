@@ -12,7 +12,7 @@ import TopAirlinesTable from "./TopAirlinesTable";
 
 const TopAirlines = () => {
   const inputFormRef = useRef(null);
-  const [topAirlineId, setTopAirlineId] = useState("");
+  const [topAirlineUpdate, setTopAirlineUpdate] = useState({});
 
   //getting all top airlines
   const {
@@ -25,19 +25,6 @@ const TopAirlines = () => {
   const { data: airlinesData = {} } = useQuery([
     "/api/Airline/DropdownForAirlines",
   ]);
-
-  //getting single top-airlines
-  const { data: topSingleAirlineData = {} } = useQuery(
-    [`/api/TopAirline/Get/${topAirlineId}`],
-    {
-      enabled: !!topAirlineId,
-      onSuccess: (res) => {
-        console.log(res.data);
-        setValue("airlineId", `${res.data.airlineId}`);
-        setValue("isActive", res.data.isActive);
-      },
-    }
-  );
 
   //POST Add top airlines
   const { isLoading: addTopAirlinesLoading, mutate: addTopAirlines } =
@@ -62,7 +49,7 @@ const TopAirlines = () => {
       {
         onSuccess: (response) => {
           notifySuccess(response.data.message);
-          setTopAirlineId("");
+          setTopAirlineUpdate({});
           refetch();
           reset();
         },
@@ -137,14 +124,14 @@ const TopAirlines = () => {
     handleSubmit,
     setValue,
     clearErrors,
-    // setFocus,
+    setFocus,
     // watch,
     control,
     reset,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(
-      topAirlineId ? topAirlines_update_schema : topAirlines_schema
+      topAirlineUpdate?.id ? topAirlines_update_schema : topAirlines_schema
     ),
     defaultValues: {
       image: undefined,
@@ -157,19 +144,31 @@ const TopAirlines = () => {
     formData.append("isActive", data.isActive);
     formData.append("image", data.image);
 
-    if (!topAirlineId) {
+    if (!topAirlineUpdate?.id) {
       // top airlines add mutatio
       addTopAirlines(formData);
     } else {
-      formData.append("id", topAirlineId);
+      formData.append("id", topAirlineUpdate?.id);
       // top airlines update mutation
       updateTopAirlines(formData);
     }
   };
 
-  const topAirlineUpdateHandler = (id) => {
+  const setFormValues = (airline) => {
+    setValue("airlineId", `${airline.airlineId}`);
+    setValue("isActive", airline.isActive);
+
+    setFocus("airlineId");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop - 100,
+    });
+  };
+
+  const topAirlineUpdateHandler = (airline) => {
     clearErrors();
-    setTopAirlineId(id);
+    setTopAirlineUpdate(airline);
+    setFormValues(airline);
   };
 
   return (
@@ -265,7 +264,7 @@ const TopAirlines = () => {
                       {/* form actions */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!topAirlineId ? (
+                          {!topAirlineUpdate?.id ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
@@ -285,16 +284,25 @@ const TopAirlines = () => {
                             </button>
                           )}
 
-                          {topAirlineId && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setTopAirlineUpdate({});
+                            }}
+                            className="btn btn-danger"
+                          >
+                            Cancel
+                          </button>
+                          {topAirlineUpdate?.id && (
                             <button
                               type="button"
+                              className="btn btn-info"
                               onClick={() => {
-                                reset();
-                                setTopAirlineId("");
+                                setFormValues(topAirlineUpdate);
                               }}
-                              className="btn btn-danger"
                             >
-                              Cancel
+                              Reset
                             </button>
                           )}
                         </div>
@@ -315,9 +323,9 @@ const TopAirlines = () => {
                             // widthInfo={"350px"}
                             registerName={"image"}
                           />
-                          {topSingleAirlineData?.data?.imageUrl && (
+                          {topAirlineUpdate?.imageUrl && (
                             <a
-                              href={topSingleAirlineData?.data?.imageUrl}
+                              href={topAirlineUpdate?.imageUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                             >
