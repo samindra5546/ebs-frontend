@@ -70,7 +70,13 @@ const Country = () => {
   // Country validation schema
   const countrySchema = yup
     .object({
-      name: yup.string().required("Name is required"),
+      name: yup
+        .string()
+        .required("Country Name is required")
+        .matches(
+          /^[a-zA-Z\s]+$/,
+          "Country Name should not contain special characters or numbers"
+        ),
     })
     .required();
 
