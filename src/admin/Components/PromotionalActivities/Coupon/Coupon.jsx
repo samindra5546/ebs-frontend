@@ -54,7 +54,6 @@ const Coupon = () => {
       setValue("couponPaymentMethods", data.data.couponPaymentMethods);
     },
   });
-  console.log(singleCouponData);
 
   //.........getting discount Type data.........//
   const { data: { data: discountTypeData = [] } = {} } = useQuery([
