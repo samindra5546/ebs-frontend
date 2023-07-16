@@ -106,6 +106,13 @@ const Country = () => {
     setCountryName(searchRef.current.value);
   };
 
+  const handleKeyDown = (event) => {
+    if (event.keyCode === 13) {
+      // Enter key code is 13
+      searchHandler();
+    }
+  };
+
   const searchClearHandler = () => {
     setCountryName("");
     searchRef.current.value = "";
@@ -237,6 +244,7 @@ const Country = () => {
                     name="val-search"
                     placeholder="Search"
                     ref={searchRef}
+                    onKeyDown={handleKeyDown}
                   />
 
                   {!!countryName && (
