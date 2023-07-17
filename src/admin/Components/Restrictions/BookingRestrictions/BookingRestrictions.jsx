@@ -1,11 +1,32 @@
-import { useMutation } from "@tanstack/react-query";
-import React from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import React, { useRef, useState } from "react";
+import { useForm } from "react-hook-form";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import TableSearchBar from "../../Common/TableSearchBar";
 import TripDetailsInputs from "../../Common/TripDetailsInputs";
 import PageTitle from "../../SharedLayouts/PageTitle";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import BookingRestrictionsTable from "./BookingRestrictionsTable";
 
 const BookingRestrictions = () => {
+  const [searchParam, setSearchParam] = useState("t");
+  const searchRef = useRef(null);
+
+  // page and size for pagination
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(10);
+
+  const { control, handleSubmit, reset } = useForm();
+
+  const {
+    refetch: refetchAllRestrictions,
+    isLoading: isAllBookingRestrictionsLoading,
+    data: { data: allBookingRestrictions = {} } = {},
+  } = useQuery([
+    `/api/BookingRestriction/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+  ]);
+
   const {
     mutate: restrictionSubmission,
     isLoading: restrictionSubmissionLoading,
@@ -13,10 +34,18 @@ const BookingRestrictions = () => {
     (payload) =>
       globalAxiosInstance.post("/api/BookingRestriction/Add", payload),
     {
-      onSuccess: console.log,
-      onError: console.log,
+      onSuccess: (response) => {
+        notifySuccess(response.data.message);
+        refetchAllRestrictions();
+        reset({});
+      },
+      onError: handleOnErrorValidationMessage,
     }
   );
+
+  const handleFormSubmit = (data) => {
+    restrictionSubmission(data);
+  };
 
   return (
     <div>
@@ -26,14 +55,39 @@ const BookingRestrictions = () => {
           <h4 className="card-title">Add Booking Restriction</h4>
         </div>
         <div className="card-body">
-          <TripDetailsInputs
-            submitCallback={restrictionSubmission}
-            submitLoading={restrictionSubmissionLoading}
-          />
+          <form onSubmit={handleSubmit(handleFormSubmit)}>
+            <TripDetailsInputs
+              submitLoading={restrictionSubmissionLoading}
+              control={control}
+              reset={reset}
+            />
+          </form>
         </div>
       </div>
       <div className="col-lg-12">
-        <BookingRestrictionsTable />
+        <div className="card">
+          <div className="card-header d-flex justify-content-between gap-2">
+            <h4 className="card-title col-lg-8">Booking Restriction List</h4>
+            <TableSearchBar
+              searchRef={searchRef}
+              searchParam={searchParam}
+              setSearchParam={setSearchParam}
+              setPage={setPage}
+            />
+          </div>
+          <div className="card-body">
+            <BookingRestrictionsTable
+              data={allBookingRestrictions}
+              dataLoading={isAllBookingRestrictionsLoading}
+              page={page}
+              setPage={setPage}
+              size={size}
+              setSize={setSize}
+              // updateHandler={couponUpdateHandler}
+              refetch={refetchAllRestrictions}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );

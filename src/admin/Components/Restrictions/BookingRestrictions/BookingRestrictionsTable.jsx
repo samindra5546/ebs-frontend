@@ -1,41 +1,86 @@
+import moment from "moment";
 import React from "react";
 import { Table } from "react-bootstrap";
-import TableSearchBar from "../../Common/TableSearchBar";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 
-const BookingRestrictionsTable = () => {
+const BookingRestrictionsTable = ({
+  data,
+  dataLoading,
+  page,
+  setPage,
+  size,
+  setSize,
+  refetch,
+}) => {
   return (
-    <div className="card">
-      <div className="card-header d-flex justify-content-between gap-2">
-        <h4 className="card-title col-lg-8">Booking Restriction List</h4>
-        <TableSearchBar />
-      </div>
-      <div className="card-body">
-        <Table responsive className="primary-table-bordered table-bordered">
-          <thead className="thead-primary">
-            <tr>
-              <th scope="col" className="text-center" style={{ width: "3%" }}>
-                SL
-              </th>
-              <th scope="col" className="w-25">
-                Restriction Name
-              </th>
-              <th scope="col" className="w-25">
-                Valid From
-              </th>
-              <th scope="col" className="w-25">
-                Valid To
-              </th>
-              <th scope="col" className="w-25">
-                Status
-              </th>
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
-                Action
-              </th>
-            </tr>
-          </thead>
-        </Table>
-      </div>
-    </div>
+    <Table responsive className="primary-table-bordered table-bordered">
+      <thead className="thead-primary">
+        <tr>
+          <th scope="col" className="text-center" style={{ width: "3%" }}>
+            SL
+          </th>
+          <th scope="col" className="w-25">
+            Restriction Name
+          </th>
+          <th scope="col" className="w-25">
+            Valid From
+          </th>
+          <th scope="col" className="w-25">
+            Valid To
+          </th>
+          <th scope="col" className="w-25">
+            Status
+          </th>
+          <th scope="col" className="text-center" style={{ width: "5%" }}>
+            Action
+          </th>
+        </tr>
+      </thead>
+      {dataLoading ? (
+        <TableLoaderSkeleton rowCount={size} />
+      ) : (
+        <tbody>
+          {!data?.data?.length ? (
+            <TableEmptyMessage />
+          ) : (
+            data?.data?.map((restriction = {}, idx) => (
+              <tr key={idx}>
+                <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
+                <td>{restriction?.name}</td>
+                <td>
+                  {moment(restriction?.validFrom).format("DD-MM-YYYY - h:mm A")}
+                </td>
+                <td>
+                  {moment(restriction?.validTo).format("DD-MM-YYYY - h:mm A")}
+                </td>
+                <td>
+                  {restriction?.isActive ? (
+                    <div className="d-flex align-items-center">
+                      <i className="fa fa-circle text-success me-1"></i> Active
+                    </div>
+                  ) : (
+                    <div className="d-flex align-items-center">
+                      <i className="fa fa-circle text-danger me-1"></i> Inactive
+                    </div>
+                  )}
+                </td>
+                <td>
+                  <div className="d-flex gap-1 justify-content-center">
+                    <button
+                      // onClick={() => updateHandler(coupon_id)}
+                      className="btn btn-primary shadow btn-xs sharp me-1"
+                    >
+                      <i className="fas fa-pencil-alt"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      )}
+    </Table>
   );
 };
 

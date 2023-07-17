@@ -33,6 +33,7 @@ const Coupon = () => {
   } = useQuery([
     `/api/Coupon/GetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}`,
   ]);
+
   //getting single coupon data
   const {
     refetch: singleCouponRefetch,

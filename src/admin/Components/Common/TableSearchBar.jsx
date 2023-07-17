@@ -2,7 +2,7 @@ import React from "react";
 import { AiOutlineCloseCircle } from "react-icons/ai";
 
 const TableSearchBar = ({
-  searchRef = {},
+  searchRef = null,
   searchParam = "",
   setSearchParam = () => {},
   setPage = () => {},
