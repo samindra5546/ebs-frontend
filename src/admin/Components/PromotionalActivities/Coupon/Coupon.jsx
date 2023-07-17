@@ -41,16 +41,17 @@ const Coupon = () => {
   } = useQuery([`/api/Coupon/Get/${couponId}`, couponId], {
     enabled: !!couponId,
     onSuccess: (data) => {
-      setFocus("code");
       console.log(data);
+      setFocus("code");
       setValue("code", data.data.code);
-      setValue("discountType", data.data.discountType);
-      setValue("discountValue", data.data.discountValue);
+      setValue("discountType", `${data.data.discountType}`);
+      setValue("discountValue", parseInt(data.data.discountValue));
       setValue("isActive", data.data.isActive);
       setValue("isApplyWithSpecialCoupon", data.data.isApplyWithSpecialCoupon);
       setValue("validFrom", data.data.validFrom);
       setValue("validTo", data.data.validTo);
       setValue("validTo", data.data.validTo);
+      setValue("description", data.data.description);
       setValue("couponPaymentMethods", data.data.couponPaymentMethods);
     },
   });
@@ -170,7 +171,12 @@ const Coupon = () => {
           reset();
         },
         onError: ({ response }) => {
-          notifyError(response?.data?.message ?? "Something went wrong!");
+          console.log(response.data.data);
+          if (response.data.data) {
+            response?.data?.data?.map((msg) => notifyError(msg));
+          } else {
+            notifyError(response?.data?.message ?? "Something went wrong!");
+          }
         },
       }
     );
@@ -301,7 +307,10 @@ const Coupon = () => {
                               id="isActive"
                               {...register("isActive")}
                             />
-                            <label className="form-check-label" for="isActive">
+                            <label
+                              className="form-check-label"
+                              htmlFor="isActive"
+                            >
                               Active
                             </label>
                           </div>
@@ -346,7 +355,7 @@ const Coupon = () => {
                         <div className="col-lg-6">
                           <input
                             id="val-validFrom"
-                            type="datetime-local"
+                            type="datetime"
                             className="form-control"
                             {...register("validFrom")}
                           />
@@ -369,7 +378,7 @@ const Coupon = () => {
                         <div className="col-lg-6">
                           <input
                             id="val-validTo"
-                            type="datetime-local"
+                            type="datetime"
                             className="form-control"
                             {...register("validTo")}
                           />
