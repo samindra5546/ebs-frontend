@@ -11,6 +11,7 @@ const BookingRestrictionsTable = ({
   setPage,
   size,
   setSize,
+  updateHandler,
   refetch,
 }) => {
   return (
@@ -68,7 +69,7 @@ const BookingRestrictionsTable = ({
                 <td>
                   <div className="d-flex gap-1 justify-content-center">
                     <button
-                      // onClick={() => updateHandler(coupon_id)}
+                      onClick={() => updateHandler(restriction?.id)}
                       className="btn btn-primary shadow btn-xs sharp me-1"
                     >
                       <i className="fas fa-pencil-alt"></i>

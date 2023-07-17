@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
@@ -12,6 +12,8 @@ import BookingRestrictionsTable from "./BookingRestrictionsTable";
 const BookingRestrictions = () => {
   const [searchParam, setSearchParam] = useState("t");
   const searchRef = useRef(null);
+  const [bookingRestrictionUpdateId, setBookingRestrictionUpdateId] =
+    useState(null);
 
   // page and size for pagination
   const [page, setPage] = useState(1);
@@ -26,6 +28,38 @@ const BookingRestrictions = () => {
   } = useQuery([
     `/api/BookingRestriction/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
   ]);
+
+  const { data: { data: bookingRestrictionForUpdate = {} } = {} } = useQuery(
+    [`/api/BookingRestriction/Get/${bookingRestrictionUpdateId}`],
+    {
+      enabled: !!bookingRestrictionUpdateId,
+    }
+  );
+
+  const setFormValues = () => {
+    reset({
+      name: bookingRestrictionForUpdate.name,
+      airlineFlag: bookingRestrictionForUpdate.airlineFlag,
+      originAirportFlag: bookingRestrictionForUpdate.originAirportFlag,
+      destinationAirportFlag:
+        bookingRestrictionForUpdate.destinationAirportFlag,
+      originCityFlag: bookingRestrictionForUpdate.originCityFlag,
+      destinationCityFlag: bookingRestrictionForUpdate.destinationCityFlag,
+      originCountryFlag: bookingRestrictionForUpdate.originCountryFlag,
+      destinationCountryFlag:
+        bookingRestrictionForUpdate.destinationCountryFlag,
+      validFrom: bookingRestrictionForUpdate.validFrom,
+      validTo: bookingRestrictionForUpdate.validTo,
+      remarks: bookingRestrictionForUpdate.remarks,
+      isActive: bookingRestrictionForUpdate.isActive,
+    });
+  };
+
+  useEffect(() => {
+    if (bookingRestrictionForUpdate.id) {
+      setFormValues();
+    }
+  }, [bookingRestrictionForUpdate]);
 
   const {
     mutate: restrictionSubmission,
@@ -83,7 +117,7 @@ const BookingRestrictions = () => {
               setPage={setPage}
               size={size}
               setSize={setSize}
-              // updateHandler={couponUpdateHandler}
+              updateHandler={(id) => setBookingRestrictionUpdateId(id)}
               refetch={refetchAllRestrictions}
             />
           </div>
