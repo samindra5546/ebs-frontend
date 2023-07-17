@@ -1,5 +1,4 @@
 import React, { Fragment, useRef, useState } from "react";
-import ChargeManagementTable from "./ChargeManagementTable";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import PageTitle from "../SharedLayouts/PageTitle";
@@ -12,8 +11,6 @@ const ChargeManagement = () => {
   const [markUpId, setMarkUpId] = useState("");
   const inputFormRef = useRef(null);
 
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
   const [singleMarkUp, setSingleMarkUp] = useState({});
 
   //getting suppliers
@@ -29,18 +26,11 @@ const ChargeManagement = () => {
     data: allMarkups = {},
     isLoading: allDefaultMarkUpLoading,
     refetch,
-  } = useQuery(
-    [
-      `/api/DefaultMarkup/GetAll?PageNumber=${page}&PageSize=${size}`,
-      page,
-      size,
-    ],
-    {
-      onError: (error) => {
-        toast.error(error?.response?.data?.message);
-      },
-    }
-  );
+  } = useQuery([`/api/DefaultMarkup/GetAll`], {
+    onError: (error) => {
+      toast.error(error?.response?.data?.message);
+    },
+  });
 
   //deault markup create validation schema
   let suppliersData = suppliers?.map((item = {}) => `${item?.id}`);
@@ -436,52 +426,6 @@ const ChargeManagement = () => {
                   </div>
                 </form>
               </div>
-            </div>
-          </div>
-        </div>
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Charge Management List</h4>
-              {/* <div className="col-lg-4 d-flex gap-2 justify-content-end">
-                <div className="search-input">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-search"
-                    name="val-search"
-                    placeholder="Search"
-                    ref={searchRef}
-                  />
-                  {Boolean(markUpName) && (
-                    <AiOutlineCloseCircle
-                      className="search-close"
-                      onClick={() => clearSearch()}
-                    />
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div> */}
-            </div>
-            <div className="card-body">
-              <ChargeManagementTable
-                allMarkups={allMarkups}
-                allDefaultMarkUpLoading={allDefaultMarkUpLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                defaultMarkUpUpdateHandler={defaultMarkUpUpdateHandler}
-                refetch={refetch}
-                reset={reset}
-                setMarkUpId={setMarkUpId}
-              />
             </div>
           </div>
         </div>

@@ -25,7 +25,7 @@ const NotificationArea = () => {
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
   const [notificationId, setNotificationId] = useState("");
-  const [notificationUpdate, setNotificationUpdate] = useState({});
+  const [singleNotification, setSingleNotification] = useState({});
   const [notifcationAreaName, setNotificationAreaName] = useState("");
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
@@ -46,12 +46,12 @@ const NotificationArea = () => {
 
   // Airline List Query
   const {
-    data: { data: allAirlines = {} } = {},
-    isLoading: allAirlinesLoading,
+    data: { data: allNotificationAreas = [] } = {},
+    isLoading: allNotificationsLoading,
     refetch,
   } = useQuery(
     [
-      `/api/Airline/GetAll?AirlineName=${notifcationAreaName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/NotificationArea/GetAll?NotificationAreaName=${notifcationAreaName}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onError: ({ response }) => {
@@ -60,45 +60,50 @@ const NotificationArea = () => {
     }
   );
   // Post Mutation
-  const { mutate: airlinePostMutation, isLoading: airlinePostLoading } =
-    useMutation(
-      (payload) => globalAxiosInstance.post("/api/Airline/Add", payload),
-      {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
-          refetch();
-          reset();
-        },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message);
-        },
-      }
-    );
+  const {
+    mutate: notificationPostMutation,
+    isLoading: notificationPostLoading,
+  } = useMutation(
+    (payload) => globalAxiosInstance.post("/api/NotificationArea/Add", payload),
+    {
+      onSuccess: (response) => {
+        notifySuccess(response.data.message);
+        refetch();
+        reset();
+      },
+      onError: ({ response }) => {
+        notifyError(response?.data?.message);
+      },
+    }
+  );
 
   // Update Mutation
-  const { mutate: airlineUpdateMutation, isLoading: airlineUpdateLoading } =
-    useMutation(
-      (payload) => globalAxiosInstance.put("/api/Airline/Update", payload),
-      {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
-          setNotificationUpdate({});
-          refetch();
-          reset();
-        },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message);
-        },
-      }
-    );
+  const {
+    mutate: notificationUpdateMutation,
+    isLoading: notificationUpdateLoading,
+  } = useMutation(
+    (payload) =>
+      globalAxiosInstance.put("/api/NotificationArea/Update", payload),
+    {
+      onSuccess: (response) => {
+        notifySuccess(response.data.message);
+        setSingleNotification({});
+        refetch();
+        reset();
+      },
+      onError: ({ response }) => {
+        notifyError(response?.data?.message);
+      },
+    }
+  );
 
   // Form submit handler
   const handleFormSubmit = (data) => {
-    if (!notificationUpdate?.id) {
-      airlinePostMutation(data);
+    if (!notificationId) {
+      notificationPostMutation(data);
     } else {
-      data["id"] = notificationUpdate?.id;
-      airlineUpdateMutation(data);
+      data["id"] = notificationId;
+      notificationUpdateMutation(data);
     }
   };
 
@@ -107,17 +112,18 @@ const NotificationArea = () => {
     setNotificationAreaName(searchRef.current.value);
   };
 
-  const setFormValue = (airline) => {
-    setValue("name", airline?.name);
-    setValue("code", airline?.code);
+  const setFormValue = (data) => {
+    setValue("name", data?.name);
+    setValue("isActive", data?.isActive);
     setFocus("name");
   };
 
-  // airline update handler
-  const airlineUpdateHandler = (airline) => {
-    setNotificationUpdate(airline);
-    setFormValue(airline);
+  // notification update handler
+  const airlineUpdateHandler = (data) => {
+    setSingleNotification(data);
+    setFormValue(data);
 
+    setFocus("name");
     window.scrollTo({
       behavior: "smooth",
       top: inputFormRef.current?.offsetTop - 100,
@@ -137,7 +143,7 @@ const NotificationArea = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {notificationUpdate?.id ? "Update" : "Create"} Notification Area
+                {notificationId ? "Update" : "Create"} Notification Area
               </h4>
             </div>
             <div className="card-body">
@@ -202,29 +208,30 @@ const NotificationArea = () => {
                       </div>
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!notificationUpdate?.id ? (
+                          {!notificationId ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={airlinePostLoading}
+                              disabled={notificationPostLoading}
                             >
-                              {airlinePostLoading ? `Saving...` : "Save"}
+                              {notificationPostLoading ? `Saving...` : "Save"}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={airlineUpdateLoading}
+                              disabled={notificationUpdateLoading}
                             >
-                              {airlineUpdateLoading ? "Updating..." : "Update"}
+                              {notificationUpdateLoading
+                                ? "Updating..."
+                                : "Update"}
                             </button>
                           )}
-
-                          {notificationUpdate?.id && (
+                          {notificationId && (
                             <button
                               type="button"
                               onClick={() => {
-                                setFormValue(notificationUpdate);
+                                setFormValue(singleNotification);
                               }}
                               className="btn btn-info"
                             >
@@ -235,35 +242,15 @@ const NotificationArea = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setNotificationUpdate({});
+                              setSingleNotification({});
                             }}
                             className="btn btn-danger"
                           >
-                            {notificationUpdate?.id ? "Cancel" : "Reset"}
+                            {notificationId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
                     </div>
-                    {/* image */}
-                    {/* <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Airlines Icon
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-8">
-                          <ImageDropzone
-                            control={control}
-                            lenghtInfo={"(Width: 50px X Height: 50px)"}
-                            aspectRatioInfo={"300/120"}
-                            // widthInfo={"350px"}
-                            imageWidth={"50px"}
-                            imageHeight={"50px"}
-                            registerName={"airlineIcon"}
-                          />
-                        </div>
-                      </div>
-                    </div> */}
                   </div>
                 </form>
               </div>
@@ -294,14 +281,16 @@ const NotificationArea = () => {
             </div>
             <div className="card-body">
               <NotificationAreaTable
-                allAirlines={allAirlines}
+                data={allNotificationAreas}
+                dataLoading={allNotificationsLoading}
                 page={page}
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                airlineUpdateHandler={airlineUpdateHandler}
-                allAirlinesLoading={allAirlinesLoading}
+                updateHandler={airlineUpdateHandler}
                 refetch={refetch}
+                reset={reset}
+                setNotificationId={setNotificationId}
               />
             </div>
           </div>
