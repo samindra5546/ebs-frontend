@@ -9,7 +9,7 @@ import { handleOnErrorValidationMessage } from "../../../helper/validationMessag
 import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
-import CurrencyTable from "../Currency/CurrencyTable";
+import EmailTemplateTable from "./EmailTemplateTable";
 
 const EmailTemplate = () => {
   const searchRef = useRef(null);
@@ -362,7 +362,7 @@ const EmailTemplate = () => {
               />
             </div>
             <div className="card-body">
-              <CurrencyTable
+              <EmailTemplateTable
                 data={currencyData}
                 dataLoading={currencyDataLoading}
                 page={page}
