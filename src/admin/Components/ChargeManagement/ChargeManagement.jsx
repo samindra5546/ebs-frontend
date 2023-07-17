@@ -1,5 +1,4 @@
 import React, { Fragment, useRef, useState } from "react";
-import ChargeManagementTable from "./ChargeManagementTable";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import PageTitle from "../SharedLayouts/PageTitle";
@@ -9,84 +8,46 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 
 const ChargeManagement = () => {
-  const [markUpId, setMarkUpId] = useState("");
-  const inputFormRef = useRef(null);
+  // schema
+  const charge_management_schema = yup
+    .object({
+      platformFeesType: yup.string().required("Platform Fees Type is required"),
+      platformFees: yup.number().typeError("Platform Fees is required"),
+      cancelledFeesType: yup
+        .string()
+        .required("Cancelled Fees Type is required"),
+      cancelledFees: yup.number().typeError("Cancelled Fees is required"),
+      reissueFeesType: yup.string().required("Reissue Fees Type is required"),
+      reissueFees: yup.number().typeError("Reissue Fees is required"),
+      aitFeesType: yup.string().required("Ait Fees Type is required"),
+      aitFees: yup.number().typeError("Ait Fees is required"),
+    })
+    .required();
 
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
-  const [singleMarkUp, setSingleMarkUp] = useState({});
-
-  //getting suppliers
-  const { data: { data: suppliers = [] } = {} } = useQuery(
-    [`/api/Supplier/DropdownForSuppliers`],
+  const { mutate: chargeManageMentGetMutate } = useQuery(
+    [`/api/ChargeManagement/GetCurrentItem`],
     {
       cacheTime: 0,
-    }
-  );
-
-  //getting all dfault mark up data
-  const {
-    data: allMarkups = {},
-    isLoading: allDefaultMarkUpLoading,
-    refetch,
-  } = useQuery(
-    [
-      `/api/DefaultMarkup/GetAll?PageNumber=${page}&PageSize=${size}`,
-      page,
-      size,
-    ],
-    {
+      onSuccess: (res) => {
+        setFormValues(res.data);
+      },
       onError: (error) => {
-        toast.error(error?.response?.data?.message);
+        notifyError(error.response.data.message);
       },
     }
   );
 
-  //deault markup create validation schema
-  let suppliersData = suppliers?.map((item = {}) => `${item?.id}`);
-  const markup_create_schema = yup
-    .object({
-      markupType: yup.string().required("Markup Type is required"),
-      markupValue: yup.string().required("Mark Up value is required"),
-      discountType: yup.string().required("Discount Type is required"),
-      discountValue: yup.string().required("Discount value is required"),
-      supplierId: yup
-        .mixed()
-        .oneOf(suppliersData ?? [], "Please select a supplier")
-        .required(),
-    })
-    .required();
-
-  // markup create mutation
-  const { mutate: defaultMarkUpAddMutate, isLoading: defaultMarkUpAddLoading } =
-    useMutation(
-      (payload) => globalAxiosInstance.post("/api/DefaultMarkUp/Add", payload),
-      {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
-          setMarkUpId("");
-          reset();
-          refetch();
-          setSingleMarkUp(null);
-        },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
-      }
-    );
-
-  // mark up update mutation
+  // charge management create and update mutation
   const {
-    mutate: defaultMarkUpUpdateMutate,
-    isLoading: defaultMarkUpUpdateLoading,
+    mutate: chargeManagamentAddUpdateMutatae,
+    isLoading: chargeManagementAddUpdateLoading,
   } = useMutation(
-    (payload) => globalAxiosInstance.put("/api/DefaultMarkup/Update", payload),
+    (payload) =>
+      globalAxiosInstance.post("/api/ChargeManagement/AddUpdate", payload),
     {
       onSuccess: (response) => {
         notifySuccess(response.data.message);
-        refetch();
-        reset();
-        setMarkUpId("");
+        setFormValues(response.data.data);
       },
       onError: (errors) => {
         notifyError(errors.response.data.message);
@@ -95,59 +56,34 @@ const ChargeManagement = () => {
   );
 
   const setFormValues = (data) => {
-    clearErrors();
-    setValue("supplierId", data?.supplierId);
-    setValue("markupType", data?.markupType);
-    setValue("markupValue", `${data?.markupValue}`);
-    setValue("discountType", data?.discountType);
-    setValue("discountValue", `${data?.discountValue}`);
-
-    setFocus("supplierId");
-    window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
-    });
+    setValue("platformFeesType", data.platformFeesType);
+    setValue("platformFees", data.platformFees);
+    setValue("cancelledFeesType", data.cancelledFeesType);
+    setValue("cancelledFees", data.cancelledFees);
+    setValue("reissueFeesType", data.reissueFeesType);
+    setValue("reissueFees", data.reissueFees);
+    setValue("aitFeesType", data.aitFeesType);
+    setValue("aitFees", data.aitFees);
   };
 
-  // markup update handler
-  const defaultMarkUpUpdateHandler = (data) => {
-    setMarkUpId(data?.id);
-    setFormValues(data);
-    setSingleMarkUp(data);
-  };
-
-  // submit mark up form
+  // submit form
   const onSubmit = (data) => {
-    if (markUpId) {
-      defaultMarkUpUpdateMutate({
-        id: markUpId,
-        supplierId: data.supplierId,
-        markupType: data.markupType,
-        markupValue: data.markupValue,
-        discountType: data.discountType,
-        discountValue: data.discountValue,
-      });
-    } else {
-      defaultMarkUpAddMutate(data);
-    }
+    chargeManagamentAddUpdateMutatae(data);
   };
 
   // markup submit form
   const {
     register,
     handleSubmit,
-    setValue,
-    setFocus,
     reset,
-    clearErrors,
+    setValue,
     formState: { errors },
   } = useForm({
-    resolver: yupResolver(markup_create_schema),
+    resolver: yupResolver(charge_management_schema),
   });
 
   return (
     <Fragment>
-      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Charge Management"
         motherMenu="Common"
@@ -158,9 +94,7 @@ const ChargeManagement = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">
-                {markUpId ? "Update" : "Add"} Charge Management
-              </h4>
+              <h4 className="card-title">Charge Management</h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -170,29 +104,29 @@ const ChargeManagement = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-markUpType"
+                          htmlFor="val-platformFeesType"
                         >
-                          Platform Fees
+                          Platform Fees Type
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
                             className="form-select"
-                            id="val-markUpType"
-                            name="val-markUpType"
+                            id="val-platformFeesType"
+                            name="val-platformFeesType"
                             defaultValue={""}
-                            {...register("markupType")}
+                            {...register("platformFeesType")}
                           >
                             <option value={""} hidden>
                               Please Select Platform Fees Type
                             </option>
 
-                            <option value={1}>Fixed</option>
-                            <option value={2}>Percentage</option>
+                            <option value={"F"}>Fixed</option>
+                            <option value={"P"}>Percentage</option>
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.markupType?.message}
+                              {errors.platformFeesType?.message}
                             </p>
                           )}
                         </div>
@@ -200,24 +134,23 @@ const ChargeManagement = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-markUpType"
+                          htmlFor="val-platformFees"
                         >
-                          Platform Fees Value
+                          Platform Fees
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
-                            ref={inputFormRef}
-                            type="text"
+                            type="number"
                             className="form-control"
-                            id="val-markUpValue"
-                            name="val-markUpValue"
+                            id="val-platformFees"
+                            name="val-platformFees"
                             placeholder="Enter Platform Fees value"
-                            {...register("markupValue")}
+                            {...register("platformFees")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.markupValue?.message}
+                              {errors.platformFees?.message}
                             </p>
                           )}
                         </div>
@@ -225,7 +158,7 @@ const ChargeManagement = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-discountType"
+                          htmlFor="val-cancelledFeesType"
                         >
                           Cancelled Fees Type
                           <span className="text-danger">&nbsp;*</span>
@@ -233,21 +166,20 @@ const ChargeManagement = () => {
                         <div className="col-lg-6">
                           <select
                             className="form-select"
-                            id="val-discountType"
-                            name="val-discountType"
+                            id="val-cancelledFeesType"
+                            name="val-cancelledFeesType"
                             defaultValue={""}
-                            {...register("discountType")}
+                            {...register("cancelledFeesType")}
                           >
                             <option value={""} hidden>
                               Please Select Cancelled Fees Type
                             </option>
-
-                            <option value={1}>Fixed</option>
-                            <option value={2}>Percentage</option>
+                            <option value={"F"}>Fixed</option>
+                            <option value={"P"}>Percentage</option>
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.discountType?.message}
+                              {errors.cancelledFeesType?.message}
                             </p>
                           )}
                         </div>
@@ -255,23 +187,23 @@ const ChargeManagement = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-markUpType"
+                          htmlFor="val-cancelledFees"
                         >
-                          Cancelled Fees Value
+                          Cancelled Fees
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="text"
+                            type="number"
                             className="form-control"
-                            id="val-discountValue"
-                            name="val-discountValue"
+                            id="val-cancelledFees"
+                            name="val-cancelledFees"
                             placeholder="Enter Cancelled Fees value"
-                            {...register("discountValue")}
+                            {...register("cancelledFees")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.discountValue?.message}
+                              {errors.cancelledFees?.message}
                             </p>
                           )}
                         </div>
@@ -281,7 +213,7 @@ const ChargeManagement = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-discountType"
+                          htmlFor="val-reissueFeesType"
                         >
                           Re-issue Fees Type
                           <span className="text-danger">&nbsp;*</span>
@@ -289,21 +221,20 @@ const ChargeManagement = () => {
                         <div className="col-lg-6">
                           <select
                             className="form-select"
-                            id="val-discountType"
-                            name="val-discountType"
+                            id="val-reissueFeesType"
+                            name="val-reissueFeesType"
                             defaultValue={""}
-                            {...register("discountType")}
+                            {...register("reissueFeesType")}
                           >
                             <option value={""} hidden>
                               Please Select Re-issue Fees Type
                             </option>
-
-                            <option value={1}>Fixed</option>
-                            <option value={2}>Percentage</option>
+                            <option value={"F"}>Fixed</option>
+                            <option value={"P"}>Percentage</option>
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.discountType?.message}
+                              {errors.reissueFeesType?.message}
                             </p>
                           )}
                         </div>
@@ -311,23 +242,23 @@ const ChargeManagement = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-markUpType"
+                          htmlFor="val-reissueFees"
                         >
-                          Re-issue Fees Value
+                          Re-issue Fees
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="text"
+                            type="number"
                             className="form-control"
-                            id="val-discountValue"
-                            name="val-discountValue"
+                            id="val-reissueFees"
+                            name="val-reissueFees"
                             placeholder="Enter Re-issue Fees value"
-                            {...register("discountValue")}
+                            {...register("reissueFees")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.discountValue?.message}
+                              {errors.reissueFees?.message}
                             </p>
                           )}
                         </div>
@@ -335,7 +266,7 @@ const ChargeManagement = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-discountType"
+                          htmlFor="val-aitFeesType"
                         >
                           AIT Fees Type
                           <span className="text-danger">&nbsp;*</span>
@@ -343,21 +274,21 @@ const ChargeManagement = () => {
                         <div className="col-lg-6">
                           <select
                             className="form-select"
-                            id="val-discountType"
-                            name="val-discountType"
+                            id="val-aitFeesType"
+                            name="val-aitFeesType"
                             defaultValue={""}
-                            {...register("discountType")}
+                            {...register("aitFeesType")}
                           >
                             <option value={""} hidden>
                               Please Select AIT Fees Type
                             </option>
 
-                            <option value={1}>Fixed</option>
-                            <option value={2}>Percentage</option>
+                            <option value={"F"}>Fixed</option>
+                            <option value={"P"}>Percentage</option>
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.discountType?.message}
+                              {errors.aitFeesType?.message}
                             </p>
                           )}
                         </div>
@@ -365,23 +296,23 @@ const ChargeManagement = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-markUpType"
+                          htmlFor="val-aitFees"
                         >
-                          AIT Fees Value
+                          AIT Fees
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="text"
+                            type="number"
                             className="form-control"
-                            id="val-discountValue"
-                            name="val-discountValue"
+                            id="val-aitFees"
+                            name="val-aitFees"
                             placeholder="Enter AIT Fees value"
-                            {...register("discountValue")}
+                            {...register("aitFees")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.discountValue?.message}
+                              {errors.aitFees?.message}
                             </p>
                           )}
                         </div>
@@ -390,45 +321,23 @@ const ChargeManagement = () => {
                     <div className="col-xl-6">
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!markUpId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={defaultMarkUpAddLoading}
-                            >
-                              {defaultMarkUpAddLoading ? `Saving...` : "Save"}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={defaultMarkUpUpdateLoading}
-                            >
-                              {defaultMarkUpUpdateLoading
-                                ? "Updating..."
-                                : "Update"}
-                            </button>
-                          )}
-                          {markUpId && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setFormValues(singleMarkUp);
-                              }}
-                              className="btn btn-info"
-                            >
-                              Reset
-                            </button>
-                          )}
+                          <button
+                            type="submit"
+                            className="btn btn-primary"
+                            disabled={chargeManagementAddUpdateLoading}
+                          >
+                            {chargeManagementAddUpdateLoading
+                              ? `Updating...`
+                              : "Update"}
+                          </button>
                           <button
                             type="button"
                             onClick={() => {
-                              reset();
-                              setMarkUpId("");
+                              // chargeManageMentGetMutate();
                             }}
                             className="btn btn-danger"
                           >
-                            {markUpId ? "Cancel" : "Reset"}
+                            Reset
                           </button>
                         </div>
                       </div>
@@ -436,52 +345,6 @@ const ChargeManagement = () => {
                   </div>
                 </form>
               </div>
-            </div>
-          </div>
-        </div>
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Charge Management List</h4>
-              {/* <div className="col-lg-4 d-flex gap-2 justify-content-end">
-                <div className="search-input">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-search"
-                    name="val-search"
-                    placeholder="Search"
-                    ref={searchRef}
-                  />
-                  {Boolean(markUpName) && (
-                    <AiOutlineCloseCircle
-                      className="search-close"
-                      onClick={() => clearSearch()}
-                    />
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div> */}
-            </div>
-            <div className="card-body">
-              <ChargeManagementTable
-                allMarkups={allMarkups}
-                allDefaultMarkUpLoading={allDefaultMarkUpLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                defaultMarkUpUpdateHandler={defaultMarkUpUpdateHandler}
-                refetch={refetch}
-                reset={reset}
-                setMarkUpId={setMarkUpId}
-              />
             </div>
           </div>
         </div>
