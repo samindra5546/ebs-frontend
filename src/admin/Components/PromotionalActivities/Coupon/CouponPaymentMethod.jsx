@@ -18,6 +18,7 @@ const CouponPaymentMethod = ({ index, control, remove, watch, setValue }) => {
     {
       cacheTime: 0,
       enabled: !!watch(`couponPaymentMethods.${index}.paymentMethodId`),
+
       onSuccess: ({ data }) => {
         setValue(`couponPaymentMethods.${index}.isCardType`, data?.isCard);
       },
@@ -69,6 +70,7 @@ const CouponPaymentMethod = ({ index, control, remove, watch, setValue }) => {
                   id="val-payment-method-id"
                   name="paymentMethodId"
                   {...field}
+                  defaultValue={field.value}
                 >
                   <option value={""} hidden>
                     Select one
@@ -109,6 +111,7 @@ const CouponPaymentMethod = ({ index, control, remove, watch, setValue }) => {
                       id="val-payment-method-card-id"
                       name="paymentMethodCardInformationId"
                       {...field}
+                      defaultValue={field.value}
                     >
                       <option value={""} hidden>
                         Select one
@@ -150,6 +153,7 @@ const CouponPaymentMethod = ({ index, control, remove, watch, setValue }) => {
                       id="val-brand-type-id"
                       name="brandType"
                       {...field}
+                      defaultValue={field.value}
                     >
                       <option value={""} hidden>
                         Select one
@@ -189,6 +193,7 @@ const CouponPaymentMethod = ({ index, control, remove, watch, setValue }) => {
                       id="val-card-type-id"
                       name="cardType"
                       {...field}
+                      defaultValue={field.value}
                     >
                       <option value={""} hidden>
                         Select one

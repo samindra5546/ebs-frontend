@@ -53,6 +53,9 @@ const Coupon = () => {
       setValue("validTo", data.data.validTo);
       setValue("description", data.data.description);
       setValue("couponPaymentMethods", data.data.couponPaymentMethods);
+      setTimeout(() => {
+        setValue("couponPaymentMethods", data.data.couponPaymentMethods);
+      }, 3000);
     },
   });
 
@@ -355,7 +358,7 @@ const Coupon = () => {
                         <div className="col-lg-6">
                           <input
                             id="val-validFrom"
-                            type="datetime"
+                            type="datetime-local"
                             className="form-control"
                             {...register("validFrom")}
                           />
@@ -378,7 +381,7 @@ const Coupon = () => {
                         <div className="col-lg-6">
                           <input
                             id="val-validTo"
-                            type="datetime"
+                            type="datetime-local"
                             className="form-control"
                             {...register("validTo")}
                           />
