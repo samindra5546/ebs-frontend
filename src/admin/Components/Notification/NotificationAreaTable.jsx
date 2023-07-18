@@ -6,63 +6,53 @@ import { Table } from "react-bootstrap";
 import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
 import Loader from "../SharedLayouts/Loader";
 import ReactPagination from "../SharedLayouts/ReactPagination";
+import Swal from "sweetalert2";
+import { deleteConfirmation } from "../../helper/deleteConfirmation";
 
 const NotificationAreaTable = ({
-  allCoupons,
-  allCouponsLoading,
+  data,
+  dataLoading,
+  updateHandler,
   page,
   setPage,
   size,
   setSize,
-  couponUpdateHandler,
   refetch,
+  reset,
+  setNotificationId: setNotificationIdFromParent,
 }) => {
-  const [open, setOpen] = useState(false);
-  const [couponId, setCouponId] = useState("");
+  const [notificationId, setNotificationId] = useState("");
 
-  // coupon Delete mutation
-  const { mutate: couponDeleteMutate, isLoading: couponDeleteLoading } =
-    useMutation(
-      (payload) =>
-        globalAxiosInstance.delete(`/api/Coupon/Delete?CouponId=${couponId}`),
+  const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
+    () => globalAxiosInstance.delete(`/api/Coupon/Delete/${couponId}`),
+    {
+      onSuccess: () => {
+        Swal.fire("Deleted!", "Entry has been deleted.", "success");
+        refetch();
+      },
+      onError: ({ response }) => {
+        notifyError(response.data.message ?? "Something went wrong!");
+      },
+    }
+  );
 
-      {
-        enabled: !!couponId,
-        onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
-        },
-        onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
-        },
-      }
-    );
-  const couponDeleteHandler = (id) => {
-    setOpen(true);
+  const deleteHandler = (id) => {
     if (id) {
-      setCouponId(id);
-    } else {
-      setCouponId("");
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setNotificationId(id);
+          deleteMutate();
+        }
+      });
     }
   };
-  if (couponDeleteLoading || allCouponsLoading) {
-    return <Loader couponDeleteLoading />;
+
+  if (deleteLoading || dataLoading) {
+    return <Loader deleteLoading />;
   }
 
   return (
     <>
-      {open && (
-        <ConfirmModal
-          msg={"Are you sure to delete this?"}
-          setOpen={setOpen}
-          mutate={couponDeleteMutate}
-        />
-      )}
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
@@ -70,21 +60,28 @@ const NotificationAreaTable = ({
               SL
             </th>
             <th scope="col" className="">
-              Code
+              Name
             </th>
             <th scope="col" className="">
-              Discount Type
+              Status
             </th>
             <th scope="col" className="text-center" style={{ width: "7%" }}>
               Action
             </th>
           </tr>
         </thead>
-        {allCouponsLoading ? (
+        {dataLoading ? (
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-            {allCoupons?.data?.data?.map(
+            {data?.data?.data?.length === 0 && (
+              <tr>
+                <td colSpan="4">
+                  <span className="text-danger">No data found</span>
+                </td>
+              </tr>
+            )}
+            {data?.data?.data?.map(
               ({ code, coupoId: coupon_id, discountType }, idx) => (
                 <tr key={idx}>
                   <th className="text-center">
@@ -101,14 +98,14 @@ const NotificationAreaTable = ({
                         <i className="fas fa-pencil-alt"></i>
                       </button>
                       {Boolean(
-                        couponDeleteLoading && couponId === coupon_id
+                        deleteLoading && notificationId === coupon_id
                       ) ? (
                         <Loader couponDeleteLoading />
                       ) : (
                         <button
                           className="btn btn-danger shadow btn-xs sharp"
                           onClick={() => {
-                            couponDeleteHandler(coupon_id);
+                            deleteHandler(coupon_id);
                           }}
                         >
                           <i className="fa fa-trash"></i>
@@ -122,30 +119,32 @@ const NotificationAreaTable = ({
           </tbody>
         )}
       </Table>
-      <div className="d-flex gap-2 justify-content-between align-items-center">
-        <div>
-          <select
-            value={size}
-            name="page"
-            id="page"
-            className="form-select"
-            onChange={(e) => {
-              setSize(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value={10}>10</option>
-            <option value={20}>20</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
+      {data?.data?.data?.length > 0 && (
+        <div className="d-flex gap-2 justify-content-between align-items-center">
+          <div>
+            <select
+              value={size}
+              name="page"
+              id="page"
+              className="form-select"
+              onChange={(e) => {
+                setSize(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
+          <ReactPagination
+            currentPage={page}
+            setCurrentPage={setPage}
+            totalPages={data?.data?.totalPages}
+          />
         </div>
-        <ReactPagination
-          currentPage={page}
-          setCurrentPage={setPage}
-          totalPages={allCoupons?.data?.totalPages}
-        />
-      </div>
+      )}
     </>
   );
 };
