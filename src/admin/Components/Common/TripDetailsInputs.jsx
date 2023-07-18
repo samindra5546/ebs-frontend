@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
 import { Controller } from "react-hook-form";
 import Select from "react-select";
 import CustomConditionalSelector from "./CustomConditionalSelector";
@@ -8,9 +7,10 @@ const TripDetailsInputs = ({
   control = {},
   submitLoading = false,
   reset = () => {},
+  watch = () => null,
+  isFieldActive = () => false,
+  toggleActiveField = () => {},
 }) => {
-  const [activeFields, setActiveFields] = useState({});
-
   const { data: { data: supplierOptions = [] } = {} } = useQuery([
     "/api/Supplier/DropdownForSuppliers",
   ]);
@@ -34,17 +34,6 @@ const TripDetailsInputs = ({
   const { data: { data: countryOptions = [] } = {} } = useQuery([
     "/api/Country/DropdownForCountries",
   ]);
-
-  const isFieldActive = (fieldName) => {
-    return !!activeFields[fieldName];
-  };
-
-  const toggleActiveField = (fieldName) => {
-    setActiveFields((prev) => ({
-      ...prev,
-      [fieldName]: !activeFields[fieldName],
-    }));
-  };
 
   return (
     <div className="form-validation">
@@ -125,7 +114,7 @@ const TripDetailsInputs = ({
             type="checkbox"
             name="airlines-switch"
             id="airlines-switch"
-            value={isFieldActive("airlines-switch")}
+            checked={isFieldActive("airlines-switch")}
             onChange={() => toggleActiveField("airlines-switch")}
           />
           <label htmlFor="airlines-switch" className="mb-1">
@@ -151,8 +140,8 @@ const TripDetailsInputs = ({
             type="checkbox"
             name="trip-type-switch"
             id="trip-type-switch"
-            value={isFieldActive("trip-type-switch")}
-            onChange={() => toggleActiveField("trip-type-switch")}
+            checked={isFieldActive("tripTypes-switch")}
+            onChange={() => toggleActiveField("tripTypes-switch")}
           />
           <label htmlFor="trip-type-switch" className="mb-1">
             Trip Type
@@ -166,7 +155,7 @@ const TripDetailsInputs = ({
             render={({ field }) => (
               <Select
                 isMulti
-                isDisabled={!isFieldActive("trip-type-switch")}
+                isDisabled={!isFieldActive("tripTypes-switch")}
                 inputId="val-trip-type"
                 options={tripTypeOptions}
                 getOptionLabel={(option) => option?.name}
@@ -193,8 +182,8 @@ const TripDetailsInputs = ({
             type="checkbox"
             name="cabin-class-switch"
             id="cabin-class-switch"
-            value={isFieldActive("cabin-class-switch")}
-            onChange={() => toggleActiveField("cabin-class-switch")}
+            checked={isFieldActive("cabinClasses-switch")}
+            onChange={() => toggleActiveField("cabinClasses-switch")}
           />
           <label htmlFor="cabin-class-switch" className="mb-1">
             Cabin Class
@@ -208,7 +197,7 @@ const TripDetailsInputs = ({
             render={({ field }) => (
               <Select
                 isMulti
-                isDisabled={!isFieldActive("cabin-class-switch")}
+                isDisabled={!isFieldActive("cabinClasses-switch")}
                 inputId="val-cabin-class"
                 options={tripTypeOptions}
                 getOptionLabel={(option) => option?.name}
@@ -235,10 +224,8 @@ const TripDetailsInputs = ({
             type="checkbox"
             name="airport-origin-destination-switch"
             id="airport-origin-destination-switch"
-            value={isFieldActive("airport-origin-destination-switch")}
-            onChange={() =>
-              toggleActiveField("airport-origin-destination-switch")
-            }
+            checked={isFieldActive("airports-switch")}
+            onChange={() => toggleActiveField("airports-switch")}
           />
           <label htmlFor="airport-origin-destination-switch" className="mb-1">
             Origin Airport - Destination Airport
@@ -255,7 +242,7 @@ const TripDetailsInputs = ({
                 control={control}
                 flagFieldName="originAirportFlag"
                 listFieldName="originAirports"
-                isDisabled={!isFieldActive("airport-origin-destination-switch")}
+                isDisabled={!isFieldActive("airports-switch")}
               />
             </div>
           </div>
@@ -269,7 +256,7 @@ const TripDetailsInputs = ({
                 control={control}
                 flagFieldName="destinationAirportFlag"
                 listFieldName="destinationAirports"
-                isDisabled={!isFieldActive("airport-origin-destination-switch")}
+                isDisabled={!isFieldActive("airports-switch")}
               />
             </div>
           </div>
@@ -284,8 +271,8 @@ const TripDetailsInputs = ({
             type="checkbox"
             name="city-origin-destination-switch"
             id="city-origin-destination-switch"
-            value={isFieldActive("city-origin-destination-switch")}
-            onChange={() => toggleActiveField("city-origin-destination-switch")}
+            checked={isFieldActive("cities-switch")}
+            onChange={() => toggleActiveField("cities-switch")}
           />
           <label htmlFor="city-origin-destination-switch" className="mb-1">
             Origin City - Destination City
@@ -302,7 +289,7 @@ const TripDetailsInputs = ({
                 control={control}
                 flagFieldName="originCityFlag"
                 listFieldName="originCities"
-                isDisabled={!isFieldActive("city-origin-destination-switch")}
+                isDisabled={!isFieldActive("cities-switch")}
               />
             </div>
           </div>
@@ -316,7 +303,7 @@ const TripDetailsInputs = ({
                 control={control}
                 flagFieldName="destinationCityFlag"
                 listFieldName="destinationCities"
-                isDisabled={!isFieldActive("city-origin-destination-switch")}
+                isDisabled={!isFieldActive("cities-switch")}
               />
             </div>
           </div>
@@ -331,10 +318,8 @@ const TripDetailsInputs = ({
             type="checkbox"
             name="country-origin-destination-switch"
             id="country-origin-destination-switch"
-            value={isFieldActive("country-origin-destination-switch")}
-            onChange={() =>
-              toggleActiveField("country-origin-destination-switch")
-            }
+            checked={isFieldActive("countries-switch")}
+            onChange={() => toggleActiveField("countries-switch")}
           />
           <label htmlFor="country-origin-destination-switch" className="mb-1">
             Origin Country - Destination Country
@@ -351,7 +336,7 @@ const TripDetailsInputs = ({
                 control={control}
                 flagFieldName="originCountryFlag"
                 listFieldName="originCountries"
-                isDisabled={!isFieldActive("country-origin-destination-switch")}
+                isDisabled={!isFieldActive("countries-switch")}
               />
             </div>
           </div>
@@ -365,7 +350,7 @@ const TripDetailsInputs = ({
                 control={control}
                 flagFieldName="destinationCountryFlag"
                 listFieldName="destinationCountries"
-                isDisabled={!isFieldActive("country-origin-destination-switch")}
+                isDisabled={!isFieldActive("countries-switch")}
               />
             </div>
           </div>
@@ -485,10 +470,19 @@ const TripDetailsInputs = ({
             className="btn btn-primary"
             disabled={submitLoading}
           >
-            {submitLoading ? "Loading..." : "Submit"}
+            {submitLoading ? "Loading..." : watch("id") ? "Update" : "Add"}
           </button>
+          {!!watch("id") && (
+            <button
+              type="button"
+              className="btn btn-info"
+              onClick={() => reset(false)}
+            >
+              Reset
+            </button>
+          )}
           <button type="button" className="btn btn-danger" onClick={reset}>
-            Reset
+            Clear
           </button>
         </div>
       </div>

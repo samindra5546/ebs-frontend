@@ -12,14 +12,27 @@ import BookingRestrictionsTable from "./BookingRestrictionsTable";
 const BookingRestrictions = () => {
   const [searchParam, setSearchParam] = useState("t");
   const searchRef = useRef(null);
+  const inputFormRef = useRef(null);
   const [bookingRestrictionUpdateId, setBookingRestrictionUpdateId] =
     useState(null);
 
   // page and size for pagination
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
+  const [activeFields, setActiveFields] = useState({});
 
-  const { control, handleSubmit, reset } = useForm();
+  const isFieldActive = (fieldName) => {
+    return !!activeFields[fieldName];
+  };
+
+  const toggleActiveField = (fieldName, value = null) => {
+    setActiveFields((prev) => ({
+      ...prev,
+      [fieldName]: value ? value : !activeFields[fieldName],
+    }));
+  };
+
+  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm();
 
   const {
     refetch: refetchAllRestrictions,
@@ -37,21 +50,24 @@ const BookingRestrictions = () => {
   );
 
   const setFormValues = () => {
-    reset({
-      name: bookingRestrictionForUpdate.name,
-      airlineFlag: bookingRestrictionForUpdate.airlineFlag,
-      originAirportFlag: bookingRestrictionForUpdate.originAirportFlag,
-      destinationAirportFlag:
-        bookingRestrictionForUpdate.destinationAirportFlag,
-      originCityFlag: bookingRestrictionForUpdate.originCityFlag,
-      destinationCityFlag: bookingRestrictionForUpdate.destinationCityFlag,
-      originCountryFlag: bookingRestrictionForUpdate.originCountryFlag,
-      destinationCountryFlag:
-        bookingRestrictionForUpdate.destinationCountryFlag,
-      validFrom: bookingRestrictionForUpdate.validFrom,
-      validTo: bookingRestrictionForUpdate.validTo,
-      remarks: bookingRestrictionForUpdate.remarks,
-      isActive: bookingRestrictionForUpdate.isActive,
+    Object.entries(bookingRestrictionForUpdate).forEach(([key, value]) => {
+      if (Array.isArray(value) && !!value?.length) {
+        if (/origin|destination/i.test(key)) {
+          const strippedKey = key
+            .replace(/origin|destination/gi, "")
+            .toLowerCase();
+          toggleActiveField(`${strippedKey}-switch`, true);
+        } else {
+          toggleActiveField(`${key}-switch`, true);
+        }
+      }
+      setValue(key, value);
+    });
+
+    setFocus("name");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
     });
   };
 
@@ -71,29 +87,63 @@ const BookingRestrictions = () => {
       onSuccess: (response) => {
         notifySuccess(response.data.message);
         refetchAllRestrictions();
-        reset({});
+        handleReset();
       },
       onError: handleOnErrorValidationMessage,
     }
   );
 
+  const { mutate: restrictionUpdate, isLoading: restrictionUpdateLoading } =
+    useMutation(
+      (payload) =>
+        globalAxiosInstance.put("/api/BookingRestriction/Update", payload),
+      {
+        onSuccess: ({ data }) => {
+          notifySuccess(data?.message);
+          refetchAllRestrictions();
+          handleReset();
+        },
+        onError: handleOnErrorValidationMessage,
+      }
+    );
+
   const handleFormSubmit = (data) => {
-    restrictionSubmission(data);
+    if (bookingRestrictionForUpdate?.id) {
+      restrictionUpdate(data);
+    } else {
+      restrictionSubmission(data);
+    }
+  };
+
+  const handleReset = (clearForm = true) => {
+    if (clearForm) {
+      reset();
+      setActiveFields({});
+      setBookingRestrictionUpdateId(null);
+    } else {
+      setFormValues();
+    }
   };
 
   return (
     <div>
       <PageTitle motherMenu="Restrictions" activeMenu="Booking Restrictions" />
       <div className="card">
+        <div ref={inputFormRef} />
         <div className="card-header">
           <h4 className="card-title">Add Booking Restriction</h4>
         </div>
         <div className="card-body">
           <form onSubmit={handleSubmit(handleFormSubmit)}>
             <TripDetailsInputs
-              submitLoading={restrictionSubmissionLoading}
+              submitLoading={
+                restrictionSubmissionLoading || restrictionUpdateLoading
+              }
               control={control}
-              reset={reset}
+              watch={watch}
+              reset={handleReset}
+              toggleActiveField={toggleActiveField}
+              isFieldActive={isFieldActive}
             />
           </form>
         </div>
