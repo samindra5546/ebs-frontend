@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Controller } from "react-hook-form";
 import Select from "react-select";
 import CustomConditionalSelector from "./CustomConditionalSelector";
+import SelectOptionsVirtualized from "./SelectOptionsVirtualized";
 
 const TripDetailsInputs = ({
   control = {},
@@ -91,6 +92,7 @@ const TripDetailsInputs = ({
             <div className="col-lg-8">
               <Select
                 isMulti
+                components={{ MenuList: SelectOptionsVirtualized }}
                 inputId="val-supplier"
                 options={supplierOptions}
                 getOptionLabel={(option) => option?.name}
@@ -159,6 +161,7 @@ const TripDetailsInputs = ({
             render={({ field }) => (
               <Select
                 isMulti
+                components={{ MenuList: SelectOptionsVirtualized }}
                 isDisabled={!isFieldActive("tripTypes-switch")}
                 inputId="val-trip-type"
                 options={tripTypeOptions}
@@ -201,6 +204,7 @@ const TripDetailsInputs = ({
             render={({ field }) => (
               <Select
                 isMulti
+                components={{ MenuList: SelectOptionsVirtualized }}
                 isDisabled={!isFieldActive("cabinClasses-switch")}
                 inputId="val-cabin-class"
                 options={cabinClassesOptions}
