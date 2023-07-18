@@ -10,7 +10,7 @@ import { notifySuccess } from "../../SharedLayouts/Toaster";
 import BookingRestrictionsTable from "./BookingRestrictionsTable";
 
 const BookingRestrictions = () => {
-  const [searchParam, setSearchParam] = useState("t");
+  const [searchParam, setSearchParam] = useState("");
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
   const [bookingRestrictionUpdateId, setBookingRestrictionUpdateId] =
@@ -18,7 +18,7 @@ const BookingRestrictions = () => {
 
   // page and size for pagination
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
+  const [size, setSize] = useState(20);
   const [activeFields, setActiveFields] = useState({});
 
   const isFieldActive = (fieldName) => {

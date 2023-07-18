@@ -23,6 +23,10 @@ const TripDetailsInputs = ({
     "/api/CommonDropdown/DropdownForTripTypes",
   ]);
 
+  const { data: { data: cabinClassesOptions = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForCabinClasses",
+  ]);
+
   const { data: { data: airportOptions = [] } = {} } = useQuery([
     "/api/CommonDropdown/DropdownForAirports",
   ]);
@@ -199,7 +203,7 @@ const TripDetailsInputs = ({
                 isMulti
                 isDisabled={!isFieldActive("cabinClasses-switch")}
                 inputId="val-cabin-class"
-                options={tripTypeOptions}
+                options={cabinClassesOptions}
                 getOptionLabel={(option) => option?.name}
                 getOptionValue={(option) => option?.id}
                 classNamePrefix="select"

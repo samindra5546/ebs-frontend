@@ -1,14 +1,15 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
+import { Table } from "react-bootstrap";
 import { useFieldArray, useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import CouponPaymentMethod from "./CouponPaymentMethod";
 import CouponTable from "./CouponTable";
+import PaymentTable from "./PaymentTable";
 
 const Coupon = () => {
   // coupon id setup
@@ -409,7 +410,46 @@ const Coupon = () => {
                     </div>
 
                     <hr />
-                    <div className="row mb-2 justify-content-between g-4">
+                    <div>
+                      <Table>
+                        <thead>
+                          <th>Payment method </th>
+                          <th>Payment method </th>
+                          <th>Brand Type</th>
+                          <th>Card Type</th>
+                          <th
+                            style={{
+                              width: "5%",
+                            }}
+                          >
+                            <div>
+                              <button
+                                type="button"
+                                className="btn btn-success"
+                                onClick={() => append({})}
+                              >
+                                + Add
+                              </button>
+                            </div>
+                          </th>
+                        </thead>
+                        <tbody>
+                          {fields?.map((item, index) => {
+                            return (
+                              <PaymentTable
+                                key={index}
+                                index={index}
+                                control={control}
+                                remove={remove}
+                                watch={watch}
+                                setValue={setValue}
+                              />
+                            );
+                          })}
+                        </tbody>
+                      </Table>
+                    </div>
+                    {/* <div className="row mb-2 justify-content-between g-4">
                       {fields.map((field, index) => (
                         <div className="col-xl-6" key={index}>
                           <CouponPaymentMethod
@@ -422,18 +462,11 @@ const Coupon = () => {
                           />
                         </div>
                       ))}
-                    </div>
+                    </div> */}
 
                     <div className="col-xl-12">
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-10 ms-auto d-flex gap-1">
-                          <button
-                            type="button"
-                            className="btn btn-success"
-                            onClick={() => append({})}
-                          >
-                            + Payment Method
-                          </button>
+                      <div className="form-group mb-3  gap-2">
+                        <div className="ms-auto d-flex gap-1">
                           {!couponId ? (
                             <button
                               type="submit"
