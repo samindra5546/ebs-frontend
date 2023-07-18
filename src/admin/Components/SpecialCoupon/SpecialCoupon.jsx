@@ -37,6 +37,13 @@ const SpecialCoupon = () => {
     }
   );
 
+  //.........getting Type data.........//
+  const { data: { data: type = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForCalculationTypes",
+  ]);
+
+  let typeData = type?.map((item = {}) => `${item?.id}`);
+
   //coupon create validation schema
   const couponCreateSchema = yup
     .object({
@@ -45,7 +52,10 @@ const SpecialCoupon = () => {
         .trim()
         .required("Code is required")
         .max(200, "Coupon code can not be more than 200 characters"),
-      discountType: yup.string().trim().required("Discount Type is required"),
+      discountType: yup
+        .mixed()
+        .oneOf(typeData ?? [], "Discount Type is required")
+        .required(),
       discountValue: yup
         .string()
         .trim()
@@ -129,7 +139,7 @@ const SpecialCoupon = () => {
   const setFormValues = (data) => {
     clearErrors();
     setValue("code", data?.code);
-    setValue("discountType", data?.discountType);
+    setValue("discountType", `${data?.discountType}`);
     setValue("discountValue", data?.discountValue);
     setValue("validFrom", data?.validFrom);
     setValue("validTo", data?.validTo);
@@ -209,8 +219,11 @@ const SpecialCoupon = () => {
                               Please Select Discount Type
                             </option>
 
-                            <option value={1}>Fixed</option>
-                            <option value={2}>Percentage</option>
+                            {type?.map(({ id, name }) => (
+                              <option key={id} value={id}>
+                                {name}
+                              </option>
+                            ))}
                           </select>
                           {errors && (
                             <p className="text-danger m-0">

@@ -8,18 +8,35 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 
 const ChargeManagement = () => {
+  //.........getting Type data.........//
+  const { data: { data: feesType = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForCalculationTypes",
+  ]);
+
+  let feesTypeData = feesType?.map((item = {}) => `${item?.id}`);
+
   // schema
   const charge_management_schema = yup
     .object({
-      platformFeesType: yup.string().required("Platform Fees Type is required"),
+      platformFeesType: yup
+        .mixed()
+        .oneOf(feesTypeData ?? [], "Platform Fees Type is required")
+        .required(),
       platformFees: yup.number().typeError("Platform Fees is required"),
       cancelledFeesType: yup
-        .string()
-        .required("Cancelled Fees Type is required"),
+        .mixed()
+        .oneOf(feesTypeData ?? [], "Cancelled Fees Type is required")
+        .required(),
       cancelledFees: yup.number().typeError("Cancelled Fees is required"),
-      reissueFeesType: yup.string().required("Reissue Fees Type is required"),
+      reissueFeesType: yup
+        .mixed()
+        .oneOf(feesTypeData ?? [], "Reissue Fees Type is required")
+        .required(),
       reissueFees: yup.number().typeError("Reissue Fees is required"),
-      aitFeesType: yup.string().required("Ait Fees Type is required"),
+      aitFeesType: yup
+        .mixed()
+        .oneOf(feesTypeData ?? [], "Ait Fees Type is required")
+        .required(),
       aitFees: yup.number().typeError("Ait Fees is required"),
     })
     .required();
@@ -56,13 +73,13 @@ const ChargeManagement = () => {
   );
 
   const setFormValues = (data) => {
-    setValue("platformFeesType", data.platformFeesType);
+    setValue("platformFeesType", `${data.platformFeesType}`);
     setValue("platformFees", data.platformFees);
-    setValue("cancelledFeesType", data.cancelledFeesType);
+    setValue("cancelledFeesType", `${data.cancelledFeesType}`);
     setValue("cancelledFees", data.cancelledFees);
-    setValue("reissueFeesType", data.reissueFeesType);
+    setValue("reissueFeesType", `${data.reissueFeesType}`);
     setValue("reissueFees", data.reissueFees);
-    setValue("aitFeesType", data.aitFeesType);
+    setValue("aitFeesType", `${data.aitFeesType}`);
     setValue("aitFees", data.aitFees);
   };
 
@@ -117,12 +134,11 @@ const ChargeManagement = () => {
                             defaultValue={""}
                             {...register("platformFeesType")}
                           >
-                            <option value={""} hidden>
-                              Please Select Platform Fees Type
-                            </option>
-
-                            <option value={"F"}>Fixed</option>
-                            <option value={"P"}>Percentage</option>
+                            {feesType?.map(({ id, name }) => (
+                              <option key={id} value={id}>
+                                {name}
+                              </option>
+                            ))}
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
@@ -171,11 +187,11 @@ const ChargeManagement = () => {
                             defaultValue={""}
                             {...register("cancelledFeesType")}
                           >
-                            <option value={""} hidden>
-                              Please Select Cancelled Fees Type
-                            </option>
-                            <option value={"F"}>Fixed</option>
-                            <option value={"P"}>Percentage</option>
+                            {feesType?.map(({ id, name }) => (
+                              <option key={id} value={id}>
+                                {name}
+                              </option>
+                            ))}
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
@@ -226,11 +242,11 @@ const ChargeManagement = () => {
                             defaultValue={""}
                             {...register("reissueFeesType")}
                           >
-                            <option value={""} hidden>
-                              Please Select Re-issue Fees Type
-                            </option>
-                            <option value={"F"}>Fixed</option>
-                            <option value={"P"}>Percentage</option>
+                            {feesType?.map(({ id, name }) => (
+                              <option key={id} value={id}>
+                                {name}
+                              </option>
+                            ))}
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
@@ -279,12 +295,11 @@ const ChargeManagement = () => {
                             defaultValue={""}
                             {...register("aitFeesType")}
                           >
-                            <option value={""} hidden>
-                              Please Select AIT Fees Type
-                            </option>
-
-                            <option value={"F"}>Fixed</option>
-                            <option value={"P"}>Percentage</option>
+                            {feesType?.map(({ id, name }) => (
+                              <option key={id} value={id}>
+                                {name}
+                              </option>
+                            ))}
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
