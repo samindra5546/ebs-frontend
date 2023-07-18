@@ -24,18 +24,18 @@ const ChargeManagement = () => {
     })
     .required();
 
-  const { mutate: chargeManageMentGetMutate } = useQuery(
-    [`/api/ChargeManagement/GetCurrentItem`],
-    {
-      cacheTime: 0,
-      onSuccess: (res) => {
-        setFormValues(res.data);
-      },
-      onError: (error) => {
-        notifyError(error.response.data.message);
-      },
-    }
-  );
+  const {
+    data: { data: chargeManagementData = {} } = {},
+    refetch: dataRefetch,
+  } = useQuery([`/api/ChargeManagement/GetCurrentItem`], {
+    cacheTime: 0,
+    onSuccess: (res) => {
+      setFormValues(res.data);
+    },
+    onError: (error) => {
+      notifyError(error.response.data.message);
+    },
+  });
 
   // charge management create and update mutation
   const {
@@ -47,7 +47,7 @@ const ChargeManagement = () => {
     {
       onSuccess: (response) => {
         notifySuccess(response.data.message);
-        setFormValues(response.data.data);
+        dataRefetch();
       },
       onError: (errors) => {
         notifyError(errors.response.data.message);
@@ -333,7 +333,7 @@ const ChargeManagement = () => {
                           <button
                             type="button"
                             onClick={() => {
-                              // chargeManageMentGetMutate();
+                              setFormValues(chargeManagementData);
                             }}
                             className="btn btn-danger"
                           >
