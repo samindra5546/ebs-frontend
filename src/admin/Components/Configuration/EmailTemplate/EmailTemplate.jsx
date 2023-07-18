@@ -10,15 +10,24 @@ import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 import EmailTemplateTable from "./EmailTemplateTable";
+import CEditor from "../../Common/CEditor";
 
 const EmailTemplate = () => {
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
+  const mailOption = [
+    { id: 1, name: "[Name]" },
+    { id: 2, name: "[FullName]" },
+    { id: 3, name: "[ContactNumber]" },
+  ];
+
+  const [mailFormatVal, setMailFormatVal] = useState("");
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [searchParam, setSearchParam] = useState("");
   const [currencyUpdate, setCurrencyUpdate] = useState("");
+  console.log(mailFormatVal);
 
   //getting currency data
   const {
@@ -228,7 +237,7 @@ const EmailTemplate = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <textarea
+                          {/* <textarea
                             className="form-txtarea form-control"
                             id="val-body"
                             name="val-body"
@@ -241,19 +250,24 @@ const EmailTemplate = () => {
                             <p className="text-danger m-0">
                               {errors.body?.message}
                             </p>
-                          )}
+                          )} */}
+                          <CEditor
+                            mailFormatVal={mailFormatVal}
+                            setMailFormatVal={setMailFormatVal}
+                          />
                         </div>
                         <div className="col-lg-2">
                           <select
                             className="form-select"
                             id="val-receiverId"
                             name="receiverId"
-                            {...register("receiverId")}
+                            // {...register("receiverId")}
+                            onChange={(e) => setMailFormatVal(e.target.value)}
                           >
                             <option value={""} hidden>
                               Please select one
                             </option>
-                            {countryData?.map(({ name = "", id = "" }) => (
+                            {mailOption?.map(({ name = "", id = "" }) => (
                               <option value={id} key={id}>
                                 {name}
                               </option>
