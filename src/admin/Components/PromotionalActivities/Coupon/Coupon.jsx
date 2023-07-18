@@ -1,8 +1,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
-import { Table } from "react-bootstrap";
-import { useFieldArray, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import TableSearchBar from "../../Common/TableSearchBar";
@@ -124,11 +123,6 @@ const Coupon = () => {
     defaultValues: {
       couponPaymentMethods: [{ paymentMethodId: "" }],
     },
-  });
-
-  const { fields, append, remove } = useFieldArray({
-    control,
-    name: "couponPaymentMethods",
   });
 
   // form submit handler
@@ -423,58 +417,12 @@ const Coupon = () => {
 
                     <hr />
                     <div>
-                      <Table>
-                        <thead>
-                          <th>Payment method </th>
-                          <th>Payment method </th>
-                          <th>Brand Type</th>
-                          <th>Card Type</th>
-                          <th
-                            style={{
-                              width: "5%",
-                            }}
-                          >
-                            <div>
-                              <button
-                                type="button"
-                                className="btn btn-success"
-                                onClick={() => append({})}
-                              >
-                                + Add
-                              </button>
-                            </div>
-                          </th>
-                        </thead>
-                        <tbody>
-                          {fields?.map((item, index) => {
-                            return (
-                              <PaymentTable
-                                key={index}
-                                index={index}
-                                control={control}
-                                remove={remove}
-                                watch={watch}
-                                setValue={setValue}
-                              />
-                            );
-                          })}
-                        </tbody>
-                      </Table>
+                      <PaymentTable
+                        control={control}
+                        watch={watch}
+                        setValue={setValue}
+                      />
                     </div>
-                    {/* <div className="row mb-2 justify-content-between g-4">
-                      {fields.map((field, index) => (
-                        <div className="col-xl-6" key={index}>
-                          <CouponPaymentMethod
-                            key={field.id}
-                            index={index}
-                            control={control}
-                            remove={remove}
-                            watch={watch}
-                            setValue={setValue}
-                          />
-                        </div>
-                      ))}
-                    </div> */}
 
                     <div className="col-xl-12">
                       <div className="form-group mb-3  gap-2">

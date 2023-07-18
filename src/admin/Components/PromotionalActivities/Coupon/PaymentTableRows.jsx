@@ -1,0 +1,174 @@
+import { useQuery } from "@tanstack/react-query";
+import React from "react";
+import { Controller } from "react-hook-form";
+
+const PaymentTableRows = ({ index, control, remove, watch, setValue }) => {
+  //.........getting  payment Method Type details data.........//
+  const { data: { data: paymentMethodTypeDetails = {} } = {} } = useQuery(
+    [
+      `/api/PaymentMethod/Get/${watch(
+        `couponPaymentMethods.${index}.paymentMethodId`
+      )}`,
+    ],
+    {
+      cacheTime: 0,
+      enabled: !!watch(`couponPaymentMethods.${index}.paymentMethodId`),
+      onSuccess: ({ data }) => {
+        setValue(`couponPaymentMethods.${index}.isCardType`, data?.isCard);
+      },
+    }
+  );
+
+  //.........getting  payment Method Type data.........//
+  const { data: { data: paymentMethodTypeData = [] } = {} } = useQuery([
+    "/api/PaymentMethod/DropdownForPaymentMethods",
+  ]);
+
+  //.........getting  payment Method card information data.........//
+  const { data: { data: paymentMethodCardInforData = [] } = {} } = useQuery(
+    [
+      `/api/PaymentMethodCardInformation/DropdownForPaymentMethods?paymentMethodId=${watch(
+        `couponPaymentMethods.${index}.paymentMethodId`
+      )}`,
+    ],
+    { cacheTime: 0, enabled: !!paymentMethodTypeDetails?.isCard }
+  );
+
+  //.........getting brandType data.........//
+  const { data: { data: brandType = [] } = {} } = useQuery(
+    ["/api/CommonDropdown/DropdownForBrandTypes"],
+    { cacheTime: 0, enabled: !!paymentMethodTypeDetails?.isCard }
+  );
+
+  //.........getting cardType data.........//
+  const { data: { data: cardType = [] } = {} } = useQuery(
+    ["/api/CommonDropdown/DropdownForCardTypes"],
+    { cacheTime: 0, enabled: !!paymentMethodTypeDetails?.isCard }
+  );
+  return (
+    <tr key={index}>
+      <td>
+        <Controller
+          control={control}
+          name={`couponPaymentMethods.${index}.paymentMethodId`}
+          render={({ field, fieldState: { error } }) => (
+            <>
+              <select
+                className="form-select"
+                id="val-payment-method-id"
+                name="paymentMethodId"
+                {...field}
+              >
+                <option value={""} hidden>
+                  Select one
+                </option>
+                {paymentMethodTypeData?.map(({ name = "", id = "" }) => (
+                  <option value={id} key={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+
+              {error && <p className="text-danger m-0">{error?.message}</p>}
+            </>
+          )}
+        />
+      </td>
+      <td>
+        <Controller
+          control={control}
+          name={`couponPaymentMethods.${index}.paymentMethodCardInformationId`}
+          render={({ field, fieldState: { error } }) => (
+            <>
+              <select
+                className="form-select"
+                id="val-payment-method-card-id"
+                disabled={!paymentMethodTypeDetails?.isCard}
+                name="paymentMethodCardInformationId"
+                {...field}
+              >
+                <option value={""} hidden>
+                  Select one
+                </option>
+                {paymentMethodCardInforData?.map(({ name = "", id = "" }) => (
+                  <option value={id} key={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+
+              {error && <p className="text-danger m-0">{error?.message}</p>}
+            </>
+          )}
+        />
+      </td>
+      <td>
+        <Controller
+          control={control}
+          name={`couponPaymentMethods.${index}.brandType`}
+          render={({ field, fieldState: { error } }) => (
+            <>
+              <select
+                className="form-select"
+                disabled={!paymentMethodTypeDetails?.isCard}
+                id="val-brand-type-id"
+                name="brandType"
+                {...field}
+              >
+                <option value={""} hidden>
+                  Select one
+                </option>
+                {brandType?.map(({ name = "", id = "" }) => (
+                  <option value={id} key={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+
+              {error && <p className="text-danger m-0">{error?.message}</p>}
+            </>
+          )}
+        />
+      </td>
+      <td>
+        <Controller
+          control={control}
+          name={`couponPaymentMethods.${index}.cardType`}
+          render={({ field, fieldState: { error } }) => (
+            <>
+              <select
+                className="form-select"
+                disabled={!paymentMethodTypeDetails?.isCard}
+                id="val-card-type-id"
+                name="cardType"
+                {...field}
+              >
+                <option value={""} hidden>
+                  Select one
+                </option>
+                {cardType?.map(({ name = "", id = "" }) => (
+                  <option value={id} key={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+
+              {error && <p className="text-danger m-0">{error?.message}</p>}
+            </>
+          )}
+        />
+      </td>
+      <td className="text-center">
+        <button
+          className="btn btn-danger"
+          disabled={index === 0}
+          onClick={() => remove(index)}
+        >
+          <i className="fa fa-trash"></i>
+        </button>
+      </td>
+    </tr>
+  );
+};
+
+export default PaymentTableRows;
