@@ -1,16 +1,19 @@
+import { useMutation } from "@tanstack/react-query";
 import React, { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import TripDetailsInputs from "../../Common/TripDetailsInputs";
 import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
 import PageTitle from "../../SharedLayouts/PageTitle";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import DynamicMarkupInputExtras from "./DynamicMarkupInputExtras";
 
 const DynamicMarkup = () => {
   const [searchParam, setSearchParam] = useState("");
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
-  const [bookingRestrictionUpdateId, setBookingRestrictionUpdateId] =
-    useState(null);
+  const [markupForUpdate, setMarkupForUpdate] = useState(null);
 
   // page and size for pagination
   const [page, setPage] = useState(1);
@@ -22,6 +25,19 @@ const DynamicMarkup = () => {
     return !!activeFields[fieldName];
   };
 
+  const { mutate: markupSubmission, isLoading: isMarkupSubmissionLoading } =
+    useMutation(
+      (payload) => globalAxiosInstance.post("/api/DynamicMarkup/Add", payload),
+      {
+        onSuccess: (response) => {
+          notifySuccess(response.data.message);
+          //   refetchAllRestrictions();
+          handleReset();
+        },
+        onError: handleOnErrorValidationMessage,
+      }
+    );
+
   const toggleActiveField = (fieldName, value = null) => {
     setActiveFields((prev) => ({
       ...prev,
@@ -30,6 +46,25 @@ const DynamicMarkup = () => {
   };
 
   const { control, handleSubmit, reset, setValue, setFocus } = useForm();
+
+  const handleFormSubmit = (data) => {
+    if (markupForUpdate?.id) {
+      //   restrictionUpdate(data);
+    } else {
+      markupSubmission(data);
+    }
+  };
+
+  const handleReset = (clearForm = true) => {
+    if (clearForm) {
+      reset();
+      setActiveFields({});
+      setMarkupForUpdate(null);
+    } else {
+      setFormValues();
+    }
+  };
+
   return (
     <div>
       <PageTitle motherMenu="Supplier Management" activeMenu="Dynamic Markup" />
@@ -39,7 +74,7 @@ const DynamicMarkup = () => {
           <h4 className="card-title">Add Dynamic Markup</h4>
         </div>
         <div className="card-body">
-          <form onSubmit={handleSubmit(console.log)}>
+          <form onSubmit={handleSubmit(handleFormSubmit)}>
             <div className="form-validation">
               {/* Name */}
               <div className="form-group mb-3 row">
@@ -90,28 +125,24 @@ const DynamicMarkup = () => {
 
               {/* actions */}
               <div className="form-group mb-3 row gap-2">
-                {/* <div className="col-lg-10 ms-auto d-flex gap-1">
+                <div className="col-lg-10 ms-auto d-flex gap-1">
                   <button
                     type="submit"
                     className="btn btn-primary"
-                    disabled={
-                      restrictionSubmissionLoading || restrictionUpdateLoading
-                    }
+                    disabled={isMarkupSubmissionLoading}
                   >
-                    {restrictionSubmissionLoading || restrictionUpdateLoading
+                    {isMarkupSubmissionLoading
                       ? "Loading..."
-                      : bookingRestrictionForUpdate?.id
+                      : markupForUpdate?.id
                       ? "Update"
                       : "Add"}
                   </button>
-                  {!!bookingRestrictionForUpdate?.id && (
+                  {!!markupForUpdate?.id && (
                     <button
                       type="button"
                       className="btn btn-info"
                       onClick={() =>
-                        handleReset(
-                          bookingRestrictionForUpdate?.id ? false : true
-                        )
+                        handleReset(markupForUpdate?.id ? false : true)
                       }
                     >
                       Reset
@@ -122,9 +153,9 @@ const DynamicMarkup = () => {
                     className="btn btn-danger"
                     onClick={() => handleReset(true)}
                   >
-                    {bookingRestrictionForUpdate?.id ? "Cancel" : "Reset"}
+                    {markupForUpdate?.id ? "Cancel" : "Reset"}
                   </button>
-                </div> */}
+                </div>
               </div>
             </div>
           </form>

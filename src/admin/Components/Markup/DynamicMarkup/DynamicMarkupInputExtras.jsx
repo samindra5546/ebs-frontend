@@ -19,6 +19,7 @@ const DynamicMarkupInputExtras = ({ control }) => {
             <Controller
               control={control}
               name="markupType"
+              defaultValue={""}
               rules={{
                 required: {
                   value: true,
@@ -62,6 +63,7 @@ const DynamicMarkupInputExtras = ({ control }) => {
             <Controller
               control={control}
               name="markupValue"
+              defaultValue={""}
               rules={{
                 required: {
                   value: true,
@@ -72,7 +74,7 @@ const DynamicMarkupInputExtras = ({ control }) => {
                 return (
                   <>
                     <input
-                      type="text"
+                      type="number"
                       className="form-control"
                       id="val-markupValue"
                       placeholder="Enter markup amount"
@@ -100,6 +102,7 @@ const DynamicMarkupInputExtras = ({ control }) => {
             <Controller
               control={control}
               name="discountType"
+              defaultValue={""}
               rules={{
                 required: {
                   value: true,
@@ -146,6 +149,7 @@ const DynamicMarkupInputExtras = ({ control }) => {
             <Controller
               control={control}
               name="discountValue"
+              defaultValue={""}
               rules={{
                 required: {
                   value: true,
