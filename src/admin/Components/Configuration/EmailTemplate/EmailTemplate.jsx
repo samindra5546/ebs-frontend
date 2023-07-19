@@ -17,26 +17,25 @@ const EmailTemplate = () => {
   const inputFormRef = useRef(null);
 
   const mailOption = [
-    { id: 1, name: "[Name]" },
-    { id: 2, name: "[FullName]" },
-    { id: 3, name: "[ContactNumber]" },
+    { id: 1, name: "{{Name}}" },
+    { id: 2, name: "{{FullName}}" },
+    { id: 3, name: "{{ContactNumber}}" },
   ];
-
+  const [editorData, setEditorData] = useState("");
   const [mailFormatVal, setMailFormatVal] = useState("");
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [searchParam, setSearchParam] = useState("");
   const [currencyUpdate, setCurrencyUpdate] = useState("");
-  console.log(mailFormatVal);
 
-  //getting currency data
+  //getting email template data
   const {
     refetch,
-    isLoading: currencyDataLoading,
-    data: { data: currencyData = {} } = {},
+    isLoading: emailTemplateDataLoading,
+    data: { data: emailTemplateData = {} } = {},
   } = useQuery(
     [
-      `/api/Currency/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/EmailTemplate/GetAll?Subject=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onError: ({ response }) => {
@@ -45,29 +44,66 @@ const EmailTemplate = () => {
     }
   );
 
-  //getting currency data
-  const { data: { data: countryData = [] } = {} } = useQuery(
-    ["/api/Country/DropdownForCountries"],
-    {
-      refetchOnMount: false,
-      refetchOnReconnect: false,
-      refetchOnWindowFocus: false,
-    }
+  //getting notification Area data
+  const { data: { data: notificationAreaData = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForNotificationArea",
+  ]);
+  //getting notification receiver data
+  const { data: { data: notificationReceiverAreaData = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForNotificationReceiver",
+  ]);
+  //getting notification option data
+  const { data: { data: notificationOptionData = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForNotificationData",
+  ]);
+
+  const notificationAreaIds = notificationAreaData.map((item) => `${item.id}`);
+  const notificationOptionIds = notificationOptionData.map(
+    (item) => `${item.id}`
   );
+  // Currency validation schema
+  const currencySchema = yup
+    .object({
+      notificationAreaId: yup
+        .mixed()
+        .required("Notification area is required")
+        .oneOf(notificationAreaIds ?? [], "Notification area is required"),
+      notificationReceiverId: yup
+        .mixed()
+        .required("Select one receiver type")
+        .oneOf(notificationOptionIds ?? [], "Notification area is required"),
+      subject: yup.string().required("Subject is required"),
+      // body: yup.string().required("Subject is required"),
+    })
+    .required();
+
+  // Module submit form
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    setFocus,
+    reset,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(currencySchema),
+  });
 
   // Add Mutation
-  const { mutate: addCurrencyMutation, isLoading: addCurrencyLoading } =
-    useMutation(
-      (payload) => globalAxiosInstance.post("/api/Currency/Add", payload),
-      {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
-          refetch();
-          reset();
-        },
-        onError: handleOnErrorValidationMessage,
-      }
-    );
+  const {
+    mutate: addEmailTemplateMutation,
+    isLoading: addEmailTemplateLoading,
+  } = useMutation(
+    (payload) => globalAxiosInstance.post("/api/EmailTemplate/Add", payload),
+    {
+      onSuccess: (response) => {
+        notifySuccess(response.data.message);
+        refetch();
+        reset();
+      },
+      onError: handleOnErrorValidationMessage,
+    }
+  );
 
   // Update Mutation
   const { mutate: updateCurrencyMutation, isLoading: updateCurrencyLoading } =
@@ -84,41 +120,10 @@ const EmailTemplate = () => {
       }
     );
 
-  // Currency validation schema
-  const currencySchema = yup
-    .object({
-      name: yup
-        .string()
-        .required("Name is required")
-        .max(200, "Name should not be more than 200 characters"),
-      countryId: yup.string().required("Country is required"),
-      code: yup
-        .string()
-        .required("Code is required")
-        .max(50, "Code should not be more than 50 characters"),
-      symbol: yup
-        .string()
-        .required("Symbol is required")
-        .max(20, "Symbol should not be more than 20 characters"),
-      isActive: yup.boolean().required("Status is required"),
-    })
-    .required();
-
-  // Module submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    formState: { errors },
-  } = useForm({
-    resolver: yupResolver(currencySchema),
-  });
-
   const formSubmitHandler = (data) => {
+    console.log(data);
     if (!currencyUpdate?.id) {
-      addCurrencyMutation({ ...data });
+      addEmailTemplateMutation({ ...data, body: editorData });
     } else {
       updateCurrencyMutation({
         ...currencyUpdate,
@@ -145,6 +150,22 @@ const EmailTemplate = () => {
       behavior: "smooth",
       top: inputFormRef.current?.offsetTop - 100,
     });
+  };
+
+  const handleCopy = async (text) => {
+    try {
+      const textToCopy = text;
+      // await navigator.clipboard.writeText(textToCopy);
+      setMailFormatVal(textToCopy);
+      let insertIndex = editorData.length - 4;
+      let modifiedString =
+        editorData.slice(0, insertIndex) +
+        textToCopy +
+        editorData.slice(insertIndex);
+      setEditorData(modifiedString);
+    } catch (error) {
+      console.error("Failed to copy text:", error);
+    }
   };
 
   return (
@@ -188,15 +209,51 @@ const EmailTemplate = () => {
                             <option value={""} hidden>
                               Please select one
                             </option>
-                            {countryData?.map(({ name = "", id = "" }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
+                            {notificationAreaData?.map(
+                              ({ name = "", id = "" }) => (
+                                <option value={id} key={id}>
+                                  {name}
+                                </option>
+                              )
+                            )}
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
                               {errors?.notificationAreaId?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* Receiver  input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-receiverId"
+                        >
+                          Receiver
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <select
+                            className="form-select"
+                            id="val-receiverId"
+                            name="notificationReceiverId"
+                            {...register("notificationReceiverId")}
+                          >
+                            <option value={""} hidden>
+                              Please select one
+                            </option>
+                            {notificationReceiverAreaData?.map(
+                              ({ name = "", id = "" }) => (
+                                <option value={id} key={id}>
+                                  {name}
+                                </option>
+                              )
+                            )}
+                          </select>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors?.notificationReceiverId?.message}
                             </p>
                           )}
                         </div>
@@ -215,7 +272,7 @@ const EmailTemplate = () => {
                             type="text"
                             className="form-control"
                             id="val-subject"
-                            name="val-subject"
+                            name="subject"
                             placeholder="Enter email subject"
                             maxLength={200}
                             {...register("subject")}
@@ -227,6 +284,7 @@ const EmailTemplate = () => {
                           )}
                         </div>
                       </div>
+
                       {/* Body input */}
                       <div className="form-group mb-3 row">
                         <label
@@ -237,23 +295,12 @@ const EmailTemplate = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          {/* <textarea
-                            className="form-txtarea form-control"
-                            id="val-body"
-                            name="val-body"
-                            rows="5"
-                            placeholder="Write message...."
-                            {...register("body")}
-                          ></textarea>
-
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.body?.message}
-                            </p>
-                          )} */}
                           <CEditor
                             mailFormatVal={mailFormatVal}
                             setMailFormatVal={setMailFormatVal}
+                            editorData={editorData}
+                            setEditorData={setEditorData}
+                            {...register("body")}
                           />
                         </div>
                         <div className="col-lg-2">
@@ -261,56 +308,19 @@ const EmailTemplate = () => {
                             className="form-select"
                             id="val-receiverId"
                             name="receiverId"
-                            // {...register("receiverId")}
-                            onChange={(e) => setMailFormatVal(e.target.value)}
+                            onChange={(e) => handleCopy(e.target.value)}
                           >
                             <option value={""} hidden>
                               Please select one
                             </option>
-                            {mailOption?.map(({ name = "", id = "" }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
+                            {notificationOptionData?.map(
+                              ({ name = "", id = "" }) => (
+                                <option value={name} key={id}>
+                                  {name}
+                                </option>
+                              )
+                            )}
                           </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors?.receiverId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Receiver  input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-receiverId"
-                        >
-                          Receiver
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-receiverId"
-                            name="receiverId"
-                            {...register("receiverId")}
-                          >
-                            <option value={""} hidden>
-                              Please select one
-                            </option>
-                            {countryData?.map(({ name = "", id = "" }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors?.receiverId?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
 
@@ -321,9 +331,9 @@ const EmailTemplate = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={addCurrencyLoading}
+                              disabled={addEmailTemplateLoading}
                             >
-                              {addCurrencyLoading ? `Saving...` : "Save"}
+                              {addEmailTemplateLoading ? `Saving...` : "Save"}
                             </button>
                           ) : (
                             <button
@@ -377,8 +387,8 @@ const EmailTemplate = () => {
             </div>
             <div className="card-body">
               <EmailTemplateTable
-                data={currencyData}
-                dataLoading={currencyDataLoading}
+                data={emailTemplateData}
+                dataLoading={emailTemplateDataLoading}
                 page={page}
                 setPage={setPage}
                 size={size}

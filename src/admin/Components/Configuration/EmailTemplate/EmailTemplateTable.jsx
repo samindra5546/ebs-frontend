@@ -23,7 +23,7 @@ const EmailTemplateTable = ({
 }) => {
   const [currencyId, setCurrencyId] = useState("");
 
-  // service Delete mutation
+  // Email Template Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
     () => globalAxiosInstance.delete(`/api/Currency/Delete/${currencyId}`),
     {
@@ -76,33 +76,20 @@ const EmailTemplateTable = ({
               data?.data?.map((item, idx) => {
                 const {
                   id = "",
-                  name = "",
-                  countryName = "",
-                  code = "",
-                  symbol = "",
-                  isActive = false,
+                  notificationAreaName = "",
+                  subject = "",
+                  body = "",
+                  notificationReceiverName = "",
                 } = item;
                 return (
                   <tr key={idx}>
                     <th className="text-center">
                       {(page - 1) * size + (idx + 1)}
                     </th>
-                    <td>{name}</td>
-                    <td>{countryName}</td>
-                    <td>{code}</td>
-                    <td>
-                      {isActive ? (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i>{" "}
-                          Active
-                        </div>
-                      ) : (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i>{" "}
-                          Inactive
-                        </div>
-                      )}
-                    </td>
+                    <td>{notificationAreaName}</td>
+                    <td>{subject}</td>
+                    <td>{body}</td>
+                    <td>{notificationReceiverName}</td>
 
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
