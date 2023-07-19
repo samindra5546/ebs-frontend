@@ -86,8 +86,8 @@ const Roles = lazy(() => import("./admin/Components/Security/Roles"));
 const Users = lazy(() => import("./admin/Components/Security/Users/Users"));
 const Modules = lazy(() => import("./admin/Components/Security/Modules"));
 const Services = lazy(() => import("./admin/Components/Security/Services"));
-const NotificationArea = lazy(() =>
-  import("./admin/Components/Notification/NotificationArea")
+const NotificationSetup = lazy(() =>
+  import("./admin/Components/Notification/NotificationSetup")
 );
 
 // configuration module
@@ -245,8 +245,8 @@ const MainApp = () => {
               element: <BookingRestrictions />,
             },
             {
-              path: "notification-area",
-              element: <NotificationArea />,
+              path: "notification-setup",
+              element: <NotificationSetup />,
             },
             {
               path: "charge-management",

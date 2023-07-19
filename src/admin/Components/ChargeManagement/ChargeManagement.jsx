@@ -343,6 +343,8 @@ const ChargeManagement = () => {
                           >
                             {chargeManagementAddUpdateLoading
                               ? `Updating...`
+                              : chargeManagementData?.id === undefined
+                              ? "Add"
                               : "Update"}
                           </button>
                           <button
