@@ -18,7 +18,7 @@ const BookingRestrictions = () => {
 
   // page and size for pagination
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(20);
+  const [size, setSize] = useState(10);
   const [activeFields, setActiveFields] = useState({});
 
   const isFieldActive = (fieldName) => {
