@@ -19,6 +19,7 @@ const BookingRestrictions = () => {
   // page and size for pagination
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
+
   const [activeFields, setActiveFields] = useState({});
 
   const isFieldActive = (fieldName) => {
@@ -32,7 +33,7 @@ const BookingRestrictions = () => {
     }));
   };
 
-  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm();
+  const { control, handleSubmit, reset, setValue, setFocus } = useForm();
 
   const {
     refetch: refetchAllRestrictions,
@@ -50,18 +51,42 @@ const BookingRestrictions = () => {
   );
 
   const setFormValues = () => {
-    Object.entries(bookingRestrictionForUpdate).forEach(([key, value]) => {
-      if (Array.isArray(value) && !!value?.length) {
-        if (/origin|destination/i.test(key)) {
-          const strippedKey = key
-            .replace(/origin|destination/gi, "")
-            .toLowerCase();
-          toggleActiveField(`${strippedKey}-switch`, true);
-        } else {
-          toggleActiveField(`${key}-switch`, true);
-        }
-      }
-      setValue(key, value);
+    // check airlines flag
+    if (bookingRestrictionForUpdate?.airlineFlag !== "None") {
+      toggleActiveField("airline-switch", true);
+    }
+    // check trip type flag
+    if (!!bookingRestrictionForUpdate?.tripTypes?.length) {
+      toggleActiveField("tripTypes-switch", true);
+    }
+    // check cabin class flag
+    if (!!bookingRestrictionForUpdate?.cabinClasses?.length) {
+      toggleActiveField("cabinClasses-switch", true);
+    }
+    // check airport flag
+    if (
+      bookingRestrictionForUpdate?.originAirportFlag !== "None" ||
+      bookingRestrictionForUpdate?.destinationAirportFlag !== "None"
+    ) {
+      toggleActiveField("airport-switch", true);
+    }
+    // check city flag
+    if (
+      bookingRestrictionForUpdate?.originCityFlag !== "None" ||
+      bookingRestrictionForUpdate?.destinationCityFlag !== "None"
+    ) {
+      toggleActiveField("city-switch", true);
+    }
+    // check country flag
+    if (
+      bookingRestrictionForUpdate?.originCountryFlag !== "None" ||
+      bookingRestrictionForUpdate?.destinationCountryFlag !== "None"
+    ) {
+      toggleActiveField("country-switch", true);
+    }
+
+    Object.keys(bookingRestrictionForUpdate).forEach((key) => {
+      setValue(key, bookingRestrictionForUpdate[key]);
     });
 
     setFocus("name");
@@ -140,8 +165,8 @@ const BookingRestrictions = () => {
                 restrictionSubmissionLoading || restrictionUpdateLoading
               }
               control={control}
-              watch={watch}
               reset={handleReset}
+              setValue={setValue}
               toggleActiveField={toggleActiveField}
               isFieldActive={isFieldActive}
             />

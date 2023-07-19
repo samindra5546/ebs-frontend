@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { Controller } from "react-hook-form";
+import { useEffect } from "react";
+import { Controller, useWatch } from "react-hook-form";
 import Select from "react-select";
 import CustomConditionalSelector from "./CustomConditionalSelector";
 import SelectOptionsVirtualized from "./SelectOptionsVirtualized";
@@ -8,10 +9,46 @@ const TripDetailsInputs = ({
   control = {},
   submitLoading = false,
   reset = () => {},
-  watch = () => null,
+  setValue = () => {},
   isFieldActive = () => false,
   toggleActiveField = () => {},
 }) => {
+  const updateId = useWatch({
+    control,
+    name: "id",
+    defaultValue: null,
+  });
+  const watchFlags = useWatch({
+    control,
+    name: [
+      "airlineFlag",
+      "originAirportFlag",
+      "destinationAirportFlag",
+      "originCityFlag",
+      "destinationCityFlag",
+      "originCountryFlag",
+      "destinationCountryFlag",
+    ],
+  });
+
+  const fieldsForUpdateOnWatch = [
+    "airlines",
+    "originAirports",
+    "destinationAirports",
+    "originCities",
+    "destinationCities",
+    "originCountries",
+    "destinationCountries",
+  ];
+
+  useEffect(() => {
+    fieldsForUpdateOnWatch.forEach((field, index) => {
+      if (!!watchFlags[index] && /None|All/i.test(watchFlags[index])) {
+        setValue(field, []);
+      }
+    });
+  }, [watchFlags]);
+
   const { data: { data: supplierOptions = [] } = {} } = useQuery([
     "/api/Supplier/DropdownForSuppliers",
   ]);
@@ -53,12 +90,6 @@ const TripDetailsInputs = ({
           control={control}
           name="name"
           defaultValue={""}
-          rules={{
-            required: {
-              value: true,
-              message: "This field is required",
-            },
-          }}
           render={({ field, fieldState: { error } }) => (
             <div className="col-lg-8">
               <input
@@ -118,12 +149,12 @@ const TripDetailsInputs = ({
           <input
             className="form-check-input mb-2"
             type="checkbox"
-            name="airlines-switch"
-            id="airlines-switch"
-            checked={isFieldActive("airlines-switch")}
-            onChange={() => toggleActiveField("airlines-switch")}
+            name="airline-switch"
+            id="airline-switch"
+            checked={isFieldActive("airline-switch")}
+            onChange={() => toggleActiveField("airline-switch")}
           />
-          <label htmlFor="airlines-switch" className="mb-1">
+          <label htmlFor="airline-switch" className="mb-1">
             Airlines
           </label>
         </div>
@@ -133,7 +164,7 @@ const TripDetailsInputs = ({
             control={control}
             flagFieldName="airlineFlag"
             listFieldName="airlines"
-            isDisabled={!isFieldActive("airlines-switch")}
+            isDisabled={!isFieldActive("airline-switch")}
           />
         </div>
       </div>
@@ -232,8 +263,8 @@ const TripDetailsInputs = ({
             type="checkbox"
             name="airport-origin-destination-switch"
             id="airport-origin-destination-switch"
-            checked={isFieldActive("airports-switch")}
-            onChange={() => toggleActiveField("airports-switch")}
+            checked={isFieldActive("airport-switch")}
+            onChange={() => toggleActiveField("airport-switch")}
           />
           <label htmlFor="airport-origin-destination-switch" className="mb-1">
             Origin Airport - Destination Airport
@@ -250,7 +281,7 @@ const TripDetailsInputs = ({
                 control={control}
                 flagFieldName="originAirportFlag"
                 listFieldName="originAirports"
-                isDisabled={!isFieldActive("airports-switch")}
+                isDisabled={!isFieldActive("airport-switch")}
               />
             </div>
           </div>
@@ -264,7 +295,7 @@ const TripDetailsInputs = ({
                 control={control}
                 flagFieldName="destinationAirportFlag"
                 listFieldName="destinationAirports"
-                isDisabled={!isFieldActive("airports-switch")}
+                isDisabled={!isFieldActive("airport-switch")}
               />
             </div>
           </div>
@@ -279,8 +310,8 @@ const TripDetailsInputs = ({
             type="checkbox"
             name="city-origin-destination-switch"
             id="city-origin-destination-switch"
-            checked={isFieldActive("cities-switch")}
-            onChange={() => toggleActiveField("cities-switch")}
+            checked={isFieldActive("city-switch")}
+            onChange={() => toggleActiveField("city-switch")}
           />
           <label htmlFor="city-origin-destination-switch" className="mb-1">
             Origin City - Destination City
@@ -297,7 +328,7 @@ const TripDetailsInputs = ({
                 control={control}
                 flagFieldName="originCityFlag"
                 listFieldName="originCities"
-                isDisabled={!isFieldActive("cities-switch")}
+                isDisabled={!isFieldActive("city-switch")}
               />
             </div>
           </div>
@@ -311,7 +342,7 @@ const TripDetailsInputs = ({
                 control={control}
                 flagFieldName="destinationCityFlag"
                 listFieldName="destinationCities"
-                isDisabled={!isFieldActive("cities-switch")}
+                isDisabled={!isFieldActive("city-switch")}
               />
             </div>
           </div>
@@ -326,8 +357,8 @@ const TripDetailsInputs = ({
             type="checkbox"
             name="country-origin-destination-switch"
             id="country-origin-destination-switch"
-            checked={isFieldActive("countries-switch")}
-            onChange={() => toggleActiveField("countries-switch")}
+            checked={isFieldActive("country-switch")}
+            onChange={() => toggleActiveField("country-switch")}
           />
           <label htmlFor="country-origin-destination-switch" className="mb-1">
             Origin Country - Destination Country
@@ -344,7 +375,7 @@ const TripDetailsInputs = ({
                 control={control}
                 flagFieldName="originCountryFlag"
                 listFieldName="originCountries"
-                isDisabled={!isFieldActive("countries-switch")}
+                isDisabled={!isFieldActive("country-switch")}
               />
             </div>
           </div>
@@ -358,7 +389,7 @@ const TripDetailsInputs = ({
                 control={control}
                 flagFieldName="destinationCountryFlag"
                 listFieldName="destinationCountries"
-                isDisabled={!isFieldActive("countries-switch")}
+                isDisabled={!isFieldActive("country-switch")}
               />
             </div>
           </div>
@@ -478,9 +509,9 @@ const TripDetailsInputs = ({
             className="btn btn-primary"
             disabled={submitLoading}
           >
-            {submitLoading ? "Loading..." : watch("id") ? "Update" : "Add"}
+            {submitLoading ? "Loading..." : updateId ? "Update" : "Add"}
           </button>
-          {!!watch("id") && (
+          {!!updateId && (
             <button
               type="button"
               className="btn btn-info"
