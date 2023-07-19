@@ -7,17 +7,10 @@ import SelectOptionsVirtualized from "./SelectOptionsVirtualized";
 
 const TripDetailsInputs = ({
   control = {},
-  submitLoading = false,
-  reset = () => {},
   setValue = () => {},
   isFieldActive = () => false,
   toggleActiveField = () => {},
 }) => {
-  const updateId = useWatch({
-    control,
-    name: "id",
-    defaultValue: null,
-  });
   const watchFlags = useWatch({
     control,
     name: [
@@ -79,32 +72,6 @@ const TripDetailsInputs = ({
 
   return (
     <div className="form-validation">
-      {/* Name */}
-      <div className="form-group mb-3 row">
-        <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
-            Restriction Name
-          </label>
-        </div>
-        <Controller
-          control={control}
-          name="name"
-          defaultValue={""}
-          render={({ field, fieldState: { error } }) => (
-            <div className="col-lg-8">
-              <input
-                className="form-control"
-                id="val-name"
-                name="val-name"
-                placeholder="Enter Restriction Name"
-                {...field}
-              />
-              {error && <p className="text-danger m-0">{error?.message}</p>}
-            </div>
-          )}
-        />
-      </div>
-
       {/* suppliers */}
       <div className="form-group mb-3 row">
         <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
@@ -393,136 +360,6 @@ const TripDetailsInputs = ({
               />
             </div>
           </div>
-        </div>
-      </div>
-
-      <hr />
-
-      <div className="row">
-        <div className="col-lg-6">
-          <div className="form-group mb-3 row">
-            <div className="col-lg-4 col-form-label d-flex gap-2 align-items-start">
-              <label htmlFor="remarks-switch" className="mb-1 ms-4 ps-1">
-                Remarks
-              </label>
-            </div>
-            <div className="col-lg-8">
-              <Controller
-                control={control}
-                name="remarks"
-                defaultValue={""}
-                render={({ field }) => (
-                  <textarea
-                    className="form-txtarea form-control no-resize"
-                    id="val-remarks"
-                    name="val-remarks"
-                    rows="6"
-                    placeholder="Enter remarks"
-                    {...field}
-                  />
-                )}
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="col-xl-6">
-          <div className="form-group mb-3 row">
-            <label className="col-lg-4 col-form-label" htmlFor="val-validFrom">
-              Valid From
-              <span className="text-danger">&nbsp;*</span>
-            </label>
-            <div className="col-lg-6">
-              <Controller
-                control={control}
-                name="validFrom"
-                defaultValue={new Date().toISOString().slice(0, 16)}
-                render={({ field }) => (
-                  <input
-                    id="val-validFrom"
-                    type="datetime-local"
-                    className="form-control"
-                    {...field}
-                  />
-                )}
-              />
-            </div>
-          </div>
-
-          <div className="form-group mb-3 row">
-            <label className="col-lg-4 col-form-label" htmlFor="val-validTo">
-              Valid To
-              <span className="text-danger">&nbsp;*</span>
-            </label>
-            <div className="col-lg-6">
-              <Controller
-                control={control}
-                name="validTo"
-                defaultValue={new Date().toISOString().slice(0, 16)}
-                render={({ field }) => (
-                  <input
-                    id="val-validTo"
-                    type="datetime-local"
-                    className="form-control"
-                    {...field}
-                  />
-                )}
-              />
-            </div>
-          </div>
-
-          <div className="form-group mb-3 row">
-            <label className="col-lg-4 col-form-label" htmlFor="isActive">
-              Status
-            </label>
-            <div className="col-lg-6">
-              <div className="form-check form-switch">
-                <Controller
-                  control={control}
-                  name="isActive"
-                  defaultValue={true}
-                  render={({ field }) => (
-                    <input
-                      className="form-check-input"
-                      type="checkbox"
-                      role="switch"
-                      id="isActive"
-                      checked={field.value}
-                      {...field}
-                    />
-                  )}
-                />
-                <label className="form-check-label" htmlFor="isActive">
-                  Is Active
-                </label>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* actions */}
-      <div className="form-group mb-3 row gap-2">
-        <div className="col-lg-10 ms-auto d-flex gap-1">
-          <button
-            type="submit"
-            className="btn btn-primary"
-            disabled={submitLoading}
-          >
-            {submitLoading ? "Loading..." : updateId ? "Update" : "Add"}
-          </button>
-          {!!updateId && (
-            <button
-              type="button"
-              className="btn btn-info"
-              onClick={() => reset(false)}
-            >
-              Reset
-            </button>
-          )}
-          <button type="button" className="btn btn-danger" onClick={reset}>
-            Clear
-          </button>
         </div>
       </div>
     </div>

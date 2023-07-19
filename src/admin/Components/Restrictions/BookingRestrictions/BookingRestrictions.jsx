@@ -1,10 +1,11 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import TableSearchBar from "../../Common/TableSearchBar";
 import TripDetailsInputs from "../../Common/TripDetailsInputs";
+import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 import BookingRestrictionsTable from "./BookingRestrictionsTable";
@@ -160,16 +161,92 @@ const BookingRestrictions = () => {
         </div>
         <div className="card-body">
           <form onSubmit={handleSubmit(handleFormSubmit)}>
-            <TripDetailsInputs
-              submitLoading={
-                restrictionSubmissionLoading || restrictionUpdateLoading
-              }
-              control={control}
-              reset={handleReset}
-              setValue={setValue}
-              toggleActiveField={toggleActiveField}
-              isFieldActive={isFieldActive}
-            />
+            <div className="form-validation">
+              {/* Name */}
+              <div className="form-group mb-3 row">
+                <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
+                  <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
+                    Restriction Name
+                  </label>
+                </div>
+                <Controller
+                  control={control}
+                  name="name"
+                  defaultValue={""}
+                  rules={{
+                    required: {
+                      value: true,
+                      message: "Restriction Name is required",
+                    },
+                  }}
+                  render={({ field, fieldState: { error } }) => (
+                    <div className="col-lg-8">
+                      <input
+                        className="form-control"
+                        id="val-name"
+                        name="val-name"
+                        placeholder="Enter Restriction Name"
+                        {...field}
+                      />
+                      {error && (
+                        <p className="text-danger m-0">{error?.message}</p>
+                      )}
+                    </div>
+                  )}
+                />
+              </div>
+
+              <TripDetailsInputs
+                control={control}
+                reset={handleReset}
+                setValue={setValue}
+                toggleActiveField={toggleActiveField}
+                isFieldActive={isFieldActive}
+              />
+
+              <hr />
+
+              <TripDetailsRemarksStatus control={control} />
+
+              {/* actions */}
+              <div className="form-group mb-3 row gap-2">
+                <div className="col-lg-10 ms-auto d-flex gap-1">
+                  <button
+                    type="submit"
+                    className="btn btn-primary"
+                    disabled={
+                      restrictionSubmissionLoading || restrictionUpdateLoading
+                    }
+                  >
+                    {restrictionSubmissionLoading || restrictionUpdateLoading
+                      ? "Loading..."
+                      : bookingRestrictionForUpdate?.id
+                      ? "Update"
+                      : "Add"}
+                  </button>
+                  {!!bookingRestrictionForUpdate?.id && (
+                    <button
+                      type="button"
+                      className="btn btn-info"
+                      onClick={() =>
+                        handleReset(
+                          bookingRestrictionForUpdate?.id ? false : true
+                        )
+                      }
+                    >
+                      Reset
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="btn btn-danger"
+                    onClick={() => handleReset(true)}
+                  >
+                    {bookingRestrictionForUpdate?.id ? "Cancel" : "Reset"}
+                  </button>
+                </div>
+              </div>
+            </div>
           </form>
         </div>
       </div>
