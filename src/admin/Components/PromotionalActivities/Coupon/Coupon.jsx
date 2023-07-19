@@ -12,8 +12,7 @@ import PaymentTable from "./PaymentTable";
 
 const Coupon = () => {
   // coupon id setup
-  const [couponId, setCouponId] = useState("");
-  const [couponLoading, setCouponLoading] = useState("");
+  const [couponForUpdate, setCouponForUpdate] = useState({});
 
   //   coupon code for search
   const [searchParam, setSearchParam] = useState("");
@@ -33,32 +32,6 @@ const Coupon = () => {
   } = useQuery([
     `/api/Coupon/GetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}`,
   ]);
-
-  //getting single coupon data
-  const {
-    refetch: singleCouponRefetch,
-    isLoading: singleCouponLoading,
-    data: { data: singleCouponData = {} } = {},
-  } = useQuery([`/api/Coupon/Get/${couponId}`, couponId], {
-    enabled: !!couponId,
-    onSuccess: (data) => {
-      console.log(data);
-      setFocus("code");
-      setValue("code", data.data.code);
-      setValue("discountType", `${data.data.discountType}`);
-      setValue("discountValue", parseInt(data.data.discountValue));
-      setValue("isActive", data.data.isActive);
-      setValue("isApplyWithSpecialCoupon", data.data.isApplyWithSpecialCoupon);
-      setValue("validFrom", data.data.validFrom);
-      setValue("validTo", data.data.validTo);
-      setValue("validTo", data.data.validTo);
-      setValue("description", data.data.description);
-      setValue("couponPaymentMethods", data.data.couponPaymentMethods);
-      setTimeout(() => {
-        setValue("couponPaymentMethods", data.data.couponPaymentMethods);
-      }, 3000);
-    },
-  });
 
   //.........getting discount Type data.........//
   const { data: { data: discountTypeData = [] } = {} } = useQuery([
@@ -127,14 +100,10 @@ const Coupon = () => {
 
   // form submit handler
   const onSubmit = (data) => {
-    console.log(data);
-    if (!couponId) {
+    if (!couponForUpdate?.id) {
       couponCreateMutate(data);
     } else {
-      updateCouponMutation({
-        id: couponId,
-        ...data,
-      });
+      updateCouponMutation(data);
     }
   };
 
@@ -165,7 +134,7 @@ const Coupon = () => {
       {
         onSuccess: ({ data }) => {
           notifySuccess(data.message);
-          setCouponId(null);
+          setCouponForUpdate({});
           refetch();
           reset();
         },
@@ -180,8 +149,30 @@ const Coupon = () => {
       }
     );
 
-  const couponUpdateHandler = (id) => {
-    setCouponId(id);
+  const setFormValues = (data) => {
+    setFocus("code");
+    setValue("id", data?.id);
+    setValue("code", data.code);
+    setValue("discountType", `${data.discountType}`);
+    setValue("discountValue", parseInt(data.discountValue));
+    setValue("isActive", data.isActive);
+    // setValue("isApplyWithSpecialCoupon", data.isApplyWithSpecialCoupon);
+    setValue("validFrom", data.validFrom);
+    setValue("validTo", data.validTo);
+    setValue("validTo", data.validTo);
+    setValue("description", data.description);
+    setValue("couponPaymentMethods", data.couponPaymentMethods);
+
+    setTimeout(() => {
+      setValue("couponPaymentMethods", data.couponPaymentMethods);
+    }, 3000);
+  };
+
+  const couponUpdateHandler = (row) => {
+    console.log(row);
+    setCouponForUpdate(row);
+    setFormValues(row);
+
     setFocus("code");
     window.scrollTo({
       behavior: "smooth",
@@ -198,7 +189,7 @@ const Coupon = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {couponId ? "Update" : "Create"} Coupon
+                {couponForUpdate?.id ? "Update" : "Create"} Coupon
               </h4>
             </div>
             <div className="card-body">
@@ -316,7 +307,7 @@ const Coupon = () => {
                         </div>
                       </div>
                       {/* Is Apply With Special Coupon  input */}
-                      <div className="form-group mb-3 row">
+                      {/* <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="isApplyWithSpecialCoupon"
@@ -339,7 +330,7 @@ const Coupon = () => {
                             </label>
                           </div>
                         </div>
-                      </div>
+                      </div> */}
                     </div>
                     <div className="col-xl-6">
                       {/* valid from input */}
@@ -427,13 +418,13 @@ const Coupon = () => {
                     <div className="col-xl-12">
                       <div className="form-group mb-3  gap-2">
                         <div className="ms-auto d-flex gap-1">
-                          {!couponId ? (
+                          {!couponForUpdate?.id ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={couponLoading}
+                              disabled={couponCreateLoading}
                             >
-                              {couponLoading ? `Saving...` : "Save"}
+                              {couponCreateLoading ? `Saving...` : "Save"}
                             </button>
                           ) : (
                             <button
@@ -446,7 +437,7 @@ const Coupon = () => {
                             </button>
                           )}
 
-                          {couponId && (
+                          {couponForUpdate?.id && (
                             <button
                               type="button"
                               onClick={() => {
@@ -461,11 +452,11 @@ const Coupon = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setCouponId("");
+                              setCouponForUpdate({});
                             }}
                             className="btn btn-danger"
                           >
-                            {couponId ? "Cancel" : "Reset"}
+                            {couponForUpdate?.id ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>

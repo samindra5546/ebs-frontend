@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import React from "react";
 import { Table } from "react-bootstrap";
 import { useFieldArray } from "react-hook-form";
@@ -8,6 +9,11 @@ const PaymentTable = ({ control, watch, setValue }) => {
     control,
     name: "couponPaymentMethods",
   });
+
+  //.........getting  payment Method Type data.........//
+  const { data: { data: paymentMethodTypeData = [] } = {} } = useQuery([
+    "/api/PaymentMethod/DropdownForPaymentMethods",
+  ]);
 
   return (
     <Table responsive className="form-table">
@@ -44,6 +50,7 @@ const PaymentTable = ({ control, watch, setValue }) => {
               remove={remove}
               watch={watch}
               setValue={setValue}
+              paymentMethodTypeData={paymentMethodTypeData}
             />
           );
         })}

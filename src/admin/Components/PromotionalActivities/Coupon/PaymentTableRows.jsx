@@ -2,7 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import React from "react";
 import { Controller } from "react-hook-form";
 
-const PaymentTableRows = ({ index, control, remove, watch, setValue }) => {
+const PaymentTableRows = ({
+  index,
+  control,
+  remove,
+  watch,
+  setValue,
+  paymentMethodTypeData = [],
+}) => {
   //.........getting  payment Method Type details data.........//
   const { data: { data: paymentMethodTypeDetails = {} } = {} } = useQuery(
     [
@@ -18,11 +25,6 @@ const PaymentTableRows = ({ index, control, remove, watch, setValue }) => {
       },
     }
   );
-
-  //.........getting  payment Method Type data.........//
-  const { data: { data: paymentMethodTypeData = [] } = {} } = useQuery([
-    "/api/PaymentMethod/DropdownForPaymentMethods",
-  ]);
 
   //.........getting  payment Method card information data.........//
   const { data: { data: paymentMethodCardInforData = [] } = {} } = useQuery(
