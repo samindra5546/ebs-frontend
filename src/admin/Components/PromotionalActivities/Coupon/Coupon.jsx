@@ -169,7 +169,6 @@ const Coupon = () => {
   };
 
   const couponUpdateHandler = (row) => {
-    console.log(row);
     setCouponForUpdate(row);
     setFormValues(row);
 

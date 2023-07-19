@@ -4,33 +4,6 @@ import { Controller } from "react-hook-form";
 const TripDetailsRemarksStatus = ({ control }) => {
   return (
     <div className="row">
-      <div className="col-lg-6">
-        <div className="form-group mb-3 row">
-          <div className="col-lg-4 col-form-label d-flex gap-2 align-items-start">
-            <label htmlFor="remarks-switch" className="mb-1 ms-4 ps-1">
-              Remarks
-            </label>
-          </div>
-          <div className="col-lg-8">
-            <Controller
-              control={control}
-              name="remarks"
-              defaultValue={""}
-              render={({ field }) => (
-                <textarea
-                  className="form-txtarea form-control no-resize"
-                  id="val-remarks"
-                  name="val-remarks"
-                  rows="6"
-                  placeholder="Enter remarks"
-                  {...field}
-                />
-              )}
-            />
-          </div>
-        </div>
-      </div>
-
       <div className="col-xl-6">
         <div className="form-group mb-3 row">
           <label className="col-lg-4 col-form-label" htmlFor="val-validFrom">
@@ -101,6 +74,32 @@ const TripDetailsRemarksStatus = ({ control }) => {
                 Is Active
               </label>
             </div>
+          </div>
+        </div>
+      </div>
+      <div className="col-lg-6">
+        <div className="form-group mb-3 row">
+          <div className="col-lg-4 col-form-label d-flex gap-2 align-items-start">
+            <label htmlFor="remarks-switch" className="mb-1">
+              Remarks
+            </label>
+          </div>
+          <div className="col-lg-6">
+            <Controller
+              control={control}
+              name="remarks"
+              defaultValue={""}
+              render={({ field }) => (
+                <textarea
+                  className="form-txtarea form-control no-resize"
+                  id="val-remarks"
+                  name="val-remarks"
+                  rows="6"
+                  placeholder="Enter remarks"
+                  {...field}
+                />
+              )}
+            />
           </div>
         </div>
       </div>
