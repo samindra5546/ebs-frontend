@@ -11,6 +11,7 @@ import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 import EmailTemplateTable from "./EmailTemplateTable";
 import CEditor from "../../Common/CEditor";
+import { set } from "nprogress";
 
 const EmailTemplate = () => {
   const searchRef = useRef(null);
@@ -61,8 +62,8 @@ const EmailTemplate = () => {
   const notificationOptionIds = notificationOptionData.map(
     (item) => `${item.id}`
   );
-  // Currency validation schema
-  const currencySchema = yup
+  // validation schema
+  const validationSchema = yup
     .object({
       notificationAreaId: yup
         .mixed()
@@ -84,9 +85,10 @@ const EmailTemplate = () => {
     setValue,
     setFocus,
     reset,
+    clearErrors,
     formState: { errors },
   } = useForm({
-    resolver: yupResolver(currencySchema),
+    resolver: yupResolver(validationSchema),
   });
 
   // Add Mutation
@@ -99,6 +101,7 @@ const EmailTemplate = () => {
       onSuccess: (response) => {
         notifySuccess(response.data.message);
         refetch();
+        setEditorData("");
         reset();
       },
       onError: handleOnErrorValidationMessage,
@@ -106,26 +109,29 @@ const EmailTemplate = () => {
   );
 
   // Update Mutation
-  const { mutate: updateCurrencyMutation, isLoading: updateCurrencyLoading } =
-    useMutation(
-      (payload) => globalAxiosInstance.put("/api/Currency/Update", payload),
-      {
-        onSuccess: ({ data }) => {
-          notifySuccess(data.message);
-          setCurrencyUpdate(null);
-          refetch();
-          reset();
-        },
-        onError: handleOnErrorValidationMessage,
-      }
-    );
+  const {
+    mutate: updateEmailTemplateMutation,
+    isLoading: updateEmailTemplateLoading,
+  } = useMutation(
+    (payload) => globalAxiosInstance.put("/api/EmailTemplate/Update", payload),
+    {
+      onSuccess: ({ data }) => {
+        notifySuccess(data.message);
+        setCurrencyUpdate(null);
+        refetch();
+        reset();
+        setEditorData("");
+      },
+      onError: handleOnErrorValidationMessage,
+    }
+  );
 
   const formSubmitHandler = (data) => {
     console.log(data);
     if (!currencyUpdate?.id) {
       addEmailTemplateMutation({ ...data, body: editorData });
     } else {
-      updateCurrencyMutation({
+      updateEmailTemplateMutation({
         ...currencyUpdate,
         ...data,
       });
@@ -133,19 +139,19 @@ const EmailTemplate = () => {
   };
 
   const setFormData = (data) => {
-    setValue("name", data?.name);
-    setValue("countryId", data?.countryId);
-    setValue("code", data?.code);
-    setValue("symbol", data?.symbol);
-    setValue("isActive", data?.isActive);
-    setFocus("name");
+    setValue("notificationAreaId", `${data?.notificationAreaId}`);
+    setValue("notificationReceiverId", `${data?.notificationReceiverId}`);
+    setValue("subject", data?.subject);
+    // setValue("body", data?.body);
+    setEditorData(data?.body);
+    setFocus("notificationAreaId");
   };
 
   const selectForUpdateHandler = (data) => {
+    clearErrors();
     setCurrencyUpdate(data);
     setFormData(data);
-
-    setFocus("name");
+    setFocus("notificationAreaId");
     window.scrollTo({
       behavior: "smooth",
       top: inputFormRef.current?.offsetTop - 100,
@@ -338,9 +344,11 @@ const EmailTemplate = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={updateCurrencyLoading}
+                              disabled={updateEmailTemplateLoading}
                             >
-                              {updateCurrencyLoading ? "Updating..." : "Update"}
+                              {updateEmailTemplateLoading
+                                ? "Updating..."
+                                : "Update"}
                             </button>
                           )}
                           {currencyUpdate?.id && (
@@ -359,6 +367,7 @@ const EmailTemplate = () => {
                             onClick={() => {
                               reset();
                               setCurrencyUpdate({});
+                              setEditorData("");
                             }}
                             className="btn btn-danger"
                           >

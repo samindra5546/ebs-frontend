@@ -21,11 +21,14 @@ const EmailTemplateTable = ({
   setSize,
   refetch,
 }) => {
-  const [currencyId, setCurrencyId] = useState("");
+  const [emailTemplateId, setEmailTemplateId] = useState("");
 
-  // Email Template Delete mutation
+  // Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
-    () => globalAxiosInstance.delete(`/api/Currency/Delete/${currencyId}`),
+    () =>
+      globalAxiosInstance.delete(
+        `/api/EmailTemplate/Delete/${emailTemplateId}`
+      ),
     {
       onSuccess: () => {
         Swal.fire("Deleted!", "Entry has been deleted.", "success");
@@ -41,7 +44,7 @@ const EmailTemplateTable = ({
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          setCurrencyId(id);
+          setEmailTemplateId(id);
           deleteMutate();
         }
       });
@@ -58,7 +61,7 @@ const EmailTemplateTable = ({
             </th>
             <th scope="col">Notification Area</th>
             <th scope="col">Subject</th>
-            <th scope="col">Body</th>
+            {/* <th scope="col">Body</th> */}
             <th scope="col">Receiver</th>
 
             <th scope="col" className="text-center" style={{ width: "5%" }}>
@@ -88,7 +91,7 @@ const EmailTemplateTable = ({
                     </th>
                     <td>{notificationAreaName}</td>
                     <td>{subject}</td>
-                    <td>{body}</td>
+                    {/* <td>{body}</td> */}
                     <td>{notificationReceiverName}</td>
 
                     <td>
@@ -99,7 +102,7 @@ const EmailTemplateTable = ({
                         >
                           <i className="fas fa-pencil-alt"></i>
                         </button>
-                        {Boolean(deleteLoading && currencyId === id) ? (
+                        {Boolean(deleteLoading && emailTemplateId === id) ? (
                           <Loader deleteLoading />
                         ) : (
                           <button
