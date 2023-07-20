@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import React from "react";
+import React, { useEffect } from "react";
 import { Controller } from "react-hook-form";
 
 const PaymentTableRows = ({
@@ -18,13 +18,26 @@ const PaymentTableRows = ({
       )}`,
     ],
     {
-      cacheTime: 0,
       enabled: !!watch(`couponPaymentMethods.${index}.paymentMethodId`),
-      onSuccess: ({ data }) => {
-        setValue(`couponPaymentMethods.${index}.isCardType`, data?.isCard);
-      },
     }
   );
+
+  useEffect(() => {
+    if (paymentMethodTypeDetails?.id) {
+      setValue(
+        `couponPaymentMethods.${index}.isCardType`,
+        paymentMethodTypeDetails?.isCard
+      );
+      if (!paymentMethodTypeDetails?.isCard) {
+        setValue(
+          `couponPaymentMethods.${index}.paymentMethodCardInformationId`,
+          null
+        );
+        setValue(`couponPaymentMethods.${index}.brandType`, null);
+        setValue(`couponPaymentMethods.${index}.cardType`, null);
+      }
+    }
+  }, [paymentMethodTypeDetails]);
 
   //.........getting  payment Method card information data.........//
   const { data: { data: paymentMethodCardInforData = [] } = {} } = useQuery(

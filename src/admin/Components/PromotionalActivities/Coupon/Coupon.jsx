@@ -61,33 +61,55 @@ const Coupon = () => {
     discountValue: yup.string().required("Discount Amount is required"),
     validFrom: yup.string().required("Valid From is required"),
     validTo: yup.string().required("Valid To is required"),
-    couponPaymentMethods: yup.array().of(
-      yup.object().shape({
-        paymentMethodId: yup.string().required("Payment Method is required"),
-        isCardType: yup.string().notRequired(),
-        paymentMethodCardInformationId: yup
-          .string()
-          .when("isCardType", (isCardType, schema) =>
-            isCardType[0] === "true"
-              ? schema.required("Payment Card is required")
-              : schema
-          ),
-        brandType: yup
-          .string()
-          .when("isCardType", (isCardType, schema) =>
-            isCardType[0] === "true"
-              ? schema.required("Brand is required")
-              : schema
-          ),
-        cardType: yup
-          .string()
-          .when("isCardType", (isCardType, schema) =>
-            isCardType[0] === "true"
-              ? schema.required("Card Type is required")
-              : schema
-          ),
-      })
-    ),
+    couponPaymentMethods: yup
+      .array()
+      .of(
+        yup.object().shape({
+          paymentMethodId: yup.string().required("Payment Method is required"),
+          isCardType: yup.string().notRequired(),
+          paymentMethodCardInformationId: yup
+            .string()
+            .when("isCardType", (isCardType, schema) =>
+              isCardType[0] === "true"
+                ? schema.required("Payment Card is required")
+                : schema.notRequired()
+            ),
+          brandType: yup
+            .string()
+            .when("isCardType", (isCardType, schema) =>
+              isCardType[0] === "true"
+                ? schema.required("Brand is required")
+                : schema.notRequired()
+            ),
+          cardType: yup
+            .string()
+            .when("isCardType", (isCardType, schema) =>
+              isCardType[0] === "true"
+                ? schema.required("Card Type is required")
+                : schema.notRequired()
+            ),
+        })
+      )
+      .required("Payment Method is required")
+      .test(
+        "uniquePaymentMethodIds",
+        "Payment Methods must be unique when is not card type",
+        (value = []) => {
+          const paymentMethodIds = value.map(
+            (item) =>
+              `${item.paymentMethodId}-${
+                item.paymentMethodCardInformationId ?? ""
+              }-${item.brandType ?? ""}-${item.cardType ?? ""}`
+          );
+
+          const uniquePaymentMethodIds = new Set(paymentMethodIds);
+          if (uniquePaymentMethodIds.size !== paymentMethodIds.length) {
+            return false;
+          }
+
+          return true;
+        }
+      ),
   });
 
   // coupon submit form
@@ -95,6 +117,7 @@ const Coupon = () => {
     register,
     handleSubmit,
     setValue,
+    clearErrors,
     watch,
     setFocus,
     control,
@@ -103,12 +126,17 @@ const Coupon = () => {
   } = useForm({
     resolver: yupResolver(couponCreateSchema),
     defaultValues: {
-      couponPaymentMethods: [{ paymentMethodId: "" }],
+      couponPaymentMethods: [
+        {
+          paymentMethodId: "",
+        },
+      ],
     },
   });
 
   // form submit handler
   const onSubmit = (data) => {
+    // console.log(data);
     if (!couponForUpdate?.id) {
       couponCreateMutate(data);
     } else {
@@ -165,21 +193,17 @@ const Coupon = () => {
     setValue("discountType", `${data.discountType}`);
     setValue("discountValue", parseInt(data.discountValue));
     setValue("isActive", data.isActive);
-    setValue("defaultPaymentMethodId", data.defaultPaymentMethodId);
+    setValue("defaultPaymentMethodId", `${data.defaultPaymentMethodId}`);
     // setValue("isApplyWithSpecialCoupon", data.isApplyWithSpecialCoupon);
     setValue("validFrom", data.validFrom);
     setValue("validTo", data.validTo);
     setValue("validTo", data.validTo);
     setValue("description", data.description);
     setValue("couponPaymentMethods", data.couponPaymentMethods);
-
-    setTimeout(() => {
-      setValue("couponPaymentMethods", data.couponPaymentMethods);
-    }, 3000);
+    clearErrors();
   };
 
   const couponUpdateHandler = (row) => {
-    console.log(row);
     setCouponForUpdate(row);
     setFormValues(row);
 
@@ -335,6 +359,7 @@ const Coupon = () => {
                         <div className="col-lg-6">
                           <div className="form-check form-switch">
                             <input
+                              defaultChecked
                               className="form-check-input"
                               type="checkbox"
                               role="switch"
@@ -350,31 +375,6 @@ const Coupon = () => {
                           </div>
                         </div>
                       </div>
-                      {/* Is Apply With Special Coupon  input */}
-                      {/* <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="isApplyWithSpecialCoupon"
-                        >
-                          Special Coupon
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              id="isApplyWithSpecialCoupon"
-                              className="form-check-input"
-                              type="checkbox"
-                              {...register("isApplyWithSpecialCoupon")}
-                            />
-                            <label
-                              htmlFor="isApplyWithSpecialCoupon"
-                              className="form-check-label"
-                            >
-                              Yes
-                            </label>
-                          </div>
-                        </div>
-                      </div> */}
                     </div>
                     <div className="col-xl-6">
                       {/* valid from input */}
@@ -460,6 +460,11 @@ const Coupon = () => {
                         watch={watch}
                         setValue={setValue}
                       />
+                      {errors && (
+                        <p className="text-danger mb-4 mx-2">
+                          {errors?.couponPaymentMethods?.message}
+                        </p>
+                      )}
                     </div>
 
                     <div className="col-xl-12">
@@ -488,7 +493,7 @@ const Coupon = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                singleCouponRefetch();
+                                setFormValues(couponForUpdate);
                               }}
                               className="btn btn-info"
                             >

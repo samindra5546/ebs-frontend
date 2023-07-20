@@ -4,10 +4,11 @@ import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import { imageDimensionChecker } from "../../../utils/helperUtils";
 import ImageDropzone from "../../Common/ImageDropzone";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import TopAirlinesTable from "./TopAirlinesTable";
 
 const TopAirlines = () => {
@@ -36,9 +37,7 @@ const TopAirlines = () => {
           reset();
           refetch();
         },
-        onError: ({ response }) => {
-          response?.data?.data?.map((msg) => notifyError(msg));
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -53,9 +52,7 @@ const TopAirlines = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          response?.data?.data?.map((msg) => notifyError(msg));
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
