@@ -86,6 +86,9 @@ const SpecialCouponTable = ({
               <th scope="col" className="">
                 Maximum Use Limit
               </th>
+              <th scope="col" className="">
+                Coupon Allowed
+              </th>
               <th scope="col" className="text-center" style={{ width: "7%" }}>
                 Action
               </th>
@@ -105,6 +108,7 @@ const SpecialCouponTable = ({
                   maximumUseLimit,
                   id: coupon_id,
                   discountType,
+                  isAllowWithCoupon,
                 } = item;
                 return (
                   <tr key={idx}>
@@ -117,6 +121,17 @@ const SpecialCouponTable = ({
                     <td>{validFrom}</td>
                     <td>{validTo}</td>
                     <td>{maximumUseLimit}</td>
+                    <td>
+                      {isAllowWithCoupon ? (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-success me-1"></i> Yes
+                        </div>
+                      ) : (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-danger me-1"></i> No
+                        </div>
+                      )}
+                    </td>
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button

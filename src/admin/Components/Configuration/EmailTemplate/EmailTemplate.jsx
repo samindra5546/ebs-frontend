@@ -300,7 +300,6 @@ const EmailTemplate = () => {
                             setMailFormatVal={setMailFormatVal}
                             editorData={editorData}
                             setEditorData={setEditorData}
-                            {...register("body")}
                           />
                         </div>
                         <div className="col-lg-2">
