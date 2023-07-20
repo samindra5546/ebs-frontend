@@ -4,11 +4,14 @@ import { lazy } from "@loadable/component";
 import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Test from "./admin/Components/Accounting/Test/Test";
-import AppOutlets from "./admin/Outlets/AppOutlets";
-import MainOutlets from "./admin/Outlets/MainOutlets";
 import ChargeManagement from "./admin/Components/ChargeManagement/ChargeManagement";
 import EmailTemplate from "./admin/Components/Configuration/EmailTemplate/EmailTemplate";
+import AppOutlets from "./admin/Outlets/AppOutlets";
+import MainOutlets from "./admin/Outlets/MainOutlets";
 
+const DynamicMarkup = lazy(() =>
+  import("./admin/Components/Markup/DynamicMarkup/DynamicMarkup")
+);
 const PaymentMethodCardInformation = lazy(() =>
   import(
     "./admin/Components/Payment/PaymentMethodCardInformation/PaymentMethodCardInformation"
@@ -196,6 +199,10 @@ const MainApp = () => {
             {
               path: "default-markup",
               element: <DefaultMarkup />,
+            },
+            {
+              path: "dynamic-markup",
+              element: <DynamicMarkup />,
             },
             {
               path: "payment-method",

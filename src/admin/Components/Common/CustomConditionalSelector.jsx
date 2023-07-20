@@ -1,6 +1,7 @@
 import React from "react";
 import { Controller } from "react-hook-form";
 import Select from "react-select";
+import SelectOptionsVirtualized from "./SelectOptionsVirtualized";
 
 const CustomConditionalSelector = ({
   control = {},
@@ -52,6 +53,8 @@ const CustomConditionalSelector = ({
                   <>
                     <Select
                       isMulti
+                      menuShouldScrollIntoView
+                      components={{ MenuList: SelectOptionsVirtualized }}
                       isDisabled={selectorDisabled || isDisabled}
                       inputId="val-supplier"
                       options={options}
