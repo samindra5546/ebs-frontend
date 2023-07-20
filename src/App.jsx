@@ -3,7 +3,6 @@ import "./scss/main.scss";
 import { lazy } from "@loadable/component";
 import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import Test from "./admin/Components/Accounting/Test/Test";
 import ChargeManagement from "./admin/Components/ChargeManagement/ChargeManagement";
 import EmailTemplate from "./admin/Components/Configuration/EmailTemplate/EmailTemplate";
 import AppOutlets from "./admin/Outlets/AppOutlets";
@@ -268,10 +267,6 @@ const MainApp = () => {
             {
               path: "sms-template",
               element: <SMSTemplate />,
-            },
-            {
-              path: "test",
-              element: <Test />,
             },
             {
               path: "*",
