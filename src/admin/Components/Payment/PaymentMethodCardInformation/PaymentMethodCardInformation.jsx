@@ -132,7 +132,6 @@ const PaymentMethodCardInformation = () => {
   };
 
   const setFormData = (data) => {
-    console.log(data);
     setValue("name", data?.name);
     setValue("paymentMethodId", `${data?.paymentMethodId}`);
     setValue("channel", data?.channel);

@@ -8,6 +8,7 @@ import ChargeManagement from "./admin/Components/ChargeManagement/ChargeManageme
 import EmailTemplate from "./admin/Components/Configuration/EmailTemplate/EmailTemplate";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
+import SMSTemplate from "./admin/Components/Configuration/SMSTemplate/SMSTemplate";
 
 const DynamicMarkup = lazy(() =>
   import("./admin/Components/Markup/DynamicMarkup/DynamicMarkup")
@@ -263,6 +264,10 @@ const MainApp = () => {
             {
               path: "email-template",
               element: <EmailTemplate />,
+            },
+            {
+              path: "sms-template",
+              element: <SMSTemplate />,
             },
             {
               path: "test",

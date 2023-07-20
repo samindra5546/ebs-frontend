@@ -15,7 +15,6 @@ const CEditor = ({ editorData, setEditorData }) => {
         editor={ClassicEditor}
         data={editorData}
         onChange={handleEditorChange}
-        onFocus={(event) => console.log(event)}
       />
     </div>
   );

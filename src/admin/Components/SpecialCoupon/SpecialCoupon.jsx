@@ -94,9 +94,7 @@ const SpecialCoupon = () => {
           reset();
           setSpecialCouponId("");
         },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -123,6 +121,7 @@ const SpecialCoupon = () => {
         validFrom: data.validFrom,
         validTo: data.validTo,
         maximumUseLimit: data.maximumUseLimit,
+        isAllowWithCoupon: data.isAllowWithCoupon,
       });
     } else {
       couponAddMutate(data);
