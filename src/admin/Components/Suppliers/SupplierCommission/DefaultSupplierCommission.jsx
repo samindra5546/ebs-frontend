@@ -16,10 +16,6 @@ const DefaultSupplierCommission = () => {
     { id: 3, name: "NDC" },
     { id: 4, name: "Aggrigation" },
   ];
-  const commissionType = [
-    { id: 1, name: "Fixed" },
-    { id: 2, name: "Percentage" },
-  ];
   const [supplierCommissionId, setSupplierCommissionId] = useState("");
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
@@ -57,7 +53,13 @@ const DefaultSupplierCommission = () => {
 
   //supplier commission create validation schema
   let supplierData = suppliers?.map((item = {}) => `${item?.id}`);
-  let commissionTypeData = commissionType?.map((item = {}) => `${item?.id}`);
+
+  //.........getting Type data.........//data?.discountType
+  const { data: { data: type = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForCalculationTypes",
+  ]);
+
+  let typeData = type?.map((item = {}) => `${item?.id}`);
 
   const supplierSchema = yup
     .object({
@@ -65,7 +67,10 @@ const DefaultSupplierCommission = () => {
         .mixed()
         .oneOf(supplierData ?? [], "Choose a supplier")
         .required(),
-      commissionType: yup.string().required("Choose a commission type"),
+      commissionType: yup
+        .mixed()
+        .oneOf(typeData ?? [], "Choose a type")
+        .required(),
       commissionValue: yup.string().required("Commission value is required"),
     })
     .required();
@@ -138,7 +143,7 @@ const DefaultSupplierCommission = () => {
   const setFormValues = (data) => {
     clearErrors();
     setValue("supplierId", data.supplierId);
-    setValue("commissionType", data.commissionType);
+    setValue("commissionType", `${data.commissionType}`);
     setValue("commissionValue", `${data.commissionValue}`);
     setSingleSupplierCommission(data);
 
@@ -235,8 +240,11 @@ const DefaultSupplierCommission = () => {
                               Select Commission Type
                             </option>
 
-                            <option value={1}>Fixed</option>
-                            <option value={2}>Percentage</option>
+                            {type?.map(({ name, id }) => (
+                              <option key={id} value={id}>
+                                {name}
+                              </option>
+                            ))}
                           </select>
                           {errors && (
                             <p className="text-danger m-0">

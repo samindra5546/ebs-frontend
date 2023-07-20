@@ -43,13 +43,26 @@ const DefaultMarkup = () => {
     }
   );
 
+  //.........getting Type data.........//data?.discountType
+  const { data: { data: type = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForCalculationTypes",
+  ]);
+
+  let typeData = type?.map((item = {}) => `${item?.id}`);
+
   //deault markup create validation schema
   let suppliersData = suppliers?.map((item = {}) => `${item?.id}`);
   const markup_create_schema = yup
     .object({
-      markupType: yup.string().required("Markup Type is required"),
+      markupType: yup
+        .mixed()
+        .oneOf(typeData ?? [], "Please select markup type")
+        .required(),
       markupValue: yup.string().required("Mark Up value is required"),
-      discountType: yup.string().required("Discount Type is required"),
+      discountType: yup
+        .mixed()
+        .oneOf(typeData ?? [], "Please select discount type")
+        .required(),
       discountValue: yup.string().required("Discount value is required"),
       supplierId: yup
         .mixed()
@@ -98,9 +111,9 @@ const DefaultMarkup = () => {
   const setFormValues = (data) => {
     clearErrors();
     setValue("supplierId", data?.supplierId);
-    setValue("markupType", data?.markupType);
+    setValue("markupType", `${data?.markupType}`);
     setValue("markupValue", `${data?.markupValue}`);
-    setValue("discountType", data?.discountType);
+    setValue("discountType", `${data?.discountType}`);
     setValue("discountValue", `${data?.discountValue}`);
 
     setFocus("supplierId");
@@ -219,9 +232,11 @@ const DefaultMarkup = () => {
                             <option value={""} hidden>
                               Please Select Markup Type
                             </option>
-
-                            <option value={1}>Fixed</option>
-                            <option value={2}>Percentage</option>
+                            {type?.map(({ id, name }) => (
+                              <option key={id} value={id}>
+                                {name}
+                              </option>
+                            ))}
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
@@ -277,8 +292,11 @@ const DefaultMarkup = () => {
                               Please Select Discount Type
                             </option>
 
-                            <option value={1}>Fixed</option>
-                            <option value={2}>Percentage</option>
+                            {type?.map(({ id, name }) => (
+                              <option key={id} value={id}>
+                                {name}
+                              </option>
+                            ))}
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
