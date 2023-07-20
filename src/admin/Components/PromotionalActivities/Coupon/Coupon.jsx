@@ -482,10 +482,9 @@ const Coupon = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              //   disabled={couponUpdateLoading}
+                              disabled={updateCouponLoading}
                             >
-                              Update
-                              {/* {couponUpdateLoading ? "Updating..." : "Update"} */}
+                              {updateCouponLoading ? "Updating..." : "Update"}
                             </button>
                           )}
 

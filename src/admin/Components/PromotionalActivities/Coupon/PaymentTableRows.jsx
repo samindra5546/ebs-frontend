@@ -69,7 +69,9 @@ const PaymentTableRows = ({
           render={({ field, fieldState: { error } }) => (
             <>
               <select
-                className="form-select"
+                className={`form-select ${
+                  error?.message ? "border-danger" : ""
+                }`}
                 id="val-payment-method-id"
                 name="paymentMethodId"
                 {...field}
@@ -83,8 +85,6 @@ const PaymentTableRows = ({
                   </option>
                 ))}
               </select>
-
-              {error && <p className="text-danger m-0">{error?.message}</p>}
             </>
           )}
         />
@@ -96,7 +96,9 @@ const PaymentTableRows = ({
           render={({ field, fieldState: { error } }) => (
             <>
               <select
-                className="form-select"
+                className={`form-select ${
+                  error?.message ? "border-danger" : ""
+                }`}
                 id="val-payment-method-card-id"
                 disabled={!paymentMethodTypeDetails?.isCard}
                 name="paymentMethodCardInformationId"
@@ -111,8 +113,6 @@ const PaymentTableRows = ({
                   </option>
                 ))}
               </select>
-
-              {error && <p className="text-danger m-0">{error?.message}</p>}
             </>
           )}
         />
@@ -124,7 +124,9 @@ const PaymentTableRows = ({
           render={({ field, fieldState: { error } }) => (
             <>
               <select
-                className="form-select"
+                className={`form-select ${
+                  error?.message ? "border-danger" : ""
+                }`}
                 disabled={!paymentMethodTypeDetails?.isCard}
                 id="val-brand-type-id"
                 name="brandType"
@@ -139,8 +141,6 @@ const PaymentTableRows = ({
                   </option>
                 ))}
               </select>
-
-              {error && <p className="text-danger m-0">{error?.message}</p>}
             </>
           )}
         />
@@ -152,7 +152,9 @@ const PaymentTableRows = ({
           render={({ field, fieldState: { error } }) => (
             <>
               <select
-                className="form-select"
+                className={`form-select ${
+                  error?.message ? "border-danger" : ""
+                }`}
                 disabled={!paymentMethodTypeDetails?.isCard}
                 id="val-card-type-id"
                 name="cardType"
@@ -167,8 +169,6 @@ const PaymentTableRows = ({
                   </option>
                 ))}
               </select>
-
-              {error && <p className="text-danger m-0">{error?.message}</p>}
             </>
           )}
         />
