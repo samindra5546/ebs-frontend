@@ -107,7 +107,7 @@ const SpecialCouponTable = ({
                   validTo,
                   maximumUseLimit,
                   id: coupon_id,
-                  discountType,
+                  discountTypeName,
                   isAllowWithCoupon,
                 } = item;
                 return (
@@ -116,7 +116,7 @@ const SpecialCouponTable = ({
                       {(page - 1) * size + (idx + 1)}
                     </th>
                     <td>{code}</td>
-                    <td>{discountType === 1 ? "Fixed" : "Percentage"}</td>
+                    <td>{discountTypeName}</td>
                     <td>{discountValue}</td>
                     <td>{validFrom}</td>
                     <td>{validTo}</td>
