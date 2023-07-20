@@ -37,14 +37,23 @@ const Coupon = () => {
   const { data: { data: discountTypeData = [] } = {} } = useQuery([
     "/api/CommonDropdown/DropdownForCalculationTypes",
   ]);
+  //.........getting discount Type data.........//
+  const { data: { data: paymentMethodOptions = [] } = {} } = useQuery([
+    "/api/PaymentMethod/DropdownForPaymentMethods",
+  ]);
 
   //discountType
   let discountType = discountTypeData?.map((item = {}) => `${item?.id}`);
+  let paymentMethods = paymentMethodOptions?.map((item = {}) => `${item?.id}`);
 
   //coupon create validation schema
   const couponCreateSchema = yup.object({
     code: yup.string().required("Code is required"),
     description: yup.string().required("Description is required"),
+    defaultPaymentMethodId: yup
+      .mixed()
+      .oneOf(paymentMethods ?? [], "Choose discount type")
+      .required(),
     discountType: yup
       .mixed()
       .oneOf(discountType ?? [], "Choose discount type")
@@ -156,6 +165,7 @@ const Coupon = () => {
     setValue("discountType", `${data.discountType}`);
     setValue("discountValue", parseInt(data.discountValue));
     setValue("isActive", data.isActive);
+    setValue("defaultPaymentMethodId", data.defaultPaymentMethodId);
     // setValue("isApplyWithSpecialCoupon", data.isApplyWithSpecialCoupon);
     setValue("validFrom", data.validFrom);
     setValue("validTo", data.validTo);
@@ -169,6 +179,7 @@ const Coupon = () => {
   };
 
   const couponUpdateHandler = (row) => {
+    console.log(row);
     setCouponForUpdate(row);
     setFormValues(row);
 
@@ -275,6 +286,40 @@ const Coupon = () => {
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.discountValue?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* Discount type input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-defaultPaymentMethodId-id"
+                        >
+                          Default Payment Method
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <select
+                            className="form-select"
+                            id="val-defaultPaymentMethodId-id"
+                            name="defaultPaymentMethodId"
+                            {...register("defaultPaymentMethodId")}
+                          >
+                            <option value={""} hidden>
+                              Select one
+                            </option>
+                            {paymentMethodOptions?.map(
+                              ({ name = "", id = "" }) => (
+                                <option value={id} key={id}>
+                                  {name}
+                                </option>
+                              )
+                            )}
+                          </select>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors?.discountType?.message}
                             </p>
                           )}
                         </div>
@@ -410,6 +455,7 @@ const Coupon = () => {
                     <hr />
                     <div>
                       <PaymentTable
+                        paymentMethodTypeData={paymentMethodOptions}
                         control={control}
                         watch={watch}
                         setValue={setValue}
