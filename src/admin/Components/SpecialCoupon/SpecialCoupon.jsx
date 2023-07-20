@@ -9,6 +9,7 @@ import TableSearchBar from "../Common/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import SpecialCouponTable from "./SpecialCouponTable";
+import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
 
 const SpecialCoupon = () => {
   const [specialCouponId, setSpecialCouponId] = useState("");
@@ -78,9 +79,7 @@ const SpecialCoupon = () => {
         reset();
         refetch();
       },
-      onError: (errors) => {
-        notifyError(errors.response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
   // coupon update mutation
@@ -144,6 +143,7 @@ const SpecialCoupon = () => {
     setValue("validFrom", data?.validFrom);
     setValue("validTo", data?.validTo);
     setValue("maximumUseLimit", data?.maximumUseLimit);
+    setValue("isAllowWithCoupon", data?.isAllowWithCoupon);
     setFocus("code");
 
     window.scrollTo({
@@ -325,6 +325,33 @@ const SpecialCoupon = () => {
                               {errors.maximumUseLimit?.message}
                             </p>
                           )}
+                        </div>
+                      </div>
+                      {/* specialCoupon Status  */}
+                      <div className="form-group mb-3 row align-items-center">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-isActive"
+                        >
+                          Coupon Allow
+                        </label>
+                        <div className="col-lg-6">
+                          <div className="form-check form-switch">
+                            <input
+                              id="isAllowWithCoupon"
+                              className="form-check-input"
+                              role="switch"
+                              type="checkbox"
+                              defaultChecked={true}
+                              {...register("isAllowWithCoupon")}
+                            />
+                            <label
+                              htmlFor="isAllowWithCoupon"
+                              className="form-check-label"
+                            >
+                              Yes
+                            </label>
+                          </div>
                         </div>
                       </div>
                     </div>
