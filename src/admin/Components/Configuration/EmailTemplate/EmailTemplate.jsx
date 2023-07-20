@@ -11,23 +11,17 @@ import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 import EmailTemplateTable from "./EmailTemplateTable";
 import CEditor from "../../Common/CEditor";
-import { set } from "nprogress";
 
 const EmailTemplate = () => {
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const mailOption = [
-    { id: 1, name: "{{Name}}" },
-    { id: 2, name: "{{FullName}}" },
-    { id: 3, name: "{{ContactNumber}}" },
-  ];
   const [editorData, setEditorData] = useState("");
   const [mailFormatVal, setMailFormatVal] = useState("");
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [searchParam, setSearchParam] = useState("");
-  const [currencyUpdate, setCurrencyUpdate] = useState("");
+  const [emailTemplateUpdate, setEmailTemplateUpdate] = useState("");
 
   //getting email template data
   const {
@@ -117,7 +111,7 @@ const EmailTemplate = () => {
     {
       onSuccess: ({ data }) => {
         notifySuccess(data.message);
-        setCurrencyUpdate(null);
+        setEmailTemplateUpdate(null);
         refetch();
         reset();
         setEditorData("");
@@ -128,11 +122,11 @@ const EmailTemplate = () => {
 
   const formSubmitHandler = (data) => {
     console.log(data);
-    if (!currencyUpdate?.id) {
+    if (!emailTemplateUpdate?.id) {
       addEmailTemplateMutation({ ...data, body: editorData });
     } else {
       updateEmailTemplateMutation({
-        ...currencyUpdate,
+        ...emailTemplateUpdate,
         ...data,
       });
     }
@@ -149,7 +143,7 @@ const EmailTemplate = () => {
 
   const selectForUpdateHandler = (data) => {
     clearErrors();
-    setCurrencyUpdate(data);
+    setEmailTemplateUpdate(data);
     setFormData(data);
     setFocus("notificationAreaId");
     window.scrollTo({
@@ -184,7 +178,7 @@ const EmailTemplate = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {!!currencyUpdate?.id ? "Update" : "Create"} Email Template
+                {!!emailTemplateUpdate?.id ? "Update" : "Create"} Email Template
               </h4>
             </div>
             <div className="card-body">
@@ -332,7 +326,7 @@ const EmailTemplate = () => {
                       {/* action buttons */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!currencyUpdate?.id ? (
+                          {!emailTemplateUpdate?.id ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
@@ -351,12 +345,12 @@ const EmailTemplate = () => {
                                 : "Update"}
                             </button>
                           )}
-                          {currencyUpdate?.id && (
+                          {emailTemplateUpdate?.id && (
                             <button
                               type="button"
                               className="btn btn-info"
                               onClick={() => {
-                                setFormData(currencyUpdate);
+                                setFormData(emailTemplateUpdate);
                               }}
                             >
                               Reset
@@ -366,12 +360,12 @@ const EmailTemplate = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setCurrencyUpdate({});
+                              setEmailTemplateUpdate({});
                               setEditorData("");
                             }}
                             className="btn btn-danger"
                           >
-                            {currencyUpdate?.id ? "Cancel" : "Reset"}
+                            {emailTemplateUpdate?.id ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
