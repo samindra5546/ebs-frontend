@@ -121,13 +121,12 @@ const EmailTemplate = () => {
   );
 
   const formSubmitHandler = (data) => {
-    console.log(data);
     if (!emailTemplateUpdate?.id) {
       addEmailTemplateMutation({ ...data, body: editorData });
     } else {
       updateEmailTemplateMutation({
         ...emailTemplateUpdate,
-        ...data,
+        body: editorData,
       });
     }
   };
@@ -136,14 +135,15 @@ const EmailTemplate = () => {
     setValue("notificationAreaId", `${data?.notificationAreaId}`);
     setValue("notificationReceiverId", `${data?.notificationReceiverId}`);
     setValue("subject", data?.subject);
-    // setValue("body", data?.body);
-    setEditorData(data?.body);
+    setValue("body", data?.body);
     setFocus("notificationAreaId");
   };
 
   const selectForUpdateHandler = (data) => {
+    console.log(data);
     clearErrors();
     setEmailTemplateUpdate(data);
+    setEditorData(data?.body);
     setFormData(data);
     setFocus("notificationAreaId");
     window.scrollTo({
