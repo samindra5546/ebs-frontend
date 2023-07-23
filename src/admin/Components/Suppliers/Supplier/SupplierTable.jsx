@@ -6,6 +6,7 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError } from "../../SharedLayouts/Toaster";
 
