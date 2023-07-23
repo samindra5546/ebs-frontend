@@ -212,14 +212,17 @@ const Airlines = () => {
                           Is Payment First
                         </label>
                         <div className="col-lg-6">
-                          <div class="form-check form-switch">
+                          <div className="form-check form-switch">
                             <input
-                              class="form-check-input"
+                              className="form-check-input"
                               type="checkbox"
                               role="switch"
                               id="isActive"
                             />
-                            <label class="form-check-label" htmlFor="isActive">
+                            <label
+                              className="form-check-label"
+                              htmlFor="isActive"
+                            >
                               Is Payment First
                             </label>
                           </div>
