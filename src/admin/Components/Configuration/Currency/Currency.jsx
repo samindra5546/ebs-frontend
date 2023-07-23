@@ -160,6 +160,38 @@ const Currency = () => {
                 >
                   <div className="row">
                     <div className="col-xl-6">
+                      {/* country input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-countryId"
+                        >
+                          Country
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <select
+                            className="form-select"
+                            id="val-countryId"
+                            name="val-countryId"
+                            {...register("countryId")}
+                          >
+                            <option value={""} hidden>
+                              Please select country
+                            </option>
+                            {countryData?.map(({ name = "", id = "" }) => (
+                              <option value={id} key={id}>
+                                {name}
+                              </option>
+                            ))}
+                          </select>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors?.countryId?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
                       {/* name input */}
                       <div className="form-group mb-3 row">
                         <label
@@ -212,38 +244,7 @@ const Currency = () => {
                           )}
                         </div>
                       </div>
-                      {/* country input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-countryId"
-                        >
-                          Country
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-countryId"
-                            name="val-countryId"
-                            {...register("countryId")}
-                          >
-                            <option value={""} hidden>
-                              Please select country
-                            </option>
-                            {countryData?.map(({ name = "", id = "" }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors?.countryId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+
                       {/* symbol input */}
                       <div className="form-group mb-3 row">
                         <label

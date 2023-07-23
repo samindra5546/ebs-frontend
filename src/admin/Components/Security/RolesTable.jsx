@@ -11,13 +11,13 @@ import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
 import { notifyError } from "../SharedLayouts/Toaster";
 
 const RolesTable = ({
-  allRoles,
+  data,
+  dataLoading,
+  updateHandler,
   page,
   setPage,
   size,
   setSize,
-  roleUpdateHandler,
-  allRolesLoading,
   refetch,
   reset,
   setRoleId: setRoleIdFromParent,
@@ -44,7 +44,7 @@ const RolesTable = ({
       }
     );
 
-  const roleDeleteHandler = (id) => {
+  const deleteHandler = (id) => {
     // setOpen(true);
     if (id) {
       deleteConfirmation().then((result) => {
@@ -73,14 +73,14 @@ const RolesTable = ({
           </tr>
         </thead>
 
-        {allRolesLoading ? (
+        {dataLoading ? (
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-            {!allRoles?.data?.data?.length ? (
+            {!data?.data?.length ? (
               <TableEmptyMessage />
             ) : (
-              allRoles?.data?.map((item, idx) => {
+              data?.data?.map((item, idx) => {
                 const { name, id: role_id } = item;
                 return (
                   <tr key={idx}>
@@ -91,7 +91,7 @@ const RolesTable = ({
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
-                          onClick={() => roleUpdateHandler(item)}
+                          onClick={() => updateHandler(item)}
                           className="btn btn-primary shadow btn-xs sharp me-1"
                         >
                           <i className="fas fa-pencil-alt"></i>
@@ -102,7 +102,7 @@ const RolesTable = ({
                           <button
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
-                              roleDeleteHandler(role_id);
+                              deleteHandler(role_id);
                             }}
                           >
                             <i className="fa fa-trash"></i>
@@ -118,14 +118,14 @@ const RolesTable = ({
         )}
       </Table>
 
-      {allRoles?.data?.length > 0 && (
+      {!!data?.data?.length && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
+              value={size}
               name="page"
               id="page"
               className="form-select"
-              value={size}
               onChange={(e) => {
                 setSize(e.target.value);
                 setPage(1);
@@ -140,7 +140,7 @@ const RolesTable = ({
           <ReactPagination
             currentPage={page}
             setCurrentPage={setPage}
-            totalPages={allRoles?.totalPages}
+            totalPages={data?.totalPages}
           />
         </div>
       )}

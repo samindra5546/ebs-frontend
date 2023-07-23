@@ -2,13 +2,13 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
 import TableSearchBar from "../Common/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import RolesTable from "./RolesTable";
+import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
 
 const Roles = () => {
   const [roleId, setRoleId] = useState("");
@@ -24,7 +24,7 @@ const Roles = () => {
   const {
     isLoading: allRolesLoading,
     refetch,
-    data: { data: allRoles = [] } = {},
+    data: { data: allRoles = {} } = {},
   } = useQuery(
     [
       `/api/Role/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
@@ -33,8 +33,8 @@ const Roles = () => {
     {
       cacheTime: 0,
       onSuccess: () => {},
-      onError: (error) => {
-        toast.error(error?.response?.data?.message);
+      onError: ({ response }) => {
+        notifyError(response?.data?.message);
       },
     }
   );
@@ -60,9 +60,7 @@ const Roles = () => {
         reset();
         refetch();
       },
-      onError: ({ response }) => {
-        notifyError(response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
   // role update mutation
@@ -77,9 +75,7 @@ const Roles = () => {
           reset();
           setRoleId("");
         },
-        onError: ({ response }) => {
-          notifyError(response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -223,13 +219,13 @@ const Roles = () => {
             </div>
             <div className="card-body">
               <RolesTable
-                allRoles={allRoles}
+                data={allRoles}
+                dataLoading={allRolesLoading}
                 page={page}
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                roleUpdateHandler={roleUpdateHandler}
-                allRolesLoading={allRolesLoading}
+                updateHandler={roleUpdateHandler}
                 refetch={refetch}
                 reset={reset}
                 setRoleId={setRoleId}

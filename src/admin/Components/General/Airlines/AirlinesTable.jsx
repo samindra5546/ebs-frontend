@@ -65,9 +65,9 @@ const AirlinesTable = ({
             <th scope="col" className="w-25">
               Airline Code
             </th>
-            {/* <th scope="col" className="">
-                Status
-              </th> */}
+            <th scope="col" className="">
+              Payment First
+            </th>
             <th scope="col" className="text-center" style={{ width: "5%" }}>
               Action
             </th>
@@ -85,6 +85,17 @@ const AirlinesTable = ({
                   <th className="text-center">{(page - 1) * size + (i + 1)}</th>
                   <td>{airline?.name}</td>
                   <td>{airline?.code}</td>
+                  <td>
+                    {airline.isPaymentFirst ? (
+                      <div className="d-flex align-items-center">
+                        <i className="fa fa-circle text-success me-1"></i> Yes
+                      </div>
+                    ) : (
+                      <div className="d-flex align-items-center">
+                        <i className="fa fa-circle text-danger me-1"></i> No
+                      </div>
+                    )}
+                  </td>
                   <td>
                     <div className="d-flex gap-1 justify-content-center">
                       <button
