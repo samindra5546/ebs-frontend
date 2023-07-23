@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import moment from "moment";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
@@ -76,9 +77,6 @@ const CouponTable = ({
             <th scope="col" className="">
               Status
             </th>
-            <th scope="col" className="">
-              Special Coupon
-            </th>
 
             <th scope="col" className="text-center" style={{ width: "7%" }}>
               Action
@@ -123,23 +121,15 @@ const CouponTable = ({
                     </td>
                     <td>{discountType}</td>
                     <td>{discountValue}</td>
-                    <td>{validFrom}</td>
-                    <td>{validTo}</td>
                     <td>
-                      {isActive ? (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i>{" "}
-                          Active
-                        </div>
-                      ) : (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i>{" "}
-                          Inactive
-                        </div>
-                      )}
+                      {moment(validFrom).format("DD MMM, YYYY - hh:mm a")}
                     </td>
                     <td>
-                      {isApplyWithSpecialCoupon ? (
+                      {moment(validTo).format("DD MMM, YYYY - hh:mm a")}
+                      {}
+                    </td>
+                    <td>
+                      {isActive ? (
                         <div className="d-flex align-items-center">
                           <i className="fa fa-circle text-success me-1"></i>{" "}
                           Active

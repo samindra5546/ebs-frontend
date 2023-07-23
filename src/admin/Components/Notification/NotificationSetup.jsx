@@ -1,6 +1,7 @@
-import React, { Fragment, useRef, useState } from "react";
-import PageTitle from "../SharedLayouts/PageTitle";
+import React, { Fragment } from "react";
 import { Table } from "react-bootstrap";
+import PageTitle from "../SharedLayouts/PageTitle";
+import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
 
 const NotificationArea = () => {
   const menus = [

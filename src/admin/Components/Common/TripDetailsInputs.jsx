@@ -11,36 +11,36 @@ const TripDetailsInputs = ({
   isFieldActive = () => false,
   toggleActiveField = () => {},
 }) => {
-  const watchFlags = useWatch({
-    control,
-    name: [
-      "airlineFlag",
-      "originAirportFlag",
-      "destinationAirportFlag",
-      "originCityFlag",
-      "destinationCityFlag",
-      "originCountryFlag",
-      "destinationCountryFlag",
-    ],
-  });
-
-  const fieldsForUpdateOnWatch = [
-    "airlines",
-    "originAirports",
-    "destinationAirports",
-    "originCities",
-    "destinationCities",
-    "originCountries",
-    "destinationCountries",
-  ];
-
-  useEffect(() => {
-    fieldsForUpdateOnWatch.forEach((field, index) => {
-      if (!!watchFlags[index] && /None|All/i.test(watchFlags[index])) {
-        setValue(field, []);
-      }
+  function useFlagEffect(flagName, setValueCallback) {
+    const flag = useWatch({
+      control,
+      name: flagName,
     });
-  }, [watchFlags]);
+
+    useEffect(() => {
+      if (/^(None|All)$/.test(flag)) {
+        console.log(flag);
+        setValueCallback([]);
+      }
+    }, [flag]);
+  }
+
+  useFlagEffect("airlineFlag", setValue.bind(null, "airlines"));
+  useFlagEffect("originAirportFlag", setValue.bind(null, "originAirports"));
+  useFlagEffect(
+    "destinationAirportFlag",
+    setValue.bind(null, "destinationAirports")
+  );
+  useFlagEffect("originCityFlag", setValue.bind(null, "originCities"));
+  useFlagEffect(
+    "destinationCityFlag",
+    setValue.bind(null, "destinationCities")
+  );
+  useFlagEffect("originCountryFlag", setValue.bind(null, "originCountries"));
+  useFlagEffect(
+    "destinationCountryFlag",
+    setValue.bind(null, "destinationCountries")
+  );
 
   const { data: { data: supplierOptions = [] } = {} } = useQuery([
     "/api/Supplier/DropdownForSuppliers",
