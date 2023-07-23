@@ -4,6 +4,7 @@ import { Table } from "react-bootstrap";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 
 const RoleWiseMenuTable = ({
   allMenu,
@@ -17,7 +18,6 @@ const RoleWiseMenuTable = ({
     (menu) => menu.isAdd || menu.isUpdate || menu.isView || menu.isDelete
   );
 
-  console.log(menus);
   // menu permission create mutation
   const { mutate: menuAddMutate, isLoading: menuAddLoading } = useMutation(
     (payload) => globalAxiosInstance.put("/api/RoleWiseMenu/Save", payload),
@@ -27,10 +27,7 @@ const RoleWiseMenuTable = ({
         notifySuccess(response.data.message);
         refetch();
       },
-      onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
