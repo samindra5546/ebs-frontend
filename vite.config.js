@@ -11,7 +11,6 @@ export default defineConfig({
   },
   build: {
     outDir: "build",
-    minify: true,
     chunkSizeWarningLimit: 2000,
   },
   resolve: {

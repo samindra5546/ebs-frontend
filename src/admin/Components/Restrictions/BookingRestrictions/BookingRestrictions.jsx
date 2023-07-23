@@ -86,8 +86,8 @@ const BookingRestrictions = () => {
       toggleActiveField("country-switch", true);
     }
 
-    Object.keys(bookingRestrictionForUpdate).forEach((key) => {
-      setValue(key, bookingRestrictionForUpdate[key]);
+    Object.entries(bookingRestrictionForUpdate).forEach(([key, value]) => {
+      setValue(key, value);
     });
 
     setFocus("name");
