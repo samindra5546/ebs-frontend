@@ -107,6 +107,7 @@ const Login = () => {
                       <button
                         type="submit"
                         className="btn btn-primary dz-xs-flex m-r5"
+                        disabled={loginLoading}
                       >
                         {loginLoading ? "Logging..." : "Login"}
                       </button>
