@@ -40,7 +40,7 @@ const RoleWiseMenu = () => {
       enabled: !!serviceId,
       cacheTime: 0,
       onSuccess: (res) => {
-        console.log(res);
+        // console.log(res);
         menuDispatch({ type: "GetAllMenu", payload: res.data });
       },
       onError: (error) => {

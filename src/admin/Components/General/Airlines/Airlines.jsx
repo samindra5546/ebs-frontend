@@ -116,6 +116,7 @@ const Airlines = () => {
   const setFormValue = (airline) => {
     setValue("name", airline?.name);
     setValue("code", airline?.code);
+    setValue("isPaymentFirst", airline?.isPaymentFirst);
     setFocus("name");
   };
 
@@ -207,20 +208,24 @@ const Airlines = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="isActive"
+                          htmlFor="isPaymentFirst"
                         >
-                          Is Payment First
+                          Payment First
                         </label>
                         <div className="col-lg-6">
-                          <div class="form-check form-switch">
+                          <div className="form-check form-switch">
                             <input
-                              class="form-check-input"
+                              className="form-check-input"
                               type="checkbox"
                               role="switch"
-                              id="isActive"
+                              id="isPaymentFirst"
+                              {...register("isPaymentFirst")}
                             />
-                            <label class="form-check-label" htmlFor="isActive">
-                              Is Payment First
+                            <label
+                              className="form-check-label"
+                              htmlFor="isPaymentFirst"
+                            >
+                              Yes
                             </label>
                           </div>
                         </div>

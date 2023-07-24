@@ -126,6 +126,7 @@ const EmailTemplate = () => {
     } else {
       updateEmailTemplateMutation({
         ...emailTemplateUpdate,
+        ...data,
         body: editorData,
       });
     }
@@ -140,7 +141,6 @@ const EmailTemplate = () => {
   };
 
   const selectForUpdateHandler = (data) => {
-    console.log(data);
     clearErrors();
     setEmailTemplateUpdate(data);
     setEditorData(data?.body);
