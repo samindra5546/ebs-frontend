@@ -109,16 +109,28 @@ const DynamicMarkup = () => {
       {
         onSuccess: (response) => {
           notifySuccess(response.data.message);
-          //   refetchAllRestrictions();
+          refetchAllDynamicMarkups();
           handleReset();
         },
         onError: handleOnErrorValidationMessage,
       }
     );
 
+  const { mutate: markupUpdate, isLoading: markupUpdateLoading } = useMutation(
+    (payload) => globalAxiosInstance.put("/api/DynamicMarkup/Update", payload),
+    {
+      onSuccess: ({ data }) => {
+        notifySuccess(data?.message);
+        refetchAllDynamicMarkups();
+        handleReset();
+      },
+      onError: handleOnErrorValidationMessage,
+    }
+  );
+
   const handleFormSubmit = (data) => {
     if (markupForUpdateId) {
-      //   restrictionUpdate(data);
+      markupUpdate(data);
     } else {
       markupSubmission(data);
     }
@@ -198,15 +210,15 @@ const DynamicMarkup = () => {
                   <button
                     type="submit"
                     className="btn btn-primary"
-                    disabled={isMarkupSubmissionLoading}
+                    disabled={isMarkupSubmissionLoading || markupUpdateLoading}
                   >
-                    {isMarkupSubmissionLoading
+                    {isMarkupSubmissionLoading || markupUpdateLoading
                       ? "Loading..."
-                      : markupForUpdateId
+                      : dynamicMarkupForUpdate?.id
                       ? "Update"
                       : "Add"}
                   </button>
-                  {!!markupForUpdateId && (
+                  {!!dynamicMarkupForUpdate?.id && (
                     <button
                       type="button"
                       className="btn btn-info"
@@ -222,7 +234,7 @@ const DynamicMarkup = () => {
                     className="btn btn-danger"
                     onClick={() => handleReset(true)}
                   >
-                    {markupForUpdateId ? "Cancel" : "Reset"}
+                    {dynamicMarkupForUpdate?.id ? "Cancel" : "Reset"}
                   </button>
                 </div>
               </div>

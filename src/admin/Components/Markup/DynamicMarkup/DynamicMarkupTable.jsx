@@ -47,22 +47,20 @@ const DynamicMarkupTable = ({
             {!data?.data?.length ? (
               <TableEmptyMessage />
             ) : (
-              data?.data?.map((restriction = {}, idx) => (
+              data?.data?.map((markup = {}, idx) => (
                 <tr key={idx}>
                   <th className="text-center">
                     {(page - 1) * size + (idx + 1)}
                   </th>
-                  <td>{restriction?.name}</td>
+                  <td>{markup?.name}</td>
                   <td>
-                    {moment(restriction?.validFrom).format(
-                      "DD-MM-YYYY - h:mm A"
-                    )}
+                    {moment(markup?.validFrom).format("DD-MM-YYYY - h:mm A")}
                   </td>
                   <td>
-                    {moment(restriction?.validTo).format("DD-MM-YYYY - h:mm A")}
+                    {moment(markup?.validTo).format("DD-MM-YYYY - h:mm A")}
                   </td>
                   <td>
-                    {restriction?.isActive ? (
+                    {markup?.isActive ? (
                       <div className="d-flex align-items-center">
                         <i className="fa fa-circle text-success me-1"></i>{" "}
                         Active
@@ -77,7 +75,7 @@ const DynamicMarkupTable = ({
                   <td>
                     <div className="d-flex gap-1 justify-content-center">
                       <button
-                        onClick={() => updateHandler(restriction?.id)}
+                        onClick={() => updateHandler(markup?.id)}
                         className="btn btn-primary shadow btn-xs sharp me-1"
                       >
                         <i className="fas fa-pencil-alt"></i>
@@ -90,6 +88,7 @@ const DynamicMarkupTable = ({
           </tbody>
         )}
       </Table>
+
       {!!data?.data?.length && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
