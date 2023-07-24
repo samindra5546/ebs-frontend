@@ -9,26 +9,26 @@ const useNotificationSetup = () => {
         return action.payload;
 
       case "EMAIL":
-        return state.map((menu) => {
-          if (menu.menuId === action.payload.menuId) {
+        return state.map((notification) => {
+          if (notification.notificationAreaId === action.payload.notificationAreaId) {
             return {
-              ...menu,
-              isAdd: action.payload.status,
+              ...notification,
+              isEmailSend: action.payload.status,
             };
           } else {
-            return menu;
+            return notification;
           }
         });
 
       case "SMS":
-        return state.map((menu) => {
-          if (menu.menuId === action.payload.menuId) {
+        return state.map((notification) => {
+          if (notification.notificationAreaId === action.payload.notificationAreaId) {
             return {
-              ...menu,
-              isUpdate: action.payload.status,
+              ...notification,
+              isSmsSend: action.payload.status,
             };
           } else {
-            return menu;
+            return notification;
           }
         });
 
