@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
@@ -27,6 +27,15 @@ const DynamicMarkup = () => {
     return !!activeFields[fieldName];
   };
 
+  const toggleActiveField = (fieldName, value = null) => {
+    setActiveFields((prev) => ({
+      ...prev,
+      [fieldName]: value ? value : !activeFields[fieldName],
+    }));
+  };
+
+  const { control, handleSubmit, reset, setValue, setFocus } = useForm();
+
   const {
     refetch: refetchAllDynamicMarkups,
     isLoading: isAllDynamicMarkupsLoading,
@@ -34,6 +43,65 @@ const DynamicMarkup = () => {
   } = useQuery([
     `/api/DynamicMarkup/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
   ]);
+
+  const { data: { data: dynamicMarkupForUpdate = {} } = {} } = useQuery(
+    [`/api/DynamicMarkup/Get/${markupForUpdateId}`],
+    {
+      enabled: !!markupForUpdateId,
+    }
+  );
+
+  const setFormValues = () => {
+    // check airlines flag
+    if (dynamicMarkupForUpdate?.airlineFlag !== "None") {
+      toggleActiveField("airline-switch", true);
+    }
+    // check trip type flag
+    if (!!dynamicMarkupForUpdate?.tripTypes?.length) {
+      toggleActiveField("tripTypes-switch", true);
+    }
+    // check cabin class flag
+    if (!!dynamicMarkupForUpdate?.cabinClasses?.length) {
+      toggleActiveField("cabinClasses-switch", true);
+    }
+    // check airport flag
+    if (
+      dynamicMarkupForUpdate?.originAirportFlag !== "None" ||
+      dynamicMarkupForUpdate?.destinationAirportFlag !== "None"
+    ) {
+      toggleActiveField("airport-switch", true);
+    }
+    // check city flag
+    if (
+      dynamicMarkupForUpdate?.originCityFlag !== "None" ||
+      dynamicMarkupForUpdate?.destinationCityFlag !== "None"
+    ) {
+      toggleActiveField("city-switch", true);
+    }
+    // check country flag
+    if (
+      dynamicMarkupForUpdate?.originCountryFlag !== "None" ||
+      dynamicMarkupForUpdate?.destinationCountryFlag !== "None"
+    ) {
+      toggleActiveField("country-switch", true);
+    }
+
+    Object.entries(dynamicMarkupForUpdate).forEach(([key, value]) => {
+      setValue(key, value);
+    });
+
+    setFocus("name");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
+  };
+
+  useEffect(() => {
+    if (dynamicMarkupForUpdate.id) {
+      setFormValues();
+    }
+  }, [dynamicMarkupForUpdate]);
 
   const { mutate: markupSubmission, isLoading: isMarkupSubmissionLoading } =
     useMutation(
@@ -47,15 +115,6 @@ const DynamicMarkup = () => {
         onError: handleOnErrorValidationMessage,
       }
     );
-
-  const toggleActiveField = (fieldName, value = null) => {
-    setActiveFields((prev) => ({
-      ...prev,
-      [fieldName]: value ? value : !activeFields[fieldName],
-    }));
-  };
-
-  const { control, handleSubmit, reset, setValue, setFocus } = useForm();
 
   const handleFormSubmit = (data) => {
     if (markupForUpdateId) {
@@ -174,7 +233,7 @@ const DynamicMarkup = () => {
       <div className="col-lg-12">
         <div className="card">
           <div className="card-header d-flex justify-content-between gap-2">
-            <h4 className="card-title col-lg-8">Booking Restriction List</h4>
+            <h4 className="card-title col-lg-8">Dynamic Markup List</h4>
             <TableSearchBar
               searchRef={searchRef}
               searchParam={searchParam}
