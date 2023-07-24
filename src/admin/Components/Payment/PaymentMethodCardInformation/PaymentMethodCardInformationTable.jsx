@@ -33,6 +33,24 @@ const PaymentMethodCardInformationTable = ({
       onSuccess: () => {
         Swal.fire("Deleted!", "Entry has been deleted.", "success");
         refetch();
+        setPaymentMethodCardInfoId("");
+      },
+      onError: ({ response }) => {
+        notifyError(response.data.message ?? "Something went wrong!");
+      },
+    }
+  );
+  // PaymentMethodCardInformation default mutation
+  const { mutate: defaultMutate, isLoading: defaultLoading } = useMutation(
+    () =>
+      globalAxiosInstance.delete(
+        `/api/PaymentMethodCardInformation/Delet/${paymentMethodCardInfoId}`
+      ),
+    {
+      onSuccess: () => {
+        Swal.fire("Deleted!", "Entry has been default.", "success");
+        refetch();
+        setPaymentMethodCardInfoId("");
       },
       onError: ({ response }) => {
         notifyError(response.data.message ?? "Something went wrong!");
@@ -46,6 +64,16 @@ const PaymentMethodCardInformationTable = ({
         if (result.isConfirmed) {
           setPaymentMethodCardInfoId(id);
           deleteMutate();
+        }
+      });
+    }
+  };
+  const defaultHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setPaymentMethodCardInfoId(id);
+          defaultMutate();
         }
       });
     }
@@ -123,6 +151,12 @@ const PaymentMethodCardInformationTable = ({
 
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
+                        <button
+                          onClick={() => defaultHandler(id)}
+                          className="btn btn-warning shadow btn-xs sharp me-1"
+                        >
+                          <i class="fa-solid fa-gear"></i>
+                        </button>
                         <button
                           onClick={() => updateHandler(item)}
                           className="btn btn-primary shadow btn-xs sharp me-1"
