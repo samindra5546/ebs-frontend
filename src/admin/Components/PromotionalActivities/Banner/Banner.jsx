@@ -1,14 +1,14 @@
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import ImageDropzone from "../../Common/ImageDropzone";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import { useMutation, useQuery } from "@tanstack/react-query";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { imageDimensionChecker } from "../../../utils/helperUtils";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import ImageDropzone from "../../Common/ImageDropzone";
 import CustomLoader from "../../SharedLayouts/CustomLoader";
+import PageTitle from "../../SharedLayouts/PageTitle";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import BannersTable from "./BannersTable";
 
 const Banner = () => {
@@ -79,38 +79,30 @@ const Banner = () => {
 
   //banner update schema
   const bannerUpdateSchema = yup
-    .object(
-      {
-        name: yup.string().required("This field is required"),
-        action: yup
-          .string()
-          .url("This is must be a valid url")
-          .required("This field is required"),
-        image: yup
-          .mixed()
-          // .test("fileSize", "Maximum file size 3MB", function (value) {
-          //   if (value) {
-          //     return value?.size <= 3000000;
-          //   } else {
-          //     return true;
-          //   }
-          // })
-          .test(
-            "fileDimension",
-            "Image should be width 662px and height 200px",
-            function (value) {
-              if (value) {
-                return async (value) =>
-                  await imageDimensionChecker(662, 200, value);
-              } else {
-                return true;
-              }
-            }
-          )
-          .nullable(),
-      },
-      [["image", "image"]]
-    )
+    .object({
+      name: yup.string().required("This field is required"),
+      action: yup
+        .string()
+        .url("This is must be a valid url")
+        .required("This field is required"),
+      image: yup.lazy((value) => {
+        if (typeof value === "object") {
+          return yup
+            .mixed()
+            .test("fileSize", "Maximum file size 3MB", (value) => {
+              return value?.size <= 3000000;
+            })
+            .test(
+              "fileDimension",
+              "Image should be width 240px and height 88px",
+              async (value) => await imageDimensionChecker(662, 200, value)
+            )
+            .required("Image is required");
+        } else {
+          return yup.string().notRequired();
+        }
+      }),
+    })
     .required();
 
   // hook form
@@ -219,6 +211,7 @@ const Banner = () => {
                           )}
                         </div>
                       </div>
+
                       {/* Action URL   */}
                       <div className="form-group mb-3 row">
                         <label
@@ -277,6 +270,7 @@ const Banner = () => {
                           )}
                         </div>
                       </div>
+
                       {/* form actions */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
