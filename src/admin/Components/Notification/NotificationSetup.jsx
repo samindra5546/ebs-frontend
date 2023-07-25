@@ -2,17 +2,39 @@ import React, { Fragment } from "react";
 import { Table } from "react-bootstrap";
 import PageTitle from "../SharedLayouts/PageTitle";
 import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
+import useNotificationSetup from "./useNotificationSetup";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { notifyError } from "../SharedLayouts/Toaster";
+import globalAxiosInstance from "../../helper/axiosInterceptor";
 
 const NotificationArea = () => {
-  const menus = [
-    {
-      menuId: 1,
-      menuName: "Booking",
-      isAdd: false,
-      isUpdate: false,
-    },
-  ];
+  const { notificationDispatch, notifications } = useNotificationSetup();
 
+  // getting notifications data
+  const {
+    isLoading: allNotificationsLoading,
+    data: { data: allnotifications = [] } = {},
+  } = useQuery([`/api/NotificationSetup/GetAll`], {
+    onSuccess: (res) => {
+      notificationDispatch({
+        type: "GetAllNotificationArea",
+        payload: res.data,
+      });
+    },
+    onError: (error) => {
+      notifyError(error.response?.data?.message);
+    },
+  });
+
+  // notifications area save mutation
+  const { mutate: notificationAddMutate, isLoading: notificationAddLoading } =
+    useMutation((payload) =>
+      globalAxiosInstance.post("/api/NotificationSetup/Save", payload)
+    );
+
+  const remainNotificationsList = notifications?.filter(
+    (notification) => notification.isEmailSend || notification.isSmsSend
+  );
   return (
     <Fragment>
       <PageTitle
@@ -53,41 +75,52 @@ const NotificationArea = () => {
                 </thead>
 
                 <tbody>
-                  {!menus?.length ? (
+                  {!notifications?.length ? (
                     <TableEmptyMessage />
                   ) : (
-                    menus?.map(
+                    notifications?.map(
                       (
-                        { menuName, isAdd, isUpdate, isView, isDelete, menuId },
+                        {
+                          notificationAreaName,
+                          isEmailSend,
+                          isSmsSend,
+                          notificationAreaId,
+                        },
                         idx
                       ) => (
                         <tr key={idx}>
                           <th className="text-center">{idx + 1}</th>
-                          <td>{menuName}</td>
+                          <td>{notificationAreaName}</td>
                           <td className="text-center">
                             <input
-                              id="isView"
+                              id="isEmailSend"
                               className="form-check-input"
                               type="checkbox"
-                              checked={isView}
+                              checked={isEmailSend}
                               onChange={(e) =>
-                                menuDispatch({
-                                  type: "VIEW",
-                                  payload: { status: e.target.checked, menuId },
+                                notificationDispatch({
+                                  type: "EMAIL",
+                                  payload: {
+                                    status: e.target.checked,
+                                    notificationAreaId,
+                                  },
                                 })
                               }
                             />
                           </td>
                           <td className="text-center">
                             <input
-                              id="isAdd"
+                              id="isSmsSend"
                               className="form-check-input"
                               type="checkbox"
-                              checked={isAdd}
+                              checked={isSmsSend}
                               onChange={(e) =>
-                                menuDispatch({
-                                  type: "ADD",
-                                  payload: { status: e.target.checked, menuId },
+                                notificationDispatch({
+                                  type: "SMS",
+                                  payload: {
+                                    status: e.target.checked,
+                                    notificationAreaId,
+                                  },
                                 })
                               }
                             />
@@ -102,10 +135,8 @@ const NotificationArea = () => {
               <button
                 className="btn btn-primary w-100 mt-3"
                 onClick={() =>
-                  menuAddMutate({
-                    roleId: parseInt(roleId),
-                    serviceId: parseInt(serviceId),
-                    permissionList: remainMenuList ?? [],
+                  notificationAddMutate({
+                    notificationSetupList: remainNotificationsList ?? [],
                   })
                 }
               >
