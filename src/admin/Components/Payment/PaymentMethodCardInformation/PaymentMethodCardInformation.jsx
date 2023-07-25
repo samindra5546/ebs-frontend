@@ -9,6 +9,7 @@ import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import PaymentMethodCardInformationTable from "./PaymentMethodCardInformationTable";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 
 const PaymentMethodCardInformation = () => {
   const searchRef = useRef(null);
@@ -57,9 +58,7 @@ const PaymentMethodCardInformation = () => {
         refetch();
         reset();
       },
-      onError: ({ response }) => {
-        notifyError(response?.data?.message ?? "Something went wrong!");
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
@@ -80,9 +79,7 @@ const PaymentMethodCardInformation = () => {
         refetch();
         reset();
       },
-      onError: ({ response }) => {
-        notifyError(response?.data?.message ?? "Something went wrong!");
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
@@ -135,7 +132,7 @@ const PaymentMethodCardInformation = () => {
     setValue("name", data?.name);
     setValue("paymentMethodId", `${data?.paymentMethodId}`);
     setValue("channel", data?.channel);
-    setValue("isDefault", data?.isDefault);
+    // setValue("isDefault", data?.isDefault);
     setValue("isActive", data?.isActive);
   };
 
@@ -263,7 +260,7 @@ const PaymentMethodCardInformation = () => {
                       </div>
 
                       {/* payment method card default Status  */}
-                      <div className="form-group mb-3 row align-items-center">
+                      {/* <div className="form-group mb-3 row align-items-center">
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-default"
@@ -292,7 +289,7 @@ const PaymentMethodCardInformation = () => {
                             </p>
                           )}
                         </div>
-                      </div>
+                      </div> */}
                       {/* payment method card Status  */}
                       <div className="form-group mb-3 row align-items-center">
                         <label
