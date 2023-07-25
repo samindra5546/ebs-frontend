@@ -44,12 +44,12 @@ const PaymentMethodCardInformationTable = ({
   // PaymentMethodCardInformation default mutation
   const { mutate: defaultMutate, isLoading: defaultLoading } = useMutation(
     () =>
-      globalAxiosInstance.delete(
-        `/api/PaymentMethodCardInformation/Delet/${paymentMethodCardInfoId}`
+      globalAxiosInstance.put(
+        `/api/PaymentMethodCardInformation/updateIsDefaultProperty?id=${paymentMethodCardInfoId}`
       ),
     {
       onSuccess: () => {
-        Swal.fire("Deleted!", "Entry has been default.", "success");
+        Swal.fire("Default!", "Entry has been default.", "success");
         refetch();
         setPaymentMethodCardInfoId("");
       },
@@ -126,13 +126,11 @@ const PaymentMethodCardInformationTable = ({
                     <td>
                       {isDefault ? (
                         <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i>{" "}
-                          Active
+                          <i className="fa fa-circle text-success me-1"></i> Yes
                         </div>
                       ) : (
                         <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i>{" "}
-                          Inactive
+                          <i className="fa fa-circle text-danger me-1"></i> No
                         </div>
                       )}
                     </td>
@@ -153,6 +151,7 @@ const PaymentMethodCardInformationTable = ({
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
+                          disabled={Boolean(isDefault)}
                           onClick={() => defaultHandler(id)}
                           className="btn btn-warning shadow btn-xs sharp me-1"
                         >
