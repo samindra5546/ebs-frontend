@@ -1,5 +1,5 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import React, { useMemo } from "react";
 import { Modal } from "react-bootstrap";
 import { useForm } from "react-hook-form";
@@ -37,6 +37,7 @@ const MenuActionModal = ({
   handleClose = () => null,
   serviceId = null,
 }) => {
+  const queryClient = useQueryClient();
   const nodeHistory = menuAction?.key?.split("-");
   const nodeId = nodeHistory[nodeHistory.length - 1];
 
@@ -68,6 +69,9 @@ const MenuActionModal = ({
     {
       onSuccess: ({ data }) => {
         notifySuccess(data?.message);
+        queryClient.refetchQueries([
+          `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`,
+        ]);
         handleClose();
       },
       onError: ({ response }) => {
@@ -83,6 +87,9 @@ const MenuActionModal = ({
       {
         onSuccess: ({ data }) => {
           notifySuccess(data?.message);
+          queryClient.refetchQueries([
+            `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`,
+          ]);
           handleClose();
         },
         onError: ({ response }) => {
@@ -98,6 +105,9 @@ const MenuActionModal = ({
       {
         onSuccess: ({ data }) => {
           notifySuccess(data?.message);
+          queryClient.refetchQueries([
+            `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`,
+          ]);
           handleClose();
         },
         onError: ({ response }) => {
