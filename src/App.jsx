@@ -5,9 +5,10 @@ import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import ChargeManagement from "./admin/Components/ChargeManagement/ChargeManagement";
 import EmailTemplate from "./admin/Components/Configuration/EmailTemplate/EmailTemplate";
+import SMSTemplate from "./admin/Components/Configuration/SMSTemplate/SMSTemplate";
+import DynamicSupplierCommision from "./admin/Components/Suppliers/DynamicSupplierCommision/DynamicSupplierCommision";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
-import SMSTemplate from "./admin/Components/Configuration/SMSTemplate/SMSTemplate";
 
 const DynamicMarkup = lazy(() =>
   import("./admin/Components/Markup/DynamicMarkup/DynamicMarkup")
@@ -195,6 +196,10 @@ const MainApp = () => {
             {
               path: "default-supplier-commission",
               element: <SupplierCommission />,
+            },
+            {
+              path: "dynamic-supplier-commission",
+              element: <DynamicSupplierCommision />,
             },
             {
               path: "default-markup",
