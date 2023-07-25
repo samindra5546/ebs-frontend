@@ -262,6 +262,7 @@ const Currency = () => {
                           htmlFor="val-symbol"
                         >
                           Symbol
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
