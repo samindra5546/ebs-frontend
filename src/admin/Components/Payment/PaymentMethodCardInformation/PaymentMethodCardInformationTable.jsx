@@ -10,6 +10,7 @@ import ReactPagination from "../../SharedLayouts/ReactPagination";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError } from "../../SharedLayouts/Toaster";
+import { defaultConfirmation } from "../../../helper/defaultConfirmation";
 
 const PaymentMethodCardInformationTable = ({
   data,
@@ -70,7 +71,7 @@ const PaymentMethodCardInformationTable = ({
   };
   const defaultHandler = (id) => {
     if (id) {
-      deleteConfirmation().then((result) => {
+      defaultConfirmation().then((result) => {
         if (result.isConfirmed) {
           setPaymentMethodCardInfoId(id);
           defaultMutate();
