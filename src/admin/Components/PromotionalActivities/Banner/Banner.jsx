@@ -58,7 +58,13 @@ const Banner = () => {
   //banner create schema
   const bannerSchema = yup
     .object({
-      name: yup.string().required("This field is required"),
+      name: yup
+        .string()
+        .matches(
+          /^[a-zA-Z\s]+$/,
+          "Banner name must contain only letters and spaces"
+        )
+        .required("This field is required"),
       action: yup
         .string()
         .url("This is must be a valid url")

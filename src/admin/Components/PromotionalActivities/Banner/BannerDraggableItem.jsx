@@ -58,7 +58,12 @@ const BannerDraggableItem = ({
         {bannerItem?.name}
       </td>
       <td>
-        <a href={bannerItem?.action} target="_blank" rel="noreferrer">
+        <a
+          href={bannerItem?.action}
+          target="_blank"
+          rel="noreferrer"
+          className="ellipsis-container"
+        >
           {bannerItem?.action}
         </a>
       </td>

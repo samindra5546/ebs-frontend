@@ -102,10 +102,7 @@ const BannersTable = ({
           <Loader />
         </div>
       ) : (
-        <Table
-          responsive
-          className="primary-table-bordered table-bordered table-ellipsis"
-        >
+        <Table responsive className="primary-table-bordered table-bordered">
           <thead className="thead-primary">
             <tr>
               <th scope="col" className="text-center" style={{ width: "3%" }}>

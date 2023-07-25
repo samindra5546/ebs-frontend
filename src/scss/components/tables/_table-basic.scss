@@ -411,16 +411,3 @@ table.dataTable.display tbody th,
 table.dataTable.display tbody td {
   border-top: 1px solid #ddd;
 }
-
-.table.table-ellipsis tbody td {
-  max-width: 200px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.table.table-ellipsis tbody td:hover {
-  text-overflow: clip;
-  white-space: normal;
-  word-break: break-all;
-}
