@@ -411,3 +411,32 @@ table.dataTable.display tbody th,
 table.dataTable.display tbody td {
   border-top: 1px solid #ddd;
 }
+
+.table-container {
+  overflow-x: auto;
+  max-width: 100%;
+
+  th.sticky-col-left,
+  td.sticky-col-left {
+    position: sticky;
+    left: -1px;
+    z-index: 1;
+  }
+
+  th.sticky-col-right,
+  td.sticky-col-right {
+    position: sticky;
+    right: -1px;
+    z-index: 1;
+  }
+
+  td.sticky-col-left,
+  td.sticky-col-right {
+    background-color: #fff;
+  }
+
+  .table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+}

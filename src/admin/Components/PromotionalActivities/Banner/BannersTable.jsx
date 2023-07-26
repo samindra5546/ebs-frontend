@@ -96,7 +96,7 @@ const BannersTable = ({
   };
 
   return (
-    <>
+    <div className="table-container">
       {Boolean(bannerDataLoading) ? (
         <div className="loader-indicator d-flex justify-content-center align-items-center">
           <Loader />
@@ -108,7 +108,11 @@ const BannersTable = ({
               <th scope="col" className="text-center" style={{ width: "3%" }}>
                 Move
               </th>
-              <th scope="col" className="text-center" style={{ width: "4%" }}>
+              <th
+                scope="col"
+                className="text-center sticky-col-left"
+                style={{ width: "4%" }}
+              >
                 SL
               </th>
               <th scope="col" style={{ width: "10%" }}>
@@ -119,7 +123,11 @@ const BannersTable = ({
               <th scope="col" style={{ width: "10%" }}>
                 Status
               </th>
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
+              <th
+                scope="col"
+                className="text-center sticky-col-right"
+                style={{ width: "5%" }}
+              >
                 Action
               </th>
             </tr>
@@ -154,7 +162,7 @@ const BannersTable = ({
           </tbody>
         </Table>
       )}
-    </>
+    </div>
   );
 };
 
