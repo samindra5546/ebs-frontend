@@ -1,13 +1,13 @@
 import React, { Fragment } from "react";
 import { Table } from "react-bootstrap";
-import PageTitle from "../SharedLayouts/PageTitle";
-import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
+import PageTitle from "../../SharedLayouts/PageTitle";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import useNotificationSetup from "./useNotificationSetup";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { notifyError } from "../SharedLayouts/Toaster";
-import globalAxiosInstance from "../../helper/axiosInterceptor";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
 
-const NotificationArea = () => {
+const NotificationSetup = () => {
   const { notificationDispatch, notifications } = useNotificationSetup();
 
   // getting notifications data
@@ -28,8 +28,14 @@ const NotificationArea = () => {
 
   // notifications area save mutation
   const { mutate: notificationAddMutate, isLoading: notificationAddLoading } =
-    useMutation((payload) =>
-      globalAxiosInstance.post("/api/NotificationSetup/Save", payload)
+    useMutation(
+      (payload) =>
+        globalAxiosInstance.post("/api/NotificationSetup/Add", payload),
+      {
+        onSuccess: (response) => {
+          notifySuccess(response?.data?.message);
+        },
+      }
     );
 
   const remainNotificationsList = notifications?.filter(
@@ -150,4 +156,4 @@ const NotificationArea = () => {
   );
 };
 
-export default NotificationArea;
+export default NotificationSetup;
