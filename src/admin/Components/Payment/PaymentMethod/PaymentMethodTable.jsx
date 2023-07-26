@@ -78,26 +78,31 @@ const PaymentMethodTable = ({
 
   // on draggable handler
   const handleDragEnd = ({ active, over }) => {
-    const payload = {
-      reOrderList: allPaymentMethods?.data?.data?.map((item, idx) => {
-        const priority = idx + 1;
+    if (active?.id === over?.id) {
+      return;
+    }
 
-        if (item?.id === active.id) {
-          return {
-            id: over?.id,
-            priority,
-          };
-        } else if (item?.id === over.id) {
-          return {
-            id: active.id,
-            priority,
-          };
-        } else {
-          return {
-            id: item?.id,
-            priority,
-          };
+    const targetIndex = allPaymentMethods?.data?.data?.findIndex(
+      (e) => e.id === over?.id
+    );
+    const activeIndex = allPaymentMethods?.data?.data?.findIndex(
+      (e) => e.id === active?.id
+    );
+
+    const payload = {
+      reOrderList: allPaymentMethods?.data?.data?.map((item, index) => {
+        let priority = index + 1;
+
+        if (index === activeIndex) {
+          priority = targetIndex + 1;
+        } else if (index >= targetIndex && index < activeIndex) {
+          priority += 1;
+        } else if (index > activeIndex && index <= targetIndex) {
+          priority -= 1;
         }
+
+        item.priority = priority;
+        return item;
       }),
     };
 

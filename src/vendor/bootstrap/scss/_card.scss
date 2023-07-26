@@ -82,7 +82,7 @@
   margin-bottom: 0; // Removes the default margin-bottom of <hN>
   color: $card-cap-color;
   background-color: $card-cap-bg;
-  border-bottom: $card-border-width solid rgb(148, 147, 147) !important;
+  border-bottom: $card-border-width solid rgba(184, 184, 184, 0.705) !important;
 
   &:first-child {
     @include border-radius(
