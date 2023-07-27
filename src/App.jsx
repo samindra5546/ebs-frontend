@@ -49,6 +49,12 @@ const TopAirlines = lazy(() =>
 const RoleWiseMenu = lazy(() =>
   import("./admin/Components/Security/RoleWiseMenu/RoleWiseMenu")
 );
+const Notifications = lazy(() =>
+  import("./admin/Components/Notifications/Notifications/Notifications")
+);
+const NotificationSetup = lazy(() =>
+  import("./admin/Components/Notifications/NotificationSetup/NotificationSetup")
+);
 const Supplier = lazy(() =>
   import("./admin/Components/Suppliers/Supplier/Supplier")
 );
@@ -91,9 +97,6 @@ const Roles = lazy(() => import("./admin/Components/Security/Roles"));
 const Users = lazy(() => import("./admin/Components/Security/Users/Users"));
 const Modules = lazy(() => import("./admin/Components/Security/Modules"));
 const Services = lazy(() => import("./admin/Components/Security/Services"));
-const NotificationSetup = lazy(() =>
-  import("./admin/Components/Notification/NotificationSetup")
-);
 
 // configuration module
 const Organization = lazy(() =>
@@ -256,6 +259,10 @@ const MainApp = () => {
             {
               path: "booking-restrictions",
               element: <BookingRestrictions />,
+            },
+            {
+              path: "notifications",
+              element: <Notifications />,
             },
             {
               path: "notification-setup",
