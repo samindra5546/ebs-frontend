@@ -1,0 +1,36 @@
+import { HubConnectionBuilder } from "@microsoft/signalr";
+import { useEffect, useState } from "react";
+import { BASE_URL } from "../admin/helper/API";
+import { getAccessToken } from "../admin/helper/localStorage";
+
+const useSignalR = ({ endpoint = "" }) => {
+  const [connectionRef, setConnection] = useState();
+
+  function createHubConnection() {
+    const con = new HubConnectionBuilder()
+      .withUrl(`${BASE_URL}${endpoint}`, {
+        accessTokenFactory: () => getAccessToken(),
+      })
+      .withAutomaticReconnect()
+      .build();
+    setConnection(con);
+  }
+
+  useEffect(() => {
+    createHubConnection();
+  }, []);
+
+  useEffect(() => {
+    if (connectionRef) {
+      connectionRef?.start();
+    }
+
+    return () => {
+      connectionRef?.stop();
+    };
+  }, [connectionRef]);
+
+  return connectionRef;
+};
+
+export default useSignalR;
