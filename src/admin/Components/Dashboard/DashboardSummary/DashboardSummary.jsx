@@ -1,5 +1,5 @@
-import { TbBrandBooking, TbTicketOff } from "react-icons/Tb";
-import { HiOutlineTicket } from "react-icons/Hi";
+import { TbBrandBooking, TbTicketOff } from "react-icons/tb";
+import { HiOutlineTicket } from "react-icons/hi";
 import { FaSalesforce } from "react-icons/fa";
 import { MdManageSearch } from "react-icons/md";
 import { LuFileWarning } from "react-icons/lu";

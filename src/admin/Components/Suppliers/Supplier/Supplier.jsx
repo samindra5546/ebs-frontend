@@ -19,6 +19,14 @@ const Supplier = () => {
   const [size, setSize] = useState(10);
   const [searchParam, setSearchParam] = useState("");
   const [singleSupplier, setSingleSupplier] = useState({});
+  const [isAggregator, setIsAggregator] = useState(false);
+
+  //.........getting Type data.........//
+  const { data: { data: feesType = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForCalculationTypes",
+  ]);
+
+  let feesTypeData = feesType?.map((item = {}) => `${item?.id}`);
 
   //getting all supplier data
   const {
@@ -101,12 +109,17 @@ const Supplier = () => {
         .max(50, "Supplier Color should be less than 50 characters"),
       supplierTypeId: yup
         .mixed()
-        .oneOf(supplierTypeData ?? [], "Choose a type")
+        .oneOf(supplierTypeData ?? [], "Choose a supplier type")
         .required(),
       currencyId: yup
         .mixed()
         .oneOf(currencyData ?? [], "Choose a currency")
         .required(),
+      feesType: yup
+        .mixed()
+        .oneOf(feesTypeData ?? [], "Choose a type")
+        .required(),
+      feesValue: yup.number().typeError("Fees Value is required"),
     })
     .required();
 
@@ -265,6 +278,16 @@ const Supplier = () => {
                             name="val-supplierTypeId"
                             defaultValue={singleSupplier.supplierTypeId ?? ""}
                             {...register("supplierTypeId")}
+                            onChange={(e) => {
+                              if (
+                                e.target.options[e.target.selectedIndex]
+                                  .text === "Aggregator"
+                              ) {
+                                setIsAggregator(true);
+                              } else {
+                                setIsAggregator(false);
+                              }
+                            }}
                           >
                             <option value={""} hidden>
                               Select a type{" "}
@@ -282,6 +305,64 @@ const Supplier = () => {
                           )}
                         </div>
                       </div>
+
+                      {isAggregator && (
+                        <>
+                          <div className="form-group mb-3 row">
+                            <label
+                              className="col-lg-4 col-form-label"
+                              htmlFor="val-feesType"
+                            >
+                              Fees Type
+                              <span className="text-danger">&nbsp;*</span>
+                            </label>
+                            <div className="col-lg-6">
+                              <select
+                                className="form-select"
+                                id="val-feesType"
+                                name="val-feesType"
+                                defaultValue={""}
+                                {...register("feesType")}
+                              >
+                                {feesType?.map(({ id, name }) => (
+                                  <option key={id} value={id}>
+                                    {name}
+                                  </option>
+                                ))}
+                              </select>
+                              {errors && (
+                                <p className="text-danger m-0">
+                                  {errors.feesType?.message}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                          <div className="form-group mb-3 row">
+                            <label
+                              className="col-lg-4 col-form-label"
+                              htmlFor="val-feesValue"
+                            >
+                              Fees Value
+                              <span className="text-danger">&nbsp;*</span>
+                            </label>
+                            <div className="col-lg-6">
+                              <input
+                                type="number"
+                                className="form-control"
+                                id="val-feesValue"
+                                name="val-feesValue"
+                                placeholder="Enter Platform Fees value"
+                                {...register("feesValue")}
+                              />
+                              {errors && (
+                                <p className="text-danger m-0">
+                                  {errors.feesValue?.message}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </>
+                      )}
 
                       {/*Currency*/}
                       <div className="form-group mb-3 row">
