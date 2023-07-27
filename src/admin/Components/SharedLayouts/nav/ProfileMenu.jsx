@@ -36,13 +36,14 @@ const ProfileMenu = () => {
       align="right"
       className="mt-2 dropdown-menu dropdown-menu-end"
     >
-      <Link
+      <Dropdown.Item
+        as={Link}
         to={"/change-password"}
         className="dropdown-item ai-icon ms-1 d-flex align-items-center"
       >
         <i className="material-icons">password</i>
         <span className="ms-2">Change Password</span>
-      </Link>
+      </Dropdown.Item>
       <button
         className="dropdown-item ai-icon ms-1 d-flex align-items-center"
         onClick={() => logoutHandler()}

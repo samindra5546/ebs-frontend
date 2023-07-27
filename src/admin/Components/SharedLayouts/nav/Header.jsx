@@ -111,10 +111,13 @@ const Header = () => {
                   className="nav-item dropdown notification_dropdown"
                 >
                   <Dropdown.Toggle
-                    className="nav-link i-false c-pointer header-nav-toggle"
+                    className="nav-link i-false c-pointer header-nav-toggle notification_toggle"
                     variant=""
                   >
                     <FaBell />
+                    <span className="badge badge-pill badge-danger notification_badge">
+                      99+
+                    </span>
                   </Dropdown.Toggle>
                   <UnreadNotification />
                 </Dropdown>
