@@ -6,7 +6,7 @@ import { ThemeContext } from "../../context/ThemeContext";
 import { useUserContext } from "../../context/UserProvider";
 import CustomLoading from "../Components/SharedLayouts/CustomLoading";
 import Footer from "../Components/SharedLayouts/Footer";
-import Nav from "../Components/SharedLayouts/nav/index";
+import NavigationPanels from "../Components/SharedLayouts/nav/index";
 
 const MainOutlets = () => {
   const { menuToggle } = useContext(ThemeContext);
@@ -25,7 +25,7 @@ const MainOutlets = () => {
       <Helmet>
         <title>FirstTrip - Admin</title>
       </Helmet>
-      <Nav />
+      <NavigationPanels />
       <div className="content-body">
         <div className="container-fluid">
           <div className="outlet-container">
