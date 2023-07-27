@@ -31,7 +31,7 @@
   min-height: 100vh - 45;
   z-index: 0;
   transition: all 0.2s ease;
-  padding-right: 5.425rem;
+  // padding-right: 5.425rem;
 
   @include respond("laptop") {
     margin-left: 17rem;

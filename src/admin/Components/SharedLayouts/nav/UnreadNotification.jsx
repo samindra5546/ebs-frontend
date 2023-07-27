@@ -1,12 +1,12 @@
 import React from "react";
-import avatar from "../../../../images/avatar/1.jpg";
-const NotificationBlog = ({ classChange }) => {
+
+const UnreadNotification = ({ classChange }) => {
   return (
     <>
       <li>
         <div className="timeline-panel">
           <div className="media me-2">
-            <img alt="images" width={50} src={avatar} />
+            <img alt="images" width={50} src={""} />
           </div>
           <div className="media-body">
             <h6 className="mb-1">Dr sultads Send you Photo</h6>
@@ -38,4 +38,4 @@ const NotificationBlog = ({ classChange }) => {
   );
 };
 
-export default NotificationBlog;
+export default UnreadNotification;
