@@ -56,8 +56,8 @@ const CurrencyTable = ({
             <th scope="col" className="text-center" style={{ width: "3%" }}>
               SL
             </th>
-            <th scope="col">Name</th>
             <th scope="col">Country</th>
+            <th scope="col">Name</th>
             <th scope="col">Code</th>
             <th scope="col">Symbol</th>
             <th scope="col">Status</th>
@@ -87,8 +87,8 @@ const CurrencyTable = ({
                     <th className="text-center">
                       {(page - 1) * size + (idx + 1)}
                     </th>
-                    <td>{name}</td>
                     <td>{countryName}</td>
+                    <td>{name}</td>
                     <td>{code}</td>
                     <td>{symbol}</td>
                     <td>

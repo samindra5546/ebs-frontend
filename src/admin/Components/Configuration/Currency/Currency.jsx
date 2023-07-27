@@ -1,7 +1,8 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
+import Select from "react-select";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
@@ -97,6 +98,7 @@ const Currency = () => {
 
   // Module submit form
   const {
+    control,
     register,
     handleSubmit,
     setValue,
@@ -109,33 +111,27 @@ const Currency = () => {
 
   const formSubmitHandler = (data) => {
     if (!currencyUpdate?.id) {
-      addCurrencyMutation({ ...data });
+      addCurrencyMutation(data);
     } else {
-      updateCurrencyMutation({
-        ...currencyUpdate,
-        ...data,
-      });
+      updateCurrencyMutation(data);
     }
   };
 
   const setFormData = (data) => {
-    setValue("name", data?.name);
-    setValue("countryId", data?.countryId);
-    setValue("code", data?.code);
-    setValue("symbol", data?.symbol);
-    setValue("isActive", data?.isActive);
-    setFocus("name");
-  };
-
-  const selectForUpdateHandler = (data) => {
-    setCurrencyUpdate(data);
-    setFormData(data);
+    Object.entries(data).forEach(([key, value]) => {
+      setValue(key, value);
+    });
 
     setFocus("name");
     window.scrollTo({
       behavior: "smooth",
       top: inputFormRef.current?.offsetTop - 100,
     });
+  };
+
+  const selectForUpdateHandler = (data) => {
+    setCurrencyUpdate(data);
+    setFormData(data);
   };
 
   return (
@@ -170,21 +166,35 @@ const Currency = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-countryId"
-                            name="val-countryId"
-                            {...register("countryId")}
-                          >
-                            <option value={""} hidden>
-                              Please select country
-                            </option>
-                            {countryData?.map(({ name = "", id = "" }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
+                          <Controller
+                            control={control}
+                            name="countryId"
+                            defaultValue={null}
+                            render={({ field: { onChange, value, ref } }) => {
+                              const selectedCountry = countryData?.find(
+                                (e) => value === e?.id
+                              );
+
+                              return (
+                                <Select
+                                  inputRef={ref}
+                                  inputId="val-countryId"
+                                  options={countryData}
+                                  getOptionLabel={(option) => option?.name}
+                                  getOptionValue={(option) => option?.id}
+                                  onChange={(e) => onChange(e.id)}
+                                  value={selectedCountry ?? null}
+                                  classNamePrefix="select"
+                                  placeholder="Select a country"
+                                  style={{
+                                    lineHeight: "40px",
+                                    color: "#7e7e7e",
+                                    paddingLeft: " 15px",
+                                  }}
+                                />
+                              );
+                            }}
+                          />
                           {errors && (
                             <p className="text-danger m-0">
                               {errors?.countryId?.message}
@@ -252,6 +262,7 @@ const Currency = () => {
                           htmlFor="val-symbol"
                         >
                           Symbol
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input

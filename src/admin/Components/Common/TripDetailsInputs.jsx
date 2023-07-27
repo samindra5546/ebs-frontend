@@ -19,7 +19,6 @@ const TripDetailsInputs = ({
 
     useEffect(() => {
       if (/^(None|All)$/.test(flag)) {
-        console.log(flag);
         setValueCallback([]);
       }
     }, [flag]);
