@@ -1,12 +1,12 @@
 import React, { useState } from "react";
 import ReactApexChart from "react-apexcharts";
 
-const HighestSellingRoutesChart = () => {
+const HighestSellingRoutesChart = ({ cData }) => {
   const [chartData, setChartData] = useState({
     series: [
       {
-        name: "Cycling",
-        data: [80, 40, 55, 20, 45, 30, 80, 90, 85, 90, 30],
+        name: "Routes",
+        data: cData?.map((item = {}, idx) => item.sellingAmount),
       },
     ],
     options: {
@@ -25,7 +25,7 @@ const HighestSellingRoutesChart = () => {
           },
         },
       },
-      colors: ["#9568ff"],
+      colors: ["#00A389"],
       legend: {
         show: false,
         position: "top",
@@ -49,9 +49,7 @@ const HighestSellingRoutesChart = () => {
       },
       xaxis: {
         show: false,
-        categories: [
-          2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015,
-        ],
+        categories: cData?.map((item = {}, idx) => item.routeName),
       },
     },
   });
@@ -60,7 +58,7 @@ const HighestSellingRoutesChart = () => {
       <div className="card-header">
         <div className="card-title">
           <h4 className="text-uppercase">
-            Highest Selling <span className="text-warning">Routes</span>
+            Highest Selling <span className="text-success">Routes</span>
           </h4>
         </div>
       </div>

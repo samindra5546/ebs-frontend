@@ -1,12 +1,12 @@
 import React, { useState } from "react";
 import ReactApexChart from "react-apexcharts";
 
-const HighestSellingAirlinesChart = () => {
+const HighestSellingAirlinesChart = ({ cData }) => {
   const [chartData, setChartData] = useState({
     series: [
       {
-        name: "Cycling",
-        data: [80, 40, 55, 20, 45, 30, 80, 90, 85, 90, 30],
+        name: "Airlines",
+        data: cData?.map((item = {}, idx) => item.sellingAmount),
       },
     ],
     options: {
@@ -49,9 +49,7 @@ const HighestSellingAirlinesChart = () => {
       },
       xaxis: {
         show: false,
-        categories: [
-          2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015,
-        ],
+        categories: cData?.map((item = {}, idx) => item.airlineName),
       },
     },
   });
