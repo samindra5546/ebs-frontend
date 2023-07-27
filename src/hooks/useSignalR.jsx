@@ -10,6 +10,7 @@ const useSignalR = ({ endpoint = "" }) => {
     const con = new HubConnectionBuilder()
       .withUrl(`${BASE_URL}${endpoint}`, {
         accessTokenFactory: () => getAccessToken(),
+        withCredentials: false,
       })
       .withAutomaticReconnect()
       .configureLogging(LogLevel.None)
