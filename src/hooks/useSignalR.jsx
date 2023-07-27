@@ -1,4 +1,4 @@
-import { HubConnectionBuilder } from "@microsoft/signalr";
+import { HubConnectionBuilder, LogLevel } from "@microsoft/signalr";
 import { useEffect, useState } from "react";
 import { BASE_URL } from "../admin/helper/API";
 import { getAccessToken } from "../admin/helper/localStorage";
@@ -12,7 +12,9 @@ const useSignalR = ({ endpoint = "" }) => {
         accessTokenFactory: () => getAccessToken(),
       })
       .withAutomaticReconnect()
+      .configureLogging(LogLevel.None)
       .build();
+
     setConnection(con);
   }
 
