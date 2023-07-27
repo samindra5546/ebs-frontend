@@ -788,6 +788,14 @@ h6,
   border-radius: $radius !important;
 }
 
+.ellipsis-container {
+  display: inline-block;
+  max-width: 400px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 label {
   margin-bottom: 0.5rem;
 }
