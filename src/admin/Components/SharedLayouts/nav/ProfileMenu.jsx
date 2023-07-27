@@ -32,7 +32,10 @@ const ProfileMenu = () => {
   };
 
   return (
-    <Dropdown.Menu align="right" className="dropdown-menu dropdown-menu-end">
+    <Dropdown.Menu
+      align="right"
+      className="mt-2 dropdown-menu dropdown-menu-end"
+    >
       <Link
         to={"/change-password"}
         className="dropdown-item ai-icon ms-1 d-flex align-items-center"

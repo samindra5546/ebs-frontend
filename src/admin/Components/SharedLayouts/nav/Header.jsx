@@ -2,8 +2,7 @@ import React, { useEffect, useState } from "react";
 
 import { Dropdown } from "react-bootstrap";
 import { FaBell, FaUserAlt } from "react-icons/fa";
-import PerfectScrollbar from "react-perfect-scrollbar";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useMenuContext } from "../../../../context/MenuProvider";
 import ProfileMenu from "./ProfileMenu";
 import UnreadNotification from "./UnreadNotification";
@@ -114,39 +113,18 @@ const Header = () => {
                   <Dropdown.Toggle
                     className="nav-link i-false c-pointer header-nav-toggle"
                     variant=""
-                    as="a"
                   >
                     <FaBell />
                   </Dropdown.Toggle>
-                  <div className="notification_container">
-                    <Dropdown.Menu
-                      align="right"
-                      className="mt-2 dropdown-menu dropdown-menu-end"
-                    >
-                      <PerfectScrollbar className="widget-media dz-scroll p-3 unread-notif-panel">
-                        <ul className="timeline">
-                          <UnreadNotification classChange="media-info" />
-                          <UnreadNotification classChange="media-success" />
-                          <UnreadNotification classChange="media-danger" />
-                          <UnreadNotification classChange="media-info" />
-                        </ul>
-                      </PerfectScrollbar>
-                      <div className="text-center mt-1">
-                        <Link to="#">
-                          See all notifications <i className="ti-arrow-right" />
-                        </Link>
-                      </div>
-                    </Dropdown.Menu>
-                  </div>
+                  <UnreadNotification />
                 </Dropdown>
 
                 {/* user profile */}
 
-                <Dropdown as="li" className="nav-item dropdown header-profile">
+                <Dropdown as="li" className="nav-item dropdown ">
                   <Dropdown.Toggle
-                    variant=""
-                    as="a"
                     className="nav-link i-false c-pointer header-nav-toggle"
+                    variant=""
                   >
                     <FaUserAlt />
                   </Dropdown.Toggle>
