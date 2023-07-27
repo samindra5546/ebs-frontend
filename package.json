@@ -46,7 +46,8 @@
     "react-chartjs-2": "^5.0.1",
     "react-color": "^2.19.3",
     "react-confirm-alert": "^3.0.6",
-    "react-datepicker": "^4.8.0",
+    "react-datepicker": "^4.16.0",
+    "react-daterange-picker": "^2.0.1",
     "react-dom": "^18.2.0",
     "react-dropzone": "^14.2.3",
     "react-dropzone-uploader": "^2.11.0",
@@ -77,6 +78,7 @@
     "sweetalert2": "^11.6.15",
     "swiper": "^8.4.5",
     "vite": "^4.3.9",
+    "vite-plugin-svgr": "^3.2.0",
     "web-vitals": "^2.1.4",
     "yup": "^1.1.1"
   },
@@ -102,5 +104,6 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
-  }
+  },
+  "devDependencies": {}
 }
