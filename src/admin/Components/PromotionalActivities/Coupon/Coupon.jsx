@@ -176,7 +176,7 @@ const Coupon = () => {
           reset();
         },
         onError: ({ response }) => {
-          console.log(response.data.data);
+          // console.log(response.data.data);
           if (response.data.data) {
             response?.data?.data?.map((msg) => notifyError(msg));
           } else {
