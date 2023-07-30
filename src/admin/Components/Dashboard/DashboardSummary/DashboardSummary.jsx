@@ -4,7 +4,7 @@ import { LuFileWarning } from "react-icons/lu";
 import { MdManageSearch } from "react-icons/md";
 import { TbBrandBooking, TbTicketOff } from "react-icons/tb";
 
-const DashboardSummary = ({ summaryData, isLoading }) => {
+const DashboardSummary = ({ summaryData }) => {
   const arrSummaryData = [
     {
       id: 1,

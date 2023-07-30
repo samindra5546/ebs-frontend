@@ -5,51 +5,47 @@ const HighestSellingAirlinesChart = ({ cData }) => {
   const [chartData, setChartData] = useState({
     series: [
       {
-        name: "Airlines",
+        name: "Airline",
         data: cData?.map((item = {}, idx) => item.sellingAmount),
       },
     ],
     options: {
       chart: {
-        type: "bar",
-        height: 230,
+        height: 350,
+        type: "area",
         toolbar: {
           show: false,
         },
       },
-      plotOptions: {
-        bar: {
-          horizontal: false,
-          dataLabels: {
-            position: "top",
-          },
-        },
-      },
-      colors: ["#9568ff"],
-      legend: {
-        show: false,
-        position: "top",
-        horizontalAlign: "left",
-      },
       dataLabels: {
         enabled: false,
-        offsetX: -6,
-        style: {
-          fontSize: "12px",
-          // colors: ["#fff"],
-        },
       },
+
       stroke: {
-        show: false,
+        width: [4],
+        colors: ["#9568ff"],
+        curve: "straight",
+      },
+
+      xaxis: {
+        type: "text",
+        categories: cData?.map((item = {}, idx) => item.airlineName),
+      },
+      colors: ["#9568ff"],
+      markers: {
+        size: [6],
+        strokeWidth: [4],
+        strokeColors: ["#9568ff"],
+        border: 0,
+        colors: ["#fff"],
+        hover: {
+          size: 10,
+        },
       },
       yaxis: {
-        lines: {
-          show: false,
+        title: {
+          text: "",
         },
-      },
-      xaxis: {
-        show: false,
-        categories: cData?.map((item = {}, idx) => item.airlineName),
       },
     },
   });
@@ -67,7 +63,7 @@ const HighestSellingAirlinesChart = ({ cData }) => {
           <ReactApexChart
             options={chartData?.options}
             series={chartData?.series}
-            type="bar"
+            type="area"
             height={300}
           />
         </div>
