@@ -19,7 +19,7 @@ const Supplier = () => {
   const [size, setSize] = useState(10);
   const [searchParam, setSearchParam] = useState("");
   const [singleSupplier, setSingleSupplier] = useState({});
-  const [isAggregator, setIsAggregator] = useState(false);
+  // const [isAggregator, setIsAggregator] = useState(false);
 
   //.........getting Type data.........//
   const { data: { data: feesType = [] } = {} } = useQuery([
@@ -62,6 +62,11 @@ const Supplier = () => {
       },
     }
   );
+
+  const isAggreator = supplierType
+    ?.find((supplier) => supplier?.name?.toLowerCase() === "aggregator")
+    ?.id?.toString();
+
   //getting currency
   const { isLoading: currencyLoading, data: { data: currency = [] } = {} } =
     useQuery(
@@ -79,6 +84,40 @@ const Supplier = () => {
   //supplier create validation schema
   let supplierTypeData = supplierType?.map((item = {}) => `${item?.id}`);
   let currencyData = currency?.map((item = {}) => `${item?.id}`);
+
+  // suppliercreate mutation
+  const { mutate: supplierCreateMutate, isLoading: supplierCreateLoading } =
+    useMutation(
+      (payload) => globalAxiosInstance.post("/api/Supplier/Add", payload),
+
+      {
+        onSuccess: (response) => {
+          notifySuccess(response.data.message);
+          reset();
+          refetch();
+        },
+        onError: (errors) => {
+          notifyError(errors.response.data.message);
+        },
+      }
+    );
+  // supplier update mutation
+  const { mutate: supplierUpdateMutate, isLoading: supplierUpdateLoading } =
+    useMutation(
+      (payload) => globalAxiosInstance.put("/api/Supplier/Update", payload),
+
+      {
+        onSuccess: (response) => {
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
+          setSupplierId("");
+        },
+        onError: (errors) => {
+          notifyError(errors.response?.data?.message);
+        },
+      }
+    );
 
   const supplierSchema = yup
     .object({
@@ -118,44 +157,20 @@ const Supplier = () => {
       feesType: yup
         .mixed()
         .oneOf(feesTypeData ?? [], "Choose a type")
-        .required(),
-      feesValue: yup.number().typeError("Fees Value is required"),
+        .when("supplierTypeId", (supplierTypeId, schema) =>
+          supplierTypeId[0] === isAggreator
+            ? schema.required("Fees Type is required")
+            : schema.notRequired()
+        ),
+      feesValue: yup
+        .string()
+        .when("supplierTypeId", (supplierTypeId, schema) =>
+          supplierTypeId[0] === isAggreator
+            ? schema.required("Fees Value is required")
+            : schema.notRequired()
+        ),
     })
     .required();
-
-  // suppliercreate mutation
-  const { mutate: supplierCreateMutate, isLoading: supplierCreateLoading } =
-    useMutation(
-      (payload) => globalAxiosInstance.post("/api/Supplier/Add", payload),
-
-      {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
-      }
-    );
-  // supplier update mutation
-  const { mutate: supplierUpdateMutate, isLoading: supplierUpdateLoading } =
-    useMutation(
-      (payload) => globalAxiosInstance.put("/api/Supplier/Update", payload),
-
-      {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
-          refetch();
-          reset();
-          setSupplierId("");
-        },
-        onError: (errors) => {
-          notifyError(errors.response?.data?.message);
-        },
-      }
-    );
 
   // Module submit form
   const {
@@ -165,10 +180,13 @@ const Supplier = () => {
     setFocus,
     clearErrors,
     reset,
+    watch,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(supplierSchema),
   });
+
+  console.log(errors);
 
   const onSubmit = (data) => {
     if (supplierId) {
@@ -278,16 +296,6 @@ const Supplier = () => {
                             name="val-supplierTypeId"
                             defaultValue={singleSupplier.supplierTypeId ?? ""}
                             {...register("supplierTypeId")}
-                            onChange={(e) => {
-                              if (
-                                e.target.options[e.target.selectedIndex]
-                                  .text === "Aggregator"
-                              ) {
-                                setIsAggregator(true);
-                              } else {
-                                setIsAggregator(false);
-                              }
-                            }}
                           >
                             <option value={""} hidden>
                               Select a type{" "}
@@ -306,7 +314,7 @@ const Supplier = () => {
                         </div>
                       </div>
 
-                      {isAggregator && (
+                      {watch("supplierTypeId") === isAggreator && (
                         <>
                           <div className="form-group mb-3 row">
                             <label
