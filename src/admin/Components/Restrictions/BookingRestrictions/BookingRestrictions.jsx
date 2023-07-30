@@ -98,7 +98,7 @@ const BookingRestrictions = () => {
   };
 
   useEffect(() => {
-    if (bookingRestrictionForUpdate.id) {
+    if (bookingRestrictionForUpdate?.id) {
       setFormValues();
     }
   }, [bookingRestrictionForUpdate]);
@@ -199,7 +199,6 @@ const BookingRestrictions = () => {
               <TripDetailsInputs
                 control={control}
                 reset={handleReset}
-                setValue={setValue}
                 toggleActiveField={toggleActiveField}
                 isFieldActive={isFieldActive}
               />
