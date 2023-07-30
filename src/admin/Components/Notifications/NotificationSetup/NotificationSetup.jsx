@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import React, { Fragment, useEffect } from "react";
 import { Table } from "react-bootstrap";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
@@ -6,6 +6,7 @@ import useNotificationSetup from "./useNotificationSetup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { all } from "axios";
 
 const NotificationSetup = () => {
   const { notificationDispatch, notifications } = useNotificationSetup();
@@ -13,18 +14,23 @@ const NotificationSetup = () => {
   // getting notifications data
   const {
     isLoading: allNotificationsLoading,
+    refetch,
     data: { data: allnotifications = [] } = {},
   } = useQuery([`/api/NotificationSetup/GetAll`], {
-    onSuccess: (res) => {
-      notificationDispatch({
-        type: "GetAllNotificationArea",
-        payload: res.data,
-      });
-    },
+    onSuccess: (res) => {},
     onError: (error) => {
       notifyError(error.response?.data?.message);
     },
   });
+
+  useEffect(() => {
+    if (allnotifications.length) {
+      notificationDispatch({
+        type: "GetAllNotificationArea",
+        payload: allnotifications,
+      });
+    }
+  }, [allnotifications]);
 
   // notifications area save mutation
   const { mutate: notificationAddMutate, isLoading: notificationAddLoading } =
@@ -34,6 +40,7 @@ const NotificationSetup = () => {
       {
         onSuccess: (response) => {
           notifySuccess(response?.data?.message);
+          refetch();
         },
       }
     );
