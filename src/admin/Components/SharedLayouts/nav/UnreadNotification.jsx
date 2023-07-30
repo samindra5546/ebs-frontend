@@ -1,20 +1,38 @@
+import { useMutation } from "@tanstack/react-query";
 import moment from "moment";
-import React from "react";
+import React, { useState } from "react";
 import { Dropdown } from "react-bootstrap";
 import PerfectScrollbar from "react-perfect-scrollbar";
 import { Link } from "react-router-dom";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import Loader from "../Loader";
 
-const UnreadNotification = ({ classChange }) => {
-  const notifications = new Array(15).fill(null).map((_, i) => {
-    return {
-      bookingId: `booking_${i}`,
-      status: i % 3 === 0 ? 2 : 1, // Some entries have status 2, others have status 1
-      message: `This is the message for booking ${i}.`,
-      readTime: "2023-07-27T10:28:01.978Z",
-      sendTime: "2023-07-27T10:28:01.978Z",
-      readBy: i % 2 === 0 ? 2 : 1, // Some entries have readBy 2, others have readBy 1
-    };
-  });
+const UnreadNotification = ({
+  notifications = [],
+  refetchNotification = false,
+}) => {
+  const [updateId, setUpdateId] = useState(null);
+
+  const { mutate: readNotificationMutation, isLoading: readLoading } =
+    useMutation(
+      () =>
+        globalAxiosInstance.put("/api/PushNotification/Update", {
+          id: updateId,
+        }),
+      {
+        onSuccess: () => {
+          setUpdateId(null);
+          refetchNotification();
+        },
+        onError: handleOnErrorValidationMessage,
+      }
+    );
+
+  const handleNotificationClick = (id) => {
+    setUpdateId(id);
+    readNotificationMutation();
+  };
 
   return (
     <div className="notification_container">
@@ -23,25 +41,41 @@ const UnreadNotification = ({ classChange }) => {
         className="mt-2 dropdown-menu dropdown-menu-end"
       >
         <PerfectScrollbar className="widget-media dz-scroll p-3 unread-notif-panel">
-          <ul className="timeline">
-            {notifications?.map((notification, index) => (
-              <li key={index}>
-                <div className="timeline-panel">
-                  <div className={`media me-2 ${classChange}`}>
-                    <i className="fa fa-home" />
-                  </div>
-                  <div className="media-body">
-                    <h6 className="mb-1">{notification?.message}</h6>
-                    <small className="d-block">
-                      {moment(notification?.sendTime).format(
-                        "DD MMMM YYYY - hh:mm A"
+          {!!notifications?.length ? (
+            <ul className="timeline">
+              {notifications?.map((notification, index) => (
+                <li
+                  key={index}
+                  className="notification-item"
+                  onClick={() => handleNotificationClick(notification?.id)}
+                >
+                  <div className="timeline-panel">
+                    <div className={`media me-2 `}>
+                      {Boolean(readLoading && updateId === notification?.id) ? (
+                        <Loader />
+                      ) : (
+                        <i className="fa fa-home" />
                       )}
-                    </small>
+                    </div>
+                    <div className="media-body">
+                      <p className="mb-1 notification_message">
+                        {notification?.message}
+                      </p>
+                      <small className="d-block">
+                        {moment(notification?.sendTime).format(
+                          "DD MMMM YYYY - hh:mm A"
+                        )}
+                      </small>
+                    </div>
                   </div>
-                </div>
-              </li>
-            ))}
-          </ul>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="text-primary fs-5 text-center mt-2">
+              No unread notifications
+            </div>
+          )}
         </PerfectScrollbar>
 
         <div className="text-center mt-1">

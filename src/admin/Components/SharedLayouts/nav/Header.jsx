@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 
+import { useQuery } from "@tanstack/react-query";
 import { Dropdown } from "react-bootstrap";
 import { FaBell, FaUserAlt } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
@@ -38,6 +39,18 @@ const Header = () => {
     navigate("/");
     handleServiceIdChange(id);
   };
+
+  const {
+    data: {
+      data: {
+        data: notifications = [],
+        totalRecords: unreadNotificationCount = 0,
+      } = {},
+    } = {},
+    refetch: refetchUnreadNotifications,
+  } = useQuery([
+    "/api/PushNotification/GetAll?PushNotificationType=3&PageNumber=1&PageSize=20",
+  ]);
 
   return (
     <div className={`header ${headerFix ? "is-fixed" : ""}`}>
@@ -115,11 +128,18 @@ const Header = () => {
                     variant=""
                   >
                     <FaBell />
-                    <span className="badge badge-pill badge-danger notification_badge">
-                      99+
-                    </span>
+                    {!!unreadNotificationCount && (
+                      <span className="badge badge-pill badge-danger notification_badge">
+                        {unreadNotificationCount > 99
+                          ? "99+"
+                          : unreadNotificationCount}
+                      </span>
+                    )}
                   </Dropdown.Toggle>
-                  <UnreadNotification />
+                  <UnreadNotification
+                    notifications={notifications}
+                    refetchNotification={refetchUnreadNotifications}
+                  />
                 </Dropdown>
 
                 {/* user profile */}
