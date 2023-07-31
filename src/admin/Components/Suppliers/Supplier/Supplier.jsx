@@ -186,8 +186,6 @@ const Supplier = () => {
     resolver: yupResolver(supplierSchema),
   });
 
-  console.log(errors);
-
   const onSubmit = (data) => {
     if (supplierId) {
       data.id = supplierId;

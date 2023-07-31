@@ -9,15 +9,16 @@ import ReactPagination from "../../SharedLayouts/ReactPagination";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError } from "../../SharedLayouts/Toaster";
+import moment from "moment";
 
 const NotificationsTable = ({
-  allOrganizations,
+  allPushNotifications,
   page,
   setPage,
   size,
   setSize,
-  organizationUpdateHandler,
-  allOrganizationsLoading,
+  pushNotificationUpdateHandler,
+  allPushNotificationsLoading,
   refetch,
   reset,
   setOrganizationId,
@@ -64,52 +65,31 @@ const NotificationsTable = ({
             <th scope="col">Notification Title</th>
             <th scope="col">Notification Time</th>
             <th scope="col">Read Time</th>
-            {/* <th scope="col" className="">
-                Status
-              </th> */}
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
-              Action
-            </th>
           </tr>
         </thead>
 
-        {allOrganizationsLoading ? (
+        {allPushNotificationsLoading ? (
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-            {!allOrganizations?.data?.data?.length ? (
+            {!allPushNotifications?.data?.data?.length ? (
               <TableEmptyMessage />
             ) : (
-              allOrganizations?.data?.data?.map((item, i) => {
-                const { name, id } = item;
+              allPushNotifications?.data?.data?.map((item, i) => {
+                const { bookingId, message, sendTime, readTime, id } = item;
                 return (
-                  <tr key={i}>
+                  <tr
+                    key={i}
+                    style={{ cursor: "pointer" }}
+                    onClick={() => pushNotificationUpdateHandler(id)}
+                  >
                     <th className="text-center">
                       {(page - 1) * size + (i + 1)}
                     </th>
-                    <td>{name}</td>
-                    <td>
-                      <div className="d-flex gap-1 justify-content-center">
-                        <button
-                          onClick={() => organizationUpdateHandler(item)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
-                          <i className="fas fa-pencil-alt"></i>
-                        </button>
-                        {Boolean(orgDeleteLoading && orgId === id) ? (
-                          <Loader orgDeleteLoading />
-                        ) : (
-                          <button
-                            className="btn btn-danger shadow btn-xs sharp"
-                            onClick={() => {
-                              orgDeleteHandler(id);
-                            }}
-                          >
-                            <i className="fa fa-trash"></i>
-                          </button>
-                        )}
-                      </div>
-                    </td>
+                    <td>{bookingId}</td>
+                    <td>{message}</td>
+                    <td> {moment(sendTime).format("DD-MM-YYYY - h:mm A")}</td>
+                    <td> {readTime && moment(readTime).format("DD-MM-YYYY - h:mm A")}</td>
                   </tr>
                 );
               })
@@ -117,7 +97,7 @@ const NotificationsTable = ({
           </tbody>
         )}
       </Table>
-      {allOrganizations?.data?.data?.length > 0 && (
+      {allPushNotifications?.data?.data?.length > 0 && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
@@ -139,7 +119,7 @@ const NotificationsTable = ({
           <ReactPagination
             currentPage={page}
             setCurrentPage={setPage}
-            totalPages={allOrganizations?.data?.totalPages}
+            totalPages={allPushNotifications?.data?.totalPages}
           />
         </div>
       )}
