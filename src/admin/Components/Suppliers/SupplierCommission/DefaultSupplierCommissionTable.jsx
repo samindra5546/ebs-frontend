@@ -97,7 +97,7 @@ const DefaultSupplierCommissionTable = ({
                       {(page - 1) * size + (idx + 1)}
                     </th>
                     <td>{supplierName}</td>
-                    <td>{commissionType === 1 ? "Fixed" : "Percentage"}</td>
+                    <td>{commissionType === "F" ? "Flat" : "Percentage"}</td>
                     <td>{commissionValue}</td>
 
                     <td>
