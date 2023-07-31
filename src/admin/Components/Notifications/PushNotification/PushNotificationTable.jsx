@@ -55,7 +55,7 @@ const NotificationsTable = ({
 
   return (
     <>
-      <Table responsive className="primary-table-bordered table-bordered">
+      <Table responsive className="primary-table-bordered table-bordered table-hover">
         <thead className="thead-primary">
           <tr>
             <th scope="col" className="text-center" style={{ width: "3%" }}>
@@ -79,9 +79,13 @@ const NotificationsTable = ({
                 const { bookingId, message, sendTime, readTime, id } = item;
                 return (
                   <tr
+                    className="table-hover"
                     key={i}
-                    style={{ cursor: "pointer" }}
-                    onClick={() => pushNotificationUpdateHandler(id)}
+                    style={{ cursor: !readTime ? "pointer" : "" }}
+                    onClick={() =>
+                      !readTime && pushNotificationUpdateHandler(id)
+                    }
+                    // onMouseOver={(this?.style?.color = "red")}
                   >
                     <th className="text-center">
                       {(page - 1) * size + (i + 1)}
@@ -89,7 +93,10 @@ const NotificationsTable = ({
                     <td>{bookingId}</td>
                     <td>{message}</td>
                     <td> {moment(sendTime).format("DD-MM-YYYY - h:mm A")}</td>
-                    <td> {readTime && moment(readTime).format("DD-MM-YYYY - h:mm A")}</td>
+                    <td>
+                      {readTime &&
+                        moment(readTime).format("DD-MM-YYYY - h:mm A")}
+                    </td>
                   </tr>
                 );
               })
