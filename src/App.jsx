@@ -10,6 +10,7 @@ import DynamicSupplierCommision from "./admin/Components/Suppliers/DynamicSuppli
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
 import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
+import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
 
 const DynamicMarkup = lazy(() =>
   import("./admin/Components/Markup/DynamicMarkup/DynamicMarkup")
@@ -137,8 +138,17 @@ const MainApp = () => {
               path: "",
               element: <Login />,
             },
+          ],
+        },
+
+        //change default password
+        {
+          path: "change-default-password",
+          element: <RequiredPassOutlets />,
+          children: [
+            //change default password
             {
-              path: "change-default-password",
+              path: "",
               element: <ChangeDefaultPassword />,
             },
           ],

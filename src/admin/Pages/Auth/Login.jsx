@@ -15,6 +15,7 @@ import {
   setAccessToken,
   setRefreshToken,
 } from "../../helper/localStorage";
+import { Navigate, redirect, useNavigate } from "react-router-dom";
 
 //login schema
 const login_schema = yup
@@ -32,6 +33,7 @@ const login_schema = yup
 
 const Login = () => {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const {
     register,
     handleSubmit,
@@ -51,6 +53,19 @@ const Login = () => {
         setRefreshToken(response?.data?.data?.refreshToken);
         notifySuccess(response?.data?.message);
         queryClient.resetQueries();
+        //  if(response?.data?.data?.isPasswordUpdatedByUser){
+        //     setAccessToken(response?.data?.data?.jwtToken);
+        //     setRefreshToken(response?.data?.data?.refreshToken);
+        //     notifySuccess(response?.data?.message);
+        //     queryClient.resetQueries();
+        //  }else{
+
+        //   setAccessTokenForChangeDefaultPassword(response?.data?.data);
+
+        //   navigate("/login/change-default-password")
+        //   notifySuccess(response?.data?.message);
+        //   queryClient.resetQueries();
+        //  }
       },
       onError: (errors) => {
         removeTokens();
