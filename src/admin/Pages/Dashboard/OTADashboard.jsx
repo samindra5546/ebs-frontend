@@ -7,24 +7,28 @@ import DashboardInformationSearch from "../../Components/Dashboard/DashboardInfo
 import { useQuery } from "@tanstack/react-query";
 import HighestSellingCitiesChart from "../../Components/Dashboard/Charts/HighestSellingCitiesChart";
 import Loader from "../../Components/SharedLayouts/Loader";
+import dateFormater from "../../utils/dateFormater";
 
 const OTADashboard = () => {
-  const [fromDate, setFromDate] = useState(
-    new Date().toISOString().slice(0, 10)
-  );
-  const [toDate, setToDate] = useState(new Date().toISOString().slice(0, 10));
+  const [fromDate, setFromDate] = useState(dateFormater(new Date()) ?? "");
+  const [toDate, setToDate] = useState(dateFormater(new Date()) ?? "");
 
   const { isLoading, data: { data: dashboardData = [] } = {} } = useQuery([
     `/api/Dashboard/GetDashboardInformation?FromDate=${fromDate}&ToDate=${toDate}`,
     fromDate,
     toDate,
   ]);
-  console.log(dashboardData);
+
   return (
     <>
       <div className="row">
         <div className="col-xl-12">
-          <DashboardInformationSearch />
+          <DashboardInformationSearch
+            fromDate={fromDate}
+            toDate={toDate}
+            setFromDate={setFromDate}
+            setToDate={setToDate}
+          />
         </div>
         <div className="col-xl-12">
           {Boolean(isLoading) ? (

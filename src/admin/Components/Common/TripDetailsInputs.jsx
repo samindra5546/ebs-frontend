@@ -1,46 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
-import { Controller, useWatch } from "react-hook-form";
-import Select from "react-select";
-import CustomConditionalSelector from "./CustomConditionalSelector";
-import SelectOptionsVirtualized from "./SelectOptionsVirtualized";
+import MultiSelectController from "./TripDetailsInputs/MultiSelectController";
+import MultiSelectControllerWithFlag from "./TripDetailsInputs/MultiSelectControllerWithFlag";
 
 const TripDetailsInputs = ({
   control = {},
-  setValue = () => {},
   isFieldActive = () => false,
   toggleActiveField = () => {},
 }) => {
-  function useFlagEffect(flagName, setValueCallback) {
-    const flag = useWatch({
-      control,
-      name: flagName,
-    });
-
-    useEffect(() => {
-      if (/^(None|All)$/.test(flag)) {
-        setValueCallback([]);
-      }
-    }, [flag]);
-  }
-
-  useFlagEffect("airlineFlag", setValue.bind(null, "airlines"));
-  useFlagEffect("originAirportFlag", setValue.bind(null, "originAirports"));
-  useFlagEffect(
-    "destinationAirportFlag",
-    setValue.bind(null, "destinationAirports")
-  );
-  useFlagEffect("originCityFlag", setValue.bind(null, "originCities"));
-  useFlagEffect(
-    "destinationCityFlag",
-    setValue.bind(null, "destinationCities")
-  );
-  useFlagEffect("originCountryFlag", setValue.bind(null, "originCountries"));
-  useFlagEffect(
-    "destinationCountryFlag",
-    setValue.bind(null, "destinationCountries")
-  );
-
   const { data: { data: supplierOptions = [] } = {} } = useQuery([
     "/api/Supplier/DropdownForSuppliers",
   ]);
@@ -78,35 +44,13 @@ const TripDetailsInputs = ({
             Supplier
           </label>
         </div>
-        <Controller
-          control={control}
-          name="suppliers"
-          defaultValue={[]}
-          rules={{
-            required: "Must select atleast one supplier",
-          }}
-          render={({ field, fieldState: { error } }) => (
-            <div className="col-lg-8">
-              <Select
-                isMulti
-                components={{ MenuList: SelectOptionsVirtualized }}
-                inputId="val-supplier"
-                options={supplierOptions}
-                getOptionLabel={(option) => option?.name}
-                getOptionValue={(option) => option?.id}
-                classNamePrefix="select"
-                placeholder="Select Suppliers"
-                style={{
-                  lineHeight: "40px",
-                  color: "#7e7e7e",
-                  paddingLeft: " 15px",
-                }}
-                {...field}
-              />
-              {error && <p className="text-danger m-0">{error?.message}</p>}
-            </div>
-          )}
-        />
+        <div className="col-lg-8">
+          <MultiSelectController
+            control={control}
+            listFieldName="suppliers"
+            listOptions={supplierOptions}
+          />
+        </div>
       </div>
 
       {/* airlines */}
@@ -115,22 +59,22 @@ const TripDetailsInputs = ({
           <input
             className="form-check-input mb-2"
             type="checkbox"
-            name="airline-switch"
-            id="airline-switch"
-            checked={isFieldActive("airline-switch")}
-            onChange={() => toggleActiveField("airline-switch")}
+            name="airlines-switch"
+            id="airlines-switch"
+            checked={isFieldActive("airlines-switch")}
+            onChange={() => toggleActiveField("airlines-switch")}
           />
-          <label htmlFor="airline-switch" className="mb-1">
+          <label htmlFor="airlines-switch" className="mb-1">
             Airlines
           </label>
         </div>
         <div className="col-lg-8">
-          <CustomConditionalSelector
-            options={airlinesOptions}
+          <MultiSelectControllerWithFlag
             control={control}
             flagFieldName="airlineFlag"
             listFieldName="airlines"
-            isDisabled={!isFieldActive("airline-switch")}
+            listOptions={airlinesOptions}
+            isActive={isFieldActive("airlines-switch")}
           />
         </div>
       </div>
@@ -151,29 +95,11 @@ const TripDetailsInputs = ({
           </label>
         </div>
         <div className="col-lg-8">
-          <Controller
+          <MultiSelectController
             control={control}
-            name="tripTypes"
-            defaultValue={[]}
-            render={({ field }) => (
-              <Select
-                isMulti
-                components={{ MenuList: SelectOptionsVirtualized }}
-                isDisabled={!isFieldActive("tripTypes-switch")}
-                inputId="val-trip-type"
-                options={tripTypeOptions}
-                getOptionLabel={(option) => option?.name}
-                getOptionValue={(option) => option?.id}
-                classNamePrefix="select"
-                placeholder="Select Trip Type"
-                style={{
-                  lineHeight: "40px",
-                  color: "#7e7e7e",
-                  paddingLeft: " 15px",
-                }}
-                {...field}
-              />
-            )}
+            listFieldName="tripTypes"
+            listOptions={tripTypeOptions}
+            isActive={isFieldActive("tripTypes-switch")}
           />
         </div>
       </div>
@@ -194,29 +120,11 @@ const TripDetailsInputs = ({
           </label>
         </div>
         <div className="col-lg-8">
-          <Controller
+          <MultiSelectController
             control={control}
-            name="cabinClasses"
-            defaultValue={[]}
-            render={({ field }) => (
-              <Select
-                isMulti
-                components={{ MenuList: SelectOptionsVirtualized }}
-                isDisabled={!isFieldActive("cabinClasses-switch")}
-                inputId="val-cabin-class"
-                options={cabinClassesOptions}
-                getOptionLabel={(option) => option?.name}
-                getOptionValue={(option) => option?.id}
-                classNamePrefix="select"
-                placeholder="Select Cabin Class"
-                style={{
-                  lineHeight: "40px",
-                  color: "#7e7e7e",
-                  paddingLeft: " 15px",
-                }}
-                {...field}
-              />
-            )}
+            listFieldName="cabinClasses"
+            listOptions={cabinClassesOptions}
+            isActive={isFieldActive("cabinClasses-switch")}
           />
         </div>
       </div>
@@ -242,12 +150,12 @@ const TripDetailsInputs = ({
               <label htmlFor="">From</label>
             </div>
             <div className="col-lg-11">
-              <CustomConditionalSelector
-                options={airportOptions}
+              <MultiSelectControllerWithFlag
                 control={control}
                 flagFieldName="originAirportFlag"
                 listFieldName="originAirports"
-                isDisabled={!isFieldActive("airport-switch")}
+                listOptions={airportOptions}
+                isActive={isFieldActive("airport-switch")}
               />
             </div>
           </div>
@@ -256,12 +164,12 @@ const TripDetailsInputs = ({
               <label htmlFor="">To</label>
             </div>
             <div className="col-lg-11">
-              <CustomConditionalSelector
-                options={airportOptions}
+              <MultiSelectControllerWithFlag
                 control={control}
                 flagFieldName="destinationAirportFlag"
                 listFieldName="destinationAirports"
-                isDisabled={!isFieldActive("airport-switch")}
+                listOptions={airportOptions}
+                isActive={isFieldActive("airport-switch")}
               />
             </div>
           </div>
@@ -289,12 +197,12 @@ const TripDetailsInputs = ({
               <label htmlFor="">From</label>
             </div>
             <div className="col-lg-11">
-              <CustomConditionalSelector
-                options={cityOptions}
+              <MultiSelectControllerWithFlag
                 control={control}
                 flagFieldName="originCityFlag"
                 listFieldName="originCities"
-                isDisabled={!isFieldActive("city-switch")}
+                listOptions={cityOptions}
+                isActive={isFieldActive("city-switch")}
               />
             </div>
           </div>
@@ -303,12 +211,12 @@ const TripDetailsInputs = ({
               <label htmlFor="">To</label>
             </div>
             <div className="col-lg-11">
-              <CustomConditionalSelector
-                options={cityOptions}
+              <MultiSelectControllerWithFlag
                 control={control}
                 flagFieldName="destinationCityFlag"
                 listFieldName="destinationCities"
-                isDisabled={!isFieldActive("city-switch")}
+                listOptions={cityOptions}
+                isActive={isFieldActive("city-switch")}
               />
             </div>
           </div>
@@ -336,12 +244,12 @@ const TripDetailsInputs = ({
               <label htmlFor="">From</label>
             </div>
             <div className="col-lg-11">
-              <CustomConditionalSelector
-                options={countryOptions}
+              <MultiSelectControllerWithFlag
                 control={control}
                 flagFieldName="originCountryFlag"
                 listFieldName="originCountries"
-                isDisabled={!isFieldActive("country-switch")}
+                listOptions={countryOptions}
+                isActive={isFieldActive("country-switch")}
               />
             </div>
           </div>
@@ -350,12 +258,12 @@ const TripDetailsInputs = ({
               <label htmlFor="">To</label>
             </div>
             <div className="col-lg-11">
-              <CustomConditionalSelector
-                options={countryOptions}
+              <MultiSelectControllerWithFlag
                 control={control}
                 flagFieldName="destinationCountryFlag"
                 listFieldName="destinationCountries"
-                isDisabled={!isFieldActive("country-switch")}
+                listOptions={countryOptions}
+                isActive={isFieldActive("country-switch")}
               />
             </div>
           </div>

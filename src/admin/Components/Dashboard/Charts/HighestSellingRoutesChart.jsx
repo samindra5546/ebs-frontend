@@ -20,6 +20,7 @@ const HighestSellingRoutesChart = ({ cData }) => {
       plotOptions: {
         bar: {
           horizontal: false,
+          columnWidth: "40px",
           dataLabels: {
             position: "top",
           },

@@ -1,11 +1,40 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useReducer, useState } from "react";
 
+import { useQuery } from "@tanstack/react-query";
 import { Dropdown } from "react-bootstrap";
 import { FaBell, FaUserAlt } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { useMenuContext } from "../../../../context/MenuProvider";
+import useSignalR from "../../../../hooks/useSignalR";
+import { notifyError, notifySuccess } from "../Toaster";
 import ProfileMenu from "./ProfileMenu";
 import UnreadNotification from "./UnreadNotification";
+
+// REDUCER LOGICS
+function pushNotificationReducer(state, action) {
+  switch (action.type) {
+    case "SET_INITIAL_NOTIFICATIONS":
+      return {
+        unreadNotifications: action.payload?.data,
+        unreadCount: action.payload?.totalRecords,
+      };
+    case "ADD_NOTIFICATION":
+      return {
+        unreadNotifications: [
+          action.payload,
+          ...state.unreadNotifications?.slice(0, 19),
+        ],
+        unreadCount: state.unreadCount + 1,
+      };
+    default:
+      return state;
+  }
+}
+
+const initialState = {
+  unreadNotifications: [],
+  unreadCount: 0,
+};
 
 const Header = () => {
   const navigate = useNavigate();
@@ -38,6 +67,38 @@ const Header = () => {
     navigate("/");
     handleServiceIdChange(id);
   };
+
+  const [{ unreadNotifications, unreadCount }, dispatch] = useReducer(
+    pushNotificationReducer,
+    initialState
+  );
+
+  const notifyConn = useSignalR({ endpoint: "/signalr/push-notification" });
+
+  const {
+    data: { data: notificationData } = {},
+    refetch: refetchUnreadNotifications,
+  } = useQuery([
+    "/api/PushNotification/GetAll?PushNotificationType=3&PageNumber=1&PageSize=20",
+  ]);
+
+  useLayoutEffect(() => {
+    dispatch({ type: "SET_INITIAL_NOTIFICATIONS", payload: notificationData });
+  }, [notificationData]);
+
+  const handlePushNotification = (notification) => {
+    if ([1, 3].includes(notification?.status)) {
+      notifySuccess(`${notification?.message}`);
+    } else {
+      notifyError(`${notification?.message}`);
+    }
+
+    dispatch({ type: "ADD_NOTIFICATION", payload: notification });
+  };
+
+  useLayoutEffect(() => {
+    notifyConn?.on("PushNotification", handlePushNotification);
+  }, [notifyConn]);
 
   return (
     <div className={`header ${headerFix ? "is-fixed" : ""}`}>
@@ -111,12 +172,20 @@ const Header = () => {
                   className="nav-item dropdown notification_dropdown"
                 >
                   <Dropdown.Toggle
-                    className="nav-link i-false c-pointer header-nav-toggle"
+                    className="nav-link i-false c-pointer header-nav-toggle notification_toggle"
                     variant=""
                   >
                     <FaBell />
+                    {!!unreadCount && (
+                      <span className="badge badge-pill badge-danger notification_badge">
+                        {unreadCount > 99 ? "99+" : unreadCount}
+                      </span>
+                    )}
                   </Dropdown.Toggle>
-                  <UnreadNotification />
+                  <UnreadNotification
+                    notifications={unreadNotifications}
+                    refetchNotification={refetchUnreadNotifications}
+                  />
                 </Dropdown>
 
                 {/* user profile */}

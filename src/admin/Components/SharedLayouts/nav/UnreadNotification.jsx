@@ -1,9 +1,61 @@
-import React from "react";
+import { useMutation } from "@tanstack/react-query";
+import moment from "moment";
+import React, { useState } from "react";
 import { Dropdown } from "react-bootstrap";
+import { HiOutlineTicket } from "react-icons/hi";
+import { LuFileWarning } from "react-icons/lu";
+import { TbBrandBooking, TbTicketOff } from "react-icons/tb";
 import PerfectScrollbar from "react-perfect-scrollbar";
 import { Link } from "react-router-dom";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import Loader from "../Loader";
 
-const UnreadNotification = ({ classChange }) => {
+const statusIcons = {
+  1: <TbBrandBooking className="bg-white fs-1 rounded-circle p-1" />,
+  2: <LuFileWarning className="bg-white fs-1 rounded-circle p-1" />,
+  3: <HiOutlineTicket className="bg-white fs-1 rounded-circle p-1" />,
+  4: <TbTicketOff className="bg-white fs-1 rounded-circle p-1" />,
+};
+
+const statusColors = {
+  1: "success",
+  2: "danger",
+  3: "success",
+  4: "danger",
+};
+
+const formatTime = (dateTime) =>
+  moment(dateTime).format("DD MMMM YYYY - hh:mm A");
+
+const UnreadNotification = ({
+  notifications = [],
+  refetchNotification = false,
+}) => {
+  const [updateId, setUpdateId] = useState(null);
+
+  const { mutate: readNotificationMutation, isLoading: readLoading } =
+    useMutation(
+      () =>
+        globalAxiosInstance.put("/api/PushNotification/Update", {
+          id: updateId,
+        }),
+      {
+        onSuccess: () => {
+          setUpdateId(null);
+          refetchNotification();
+        },
+        onError: handleOnErrorValidationMessage,
+      }
+    );
+
+  const handleNotificationClick = (id) => {
+    if (!!id) {
+      setUpdateId(id);
+      readNotificationMutation();
+    }
+  };
+
   return (
     <div className="notification_container">
       <Dropdown.Menu
@@ -11,46 +63,50 @@ const UnreadNotification = ({ classChange }) => {
         className="mt-2 dropdown-menu dropdown-menu-end"
       >
         <PerfectScrollbar className="widget-media dz-scroll p-3 unread-notif-panel">
-          <ul className="timeline">
-            <li>
-              <div className="timeline-panel">
-                <div className="media me-2">
-                  <img alt="images" width={50} src={""} />
-                </div>
-                <div className="media-body">
-                  <h6 className="mb-1">Dr sultads Send you Photo</h6>
-                  <small className="d-block">29 July 2022 - 02:26 PM</small>
-                </div>
-              </div>
-            </li>
-            <li>
-              <div className="timeline-panel">
-                <div className={`media me-2 ${classChange}`}>KG</div>
-                <div className="media-body">
-                  <h6 className="mb-1">Resport created successfully</h6>
-                  <small className="d-block">29 July 2022 - 02:26 PM</small>
-                </div>
-              </div>
-            </li>
-            <li>
-              <div className="timeline-panel">
-                <div className={`media me-2 ${classChange}`}>
-                  <i className="fa fa-home" />
-                </div>
-                <div className="media-body">
-                  <h6 className="mb-1">Reminder : Treatment Time!</h6>
-                  <small className="d-block">29 July 2022 - 02:26 PM</small>
-                </div>
-              </div>
-            </li>
-          </ul>
+          {!!notifications?.length ? (
+            <ul className="timeline">
+              {notifications?.map((notification, index) => (
+                <li
+                  key={index}
+                  className="notification-item"
+                  onClick={() => handleNotificationClick(notification?.id)}
+                >
+                  <div className="timeline-panel">
+                    <div
+                      className={`media me-2 text-${
+                        statusColors[notification?.status]
+                      }`}
+                    >
+                      {Boolean(readLoading && updateId === notification?.id) ? (
+                        <Loader />
+                      ) : (
+                        statusIcons[notification?.status]
+                      )}
+                    </div>
+                    <div className="media-body">
+                      <p className="mb-1 notification_message">
+                        {notification?.message}
+                      </p>
+                      <small className="d-block">
+                        {formatTime(notification?.sendAt)}
+                      </small>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="text-primary fs-5 text-center mt-2">
+              No unread notifications
+            </div>
+          )}
         </PerfectScrollbar>
 
-        <div className="text-center mt-1">
-          <Link to="#">
+        <Dropdown.Item className="see-all-link">
+          <Link to="/push-notification">
             See all notifications <i className="ti-arrow-right" />
           </Link>
-        </div>
+        </Dropdown.Item>
       </Dropdown.Menu>
     </div>
   );

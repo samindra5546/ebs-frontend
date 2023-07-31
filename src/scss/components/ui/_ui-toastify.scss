@@ -1,0 +1,21 @@
+.Toastify {
+  &__toast-container {
+    padding: 0 !important;
+
+    &--top-right {
+      top: 5rem !important;
+      right: 0 !important;
+    }
+  }
+
+  &__toast {
+    border-radius: 0.75rem !important;
+  }
+
+  &__close-button {
+    svg {
+      height: 18px !important;
+      width: 18px !important;
+    }
+  }
+}

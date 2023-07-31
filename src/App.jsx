@@ -9,6 +9,7 @@ import SMSTemplate from "./admin/Components/Configuration/SMSTemplate/SMSTemplat
 import DynamicSupplierCommision from "./admin/Components/Suppliers/DynamicSupplierCommision/DynamicSupplierCommision";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
+import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 
 const DynamicMarkup = lazy(() =>
   import("./admin/Components/Markup/DynamicMarkup/DynamicMarkup")
@@ -136,6 +137,10 @@ const MainApp = () => {
               path: "",
               element: <Login />,
             },
+            {
+              path: "change-default-password",
+              element: <ChangeDefaultPassword />,
+            },
           ],
         },
 
@@ -152,6 +157,7 @@ const MainApp = () => {
               path: "change-password",
               element: <ChangePassword />,
             },
+
             {
               path: "roles",
               element: <Roles />,
