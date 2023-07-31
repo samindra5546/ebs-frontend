@@ -2,11 +2,28 @@ import { useMutation } from "@tanstack/react-query";
 import moment from "moment";
 import React, { useState } from "react";
 import { Dropdown } from "react-bootstrap";
+import { HiOutlineTicket } from "react-icons/hi";
+import { LuFileWarning } from "react-icons/lu";
+import { TbBrandBooking, TbTicketOff } from "react-icons/tb";
 import PerfectScrollbar from "react-perfect-scrollbar";
 import { Link } from "react-router-dom";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import Loader from "../Loader";
+
+const statusIcons = {
+  1: <TbBrandBooking className="bg-white fs-1 rounded-circle p-1" />,
+  2: <LuFileWarning className="bg-white fs-1 rounded-circle p-1" />,
+  3: <HiOutlineTicket className="bg-white fs-1 rounded-circle p-1" />,
+  4: <TbTicketOff className="bg-white fs-1 rounded-circle p-1" />,
+};
+
+const statusColors = {
+  1: "success",
+  2: "danger",
+  3: "success",
+  4: "danger",
+};
 
 const UnreadNotification = ({
   notifications = [],
@@ -30,8 +47,10 @@ const UnreadNotification = ({
     );
 
   const handleNotificationClick = (id) => {
-    setUpdateId(id);
-    readNotificationMutation();
+    if (!!id) {
+      setUpdateId(id);
+      readNotificationMutation();
+    }
   };
 
   return (
@@ -50,11 +69,15 @@ const UnreadNotification = ({
                   onClick={() => handleNotificationClick(notification?.id)}
                 >
                   <div className="timeline-panel">
-                    <div className={`media me-2 `}>
+                    <div
+                      className={`media me-2 bg-${
+                        statusColors[notification?.status]
+                      }`}
+                    >
                       {Boolean(readLoading && updateId === notification?.id) ? (
                         <Loader />
                       ) : (
-                        <i className="fa fa-home" />
+                        statusIcons[notification?.status]
                       )}
                     </div>
                     <div className="media-body">

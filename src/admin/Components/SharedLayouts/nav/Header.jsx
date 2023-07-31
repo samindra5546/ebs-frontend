@@ -5,12 +5,18 @@ import { Dropdown } from "react-bootstrap";
 import { FaBell, FaUserAlt } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { useMenuContext } from "../../../../context/MenuProvider";
+import useSignalR from "../../../../hooks/useSignalR";
+import { notifyError, notifySuccess } from "../Toaster";
 import ProfileMenu from "./ProfileMenu";
 import UnreadNotification from "./UnreadNotification";
 
 const Header = () => {
   const navigate = useNavigate();
   const [headerFix, setheaderFix] = useState(false);
+  const [unreadNotifications, setUnreadNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const notifyConn = useSignalR({ endpoint: "/signalr/push-notification" });
 
   useEffect(() => {
     window.addEventListener("scroll", () => {
@@ -41,16 +47,37 @@ const Header = () => {
   };
 
   const {
-    data: {
-      data: {
-        data: notifications = [],
-        totalRecords: unreadNotificationCount = 0,
-      } = {},
-    } = {},
+    data: { data: notificationData } = {},
     refetch: refetchUnreadNotifications,
   } = useQuery([
     "/api/PushNotification/GetAll?PushNotificationType=3&PageNumber=1&PageSize=20",
   ]);
+
+  useEffect(() => {
+    if (!!notificationData?.totalRecords) {
+      setUnreadNotifications(notificationData?.data);
+      setUnreadCount(notificationData?.totalRecords);
+    }
+  }, [notificationData]);
+
+  const handlePushNotification = (notification) => {
+    if ([1, 3].includes(notification?.status)) {
+      notifySuccess(`${notification?.message}`);
+    } else {
+      notifyError(`${notification?.message}`);
+    }
+
+    setUnreadNotifications((prev) => {
+      const newArr = [notification, ...prev];
+      newArr.pop();
+      return newArr;
+    });
+    setUnreadCount((prev) => prev + 1);
+  };
+
+  useEffect(() => {
+    notifyConn?.on("PushNotification", handlePushNotification);
+  }, [notifyConn]);
 
   return (
     <div className={`header ${headerFix ? "is-fixed" : ""}`}>
@@ -128,16 +155,14 @@ const Header = () => {
                     variant=""
                   >
                     <FaBell />
-                    {!!unreadNotificationCount && (
+                    {!!unreadCount && (
                       <span className="badge badge-pill badge-danger notification_badge">
-                        {unreadNotificationCount > 99
-                          ? "99+"
-                          : unreadNotificationCount}
+                        {unreadCount > 99 ? "99+" : unreadCount}
                       </span>
                     )}
                   </Dropdown.Toggle>
                   <UnreadNotification
-                    notifications={notifications}
+                    notifications={unreadNotifications}
                     refetchNotification={refetchUnreadNotifications}
                   />
                 </Dropdown>

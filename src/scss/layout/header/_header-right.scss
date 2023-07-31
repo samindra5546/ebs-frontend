@@ -458,7 +458,7 @@
   cursor: pointer;
 
   .notification_message {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 600;
     text-transform: capitalize;
   }
@@ -476,12 +476,16 @@
     margin: 0 !important;
     border: unset !important;
 
+    .media {
+      border: 1px solid black;
+    }
+
     &:hover {
       color: $white;
       border-radius: 0.85rem;
       background-color: $primary;
 
-      i {
+      svg {
         color: $primary;
       }
     }
