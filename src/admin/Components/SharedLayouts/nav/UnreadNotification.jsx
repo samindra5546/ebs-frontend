@@ -102,7 +102,7 @@ const UnreadNotification = ({
         </PerfectScrollbar>
 
         <div className="text-center mt-1">
-          <Link to="#">
+          <Link to="/push-notification">
             See all notifications <i className="ti-arrow-right" />
           </Link>
         </div>
