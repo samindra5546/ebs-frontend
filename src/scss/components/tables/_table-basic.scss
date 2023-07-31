@@ -16,7 +16,7 @@
   }
   &.table-striped tbody tr:nth-of-type(odd),
   &.table-hover tr:hover {
-    background-color: $body-bg;
+    background-color: $gray-100;
 
     @at-root [data-theme-version="dark"] & {
       background-color: $d-bg;
