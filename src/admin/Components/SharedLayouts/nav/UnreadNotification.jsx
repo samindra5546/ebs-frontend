@@ -25,6 +25,9 @@ const statusColors = {
   4: "danger",
 };
 
+const formatTime = (dateTime) =>
+  moment(dateTime).format("DD MMMM YYYY - hh:mm A");
+
 const UnreadNotification = ({
   notifications = [],
   refetchNotification = false,
@@ -70,7 +73,7 @@ const UnreadNotification = ({
                 >
                   <div className="timeline-panel">
                     <div
-                      className={`media me-2 bg-${
+                      className={`media me-2 text-${
                         statusColors[notification?.status]
                       }`}
                     >
@@ -85,9 +88,7 @@ const UnreadNotification = ({
                         {notification?.message}
                       </p>
                       <small className="d-block">
-                        {moment(notification?.sendTime).format(
-                          "DD MMMM YYYY - hh:mm A"
-                        )}
+                        {formatTime(notification?.sendAt)}
                       </small>
                     </div>
                   </div>
@@ -101,11 +102,11 @@ const UnreadNotification = ({
           )}
         </PerfectScrollbar>
 
-        <div className="text-center mt-1">
+        <Dropdown.Item className="see-all-link">
           <Link to="/push-notification">
             See all notifications <i className="ti-arrow-right" />
           </Link>
-        </div>
+        </Dropdown.Item>
       </Dropdown.Menu>
     </div>
   );

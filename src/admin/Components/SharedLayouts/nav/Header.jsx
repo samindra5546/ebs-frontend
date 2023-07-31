@@ -22,7 +22,7 @@ function pushNotificationReducer(state, action) {
       return {
         unreadNotifications: [
           action.payload,
-          ...state.unreadNotifications.slice(0, 19),
+          ...state.unreadNotifications?.slice(0, 19),
         ],
         unreadCount: state.unreadCount + 1,
       };
