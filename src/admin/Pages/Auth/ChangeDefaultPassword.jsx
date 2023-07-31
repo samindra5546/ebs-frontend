@@ -4,17 +4,18 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import logo from "../../../images/logo/logo-full.svg";
-import {
-  notifyError,
-  notifySuccess,
-} from "../../Components/SharedLayouts/Toaster";
-import { basicAxiosInstance } from "../../helper/axiosInterceptor";
+
 import {
   // getStartedState,
   removeTokens,
   setAccessToken,
   setRefreshToken,
 } from "../../helper/localStorage";
+import globalAxiosInstance from "../../helper/axiosInterceptor";
+import {
+  notifyError,
+  notifySuccess,
+} from "../../Components/SharedLayouts/Toaster";
 
 // change password form schema
 const defaultPasswordChangeSchema = yup
@@ -54,11 +55,11 @@ const ChangeDefaultPassword = () => {
   //Default password change mutation
   const { mutate, isLoading } = useMutation(
     (payload) =>
-      basicAxiosInstance.post("/api/User/ChangeUserOwnPassword", payload),
+      globalAxiosInstance.put("/api/User/UpdateUserPassword", {
+        password: payload.newPassword,
+      }),
     {
       onSuccess: (response) => {
-        setAccessToken(response?.data?.data?.jwtToken);
-        setRefreshToken(response?.data?.data?.refreshToken);
         notifySuccess(response?.data?.message);
         queryClient.resetQueries();
       },

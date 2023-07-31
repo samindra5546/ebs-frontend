@@ -10,8 +10,12 @@ import NavigationPanels from "../Components/SharedLayouts/nav/index";
 
 const MainOutlets = () => {
   const { menuToggle } = useContext(ThemeContext);
-  const { userFound } = useUserContext();
+  const { userFound, isPasswordUpdatedByUser } = useUserContext();
   const { pathname } = useLocation();
+
+  if (userFound && !isPasswordUpdatedByUser) {
+    return <Navigate to={"/change-default-password"} replace={true} />;
+  }
 
   if (!userFound) {
     return <Navigate to={"/login"} replace={true} />;
