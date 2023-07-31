@@ -52,7 +52,7 @@ const RoleWiseMenu = lazy(() =>
   import("./admin/Components/Security/RoleWiseMenu/RoleWiseMenu")
 );
 const Notifications = lazy(() =>
-  import("./admin/Components/Notifications/Notifications/Notifications")
+  import("./admin/Components/Notifications/PushNotification/PushNotification")
 );
 const NotificationSetup = lazy(() =>
   import("./admin/Components/Notifications/NotificationSetup/NotificationSetup")
@@ -277,7 +277,7 @@ const MainApp = () => {
               element: <BookingRestrictions />,
             },
             {
-              path: "notifications",
+              path: "push-notification",
               element: <Notifications />,
             },
             {
