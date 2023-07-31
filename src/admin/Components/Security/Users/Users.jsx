@@ -8,6 +8,7 @@ import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import UserTable from "./UserTable";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 
 const Users = () => {
   const [userId, setUserId] = useState("");
@@ -105,9 +106,7 @@ const Users = () => {
         refetch();
         reset();
       },
-      onError: ({ response }) => {
-        notifyError(response?.data?.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
   // user update mutation
@@ -122,9 +121,7 @@ const Users = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
