@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useReducer, useState } from "react";
 
 import { useQuery } from "@tanstack/react-query";
 import { Dropdown } from "react-bootstrap";
@@ -10,13 +10,35 @@ import { notifyError, notifySuccess } from "../Toaster";
 import ProfileMenu from "./ProfileMenu";
 import UnreadNotification from "./UnreadNotification";
 
+// REDUCER LOGICS
+function pushNotificationReducer(state, action) {
+  switch (action.type) {
+    case "SET_INITIAL_NOTIFICATIONS":
+      return {
+        unreadNotifications: action.payload?.data,
+        unreadCount: action.payload?.totalRecords,
+      };
+    case "ADD_NOTIFICATION":
+      return {
+        unreadNotifications: [
+          action.payload,
+          ...state.unreadNotifications.slice(0, 19),
+        ],
+        unreadCount: state.unreadCount + 1,
+      };
+    default:
+      return state;
+  }
+}
+
+const initialState = {
+  unreadNotifications: [],
+  unreadCount: 0,
+};
+
 const Header = () => {
   const navigate = useNavigate();
   const [headerFix, setheaderFix] = useState(false);
-  const [unreadNotifications, setUnreadNotifications] = useState([]);
-  const [unreadCount, setUnreadCount] = useState(0);
-
-  const notifyConn = useSignalR({ endpoint: "/signalr/push-notification" });
 
   useEffect(() => {
     window.addEventListener("scroll", () => {
@@ -46,6 +68,13 @@ const Header = () => {
     handleServiceIdChange(id);
   };
 
+  const [{ unreadNotifications, unreadCount }, dispatch] = useReducer(
+    pushNotificationReducer,
+    initialState
+  );
+
+  const notifyConn = useSignalR({ endpoint: "/signalr/push-notification" });
+
   const {
     data: { data: notificationData } = {},
     refetch: refetchUnreadNotifications,
@@ -53,11 +82,8 @@ const Header = () => {
     "/api/PushNotification/GetAll?PushNotificationType=3&PageNumber=1&PageSize=20",
   ]);
 
-  useEffect(() => {
-    if (!!notificationData?.totalRecords) {
-      setUnreadNotifications(notificationData?.data);
-      setUnreadCount(notificationData?.totalRecords);
-    }
+  useLayoutEffect(() => {
+    dispatch({ type: "SET_INITIAL_NOTIFICATIONS", payload: notificationData });
   }, [notificationData]);
 
   const handlePushNotification = (notification) => {
@@ -67,15 +93,10 @@ const Header = () => {
       notifyError(`${notification?.message}`);
     }
 
-    setUnreadNotifications((prev) => {
-      const newArr = [notification, ...prev];
-      newArr.pop();
-      return newArr;
-    });
-    setUnreadCount((prev) => prev + 1);
+    dispatch({ type: "ADD_NOTIFICATION", payload: notification });
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     notifyConn?.on("PushNotification", handlePushNotification);
   }, [notifyConn]);
 
