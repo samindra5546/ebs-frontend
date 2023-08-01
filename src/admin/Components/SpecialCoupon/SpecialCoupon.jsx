@@ -21,6 +21,7 @@ const SpecialCoupon = () => {
   const [searchParam, setSearchParam] = useState("");
   const [singleSpecialCoupon, setSingleCoupon] = useState({});
   const [allCoupons, setAllCoupons] = useState([]);
+  const [validFrom, setValidFrom] = useState("");
 
   //getting all coupons data
   const { isLoading: allCouponsLoading, refetch } = useQuery(
@@ -166,6 +167,8 @@ const SpecialCoupon = () => {
     });
   };
 
+  const nowDateTime = new Date().toISOString().slice(0, 16);
+
   return (
     <Fragment>
       <div ref={inputFormRef} />
@@ -284,6 +287,10 @@ const SpecialCoupon = () => {
                           <input
                             id="val-validFrom"
                             type="datetime-local"
+                            min={nowDateTime}
+                            onSelect={(e) => {
+                              setValidFrom(e.target.value);
+                            }}
                             className="form-control"
                             {...register("validFrom")}
                           />
@@ -307,6 +314,7 @@ const SpecialCoupon = () => {
                             id="val-validTo"
                             type="datetime-local"
                             className="form-control"
+                            min={validFrom}
                             {...register("validTo")}
                           />
                           {errors && (
