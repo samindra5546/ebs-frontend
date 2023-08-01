@@ -100,7 +100,7 @@ const Banner = () => {
             })
             .test(
               "fileDimension",
-              "Image should be width 240px and height 88px",
+              "Image should be width 662px and height 200px",
               async (value) => await imageDimensionChecker(662, 200, value)
             )
             .required("Image is required");

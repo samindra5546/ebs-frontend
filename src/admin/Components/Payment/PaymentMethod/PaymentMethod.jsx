@@ -68,33 +68,37 @@ const PaymentMethod = () => {
     .required();
 
   const paymentMethodUpdateSchema = yup
-    .object(
-      {
-        logo: yup
-          .mixed()
-          // .test("fileSize", "Maximum file size 3MB", function (value) {
-          //   if (value) {
-          //     return value?.size <= 3000000;
-          //   } else {
-          //     return true;
-          //   }
-          // })
-          .test(
-            "fileDimension",
-            "Image should be width 240px and height 88px",
-            function (value) {
-              if (value) {
-                return async (value) =>
-                  await imageDimensionChecker(240, 88, value);
-              } else {
-                return true;
-              }
-            }
-          )
-          .nullable(),
-      },
-      [["image", "image"]]
-    )
+    .object({
+      name: yup
+        .string()
+        .trim()
+        .required("Payment method name is required")
+        .max(200, "Payment method name can not be more than 200 characters"),
+      channel: yup
+        .string()
+        .trim()
+        .required("Channel is required")
+        .max(10, "Channel can not be more than 10 characters"),
+      isCard: yup.string().trim().required("Is Card is required"),
+      isActive: yup.string().trim().required("Status is required"),
+      logo: yup.lazy((value) => {
+        if (typeof value === "object") {
+          return yup
+            .mixed()
+            .test("fileSize", "Maximum file size 3MB", (value) => {
+              return value?.size <= 3000000;
+            })
+            .test(
+              "fileDimension",
+              "Image should be width 240px and height 88px",
+              async (value) => await imageDimensionChecker(240, 88, value)
+            )
+            .required("Image is required");
+        } else {
+          return yup.string().notRequired();
+        }
+      }),
+    })
     .required();
 
   // payment method  create mutation
@@ -305,6 +309,7 @@ const PaymentMethod = () => {
                               type="checkbox"
                               role="switch"
                               id="isActive"
+                              defaultChecked={true}
                               {...register("isActive")}
                             />
                             <label
