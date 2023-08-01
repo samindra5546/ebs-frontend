@@ -253,7 +253,7 @@ const DefaultMarkup = () => {
                         <div className="col-lg-6">
                           <input
                             ref={inputFormRef}
-                            type="text"
+                            type="number"
                             className="form-control"
                             id="val-markUpValue"
                             name="val-markUpValue"
@@ -312,7 +312,7 @@ const DefaultMarkup = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="text"
+                            type="number"
                             className="form-control"
                             id="val-discountValue"
                             name="val-discountValue"
