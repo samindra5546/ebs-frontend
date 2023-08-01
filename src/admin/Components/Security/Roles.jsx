@@ -4,11 +4,11 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
 import TableSearchBar from "../Common/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import RolesTable from "./RolesTable";
-import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
 
 const Roles = () => {
   const [roleId, setRoleId] = useState("");
@@ -31,8 +31,12 @@ const Roles = () => {
     ],
 
     {
-      cacheTime: 0,
-      onSuccess: () => {},
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
       onError: ({ response }) => {
         notifyError(response?.data?.message);
       },

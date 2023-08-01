@@ -20,18 +20,23 @@ const Company = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [searchParam, setSearchParam] = useState("");
-  const [allcompanies, setAllCompanies] = useState([]);
   const [singleCompany, setSingleCompany] = useState("");
 
-  const { isLoading: allCompaniesLoading, refetch } = useQuery(
+  const {
+    isLoading: allCompaniesLoading,
+    refetch,
+    data: allcompanies,
+  } = useQuery(
     [
       `/api/Company/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
-      cacheTime: 0,
-      onSuccess: (res) => {
-        setAllCompanies(res);
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
       },
       onError: (error) => {
         toast.error(error.response.data.message);

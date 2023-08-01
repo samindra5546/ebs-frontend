@@ -38,6 +38,12 @@ const DefaultMarkup = () => {
       size,
     ],
     {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
       onError: (error) => {
         toast.error(error?.response?.data?.message);
       },

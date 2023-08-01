@@ -20,18 +20,23 @@ const Modules = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [searchParam, setSearchParam] = useState("");
-  const [allModules, setAllModules] = useState([]);
   const [singleModule, setSingleModule] = useState("");
 
-  const { isLoading: allModulesLoading, refetch } = useQuery(
+  const {
+    data: allModules,
+    isLoading: allModulesLoading,
+    refetch,
+  } = useQuery(
     [
       `/api/Module/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
-      cacheTime: 0,
-      onSuccess: (res) => {
-        setAllModules(res);
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
       },
       onError: (error) => {
         toast.error(error.response.data.message);

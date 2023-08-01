@@ -20,20 +20,21 @@ const PaymentMethodType = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [searchParam, setSearchParam] = useState("");
-  const [allPaymentMethodTypes, setAllPaymentMethodTypes] = useState([]);
 
-  const { isLoading: allPaymentMethodTypesLoading, refetch } = useQuery(
+  const {
+    data: allPaymentMethodTypes,
+    isLoading: allPaymentMethodTypesLoading,
+    refetch,
+  } = useQuery(
     [
       `/api/PaymentMethodType/GetAll?PaymentMethodTypeName=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
-      cacheTime: 0,
-      onSuccess: (res) => {
-        if (res.isSuccess) {
-          setAllPaymentMethodTypes(res);
-        } else {
-          toast.error(res.message);
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
         }
       },
       onError: (error) => {

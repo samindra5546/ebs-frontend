@@ -30,9 +30,19 @@ const Coupon = () => {
     refetch,
     isLoading: allCouponsLoading,
     data: { data: allCouponsData = {} } = {},
-  } = useQuery([
-    `/api/Coupon/GetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}`,
-  ]);
+  } = useQuery(
+    [
+      `/api/Coupon/GetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+    ],
+    {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
+    }
+  );
 
   //.........getting discount Type data.........//
   const { data: { data: discountTypeData = [] } = {} } = useQuery([

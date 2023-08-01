@@ -29,6 +29,12 @@ const Notifications = () => {
       `/api/PushNotification/GetAll?PushNotificationType=${pushNotificationType}&Status=${PushNotificationStatusTypes}&BooklingId=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
       onError: (error) => {
         toast.error(error.response.data.message);
       },

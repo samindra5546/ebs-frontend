@@ -25,12 +25,22 @@ const CurrencyConversion = () => {
     data: allCurrencyConversionData = {},
     isLoading: allCurrencyConversionLoading,
     refetch,
-  } = useQuery([
-    `/api/CurrencyConversion/GetAll?CurrencyName=${searchParam}&PageNumber=${page}&PageSize=${size}`,
-    searchParam,
-    page,
-    size,
-  ]);
+  } = useQuery(
+    [
+      `/api/CurrencyConversion/GetAll?CurrencyName=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      searchParam,
+      page,
+      size,
+    ],
+    {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
+    }
+  );
 
   //getting currencies for dropdown
   const { data: { data: currencies = [] } = {}, isLoading: currenciesLoading } =

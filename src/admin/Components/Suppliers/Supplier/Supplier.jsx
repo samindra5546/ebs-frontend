@@ -40,8 +40,12 @@ const Supplier = () => {
     ],
 
     {
-      cacheTime: 0,
-      onSuccess: (res) => {},
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
       onError: (error) => {
         notifyError(error?.response?.data?.message);
       },

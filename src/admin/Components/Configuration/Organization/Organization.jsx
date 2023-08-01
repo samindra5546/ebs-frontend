@@ -8,7 +8,7 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import OrganizationTable from "./OrganizationTable";
 
 const Organization = () => {
@@ -20,17 +20,22 @@ const Organization = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [searchParam, setSearchParam] = useState("");
-  const [allOrganizations, setAllOrganizations] = useState([]);
   const [singleOrganization, setSingleOrganization] = useState("");
 
-  const { isLoading: allOrganizationsLoading, refetch } = useQuery(
+  const {
+    data: allOrganizations,
+    isLoading: allOrganizationsLoading,
+    refetch,
+  } = useQuery(
     [
       `/api/Organization/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
-      cacheTime: 0,
-      onSuccess: (res) => {
-        setAllOrganizations(res);
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
       },
       onError: (error) => {
         toast.error(error.response.data.message);
