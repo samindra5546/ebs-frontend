@@ -1,14 +1,13 @@
-import React, { Fragment, useRef, useState } from "react";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import NotificationsTable from "./PushNotificationTable";
-import TableSearchBar from "../../Common/TableSearchBar";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import * as yup from "yup";
+import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
 import { toast } from "react-toastify";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import TableSearchBar from "../../Common/TableSearchBar";
+import PageTitle from "../../SharedLayouts/PageTitle";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
+import NotificationsTable from "./PushNotificationTable";
 
 const Notifications = () => {
   const searchRef = useRef(null);
@@ -30,6 +29,12 @@ const Notifications = () => {
       `/api/PushNotification/GetAll?PushNotificationType=${pushNotificationType}&Status=${PushNotificationStatusTypes}&BooklingId=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
       onError: (error) => {
         toast.error(error.response.data.message);
       },
@@ -46,9 +51,7 @@ const Notifications = () => {
         notifySuccess(response.data.message);
         refetch();
       },
-      onError: (errors) => {
-        notifyError(errors.response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 

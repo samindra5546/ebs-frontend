@@ -1,9 +1,9 @@
+import moment from "moment";
 import React from "react";
 import { Table } from "react-bootstrap";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import moment from "moment";
 
 const NotificationsTable = ({
   allPushNotifications,

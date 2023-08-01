@@ -5,9 +5,10 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import BranchTable from "./BranchTable";
 
 const Branch = () => {
@@ -20,18 +21,22 @@ const Branch = () => {
   const [searchParam, setSearchParam] = useState("");
   const [singleBranch, setSingleBranch] = useState({});
   const [orgId, setOrgId] = useState("");
-  const [allBranch, setAllBranch] = useState([]);
 
   //getting branch data
-  const { isLoading: allBranchLoading, refetch } = useQuery(
+  const {
+    isLoading: allBranchLoading,
+    refetch,
+    data: allBranch,
+  } = useQuery(
     [
       `/api/Branch/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
-
     {
-      cacheTime: 0,
-      onSuccess: (res) => {
-        setAllBranch(res);
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
       },
       onError: (error) => {
         toast.error(error.response.data.message);
@@ -117,9 +122,7 @@ const Branch = () => {
         refetch();
         setSingleBranch(null);
       },
-      onError: (errors) => {
-        notifyError(errors.response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
   // Branch update mutation
@@ -134,9 +137,7 @@ const Branch = () => {
           reset();
           setBranchId("");
         },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 

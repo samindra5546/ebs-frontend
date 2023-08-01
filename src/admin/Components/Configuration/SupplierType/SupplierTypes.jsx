@@ -60,6 +60,12 @@ const SupplierTypes = () => {
       `/api/SupplierType/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
       onError: ({ response }) => {
         toast.error(response?.data?.message);
       },

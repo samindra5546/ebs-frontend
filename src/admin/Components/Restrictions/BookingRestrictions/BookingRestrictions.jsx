@@ -40,9 +40,19 @@ const BookingRestrictions = () => {
     refetch: refetchAllRestrictions,
     isLoading: isAllBookingRestrictionsLoading,
     data: { data: allBookingRestrictions = {} } = {},
-  } = useQuery([
-    `/api/BookingRestriction/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
-  ]);
+  } = useQuery(
+    [
+      `/api/BookingRestriction/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+    ],
+    {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
+    }
+  );
 
   const { data: { data: bookingRestrictionForUpdate = {} } = {} } = useQuery(
     [`/api/BookingRestriction/Get/${bookingRestrictionUpdateId}`],

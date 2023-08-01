@@ -5,7 +5,8 @@ import { Modal } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 
 //Menu create schema
 const menu_schema = yup
@@ -74,9 +75,7 @@ const MenuActionModal = ({
         ]);
         handleClose();
       },
-      onError: ({ response }) => {
-        notifyError(response?.data?.message ?? "Something went wrong");
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
@@ -92,9 +91,7 @@ const MenuActionModal = ({
           ]);
           handleClose();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message ?? "Something went wrong");
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -110,9 +107,7 @@ const MenuActionModal = ({
           ]);
           handleClose();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message ?? "Something went wrong");
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
