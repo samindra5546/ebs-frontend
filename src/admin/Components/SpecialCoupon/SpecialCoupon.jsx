@@ -62,7 +62,22 @@ const SpecialCoupon = () => {
         .trim()
         .required("Discount Amount is required"),
       validFrom: yup.string().trim().required("Valid From is required"),
-      validTo: yup.string().trim().required("Valid To is required"),
+      validTo: yup
+        .string()
+        .trim()
+        .required("Valid To is required")
+        .test(
+          "isLarger",
+          "Valid To must be larger than Valid From",
+          (value, testContext) => {
+            if (testContext.parent.validFrom > value) {
+              return false;
+            } else {
+              return true;
+            }
+          }
+        )
+        .required("Valid To is required"),
       maximumUseLimit: yup
         .string()
         .trim()
