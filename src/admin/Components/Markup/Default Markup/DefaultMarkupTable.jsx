@@ -103,9 +103,9 @@ const DefaultMarkupTable = ({
                       {(page - 1) * size + (idx + 1)}
                     </th>
                     <td>{supplierName}</td>
-                    <td>{markupType === 1 ? "Fixed" : "Percentage"}</td>
+                    <td>{markupType === "F" ? "Flat" : "Percentage"}</td>
                     <td>{markupValue}</td>
-                    <td>{discountType === 1 ? "Fixed" : "Percentage"}</td>
+                    <td>{discountType === "F" ? "Flat" : "Percentage"}</td>
                     <td>{discountValue}</td>
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
