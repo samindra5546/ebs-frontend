@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
@@ -65,10 +66,7 @@ const PaymentMethodType = () => {
           notifyError(response.data.message);
         }
       },
-      onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
   // payment method type update mutation
@@ -88,10 +86,7 @@ const PaymentMethodType = () => {
             notifyError(response.data.message);
           }
         },
-        onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 

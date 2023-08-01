@@ -4,9 +4,10 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
 import TableSearchBar from "../Common/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import { notifySuccess } from "../SharedLayouts/Toaster";
 import CurrenyConversionTable from "./CurrenyConversionTable";
 
 const CurrencyConversion = () => {
@@ -63,9 +64,7 @@ const CurrencyConversion = () => {
           reset();
           refetch();
         },
-        onError: ({ response }) => {
-          notifyError(response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -84,9 +83,7 @@ const CurrencyConversion = () => {
         refetch();
         reset();
       },
-      onError: ({ response }) => {
-        notifyError(response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 

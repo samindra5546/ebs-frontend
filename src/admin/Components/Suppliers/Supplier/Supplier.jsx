@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
@@ -96,9 +97,7 @@ const Supplier = () => {
           reset();
           refetch();
         },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
   // supplier update mutation
@@ -113,9 +112,7 @@ const Supplier = () => {
           reset();
           setSupplierId("");
         },
-        onError: (errors) => {
-          notifyError(errors.response?.data?.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 

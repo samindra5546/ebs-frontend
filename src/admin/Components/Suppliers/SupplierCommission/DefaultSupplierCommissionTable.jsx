@@ -4,11 +4,12 @@ import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 
 const DefaultSupplierCommissionTable = ({
   allSupplierCommissions,
@@ -35,7 +36,6 @@ const DefaultSupplierCommissionTable = ({
       ),
 
     {
-      enabled: !!supplierCommissionId,
       onSuccess: (response) => {
         Swal.fire("Deleted!", `${response.data.message}`, "success");
         notifySuccess(response.data.message);
@@ -44,9 +44,7 @@ const DefaultSupplierCommissionTable = ({
         setSupplierCommissionId("");
         setSupplierCommissionIdFromParent("");
       },
-      onError: (errors) => {
-        notifyError(errors.response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
   const supplierDeleteHandler = (id) => {

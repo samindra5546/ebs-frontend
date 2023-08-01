@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import { imageDimensionChecker } from "../../../utils/helperUtils";
 import ImageDropzone from "../../Common/ImageDropzone";
 import TableSearchBar from "../../Common/TableSearchBar";
@@ -113,9 +114,7 @@ const PaymentMethod = () => {
         reset();
         refetch();
       },
-      onError: (errors) => {
-        notifyError(errors.response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
@@ -133,9 +132,7 @@ const PaymentMethod = () => {
         reset();
         setPaymentMethodId("");
       },
-      onError: (errors) => {
-        notifyError(errors.response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 

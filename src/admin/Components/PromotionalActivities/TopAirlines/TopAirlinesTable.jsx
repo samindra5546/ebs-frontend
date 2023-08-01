@@ -9,8 +9,9 @@ import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import TopAirlinesDraggableItem from "./TopAirlinesDraggableItem";
 
 const TopAirlinesTable = ({
@@ -29,9 +30,7 @@ const TopAirlinesTable = ({
         Swal.fire("Deleted!", `${response.data.message}`, "success");
         refetch();
       },
-      onError: (errors) => {
-        notifyError(errors.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
@@ -53,9 +52,7 @@ const TopAirlinesTable = ({
         notifySuccess(response.data.message);
         refetch();
       },
-      onError: ({ response }) => {
-        notifyError(response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 

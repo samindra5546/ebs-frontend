@@ -1,15 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
+import moment from "moment";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
-import Loader from "../../SharedLayouts/Loader";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import { notifyError } from "../../SharedLayouts/Toaster";
-import moment from "moment";
 
 const NotificationsTable = ({
   allPushNotifications,
@@ -37,9 +36,7 @@ const NotificationsTable = ({
         reset();
         setOrganizationId("");
       },
-      onError: (errors) => {
-        notifyError(errors.response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
   const orgDeleteHandler = (id) => {
@@ -55,7 +52,10 @@ const NotificationsTable = ({
 
   return (
     <>
-      <Table responsive className="primary-table-bordered table-bordered table-hover">
+      <Table
+        responsive
+        className="primary-table-bordered table-bordered table-hover"
+      >
         <thead className="thead-primary">
           <tr>
             <th scope="col" className="text-center" style={{ width: "3%" }}>

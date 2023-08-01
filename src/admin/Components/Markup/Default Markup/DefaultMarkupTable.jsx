@@ -4,11 +4,12 @@ import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 
 const DefaultMarkupTable = ({
   allMarkups,
@@ -39,9 +40,7 @@ const DefaultMarkupTable = ({
           setMarkUpId("");
           setMarkUpIdFromParent("");
         },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
   const markUpDeleteHandler = (id) => {
