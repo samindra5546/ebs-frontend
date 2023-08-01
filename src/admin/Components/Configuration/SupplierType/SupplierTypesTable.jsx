@@ -5,11 +5,11 @@ import { useMutation } from "@tanstack/react-query";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import { notifyError } from "../../SharedLayouts/Toaster";
 
 const SupplierTypeTable = ({
   data,
@@ -36,9 +36,7 @@ const SupplierTypeTable = ({
         reset();
         setSupplierTypeIdFromParent("");
       },
-      onError: ({ response }) => {
-        notifyError(response?.data?.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
@@ -119,7 +117,7 @@ const SupplierTypeTable = ({
             </tbody>
           )}
         </Table>
-        {!!data?.data?.length && (
+        {!!data?.totalRecords && (
           <div className="d-flex gap-2 justify-content-between align-items-center">
             <div>
               <select

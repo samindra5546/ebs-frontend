@@ -1,11 +1,12 @@
-import React, { Fragment, useRef, useState } from "react";
-import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
-import PageTitle from "../SharedLayouts/PageTitle";
+import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import React, { Fragment } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import { yupResolver } from "@hookform/resolvers/yup";
+import globalAxiosInstance from "../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
+import PageTitle from "../SharedLayouts/PageTitle";
+import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 
 const ChargeManagement = () => {
   //.........getting Type data.........//
@@ -66,9 +67,7 @@ const ChargeManagement = () => {
         notifySuccess(response.data.message);
         dataRefetch();
       },
-      onError: (errors) => {
-        notifyError(errors.response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 

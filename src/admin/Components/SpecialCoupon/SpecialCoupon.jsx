@@ -5,11 +5,11 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
 import TableSearchBar from "../Common/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import { notifySuccess } from "../SharedLayouts/Toaster";
 import SpecialCouponTable from "./SpecialCouponTable";
-import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
 
 const SpecialCoupon = () => {
   const [specialCouponId, setSpecialCouponId] = useState("");
@@ -20,17 +20,23 @@ const SpecialCoupon = () => {
   const [size, setSize] = useState(10);
   const [searchParam, setSearchParam] = useState("");
   const [singleSpecialCoupon, setSingleCoupon] = useState({});
-  const [allCoupons, setAllCoupons] = useState([]);
+  const [validFrom, setValidFrom] = useState("");
 
   //getting all coupons data
-  const { isLoading: allCouponsLoading, refetch } = useQuery(
+  const {
+    data: allCoupons,
+    isLoading: allCouponsLoading,
+    refetch,
+  } = useQuery(
     [
       `/api/SpecialCoupon/GetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
-      cacheTime: 0,
-      onSuccess: (res) => {
-        setAllCoupons(res);
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
       },
       onError: (error) => {
         toast.error(error?.response?.data?.message);
@@ -62,7 +68,22 @@ const SpecialCoupon = () => {
         .trim()
         .required("Discount Amount is required"),
       validFrom: yup.string().trim().required("Valid From is required"),
-      validTo: yup.string().trim().required("Valid To is required"),
+      validTo: yup
+        .string()
+        .trim()
+        .required("Valid To is required")
+        .test(
+          "isLarger",
+          "Valid To must be larger than Valid From",
+          (value, testContext) => {
+            if (testContext.parent.validFrom > value) {
+              return false;
+            } else {
+              return true;
+            }
+          }
+        )
+        .required("Valid To is required"),
       maximumUseLimit: yup
         .string()
         .trim()
@@ -150,6 +171,8 @@ const SpecialCoupon = () => {
       top: inputFormRef.current?.offsetTop,
     });
   };
+
+  const nowDateTime = new Date().toISOString().slice(0, 16);
 
   return (
     <Fragment>
@@ -269,6 +292,10 @@ const SpecialCoupon = () => {
                           <input
                             id="val-validFrom"
                             type="datetime-local"
+                            min={nowDateTime}
+                            onSelect={(e) => {
+                              setValidFrom(e.target.value);
+                            }}
                             className="form-control"
                             {...register("validFrom")}
                           />
@@ -292,6 +319,7 @@ const SpecialCoupon = () => {
                             id="val-validTo"
                             type="datetime-local"
                             className="form-control"
+                            min={validFrom}
                             {...register("validTo")}
                           />
                           {errors && (

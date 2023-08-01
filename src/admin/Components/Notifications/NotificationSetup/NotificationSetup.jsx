@@ -1,12 +1,12 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useEffect } from "react";
 import { Table } from "react-bootstrap";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import useNotificationSetup from "./useNotificationSetup";
-import { useMutation, useQuery } from "@tanstack/react-query";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { all } from "axios";
+import useNotificationSetup from "./useNotificationSetup";
 
 const NotificationSetup = () => {
   const { notificationDispatch, notifications } = useNotificationSetup();
@@ -42,6 +42,7 @@ const NotificationSetup = () => {
           notifySuccess(response?.data?.message);
           refetch();
         },
+        onError: handleOnErrorValidationMessage,
       }
     );
 

@@ -5,8 +5,9 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import SupplierCommissionTable from "./DefaultSupplierCommissionTable";
 
 const DefaultSupplierCommission = () => {
@@ -29,16 +30,24 @@ const DefaultSupplierCommission = () => {
     isLoading: allSupplierLoading,
     data: allSupplierCommissions = {},
     refetch,
-  } = useQuery([
-    `/api/DefaultSupplierCommission/GetAll?PageNumber=${page}&PageSize=${size}`,
-    page,
-    size,
+  } = useQuery(
+    [
+      `/api/DefaultSupplierCommission/GetAll?PageNumber=${page}&PageSize=${size}`,
+      page,
+      size,
+    ],
     {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
       onError: (error) => {
         toast.error(error?.response?.data?.message);
       },
-    },
-  ]);
+    }
+  );
 
   //getting suppliers
   const { data: { data: suppliers = [] } = {} } = useQuery(
@@ -86,9 +95,7 @@ const DefaultSupplierCommission = () => {
           reset();
           refetch();
         },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
   // supplier commission update mutation
@@ -106,9 +113,7 @@ const DefaultSupplierCommission = () => {
           reset();
           setSupplierCommissionId("");
         },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -265,7 +270,7 @@ const DefaultSupplierCommission = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="text"
+                            type="number"
                             className="form-control"
                             id="val-commissionValue"
                             name="val-commissionValue"

@@ -4,11 +4,9 @@ import React, { Fragment } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
-import {
-  notifyError,
-  notifySuccess,
-} from "../../Components/SharedLayouts/Toaster";
+import { notifySuccess } from "../../Components/SharedLayouts/Toaster";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
 
 // change password form schema
 const passwordChangeSchema = yup
@@ -47,9 +45,7 @@ const ChangePassword = () => {
         notifySuccess(data?.message);
         reset();
       },
-      onError: ({ response = {} }) => {
-        notifyError(response?.data?.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 

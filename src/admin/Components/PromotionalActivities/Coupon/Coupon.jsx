@@ -4,9 +4,10 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import CouponTable from "./CouponTable";
 import PaymentTable from "./PaymentTable";
 
@@ -29,9 +30,19 @@ const Coupon = () => {
     refetch,
     isLoading: allCouponsLoading,
     data: { data: allCouponsData = {} } = {},
-  } = useQuery([
-    `/api/Coupon/GetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}`,
-  ]);
+  } = useQuery(
+    [
+      `/api/Coupon/GetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+    ],
+    {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
+    }
+  );
 
   //.........getting discount Type data.........//
   const { data: { data: discountTypeData = [] } = {} } = useQuery([
@@ -154,13 +165,7 @@ const Coupon = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          if (response.data.data) {
-            response?.data?.data?.map((msg) => notifyError(msg));
-          } else {
-            notifyError(response.data.message);
-          }
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -175,14 +180,7 @@ const Coupon = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          // console.log(response.data.data);
-          if (response.data.data) {
-            response?.data?.data?.map((msg) => notifyError(msg));
-          } else {
-            notifyError(response?.data?.message ?? "Something went wrong!");
-          }
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
