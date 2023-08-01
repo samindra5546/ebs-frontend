@@ -4,11 +4,12 @@ import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 
 const DefaultMarkupTable = ({
   allMarkups,
@@ -39,9 +40,7 @@ const DefaultMarkupTable = ({
           setMarkUpId("");
           setMarkUpIdFromParent("");
         },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
   const markUpDeleteHandler = (id) => {
@@ -104,9 +103,9 @@ const DefaultMarkupTable = ({
                       {(page - 1) * size + (idx + 1)}
                     </th>
                     <td>{supplierName}</td>
-                    <td>{markupType === 1 ? "Fixed" : "Percentage"}</td>
+                    <td>{markupType === "F" ? "Flat" : "Percentage"}</td>
                     <td>{markupValue}</td>
-                    <td>{discountType === 1 ? "Fixed" : "Percentage"}</td>
+                    <td>{discountType === "F" ? "Flat" : "Percentage"}</td>
                     <td>{discountValue}</td>
                     <td>
                       <div className="d-flex gap-1 justify-content-center">

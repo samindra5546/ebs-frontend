@@ -41,9 +41,19 @@ const DynamicSupplierCommision = () => {
     refetch: refetchAllDynamicSupplierCommissions,
     isLoading: isAllDynamicSupplierCommissionsLoading,
     data: { data: allDynamicSupplierCommissions = {} } = {},
-  } = useQuery([
-    `/api/DynamicSupplierCommission/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
-  ]);
+  } = useQuery(
+    [
+      `/api/DynamicSupplierCommission/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+    ],
+    {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
+    }
+  );
 
   const { data: { data: dynamicSupplierCommissionForUpdate = {} } = {} } =
     useQuery(

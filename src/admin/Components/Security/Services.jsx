@@ -5,9 +5,10 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
 import TableSearchBar from "../Common/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import { notifySuccess } from "../SharedLayouts/Toaster";
 import ServiceTable from "./ServiceTable";
 
 const Services = () => {
@@ -20,18 +21,23 @@ const Services = () => {
   const [searchParam, setSearchParam] = useState("");
   const [singleService, setSingleService] = useState({});
   const [allModules, setAllModules] = useState([]);
-  const [allServices, setAllServices] = useState([]);
 
   //getting services data
-  const { isLoading: allServicesLoading, refetch } = useQuery(
+  const {
+    data: allServices,
+    isLoading: allServicesLoading,
+    refetch,
+  } = useQuery(
     [
       `/api/Service/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
-      cacheTime: 0,
-      onSuccess: (res) => {
-        setAllServices(res);
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
       },
       onError: (error) => {
         toast.error(error.response.data.message);
@@ -82,9 +88,7 @@ const Services = () => {
         reset();
         refetch();
       },
-      onError: (errors) => {
-        notifyError(errors.response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
   // service update mutation
@@ -100,9 +104,7 @@ const Services = () => {
           setServiceId("");
           setSingleService(null);
         },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 

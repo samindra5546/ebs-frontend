@@ -1,15 +1,9 @@
-import { useMutation } from "@tanstack/react-query";
-import React, { useState } from "react";
+import moment from "moment";
+import React from "react";
 import { Table } from "react-bootstrap";
-import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { deleteConfirmation } from "../../../helper/deleteConfirmation";
-import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import { notifyError } from "../../SharedLayouts/Toaster";
-import moment from "moment";
 
 const NotificationsTable = ({
   allPushNotifications,
@@ -19,43 +13,13 @@ const NotificationsTable = ({
   setSize,
   pushNotificationUpdateHandler,
   allPushNotificationsLoading,
-  refetch,
-  reset,
-  setOrganizationId,
 }) => {
-  const [orgId, setOrgId] = useState("");
-
-  // organization Delete mutation
-  const { mutate: orgDeleteMutate, isLoading: orgDeleteLoading } = useMutation(
-    () => globalAxiosInstance.delete(`/api/Organization/Delete/${orgId}`),
-
-    {
-      enabled: !!orgId,
-      onSuccess: (response) => {
-        Swal.fire("Deleted!", `${response.data.message}`, "success");
-        refetch();
-        reset();
-        setOrganizationId("");
-      },
-      onError: (errors) => {
-        notifyError(errors.response.data.message);
-      },
-    }
-  );
-  const orgDeleteHandler = (id) => {
-    if (id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          setOrgId(id);
-          orgDeleteMutate();
-        }
-      });
-    }
-  };
-
   return (
     <>
-      <Table responsive className="primary-table-bordered table-bordered table-hover">
+      <Table
+        responsive
+        className="primary-table-bordered table-bordered table-hover"
+      >
         <thead className="thead-primary">
           <tr>
             <th scope="col" className="text-center" style={{ width: "3%" }}>
@@ -85,7 +49,6 @@ const NotificationsTable = ({
                     onClick={() =>
                       !readTime && pushNotificationUpdateHandler(id)
                     }
-                    // onMouseOver={(this?.style?.color = "red")}
                   >
                     <th className="text-center">
                       {(page - 1) * size + (i + 1)}

@@ -5,11 +5,11 @@ import { useMutation } from "@tanstack/react-query";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import { notifyError } from "../../SharedLayouts/Toaster";
 
 const BranchTable = ({
   allBranch,
@@ -37,9 +37,7 @@ const BranchTable = ({
           reset();
           setBranchIdFromParent("");
         },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
   const branchDeleteHandler = (id) => {

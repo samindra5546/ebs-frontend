@@ -4,9 +4,10 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
 import TableSearchBar from "../Common/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import { notifySuccess } from "../SharedLayouts/Toaster";
 import CurrenyConversionTable from "./CurrenyConversionTable";
 
 const CurrencyConversion = () => {
@@ -24,12 +25,22 @@ const CurrencyConversion = () => {
     data: allCurrencyConversionData = {},
     isLoading: allCurrencyConversionLoading,
     refetch,
-  } = useQuery([
-    `/api/CurrencyConversion/GetAll?CurrencyName=${searchParam}&PageNumber=${page}&PageSize=${size}`,
-    searchParam,
-    page,
-    size,
-  ]);
+  } = useQuery(
+    [
+      `/api/CurrencyConversion/GetAll?CurrencyName=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      searchParam,
+      page,
+      size,
+    ],
+    {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
+    }
+  );
 
   //getting currencies for dropdown
   const { data: { data: currencies = [] } = {}, isLoading: currenciesLoading } =
@@ -63,9 +74,7 @@ const CurrencyConversion = () => {
           reset();
           refetch();
         },
-        onError: ({ response }) => {
-          notifyError(response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -84,9 +93,7 @@ const CurrencyConversion = () => {
         refetch();
         reset();
       },
-      onError: ({ response }) => {
-        notifyError(response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 

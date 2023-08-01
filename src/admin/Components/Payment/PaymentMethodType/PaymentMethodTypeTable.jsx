@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
@@ -40,10 +41,7 @@ const PaymentMethodTypeTable = ({
             notifyError(response.data.message);
           }
         },
-        onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
   const paymentDeleteHandler = (id) => {

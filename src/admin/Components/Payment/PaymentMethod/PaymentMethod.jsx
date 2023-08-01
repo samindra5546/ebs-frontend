@@ -5,11 +5,12 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import { imageDimensionChecker } from "../../../utils/helperUtils";
 import ImageDropzone from "../../Common/ImageDropzone";
 import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import PaymentMethodTable from "./PaymentMethodTable";
 
 const PaymentMethod = () => {
@@ -17,19 +18,24 @@ const PaymentMethod = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [searchParam, setSearchParam] = useState("");
-  const [allPaymentMethods, setAllPaymentMethods] = useState([]);
   const [singlePaymentMethod, setSinglePaymentMethod] = useState({});
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const { isLoading: allPaymentMethodLoading, refetch } = useQuery(
+  const {
+    data: allPaymentMethods,
+    isLoading: allPaymentMethodLoading,
+    refetch,
+  } = useQuery(
     [
       `/api/PaymentMethod/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
-      cacheTime: 0,
-      onSuccess: (res) => {
-        setAllPaymentMethods(res);
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
       },
       onError: (error) => {
         toast.error(error?.response?.data?.message);
@@ -68,33 +74,37 @@ const PaymentMethod = () => {
     .required();
 
   const paymentMethodUpdateSchema = yup
-    .object(
-      {
-        logo: yup
-          .mixed()
-          // .test("fileSize", "Maximum file size 3MB", function (value) {
-          //   if (value) {
-          //     return value?.size <= 3000000;
-          //   } else {
-          //     return true;
-          //   }
-          // })
-          .test(
-            "fileDimension",
-            "Image should be width 240px and height 88px",
-            function (value) {
-              if (value) {
-                return async (value) =>
-                  await imageDimensionChecker(240, 88, value);
-              } else {
-                return true;
-              }
-            }
-          )
-          .nullable(),
-      },
-      [["image", "image"]]
-    )
+    .object({
+      name: yup
+        .string()
+        .trim()
+        .required("Payment method name is required")
+        .max(200, "Payment method name can not be more than 200 characters"),
+      channel: yup
+        .string()
+        .trim()
+        .required("Channel is required")
+        .max(10, "Channel can not be more than 10 characters"),
+      isCard: yup.string().trim().required("Is Card is required"),
+      isActive: yup.string().trim().required("Status is required"),
+      logo: yup.lazy((value) => {
+        if (typeof value === "object") {
+          return yup
+            .mixed()
+            .test("fileSize", "Maximum file size 3MB", (value) => {
+              return value?.size <= 3000000;
+            })
+            .test(
+              "fileDimension",
+              "Image should be width 240px and height 88px",
+              async (value) => await imageDimensionChecker(240, 88, value)
+            )
+            .required("Image is required");
+        } else {
+          return yup.string().notRequired();
+        }
+      }),
+    })
     .required();
 
   // payment method  create mutation
@@ -109,9 +119,7 @@ const PaymentMethod = () => {
         reset();
         refetch();
       },
-      onError: (errors) => {
-        notifyError(errors.response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
@@ -129,9 +137,7 @@ const PaymentMethod = () => {
         reset();
         setPaymentMethodId("");
       },
-      onError: (errors) => {
-        notifyError(errors.response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
@@ -247,7 +253,7 @@ const PaymentMethod = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="text"
+                            type="number"
                             className="form-control"
                             id="val-channel"
                             name="val-channel"
@@ -305,6 +311,7 @@ const PaymentMethod = () => {
                               type="checkbox"
                               role="switch"
                               id="isActive"
+                              defaultChecked={true}
                               {...register("isActive")}
                             />
                             <label
