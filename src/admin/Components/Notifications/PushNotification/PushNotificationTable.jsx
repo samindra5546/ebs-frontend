@@ -1,11 +1,6 @@
-import { useMutation } from "@tanstack/react-query";
 import moment from "moment";
-import React, { useState } from "react";
+import React from "react";
 import { Table } from "react-bootstrap";
-import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { deleteConfirmation } from "../../../helper/deleteConfirmation";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
@@ -18,38 +13,7 @@ const NotificationsTable = ({
   setSize,
   pushNotificationUpdateHandler,
   allPushNotificationsLoading,
-  refetch,
-  reset,
-  setOrganizationId,
 }) => {
-  const [orgId, setOrgId] = useState("");
-
-  // organization Delete mutation
-  const { mutate: orgDeleteMutate, isLoading: orgDeleteLoading } = useMutation(
-    () => globalAxiosInstance.delete(`/api/Organization/Delete/${orgId}`),
-
-    {
-      enabled: !!orgId,
-      onSuccess: (response) => {
-        Swal.fire("Deleted!", `${response.data.message}`, "success");
-        refetch();
-        reset();
-        setOrganizationId("");
-      },
-      onError: handleOnErrorValidationMessage,
-    }
-  );
-  const orgDeleteHandler = (id) => {
-    if (id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          setOrgId(id);
-          orgDeleteMutate();
-        }
-      });
-    }
-  };
-
   return (
     <>
       <Table
@@ -85,7 +49,6 @@ const NotificationsTable = ({
                     onClick={() =>
                       !readTime && pushNotificationUpdateHandler(id)
                     }
-                    // onMouseOver={(this?.style?.color = "red")}
                   >
                     <th className="text-center">
                       {(page - 1) * size + (i + 1)}

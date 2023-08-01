@@ -49,7 +49,6 @@ const Notifications = () => {
     {
       onSuccess: (response) => {
         notifySuccess(response.data.message);
-        reset();
         refetch();
       },
       onError: handleOnErrorValidationMessage,
