@@ -8,10 +8,13 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import DefaultMarkupTable from "./DefaultMarkupTable";
+import TableSearchBar from "../../Common/TableSearchBar";
 
 const DefaultMarkup = () => {
   const [markUpId, setMarkUpId] = useState("");
   const inputFormRef = useRef(null);
+  const searchRef = useRef(null);
+  const [searchParam, setSearchParam] = useState("");
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
@@ -32,7 +35,7 @@ const DefaultMarkup = () => {
     refetch,
   } = useQuery(
     [
-      `/api/DefaultMarkup/GetAll?PageNumber=${page}&PageSize=${size}`,
+      `/api/DefaultMarkup/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
       page,
       size,
     ],
@@ -386,6 +389,12 @@ const DefaultMarkup = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Default Markup List</h4>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <DefaultMarkupTable
