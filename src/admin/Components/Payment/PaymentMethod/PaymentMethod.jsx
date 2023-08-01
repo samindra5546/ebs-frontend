@@ -10,7 +10,7 @@ import { imageDimensionChecker } from "../../../utils/helperUtils";
 import ImageDropzone from "../../Common/ImageDropzone";
 import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import PaymentMethodTable from "./PaymentMethodTable";
 
 const PaymentMethod = () => {
@@ -248,7 +248,7 @@ const PaymentMethod = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="text"
+                            type="number"
                             className="form-control"
                             id="val-channel"
                             name="val-channel"
