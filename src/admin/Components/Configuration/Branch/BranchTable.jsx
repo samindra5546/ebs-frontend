@@ -147,7 +147,7 @@ const BranchTable = ({
           </tbody>
         )}
       </Table>
-      {allBranch?.data?.data?.length > 0 && (
+      {allBranch?.data?.totalRecords && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
