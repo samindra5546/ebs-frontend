@@ -133,7 +133,7 @@ const CurrenyConversionTable = ({
             </tbody>
           )}
         </Table>
-        {!!allCurrencyConversionData?.data?.data?.length && (
+        {!!allCurrencyConversionData?.data?.totalRecords && (
           <div className="d-flex gap-2 justify-content-between align-items-center">
             <div>
               <select

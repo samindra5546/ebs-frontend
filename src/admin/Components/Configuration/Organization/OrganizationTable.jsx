@@ -114,7 +114,7 @@ const OrganizationTable = ({
           </tbody>
         )}
       </Table>
-      {allOrganizations?.data?.data?.length > 0 && (
+      {allOrganizations?.data?.totalRecords && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
