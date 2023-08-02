@@ -24,12 +24,6 @@ const DynamicSupplierCommisionInputExtras = ({ control }) => {
               control={control}
               name="commissionType"
               defaultValue={""}
-              rules={{
-                required: {
-                  value: true,
-                  message: "Commission Type is required",
-                },
-              }}
               render={({ field, fieldState: { error } }) => {
                 return (
                   <>
@@ -73,12 +67,6 @@ const DynamicSupplierCommisionInputExtras = ({ control }) => {
               control={control}
               name="commissionValue"
               defaultValue={""}
-              rules={{
-                required: {
-                  value: true,
-                  message: "Commission Value is required",
-                },
-              }}
               render={({ field, fieldState: { error } }) => {
                 return (
                   <>

@@ -36,7 +36,8 @@ const ReactSelectForController = ({
       />
 
       {!!error && !disabledStatus && (
-        <p className="text-danger m-0">Must select at least one option</p>
+        // <p className="text-danger m-0">Must select at least one option</p>
+        <p className="text-danger m-0">{error?.message}</p>
       )}
     </Fragment>
   );

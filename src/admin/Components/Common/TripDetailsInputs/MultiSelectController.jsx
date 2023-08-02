@@ -13,7 +13,6 @@ const MultiSelectController = ({
       control={control}
       name={listFieldName}
       defaultValue={[]}
-      rules={{ required: isActive }}
       render={({ field, fieldState: { error } }) => (
         <ReactSelectForController
           field={field}

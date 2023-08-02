@@ -1,3 +1,5 @@
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -10,6 +12,110 @@ import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 import DynamicMarkupInputExtras from "./DynamicMarkupInputExtras";
 import DynamicMarkupTable from "./DynamicMarkupTable";
+
+const FLAG_TYPES = ["None", "All", "Only", "AllExcept"];
+const REQUIRED_FLAG_TYPES = ["Only", "AllExcept"];
+
+const dynamicMarkupSchema = yup.object().shape({
+  name: yup.string().required("Name is required"),
+  suppliers: yup.array().min(1, "Suppliers are required"),
+  tripTypes: yup.array().notRequired(),
+  cabinClasses: yup.array().notRequired(),
+  airlineFlag: yup
+    .string()
+    .oneOf(FLAG_TYPES)
+    .required("Airline flag is required"),
+  airlines: yup
+    .array()
+    .when("airlineFlag", (value, schema) =>
+      REQUIRED_FLAG_TYPES.includes(value[0])
+        ? schema.min(1, "Airlines are required")
+        : schema.notRequired()
+    ),
+  originAirportFlag: yup
+    .string()
+    .oneOf(FLAG_TYPES)
+    .required("Origin airport flag is required"),
+  originAirports: yup
+    .array()
+    .when("originAirportFlag", (value, schema) =>
+      REQUIRED_FLAG_TYPES.includes(value[0])
+        ? schema.min(1, "Origin airports are required")
+        : schema.notRequired()
+    ),
+  destinationAirportFlag: yup
+    .string()
+    .oneOf(FLAG_TYPES)
+    .required("Destination airport flag is required"),
+  destinationAirports: yup
+    .array()
+    .when("destinationAirportFlag", (value, schema) =>
+      REQUIRED_FLAG_TYPES.includes(value[0])
+        ? schema.min(1, "Destination airports are required")
+        : schema.notRequired()
+    ),
+  originCityFlag: yup
+    .string()
+    .oneOf(FLAG_TYPES)
+    .required("Origin city flag is required"),
+  originCities: yup
+    .array()
+    .when("originCityFlag", (value, schema) =>
+      REQUIRED_FLAG_TYPES.includes(value[0])
+        ? schema.min(1, "Origin Cities are required")
+        : schema.notRequired()
+    ),
+  destinationCityFlag: yup
+    .string()
+    .oneOf(FLAG_TYPES)
+    .required("Destination city flag is required"),
+  destinationCities: yup
+    .array()
+    .when("destinationCityFlag", (value, schema) =>
+      REQUIRED_FLAG_TYPES.includes(value[0])
+        ? schema.min(1, "Destination Cities are required")
+        : schema.notRequired()
+    ),
+  originCountryFlag: yup
+    .string()
+    .oneOf(FLAG_TYPES)
+    .required("Origin country flag is required"),
+  originCountries: yup
+    .array()
+    .when("originCountryFlag", (value, schema) =>
+      REQUIRED_FLAG_TYPES.includes(value[0])
+        ? schema.min(1, "Origin Countries are required")
+        : schema.notRequired()
+    ),
+  destinationCountryFlag: yup
+    .string()
+    .oneOf(FLAG_TYPES)
+    .required("Destination country flag is required"),
+  destinationCountries: yup
+    .array()
+    .when("destinationCountryFlag", (value, schema) =>
+      REQUIRED_FLAG_TYPES.includes(value[0])
+        ? schema.min(1, "Destination Countries are required")
+        : schema.notRequired()
+    ),
+  markupType: yup.string().oneOf(["F", "P"], "Markup type is required"),
+  markupValue: yup.number().typeError("Markup Value is required"),
+  discountType: yup.string().oneOf(["F", "P"], "Discount type is required"),
+  discountValue: yup.number().typeError("Discount Value is required"),
+  validFrom: yup
+    .date()
+    .typeError("Valid from date must be a valid date")
+    .required("Valid from date is required"),
+  validTo: yup
+    .date()
+    .typeError("Valid to date must be a valid date")
+    .required("Valid to date is required")
+    .when("validFrom", (value, schema) =>
+      schema.min(value[0], "Valid to must be greater than valid from")
+    ),
+  isActive: yup.boolean().required("isActive is required"),
+  remarks: yup.string(),
+});
 
 const DynamicMarkup = () => {
   const [searchParam, setSearchParam] = useState("");
@@ -34,7 +140,9 @@ const DynamicMarkup = () => {
     }));
   };
 
-  const { control, handleSubmit, reset, setValue, setFocus } = useForm();
+  const { control, handleSubmit, reset, setValue, setFocus } = useForm({
+    resolver: yupResolver(dynamicMarkupSchema),
+  });
 
   const {
     refetch: refetchAllDynamicMarkups,
@@ -139,6 +247,9 @@ const DynamicMarkup = () => {
   );
 
   const handleFormSubmit = (data) => {
+    console.log(data);
+    return;
+
     if (markupForUpdateId) {
       markupUpdate(data);
     } else {
@@ -178,12 +289,6 @@ const DynamicMarkup = () => {
                   control={control}
                   name="name"
                   defaultValue={""}
-                  rules={{
-                    required: {
-                      value: true,
-                      message: "Dynamic Markup Name is required",
-                    },
-                  }}
                   render={({ field, fieldState: { error } }) => (
                     <div className="col-lg-8">
                       <input
