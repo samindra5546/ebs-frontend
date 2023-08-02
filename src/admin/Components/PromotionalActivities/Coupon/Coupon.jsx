@@ -59,8 +59,8 @@ const Coupon = () => {
 
   //coupon create validation schema
   const couponCreateSchema = yup.object({
-    code: yup.string().required("Code is required"),
-    description: yup.string().required("Description is required"),
+    code: yup.string().trim().required("Code is required"),
+    description: yup.string().trim().required("Description is required"),
     defaultPaymentMethodId: yup
       .mixed()
       .oneOf(paymentMethods ?? [], "Choose discount type")
@@ -69,8 +69,8 @@ const Coupon = () => {
       .mixed()
       .oneOf(discountType ?? [], "Choose discount type")
       .required(),
-    discountValue: yup.string().required("Discount Amount is required"),
-    validFrom: yup.string().required("Valid From is required"),
+    discountValue: yup.string().trim().required("Discount Amount is required"),
+    validFrom: yup.string().trim().required("Valid From is required"),
     validTo: yup
       .string()
       .trim()
@@ -90,7 +90,10 @@ const Coupon = () => {
       .array()
       .of(
         yup.object().shape({
-          paymentMethodId: yup.string().required("Payment Method is required"),
+          paymentMethodId: yup
+            .string()
+            .trim()
+            .required("Payment Method is required"),
           isCardType: yup.string().notRequired(),
           paymentMethodCardInformationId: yup
             .string()

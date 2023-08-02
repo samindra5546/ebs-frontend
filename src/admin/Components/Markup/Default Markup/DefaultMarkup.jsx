@@ -65,12 +65,12 @@ const DefaultMarkup = () => {
         .mixed()
         .oneOf(typeData ?? [], "Please select markup type")
         .required(),
-      markupValue: yup.string().required("Mark Up value is required"),
+      markupValue: yup.string().trim().required("Mark Up value is required"),
       discountType: yup
         .mixed()
         .oneOf(typeData ?? [], "Please select discount type")
         .required(),
-      discountValue: yup.string().required("Discount value is required"),
+      discountValue: yup.string().trim().required("Discount value is required"),
       supplierId: yup
         .mixed()
         .oneOf(suppliersData ?? [], "Please select a supplier")

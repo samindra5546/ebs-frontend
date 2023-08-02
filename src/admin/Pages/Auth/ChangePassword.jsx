@@ -11,7 +11,7 @@ import { handleOnErrorValidationMessage } from "../../helper/validationMessageHa
 // change password form schema
 const passwordChangeSchema = yup
   .object({
-    oldPassword: yup.string().required("Old password is required"),
+    oldPassword: yup.string().trim().required("Old password is required"),
     newPassword: yup
       .string()
       .required("Please enter your password.")
