@@ -138,7 +138,7 @@ const DefaultMarkupTable = ({
           </tbody>
         )}
       </Table>
-      {allMarkups?.data?.data?.length > 0 && (
+      {allMarkups?.data?.totalRecords && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select

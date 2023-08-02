@@ -83,7 +83,7 @@ const Banner = () => {
   //banner update schema
   const bannerUpdateSchema = yup
     .object({
-      name: yup.string().required("This field is required"),
+      name: yup.string().trim().required("This field is required"),
       action: yup
         .string()
         .url("This is must be a valid url")

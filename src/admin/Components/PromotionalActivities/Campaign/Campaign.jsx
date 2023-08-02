@@ -10,10 +10,10 @@ import CampaignTable from "./CampaignTable";
 //Airline create schema
 const campaign_schema = yup
   .object({
-    name: yup.string().required("Name is required"),
+    name: yup.string().trim().required("Name is required"),
     isActive: yup.boolean().required("Status is required"),
-    order: yup.string().required("Order is required"),
-    action: yup.string().required("Action URL is required"),
+    order: yup.string().trim().required("Order is required"),
+    action: yup.string().trim().required("Action URL is required"),
     image: yup
       .mixed()
       .required("Image is required")

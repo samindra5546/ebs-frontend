@@ -11,7 +11,6 @@ import { notifySuccess } from "../SharedLayouts/Toaster";
 import CurrenyConversionTable from "./CurrenyConversionTable";
 
 const CurrencyConversion = () => {
-  const [currencyConId, setCurrencyConId] = useState("");
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
@@ -51,7 +50,7 @@ const CurrencyConversion = () => {
 
   const currencyConvSchema = yup
     .object({
-      rate: yup.string().required("Rate is required"),
+      rate: yup.string().trim().required("Rate is required"),
       fromCurrencyId: yup
         .mixed()
         .oneOf(currenciesData ?? [], "Choose a from currency")
@@ -110,9 +109,9 @@ const CurrencyConversion = () => {
   });
 
   const onSubmit = (data) => {
-    if (currencyConId) {
+    if (singleCurrencyCon?.id) {
       currencyConversionUpdateMutate({
-        id: currencyConId,
+        id: singleCurrencyCon?.id,
         fromCurrencyId: parseInt(data.fromCurrencyId),
         toCurrencyId: parseInt(data.toCurrencyId),
         rate: data.rate,
@@ -124,7 +123,6 @@ const CurrencyConversion = () => {
   // currency conversion update handler
   const currencyConvUpdateHandler = (data) => {
     setFormValues(data);
-    setCurrencyConId(data.id);
     setSingleCurrencyCon(data);
   };
 
@@ -132,8 +130,8 @@ const CurrencyConversion = () => {
     setValue("fromCurrencyId", `${data.fromCurrencyId}`);
     setValue("toCurrencyId", `${data.toCurrencyId}`);
     setValue("rate", `${data.rate}`);
-    setFocus("fromCurrencyId");
 
+    setFocus("rate");
     window.scrollTo({
       behavior: "smooth",
       top: inputFormRef.current?.offsetTop,
@@ -154,7 +152,7 @@ const CurrencyConversion = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {currencyConId ? "Update" : "Add"} Currency Conversion
+                {singleCurrencyCon?.id ? "Update" : "Add"} Currency Conversion
               </h4>
             </div>
             <div className="card-body">
@@ -180,6 +178,7 @@ const CurrencyConversion = () => {
                             className="form-select"
                             id="val-from-currency"
                             name="val-from-currency"
+                            disabled={!!singleCurrencyCon?.id}
                             {...register("fromCurrencyId")}
                           >
                             <option hidden>Please select from currency</option>
@@ -209,6 +208,7 @@ const CurrencyConversion = () => {
                             className="form-select"
                             id="val-to-currency"
                             name="val-to-currency"
+                            disabled={!!singleCurrencyCon?.id}
                             {...register("toCurrencyId")}
                           >
                             <option hidden>Please select to currency</option>
@@ -253,7 +253,7 @@ const CurrencyConversion = () => {
 
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!currencyConId ? (
+                          {!singleCurrencyCon?.id ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
@@ -272,7 +272,7 @@ const CurrencyConversion = () => {
                                 : "Update"}
                             </button>
                           )}
-                          {currencyConId && (
+                          {singleCurrencyCon?.id && (
                             <button
                               type="button"
                               onClick={() => {
@@ -287,11 +287,11 @@ const CurrencyConversion = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setCurrencyConId("");
+                              setSingleCurrencyCon({});
                             }}
                             className="btn btn-danger"
                           >
-                            {currencyConId ? "Cancel" : "Reset"}
+                            {singleCurrencyCon?.id ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
@@ -324,7 +324,6 @@ const CurrencyConversion = () => {
                 currencyConvUpdateHandler={currencyConvUpdateHandler}
                 refetch={refetch}
                 reset={reset}
-                setCurrencyConId={setCurrencyConId}
               />
             </div>
           </div>

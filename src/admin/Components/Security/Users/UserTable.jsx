@@ -197,7 +197,7 @@ const UserTable = ({
           </tbody>
         )}
       </Table>
-      {allUsers?.data?.length > 0 && (
+      {!!allUsers?.totalRecords && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select

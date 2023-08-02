@@ -67,7 +67,7 @@ const NotificationsTable = ({
           </tbody>
         )}
       </Table>
-      {allPushNotifications?.data?.data?.length > 0 && (
+      {allPushNotifications?.data?.totalRecords && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
