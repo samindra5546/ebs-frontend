@@ -71,7 +71,21 @@ const Coupon = () => {
       .required(),
     discountValue: yup.string().required("Discount Amount is required"),
     validFrom: yup.string().required("Valid From is required"),
-    validTo: yup.string().required("Valid To is required"),
+    validTo: yup
+      .string()
+      .trim()
+      .required("Valid To is required")
+      .test(
+        "isLarger",
+        "Valid To must be larger than Valid From",
+        (value, testContext) => {
+          if (testContext.parent.validFrom > value) {
+            return false;
+          } else {
+            return true;
+          }
+        }
+      ),
     couponPaymentMethods: yup
       .array()
       .of(
@@ -211,6 +225,8 @@ const Coupon = () => {
       top: inputFormRef.current?.offsetTop,
     });
   };
+
+  const validFrom = watch("validFrom");
 
   return (
     <Fragment>
@@ -388,6 +404,7 @@ const Coupon = () => {
                           <input
                             id="val-validFrom"
                             type="datetime-local"
+                            min={new Date().toISOString().slice(0, 16)}
                             defaultValue={new Date().toISOString().slice(0, 16)}
                             className="form-control"
                             {...register("validFrom")}
@@ -412,6 +429,7 @@ const Coupon = () => {
                           <input
                             id="val-validTo"
                             type="datetime-local"
+                            min={validFrom}
                             defaultValue={new Date().toISOString().slice(0, 16)}
                             className="form-control"
                             {...register("validTo")}
