@@ -68,7 +68,31 @@ const DefaultMarkup = () => {
         .mixed()
         .oneOf(typeData ?? [], "Please select markup type")
         .required(),
-      markupValue: yup.string().trim().required("Mark Up value is required"),
+      markupValue: yup
+        .string()
+        .matches(
+          /^(?=.*\d)\d{0,6}(\.\d{1,2})?$/,
+          "Enter number in maximum 6 digit and maximum decimal 2 digit"
+        ),
+      // .test("is-valid-number", "Maximum digit 6", (value) => {
+      //   // Convert the string value to a number
+      //   const numberValue = Number(value);
+
+      //   // Check if the numberValue is a valid number and has at least 16 digits
+      //   if (!isNaN(numberValue) && numberValue.toString().length <= 6) {
+      //     // If the numberValue is a float, check for the decimal digits
+      //     if (numberValue % 1 !== 0) {
+      //       // Extract the decimal part of the number and check its length
+      //       const decimalPart = numberValue.toString().split(".")[1];
+      //       return !decimalPart || decimalPart.length <= 2;
+      //     }
+      //     // If it's an integer, return true (valid)
+      //     return true;
+      //   }
+
+      //   // If not a valid number or doesn't have at least 16 digits, return false (invalid)
+      //   return false;
+      // }),
       discountType: yup
         .mixed()
         .oneOf(typeData ?? [], "Please select discount type")
@@ -267,6 +291,7 @@ const DefaultMarkup = () => {
                             id="val-markUpValue"
                             name="val-markUpValue"
                             placeholder="Enter markup value"
+                            step="any"
                             {...register("markupValue")}
                           />
                           {errors && (
