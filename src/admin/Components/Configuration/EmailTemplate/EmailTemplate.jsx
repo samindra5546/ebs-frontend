@@ -73,8 +73,8 @@ const EmailTemplate = () => {
         .mixed()
         .required("Select one receiver type")
         .oneOf(notificationOptionIds ?? [], "Notification area is required"),
-      subject: yup.string().required("Subject is required"),
-      // body: yup.string().required("Subject is required"),
+      subject: yup.string().trim().required("Subject is required"),
+      // body: yup.string().trim().required("Subject is required"),
     })
     .required();
 

@@ -89,7 +89,7 @@ const Currency = () => {
         .string()
         .required("Name is required")
         .max(200, "Name should not be more than 200 characters"),
-      countryId: yup.string().required("Country is required"),
+      countryId: yup.string().trim().required("Country is required"),
       code: yup
         .string()
         .required("Code is required")

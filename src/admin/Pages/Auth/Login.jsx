@@ -27,7 +27,7 @@ const login_schema = yup
         /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/,
         "Valid email is required"
       ),
-    password: yup.string().required("Password is required"),
+    password: yup.string().trim().required("Password is required"),
   })
   .required();
 

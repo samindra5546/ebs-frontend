@@ -11,9 +11,9 @@ import { notifySuccess } from "../../SharedLayouts/Toaster";
 //Menu create schema
 const menu_schema = yup
   .object({
-    name: yup.string().required("Menu name is required"),
-    menuOrder: yup.string().required("Menu Order is required"),
-    action: yup.string().required("Menu Action Path is required"),
+    name: yup.string().trim().required("Menu name is required"),
+    menuOrder: yup.string().trim().required("Menu Order is required"),
+    action: yup.string().trim().required("Menu Action Path is required"),
   })
   .required();
 
