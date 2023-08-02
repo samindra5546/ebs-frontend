@@ -50,7 +50,7 @@ const CurrencyConversion = () => {
 
   const currencyConvSchema = yup
     .object({
-      rate: yup.string().required("Rate is required"),
+      rate: yup.string().trim().required("Rate is required"),
       fromCurrencyId: yup
         .mixed()
         .oneOf(currenciesData ?? [], "Choose a from currency")

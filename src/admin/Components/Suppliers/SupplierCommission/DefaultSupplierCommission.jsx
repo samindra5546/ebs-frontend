@@ -80,7 +80,10 @@ const DefaultSupplierCommission = () => {
         .mixed()
         .oneOf(typeData ?? [], "Choose a type")
         .required(),
-      commissionValue: yup.string().required("Commission value is required"),
+      commissionValue: yup
+        .string()
+        .trim()
+        .required("Commission value is required"),
     })
     .required();
 

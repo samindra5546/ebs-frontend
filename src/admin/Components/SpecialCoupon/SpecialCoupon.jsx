@@ -20,8 +20,7 @@ const SpecialCoupon = () => {
   const [size, setSize] = useState(10);
   const [searchParam, setSearchParam] = useState("");
   const [singleSpecialCoupon, setSingleCoupon] = useState({});
-  const [validFrom, setValidFrom] = useState("");
-
+  
   //getting all coupons data
   const {
     data: allCoupons,
@@ -63,10 +62,7 @@ const SpecialCoupon = () => {
         .mixed()
         .oneOf(typeData ?? [], "Discount Type is required")
         .required(),
-      discountValue: yup
-        .string()
-        .trim()
-        .required("Discount Amount is required"),
+      discountValue: yup.number().typeError("Discount Amount is required"),
       validFrom: yup.string().trim().required("Valid From is required"),
       validTo: yup
         .string()
@@ -84,10 +80,7 @@ const SpecialCoupon = () => {
           }
         )
         .required("Valid To is required"),
-      maximumUseLimit: yup
-        .string()
-        .trim()
-        .required("Maximum use limit is required"),
+      maximumUseLimit: yup.number().typeError("Maximum use limit is required"),
     })
     .required();
 
@@ -126,6 +119,7 @@ const SpecialCoupon = () => {
     setValue,
     setFocus,
     reset,
+    watch,
     clearErrors,
     formState: { errors },
   } = useForm({
@@ -173,6 +167,7 @@ const SpecialCoupon = () => {
   };
 
   const nowDateTime = new Date().toISOString().slice(0, 16);
+  const validFromDateTime = watch("validFrom");
 
   return (
     <Fragment>
@@ -264,7 +259,7 @@ const SpecialCoupon = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="text"
+                            type="number"
                             className="form-control"
                             id="val-discountAmount"
                             name="val-discountAmount"
@@ -293,9 +288,6 @@ const SpecialCoupon = () => {
                             id="val-validFrom"
                             type="datetime-local"
                             min={nowDateTime}
-                            onSelect={(e) => {
-                              setValidFrom(e.target.value);
-                            }}
                             className="form-control"
                             {...register("validFrom")}
                           />
@@ -319,7 +311,7 @@ const SpecialCoupon = () => {
                             id="val-validTo"
                             type="datetime-local"
                             className="form-control"
-                            min={validFrom}
+                            min={validFromDateTime}
                             {...register("validTo")}
                           />
                           {errors && (
@@ -340,7 +332,7 @@ const SpecialCoupon = () => {
                         <div className="col-lg-6">
                           <input
                             ref={inputFormRef}
-                            type="text"
+                            type="number"
                             className="form-control"
                             id="val-max-limit"
                             name="val-max-limit"
