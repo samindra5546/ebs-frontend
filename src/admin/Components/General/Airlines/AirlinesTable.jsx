@@ -124,7 +124,7 @@ const AirlinesTable = ({
           </tbody>
         )}
       </Table>
-      {!!allAirlines?.data?.length && (
+      {!!allAirlines?.totalRecords && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select

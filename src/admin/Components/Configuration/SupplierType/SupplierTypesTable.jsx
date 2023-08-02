@@ -117,6 +117,7 @@ const SupplierTypeTable = ({
             </tbody>
           )}
         </Table>
+
         {!!data?.totalRecords && (
           <div className="d-flex gap-2 justify-content-between align-items-center">
             <div>

@@ -118,7 +118,7 @@ const ServiceTable = ({
           </tbody>
         )}
       </Table>
-      {allServices?.data?.data?.length > 0 && (
+      {!!allServices?.data?.totalRecords && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
