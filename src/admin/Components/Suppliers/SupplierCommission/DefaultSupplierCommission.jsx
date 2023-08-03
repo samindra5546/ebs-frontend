@@ -82,8 +82,10 @@ const DefaultSupplierCommission = () => {
         .required(),
       commissionValue: yup
         .string()
-        .trim()
-        .required("Commission value is required"),
+        .matches(
+          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+          "Enter number in maximum 16 digit and maximum decimal 2 digit"
+        ),
     })
     .required();
 

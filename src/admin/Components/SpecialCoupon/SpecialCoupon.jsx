@@ -20,7 +20,7 @@ const SpecialCoupon = () => {
   const [size, setSize] = useState(10);
   const [searchParam, setSearchParam] = useState("");
   const [singleSpecialCoupon, setSingleCoupon] = useState({});
-  
+
   //getting all coupons data
   const {
     data: allCoupons,
@@ -62,7 +62,12 @@ const SpecialCoupon = () => {
         .mixed()
         .oneOf(typeData ?? [], "Discount Type is required")
         .required(),
-      discountValue: yup.number().typeError("Discount Amount is required"),
+      discountValue: yup
+        .string()
+        .matches(
+          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+          "Enter number in maximum 16 digit and maximum decimal 2 digit"
+        ),
       validFrom: yup.string().trim().required("Valid From is required"),
       validTo: yup
         .string()
