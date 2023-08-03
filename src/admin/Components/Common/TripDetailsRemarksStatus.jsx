@@ -15,13 +15,19 @@ const TripDetailsRemarksStatus = ({ control }) => {
               control={control}
               name="validFrom"
               defaultValue={new Date().toISOString().slice(0, 16)}
-              render={({ field }) => (
-                <input
-                  id="val-validFrom"
-                  type="datetime-local"
-                  className="form-control"
-                  {...field}
-                />
+              render={({ field, fieldState: { error } }) => (
+                <>
+                  <input
+                    id="val-validFrom"
+                    type="datetime-local"
+                    className="form-control"
+                    {...field}
+                  />
+
+                  {!!error && (
+                    <p className="text-danger m-0">{error?.message}</p>
+                  )}
+                </>
               )}
             />
           </div>
@@ -37,13 +43,19 @@ const TripDetailsRemarksStatus = ({ control }) => {
               control={control}
               name="validTo"
               defaultValue={new Date().toISOString().slice(0, 16)}
-              render={({ field }) => (
-                <input
-                  id="val-validTo"
-                  type="datetime-local"
-                  className="form-control"
-                  {...field}
-                />
+              render={({ field, fieldState: { error } }) => (
+                <>
+                  <input
+                    id="val-validTo"
+                    type="datetime-local"
+                    className="form-control"
+                    {...field}
+                  />
+
+                  {!!error && (
+                    <p className="text-danger m-0">{error?.message}</p>
+                  )}
+                </>
               )}
             />
           </div>
@@ -59,15 +71,21 @@ const TripDetailsRemarksStatus = ({ control }) => {
                 control={control}
                 name="isActive"
                 defaultValue={true}
-                render={({ field }) => (
-                  <input
-                    className="form-check-input"
-                    type="checkbox"
-                    role="switch"
-                    id="isActive"
-                    checked={field.value}
-                    {...field}
-                  />
+                render={({ field, fieldState: { error } }) => (
+                  <>
+                    <input
+                      className="form-check-input"
+                      type="checkbox"
+                      role="switch"
+                      id="isActive"
+                      checked={field.value}
+                      {...field}
+                    />
+
+                    {!!error && (
+                      <p className="text-danger m-0">{error?.message}</p>
+                    )}
+                  </>
                 )}
               />
               <label className="form-check-label" htmlFor="isActive">
@@ -89,15 +107,21 @@ const TripDetailsRemarksStatus = ({ control }) => {
               control={control}
               name="remarks"
               defaultValue={""}
-              render={({ field }) => (
-                <textarea
-                  className="form-txtarea form-control no-resize"
-                  id="val-remarks"
-                  name="val-remarks"
-                  rows="6"
-                  placeholder="Enter remarks"
-                  {...field}
-                />
+              render={({ field, fieldState: { error } }) => (
+                <>
+                  <textarea
+                    className="form-txtarea form-control no-resize"
+                    id="val-remarks"
+                    name="val-remarks"
+                    rows="6"
+                    placeholder="Enter remarks"
+                    {...field}
+                  />
+
+                  {!!error && (
+                    <p className="text-danger m-0">{error?.message}</p>
+                  )}
+                </>
               )}
             />
           </div>

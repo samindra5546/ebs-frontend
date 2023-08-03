@@ -47,7 +47,6 @@ const ReactSelectForControllerWithFlag = ({
           control={control}
           name={listFieldName}
           defaultValue={[]}
-          rules={{ required: !disabledStatus && !selectorDisabled }}
           render={({ field, fieldState: { error } }) => (
             <ReactSelectForController
               field={field}

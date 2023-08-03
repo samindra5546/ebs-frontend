@@ -20,12 +20,6 @@ const DynamicMarkupInputExtras = ({ control }) => {
               control={control}
               name="markupType"
               defaultValue={""}
-              rules={{
-                required: {
-                  value: true,
-                  message: "Markup Type is required",
-                },
-              }}
               render={({ field, fieldState: { error } }) => {
                 return (
                   <>
@@ -43,6 +37,7 @@ const DynamicMarkupInputExtras = ({ control }) => {
                         </option>
                       ))}
                     </select>
+
                     {error && (
                       <p className="text-danger m-0">{error?.message}</p>
                     )}
@@ -64,12 +59,6 @@ const DynamicMarkupInputExtras = ({ control }) => {
               control={control}
               name="markupValue"
               defaultValue={""}
-              rules={{
-                required: {
-                  value: true,
-                  message: "Markup Value is required",
-                },
-              }}
               render={({ field, fieldState: { error } }) => {
                 return (
                   <>
@@ -103,12 +92,6 @@ const DynamicMarkupInputExtras = ({ control }) => {
               control={control}
               name="discountType"
               defaultValue={""}
-              rules={{
-                required: {
-                  value: true,
-                  message: "Discount Type is required",
-                },
-              }}
               render={({ field, fieldState: { error } }) => {
                 return (
                   <>
@@ -150,12 +133,6 @@ const DynamicMarkupInputExtras = ({ control }) => {
               control={control}
               name="discountValue"
               defaultValue={""}
-              rules={{
-                required: {
-                  value: true,
-                  message: "Discount Value is required",
-                },
-              }}
               render={({ field, fieldState: { error } }) => {
                 return (
                   <>
