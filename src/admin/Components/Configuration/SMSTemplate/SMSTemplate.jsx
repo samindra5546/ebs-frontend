@@ -69,7 +69,11 @@ const SMSTemplate = () => {
         .mixed()
         .required("Select one receiver type")
         .oneOf(notificationOptionIds ?? [], "Notification area is required"),
-      message: yup.string().trim().required("Messge is required"),
+      message: yup
+        .string()
+        .trim()
+        .required("Messge is required")
+        .max(500, "Message should be less than 500 characters"),
     })
     .required();
 
