@@ -92,6 +92,7 @@ const ChargeManagement = () => {
   );
 
   const setFormValues = (data) => {
+    clearErrors();
     setValue("platformFeesType", `${data.platformFeesType}`);
     setValue("platformFees", data.platformFees);
     setValue("cancelledFeesType", `${data.cancelledFeesType}`);
@@ -113,6 +114,7 @@ const ChargeManagement = () => {
     handleSubmit,
     reset,
     setValue,
+    clearErrors,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(charge_management_schema),
