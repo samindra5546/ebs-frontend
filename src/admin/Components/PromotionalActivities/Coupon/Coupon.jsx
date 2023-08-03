@@ -69,7 +69,12 @@ const Coupon = () => {
       .mixed()
       .oneOf(discountType ?? [], "Choose discount type")
       .required(),
-    discountValue: yup.string().trim().required("Discount Amount is required"),
+    discountValue: yup
+      .string()
+      .matches(
+        /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+        "Enter number in maximum 16 digit and maximum decimal 2 digit"
+      ),
     validFrom: yup.string().trim().required("Valid From is required"),
     validTo: yup
       .string()

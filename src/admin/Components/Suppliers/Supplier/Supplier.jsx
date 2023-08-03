@@ -165,6 +165,10 @@ const Supplier = () => {
         ),
       feesValue: yup
         .string()
+        .matches(
+          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+          "Enter number in maximum 16 digit and maximum decimal 2 digit"
+        )
         .when("supplierTypeId", (supplierTypeId, schema) =>
           supplierTypeId[0] === isAggreator
             ? schema.required("Fees Value is required")
