@@ -277,12 +277,12 @@ const DynamicSupplierCommision = () => {
     <div>
       <PageTitle
         motherMenu="Supplier Management"
-        activeMenu="Dynamic Supplier Commision"
+        activeMenu="Dynamic Supplier Commission"
       />
       <div className="card">
         <div ref={inputFormRef} />
         <div className="card-header">
-          <h4 className="card-title">Add Dynamic Supplier Commision</h4>
+          <h4 className="card-title">Add Dynamic Supplier Commission</h4>
         </div>
         <div className="card-body">
           <form onSubmit={handleSubmit(handleFormSubmit)}>
@@ -291,7 +291,7 @@ const DynamicSupplierCommision = () => {
               <div className="form-group mb-3 row">
                 <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                   <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
-                    Dynamic Supplier Commision Name
+                    Dynamic Supplier Commission Name
                   </label>
                 </div>
                 <Controller
@@ -304,7 +304,7 @@ const DynamicSupplierCommision = () => {
                         className="form-control"
                         id="val-name"
                         name="val-name"
-                        placeholder="Enter Dynamic Supplier Commision Name"
+                        placeholder="Enter Dynamic Supplier Commission Name"
                         {...field}
                       />
                       {error && (
@@ -378,7 +378,7 @@ const DynamicSupplierCommision = () => {
         <div className="card">
           <div className="card-header d-flex justify-content-between gap-2">
             <h4 className="card-title col-lg-8">
-              Dynamic Supplier Commision List
+              Dynamic Supplier Commission List
             </h4>
             <TableSearchBar
               searchRef={searchRef}

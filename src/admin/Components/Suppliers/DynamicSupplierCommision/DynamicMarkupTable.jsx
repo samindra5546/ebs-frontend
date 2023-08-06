@@ -24,7 +24,7 @@ const DynamicSupplierCommisionTable = ({
               SL
             </th>
             <th scope="col" className="w-25">
-              Dynamic Supplier Commision Name
+              Dynamic Supplier Commission Name
             </th>
             <th scope="col" className="w-25">
               Valid From
