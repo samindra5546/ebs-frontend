@@ -11,6 +11,7 @@ import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
 import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
+import SplitTicket from "./admin/Components/BookingAndTicket/AllTickets/SplitTicket/SplitTicket";
 
 const DynamicMarkup = lazy(() =>
   import("./admin/Components/Markup/DynamicMarkup/DynamicMarkup")
@@ -295,6 +296,10 @@ const MainApp = () => {
             {
               path: "sms-template",
               element: <SMSTemplate />,
+            },
+            {
+              path: "split-ticket",
+              element: <SplitTicket />,
             },
             {
               path: "*",
