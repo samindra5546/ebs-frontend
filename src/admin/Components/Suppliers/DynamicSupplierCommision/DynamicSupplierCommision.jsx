@@ -281,8 +281,8 @@ const DynamicSupplierCommision = () => {
   return (
     <div>
       <PageTitle
-        motherMenu="Supplier Management"
-        activeMenu="Dynamic Supplier Commission"
+        motherMenu="Dynamic Selection"
+        activeMenu="Supplier Commission"
       />
       <div className="card">
         <div ref={inputFormRef} />

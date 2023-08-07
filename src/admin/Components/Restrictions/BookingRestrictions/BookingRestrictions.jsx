@@ -273,7 +273,10 @@ const BookingRestrictions = () => {
 
   return (
     <div>
-      <PageTitle motherMenu="Restrictions" activeMenu="Booking Restrictions" />
+      <PageTitle
+        motherMenu="Dynamic Selection"
+        activeMenu="Booking Restrictions"
+      />
       <div className="card">
         <div ref={inputFormRef} />
         <div className="card-header">

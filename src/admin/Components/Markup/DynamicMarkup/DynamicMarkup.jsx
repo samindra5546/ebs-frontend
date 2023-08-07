@@ -271,7 +271,7 @@ const DynamicMarkup = () => {
 
   return (
     <div>
-      <PageTitle motherMenu="Supplier Management" activeMenu="Dynamic Markup" />
+      <PageTitle motherMenu="Dynamic Selection" activeMenu="Markup" />
       <div className="card">
         <div ref={inputFormRef} />
         <div className="card-header">
