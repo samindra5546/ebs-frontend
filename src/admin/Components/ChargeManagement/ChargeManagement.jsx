@@ -23,22 +23,22 @@ const ChargeManagement = () => {
         .mixed()
         .oneOf(feesTypeData ?? [], "Platform Fees Type is required")
         .required(),
-      platformFees: yup.number().typeError("Platform Fees is required"),
+      platformFees: yup.number().typeError("Fee is required"),
       cancelledFeesType: yup
         .mixed()
-        .oneOf(feesTypeData ?? [], "Cancelled Fees Type is required")
+        .oneOf(feesTypeData ?? [], "Fee Type is required")
         .required(),
-      cancelledFees: yup.number().typeError("Cancelled Fees is required"),
+      cancelledFees: yup.number().typeError("Fee is required"),
       reissueFeesType: yup
         .mixed()
-        .oneOf(feesTypeData ?? [], "Reissue Fees Type is required")
+        .oneOf(feesTypeData ?? [], "Fee Type is required")
         .required(),
-      reissueFees: yup.number().typeError("Reissue Fees is required"),
+      reissueFees: yup.number().typeError("Fee is required"),
       aitFeesType: yup
         .mixed()
-        .oneOf(feesTypeData ?? [], "Ait Fees Type is required")
+        .oneOf(feesTypeData ?? [], "Fee Type is required")
         .required(),
-      aitFees: yup.number().typeError("Ait Fees is required"),
+      aitFees: yup.number().typeError("Fee is required"),
     })
     .required();
 
