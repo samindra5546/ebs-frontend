@@ -17,7 +17,10 @@ const FLAG_TYPES = ["None", "All", "Only", "AllExcept"];
 const REQUIRED_FLAG_TYPES = ["Only", "AllExcept"];
 
 const bookingRestrictionSchema = yup.object().shape({
-  name: yup.string().required("Name is required"),
+  name: yup
+    .string()
+    .required("Name is required")
+    .max(200, "Name can not be more than 200 characters"),
   suppliers: yup.array().min(1, "Suppliers are required"),
   tripTypes: yup.array().notRequired(),
   cabinClasses: yup.array().notRequired(),
