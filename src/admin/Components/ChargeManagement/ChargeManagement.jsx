@@ -21,7 +21,7 @@ const ChargeManagement = () => {
     .object({
       platformFeesType: yup
         .mixed()
-        .oneOf(feesTypeData ?? [], "Platform Fees Type is required")
+        .oneOf(feesTypeData ?? [], "Fee Type is required")
         .required(),
       platformFees: yup
         .string()
@@ -31,7 +31,7 @@ const ChargeManagement = () => {
         ),
       cancelledFeesType: yup
         .mixed()
-        .oneOf(feesTypeData ?? [], "Cancelled Fees Type is required")
+        .oneOf(feesTypeData ?? [], "Fee Type is required")
         .required(),
       cancelledFees: yup
         .string()
@@ -41,7 +41,7 @@ const ChargeManagement = () => {
         ),
       reissueFeesType: yup
         .mixed()
-        .oneOf(feesTypeData ?? [], "Reissue Fees Type is required")
+        .oneOf(feesTypeData ?? [], "Fee Type is required")
         .required(),
       reissueFees: yup
         .string()
@@ -51,7 +51,7 @@ const ChargeManagement = () => {
         ),
       aitFeesType: yup
         .mixed()
-        .oneOf(feesTypeData ?? [], "Ait Fees Type is required")
+        .oneOf(feesTypeData ?? [], "Fee Type is required")
         .required(),
       aitFees: yup
         .string()
@@ -92,7 +92,7 @@ const ChargeManagement = () => {
   );
 
   const setFormValues = (data) => {
-    clearErrors();
+    reset();
     setValue("platformFeesType", `${data.platformFeesType}`);
     setValue("platformFees", data.platformFees);
     setValue("cancelledFeesType", `${data.cancelledFeesType}`);
@@ -114,7 +114,6 @@ const ChargeManagement = () => {
     handleSubmit,
     reset,
     setValue,
-    clearErrors,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(charge_management_schema),
