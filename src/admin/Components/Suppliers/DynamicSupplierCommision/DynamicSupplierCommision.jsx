@@ -109,7 +109,9 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
     .typeError("Valid to date must be a valid date")
     .required("Valid to date is required")
     .when("validFrom", (value, schema) =>
-      schema.min(value[0], "Valid to must be greater than valid from")
+      value[0] instanceof Date && !isNaN(value[0])
+        ? schema.min(value[0], "Valid to must be greater than valid from")
+        : schema
     ),
   isActive: yup.boolean().required("isActive is required"),
   remarks: yup.string(),
