@@ -9,10 +9,13 @@ import { handleOnErrorValidationMessage } from "../../../helper/validationMessag
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 import DefaultMarkupTable from "./DefaultMarkupTable";
+import TableSearchBar from "../../Common/TableSearchBar";
 
 const DefaultMarkup = () => {
   const [markUpId, setMarkUpId] = useState("");
   const inputFormRef = useRef(null);
+  const searchRef = useRef(null);
+  const [searchParam, setSearchParam] = useState("");
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
@@ -33,7 +36,7 @@ const DefaultMarkup = () => {
     refetch,
   } = useQuery(
     [
-      `/api/DefaultMarkup/GetAll?PageNumber=${page}&PageSize=${size}`,
+      `/api/DefaultMarkup/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
       page,
       size,
     ],
@@ -65,12 +68,22 @@ const DefaultMarkup = () => {
         .mixed()
         .oneOf(typeData ?? [], "Please select markup type")
         .required(),
-      markupValue: yup.string().trim().required("Mark Up value is required"),
+      markupValue: yup
+        .string()
+        .matches(
+          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+          "Enter number in maximum 6 digit and maximum decimal 2 digit"
+        ),
       discountType: yup
         .mixed()
         .oneOf(typeData ?? [], "Please select discount type")
         .required(),
-      discountValue: yup.string().trim().required("Discount value is required"),
+      discountValue: yup
+        .string()
+        .matches(
+          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+          "Enter number in maximum 16 digit and maximum decimal 2 digit"
+        ),
       supplierId: yup
         .mixed()
         .oneOf(suppliersData ?? [], "Please select a supplier")
@@ -264,6 +277,7 @@ const DefaultMarkup = () => {
                             id="val-markUpValue"
                             name="val-markUpValue"
                             placeholder="Enter markup value"
+                            step="any"
                             {...register("markupValue")}
                           />
                           {errors && (
@@ -322,6 +336,7 @@ const DefaultMarkup = () => {
                             className="form-control"
                             id="val-discountValue"
                             name="val-discountValue"
+                            step="any"
                             placeholder="Enter discount value"
                             {...register("discountValue")}
                           />
@@ -389,6 +404,12 @@ const DefaultMarkup = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Default Markup List</h4>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <DefaultMarkupTable

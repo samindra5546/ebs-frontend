@@ -21,24 +21,44 @@ const ChargeManagement = () => {
     .object({
       platformFeesType: yup
         .mixed()
-        .oneOf(feesTypeData ?? [], "Platform Fees Type is required")
+        .oneOf(feesTypeData ?? [], "Fee Type is required")
         .required(),
-      platformFees: yup.number().typeError("Fee is required"),
+      platformFees: yup
+        .string()
+        .matches(
+          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+          "Enter number in maximum 16 digit and maximum decimal 2 digit"
+        ),
       cancelledFeesType: yup
         .mixed()
         .oneOf(feesTypeData ?? [], "Fee Type is required")
         .required(),
-      cancelledFees: yup.number().typeError("Fee is required"),
+      cancelledFees: yup
+        .string()
+        .matches(
+          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+          "Enter number in maximum 16 digit and maximum decimal 2 digit"
+        ),
       reissueFeesType: yup
         .mixed()
         .oneOf(feesTypeData ?? [], "Fee Type is required")
         .required(),
-      reissueFees: yup.number().typeError("Fee is required"),
+      reissueFees: yup
+        .string()
+        .matches(
+          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+          "Enter number in maximum 16 digit and maximum decimal 2 digit"
+        ),
       aitFeesType: yup
         .mixed()
         .oneOf(feesTypeData ?? [], "Fee Type is required")
         .required(),
-      aitFees: yup.number().typeError("Fee is required"),
+      aitFees: yup
+        .string()
+        .matches(
+          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+          "Enter number in maximum 16 digit and maximum decimal 2 digit"
+        ),
     })
     .required();
 
@@ -72,6 +92,7 @@ const ChargeManagement = () => {
   );
 
   const setFormValues = (data) => {
+    reset();
     setValue("platformFeesType", `${data.platformFeesType}`);
     setValue("platformFees", data.platformFees);
     setValue("cancelledFeesType", `${data.cancelledFeesType}`);

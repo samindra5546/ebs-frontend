@@ -29,4 +29,5 @@ build
 *build*.zip
 /.vs
 pnpm-lock.yaml
+*.zip
 
