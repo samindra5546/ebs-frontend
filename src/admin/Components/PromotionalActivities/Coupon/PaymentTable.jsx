@@ -40,9 +40,10 @@ const PaymentTable = ({
         </tr>
       </thead>
       <tbody>
-        {fields?.map((item, index) => {
+        {fields?.map((item, index, arr) => {
           return (
             <PaymentTableRows
+              disableDelete={arr?.length <= 1}
               key={item?.id}
               index={index}
               control={control}

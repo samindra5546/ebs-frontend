@@ -1,8 +1,8 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import TableSearchBar from "../../Common/TableSearchBar";
@@ -17,7 +17,10 @@ const FLAG_TYPES = ["None", "All", "Only", "AllExcept"];
 const REQUIRED_FLAG_TYPES = ["Only", "AllExcept"];
 
 const dynamicMarkupSchema = yup.object().shape({
-  name: yup.string().required("Name is required"),
+  name: yup
+    .string()
+    .required("Name is required")
+    .max(200, "Name can not be more than 200 characters"),
   suppliers: yup.array().min(1, "Suppliers are required"),
   tripTypes: yup.array().notRequired(),
   cabinClasses: yup.array().notRequired(),
@@ -111,7 +114,9 @@ const dynamicMarkupSchema = yup.object().shape({
     .typeError("Valid to date must be a valid date")
     .required("Valid to date is required")
     .when("validFrom", (value, schema) =>
-      schema.min(value[0], "Valid to must be greater than valid from")
+      value[0] instanceof Date && !isNaN(value[0])
+        ? schema.min(value[0], "Valid to must be greater than valid from")
+        : schema
     ),
   isActive: yup.boolean().required("isActive is required"),
   remarks: yup.string(),
@@ -247,9 +252,6 @@ const DynamicMarkup = () => {
   );
 
   const handleFormSubmit = (data) => {
-    console.log(data);
-    return;
-
     if (markupForUpdateId) {
       markupUpdate(data);
     } else {
@@ -269,7 +271,7 @@ const DynamicMarkup = () => {
 
   return (
     <div>
-      <PageTitle motherMenu="Supplier Management" activeMenu="Dynamic Markup" />
+      <PageTitle motherMenu="Dynamic Selection" activeMenu="Markup" />
       <div className="card">
         <div ref={inputFormRef} />
         <div className="card-header">

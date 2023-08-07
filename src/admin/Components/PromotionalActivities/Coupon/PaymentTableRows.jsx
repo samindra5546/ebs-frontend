@@ -4,6 +4,7 @@ import { Controller } from "react-hook-form";
 
 const PaymentTableRows = ({
   index,
+  disableDelete = true,
   control,
   remove,
   watch,
@@ -176,7 +177,7 @@ const PaymentTableRows = ({
       <td className="text-center">
         <button
           className="btn btn-danger"
-          disabled={index === 0}
+          disabled={disableDelete}
           onClick={() => remove(index)}
         >
           <i className="fa fa-trash"></i>

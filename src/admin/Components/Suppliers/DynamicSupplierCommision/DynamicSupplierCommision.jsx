@@ -17,7 +17,10 @@ const FLAG_TYPES = ["None", "All", "Only", "AllExcept"];
 const REQUIRED_FLAG_TYPES = ["Only", "AllExcept"];
 
 const dynamicSupplierCommissionSchema = yup.object().shape({
-  name: yup.string().required("Name is required"),
+  name: yup
+    .string()
+    .required("Name is required")
+    .max(200, "Name can not be more than 200 characters"),
   suppliers: yup.array().min(1, "Suppliers are required"),
   tripTypes: yup.array().notRequired(),
   cabinClasses: yup.array().notRequired(),
@@ -109,7 +112,9 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
     .typeError("Valid to date must be a valid date")
     .required("Valid to date is required")
     .when("validFrom", (value, schema) =>
-      schema.min(value[0], "Valid to must be greater than valid from")
+      value[0] instanceof Date && !isNaN(value[0])
+        ? schema.min(value[0], "Valid to must be greater than valid from")
+        : schema
     ),
   isActive: yup.boolean().required("isActive is required"),
   remarks: yup.string(),
@@ -276,8 +281,8 @@ const DynamicSupplierCommision = () => {
   return (
     <div>
       <PageTitle
-        motherMenu="Supplier Management"
-        activeMenu="Dynamic Supplier Commission"
+        motherMenu="Dynamic Selection"
+        activeMenu="Supplier Commission"
       />
       <div className="card">
         <div ref={inputFormRef} />
