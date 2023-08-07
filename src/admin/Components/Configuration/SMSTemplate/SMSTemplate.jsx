@@ -265,7 +265,7 @@ const SMSTemplate = () => {
                         </label>
                         <div className="col-lg-6">
                           <textarea
-                            className="form-txtarea form-control"
+                            className="form-txtarea form-control  no-resize"
                             id="val-message"
                             name="message"
                             rows="5"
