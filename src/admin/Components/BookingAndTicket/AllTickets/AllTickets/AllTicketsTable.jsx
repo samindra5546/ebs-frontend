@@ -1,8 +1,8 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import TableSearchBar from "../../../Common/TableSearchBar";
 import { Table } from "react-bootstrap";
 import ReactPagination from "../../../SharedLayouts/ReactPagination";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
 import moment from "moment";
 
@@ -36,6 +36,17 @@ const AllTicketsTable = ({ allTicketsLoading }) => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const searchRef = useRef(null);
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const n_page = parseInt(searchParams.get("page")) || 1;
+  const n_size = parseInt(searchParams.get("size")) || 10;
+
+  useEffect(() => {
+    setSearchParams((params) => {
+      params.set("page", page);
+      return params;
+    });
+  }, [page]);
 
   return (
     <div className="col-lg-12">
@@ -165,7 +176,7 @@ const AllTicketsTable = ({ allTicketsLoading }) => {
                         <td>{ticketType}</td>
                         <td className="text-center">
                           <u>
-                            <Link to={"/view-ticket"}>View</Link>
+                            <Link to={"/invoice-registry"}>View Details</Link>
                           </u>
                         </td>
                       </tr>
@@ -187,6 +198,10 @@ const AllTicketsTable = ({ allTicketsLoading }) => {
                   onChange={(e) => {
                     setSize(e.target.value);
                     setPage(1);
+                    setSearchParams((params) => {
+                      params.set("size", e.target.value);
+                      return params;
+                    });
                   }}
                 >
                   <option value={10}>10</option>
