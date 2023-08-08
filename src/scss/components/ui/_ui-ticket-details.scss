@@ -1,0 +1,57 @@
+.passenger-info-header{
+    button{
+        background-color: #703E97;
+        color: #FFFFFF;
+        border-radius: 5px;
+        border: none;
+        height: 30px !important;
+        padding: 0px 20px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+}
+
+.header-info{
+    border: 1px solid #C1C1C1;
+    border-radius: 5px;
+    .p{
+        margin: 0!important;
+        padding: 0;
+        span{
+            color: #703E97;
+        }
+    }
+        .border-rdius {
+        border-top-left-radius: 5px !important;
+        border-top-right-radius: 5px !important;
+        }
+    .title{
+        background-color: #EFEFEF;
+        font-weight: bold;
+        color: #703E97;
+        th{
+            padding: 5px!important;
+        }
+        
+    }
+    .data{
+        td {
+            padding: 5px !important;
+            }
+            tr {
+            padding: 5px !important;
+            }
+        }
+    .airlines-name{
+        p{
+            padding: 0!important;
+            margin: 0!important;    
+            span{
+                background-color: #EFEFEF;
+                border-radius: 5px;
+                padding: 3px 5px;
+            }
+        }
+    }
+
+}
