@@ -8,6 +8,7 @@ const OriginalTicketTable = ({
   dataLoading,
   setOrginalTicket,
   splitSize,
+  dispatch,
 }) => {
   const shiftingTicket = (ticket) => {
     const remainingTicket = data.filter((item) => item.id !== ticket);
@@ -64,18 +65,34 @@ const OriginalTicketTable = ({
                   <td>{travelerType}</td>
                   <td>{passportNumber}</td>
                   <td>{passportExpiry}</td>
-                  <td>
-                    {primaryTraveler ? (
-                      <h6 className=" ">Unable to shift</h6>
-                    ) : (
-                      <h6
-                        className="text-decoration-underline "
-                        onClick={() => shiftingTicket(id)}
-                      >
-                        Shift to New Ticket 1
-                      </h6>
-                    )}
-                  </td>
+                  {splitSize > 1 && (
+                    <td>
+                      {primaryTraveler ? (
+                        <h6 className=" ">Unable to shift</h6>
+                      ) : (
+                        Array(splitSize - 1)
+                          .fill(null)
+                          .map((_, index) => (
+                            <h6
+                              key={index}
+                              className="text-decoration-underline "
+                              onClick={() => {
+                                shiftingTicket(id);
+                                dispatch({
+                                  type: "SPLIT_TICKET",
+                                  payload: {
+                                    id: id,
+                                    index: index,
+                                  },
+                                });
+                              }}
+                            >
+                              Shift to New Ticket - {index + 1}
+                            </h6>
+                          ))
+                      )}
+                    </td>
+                  )}
                 </tr>
               );
             })

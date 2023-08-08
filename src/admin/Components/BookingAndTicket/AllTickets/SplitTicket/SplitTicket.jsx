@@ -1,28 +1,30 @@
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useEffect, useReducer, useState } from "react";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import OriginalTicketTable from "./OriginalTicketTable";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import SplitTicketItem from "./SplitTicketItem";
+import splitTicketHelperLogic from "./splitTicketHelperLogic";
+import { useQuery } from "@tanstack/react-query";
 
 const splitTicketData = [
-  {
-    id: 1,
-    name: "Primary Traveler",
-    travelerType: "Adult",
-    passportNumber: "AB123456",
-    passportExpiry: "12/12/2023",
-    primaryTraveler: true,
-  },
-  {
-    id: 2,
-    name: "Traveler 2",
-    travelerType: "Adult",
-    passportNumber: "AB123456",
-    passportExpiry: "12/12/2023",
-    primaryTraveler: false,
-  },
+  // {
+  //   id: 1,
+  //   name: "Primary Traveler",
+  //   travelerType: "Adult",
+  //   passportNumber: "AB123456",
+  //   passportExpiry: "12/12/2023",
+  //   primaryTraveler: true,
+  // },
+  // {
+  //   id: 2,
+  //   name: "Traveler 2",
+  //   travelerType: "Adult",
+  //   passportNumber: "AB123456",
+  //   passportExpiry: "12/12/2023",
+  //   primaryTraveler: false,
+  // },
 ];
 const SplitTicket = () => {
   const ticketData = [
@@ -68,6 +70,18 @@ const SplitTicket = () => {
     },
   ];
 
+  const [splitSize, setSplitSize] = useState(0);
+  const [orginalTicket, setOrginalTicket] = useState(ticketData);
+
+  const { splitTicketHelperLogic_dispatch, splitTicketHelperLogic_state } =
+    splitTicketHelperLogic();
+
+  useEffect(() => {
+    splitTicketHelperLogic_dispatch({ type: "GETALL", payload: orginalTicket });
+  }, []);
+
+  console.log(splitTicketHelperLogic_state);
+
   //split ticket schema
   const schema = yup
     .object({
@@ -79,13 +93,10 @@ const SplitTicket = () => {
           "Maximum digit 1",
           (val) => val.toString().length === 1
         )
-        .test("minDigit", "Minimum number of tickets is 1", (val) => val > 0)
+        .test("minDigit", "Minimum number of tickets is 2", (val) => val > 1)
         .required("Split size is required"),
     })
     .required();
-
-  const [splitSize, setSplitSize] = useState(0);
-  const [orginalTicket, setOrginalTicket] = useState(ticketData);
 
   const {
     register,
@@ -95,7 +106,11 @@ const SplitTicket = () => {
     resolver: yupResolver(schema),
   });
   const onSubmit = (data) => {
-    setSplitSize(data.splitSize);
+    // setSplitSize(data.splitSize);
+    splitTicketHelperLogic_dispatch({
+      type: "SPLIT_SIZE",
+      payload: data.splitSize,
+    });
   };
 
   return (
@@ -172,20 +187,21 @@ const SplitTicket = () => {
             </div>
             <div className="card-body">
               <OriginalTicketTable
-                data={orginalTicket}
+                data={splitTicketHelperLogic_state.orginal_ticket}
                 setOrginalTicket={setOrginalTicket}
-                splitSize={splitSize}
+                splitSize={splitTicketHelperLogic_state.split_size}
+                dispatch={splitTicketHelperLogic_dispatch}
               />
             </div>
           </div>
         </div>
-        {splitSize > 0
-          ? Array(splitSize - 1)
+        {splitTicketHelperLogic_state.split_size > 1
+          ? Array(splitTicketHelperLogic_state.split_size - 1)
               .fill(null)
               .map((item, idx) => (
                 <SplitTicketItem
-                  ticketData={splitTicketData}
-                  key={idx}
+                  ticketData={splitTicketHelperLogic_state.split_ticket}
+                  key={idx + 1}
                   index={idx + 1}
                 />
               ))
