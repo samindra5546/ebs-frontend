@@ -191,7 +191,7 @@ const AllTicketsTable = ({ allTicketsLoading }) => {
             <div className="d-flex gap-2 justify-content-between align-items-center">
               <div>
                 <select
-                  value={size}
+                  value={n_size}
                   name="page"
                   id="page"
                   className="form-select"
