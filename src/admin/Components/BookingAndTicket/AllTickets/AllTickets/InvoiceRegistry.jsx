@@ -159,7 +159,9 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
             </Table>
           </div>
           <div className="border border-primary border-4">
-            <p className="text-center my-5">TICKET PREVIEW</p>
+            <p className="text-center my-5">
+              <Link to={"/ticket-details"}>TICKET DETAILS</Link>
+            </p>
           </div>
           <div className="d-flex justify-content-center mt-3">
             <button className="btn btn-primary rounded-pill">

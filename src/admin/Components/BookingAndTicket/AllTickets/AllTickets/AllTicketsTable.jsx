@@ -5,6 +5,10 @@ import ReactPagination from "../../../SharedLayouts/ReactPagination";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
 import moment from "moment";
+import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import { useQuery } from "@tanstack/react-query";
+import { notifyError } from "../../../SharedLayouts/Toaster";
+import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
 
 const allTickets = {
   data: {
@@ -31,7 +35,7 @@ const allTickets = {
   },
 };
 
-const AllTicketsTable = ({ allTicketsLoading }) => {
+const AllTicketsTable = () => {
   const [searchParam, setSearchParam] = useState("");
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
@@ -47,6 +51,23 @@ const AllTicketsTable = ({ allTicketsLoading }) => {
       return params;
     });
   }, [page]);
+
+  // get all tickets data
+
+  const {
+    data: allTickets,
+    isLoading: allTicketsLoading,
+    refetch,
+  } = useQuery(
+    [
+      `/api/AllTicket/GetAll?BookingId=${searchParam}&PageNumber=${n_page}&PageSize=${n_size}`,
+    ],
+    {
+      onError: (error) => {
+        notifyError(error?.response?.data?.message);
+      },
+    }
+  );
 
   return (
     <div className="col-lg-12">
@@ -130,8 +151,8 @@ const AllTicketsTable = ({ allTicketsLoading }) => {
                     const {
                       userId,
                       bookingId,
-                      supplierPnr,
-                      airlinePnr,
+                      supplierPNR,
+                      airlinePNR,
                       issueDateTime,
                       airline,
                       route,
@@ -147,15 +168,15 @@ const AllTicketsTable = ({ allTicketsLoading }) => {
                       <tr key={idx}>
                         <td>{userId}</td>
                         <td>{bookingId}</td>
-                        <td>{supplierPnr}</td>
-                        <td>{airlinePnr}</td>
+                        <td>{supplierPNR}</td>
+                        <td>{airlinePNR}</td>
                         <td>
                           {moment(issueDateTime).format("DD-MM-YYYY")} <br />
                           {moment(issueDateTime).format("HH:mm")}
                         </td>
                         <td>{airline}</td>
                         <td>
-                          {route?.map((r, i) => {
+                          {route.split(",")?.map((r, i) => {
                             return <p key={i}>{r}</p>;
                           })}
                         </td>
@@ -166,7 +187,7 @@ const AllTicketsTable = ({ allTicketsLoading }) => {
                         </td>
                         <td>{tripType}</td>
                         <td>
-                          {pax.map((p, i) => {
+                          {pax.split(",")?.map((p, i) => {
                             return <p key={i}>{p}</p>;
                           })}
                         </td>
