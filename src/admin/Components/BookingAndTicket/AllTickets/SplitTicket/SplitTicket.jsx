@@ -77,7 +77,10 @@ const SplitTicket = () => {
     splitTicketHelperLogic();
 
   useEffect(() => {
-    splitTicketHelperLogic_dispatch({ type: "GETALL", payload: orginalTicket });
+    splitTicketHelperLogic_dispatch({
+      type: "INIT",
+      payload: { data: orginalTicket, targetTable: "table_0" },
+    });
   }, []);
 
   console.log(splitTicketHelperLogic_state);
