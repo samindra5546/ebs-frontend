@@ -1,70 +1,78 @@
-.custom-table{
-    thead{
-        tr{
-            th{
-                padding: 5px!important;
-            }
-        }
-    }
-    tbody{
-        tr{
-            td{
-                padding: 5px!important;
-            }
-        }
-    }
-}
-
-
-.passenger-info-header{
-    p{
-        color: #703E97;
-        font-size: 16px;
-        font-weight: bold;
-    }
-}
-
-.table-information{
-    .p{
-        margin: 0!important;
-        padding: 0;
-        span{
-            color: #703E97;
-        }
-    }
-    .title{
-        background-color: #EFEFEF;
-        font-weight: bold;
-        color: #703E97;
-        th{
-            padding: 5px!important;
-        }
-        
-    }
-    .data{
-        border-bottom: 1px solid#000;
-        td {
+.custom-table {
+  thead {
+    tr {
+      th {
         padding: 5px !important;
-        }
-       tr {
+      }
+    }
+  }
+  tbody {
+    tr {
+      td {
         padding: 5px !important;
-        }
+      }
     }
-    tbody{
-        tr{
-            td{
-                padding: 5px!important;
-            }
-        }
-    }
+  }
 }
 
-.flight-details{
-    button{
-            background-color: rgb(126, 121, 121);
-            border-radius: 30px;
-            height: 25px!important;
-            color: #fff !important;
-            padding: 0 30px;
+.passenger-info-header {
+  p {
+    color: #703e97;
+    font-size: 16px;
+    font-weight: bold;
+  }
+}
+
+.table-information {
+  .p {
+    margin: 0 !important;
+    padding: 0;
+    span {
+      color: #703e97;
     }
+  }
+  .title {
+    background-color: #efefef;
+    font-weight: bold;
+    color: #703e97;
+    th {
+      padding: 5px !important;
+    }
+  }
+  .data {
+    border-bottom: 1px solid#000;
+    td {
+      padding: 5px !important;
+    }
+    tr {
+      padding: 5px !important;
+    }
+  }
+  tbody {
+    tr {
+      td {
+        padding: 5px !important;
+      }
+    }
+  }
+}
+
+.custom-button {
+  button {
+    background-color: #703e97;
+    border-radius: 30px;
+    height: 25px !important;
+    color: #fff !important;
+    padding: 0 30px;
+  }
+}
+.custom-tab {
+  .nav-link.active {
+    background-color: #703e97 !important;
+    color: #fff;
+  }
+}
+.cusotom-icon {
+  color: #9568ff;
+  font-size: 25px;
 }

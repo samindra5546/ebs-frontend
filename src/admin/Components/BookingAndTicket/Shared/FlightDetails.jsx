@@ -41,7 +41,7 @@ const FlightDetails = () => {
           </tbody>
         </table>
       </div>
-      <div className="d-flex justify-content-center gap-3 flight-details">
+      <div className="d-flex justify-content-center gap-3 custom-button">
         <button className="btn">
           MARK AS <b>ISSUED</b>
         </button>

@@ -84,7 +84,7 @@ const AllTicketsTable = () => {
         <div className="card-body">
           <Table
             responsive
-            className="primary-table-bordered table-bordered text-center custom-table"
+            className="primary-table-bordered table-bordered custom-table"
           >
             <thead className="thead-primary">
               <tr>
