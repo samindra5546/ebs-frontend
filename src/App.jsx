@@ -313,10 +313,6 @@ const MainApp = () => {
               element: <InvoiceRegistry />,
             },
             {
-              path: "ticket-details",
-              element: <TicketDetails />,
-            },
-            {
               path: "*",
               element: <ErrorComponent />,
             },

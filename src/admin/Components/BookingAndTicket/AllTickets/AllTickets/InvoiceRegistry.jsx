@@ -3,7 +3,11 @@ import { Table } from "react-bootstrap";
 import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
 import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
 import moment from "moment";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import Tab from "react-bootstrap/Tab";
+import Tabs from "react-bootstrap/Tabs";
+import TicketDetails from "./TicketDetails";
+import { AiFillMail, AiFillPrinter } from "react-icons/ai";
 
 const allInvoices = {
   data: {
@@ -41,31 +45,31 @@ const allInvoices = {
 const InvoiceRegistry = ({ allInvoicesLoading }) => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
+  const navigate = useNavigate();
   return (
     <div className="col-lg-12">
+      <div className="card py-3">
+        <div className=" d-flex justify-content-evenly gap-2 custom-button">
+          <button className="btn">EDIT E-TICKET</button>
+          <button className="btn">DOWNLOAD E-TICKET</button>
+          <button className="btn">MAIL E-TICKET</button>
+          <button className="btn" onClick={() => navigate("/split-ticket")}>
+            SPLIT TICKET
+          </button>
+        </div>
+      </div>
       <div className="card">
         <div className="card-header">
           <h4 className="card-title">Invoice Registry</h4>
+          <h4 className="custom-button">
+            <button className="btn ">Generate New Invoice</button>
+          </h4>
         </div>
         <div className="card-body">
-          <div className=" d-flex justify-content-evenly gap-2">
-            <button className="btn btn-success rounded-pill">
-              VIEW E-TICKET
-            </button>
-            <button className="btn btn-success rounded-pill">
-              EDIT E-TICKET
-            </button>
-            <button className="btn btn-success rounded-pill">
-              VIEPRINT E-TICKET
-            </button>
-            <button className="btn btn-success rounded-pill">
-              MAIL E-TICKET
-            </button>
-          </div>
           <div>
             <Table
               responsive
-              className="primary-table-bordered table-bordered text-center my-4"
+              className="primary-table-bordered table-bordered my-4 custom-table"
             >
               <thead className="thead-primary">
                 <tr>
@@ -138,38 +142,44 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
                           </td>
                           <td>{trxId}</td>
                           <td>{pgw}</td>
-                          <td>
-                            <Link to={"/print-invoice"}>Print</Link>
+                          <td className="d-flex align-items-center justify-content-evenly p-0 m-0">
+                            <button className="btn p-0" title="Print Invoice">
+                              <AiFillPrinter className="cusotom-icon" />
+                            </button>
+                            <button className="btn p-0" title="Mail Invoice">
+                              <AiFillMail className="cusotom-icon" />
+                            </button>
                           </td>
                         </tr>
                       );
                     })
                   )}
-                  <tr>
-                    <td colSpan={11}>
-                      <u>
-                        <b>
-                          <Link>Generate New Invoice</Link>
-                        </b>
-                      </u>
-                    </td>
-                  </tr>
                 </tbody>
               )}
             </Table>
           </div>
+
+          <Tabs
+            defaultActiveKey="currentTicket"
+            id="uncontrolled-tab-example"
+            className="mb-3 custom-tab"
+          >
+            <Tab eventKey="ticket1" title="Ticket 1">
+              Tab content for Ticket 1
+            </Tab>
+            <Tab eventKey="ticket2" title="Ticket 2">
+              Tab content for Ticket 2
+            </Tab>
+            <Tab eventKey="currentTicket" title="Current Ticket">
+              <TicketDetails />
+            </Tab>
+          </Tabs>
+          {/* 
           <div className="border border-primary border-4">
             <p className="text-center my-5">
               <Link to={"/ticket-details"}>TICKET DETAILS</Link>
             </p>
-          </div>
-          <div className="d-flex justify-content-center mt-3">
-            <button className="btn btn-primary rounded-pill">
-              <Link to={"/split-ticket"} className="text-white">
-                SPLIT TICKET
-              </Link>
-            </button>
-          </div>
+          </div> */}
         </div>
       </div>
     </div>
