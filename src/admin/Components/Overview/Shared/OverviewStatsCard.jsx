@@ -23,7 +23,7 @@ const OverviewStatsCard = ({
           return (
             <Card.Text className="d-flex justify-content-between align-items-center">
               <p className="text-capitalize">{field}</p>
-              <h5>{value}</h5>
+              <p className="h5">{value}</p>
             </Card.Text>
           );
         })}

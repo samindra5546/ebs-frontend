@@ -1,10 +1,11 @@
-import React from "react";
-
-const OverviewHeaderWithRange = ({ title = "Overview" }) => {
+const OverviewHeaderWithRange = ({
+  title = "Overview",
+  headerTitleClass = "",
+}) => {
   return (
     <div className="d-flex justify-content-between align-items-center mb-3 overview-header-section">
       <div>
-        <h3 className="overview-header-title">{title}</h3>
+        <h3 className={`overview-header-title ${headerTitleClass}`}>{title}</h3>
       </div>
       <div>
         <div className="d-flex align-items-center gap-1">
