@@ -38,12 +38,12 @@ const splitTicketHelperLogic = () => {
           (item) => item.id === action.payload.targetElementId
         );
 
-        // source element
+        // new source table
         const newSourceTable = state.tableData[
           action.payload.sourceTable
         ].filter((item) => item.id !== action.payload.targetElementId);
 
-        // new source
+        // new target table
         const newTargetTable =
           state.tableData[action.payload.targetTable] ?? [];
         const t = newTargetTable.find((item) => item.id === targetElement.id);
