@@ -147,7 +147,7 @@ const CARD_DATA = [
 
 const BusinessOverview = () => {
   return (
-    <div className="overview-section-card">
+    <div>
       <OverviewHeaderWithRange title="Business Overview" />
 
       <div className="row">

@@ -31,7 +31,14 @@
 
   .overview-section-card {
     background-color: $gray-100;
-    padding: 20px 10px 0px 10px;
+    padding: 20px 20px 0px 20px;
+    margin-bottom: 20px;
     border-radius: 0.75rem;
+  }
+
+  #overview-sales-chart {
+    .apexcharts-legend-marker {
+      margin-right: 8px;
+    }
   }
 }
