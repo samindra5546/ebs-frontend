@@ -1,31 +1,11 @@
 import React, { Fragment, useEffect, useReducer, useState } from "react";
 import PageTitle from "../../../SharedLayouts/PageTitle";
-import OriginalTicketTable from "./OriginalTicketTable";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import SplitTicketItem from "./SplitTicketItem";
 import splitTicketHelperLogic from "./splitTicketHelperLogic";
-import { useQuery } from "@tanstack/react-query";
 
-const splitTicketData = [
-  // {
-  //   id: 1,
-  //   name: "Primary Traveler",
-  //   travelerType: "Adult",
-  //   passportNumber: "AB123456",
-  //   passportExpiry: "12/12/2023",
-  //   primaryTraveler: true,
-  // },
-  // {
-  //   id: 2,
-  //   name: "Traveler 2",
-  //   travelerType: "Adult",
-  //   passportNumber: "AB123456",
-  //   passportExpiry: "12/12/2023",
-  //   primaryTraveler: false,
-  // },
-];
 const SplitTicket = () => {
   const ticketData = [
     {
@@ -70,20 +50,10 @@ const SplitTicket = () => {
     },
   ];
 
-  const [splitSize, setSplitSize] = useState(0);
   const [orginalTicket, setOrginalTicket] = useState(ticketData);
 
   const { splitTicketHelperLogic_dispatch, splitTicketHelperLogic_state } =
     splitTicketHelperLogic();
-
-  useEffect(() => {
-    splitTicketHelperLogic_dispatch({
-      type: "INIT",
-      payload: { data: orginalTicket, targetTable: "table_0" },
-    });
-  }, []);
-
-  console.log(splitTicketHelperLogic_state);
 
   //split ticket schema
   const schema = yup
@@ -111,10 +81,17 @@ const SplitTicket = () => {
   const onSubmit = (data) => {
     // setSplitSize(data.splitSize);
     splitTicketHelperLogic_dispatch({
-      type: "SPLIT_SIZE",
+      type: "SET_SPLIT_SIZE",
       payload: data.splitSize,
     });
   };
+
+  useEffect(() => {
+    splitTicketHelperLogic_dispatch({
+      type: "INIT",
+      payload: { data: orginalTicket, targetTable: "0" },
+    });
+  }, []);
 
   return (
     <Fragment>
@@ -169,46 +146,21 @@ const SplitTicket = () => {
             </div>
           </div>
         </div>
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">Orginal Ticket</h4>
-              <div className="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                <h4 className="card-title">Booking ID:</h4>
-                <div>
-                  {" "}
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-code"
-                    name="val-code"
-                    placeholder="FTXXXXX"
-                    disabled
-                  />
-                </div>
-              </div>
-            </div>
-            <div className="card-body">
-              <OriginalTicketTable
-                data={splitTicketHelperLogic_state.orginal_ticket}
-                setOrginalTicket={setOrginalTicket}
-                splitSize={splitTicketHelperLogic_state.split_size}
-                dispatch={splitTicketHelperLogic_dispatch}
-              />
-            </div>
-          </div>
-        </div>
-        {splitTicketHelperLogic_state.split_size > 1
-          ? Array(splitTicketHelperLogic_state.split_size - 1)
+
+        {splitTicketHelperLogic_state.split_size >= 1
+          ? Array(splitTicketHelperLogic_state.split_size)
               .fill(null)
               .map((item, idx) => (
                 <SplitTicketItem
-                  ticketData={splitTicketHelperLogic_state.split_ticket}
+                  ticketData={splitTicketHelperLogic_state.tableData[idx]}
                   key={idx + 1}
-                  index={idx + 1}
+                  index={idx}
+                  state={splitTicketHelperLogic_state}
+                  dispatch={splitTicketHelperLogic_dispatch}
                 />
               ))
-          : ""}
+          : "No Data Found"}
+
         <div className="col-lg-2 mx-auto">
           <button className="btn btn-primary w-100 mx-auto">Save</button>
         </div>

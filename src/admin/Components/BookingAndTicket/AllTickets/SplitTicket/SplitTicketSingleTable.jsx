@@ -3,7 +3,13 @@ import { Table } from "react-bootstrap";
 import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
 import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
 
-const SplitTicketSingleTable = ({ data, dataLoading }) => {
+const SplitTicketSingleTable = ({
+  data,
+  dataLoading,
+  index,
+  dispatch,
+  state,
+}) => {
   return (
     <Table responsive className="primary-table-bordered table-bordered">
       <thead className="thead-primary">
@@ -55,11 +61,46 @@ const SplitTicketSingleTable = ({ data, dataLoading }) => {
                   <td>{travelerType}</td>
                   <td>{passportNumber}</td>
                   <td>{passportExpiry}</td>
-                  <td>
-                    <h6 className="text-decoration-underline ">
-                      Shift to New Ticket 1
-                    </h6>
-                  </td>
+                  {primaryTraveler ? (
+                    <td>Primary Traveler</td>
+                  ) : (
+                    <td>
+                      {Array(state?.split_size)
+                        .fill(null)
+                        .map((_, linkIdx) => {
+                          return (
+                            <div key={linkIdx}>
+                              <>
+                                {linkIdx !== index && (
+                                  <h6
+                                    key={linkIdx}
+                                    style={{
+                                      cursor: "pointer",
+                                      textDecoration: "underline",
+                                    }}
+                                    className="text-decoration-underline "
+                                    onClick={() =>
+                                      dispatch({
+                                        type: "SHIFT_TABLE_ELEMENT",
+                                        payload: {
+                                          targetTable: linkIdx,
+                                          sourceTable: index,
+                                          targetElementId: id,
+                                        },
+                                      })
+                                    }
+                                  >
+                                    {linkIdx === 0
+                                      ? "Move to Original Ticket"
+                                      : `Move to New Ticket - ${linkIdx}`}
+                                  </h6>
+                                )}
+                              </>
+                            </div>
+                          );
+                        })}
+                    </td>
+                  )}
                 </tr>
               );
             })

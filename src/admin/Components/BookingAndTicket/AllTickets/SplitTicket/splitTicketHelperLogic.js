@@ -5,14 +5,7 @@ const splitTicketHelperLogic = () => {
     tableData: {
       0: [],
     },
-    orginal_ticket: [],
-    split_ticket: [
-      {
-        id: 1,
-        data: [],
-      },
-    ],
-    split_size: 1,
+    split_size: 2,
   };
 
   const splitTicketHelperLogic_reducer = (state, action) => {
@@ -24,6 +17,11 @@ const splitTicketHelperLogic = () => {
             0: action.payload.data,
           },
         };
+      case "SET_SPLIT_SIZE":
+        return {
+          ...state,
+          split_size: action.payload,
+        };
 
       /* 
 
@@ -34,17 +32,24 @@ const splitTicketHelperLogic = () => {
         }
       */
 
-      case "SHIFTTABLEELEMENT":
-        const targetElement = state.tableData[action.payload.targetTable].find(
+      case "SHIFT_TABLE_ELEMENT":
+        // target element
+        const targetElement = state.tableData[action.payload.sourceTable].find(
           (item) => item.id === action.payload.targetElementId
         );
 
+        // source element
         const newSourceTable = state.tableData[
           action.payload.sourceTable
         ].filter((item) => item.id !== action.payload.targetElementId);
 
-        const t = state.tableData[action.payload.targetTable] ?? [];
-        const newTargetTable = [...t, targetElement];
+        // new source
+        const newTargetTable =
+          state.tableData[action.payload.targetTable] ?? [];
+        const t = newTargetTable.find((item) => item.id === targetElement.id);
+        if (!t) {
+          newTargetTable.push(targetElement);
+        }
 
         return {
           ...state,
@@ -53,29 +58,6 @@ const splitTicketHelperLogic = () => {
             [action.payload.targetTable]: newTargetTable,
             [action.payload.sourceTable]: newSourceTable,
           },
-        };
-
-      // GETTING ALL ORGINAL TICKET
-      case "GETALL":
-        return { ...state, orginal_ticket: action.payload };
-
-      // SPLIT SIZE FOR TICKET
-      case "SPLIT_SIZE":
-        return { ...state, split_size: action.payload };
-
-      // SPLIT TICKET
-      case "SPLIT_TICKET":
-        return {
-          ...state,
-          orginal_ticket: state.orginal_ticket.filter(
-            (item, idx) => item.id !== action.payload.id
-          ),
-          split_ticket: [
-            ...state.split_ticket,
-            state.orginal_ticket.find(
-              (item, idx) => item.id === action.payload.id
-            ),
-          ],
         };
 
       default:
