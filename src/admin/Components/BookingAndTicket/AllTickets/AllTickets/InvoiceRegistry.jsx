@@ -3,7 +3,7 @@ import { Table } from "react-bootstrap";
 import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
 import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
 import moment from "moment";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import Tab from "react-bootstrap/Tab";
 import Tabs from "react-bootstrap/Tabs";
 import TicketDetails from "./TicketDetails";
@@ -45,6 +45,7 @@ const allInvoices = {
 const InvoiceRegistry = ({ allInvoicesLoading }) => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
+  const navigate = useNavigate();
   return (
     <div className="col-lg-12">
       <div className="card py-3">
@@ -52,7 +53,9 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
           <button className="btn">EDIT E-TICKET</button>
           <button className="btn">DOWNLOAD E-TICKET</button>
           <button className="btn">MAIL E-TICKET</button>
-          <button className="btn">SPLIT TICKET</button>
+          <button className="btn" onClick={() => navigate("/split-ticket")}>
+            SPLIT TICKET
+          </button>
         </div>
       </div>
       <div className="card">
@@ -149,7 +152,7 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
                           </td>
                         </tr>
                       );
-                    }) 
+                    })
                   )}
                 </tbody>
               )}
