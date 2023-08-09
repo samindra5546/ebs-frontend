@@ -65,7 +65,7 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
           <div>
             <Table
               responsive
-              className="primary-table-bordered table-bordered text-center my-4"
+              className="primary-table-bordered table-bordered text-center my-4 custom-table"
             >
               <thead className="thead-primary">
                 <tr>

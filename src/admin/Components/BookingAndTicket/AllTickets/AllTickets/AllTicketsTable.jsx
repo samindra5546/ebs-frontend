@@ -84,7 +84,7 @@ const AllTicketsTable = () => {
         <div className="card-body">
           <Table
             responsive
-            className="primary-table-bordered table-bordered text-center"
+            className="primary-table-bordered table-bordered text-center custom-table"
           >
             <thead className="thead-primary">
               <tr>
@@ -177,18 +177,30 @@ const AllTicketsTable = () => {
                         <td>{airline}</td>
                         <td>
                           {route.split(",")?.map((r, i) => {
-                            return <p key={i}>{r}</p>;
+                            return (
+                              <p key={i} className="m-0">
+                                {r}
+                              </p>
+                            );
                           })}
                         </td>
                         <td>
-                          {" "}
-                          {moment(flightDate).format("DD-MM-YYYY")} <br />
-                          {moment(flightDate).format("HH:mm")}
+                          {flightDate.split(",")?.map((f, i) => {
+                            return (
+                              <p key={i} className="m-0">
+                                {f}
+                              </p>
+                            );
+                          })}
                         </td>
                         <td>{tripType}</td>
                         <td>
                           {pax.split(",")?.map((p, i) => {
-                            return <p key={i}>{p}</p>;
+                            return (
+                              <p key={i} className="m-0">
+                                {p}
+                              </p>
+                            );
                           })}
                         </td>
                         <td>{primaryTravelerName}</td>
