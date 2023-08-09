@@ -165,7 +165,9 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
           </div>
           <div className="d-flex justify-content-center mt-3">
             <button className="btn btn-primary rounded-pill">
-              SPLIT TICKET
+              <Link to={"/split-ticket"} className="text-white">
+                SPLIT TICKET
+              </Link>
             </button>
           </div>
         </div>
