@@ -12,6 +12,9 @@ import MainOutlets from "./admin/Outlets/MainOutlets";
 import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
 import SplitTicket from "./admin/Components/BookingAndTicket/AllTickets/SplitTicket/SplitTicket";
+import AllTicketsTable from "./admin/Components/BookingAndTicket/AllTickets/AllTickets/AllTicketsTable";
+import InvoiceRegistry from "./admin/Components/BookingAndTicket/AllTickets/AllTickets/InvoiceRegistry";
+import TicketDetails from "./admin/Components/BookingAndTicket/AllTickets/AllTickets/TicketDetails";
 
 const DynamicMarkup = lazy(() =>
   import("./admin/Components/Markup/DynamicMarkup/DynamicMarkup")
@@ -300,6 +303,18 @@ const MainApp = () => {
             {
               path: "split-ticket",
               element: <SplitTicket />,
+            },
+            {
+              path: "all-tickets",
+              element: <AllTicketsTable />,
+            },
+            {
+              path: "invoice-registry",
+              element: <InvoiceRegistry />,
+            },
+            {
+              path: "ticket-details",
+              element: <TicketDetails />,
             },
             {
               path: "*",
