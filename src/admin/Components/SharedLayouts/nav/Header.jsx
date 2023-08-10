@@ -6,7 +6,6 @@ import { FaBell, FaUserAlt } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { useMenuContext } from "../../../../context/MenuProvider";
 import useSignalR from "../../../../hooks/useSignalR";
-import useSignalRB2C from "../../../../hooks/useSignalRB2C";
 import { notifyError, notifySuccess } from "../Toaster";
 import ProfileMenu from "./ProfileMenu";
 import UnreadNotification from "./UnreadNotification";
@@ -75,9 +74,9 @@ const Header = () => {
   );
 
   const notifyConn = useSignalR({ endpoint: "/signalr/push-notification" });
-  const b2cNotification = useSignalRB2C({
-    endpoint: "/signalr/push-notification",
-  });
+  // const b2cNotification = useSignalRB2C({
+  //   endpoint: "/signalr/push-notification",
+  // });
 
   const {
     data: { data: notificationData } = {},
@@ -104,9 +103,9 @@ const Header = () => {
     notifyConn?.on("PushNotification", handlePushNotification);
   }, [notifyConn]);
 
-  useLayoutEffect(() => {
-    b2cNotification?.on("PushNotification", console.log);
-  }, [b2cNotification]);
+  // useLayoutEffect(() => {
+  //   b2cNotification?.on("PushNotification", console.log);
+  // }, [b2cNotification]);
 
   return (
     <div className={`header ${headerFix ? "is-fixed" : ""}`}>
