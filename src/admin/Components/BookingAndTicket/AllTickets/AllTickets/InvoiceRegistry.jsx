@@ -1,13 +1,14 @@
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
-import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
-import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
 import moment from "moment";
-import { useNavigate } from "react-router-dom";
+import React from "react";
+import { Table } from "react-bootstrap";
 import Tab from "react-bootstrap/Tab";
 import Tabs from "react-bootstrap/Tabs";
-import TicketDetails from "./TicketDetails";
 import { AiFillMail, AiFillPrinter } from "react-icons/ai";
+import { useNavigate } from "react-router-dom";
+import useUrlPagination from "../../../../../hooks/useUrlPagination";
+import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
+import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
+import TicketDetails from "./TicketDetails";
 
 const allInvoices = {
   data: {
@@ -43,8 +44,7 @@ const allInvoices = {
 };
 
 const InvoiceRegistry = ({ allInvoicesLoading }) => {
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
+  const { page, size, setPage, setSize } = useUrlPagination();
   const navigate = useNavigate();
   return (
     <div className="col-lg-12">

@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import TableSearchBar from "../../Common/TableSearchBar";
@@ -128,8 +129,7 @@ const DynamicSupplierCommision = () => {
     useState(null);
 
   // page and size for pagination
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
+  const { page, size, setPage, setSize } = useUrlPagination();
 
   const [activeFields, setActiveFields] = useState({});
 

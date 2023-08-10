@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import TableSearchBar from "../../Common/TableSearchBar";
@@ -12,8 +13,7 @@ import NotificationsTable from "./PushNotificationTable";
 const Notifications = () => {
   const searchRef = useRef(null);
 
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
+  const { page, size, setPage, setSize } = useUrlPagination();
   const [searchParam, setSearchParam] = useState("");
 
   const [pushNotificationType, setPushNotificationType] = useState(1);

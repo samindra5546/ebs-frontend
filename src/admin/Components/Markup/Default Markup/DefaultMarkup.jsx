@@ -4,12 +4,13 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 import DefaultMarkupTable from "./DefaultMarkupTable";
-import TableSearchBar from "../../Common/TableSearchBar";
 
 const DefaultMarkup = () => {
   const [markUpId, setMarkUpId] = useState("");
@@ -17,8 +18,7 @@ const DefaultMarkup = () => {
   const searchRef = useRef(null);
   const [searchParam, setSearchParam] = useState("");
 
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
+  const { page, size, setPage, setSize } = useUrlPagination();
   const [singleMarkUp, setSingleMarkUp] = useState({});
 
   //getting suppliers

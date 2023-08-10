@@ -15,6 +15,7 @@ const useUrlPagination = () => {
   const setSize = (size) => {
     setQueryParams((params) => {
       params.set("size", size);
+      params.set("page", 1);
       return params;
     });
   };
