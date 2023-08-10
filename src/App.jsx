@@ -86,7 +86,7 @@ const ErrorComponent = lazy(() => import("./admin/Pages/Error/ErrorComponent"));
 // const GetStart = lazy(() => import("./admin/Pages/Auth/GetStart"));
 
 // dashboard
-const OTADashboard = lazy(() => import("./admin/Pages/Dashboard/OTADashboard"));
+const HomePage = lazy(() => import("./admin/Pages/Home/HomePage"));
 
 // general module
 const Airlines = lazy(() =>
@@ -165,7 +165,7 @@ const MainApp = () => {
           children: [
             {
               path: "",
-              element: <OTADashboard />,
+              element: <HomePage />,
             },
             {
               path: "change-password",
