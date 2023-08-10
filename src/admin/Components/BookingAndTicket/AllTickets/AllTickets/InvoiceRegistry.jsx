@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Table } from "react-bootstrap";
+import { Button, Modal, Table } from "react-bootstrap";
 import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
 import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
 import moment from "moment";
@@ -9,6 +9,9 @@ import Tabs from "react-bootstrap/Tabs";
 import TicketDetails from "./TicketDetails";
 import { AiFillMail, AiFillPrinter } from "react-icons/ai";
 import PageTitle from "../../../SharedLayouts/PageTitle";
+import { useForm } from "react-hook-form";
+import ReIssueInvoice from "../../Invoices/ReIssueInvoice";
+import RefundInvoice from "../../Invoices/RefundInvoice";
 
 const allInvoices = {
   data: {
@@ -47,6 +50,14 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const navigate = useNavigate();
+  const [modalShow, setModalShow] = useState(false);
+  const [invoiceType, setInvoiceType] = useState(null);
+
+  const onSubmit = (data) => {
+    setInvoiceType(parseInt(data.invoiceType));
+  };
+
+  const { register, handleSubmit, reset } = useForm();
   return (
     <>
       <PageTitle
@@ -55,6 +66,57 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
         subMenus={["Invoice Registry"]}
         isBack={true}
       />
+      <Modal
+        show={modalShow}
+        onHide={() => {
+          setModalShow(false);
+          setInvoiceType(null);
+          reset();
+        }}
+        size="xl"
+        aria-labelledby="contained-modal-title-vcenter"
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title id="contained-modal-title-vcenter">
+            Generate New Invoice
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body style={{ minHeight: "450px" }}>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <div className="row">
+              <div className="col-lg-8">
+                <div className="form-group row">
+                  <label
+                    className="col-lg-3 col-form-label"
+                    htmlFor="val-invoiceType"
+                  >
+                    Invoice Number:
+                  </label>
+                  <div className="col-lg-4">
+                    <select
+                      className="form-select"
+                      id="val-invoiceType"
+                      name="val-invoiceType"
+                      {...register("invoiceType")}
+                    >
+                      <option value={1}>Re-issue</option>
+                      <option value={2}>Canceled</option>
+                    </select>
+                  </div>
+                  <div className="col-lg-4">
+                    <button type="submit" className="btn btn-primary">
+                      Apply
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+          {invoiceType === 1 && <ReIssueInvoice />}
+          {invoiceType === 2 && <RefundInvoice />}
+        </Modal.Body>
+      </Modal>
       <div className="col-lg-12">
         <div className="card py-3">
           <div className=" d-flex justify-content-evenly gap-2 custom-button">
@@ -70,7 +132,9 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
           <div className="card-header">
             <h4 className="card-title">Invoice Registry</h4>
             <h4 className="custom-button">
-              <button className="btn ">Generate New Invoice</button>
+              <button className="btn" onClick={() => setModalShow(true)}>
+                Generate New Invoice
+              </button>
             </h4>
           </div>
           <div className="card-body">
