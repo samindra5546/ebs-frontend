@@ -97,10 +97,7 @@ const DynamicMarkupTable = ({
               name="page"
               id="page"
               className="form-select"
-              onChange={(e) => {
-                setSize(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => setSize(e.target.value)}
             >
               <option value={10}>10</option>
               <option value={20}>20</option>
