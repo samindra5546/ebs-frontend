@@ -3,6 +3,8 @@ import "./scss/main.scss";
 import { lazy } from "@loadable/component";
 import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import AllTicketsTable from "./admin/Components/BookingAndTicket/AllTickets/AllTickets/AllTicketsTable";
+import InvoiceRegistry from "./admin/Components/BookingAndTicket/AllTickets/AllTickets/InvoiceRegistry";
 import SplitTicket from "./admin/Components/BookingAndTicket/AllTickets/SplitTicket/SplitTicket";
 import ChargeManagement from "./admin/Components/ChargeManagement/ChargeManagement";
 import EmailTemplate from "./admin/Components/Configuration/EmailTemplate/EmailTemplate";
@@ -304,6 +306,14 @@ const MainApp = () => {
             {
               path: "split-ticket",
               element: <SplitTicket />,
+            },
+            {
+              path: "all-tickets",
+              element: <AllTicketsTable />,
+            },
+            {
+              path: "invoice-registry",
+              element: <InvoiceRegistry />,
             },
             {
               path: "*",
