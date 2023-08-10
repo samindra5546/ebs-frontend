@@ -25,6 +25,7 @@ const TableSearchBar = ({
     setSearchParam("");
     searchRef.current.value = "";
   };
+
   return (
     <div className="col-lg-4 d-flex gap-2 justify-content-end">
       <div className="search-input">

@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
 import ImageDropzone from "../../Common/ImageDropzone";
-import TableSearchBar from "../../Common/TableSearchBar";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import CampaignTable from "./CampaignTable";
 
@@ -42,6 +42,7 @@ const Campaign = () => {
     reset,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(campaign_schema),
     defaultValues: {
       image: undefined,

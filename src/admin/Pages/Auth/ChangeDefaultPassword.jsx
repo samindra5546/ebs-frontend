@@ -6,16 +6,11 @@ import * as yup from "yup";
 import logo from "../../../images/logo/logo-full.svg";
 
 import {
-  // getStartedState,
-  removeTokens,
-  setAccessToken,
-  setRefreshToken,
-} from "../../helper/localStorage";
-import globalAxiosInstance from "../../helper/axiosInterceptor";
-import {
   notifyError,
   notifySuccess,
 } from "../../Components/SharedLayouts/Toaster";
+import globalAxiosInstance from "../../helper/axiosInterceptor";
+import { removeTokens } from "../../helper/localStorage";
 
 // change password form schema
 const defaultPasswordChangeSchema = yup
@@ -44,6 +39,7 @@ const ChangeDefaultPassword = () => {
     handleSubmit,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(defaultPasswordChangeSchema),
   });
 

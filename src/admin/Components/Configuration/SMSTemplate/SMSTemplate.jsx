@@ -6,7 +6,7 @@ import * as yup from "yup";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
-import TableSearchBar from "../../Common/TableSearchBar";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 import SMSTemplateTable from "./SMSTemplateTable";
@@ -88,6 +88,7 @@ const SMSTemplate = () => {
     getValues,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(validationSchema),
   });
 

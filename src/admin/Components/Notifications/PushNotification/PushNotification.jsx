@@ -5,7 +5,7 @@ import { toast } from "react-toastify";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
-import TableSearchBar from "../../Common/TableSearchBar";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 import NotificationsTable from "./PushNotificationTable";
@@ -81,9 +81,9 @@ const Notifications = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header">
+            {/* <div className="card-header">
               <h4 className="card-title"></h4>
-            </div>
+            </div> */}
             <div className="card-body">
               <div className="basic-form">
                 <form onSubmit={handleSubmit(onSubmit)}>
