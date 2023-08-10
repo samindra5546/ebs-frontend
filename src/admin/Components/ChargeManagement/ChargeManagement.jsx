@@ -177,7 +177,7 @@ const ChargeManagement = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="number"
+                            // type="number"
                             className="form-control"
                             id="val-platformFees"
                             name="val-platformFees"
@@ -230,7 +230,7 @@ const ChargeManagement = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="number"
+                            // type="number"
                             className="form-control"
                             id="val-cancelledFees"
                             name="val-cancelledFees"
@@ -285,7 +285,7 @@ const ChargeManagement = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="number"
+                            // type="number"
                             className="form-control"
                             id="val-reissueFees"
                             name="val-reissueFees"
@@ -338,7 +338,7 @@ const ChargeManagement = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="number"
+                            // type="number"
                             className="form-control"
                             id="val-aitFees"
                             name="val-aitFees"
