@@ -1,14 +1,14 @@
-import React, { useEffect, useRef, useState } from "react";
-import TableSearchBar from "../../../Common/TableSearchBar";
-import { Table } from "react-bootstrap";
-import ReactPagination from "../../../SharedLayouts/ReactPagination";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
-import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
-import moment from "moment";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import { useQuery } from "@tanstack/react-query";
-import { notifyError } from "../../../SharedLayouts/Toaster";
+import moment from "moment";
+import React, { useRef, useState } from "react";
+import { Table } from "react-bootstrap";
+import { Link } from "react-router-dom";
+import useUrlPagination from "../../../../../hooks/useUrlPagination";
+import TableSearchBar from "../../../Common/TableSearchBar";
+import ReactPagination from "../../../SharedLayouts/ReactPagination";
+import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
+import { notifyError } from "../../../SharedLayouts/Toaster";
 
 const allTickets = {
   data: {
@@ -37,30 +37,17 @@ const allTickets = {
 
 const AllTicketsTable = () => {
   const [searchParam, setSearchParam] = useState("");
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
   const searchRef = useRef(null);
-
-  const [searchParams, setSearchParams] = useSearchParams();
-  const n_page = parseInt(searchParams.get("page")) || 1;
-  const n_size = parseInt(searchParams.get("size")) || 10;
-
-  useEffect(() => {
-    setSearchParams((params) => {
-      params.set("page", page);
-      return params;
-    });
-  }, [page]);
+  const { page, size, setPage, setSize } = useUrlPagination();
 
   // get all tickets data
-
   const {
     data: allTickets,
     isLoading: allTicketsLoading,
     refetch,
   } = useQuery(
     [
-      `/api/AllTicket/GetAll?BookingId=${searchParam}&PageNumber=${n_page}&PageSize=${n_size}`,
+      `/api/AllTicket/GetAll?BookingId=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onError: (error) => {
@@ -224,17 +211,13 @@ const AllTicketsTable = () => {
             <div className="d-flex gap-2 justify-content-between align-items-center">
               <div>
                 <select
-                  value={n_size}
+                  value={size}
                   name="page"
                   id="page"
                   className="form-select"
                   onChange={(e) => {
                     setSize(e.target.value);
                     setPage(1);
-                    setSearchParams((params) => {
-                      params.set("size", e.target.value);
-                      return params;
-                    });
                   }}
                 >
                   <option value={10}>10</option>
