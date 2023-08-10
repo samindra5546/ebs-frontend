@@ -88,6 +88,7 @@ const SMSTemplate = () => {
     getValues,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(validationSchema),
   });
 

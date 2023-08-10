@@ -116,6 +116,7 @@ const ChargeManagement = () => {
     setValue,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(charge_management_schema),
   });
 

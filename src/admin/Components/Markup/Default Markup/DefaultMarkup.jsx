@@ -172,6 +172,7 @@ const DefaultMarkup = () => {
     clearErrors,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(markup_create_schema),
   });
 

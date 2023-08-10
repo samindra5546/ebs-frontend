@@ -146,6 +146,7 @@ const DynamicMarkup = () => {
   };
 
   const { control, handleSubmit, reset, setValue, setFocus } = useForm({
+    mode: "all",
     resolver: yupResolver(dynamicMarkupSchema),
   });
 

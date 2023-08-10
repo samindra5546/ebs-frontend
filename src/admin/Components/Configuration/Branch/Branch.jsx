@@ -151,6 +151,7 @@ const Branch = () => {
     clearErrors,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(branch_schema),
   });
 

@@ -120,6 +120,7 @@ const PaymentMethodCardInformation = () => {
     reset,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(paymentMethodCardInfoSchema),
   });
 

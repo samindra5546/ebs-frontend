@@ -141,6 +141,7 @@ const Users = () => {
     reset,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(userId ? user_update_schema : user_create_schema),
   });
 

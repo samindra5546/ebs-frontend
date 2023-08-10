@@ -47,6 +47,7 @@ const SupplierTypes = () => {
     clearErrors,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(supplierTypeSchema),
   });
 

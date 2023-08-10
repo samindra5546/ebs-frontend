@@ -100,6 +100,7 @@ const PaymentMethodType = () => {
     reset,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(payment_method_schema),
   });
 

@@ -95,6 +95,7 @@ const Modules = () => {
     clearErrors,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(module_schema),
   });
 

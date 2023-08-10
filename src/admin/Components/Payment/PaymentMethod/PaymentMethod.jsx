@@ -152,6 +152,7 @@ const PaymentMethod = () => {
     control,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(
       paymentMethodId ? paymentMethodUpdateSchema : paymentMethodCreateSchema
     ),

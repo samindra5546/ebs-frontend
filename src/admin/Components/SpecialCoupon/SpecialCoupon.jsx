@@ -128,6 +128,7 @@ const SpecialCoupon = () => {
     clearErrors,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(couponCreateSchema),
   });
 

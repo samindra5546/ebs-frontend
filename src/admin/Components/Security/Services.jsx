@@ -118,6 +118,7 @@ const Services = () => {
     clearErrors,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(service_schema),
   });
 

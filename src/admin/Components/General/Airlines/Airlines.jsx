@@ -53,6 +53,7 @@ const Airlines = () => {
     control,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(airline_schema),
     defaultValues: {
       airlineIcon: undefined,

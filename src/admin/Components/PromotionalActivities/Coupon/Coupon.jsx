@@ -157,6 +157,7 @@ const Coupon = () => {
     reset,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(couponCreateSchema),
     defaultValues: {
       couponPaymentMethods: [

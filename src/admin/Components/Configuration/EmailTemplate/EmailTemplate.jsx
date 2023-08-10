@@ -88,6 +88,7 @@ const EmailTemplate = () => {
     clearErrors,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(validationSchema),
   });
 

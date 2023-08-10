@@ -112,6 +112,7 @@ const Company = () => {
     clearErrors,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(company_schema),
   });
 

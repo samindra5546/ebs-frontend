@@ -143,6 +143,7 @@ const BookingRestrictions = () => {
   };
 
   const { control, handleSubmit, reset, setValue, setFocus } = useForm({
+    mode: "all",
     resolver: yupResolver(bookingRestrictionSchema),
   });
 

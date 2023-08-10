@@ -94,6 +94,7 @@ const Country = () => {
     reset,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(countrySchema),
   });
 

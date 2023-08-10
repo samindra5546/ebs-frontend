@@ -94,6 +94,7 @@ const Organization = () => {
     clearErrors,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(org_schema),
   });
 

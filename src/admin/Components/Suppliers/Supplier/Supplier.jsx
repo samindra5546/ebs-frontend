@@ -188,6 +188,7 @@ const Supplier = () => {
     watch,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(supplierSchema),
   });
 

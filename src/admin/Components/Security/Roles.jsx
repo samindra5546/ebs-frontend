@@ -93,6 +93,7 @@ const Roles = () => {
     reset,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(role_schema),
   });
 
