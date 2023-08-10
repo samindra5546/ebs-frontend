@@ -7,7 +7,7 @@ import * as yup from "yup";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
-import TableSearchBar from "../../Common/TableSearchBar";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import SupplierTable from "./SupplierTable";

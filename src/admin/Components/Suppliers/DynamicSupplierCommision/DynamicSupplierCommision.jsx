@@ -6,7 +6,7 @@ import * as yup from "yup";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
-import TableSearchBar from "../../Common/TableSearchBar";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import TripDetailsInputs from "../../Common/TripDetailsInputs";
 import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
 import PageTitle from "../../SharedLayouts/PageTitle";

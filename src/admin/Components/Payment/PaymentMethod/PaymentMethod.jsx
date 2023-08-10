@@ -9,7 +9,7 @@ import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import { imageDimensionChecker } from "../../../utils/helperUtils";
 import ImageDropzone from "../../Common/ImageDropzone";
-import TableSearchBar from "../../Common/TableSearchBar";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 import PaymentMethodTable from "./PaymentMethodTable";
