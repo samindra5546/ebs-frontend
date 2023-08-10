@@ -12,6 +12,7 @@ import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 import EmailTemplateTable from "./EmailTemplateTable";
+import RichTextEditor from "../../Common/RichTextEditor";
 
 const EmailTemplate = () => {
   const searchRef = useRef(null);
@@ -301,7 +302,13 @@ const EmailTemplate = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <CEditor
+                          {/* <CEditor
+                            mailFormatVal={mailFormatVal}
+                            setMailFormatVal={setMailFormatVal}
+                            editorData={editorData}
+                            setEditorData={setEditorData}
+                          /> */}
+                          <RichTextEditor
                             mailFormatVal={mailFormatVal}
                             setMailFormatVal={setMailFormatVal}
                             editorData={editorData}
