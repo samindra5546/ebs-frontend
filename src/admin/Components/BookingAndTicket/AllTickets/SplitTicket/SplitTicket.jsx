@@ -97,9 +97,10 @@ const SplitTicket = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Split Ticket"
-        motherMenu="All Tickets"
-        pageContent="Supplier"
+        activeMenu="All Tickets"
+        motherMenu="Bookings And Tickets"
+        subMenus={["Invoice Registry", "Split Ticket"]}
+        isBack={true}
       />
       <div className="row">
         <div className="col-lg-12">

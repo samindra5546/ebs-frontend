@@ -1,104 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
+import moment from "moment";
 import React, { useRef, useState } from "react";
+import { Table } from "react-bootstrap";
+import { AiFillEye } from "react-icons/ai";
+import { Link } from "react-router-dom";
 import useUrlPagination from "../../../../../hooks/useUrlPagination";
-import CustomTable from "../../../Common/TableComponents/CustomTable";
-import TablePagination from "../../../Common/TableComponents/TablePagination";
 import TableSearchBar from "../../../Common/TableComponents/TableSearchBar";
+import PageTitle from "../../../SharedLayouts/PageTitle";
+import ReactPagination from "../../../SharedLayouts/ReactPagination";
+import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
+import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError } from "../../../SharedLayouts/Toaster";
-
-const columns = [
-  {
-    name: "userId",
-    label: "User ID",
-  },
-  {
-    name: "bookingId",
-    label: "Booking ID",
-  },
-  {
-    name: "supplierPNR",
-    label: "Supplier PNR",
-  },
-  {
-    name: "airlinePNR",
-    label: "Airline PNR",
-  },
-  {
-    name: "issueDateTime",
-    label: "Issue Date & Time",
-  },
-  {
-    name: "airline",
-    label: "Airline",
-  },
-  {
-    name: "route",
-    label: "Route",
-  },
-  {
-    name: "flightDate",
-    label: "Flight Date",
-  },
-  {
-    name: "tripType",
-    label: "Trip Type",
-  },
-  {
-    name: "pax",
-    label: "Passengers",
-  },
-  {
-    name: "primaryTravelerName",
-    label: "Primary Traveler Name",
-  },
-  {
-    name: "primaryTravelerPhone",
-    label: "Primary Traveler Phone",
-  },
-  {
-    name: "status",
-    label: "Status",
-  },
-  {
-    name: "ticketType",
-    label: "Ticket Type",
-  },
-];
-
-const dummyData = [
-  {
-    userId: 1,
-    bookingId: "BK123456",
-    supplierPNR: "SPNR789",
-    airlinePNR: "APNR567",
-    issueDateTime: "2023-08-10T09:00:00",
-    airline: "Airline A",
-    route: "City A to City B",
-    flightDate: "2023-08-15",
-    tripType: "One-way",
-    pax: "John Doe, Jane Smith",
-    primaryTravelerName: "John Doe",
-    primaryTravelerPhone: "123-456-7890",
-    status: "Confirmed",
-    ticketType: "Electronic",
-  },
-  {
-    userId: 2,
-    bookingId: "BK789012",
-    supplierPNR: "SPNR456",
-    airlinePNR: "APNR123",
-    issueDateTime: "2023-08-10T10:30:00",
-    airline: "Airline B",
-    route: "City X to City Y",
-    flightDate: "2023-08-20",
-    tripType: "Round-trip",
-    pax: "Alice Johnson, Bob Williams",
-    primaryTravelerName: "Alice Johnson",
-    primaryTravelerPhone: "987-654-3210",
-    status: "Pending",
-    ticketType: "Paper",
-  },
-];
 
 const AllTicketsTable = () => {
   const [searchParam, setSearchParam] = useState("");
@@ -118,35 +30,196 @@ const AllTicketsTable = () => {
   );
 
   return (
-    <div className="col-lg-12">
-      <div className="card">
-        <div className="card-header d-flex justify-content-between gap-2">
-          <h4 className="card-title">All Tickets List</h4>
-          <TableSearchBar
-            searchRef={searchRef}
-            searchParam={searchParam}
-            setSearchParam={setSearchParam}
-            setPage={setPage}
-          />
-        </div>
+    <>
+      <PageTitle
+        activeMenu="All Tickets"
+        motherMenu="Bookings And Tickets"
+      ></PageTitle>
+      <div className="col-lg-12">
+        <div className="card">
+          <div className="card-header d-flex justify-content-between gap-2">
+            <h4 className="card-title">All Tickets List</h4>
+            <TableSearchBar
+              searchRef={searchRef}
+              searchParam={searchParam}
+              setSearchParam={setSearchParam}
+              setPage={setPage}
+            />
+          </div>
+          <div className="card-body">
+            <Table
+              responsive
+              className="primary-table-bordered table-bordered custom-table"
+            >
+              <thead className="thead-primary">
+                <tr>
+                  <th
+                    scope="col"
+                    className="text-center"
+                    style={{ width: "3%" }}
+                  >
+                    User <br /> Id
+                  </th>
+                  <th scope="col">
+                    Booking <br />
+                    ID
+                  </th>
+                  <th scope="col">
+                    Supplier
+                    <br /> PNR
+                  </th>
+                  <th scope="col">
+                    Airline <br />
+                    PNR
+                  </th>
+                  <th scope="col">
+                    Issue <br />
+                    Date & <br />
+                    Time
+                  </th>
+                  <th scope="col">Airline</th>
+                  <th scope="col">Route</th>
+                  <th scope="col">
+                    Flight
+                    <br /> Date
+                  </th>
+                  <th scope="col">
+                    Trip
+                    <br /> Type
+                  </th>
+                  <th scope="col">Pax</th>
+                  <th scope="col">
+                    Primary <br />
+                    Traveler <br />
+                    Name
+                  </th>
+                  <th scope="col">
+                    Primary <br />
+                    Traveler <br />
+                    Phone
+                  </th>
+                  <th scope="col">Status</th>
+                  <th scope="col">
+                    Ticket <br />
+                    Type
+                  </th>
+                  <th
+                    scope="col"
+                    className="text-center"
+                    style={{ width: "5%" }}
+                  >
+                    Actions
+                  </th>
+                </tr>
+              </thead>
 
-        <div className="card-body">
-          <CustomTable
-            tableLoading={allTicketsLoading}
-            columns={columns}
-            data={dummyData}
-          />
+              {allTicketsLoading ? (
+                <TableLoaderSkeleton rowCount={size} />
+              ) : (
+                <tbody>
+                  {!allTickets?.data?.data?.length ? (
+                    <TableEmptyMessage />
+                  ) : (
+                    allTickets?.data?.data?.map((item, idx) => {
+                      const {
+                        userId,
+                        bookingId,
+                        supplierPNR,
+                        airlinePNR,
+                        issueDateTime,
+                        airline,
+                        route,
+                        flightDate,
+                        tripType,
+                        pax,
+                        primaryTravelerName,
+                        primaryTravelerPhone,
+                        status,
+                        ticketType,
+                      } = item;
+                      return (
+                        <tr key={idx}>
+                          <td>{userId}</td>
+                          <td>{bookingId}</td>
+                          <td>{supplierPNR}</td>
+                          <td>{airlinePNR}</td>
+                          <td>
+                            {moment(issueDateTime).format("DD-MM-YYYY")} <br />
+                            {moment(issueDateTime).format("HH:mm")}
+                          </td>
+                          <td>{airline}</td>
+                          <td>
+                            {route.split(",")?.map((r, i) => {
+                              return (
+                                <p key={i} className="m-0">
+                                  {r}
+                                </p>
+                              );
+                            })}
+                          </td>
+                          <td>
+                            {flightDate.split(",")?.map((f, i) => {
+                              return (
+                                <p key={i} className="m-0">
+                                  {f}
+                                </p>
+                              );
+                            })}
+                          </td>
+                          <td>{tripType}</td>
+                          <td>
+                            {pax.split(",")?.map((p, i) => {
+                              return (
+                                <p key={i} className="m-0">
+                                  {p}
+                                </p>
+                              );
+                            })}
+                          </td>
+                          <td>{primaryTravelerName}</td>
+                          <td>{primaryTravelerPhone}</td>
+                          <td>{status}</td>
+                          <td>{ticketType}</td>
+                          <td className="text-center">
+                            <Link to={"/invoice-registry"} title="View Details">
+                              <AiFillEye className="text-primary fs-3" />
+                            </Link>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              )}
+            </Table>
 
-          <TablePagination
-            size={size}
-            page={page}
-            setSize={setSize}
-            setPage={setPage}
-            totalPages={allTickets?.data?.totalPages}
-          />
+            {!!allTickets?.data?.data && (
+              <div className="d-flex gap-2 justify-content-between align-items-center">
+                <div>
+                  <select
+                    value={size}
+                    name="page"
+                    id="page"
+                    className="form-select"
+                    onChange={(e) => setSize(e.target.value)}
+                  >
+                    <option value={10}>10</option>
+                    <option value={20}>20</option>
+                    <option value={50}>50</option>
+                    <option value={100}>100</option>
+                  </select>
+                </div>
+                <ReactPagination
+                  currentPage={page}
+                  setCurrentPage={setPage}
+                  totalPages={allTickets?.data?.totalPages}
+                />
+              </div>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

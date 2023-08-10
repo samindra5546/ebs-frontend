@@ -81,9 +81,9 @@ const Notifications = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header">
+            {/* <div className="card-header">
               <h4 className="card-title"></h4>
-            </div>
+            </div> */}
             <div className="card-body">
               <div className="basic-form">
                 <form onSubmit={handleSubmit(onSubmit)}>
