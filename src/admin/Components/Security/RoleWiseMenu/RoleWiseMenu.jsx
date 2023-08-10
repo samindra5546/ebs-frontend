@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useState } from "react";
 import { toast } from "react-toastify";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError } from "../../SharedLayouts/Toaster";
 import RoleWiseMenuTable from "./RoleWiseMenuTable";
@@ -12,8 +13,7 @@ const RoleWiseMenu = () => {
   const [serviceId, setServiceId] = useState("");
   const { menuDispatch, menus } = useMenuLogicHandler();
 
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
+  const { page, size, setPage, setSize } = useUrlPagination();
 
   //getting services data
   const {

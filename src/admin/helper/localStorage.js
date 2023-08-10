@@ -15,6 +15,23 @@ export const setAccessToken = (__a__t) => {
   }
 };
 
+// Get access token from localstorage
+export const getB2CAccessToken = () => {
+  const state = JSON.parse(localStorage.getItem("__tkn__sts") ?? "{}");
+  return state["__a__t__b2c"];
+};
+
+// Set access token to localstorage
+export const setB2CAccessToken = (__a__t__b2c) => {
+  if (__a__t__b2c) {
+    const state = JSON.parse(localStorage.getItem("__tkn__sts") ?? "{}");
+    const newState = { ...state, __a__t__b2c };
+
+    // mutate local storage state
+    localStorage.setItem("__tkn__sts", JSON.stringify(newState));
+  }
+};
+
 // Get refresh token from localstorage
 export const getRefreshToken = () => {
   const state = JSON.parse(localStorage.getItem("__tkn__sts") ?? "{}");

@@ -1,7 +1,8 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import ImageDropzone from "../../Common/ImageDropzone";
 import TableSearchBar from "../../Common/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
@@ -28,8 +29,7 @@ const Campaign = () => {
   const inputFormRef = useRef(null);
 
   // pagination state
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
+  const { page, size, setPage, setSize } = useUrlPagination();
 
   // hook form
   const {

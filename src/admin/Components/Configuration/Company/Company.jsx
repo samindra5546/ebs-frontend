@@ -4,6 +4,7 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import TableSearchBar from "../../Common/TableSearchBar";
@@ -17,8 +18,7 @@ const Company = () => {
   const inputFormRef = useRef(null);
 
   // getting company data
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
+  const { page, size, setPage, setSize } = useUrlPagination();
   const [searchParam, setSearchParam] = useState("");
   const [singleCompany, setSingleCompany] = useState("");
 

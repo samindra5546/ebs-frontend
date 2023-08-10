@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import useUrlPagination from "../../../hooks/useUrlPagination";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
 import TableSearchBar from "../Common/TableSearchBar";
@@ -16,8 +17,7 @@ const Roles = () => {
   const inputFormRef = useRef(null);
 
   //getting roles data
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
+  const { page, size, setPage, setSize } = useUrlPagination();
   const [searchParam, setSearchParam] = useState("");
   const [singleRole, setSingleRole] = useState({});
 

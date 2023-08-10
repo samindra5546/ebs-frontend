@@ -3,18 +3,18 @@ import "./scss/main.scss";
 import { lazy } from "@loadable/component";
 import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import AllTicketsTable from "./admin/Components/BookingAndTicket/AllTickets/AllTickets/AllTicketsTable";
+import InvoiceRegistry from "./admin/Components/BookingAndTicket/AllTickets/AllTickets/InvoiceRegistry";
+import SplitTicket from "./admin/Components/BookingAndTicket/AllTickets/SplitTicket/SplitTicket";
 import ChargeManagement from "./admin/Components/ChargeManagement/ChargeManagement";
 import EmailTemplate from "./admin/Components/Configuration/EmailTemplate/EmailTemplate";
 import SMSTemplate from "./admin/Components/Configuration/SMSTemplate/SMSTemplate";
 import DynamicSupplierCommision from "./admin/Components/Suppliers/DynamicSupplierCommision/DynamicSupplierCommision";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
-import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
-import SplitTicket from "./admin/Components/BookingAndTicket/AllTickets/SplitTicket/SplitTicket";
-import AllTicketsTable from "./admin/Components/BookingAndTicket/AllTickets/AllTickets/AllTicketsTable";
-import InvoiceRegistry from "./admin/Components/BookingAndTicket/AllTickets/AllTickets/InvoiceRegistry";
-import TicketDetails from "./admin/Components/BookingAndTicket/AllTickets/AllTickets/TicketDetails";
+import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
+import Overview from "./admin/Pages/Overview/Overview";
 
 const DynamicMarkup = lazy(() =>
   import("./admin/Components/Markup/DynamicMarkup/DynamicMarkup")
@@ -171,7 +171,10 @@ const MainApp = () => {
               path: "change-password",
               element: <ChangePassword />,
             },
-
+            {
+              path: "overview",
+              element: <Overview />,
+            },
             {
               path: "roles",
               element: <Roles />,
