@@ -13,12 +13,11 @@ const OverviewStatsCard = ({
 }) => {
   return (
     <Card className="overview-stats-card">
+      <Card.Title className="d-flex justify-content-between align-items-center fw-bold fs-4">
+        <span>{title}</span>
+        <span> {totalValue}</span>
+      </Card.Title>
       <Card.Body>
-        <Card.Title className="d-flex justify-content-between align-items-center fw-bold fs-4">
-          <span>{title}</span>
-          <span> {totalValue}</span>
-        </Card.Title>
-
         {statsData.map(({ field = "", value = "" }) => {
           return (
             <Card.Text className="d-flex justify-content-between align-items-center">

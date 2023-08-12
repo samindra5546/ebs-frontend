@@ -150,11 +150,11 @@ const BusinessOverview = () => {
     <div>
       <OverviewHeaderWithRange title="Business Overview" />
 
-      <div className="row">
+      <div className="row gy-4 pb-4">
         {CARD_DATA.map((data, index) => {
           return (
             <div key={index} className="col-lg-3">
-              <OverviewStatsCard {...data} />
+              <OverviewStatsCard {...data} key={index} />
             </div>
           );
         })}
