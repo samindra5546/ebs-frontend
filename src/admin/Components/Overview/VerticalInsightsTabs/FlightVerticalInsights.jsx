@@ -1,8 +1,8 @@
 import React from "react";
 import ReactApexChart from "react-apexcharts";
 import { Button, ButtonGroup, Card } from "react-bootstrap";
-import OverviewHeaderWithRange from "./Shared/OverviewHeaderWithRange";
-import OverviewStatsCardCompact from "./Shared/OverviewStatsCardCompact";
+import OverviewHeaderWithRange from "../Shared/OverviewHeaderWithRange";
+import OverviewStatsCardCompact from "../Shared/OverviewStatsCardCompact";
 
 const TOP_STATS = [
   {
