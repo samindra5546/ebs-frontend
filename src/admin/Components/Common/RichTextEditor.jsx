@@ -2,10 +2,9 @@ import React from "react";
 import JoditEditor from "jodit-react";
 import { useRef } from "react";
 
-const RichTextEditor = ({ setValue }) => {
+const RichTextEditor = ({ setEditorData, editorData }) => {
   const editor = useRef(null);
-  const handleEditorChange = (event, editor) => {
-    const data = editor.getData();
+  const handleEditorChange = (data) => {
     setEditorData(data);
   };
   const config = {
@@ -89,13 +88,20 @@ const RichTextEditor = ({ setValue }) => {
     placeholder: "Start writing...",
     minHeight: 300,
     spellcheck: true,
+
   };
 
   return (
     <JoditEditor
       ref={editor}
-      config={config}
-      onBlur={(newContent) => setValue(newContent)}
+      config={{
+        minHeight: 400,
+        uploader: {
+          insertImageAsBase64URI: true
+        },
+      }}
+      value={editorData}
+      onBlur={(newContent) => handleEditorChange(newContent)}
     />
   );
 };
