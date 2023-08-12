@@ -120,6 +120,7 @@ const Banner = () => {
     reset,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(bannerId ? bannerUpdateSchema : bannerSchema),
     defaultValues: {
       image: undefined,

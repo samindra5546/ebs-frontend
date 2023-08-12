@@ -120,6 +120,7 @@ const TopAirlines = () => {
     reset,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(
       topAirlineUpdate?.id ? topAirlines_update_schema : topAirlines_schema
     ),

@@ -49,6 +49,7 @@ const MenuActionModal = ({
     reset,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(menu_schema),
     defaultValues: {
       isLeaf: true,

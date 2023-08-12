@@ -116,16 +116,13 @@ const ChargeManagement = () => {
     setValue,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(charge_management_schema),
   });
 
   return (
     <Fragment>
-      <PageTitle
-        activeMenu="Charge Management"
-        motherMenu="Common"
-        pageContent="Charge Management"
-      />
+      <PageTitle activeMenu="Charge Management" motherMenu="Common" />
 
       <div className="row">
         <div className="col-lg-12">
@@ -178,6 +175,7 @@ const ChargeManagement = () => {
                         <div className="col-lg-6">
                           <input
                             type="number"
+                            step="0.01"
                             className="form-control"
                             id="val-platformFees"
                             name="val-platformFees"
@@ -231,6 +229,7 @@ const ChargeManagement = () => {
                         <div className="col-lg-6">
                           <input
                             type="number"
+                            step="0.01"
                             className="form-control"
                             id="val-cancelledFees"
                             name="val-cancelledFees"
@@ -286,6 +285,7 @@ const ChargeManagement = () => {
                         <div className="col-lg-6">
                           <input
                             type="number"
+                            step="0.01"
                             className="form-control"
                             id="val-reissueFees"
                             name="val-reissueFees"
@@ -339,6 +339,7 @@ const ChargeManagement = () => {
                         <div className="col-lg-6">
                           <input
                             type="number"
+                            step="0.01"
                             className="form-control"
                             id="val-aitFees"
                             name="val-aitFees"

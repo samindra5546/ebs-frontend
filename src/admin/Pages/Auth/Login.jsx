@@ -2,6 +2,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import React from "react";
 import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
 import * as yup from "yup";
 import logo from "../../../images/logo/logo-full.svg";
 import {
@@ -15,7 +16,6 @@ import {
   setAccessToken,
   setRefreshToken,
 } from "../../helper/localStorage";
-import { Navigate, redirect, useNavigate } from "react-router-dom";
 
 //login schema
 const login_schema = yup
@@ -39,6 +39,7 @@ const Login = () => {
     handleSubmit,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(login_schema),
   });
   const onSubmit = (data) => {

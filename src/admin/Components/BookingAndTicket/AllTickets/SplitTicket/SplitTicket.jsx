@@ -1,8 +1,8 @@
-import React, { Fragment, useEffect, useReducer, useState } from "react";
-import PageTitle from "../../../SharedLayouts/PageTitle";
+import { yupResolver } from "@hookform/resolvers/yup";
+import React, { Fragment, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import { yupResolver } from "@hookform/resolvers/yup";
+import PageTitle from "../../../SharedLayouts/PageTitle";
 import SplitTicketItem from "./SplitTicketItem";
 import splitTicketHelperLogic from "./splitTicketHelperLogic";
 
@@ -76,6 +76,7 @@ const SplitTicket = () => {
     handleSubmit,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(schema),
   });
   const onSubmit = (data) => {
@@ -96,9 +97,10 @@ const SplitTicket = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Split Ticket"
-        motherMenu="All Tickets"
-        pageContent="Supplier"
+        activeMenu="All Tickets"
+        motherMenu="Bookings And Tickets"
+        subMenus={["Invoice Registry", "Split Ticket"]}
+        isBack={true}
       />
       <div className="row">
         <div className="col-lg-12">
