@@ -12,6 +12,7 @@ import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 import EmailTemplateTable from "./EmailTemplateTable";
+import RichTextEditor from "../../Common/RichTextEditor";
 
 const EmailTemplate = () => {
   const searchRef = useRef(null);
@@ -162,7 +163,7 @@ const EmailTemplate = () => {
   const handleCopy = async (text) => {
     try {
       const textToCopy = text;
-      // await navigator.clipboard.writeText(textToCopy);
+      await navigator.clipboard.writeText(textToCopy);
       setMailFormatVal(textToCopy);
       let insertIndex = editorData.length - 4;
       let modifiedString =
@@ -200,7 +201,7 @@ const EmailTemplate = () => {
                       {/* notification area input */}
                       <div className="form-group mb-3 row">
                         <label
-                          className="col-lg-4 col-form-label"
+                          className="col-lg-3 col-form-label"
                           htmlFor="val-notificationAreaId"
                         >
                           Notification Area
@@ -234,7 +235,7 @@ const EmailTemplate = () => {
                       {/* Receiver  input */}
                       <div className="form-group mb-3 row">
                         <label
-                          className="col-lg-4 col-form-label"
+                          className="col-lg-3 col-form-label"
                           htmlFor="val-receiverId"
                         >
                           Receiver
@@ -268,7 +269,7 @@ const EmailTemplate = () => {
                       {/* email subject input */}
                       <div className="form-group mb-3 row">
                         <label
-                          className="col-lg-4 col-form-label"
+                          className="col-lg-3 col-form-label"
                           htmlFor="val-name"
                         >
                           Subject
@@ -295,38 +296,36 @@ const EmailTemplate = () => {
                       {/* Body input */}
                       <div className="form-group mb-3 row">
                         <label
-                          className="col-lg-4 col-form-label"
+                          className="col-lg-3 col-form-label"
                           htmlFor="val-body"
                         >
                           Body
                           <span className="text-danger">&nbsp;*</span>
                         </label>
-                        <div className="col-lg-6">
-                          <CEditor
+                        <div className="col-lg-9">
+                          <div className="pb-3">
+                            {" "}
+                            Format:
+                            {notificationOptionData?.map(
+                              ({ name = "", id = "" }) => (
+                                <span
+                                  key={id}
+                                  className="text-primary m-1 inline-block"
+                                  role="button"
+                                  onClick={() => handleCopy(name)}
+                                >
+                                  {name},
+                                </span>
+                              )
+                            )}
+                          </div>
+
+                          <RichTextEditor
                             mailFormatVal={mailFormatVal}
                             setMailFormatVal={setMailFormatVal}
                             editorData={editorData}
                             setEditorData={setEditorData}
                           />
-                        </div>
-                        <div className="col-lg-2">
-                          <select
-                            className="form-select"
-                            id="val-receiverId"
-                            name="receiverId"
-                            onChange={(e) => handleCopy(e.target.value)}
-                          >
-                            <option value={""} hidden>
-                              Please select one
-                            </option>
-                            {notificationOptionData?.map(
-                              ({ name = "", id = "" }) => (
-                                <option value={name} key={id}>
-                                  {name}
-                                </option>
-                              )
-                            )}
-                          </select>
                         </div>
                       </div>
 
