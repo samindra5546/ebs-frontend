@@ -1,7 +1,6 @@
 import React from "react";
 import { Card, ProgressBar, Table } from "react-bootstrap";
 import ReactPagination from "../../../SharedLayouts/ReactPagination";
-import DataTypeSwitcherBtn from "./DataTypeSwitcherBtn";
 
 const TRANSACTION_SUMMARY_TABLE_FIELDS = [
   "bKash",
@@ -83,10 +82,7 @@ const TransactionSummaryOverviewTable = () => {
           </tbody>
         </Table>
 
-        <div className="d-flex justify-content-between align-items-center my-3">
-          <div className="flex-grow-1 d-flex justify-content-center">
-            <DataTypeSwitcherBtn />
-          </div>
+        <div className="d-flex justify-content-end my-3">
           <div>
             <ReactPagination
               currentPage={1}

@@ -47,26 +47,6 @@ const options = {
       "2018-09-19T06:30:00.000Z",
     ],
   },
-  legend: {
-    show: true,
-    position: "top",
-    horizontalAlign: "start",
-    fontSize: "14px",
-    fontWeight: 400,
-    markers: {
-      width: 12,
-      height: 12,
-      radius: 2,
-    },
-    itemMargin: {
-      horizontal: 10,
-    },
-  },
-  tooltip: {
-    x: {
-      format: "dd/MM/yy HH:mm",
-    },
-  },
 };
 
 const CHART_DATA_TYPES = ["Flights", "Hotels", "Tours", "Others"];
