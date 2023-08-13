@@ -7,97 +7,14 @@ const RichTextEditor = ({ setEditorData, editorData }) => {
   const handleEditorChange = (data) => {
     setEditorData(data);
   };
-  const config = {
-    toolbarButtonSize: "middle",
-    buttons: [
-      "source",
-      "|",
-      "fontsize",
-      "font",
-      "bold",
-      "italic",
-      "underline",
-      "align",
-      "ul",
-      "ol",
-      "link",
-      "image",
-      "video",
-      "|",
-      "table",
-      "fullsize",
-      "print",
-    ],
-    buttonsXS: [
-      "source",
-      "|",
-      "fontsize",
-      "font",
-      "bold",
-      "italic",
-      "underline",
-      "align",
-      "ul",
-      "ol",
-      "link",
-      "image",
-      "video",
-      "|",
-      "table",
-      "fullsize",
-      "print",
-    ],
-    buttonsMD: [
-      "source",
-      "|",
-      "fontsize",
-      "font",
-      "bold",
-      "italic",
-      "underline",
-      "align",
-      "ul",
-      "ol",
-      "link",
-      "image",
-      "video",
-      "|",
-      "table",
-      "fullsize",
-      "print",
-    ],
-    buttonsSM: [
-      "source",
-      "|",
-      "fontsize",
-      "font",
-      "bold",
-      "italic",
-      "underline",
-      "align",
-      "ul",
-      "ol",
-      "link",
-      "image",
-      "video",
-      "|",
-      "table",
-      "fullsize",
-      "print",
-    ],
-    placeholder: "Start writing...",
-    minHeight: 300,
-    spellcheck: true,
-
-  };
 
   return (
     <JoditEditor
       ref={editor}
       config={{
-        minHeight: 400,
+        minHeight: 350,
         uploader: {
-          insertImageAsBase64URI: true
+          insertImageAsBase64URI: true,
         },
       }}
       value={editorData}

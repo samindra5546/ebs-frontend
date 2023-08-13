@@ -112,7 +112,7 @@ const Login = () => {
                       <p className="text-danger">{errors.email?.message}</p>
                     </div>
                     <div className="form-group mb-3">
-                      <div className="d-flex align-items-center gap-2">
+                      <div className="d-flex align-items-center gap-2 position-relative">
                         <input
                           type={!passwordView ? "password" : "text"}
                           className="form-control"
@@ -120,7 +120,7 @@ const Login = () => {
                           {...register("password")}
                         />
                         <div
-                          className="show-hide-password bg-white p-2"
+                          className="show-hide-password p-2"
                           onClick={() => setPasswordView(!passwordView)}
                         >
                           {passwordView ? (
@@ -140,20 +140,6 @@ const Login = () => {
                       >
                         {loginLoading ? "Logging..." : "Login"}
                       </button>
-                      {/* <span className="form-check d-inline-block ms-2">
-                                  <input
-                                    type="checkbox"
-                                    className="form-check-input"
-                                    id="check1"
-                                    name="example1"
-                                  />
-                                  <label
-                                    className="form-check-label"
-                                    htmlFor="check1"
-                                  >
-                                    Remember me
-                                  </label>
-                                </span> */}
                     </div>
                   </form>
                 </div>

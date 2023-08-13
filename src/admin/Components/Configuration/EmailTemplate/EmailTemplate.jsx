@@ -303,13 +303,22 @@ const EmailTemplate = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-9">
-                          <div className="pb-3"> Format:
-                            {
-                              notificationOptionData?.map(
-                                ({ name = "", id = "" }) => (
-                                  <span key={id} className="text-primary m-1 inline-block" role="button" onClick={() => handleCopy(name)} >{name},</span>
-                                ))
-                            }</div>
+                          <div className="pb-3">
+                            {" "}
+                            Format:
+                            {notificationOptionData?.map(
+                              ({ name = "", id = "" }) => (
+                                <span
+                                  key={id}
+                                  className="text-primary m-1 inline-block"
+                                  role="button"
+                                  onClick={() => handleCopy(name)}
+                                >
+                                  {name},
+                                </span>
+                              )
+                            )}
+                          </div>
 
                           <RichTextEditor
                             mailFormatVal={mailFormatVal}
@@ -318,9 +327,8 @@ const EmailTemplate = () => {
                             setEditorData={setEditorData}
                           />
                         </div>
-
                       </div>
-                      <textarea class="form-control ckeditor" id="AboutArticle" name="AboutArticle"></textarea>
+
                       {/* action buttons */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
