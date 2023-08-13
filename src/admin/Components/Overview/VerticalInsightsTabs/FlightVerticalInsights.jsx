@@ -46,10 +46,16 @@ const FlightVerticalInsights = () => {
         <div className="col-md-9">
           <div className="row gy-2">
             <div className="col-md-6">
-              <TopAirlinesBarChart />
+              <TopAirlinesBarChart
+                filterDateFrom={filterDateFrom}
+                today={today}
+              />
             </div>
             <div className="col-md-6">
-              <TopRoutesBarChart />
+              <TopRoutesBarChart
+                filterDateFrom={filterDateFrom}
+                today={today}
+              />
             </div>
             <div className="col-md-12">
               <TransactionSummaryOverviewTable />

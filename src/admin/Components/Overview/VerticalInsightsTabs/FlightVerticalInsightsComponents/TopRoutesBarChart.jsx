@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import React from "react";
 import ReactApexChart from "react-apexcharts";
 import { Card } from "react-bootstrap";
@@ -18,23 +19,15 @@ const TOP_ROUTES_CHART_OPTIONS = {
   dataLabels: {
     enabled: false,
   },
-  xaxis: {
-    categories: [
-      "CXB-DAC",
-      "DAC-CXB",
-      "DAC-CXB",
-      "DAC-ZYL",
-      "CGP-DAC",
-      "DAC-CPG",
-      "DAC-CXB",
-      "DAC-BKK",
-      "DAC-LHR",
-      "DAC-LIS",
-    ],
-  },
 };
 
-const TopRoutesBarChart = () => {
+const TopRoutesBarChart = ({ filterDateFrom, today }) => {
+  const { data: { data = [] } = {} } = useQuery([
+    `/api/Dashboard/GetDashboardTopRouteInfo?FromDate=${
+      filterDateFrom || today
+    }&ToDate=${today}`,
+  ]);
+
   return (
     <Card>
       <Card.Title className="text-center fw-bold fs-4 mt-2">
@@ -42,10 +35,15 @@ const TopRoutesBarChart = () => {
       </Card.Title>
       <Card.Body>
         <ReactApexChart
-          options={TOP_ROUTES_CHART_OPTIONS}
+          options={{
+            ...TOP_ROUTES_CHART_OPTIONS,
+            xaxis: {
+              categories: data?.map((e) => e?.routeName),
+            },
+          }}
           series={[
             {
-              data: [400, 430, 448, 470, 540, 580, 690, 1100, 1200, 1380],
+              data: data?.map((e) => e?.totalRoute),
             },
           ]}
           type="bar"

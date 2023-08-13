@@ -39,16 +39,16 @@ const TripTypesDonutCharts = ({ insightData = {} }) => {
   const [tripLocaleSwitch, setTripLocaleSwitch] = useState(1);
 
   const TRIP_TYPE_CHART_DATA = [
-    insightData[tripTypeSwitch === 1 ? "oneWayTicket" : "oneWayGMV"],
-    insightData[tripTypeSwitch === 1 ? "roundTripTicket" : "roundTripGMV"],
-    insightData[tripTypeSwitch === 1 ? "multiCityTicket" : "multiCityGMV"],
+    insightData[tripTypeSwitch === 1 ? "oneWayTicket" : "oneWayGMV"] ?? 0,
+    insightData[tripTypeSwitch === 1 ? "roundTripTicket" : "roundTripGMV"] ?? 0,
+    insightData[tripTypeSwitch === 1 ? "multiCityTicket" : "multiCityGMV"] ?? 0,
   ];
 
   const TRIP_LOCALE_CHART_DATA = [
-    insightData[tripLocaleSwitch === 1 ? "domesticTicket" : "domesticGMV"],
+    insightData[tripLocaleSwitch === 1 ? "domesticTicket" : "domesticGMV"] ?? 0,
     insightData[
       tripLocaleSwitch === 1 ? "internationalTicket" : "internationalGMV"
-    ],
+    ] ?? 0,
   ];
 
   return (

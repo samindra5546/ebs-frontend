@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import React from "react";
 import ReactApexChart from "react-apexcharts";
 import { Card } from "react-bootstrap";
@@ -19,17 +20,6 @@ const TOP_AIRLINE_CHART_OPTIONS = {
   dataLabels: {
     enabled: false,
   },
-  xaxis: {
-    type: "datetime",
-    categories: [
-      "01/01/2011 GMT",
-      "01/02/2011 GMT",
-      "01/03/2011 GMT",
-      "01/04/2011 GMT",
-      "01/05/2011 GMT",
-      "01/06/2011 GMT",
-    ],
-  },
   legend: {
     position: "bottom",
     offsetX: -10,
@@ -40,7 +30,23 @@ const TOP_AIRLINE_CHART_OPTIONS = {
   },
 };
 
-const TopAirlinesBarChart = () => {
+const TopAirlinesBarChart = ({ filterDateFrom, today }) => {
+  const { data: { data = [] } = {} } = useQuery([
+    `/api/Dashboard/GetDashboardTopAirlineInfo?FromDate=${
+      filterDateFrom || today
+    }&ToDate=${today}`,
+  ]);
+
+  const domesticTicketData = {
+    name: "Domestic",
+    data: data?.map((e) => e?.domesticTicket),
+  };
+
+  const internationalTicketData = {
+    name: "International",
+    data: data?.map((e) => e?.internationalTicket),
+  };
+
   return (
     <Card>
       <Card.Title className="text-center fw-bold fs-4 mt-2">
@@ -48,17 +54,13 @@ const TopAirlinesBarChart = () => {
       </Card.Title>
       <Card.Body>
         <ReactApexChart
-          options={TOP_AIRLINE_CHART_OPTIONS}
-          series={[
-            {
-              name: "PRODUCT A",
-              data: [44, 55, 41, 67, 22, 43],
+          options={{
+            ...TOP_AIRLINE_CHART_OPTIONS,
+            xaxis: {
+              categories: data?.map((e) => e?.airlineCode),
             },
-            {
-              name: "PRODUCT B",
-              data: [13, 23, 20, 8, 13, 27],
-            },
-          ]}
+          }}
+          series={[domesticTicketData, internationalTicketData]}
           type="bar"
           height={400}
         />
