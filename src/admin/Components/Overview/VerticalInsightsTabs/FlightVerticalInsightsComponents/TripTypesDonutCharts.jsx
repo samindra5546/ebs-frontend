@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import ReactApexChart from "react-apexcharts";
 import { Card } from "react-bootstrap";
 import DataTypeSwitcherBtn from "./DataTypeSwitcherBtn";
@@ -34,7 +34,23 @@ const CHART_OPTIONS = {
   },
 };
 
-const TripTypesDonutCharts = () => {
+const TripTypesDonutCharts = ({ insightData = {} }) => {
+  const [tripTypeSwitch, setTripTypeSwitch] = useState(1);
+  const [tripLocaleSwitch, setTripLocaleSwitch] = useState(1);
+
+  const TRIP_TYPE_CHART_DATA = [
+    insightData[tripTypeSwitch === 1 ? "oneWayTicket" : "oneWayGMV"],
+    insightData[tripTypeSwitch === 1 ? "roundTripTicket" : "roundTripGMV"],
+    insightData[tripTypeSwitch === 1 ? "multiCityTicket" : "multiCityGMV"],
+  ];
+
+  const TRIP_LOCALE_CHART_DATA = [
+    insightData[tripLocaleSwitch === 1 ? "domesticTicket" : "domesticGMV"],
+    insightData[
+      tripLocaleSwitch === 1 ? "internationalTicket" : "internationalGMV"
+    ],
+  ];
+
   return (
     <Card>
       <Card.Title className="text-center fw-bold fs-4 mt-2">
@@ -52,24 +68,33 @@ const TripTypesDonutCharts = () => {
                 ...CHART_OPTIONS,
                 labels: ["One Way", "Round Trip", "Multi-City"],
               }}
-              series={[44, 55, 41]}
+              series={TRIP_TYPE_CHART_DATA}
               type="donut"
             />
+
             <div className="switcher-position">
-              <DataTypeSwitcherBtn />
+              <DataTypeSwitcherBtn
+                value={tripTypeSwitch}
+                onChange={setTripTypeSwitch}
+              />
             </div>
           </div>
+
           <div className="col-2 d-flex  flex-column align-items-stretch">
             <ReactApexChart
               options={{
                 ...CHART_OPTIONS,
                 labels: ["Domestic", "International"],
               }}
-              series={[44, 55]}
+              series={TRIP_LOCALE_CHART_DATA}
               type="donut"
             />
+
             <div className="switcher-position">
-              <DataTypeSwitcherBtn />
+              <DataTypeSwitcherBtn
+                value={tripLocaleSwitch}
+                onChange={setTripLocaleSwitch}
+              />
             </div>
           </div>
         </div>

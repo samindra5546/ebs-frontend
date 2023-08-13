@@ -1,4 +1,6 @@
-import React from "react";
+import { useQuery } from "@tanstack/react-query";
+import moment from "moment";
+import React, { useState } from "react";
 import OverviewHeaderWithRange from "../Shared/OverviewHeaderWithRange";
 import FlightTransactionStatCards from "./FlightVerticalInsightsComponents/FlightTransactionStatCards";
 import TopAirlinesBarChart from "./FlightVerticalInsightsComponents/TopAirlinesBarChart";
@@ -8,19 +10,32 @@ import TransactionSummaryOverviewTable from "./FlightVerticalInsightsComponents/
 import TripTypesDonutCharts from "./FlightVerticalInsightsComponents/TripTypesDonutCharts";
 
 const FlightVerticalInsights = () => {
+  const today = moment().format("YYYY-MM-DD");
+  const [filterDateFrom, setFilterDateFrom] = useState(
+    moment().format("YYYY-MM-DD")
+  );
+
+  const { data: { data = {} } = {}, isLoading } = useQuery([
+    `/api/Dashboard/GetDashboardFlightVerticalInsightInfo?FromDate=${
+      filterDateFrom || today
+    }&ToDate=${today}`,
+  ]);
+
   return (
     <div id="flight-insights">
       <OverviewHeaderWithRange
         title="Vertical Insights"
         headerTitleClass="h4"
+        filterDateFrom={filterDateFrom}
+        setFilterDateFrom={setFilterDateFrom}
       />
 
       <div className="mb-3">
-        <TopFlightStatsCard />
+        <TopFlightStatsCard isLoading={isLoading} insightData={data} />
       </div>
 
       <div className="mb-3">
-        <TripTypesDonutCharts />
+        <TripTypesDonutCharts isLoading={isLoading} insightData={data} />
       </div>
 
       <div className="row pb-3">

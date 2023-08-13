@@ -1,3 +1,4 @@
+import moment from "moment";
 import React, { useState } from "react";
 import ReactApexChart from "react-apexcharts";
 import { Form } from "react-bootstrap";
@@ -72,10 +73,18 @@ const CHART_DATA_TYPES = ["Flights", "Hotels", "Tours", "Others"];
 
 const SalesConversion = () => {
   const [selectedOption, setSelectedOption] = useState(0);
+  const [filterDateFrom, setFilterDateFrom] = useState(
+    moment().format("YYYY-MM-DD")
+  );
 
   return (
     <div>
-      <OverviewHeaderWithRange title="Sales Conversion" />
+      <OverviewHeaderWithRange
+        title="Sales Conversion"
+        filterDateFrom={filterDateFrom}
+        setFilterDateFrom={setFilterDateFrom}
+      />
+
       <div className="row">
         <div id="overview-sales-chart" className="col-lg-10">
           <ReactApexChart
