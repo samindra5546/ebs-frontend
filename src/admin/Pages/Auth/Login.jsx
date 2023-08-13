@@ -37,9 +37,11 @@ const Login = () => {
   const [passwordView, setPasswordView] = useState(false);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm({
     mode: "all",
@@ -48,7 +50,7 @@ const Login = () => {
   const onSubmit = (data) => {
     mutate(data);
   };
-
+  const watchedValue = watch("password");
   const { mutate, isLoading: loginLoading } = useMutation(
     (payload) => basicAxiosInstance.post("/api/Login/user-login", payload),
     {
@@ -119,16 +121,18 @@ const Login = () => {
                           placeholder="Password"
                           {...register("password")}
                         />
-                        <div
-                          className="show-hide-password p-2"
-                          onClick={() => setPasswordView(!passwordView)}
-                        >
-                          {passwordView ? (
-                            <AiFillEye className="fs-3 text-primary" />
-                          ) : (
-                            <AiFillEyeInvisible className="fs-3 text-primary" />
-                          )}
-                        </div>
+                        {Boolean(watchedValue) && (
+                          <div
+                            className="show-hide-password p-2"
+                            onClick={() => setPasswordView(!passwordView)}
+                          >
+                            {passwordView ? (
+                              <AiFillEye className="fs-3 text-primary" />
+                            ) : (
+                              <AiFillEyeInvisible className="fs-3 text-primary" />
+                            )}
+                          </div>
+                        )}
                       </div>
                       <p className="text-danger">{errors.password?.message}</p>
                     </div>
