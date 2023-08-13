@@ -15,29 +15,29 @@ const FlightVerticalInsights = () => {
         headerTitleClass="h4"
       />
 
-      <TopFlightStatsCard />
+      <div className="mb-3">
+        <TopFlightStatsCard />
+      </div>
 
-      <div className="overview-stats-card">
+      <div className="mb-3">
         <TripTypesDonutCharts />
       </div>
 
-      <div className="overview-stats-card">
-        <div className="row">
-          <div className="col-md-3 ">
-            <FlightTransactionStatCards />
-          </div>
+      <div className="row pb-3">
+        <div className="col-md-3 ">
+          <FlightTransactionStatCards />
+        </div>
 
-          <div className="col-md-9">
-            <div className="row gy-2">
-              <div className="col-md-6">
-                <TopAirlinesBarChart />
-              </div>
-              <div className="col-md-6">
-                <TopRoutesBarChart />
-              </div>
-              <div className="col-md-12">
-                <TransactionSummaryOverviewTable />
-              </div>
+        <div className="col-md-9">
+          <div className="row gy-2">
+            <div className="col-md-6">
+              <TopAirlinesBarChart />
+            </div>
+            <div className="col-md-6">
+              <TopRoutesBarChart />
+            </div>
+            <div className="col-md-12">
+              <TransactionSummaryOverviewTable />
             </div>
           </div>
         </div>

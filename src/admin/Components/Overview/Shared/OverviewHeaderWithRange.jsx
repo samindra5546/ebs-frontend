@@ -1,7 +1,11 @@
+import { useState } from "react";
+
 const OverviewHeaderWithRange = ({
   title = "Overview",
   headerTitleClass = "",
 }) => {
+  const [selected, setSelected] = useState("today");
+
   return (
     <div className="d-flex justify-content-between align-items-center mb-3 overview-header-section">
       <div>
@@ -9,13 +13,28 @@ const OverviewHeaderWithRange = ({
       </div>
       <div>
         <div className="d-flex align-items-center gap-1">
-          <button className="btn btn-outline-secondary overview-range-btn">
+          <button
+            className={`btn overview-range-btn ${
+              selected === "today" ? "btn-primary" : "btn-outline-primary"
+            }`}
+            onClick={() => setSelected("today")}
+          >
             Today
           </button>
-          <button className="btn btn-outline-secondary overview-range-btn">
+          <button
+            className={`btn overview-range-btn ${
+              selected === "thisWeek" ? "btn-primary" : "btn-outline-primary"
+            }`}
+            onClick={() => setSelected("thisWeek")}
+          >
             This Week
           </button>
-          <button className="btn btn-outline-secondary overview-range-btn">
+          <button
+            className={`btn overview-range-btn ${
+              selected === "thisMonth" ? "btn-primary" : "btn-outline-primary"
+            }`}
+            onClick={() => setSelected("thisMonth")}
+          >
             This Month
           </button>
         </div>

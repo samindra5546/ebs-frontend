@@ -12,13 +12,12 @@ const TOP_AIRLINE_CHART_OPTIONS = {
   },
   plotOptions: {
     bar: {
+      borderRadius: 4,
       horizontal: false,
-      dataLabels: {
-        total: {
-          enabled: false,
-        },
-      },
     },
+  },
+  dataLabels: {
+    enabled: false,
   },
   xaxis: {
     type: "datetime",
@@ -37,7 +36,7 @@ const TOP_AIRLINE_CHART_OPTIONS = {
     offsetY: 8,
   },
   fill: {
-    opacity: 1,
+    opacity: 0.9,
   },
 };
 

@@ -10,18 +10,10 @@ const VerticalInsights = () => {
           <FlightVerticalInsights />
         </div>
       </Tab>
-      <Tab eventKey="hotels" title="Hotels" disabled>
-        <div className="overview-section-card"></div>
-      </Tab>
-      <Tab eventKey="tours" title="Tours" disabled>
-        <div className="overview-section-card"></div>
-      </Tab>
-      <Tab eventKey="visa" title="Visa" disabled>
-        <div className="overview-section-card"></div>
-      </Tab>
-      <Tab eventKey="others" title="Others" disabled>
-        <div className="overview-section-card"></div>
-      </Tab>
+      <Tab eventKey="hotels" title="Hotels" disabled></Tab>
+      <Tab eventKey="tours" title="Tours" disabled></Tab>
+      <Tab eventKey="visa" title="Visa" disabled></Tab>
+      <Tab eventKey="others" title="Others" disabled></Tab>
     </Tabs>
   );
 };

@@ -5,6 +5,9 @@ import { Card } from "react-bootstrap";
 const TOP_ROUTES_CHART_OPTIONS = {
   chart: {
     type: "bar",
+    toolbar: {
+      show: false,
+    },
   },
   plotOptions: {
     bar: {
@@ -17,16 +20,16 @@ const TOP_ROUTES_CHART_OPTIONS = {
   },
   xaxis: {
     categories: [
-      "South Korea",
-      "Canada",
-      "United Kingdom",
-      "Netherlands",
-      "Italy",
-      "France",
-      "Japan",
-      "United States",
-      "China",
-      "Germany",
+      "CXB-DAC",
+      "DAC-CXB",
+      "DAC-CXB",
+      "DAC-ZYL",
+      "CGP-DAC",
+      "DAC-CPG",
+      "DAC-CXB",
+      "DAC-BKK",
+      "DAC-LHR",
+      "DAC-LIS",
     ],
   },
 };

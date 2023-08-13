@@ -42,8 +42,11 @@ const TripTypesDonutCharts = () => {
       </Card.Title>
 
       <Card.Body>
-        <div className="row justify-content-around pb-3" id="trip-types-chart">
-          <div className="col-2 d-flex flex-column align-items-center">
+        <div
+          className="row justify-content-around pb-3"
+          id="trip-types-donut-chart"
+        >
+          <div className="col-2 d-flex flex-column align-items-stretch">
             <ReactApexChart
               options={{
                 ...CHART_OPTIONS,
@@ -52,9 +55,11 @@ const TripTypesDonutCharts = () => {
               series={[44, 55, 41]}
               type="donut"
             />
-            <DataTypeSwitcherBtn />
+            <div className="switcher-position">
+              <DataTypeSwitcherBtn />
+            </div>
           </div>
-          <div className="col-2 d-flex  flex-column align-items-center">
+          <div className="col-2 d-flex  flex-column align-items-stretch">
             <ReactApexChart
               options={{
                 ...CHART_OPTIONS,
@@ -63,7 +68,9 @@ const TripTypesDonutCharts = () => {
               series={[44, 55]}
               type="donut"
             />
-            <DataTypeSwitcherBtn />
+            <div className="switcher-position">
+              <DataTypeSwitcherBtn />
+            </div>
           </div>
         </div>
       </Card.Body>

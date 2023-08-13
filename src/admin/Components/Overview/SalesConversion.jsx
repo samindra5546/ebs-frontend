@@ -5,12 +5,16 @@ import OverviewHeaderWithRange from "./Shared/OverviewHeaderWithRange";
 
 const series = [
   {
-    name: "series1",
+    name: "Search",
     data: [31, 40, 28, 51, 42, 109, 100],
   },
   {
-    name: "series2",
+    name: "Book",
     data: [11, 32, 45, 32, 34, 52, 41],
+  },
+  {
+    name: "Sale",
+    data: [78, 81, 80, 45, 34, 12, 40],
   },
 ];
 
@@ -64,6 +68,8 @@ const options = {
   },
 };
 
+const CHART_DATA_TYPES = ["Flights", "Hotels", "Tours", "Others"];
+
 const SalesConversion = () => {
   const [selectedOption, setSelectedOption] = useState(0);
 
@@ -82,14 +88,14 @@ const SalesConversion = () => {
 
         <div className="col-lg-2">
           <Form className="d-flex flex-column justify-content-center h-100 gap-2">
-            {new Array(5).fill(0).map((_, i) => (
+            {CHART_DATA_TYPES.map((title, i) => (
               <Form.Check
                 checked={selectedOption === i}
                 onChange={() => setSelectedOption(i)}
                 key={`default-${i}`}
                 type={"radio"}
                 id={`default-${i}`}
-                label={`Type ${i}`}
+                label={title}
               />
             ))}
           </Form>
