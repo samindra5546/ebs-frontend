@@ -21,6 +21,9 @@
     .card-body {
       padding: 0 !important;
       margin: 0 !important;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
 
       .card-text {
         margin: 0;
@@ -110,14 +113,21 @@
         margin: 0;
       }
     }
+
+    #top-transaction-stats-container {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+
+      .overview-stats-card {
+        flex-grow: 1;
+      }
+    }
   }
 
   #trip-types-chart {
-    // .apexcharts-legend {
-    //   height: 100%;
-    //   justify-content: center;
-    // }
-
     .trip-type-chart-data-switch {
       margin-top: 40px;
       margin-left: 28%;
