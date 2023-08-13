@@ -8,7 +8,7 @@ const OverviewStatsCardCompact = ({ title = "Stats", totalValue = "" }) => {
         <Card.Title className="text-center fw-bold fs-4">{title}</Card.Title>
 
         <Card.Text className="text-center">
-          <p className="h5">{totalValue}</p>
+          <span className="h5">{totalValue}</span>
         </Card.Text>
       </Card.Body>
     </Card>

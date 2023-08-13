@@ -17,6 +17,13 @@
     border-radius: 0.75rem;
   }
 
+  .overview-stats-card {
+    .placeholder {
+      min-width: 120px;
+      border-radius: 3px;
+    }
+  }
+
   #overview-sales-chart {
     .apexcharts-legend-marker {
       margin-right: 8px;
@@ -145,7 +152,6 @@
 
       .card-text {
         margin: 0;
-        height: 20px;
       }
     }
 
