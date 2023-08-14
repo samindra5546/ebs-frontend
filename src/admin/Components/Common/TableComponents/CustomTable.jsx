@@ -1,19 +1,49 @@
-import React from "react";
+import React, { Fragment, useCallback } from "react";
 import { Table } from "react-bootstrap";
+import { convertToTitleCase } from "../../../utils/helperUtils";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 
 const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
+  const renderHeader = useCallback(
+    (
+      { headerClasses = "text-capitalize", headerName = "", field = "" },
+      index
+    ) => (
+      <th key={index} scope="col" className={`${headerClasses}`}>
+        {headerName || convertToTitleCase(field)}
+      </th>
+    ),
+    [columns]
+  );
+
+  const renderColumn = useCallback(
+    (
+      {
+        field = "",
+        bodyClasses = "text-capitalize",
+        renderCell = ({ value = "" }) => <Fragment>{value}</Fragment>,
+      },
+      index,
+      item
+    ) => {
+      return (
+        <td key={index} className={`${bodyClasses}`}>
+          {renderCell({
+            index,
+            row: item,
+            value: item[field] ?? "",
+          })}
+        </td>
+      );
+    },
+    [data]
+  );
+
   return (
     <Table responsive className="primary-table-bordered table-bordered">
       <thead className="thead-primary">
-        <tr>
-          {columns.map((column, index) => (
-            <th key={index} scope="col">
-              {column.label}
-            </th>
-          ))}
-        </tr>
+        <tr>{columns.map(renderHeader)}</tr>
       </thead>
 
       {tableLoading ? (
@@ -25,9 +55,7 @@ const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
           ) : (
             data?.map((item, idx) => (
               <tr key={idx}>
-                {columns.map((column, index) => (
-                  <td key={index}>{item[column.name]}</td>
-                ))}
+                {columns.map((col) => renderColumn(col, idx, item))}
               </tr>
             ))
           )}
@@ -38,3 +66,21 @@ const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
 };
 
 export default CustomTable;
+
+/**
+ * Example of how to structure the 'columns' array when using the 'CustomTable' component.
+ * Each column object should have the following properties:
+ *   - headerClasses (string, optional): CSS classes for the header cell.
+ *   - headerName (string, optional): Text to display in the header cell.
+ *   - field (string): Field name associated with the column, should match the property name in the 'data' array.
+ *   - bodyClasses (string, optional): CSS classes for the body cell.
+ *   - renderCell (function, optional): Function to render the cell content. It receives an object with the 'row' and 'value' properties.
+ *
+ * const columns = [
+ *   {
+ *     headerName: "Name",
+ *     field: "name",
+ *     // ... other optional properties
+ *   },
+ * ];
+ */
