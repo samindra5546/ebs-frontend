@@ -1,6 +1,24 @@
+import { calcLength } from "framer-motion";
 import { useReducer } from "react";
 
 const splitTicketHelperLogic = () => {
+  const initalPayloadState = {
+    table_data: {
+      0: [
+        {
+          isOriginal: false,
+          supplierPnr: "",
+          arilinePrn: "",
+          nextAction: "",
+          subTotal: "",
+          couponOffer: "",
+          grandTotal: "",
+          passengers: [],
+        },
+      ],
+    },
+    split_size: 2,
+  };
   const initialState = {
     tableData: {
       0: [],
@@ -57,6 +75,20 @@ const splitTicketHelperLogic = () => {
             ...state.tableData,
             [action.payload.targetTable]: newTargetTable,
             [action.payload.sourceTable]: newSourceTable,
+          },
+        };
+
+      case "UPDATE_TABLE_ELEMENT":
+        const targetTable = state.tableData[action.payload.index];
+        const element = targetTable.find(
+          (item) => item.id === action.payload.id
+        );
+        element[action.payload.target] = action.payload.value;
+        return {
+          ...state,
+          tableData: {
+            ...state.tableData,
+            [action.payload.index]: targetTable,
           },
         };
 
