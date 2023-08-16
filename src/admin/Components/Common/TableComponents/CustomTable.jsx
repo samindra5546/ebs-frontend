@@ -10,7 +10,11 @@ const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
       { headerClasses = "text-capitalize", headerName = "", field = "" },
       index
     ) => (
-      <th key={index} scope="col" className={`${headerClasses}`}>
+      <th
+        key={`table-header-cell-for-${field}-${index}`}
+        scope="col"
+        className={`${headerClasses}`}
+      >
         {headerName || convertToTitleCase(field)}
       </th>
     ),
@@ -28,7 +32,10 @@ const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
       item
     ) => {
       return (
-        <td key={index} className={`${bodyClasses}`}>
+        <td
+          key={`table-body-cell-for${field}-${index}`}
+          className={`${bodyClasses}`}
+        >
           {renderCell({
             index,
             row: item,
@@ -54,7 +61,7 @@ const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
             <TableEmptyMessage />
           ) : (
             data?.map((item, idx) => (
-              <tr key={idx}>
+              <tr key={`table-body-row-${idx}`}>
                 {columns.map((col) => renderColumn(col, idx, item))}
               </tr>
             ))
