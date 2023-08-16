@@ -21,6 +21,9 @@ const CancelledTickets = lazy(() =>
     "./admin/Components/BookingAndTicket/CancelledTickets/CancelledTickets"
   )
 );
+const InvalidTickets = lazy(() =>
+  import("./admin/Components/BookingAndTicket/InvalidTickets/InvalidTickets")
+);
 const ReIssuedTickets = lazy(() =>
   import("./admin/Components/BookingAndTicket/ReIssuedTickets/ReIssuedTickets")
 );
@@ -339,6 +342,10 @@ const MainApp = () => {
             {
               path: "reissued-tickets",
               element: <ReIssuedTickets />,
+            },
+            {
+              path: "invalid-tickets",
+              element: <InvalidTickets />,
             },
             {
               path: "*",
