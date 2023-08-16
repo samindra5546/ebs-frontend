@@ -84,6 +84,7 @@ const SplitTicket = () => {
   const [splitTicketSize, setSplitTicketSize] = useState(0);
 
   const { ticketsState, splitTicketdispatch } = splitTicketHelper();
+  console.log(ticketsState);
 
   //split ticket schema
   const schema = yup

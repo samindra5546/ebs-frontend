@@ -7,7 +7,6 @@ const SplitTicketItem = ({ table_index, dispatch, state }) => {
     { id: 2, name: "Re-issue" },
     { id: 3, name: "Refund" },
   ];
-  console.log(state?.table_data[table_index]?.passengers ?? []);
 
   return (
     <div className="col-lg-12">

@@ -5,7 +5,7 @@ import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
 
 const SplitTicketSingleTable = ({
   data,
-  dataLoading,
+  dataLoading = false,
   table_index,
   dispatch,
   state,
@@ -32,8 +32,8 @@ const SplitTicketSingleTable = ({
           <th scope="col" className="w-50">
             Contact Number
           </th>
-          <th scope="col" className="w-50">
-            Email{" "}
+          <th scope="col" className="w-50" style={{ width: "70%" }}>
+            Email Address{" "}
           </th>
           <th scope="col" className="w-50">
             Base Fare(BDT)
@@ -53,11 +53,11 @@ const SplitTicketSingleTable = ({
         </tr>
       </thead>
 
-      {dataLoading ? (
+      {Boolean(dataLoading) ? (
         <TableLoaderSkeleton rowCount={5} />
       ) : (
         <tbody>
-          {data === {} ? (
+          {Boolean(data == {}) ? (
             <TableEmptyMessage />
           ) : (
             data?.passengers?.map((item, idx) => {
@@ -86,48 +86,46 @@ const SplitTicketSingleTable = ({
                   <td>{passportNumber}</td>
                   <td>{passportExpiry}</td>
                   <td>
-                    {Boolean(contactNumber) ? (
-                      contactNumber
-                    ) : (
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="contact"
-                        onBlur={(e) => {
-                          dispatch({
-                            type: "UPDATE_TABLE_ELEMENT",
-                            payload: {
-                              id: id,
-                              index: table_index,
-                              target: "contactNumber",
-                              value: e.target.value,
-                            },
-                          });
-                        }}
-                      />
-                    )}
+                    <input
+                      type="number"
+                      className="form-control"
+                      placeholder="contact"
+                      defaultValue={contactNumber}
+                      title={contactNumber}
+                      disabled={primaryTraveler}
+                      onBlur={(e) => {
+                        dispatch({
+                          type: "UPDATE_TABLE_ELEMENT",
+                          payload: {
+                            id: id,
+                            table_index: table_index,
+                            target_field: "contactNumber",
+                            value: e.target.value,
+                          },
+                        });
+                      }}
+                    />
                   </td>
                   <td>
-                    {Boolean(email) ? (
-                      email
-                    ) : (
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="email"
-                        onBlur={(e) => {
-                          dispatch({
-                            type: "UPDATE_TABLE_ELEMENT",
-                            payload: {
-                              id: id,
-                              index: table_index,
-                              target: "email",
-                              value: e.target.value,
-                            },
-                          });
-                        }}
-                      />
-                    )}
+                    <input
+                      type="email"
+                      className="form-control"
+                      placeholder="email"
+                      defaultValue={email}
+                      disabled={primaryTraveler}
+                      title={email}
+                      onBlur={(e) => {
+                        dispatch({
+                          type: "UPDATE_TABLE_ELEMENT",
+                          payload: {
+                            id: id,
+                            table_index: table_index,
+                            target_field: "email",
+                            value: e.target.value,
+                          },
+                        });
+                      }}
+                    />
                   </td>
 
                   <td>{baseFare}</td>

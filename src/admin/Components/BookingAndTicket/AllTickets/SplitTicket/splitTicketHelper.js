@@ -20,11 +20,14 @@ const splitTicketHelper = () => {
   //   reducer
   const splitTicketReducer = (state = initialState, action) => {
     switch (action.type) {
+      // split size action
       case "SET_SPLIT_SIZE":
         return {
           ...state,
           split_size: action.payload.splitSize,
         };
+
+      // init action for intial table
       case "INIT":
         const passengersList = action.payload.data.passengers;
         const subTotal = passengersList
@@ -36,7 +39,7 @@ const splitTicketHelper = () => {
         return {
           ...state,
           table_data: {
-            ...state.table_data,
+            // ...state.table_data,
             [action.payload.table_index]: {
               ...state.table_data[action.payload.table_index],
               isOriginal: isOriginal,
@@ -48,6 +51,7 @@ const splitTicketHelper = () => {
           },
         };
 
+      //This action will shifting table item to other table
       case "SHIFT_TABLE_ELEMENT":
         // selected element
         const targetElement = state.table_data[
@@ -92,6 +96,27 @@ const splitTicketHelper = () => {
           },
         };
 
+      //UPDATE table element action
+      case "UPDATE_TABLE_ELEMENT":
+        const item_id = action.payload.id;
+        const field = action.payload.target_field;
+        const value = action.payload.value;
+        const table_index = action.payload.table_index;
+        const foundElement = state.table_data[table_index]?.passengers?.find(
+          (item) => item.id === item_id
+        );
+        foundElement[field] = value;
+        return {
+          ...state,
+          table_data: {
+            ...state.table_data,
+            [action.payload.table_index]: {
+              ...state.table_data[action.payload.table_index],
+            },
+          },
+        };
+
+      // ticket status set action
       case "SET_NEXT_ACTION":
         return {
           ...state,
@@ -103,6 +128,8 @@ const splitTicketHelper = () => {
             },
           },
         };
+
+      // supplier pnr action
       case "SET_SUPPLIER_PNR":
         return {
           ...state,
@@ -114,6 +141,8 @@ const splitTicketHelper = () => {
             },
           },
         };
+
+      // airline pnr action
       case "SET_AIRLINE_PNR":
         return {
           ...state,
@@ -130,7 +159,7 @@ const splitTicketHelper = () => {
     }
   };
 
-  //hook
+  //Reducer hook
   const [tickets, dispatch] = useReducer(splitTicketReducer, initialState);
 
   return {
