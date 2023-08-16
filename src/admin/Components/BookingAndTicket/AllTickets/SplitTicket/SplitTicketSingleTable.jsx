@@ -20,14 +20,15 @@ const SplitTicketSingleTable = ({
           <th scope="col" className="w-50">
             Name
           </th>
-          <th scope="col" className="w-50">
+          <th scope="col" className="w-25">
             Type
           </th>
           <th scope="col" className="w-50">
-            Passport Number
+            Passport
+            <br /> Number
           </th>
           <th scope="col" className="w-50">
-            Passport Expiry
+            Passport <br /> Expiry
           </th>
           <th scope="col" className="w-50">
             Contact Number
@@ -36,16 +37,20 @@ const SplitTicketSingleTable = ({
             Email Address{" "}
           </th>
           <th scope="col" className="w-50">
-            Base Fare(BDT)
+            Base
+            <br /> Fare(BDT)
           </th>
           <th scope="col" className="w-50">
             Tax(BDT)
           </th>
           <th scope="col" className="w-50">
-            Add-Ons(BDT)
+            Add-Ons
+            <br />
+            (BDT)
           </th>
           <th scope="col" className="w-50">
-            Total Fare(BDT)
+            Total <br />
+            Fare(BDT)
           </th>
           <th scope="col" className="text-center w-50">
             Action

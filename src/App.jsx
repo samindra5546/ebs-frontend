@@ -15,6 +15,7 @@ import MainOutlets from "./admin/Outlets/MainOutlets";
 import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
 import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
+import FailedAutoTickets from "./admin/Components/ActionCenter/FailedAutoTickets/FailedAutoTickets";
 
 const DynamicMarkup = lazy(() =>
   import("./admin/Components/Markup/DynamicMarkup/DynamicMarkup")
@@ -314,6 +315,10 @@ const MainApp = () => {
             {
               path: "invoice-registry",
               element: <InvoiceRegistry />,
+            },
+            {
+              path: "failed-auto-tickets",
+              element: <FailedAutoTickets />,
             },
             {
               path: "*",
