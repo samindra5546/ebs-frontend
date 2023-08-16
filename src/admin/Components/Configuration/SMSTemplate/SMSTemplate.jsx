@@ -155,6 +155,7 @@ const SMSTemplate = () => {
   const handleCopy = async (text) => {
     try {
       const textToCopy = text;
+      await navigator.clipboard.writeText(textToCopy);
       setSMSFormatVal(textToCopy);
       let messageVal = getValues("message");
       let modiString = messageVal + textToCopy;
@@ -265,6 +266,22 @@ const SMSTemplate = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
+                          <div className="pb-3">
+                            {" "}
+                            Format:
+                            {notificationOptionData?.map(
+                              ({ name = "", id = "" }) => (
+                                <span
+                                  key={id}
+                                  className="text-primary m-1 inline-block"
+                                  role="button"
+                                  onClick={() => handleCopy(name)}
+                                >
+                                  {name},
+                                </span>
+                              )
+                            )}
+                          </div>
                           <textarea
                             className="form-txtarea form-control  no-resize"
                             id="val-message"
@@ -279,7 +296,7 @@ const SMSTemplate = () => {
                             </p>
                           )}
                         </div>
-                        <div className="col-lg-2">
+                        {/* <div className="col-lg-2">
                           <select
                             className="form-select"
                             id="val-receiverId"
@@ -297,7 +314,7 @@ const SMSTemplate = () => {
                               )
                             )}
                           </select>
-                        </div>
+                        </div> */}
                       </div>
 
                       {/* action buttons */}
