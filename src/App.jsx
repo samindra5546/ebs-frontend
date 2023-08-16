@@ -16,6 +16,11 @@ import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
 import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
 
+const AutoIssuedTickets = lazy(() =>
+  import(
+    "./admin/Components/BookingAndTicket/AutoIssuedTickets/AutoIssuedTickets"
+  )
+);
 const DynamicMarkup = lazy(() =>
   import("./admin/Components/Markup/DynamicMarkup/DynamicMarkup")
 );
@@ -314,6 +319,10 @@ const MainApp = () => {
             {
               path: "invoice-registry",
               element: <InvoiceRegistry />,
+            },
+            {
+              path: "auto-issued-tickets",
+              element: <AutoIssuedTickets />,
             },
             {
               path: "*",
