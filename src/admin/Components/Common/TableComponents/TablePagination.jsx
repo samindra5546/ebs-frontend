@@ -1,14 +1,11 @@
 import React from "react";
 import { MdNavigateBefore, MdNavigateNext } from "react-icons/md";
 import ReactPaginate from "react-paginate";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 
-const TablePagination = ({
-  page = 1,
-  size = 10,
-  setPage = () => {},
-  setSize = () => {},
-  totalPages = null,
-}) => {
+const TablePagination = ({ totalPages = null }) => {
+  const { page, size, setPage, setSize } = useUrlPagination();
+
   return (
     <div className="d-flex gap-2 justify-content-between align-items-center">
       <div>
@@ -27,22 +24,24 @@ const TablePagination = ({
       </div>
 
       <div className="react__pagination">
-        <ReactPaginate
-          activeClassName={"item active-pagination"}
-          breakClassName={"item break-me "}
-          breakLabel="..."
-          containerClassName={"pagination"}
-          disabledClassName={"disabled-page"}
-          marginPagesDisplayed={2}
-          nextClassName={"item next"}
-          nextLabel={<MdNavigateNext size={25} />}
-          previousClassName={"item previous"}
-          previousLabel={<MdNavigateBefore size={25} />}
-          pageClassName={"item pagination-page "}
-          pageCount={totalPages ?? 0}
-          onPageChange={({ selected }) => setPage(selected + 1)}
-          //   forcePage={page - 1}
-        />
+        {!!totalPages && (
+          <ReactPaginate
+            activeClassName={"item active-pagination"}
+            breakClassName={"item break-me "}
+            breakLabel="..."
+            containerClassName={"pagination"}
+            disabledClassName={"disabled-page"}
+            marginPagesDisplayed={2}
+            nextClassName={"item next"}
+            nextLabel={<MdNavigateNext size={25} />}
+            previousClassName={"item previous"}
+            previousLabel={<MdNavigateBefore size={25} />}
+            pageClassName={"item pagination-page "}
+            pageCount={totalPages ?? 0}
+            onPageChange={({ selected }) => setPage(selected + 1)}
+            forcePage={page - 1}
+          />
+        )}
       </div>
     </div>
   );
