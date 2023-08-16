@@ -4,7 +4,7 @@ const useUrlPagination = () => {
   const [queryParams, setQueryParams] = useSearchParams();
   const page = parseInt(queryParams.get("page")) || 1;
   const size = parseInt(queryParams.get("size")) || 10;
-  const search = queryParams.get("search") || "";
+  const searchParam = queryParams.get("search") || "";
 
   const setPage = (page) => {
     setQueryParams((params) => {
@@ -32,7 +32,7 @@ const useUrlPagination = () => {
   return {
     page,
     size,
-    search,
+    searchParam,
     setPage,
     setSize,
     setSearch,

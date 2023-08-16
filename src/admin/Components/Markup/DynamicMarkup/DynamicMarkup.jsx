@@ -124,13 +124,12 @@ const dynamicMarkupSchema = yup.object().shape({
 });
 
 const DynamicMarkup = () => {
-  const [searchParam, setSearchParam] = useState("");
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
   const [markupForUpdateId, setMarkupForUpdateId] = useState(null);
 
   // page and size for pagination
-  const { page, size, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
 
   const [activeFields, setActiveFields] = useState({});
 
@@ -364,12 +363,7 @@ const DynamicMarkup = () => {
         <div className="card">
           <div className="card-header d-flex justify-content-between gap-2">
             <h4 className="card-title col-lg-8">Dynamic Markup List</h4>
-            <TableSearchBar
-              searchRef={searchRef}
-              searchParam={searchParam}
-              setSearchParam={setSearchParam}
-              setPage={setPage}
-            />
+            <TableSearchBar />
           </div>
           <div className="card-body">
             <DynamicMarkupTable

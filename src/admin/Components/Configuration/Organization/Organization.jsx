@@ -18,8 +18,7 @@ const Organization = () => {
   const inputFormRef = useRef(null);
 
   // getting organization data
-  const { page, size, setPage, setSize } = useUrlPagination();
-  const [searchParam, setSearchParam] = useState("");
+  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
   const [singleOrganization, setSingleOrganization] = useState("");
 
   const {
@@ -225,12 +224,7 @@ const Organization = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Organizations List</h4>
-              <TableSearchBar
-                searchRef={searchRef}
-                searchParam={searchParam}
-                setSearchParam={setSearchParam}
-                setPage={setPage}
-              />
+              <TableSearchBar />
             </div>
             <div className="card-body">
               <OrganizationTable

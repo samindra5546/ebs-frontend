@@ -38,7 +38,7 @@ const Airlines = () => {
   // airline state
   const [airlineUpdate, setAirlineUpdate] = useState({});
   // pagination state
-  const { page, size, setPage, search } = useUrlPagination();
+  const { page, size, setPage, searchParam } = useUrlPagination();
 
   // Airline submit form
   const {
@@ -62,7 +62,9 @@ const Airlines = () => {
     isLoading: allAirlinesLoading,
     refetch,
   } = useQuery(
-    [`/api/Airline/GetAll?Name=${search}&PageNumber=${page}&PageSize=${size}`],
+    [
+      `/api/Airline/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+    ],
     {
       onSuccess: ({ data = {} }) => {
         // Go one page back

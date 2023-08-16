@@ -13,8 +13,7 @@ import NotificationsTable from "./PushNotificationTable";
 const Notifications = () => {
   const searchRef = useRef(null);
 
-  const { page, size, setPage, setSize } = useUrlPagination();
-  const [searchParam, setSearchParam] = useState("");
+  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
 
   const [pushNotificationType, setPushNotificationType] = useState(1);
   const [PushNotificationStatusTypes, setPushNotificationStatusTypes] =
@@ -129,12 +128,7 @@ const Notifications = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Push Notifications List</h4>
-              <TableSearchBar
-                searchRef={searchRef}
-                searchParam={searchParam}
-                setSearchParam={setSearchParam}
-                setPage={setPage}
-              />
+              <TableSearchBar />
             </div>
             <div className="card-body">
               <NotificationsTable

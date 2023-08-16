@@ -122,14 +122,13 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
 });
 
 const DynamicSupplierCommision = () => {
-  const [searchParam, setSearchParam] = useState("");
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
   const [supplierCommissionForUpdateId, setSupplierCommissionForUpdateId] =
     useState(null);
 
   // page and size for pagination
-  const { page, size, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
 
   const [activeFields, setActiveFields] = useState({});
 
@@ -386,12 +385,7 @@ const DynamicSupplierCommision = () => {
             <h4 className="card-title col-lg-8">
               Dynamic Supplier Commission List
             </h4>
-            <TableSearchBar
-              searchRef={searchRef}
-              searchParam={searchParam}
-              setSearchParam={setSearchParam}
-              setPage={setPage}
-            />
+            <TableSearchBar />
           </div>
           <div className="card-body">
             <DynamicSupplierCommisionTable

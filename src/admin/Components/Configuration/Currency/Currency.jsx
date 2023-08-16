@@ -17,8 +17,7 @@ const Currency = () => {
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const { page, size, setPage, setSize } = useUrlPagination();
-  const [searchParam, setSearchParam] = useState("");
+  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
   const [currencyUpdate, setCurrencyUpdate] = useState("");
 
   //getting currency data
@@ -374,12 +373,7 @@ const Currency = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title col-lg-8">Currency List</h4>
-              <TableSearchBar
-                searchRef={searchRef}
-                searchParam={searchParam}
-                setSearchParam={setSearchParam}
-                setPage={setPage}
-              />
+              <TableSearchBar />
             </div>
             <div className="card-body">
               <CurrencyTable

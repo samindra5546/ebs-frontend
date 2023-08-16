@@ -17,11 +17,10 @@ const Coupon = () => {
   const [couponForUpdate, setCouponForUpdate] = useState({});
 
   //   coupon code for search
-  const [searchParam, setSearchParam] = useState("");
   const searchRef = useRef(null);
 
   // page and size for pagination
-  const { page, size, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
 
   const inputFormRef = useRef(null);
 
@@ -548,12 +547,7 @@ const Coupon = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Coupons List</h4>
-              <TableSearchBar
-                searchRef={searchRef}
-                searchParam={searchParam}
-                setSearchParam={setSearchParam}
-                setPage={setPage}
-              />
+              <TableSearchBar />
             </div>
             <div className="card-body">
               <CouponTable

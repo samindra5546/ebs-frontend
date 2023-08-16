@@ -17,10 +17,8 @@ const Supplier = () => {
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const { page, size, setPage, setSize } = useUrlPagination();
-  const [searchParam, setSearchParam] = useState("");
+  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
   const [singleSupplier, setSingleSupplier] = useState({});
-  // const [isAggregator, setIsAggregator] = useState(false);
 
   //.........getting Type data.........//
   const { data: { data: feesType = [] } = {} } = useQuery([
@@ -597,14 +595,10 @@ const Supplier = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Supllier List</h4>
-              <TableSearchBar
-                searchRef={searchRef}
-                searchParam={searchParam}
-                setSearchParam={setSearchParam}
-                setPage={setPage}
-              />
+              <h4 className="card-title">Supplier List</h4>
+              <TableSearchBar />
             </div>
+
             <div className="card-body">
               <SupplierTable
                 allSupplier={allSupplier}

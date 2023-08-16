@@ -120,14 +120,13 @@ const bookingRestrictionSchema = yup.object().shape({
 });
 
 const BookingRestrictions = () => {
-  const [searchParam, setSearchParam] = useState("");
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
   const [bookingRestrictionUpdateId, setBookingRestrictionUpdateId] =
     useState(null);
 
   // page and size for pagination
-  const { page, size, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
 
   const [activeFields, setActiveFields] = useState({});
 
@@ -371,12 +370,7 @@ const BookingRestrictions = () => {
         <div className="card">
           <div className="card-header d-flex justify-content-between gap-2">
             <h4 className="card-title col-lg-8">Booking Restriction List</h4>
-            <TableSearchBar
-              searchRef={searchRef}
-              searchParam={searchParam}
-              setSearchParam={setSearchParam}
-              setPage={setPage}
-            />
+            <TableSearchBar />
           </div>
           <div className="card-body">
             <BookingRestrictionsTable

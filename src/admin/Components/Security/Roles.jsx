@@ -17,8 +17,7 @@ const Roles = () => {
   const inputFormRef = useRef(null);
 
   //getting roles data
-  const { page, size, setPage, setSize } = useUrlPagination();
-  const [searchParam, setSearchParam] = useState("");
+  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
   const [singleRole, setSingleRole] = useState({});
 
   const {
@@ -215,12 +214,7 @@ const Roles = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title ">Roles List</h4>
-              <TableSearchBar
-                searchRef={searchRef}
-                searchParam={searchParam}
-                setSearchParam={setSearchParam}
-                setPage={setPage}
-              />
+              <TableSearchBar />
             </div>
             <div className="card-body">
               <RolesTable

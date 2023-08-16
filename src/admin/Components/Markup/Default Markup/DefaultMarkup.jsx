@@ -16,9 +16,8 @@ const DefaultMarkup = () => {
   const [markUpId, setMarkUpId] = useState("");
   const inputFormRef = useRef(null);
   const searchRef = useRef(null);
-  const [searchParam, setSearchParam] = useState("");
 
-  const { page, size, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
   const [singleMarkUp, setSingleMarkUp] = useState({});
 
   //getting suppliers
@@ -405,12 +404,7 @@ const DefaultMarkup = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Default Markup List</h4>
-              <TableSearchBar
-                searchRef={searchRef}
-                searchParam={searchParam}
-                setSearchParam={setSearchParam}
-                setPage={setPage}
-              />
+              <TableSearchBar />
             </div>
             <div className="card-body">
               <DefaultMarkupTable

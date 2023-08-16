@@ -18,8 +18,7 @@ const Modules = () => {
   const inputFormRef = useRef(null);
 
   //getting modules data
-  const { page, size, setPage, setSize } = useUrlPagination();
-  const [searchParam, setSearchParam] = useState("");
+  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
   const [singleModule, setSingleModule] = useState("");
 
   const {
@@ -234,12 +233,7 @@ const Modules = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Modules List</h4>
-              <TableSearchBar
-                searchRef={searchRef}
-                searchParam={searchParam}
-                setSearchParam={setSearchParam}
-                setPage={setPage}
-              />
+              <TableSearchBar />
             </div>
             <div className="card-body">
               <ModuleTable
