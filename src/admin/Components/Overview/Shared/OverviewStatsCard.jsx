@@ -1,32 +1,74 @@
-import React from "react";
+import { useQuery } from "@tanstack/react-query";
+import moment from "moment";
+import React, { Fragment } from "react";
 import { Card } from "react-bootstrap";
+import { convertToTitleCase } from "../../../utils/helperUtils";
 
 const OverviewStatsCard = ({
   title = "Stats",
-  totalValue = "",
-  statsData = [
-    {
-      field: "Total",
-      value: "27%",
-    },
-  ],
+  titlePropertyKey = "",
+  apiEndpoint = "",
+  filterDateFrom,
 }) => {
-  return (
-    <Card className="overview-stats-card">
-      <Card.Body>
-        <Card.Title className="d-flex justify-content-between align-items-center fw-bold fs-4">
-          <span>{title}</span>
-          <span> {totalValue}</span>
-        </Card.Title>
+  const today = moment().format("YYYY-MM-DD");
 
-        {statsData.map(({ field = "", value = "" }) => {
-          return (
-            <Card.Text className="d-flex justify-content-between align-items-center">
-              <p className="text-capitalize">{field}</p>
-              <p className="h5">{value}</p>
-            </Card.Text>
-          );
-        })}
+  const { isLoading, data: { data = {} } = {} } = useQuery(
+    [
+      `${apiEndpoint}?FromDate=${filterDateFrom || today}&ToDate=${today}`,
+      filterDateFrom,
+    ],
+    {
+      enabled: !!apiEndpoint,
+    }
+  );
+
+  return (
+    <Card className="overview-stats-card placeholder-glow">
+      <Card.Title className="d-flex justify-content-between align-items-stretch fw-bold fs-4">
+        <span>{title}</span>
+        {!!titlePropertyKey && (
+          <span className={isLoading ? "placeholder" : ""}>
+            {data[titlePropertyKey]?.toLocaleString("en-IN") || ""}
+          </span>
+        )}
+      </Card.Title>
+
+      <Card.Body>
+        {isLoading ? (
+          <Fragment>
+            {new Array(3).fill(null).map((_, index) => {
+              return (
+                <Card.Text
+                  key={`placeholder-${index}`}
+                  className="d-flex justify-content-between align-items-stretch mt-2"
+                >
+                  <span className="text-capitalize placeholder"></span>
+                  <span className="h5 m-0 placeholder"></span>
+                </Card.Text>
+              );
+            })}
+          </Fragment>
+        ) : (
+          <Fragment>
+            {Object.entries(data).map(([key = "", value = ""], index) => {
+              if (key === titlePropertyKey) return null;
+
+              return (
+                <Card.Text
+                  key={index}
+                  className="d-flex justify-content-between align-items-stretch mt-1"
+                >
+                  <span className="text-capitalize">
+                    {convertToTitleCase(key)}
+                  </span>
+                  <span className="h5 m-0">
+                    {value?.toLocaleString("en-IN")}
+                  </span>
+                </Card.Text>
+              );
+            })}
+          </Fragment>
+        )}
       </Card.Body>
     </Card>
   );

@@ -1,14 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
-import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
-import Loader from "../../SharedLayouts/Loader";
+import CustomTable from "../../Common/TableComponents/CustomTable";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 
 const UserTable = ({
   allUsers,
@@ -83,120 +80,98 @@ const UserTable = ({
     }
   };
 
+  const columns = [
+    {
+      field: "id",
+      headerName: "SL",
+      headerClasses: "w-5 text-center",
+      bodyClasses: "text-center fw-bold",
+      renderCell: ({ index }) => (page - 1) * size + (index + 1),
+    },
+    {
+      field: "userName",
+      headerName: "Full Name",
+    },
+    {
+      field: "email",
+      headerName: "User Email",
+    },
+    {
+      field: "roleName",
+      headerName: "User Role",
+    },
+    {
+      field: "isActive",
+      headerName: "Status",
+      bodyClasses: "text-center",
+      renderCell: ({ value }) =>
+        value ? (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-success me-1"></i> Active
+          </div>
+        ) : (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-danger me-1"></i> Inactive
+          </div>
+        ),
+    },
+    {
+      field: "isSuperAdmin",
+      headerName: "Super Admin",
+      bodyClasses: "text-center",
+      renderCell: ({ value }) =>
+        value ? (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-success me-1"></i> YES
+          </div>
+        ) : (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-danger me-1"></i> NO
+          </div>
+        ),
+    },
+    {
+      field: "action",
+      headerClasses: "w-10 text-center",
+      renderCell: ({ row }) => (
+        <div className="d-flex gap-1 justify-content-center">
+          <button
+            onClick={() => userUpdateHandler(row)}
+            className="btn btn-primary shadow btn-xs sharp me-1"
+          >
+            <i className="fas fa-pencil-alt"></i>
+          </button>
+          <button
+            onClick={() => passwordResetHandler(row?.id, row?.userName)}
+            className="btn btn-warning shadow btn-xs sharp me-1"
+          >
+            <i className="fas fa-key"></i>
+          </button>
+          {Boolean(userDeleteLoading && userId === row?.id) ? (
+            <Loader userDeleteLoading />
+          ) : (
+            <button
+              className="btn btn-danger shadow btn-xs sharp"
+              onClick={() => {
+                userDeleteHandler(row?.id);
+              }}
+            >
+              <i className="fa fa-trash"></i>
+            </button>
+          )}
+        </div>
+      ),
+    },
+  ];
+
   return (
     <>
-      <Table responsive className="primary-table-bordered table-bordered">
-        <thead className="thead-primary">
-          <tr>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
-              SL
-            </th>
-            <th scope="col" className="">
-              User Name
-            </th>
-            <th scope="col" className="">
-              User Email
-            </th>
-            <th scope="col" className="">
-              User Role
-            </th>
-            <th scope="col" className="">
-              Status
-            </th>
-            <th scope="col" className="">
-              Super Admin
-            </th>
-            <th scope="col" className="text-center" style={{ width: "10%" }}>
-              Action
-            </th>
-          </tr>
-        </thead>
+      <CustomTable
+        columns={columns}
+        data={allUsers?.data}
+        tableLoading={allUserLoading}
+      />
 
-        {allUserLoading ? (
-          <TableLoaderSkeleton rowCount={size} />
-        ) : (
-          <tbody>
-            {!allUsers?.data?.length ? (
-              <TableEmptyMessage />
-            ) : (
-              allUsers?.data?.map((item, idx) => {
-                const {
-                  userName,
-                  email,
-                  roleName,
-                  isActive,
-                  isSuperAdmin,
-                  id: user_id,
-                } = item;
-                return (
-                  <tr key={idx}>
-                    <th className="text-center">
-                      {(page - 1) * size + (idx + 1)}
-                    </th>
-                    <td>{userName}</td>
-                    <td>{email}</td>
-                    <td>{roleName}</td>
-                    <td>
-                      {isActive ? (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i>{" "}
-                          Active
-                        </div>
-                      ) : (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i>{" "}
-                          Inactive
-                        </div>
-                      )}
-                    </td>
-                    <td>
-                      {isSuperAdmin ? (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i> YES
-                        </div>
-                      ) : (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i> NO
-                        </div>
-                      )}
-                    </td>
-                    <td>
-                      <div className="d-flex gap-1 justify-content-center">
-                        <button
-                          onClick={() => userUpdateHandler(item)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
-                          <i className="fas fa-pencil-alt"></i>
-                        </button>
-                        <button
-                          onClick={() =>
-                            passwordResetHandler(user_id, userName)
-                          }
-                          className="btn btn-warning shadow btn-xs sharp me-1"
-                        >
-                          <i className="fas fa-key"></i>
-                        </button>
-                        {Boolean(userDeleteLoading && userId === user_id) ? (
-                          <Loader userDeleteLoading />
-                        ) : (
-                          <button
-                            className="btn btn-danger shadow btn-xs sharp"
-                            onClick={() => {
-                              userDeleteHandler(user_id);
-                            }}
-                          >
-                            <i className="fa fa-trash"></i>
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        )}
-      </Table>
       {!!allUsers?.totalRecords && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>

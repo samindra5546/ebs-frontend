@@ -1,160 +1,69 @@
-import React from "react";
+import moment from "moment";
+import React, { useState } from "react";
 import OverviewHeaderWithRange from "./Shared/OverviewHeaderWithRange";
 import OverviewStatsCard from "./Shared/OverviewStatsCard";
 
 const CARD_DATA = [
   {
     title: "Search",
-    totalValue: "11,456",
-    statsData: [
-      {
-        field: "Flight",
-        value: "9,304",
-      },
-      {
-        field: "Hotels",
-        value: "703",
-      },
-      {
-        field: "Tours",
-        value: "197",
-      },
-    ],
+    titlePropertyKey: "totalSearch",
+    apiEndpoint: "/api/Dashboard/GetDashboardSearchInfo",
   },
   {
     title: "Bookings",
-    totalValue: "1,456",
-    statsData: [
-      {
-        field: "Flight",
-        value: "9,304",
-      },
-      {
-        field: "Hotels",
-        value: "703",
-      },
-      {
-        field: "Tours",
-        value: "197",
-      },
-    ],
+    titlePropertyKey: "totalBooking",
+    apiEndpoint: "/api/Dashboard/GetDashboardBookingInfo",
   },
   {
     title: "Revenue",
-    totalValue: "25,153,456",
-    statsData: [
-      {
-        field: "Flight",
-        value: "9,304",
-      },
-      {
-        field: "Hotels",
-        value: "703",
-      },
-      {
-        field: "Tours",
-        value: "197",
-      },
-    ],
+    titlePropertyKey: "totalRevenue",
+    apiEndpoint: "/api/Dashboard/GetDashboardRevenueInfo",
   },
   {
     title: "Customers",
-    totalValue: "1,456",
-    statsData: [
-      {
-        field: "Flight",
-        value: "9,304",
-      },
-      {
-        field: "Hotels",
-        value: "703",
-      },
-      {
-        field: "Tours",
-        value: "197",
-      },
-    ],
+    titlePropertyKey: "totalCustomer",
+    apiEndpoint: "/api/Dashboard/GetDashboardCustomerInfo",
   },
   {
     title: "Website Traffic",
-    statsData: [
-      {
-        field: "Unique Visitors",
-        value: "304",
-      },
-      {
-        field: "New Visitors",
-        value: "203",
-      },
-      {
-        field: "Repeat Visitor",
-        value: "101",
-      },
-    ],
+    apiEndpoint: "/api/Dashboard/GetDashboardWebsiteTrafficInfo",
   },
   {
     title: "Traffic Behavior",
-    statsData: [
-      {
-        field: "Average Session",
-        value: "5:07",
-      },
-      {
-        field: "Bounce Rate",
-        value: "34.5%",
-      },
-      {
-        field: "Page per visit",
-        value: "2.4",
-      },
-    ],
+    apiEndpoint: "/api/Dashboard/GetDashboardTrafficBehaviorInfo",
   },
   {
     title: "App Installs",
-    statsData: [
-      {
-        field: "Android",
-        value: "304",
-      },
-      {
-        field: "IOS",
-        value: "28",
-      },
-      {
-        field: "Others",
-        value: "0",
-      },
-    ],
+    apiEndpoint: "/api/Dashboard/GetDashboardAppInstallInfo",
   },
   {
     title: "Users",
-    statsData: [
-      {
-        field: "Active Users",
-        value: "304",
-      },
-      {
-        field: "New Sign-ups",
-        value: "28",
-      },
-      {
-        field: "Uninstalls",
-        value: "0",
-      },
-    ],
+    apiEndpoint: "/api/Dashboard/GetDashboardUserInfo",
   },
 ];
 
 const BusinessOverview = () => {
+  const [filterDateFrom, setFilterDateFrom] = useState(
+    moment().format("YYYY-MM-DD")
+  );
+
   return (
     <div>
-      <OverviewHeaderWithRange title="Business Overview" />
+      <OverviewHeaderWithRange
+        title="Business Overview"
+        filterDateFrom={filterDateFrom}
+        setFilterDateFrom={setFilterDateFrom}
+      />
 
-      <div className="row">
+      <div className="row gy-4 pb-4">
         {CARD_DATA.map((data, index) => {
           return (
             <div key={index} className="col-lg-3">
-              <OverviewStatsCard {...data} />
+              <OverviewStatsCard
+                {...data}
+                key={index}
+                filterDateFrom={filterDateFrom}
+              />
             </div>
           );
         })}
