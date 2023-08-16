@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { BASE_URL } from "../admin/helper/API";
 import { getAccessToken } from "../admin/helper/localStorage";
 
-const useSignalR = ({ endpoint = "" }) => {
+const useSignalR = ({ endpoint = "/signalr/push-notification" } = {}) => {
   const [connectionRef, setConnection] = useState();
 
   function createHubConnection() {

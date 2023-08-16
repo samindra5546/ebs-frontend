@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import SplitTicketItem from "./SplitTicketItem";
-import splitTicketHelperLogic from "./splitTicketHelperLogic";
+import splitTicketHelper from "./splitTicketHelper";
 
 const SplitTicket = () => {
   const ticketData = [
@@ -14,6 +14,12 @@ const SplitTicket = () => {
       travelerType: "Adult",
       passportNumber: "AB123456",
       passportExpiry: "12/12/2023",
+      contactNumber: "0123456789",
+      email: "test@email.com",
+      baseFare: "10000",
+      tax: "1000",
+      addOns: "200",
+      totalFare: "11000",
       primaryTraveler: true,
     },
     {
@@ -22,6 +28,12 @@ const SplitTicket = () => {
       travelerType: "Adult",
       passportNumber: "AB123456",
       passportExpiry: "12/12/2023",
+      contactNumber: "",
+      email: "",
+      baseFare: "10000",
+      tax: "1000",
+      addOns: "200",
+      totalFare: "11000",
       primaryTraveler: false,
     },
     {
@@ -30,6 +42,12 @@ const SplitTicket = () => {
       travelerType: "Adult",
       passportNumber: "AB123456",
       passportExpiry: "12/12/2023",
+      contactNumber: "0123456789",
+      email: "",
+      baseFare: "10000",
+      tax: "1000",
+      addOns: "200",
+      totalFare: "11000",
       primaryTraveler: false,
     },
     {
@@ -38,6 +56,12 @@ const SplitTicket = () => {
       travelerType: "Adult",
       passportNumber: "AB123456",
       passportExpiry: "12/12/2023",
+      contactNumber: "",
+      email: "test@email.com",
+      baseFare: "10000",
+      tax: "1000",
+      addOns: "200",
+      totalFare: "11000",
       primaryTraveler: false,
     },
     {
@@ -46,14 +70,21 @@ const SplitTicket = () => {
       travelerType: "Adult",
       passportNumber: "AB123456",
       passportExpiry: "12/12/2023",
+      contactNumber: "0123456789",
+      email: "test@email.com",
+      baseFare: "10000",
+      tax: "1000",
+      addOns: "200",
+      totalFare: "11000",
       primaryTraveler: false,
     },
   ];
 
   const [orginalTicket, setOrginalTicket] = useState(ticketData);
+  const [splitTicketSize, setSplitTicketSize] = useState(0);
 
-  const { splitTicketHelperLogic_dispatch, splitTicketHelperLogic_state } =
-    splitTicketHelperLogic();
+  const { ticketsState, splitTicketdispatch } = splitTicketHelper();
+  // console.log(ticketsState);
 
   //split ticket schema
   const schema = yup
@@ -80,19 +111,29 @@ const SplitTicket = () => {
     resolver: yupResolver(schema),
   });
   const onSubmit = (data) => {
-    // setSplitSize(data.splitSize);
-    splitTicketHelperLogic_dispatch({
+    setSplitTicketSize(data.splitSize);
+    splitTicketdispatch({
       type: "SET_SPLIT_SIZE",
-      payload: data.splitSize,
+      // payload: data.splitSize,
+      payload: {
+        splitSize: data.splitSize,
+      },
     });
   };
 
   useEffect(() => {
-    splitTicketHelperLogic_dispatch({
+    splitTicketdispatch({
       type: "INIT",
-      payload: { data: orginalTicket, targetTable: "0" },
+      payload: {
+        data: {
+          isOriginal: true,
+          couponOffer: -4000,
+          passengers: orginalTicket,
+        },
+        table_index: "0",
+      },
     });
-  }, []);
+  }, [splitTicketSize]);
 
   return (
     <Fragment>
@@ -105,7 +146,7 @@ const SplitTicket = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header">
+            <div className="card-header gap-3">
               <h4 className="card-title">Split Ticket</h4>
             </div>
             <div className="card-body">
@@ -149,16 +190,15 @@ const SplitTicket = () => {
           </div>
         </div>
 
-        {splitTicketHelperLogic_state.split_size >= 1
-          ? Array(splitTicketHelperLogic_state.split_size)
+        {ticketsState.split_size >= 1
+          ? Array(ticketsState.split_size)
               .fill(null)
               .map((item, idx) => (
                 <SplitTicketItem
-                  ticketData={splitTicketHelperLogic_state.tableData[idx]}
                   key={idx + 1}
-                  index={idx}
-                  state={splitTicketHelperLogic_state}
-                  dispatch={splitTicketHelperLogic_dispatch}
+                  table_index={idx}
+                  state={ticketsState}
+                  dispatch={splitTicketdispatch}
                 />
               ))
           : "No Data Found"}
