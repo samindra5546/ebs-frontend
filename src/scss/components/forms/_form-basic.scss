@@ -384,6 +384,11 @@
   color: #9568ff;
   cursor: pointer;
 }
+.show-hide-password {
+  position: absolute;
+  right: 0;
+  background-color: transparent;
+}
 
 @media screen and (max-width: 1600px) {
   .search-close {

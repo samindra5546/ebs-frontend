@@ -46,6 +46,9 @@ const RoleWiseMenuTable = ({
               Menu Name
             </th>
             <th scope="col" className="text-center">
+              Has Permission
+            </th>
+            {/* <th scope="col" className="text-center">
               View
             </th>
             <th scope="col" className="text-center">
@@ -56,7 +59,7 @@ const RoleWiseMenuTable = ({
             </th>
             <th scope="col" className="text-center">
               Delete
-            </th>
+            </th> */}
           </tr>
         </thead>
 
@@ -72,7 +75,7 @@ const RoleWiseMenuTable = ({
                 <tr key={idx}>
                   <th className="text-center">{idx + 1}</th>
                   <td>{menuName}</td>
-                  <td className="text-center">
+                  <td className="text-center" style={{ width: "10%" }}>
                     <input
                       id="isView"
                       className="form-check-input"
@@ -86,7 +89,7 @@ const RoleWiseMenuTable = ({
                       }
                     />
                   </td>
-                  <td className="text-center">
+                  {/* <td className="text-center">
                     <input
                       id="isAdd"
                       className="form-check-input"
@@ -128,7 +131,7 @@ const RoleWiseMenuTable = ({
                         })
                       }
                     />
-                  </td>
+                  </td> */}
                 </tr>
               )
             )
