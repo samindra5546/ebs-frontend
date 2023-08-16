@@ -16,6 +16,14 @@ import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
 import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
 
+const CancelledTickets = lazy(() =>
+  import(
+    "./admin/Components/BookingAndTicket/CancelledTickets/CancelledTickets"
+  )
+);
+const ReIssuedTickets = lazy(() =>
+  import("./admin/Components/BookingAndTicket/ReIssuedTickets/ReIssuedTickets")
+);
 const AutoIssuedTickets = lazy(() =>
   import(
     "./admin/Components/BookingAndTicket/AutoIssuedTickets/AutoIssuedTickets"
@@ -323,6 +331,14 @@ const MainApp = () => {
             {
               path: "auto-issued-tickets",
               element: <AutoIssuedTickets />,
+            },
+            {
+              path: "cancelled-tickets",
+              element: <CancelledTickets />,
+            },
+            {
+              path: "reissued-tickets",
+              element: <ReIssuedTickets />,
             },
             {
               path: "*",
