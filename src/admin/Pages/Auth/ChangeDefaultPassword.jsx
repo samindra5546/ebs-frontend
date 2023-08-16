@@ -5,12 +5,12 @@ import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import logo from "../../../images/logo/logo-full.svg";
 
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { removeTokens } from "../../../helper/localStorage";
 import {
   notifyError,
   notifySuccess,
 } from "../../Components/SharedLayouts/Toaster";
-import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { removeTokens } from "../../helper/localStorage";
 
 // change password form schema
 const defaultPasswordChangeSchema = yup
