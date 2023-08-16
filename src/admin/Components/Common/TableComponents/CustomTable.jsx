@@ -21,7 +21,7 @@ const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
     (
       {
         field = "",
-        bodyClasses = "text-capitalize",
+        bodyClasses = "",
         renderCell = ({ value = "" }) => <Fragment>{value}</Fragment>,
       },
       index,

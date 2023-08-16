@@ -6,9 +6,10 @@ import { B2C_BASE_URL } from "../admin/helper/API";
 import {
   getAccessToken,
   getB2CAccessToken,
+  setB2CAccessToken,
 } from "../admin/helper/localStorage";
 
-const useSignalRB2C = ({ endpoint = "" }) => {
+const useSignalRB2C = ({ endpoint = "/signalr/push-notification" } = {}) => {
   const [connectionRef, setConnection] = useState();
 
   function createHubConnection() {
@@ -24,7 +25,7 @@ const useSignalRB2C = ({ endpoint = "" }) => {
     setConnection(con);
   }
 
-  const { data: { data } = {} } = useQuery(
+  const { data: { data: b2cTokens } = {} } = useQuery(
     ["b2c-token-login"],
     () =>
       axios.post(`${B2C_BASE_URL}/api/Login/LoginAdmin`, {
@@ -33,18 +34,25 @@ const useSignalRB2C = ({ endpoint = "" }) => {
     {
       enabled: !getB2CAccessToken(),
       retry: false,
-      refetchOnMount: true,
       refetchOnReconnect: false,
       refetchOnWindowFocus: false,
     }
   );
 
   useEffect(() => {
-    createHubConnection();
-  }, [data]);
+    console.log(b2cTokens);
+    if (!!b2cTokens?.data?.accessToken) {
+      setB2CAccessToken(b2cTokens?.data?.accessToken);
+      createHubConnection();
+    }
+  }, [b2cTokens]);
 
   useEffect(() => {
-    if (connectionRef) {
+    createHubConnection();
+  }, []);
+
+  useEffect(() => {
+    if (connectionRef && !!getB2CAccessToken()) {
       connectionRef?.start();
     }
 
