@@ -125,6 +125,10 @@ const SupplierType = lazy(() =>
   import("./admin/Components/Configuration/SupplierType/SupplierTypes")
 );
 
+const CheapestFlight = lazy(() => 
+    import("./admin/Components/PromotionalActivities/CheapestFlight/CheapestFlight")
+)
+
 const MainApp = () => {
   // const { user_loading } = useUser();
 
@@ -314,6 +318,10 @@ const MainApp = () => {
             {
               path: "invoice-registry",
               element: <InvoiceRegistry />,
+            },
+            {
+              path: "cheapest-flight",
+              element: <CheapestFlight />
             },
             {
               path: "*",
