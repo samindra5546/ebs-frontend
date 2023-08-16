@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
-import { imageDimensionChecker } from "../../../utils/helperUtils";
+import { imageDimensionChecker } from "../../../../utils/helperUtils";
 import ImageDropzone from "../../Common/ImageDropzone";
 import CustomLoader from "../../SharedLayouts/CustomLoader";
 import PageTitle from "../../SharedLayouts/PageTitle";

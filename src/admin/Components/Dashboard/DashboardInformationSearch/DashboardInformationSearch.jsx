@@ -1,9 +1,7 @@
 import moment from "moment";
-import { set } from "nprogress";
 import React, { useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import dateFormater from "../../../utils/dateFormater";
 
 const DashboardInformationSearch = ({
   fromDate,

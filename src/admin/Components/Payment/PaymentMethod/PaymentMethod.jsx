@@ -7,7 +7,7 @@ import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
-import { imageDimensionChecker } from "../../../utils/helperUtils";
+import { imageDimensionChecker } from "../../../../utils/helperUtils";
 import ImageDropzone from "../../Common/ImageDropzone";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
