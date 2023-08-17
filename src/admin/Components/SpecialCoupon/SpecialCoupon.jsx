@@ -1,41 +1,54 @@
-import React, { Fragment, useRef, useState } from "react";
-import SpecialCouponTable from "./SpecialCouponTable";
+import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import React, { Fragment, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
+import useUrlPagination from "../../../hooks/useUrlPagination";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
+import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
+import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
-import { AiOutlineCloseCircle } from "react-icons/ai";
+import { notifySuccess } from "../SharedLayouts/Toaster";
+import SpecialCouponTable from "./SpecialCouponTable";
 
 const SpecialCoupon = () => {
   const [specialCouponId, setSpecialCouponId] = useState("");
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
-  const [couponCode, setCouponCode] = useState("");
+  const { page, size, setPage, setSize } = useUrlPagination();
+  const [searchParam, setSearchParam] = useState("");
   const [singleSpecialCoupon, setSingleCoupon] = useState({});
-  const [allCoupons, setAllCoupons] = useState([]);
 
   //getting all coupons data
-  const { isLoading: allCouponsLoading, refetch } = useQuery(
+  const {
+    data: allCoupons,
+    isLoading: allCouponsLoading,
+    refetch,
+  } = useQuery(
     [
-      `/api/SpecialCoupon/GetAll?Code=${couponCode}&PageNumber=${page}&PageSize=${size}`,
+      `/api/SpecialCoupon/GetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
-      cacheTime: 0,
-      onSuccess: (res) => {
-        setAllCoupons(res);
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
       },
       onError: (error) => {
         toast.error(error?.response?.data?.message);
       },
     }
   );
+
+  //.........getting Type data.........//
+  const { data: { data: type = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForCalculationTypes",
+  ]);
+
+  let typeData = type?.map((item = {}) => `${item?.id}`);
 
   //coupon create validation schema
   const couponCreateSchema = yup
@@ -45,17 +58,34 @@ const SpecialCoupon = () => {
         .trim()
         .required("Code is required")
         .max(200, "Coupon code can not be more than 200 characters"),
-      discountType: yup.string().trim().required("Discount Type is required"),
+      discountType: yup
+        .mixed()
+        .oneOf(typeData ?? [], "Discount Type is required")
+        .required(),
       discountValue: yup
         .string()
-        .trim()
-        .required("Discount Amount is required"),
+        .matches(
+          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+          "Enter number in maximum 16 digit and maximum decimal 2 digit"
+        ),
       validFrom: yup.string().trim().required("Valid From is required"),
-      validTo: yup.string().trim().required("Valid To is required"),
-      maximumUseLimit: yup
+      validTo: yup
         .string()
         .trim()
-        .required("Maximum use limit is required"),
+        .required("Valid To is required")
+        .test(
+          "isLarger",
+          "Valid To must be larger than Valid From",
+          (value, testContext) => {
+            if (testContext.parent.validFrom > value) {
+              return false;
+            } else {
+              return true;
+            }
+          }
+        )
+        .required("Valid To is required"),
+      maximumUseLimit: yup.number().typeError("Maximum use limit is required"),
     })
     .required();
 
@@ -68,9 +98,7 @@ const SpecialCoupon = () => {
         reset();
         refetch();
       },
-      onError: (errors) => {
-        notifyError(errors.response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
   // coupon update mutation
@@ -85,9 +113,7 @@ const SpecialCoupon = () => {
           reset();
           setSpecialCouponId("");
         },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -98,14 +124,15 @@ const SpecialCoupon = () => {
     setValue,
     setFocus,
     reset,
+    watch,
     clearErrors,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(couponCreateSchema),
   });
 
   const onSubmit = (data) => {
-    console.log(data);
     if (specialCouponId) {
       couponUpdateMutate({
         id: specialCouponId,
@@ -115,6 +142,7 @@ const SpecialCoupon = () => {
         validFrom: data.validFrom,
         validTo: data.validTo,
         maximumUseLimit: data.maximumUseLimit,
+        isAllowWithCoupon: data.isAllowWithCoupon,
       });
     } else {
       couponAddMutate(data);
@@ -130,11 +158,12 @@ const SpecialCoupon = () => {
   const setFormValues = (data) => {
     clearErrors();
     setValue("code", data?.code);
-    setValue("discountType", data?.discountType);
+    setValue("discountType", `${data?.discountType}`);
     setValue("discountValue", data?.discountValue);
     setValue("validFrom", data?.validFrom);
     setValue("validTo", data?.validTo);
     setValue("maximumUseLimit", data?.maximumUseLimit);
+    setValue("isAllowWithCoupon", data?.isAllowWithCoupon);
     setFocus("code");
 
     window.scrollTo({
@@ -143,17 +172,8 @@ const SpecialCoupon = () => {
     });
   };
 
-  //search handler
-  const searchHandler = () => {
-    setPage(1);
-    setCouponCode(searchRef.current.value);
-  };
-
-  const clearSearch = () => {
-    setPage(1);
-    setCouponCode("");
-    searchRef.current.value = "";
-  };
+  const nowDateTime = new Date().toISOString().slice(0, 16);
+  const validFromDateTime = watch("validFrom");
 
   return (
     <Fragment>
@@ -222,8 +242,11 @@ const SpecialCoupon = () => {
                               Please Select Discount Type
                             </option>
 
-                            <option value={1}>Fixed</option>
-                            <option value={2}>Percentage</option>
+                            {type?.map(({ id, name }) => (
+                              <option key={id} value={id}>
+                                {name}
+                              </option>
+                            ))}
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
@@ -242,7 +265,7 @@ const SpecialCoupon = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="text"
+                            type="number"
                             className="form-control"
                             id="val-discountAmount"
                             name="val-discountAmount"
@@ -270,6 +293,7 @@ const SpecialCoupon = () => {
                           <input
                             id="val-validFrom"
                             type="datetime-local"
+                            min={nowDateTime}
                             className="form-control"
                             {...register("validFrom")}
                           />
@@ -293,6 +317,7 @@ const SpecialCoupon = () => {
                             id="val-validTo"
                             type="datetime-local"
                             className="form-control"
+                            min={validFromDateTime}
                             {...register("validTo")}
                           />
                           {errors && (
@@ -313,7 +338,7 @@ const SpecialCoupon = () => {
                         <div className="col-lg-6">
                           <input
                             ref={inputFormRef}
-                            type="text"
+                            type="number"
                             className="form-control"
                             id="val-max-limit"
                             name="val-max-limit"
@@ -325,6 +350,33 @@ const SpecialCoupon = () => {
                               {errors.maximumUseLimit?.message}
                             </p>
                           )}
+                        </div>
+                      </div>
+                      {/* specialCoupon Status  */}
+                      <div className="form-group mb-3 row align-items-center">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-isActive"
+                        >
+                          Coupon Allow
+                        </label>
+                        <div className="col-lg-6">
+                          <div className="form-check form-switch">
+                            <input
+                              id="isAllowWithCoupon"
+                              className="form-check-input"
+                              role="switch"
+                              type="checkbox"
+                              defaultChecked={true}
+                              {...register("isAllowWithCoupon")}
+                            />
+                            <label
+                              htmlFor="isAllowWithCoupon"
+                              className="form-check-label"
+                            >
+                              Yes
+                            </label>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -383,31 +435,12 @@ const SpecialCoupon = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Special Coupons List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <div className="search-input">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-search"
-                    name="val-search"
-                    placeholder="Search"
-                    ref={searchRef}
-                  />
-                  {Boolean(couponCode) && (
-                    <AiOutlineCloseCircle
-                      className="search-close"
-                      onClick={() => clearSearch()}
-                    />
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <SpecialCouponTable

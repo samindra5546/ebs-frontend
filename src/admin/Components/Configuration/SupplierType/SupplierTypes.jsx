@@ -4,9 +4,12 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import SupplierTypeTable from "./SupplierTypesTable";
 
 // supplier type validation schema
@@ -29,10 +32,9 @@ const SupplierTypes = () => {
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
+  const { page, size, setPage, setSize } = useUrlPagination();
   const [supplierTypeId, setSupplierTypeId] = useState("");
-  const [supplierTypeName, setSupplierTypeName] = useState("");
+  const [searchParam, setSearchParam] = useState("");
   const [singleSupplierType, setSingleSupplierType] = useState("");
 
   // Module submit form
@@ -45,6 +47,7 @@ const SupplierTypes = () => {
     clearErrors,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(supplierTypeSchema),
   });
 
@@ -55,9 +58,15 @@ const SupplierTypes = () => {
     data: { data: supplierTypeData = {} } = {},
   } = useQuery(
     [
-      `/api/SupplierType/GetAll?Name=${supplierTypeName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/SupplierType/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
       onError: ({ response }) => {
         toast.error(response?.data?.message);
       },
@@ -74,9 +83,7 @@ const SupplierTypes = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message ?? "Something went wrong!");
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -93,9 +100,7 @@ const SupplierTypes = () => {
         refetch();
         reset();
       },
-      onError: ({ response }) => {
-        notifyError(response?.data?.message ?? "Something went wrong!");
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
@@ -109,11 +114,6 @@ const SupplierTypes = () => {
       });
       setSupplierTypeId("");
     }
-  };
-
-  //search handler
-  const searchHandler = () => {
-    setSupplierTypeName(searchRef.current.value);
   };
 
   const selectForUpdateHandler = (data) => {
@@ -263,23 +263,12 @@ const SupplierTypes = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title col-lg-8">Supplier Type List</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <SupplierTypeTable

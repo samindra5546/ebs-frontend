@@ -1,21 +1,24 @@
-import React, { Fragment, useRef, useState } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import PageTitle from "../../SharedLayouts/PageTitle";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { toast } from "react-toastify";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "react-toastify";
+import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
+import PageTitle from "../../SharedLayouts/PageTitle";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import DefaultMarkupTable from "./DefaultMarkupTable";
-import { set } from "nprogress";
 
 const DefaultMarkup = () => {
   const [markUpId, setMarkUpId] = useState("");
   const inputFormRef = useRef(null);
+  const searchRef = useRef(null);
+  const [searchParam, setSearchParam] = useState("");
 
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
+  const { page, size, setPage, setSize } = useUrlPagination();
   const [singleMarkUp, setSingleMarkUp] = useState({});
 
   //getting suppliers
@@ -33,25 +36,54 @@ const DefaultMarkup = () => {
     refetch,
   } = useQuery(
     [
-      `/api/DefaultMarkup/GetAll?PageNumber=${page}&PageSize=${size}`,
+      `/api/DefaultMarkup/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
       page,
       size,
     ],
     {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
       onError: (error) => {
         toast.error(error?.response?.data?.message);
       },
     }
   );
 
+  //.........getting Type data.........//data?.discountType
+  const { data: { data: type = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForCalculationTypes",
+  ]);
+
+  let typeData = type?.map((item = {}) => `${item?.id}`);
+
   //deault markup create validation schema
   let suppliersData = suppliers?.map((item = {}) => `${item?.id}`);
   const markup_create_schema = yup
     .object({
-      markupType: yup.string().required("Markup Type is required"),
-      markupValue: yup.string().required("Mark Up value is required"),
-      discountType: yup.string().required("Discount Type is required"),
-      discountValue: yup.string().required("Discount value is required"),
+      markupType: yup
+        .mixed()
+        .oneOf(typeData ?? [], "Please select markup type")
+        .required(),
+      markupValue: yup
+        .string()
+        .matches(
+          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+          "Enter number in maximum 6 digit and maximum decimal 2 digit"
+        ),
+      discountType: yup
+        .mixed()
+        .oneOf(typeData ?? [], "Please select discount type")
+        .required(),
+      discountValue: yup
+        .string()
+        .matches(
+          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+          "Enter number in maximum 16 digit and maximum decimal 2 digit"
+        ),
       supplierId: yup
         .mixed()
         .oneOf(suppliersData ?? [], "Please select a supplier")
@@ -71,9 +103,7 @@ const DefaultMarkup = () => {
           refetch();
           setSingleMarkUp(null);
         },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -90,18 +120,16 @@ const DefaultMarkup = () => {
         reset();
         setMarkUpId("");
       },
-      onError: (errors) => {
-        notifyError(errors.response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
   const setFormValues = (data) => {
     clearErrors();
     setValue("supplierId", data?.supplierId);
-    setValue("markupType", data?.markupType);
+    setValue("markupType", `${data?.markupType}`);
     setValue("markupValue", `${data?.markupValue}`);
-    setValue("discountType", data?.discountType);
+    setValue("discountType", `${data?.discountType}`);
     setValue("discountValue", `${data?.discountValue}`);
 
     setFocus("supplierId");
@@ -144,6 +172,7 @@ const DefaultMarkup = () => {
     clearErrors,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(markup_create_schema),
   });
 
@@ -220,9 +249,11 @@ const DefaultMarkup = () => {
                             <option value={""} hidden>
                               Please Select Markup Type
                             </option>
-
-                            <option value={1}>Fixed</option>
-                            <option value={2}>Percentage</option>
+                            {type?.map(({ id, name }) => (
+                              <option key={id} value={id}>
+                                {name}
+                              </option>
+                            ))}
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
@@ -242,11 +273,12 @@ const DefaultMarkup = () => {
                         <div className="col-lg-6">
                           <input
                             ref={inputFormRef}
-                            type="text"
+                            type="number"
                             className="form-control"
                             id="val-markUpValue"
                             name="val-markUpValue"
                             placeholder="Enter markup value"
+                            step="any"
                             {...register("markupValue")}
                           />
                           {errors && (
@@ -278,8 +310,11 @@ const DefaultMarkup = () => {
                               Please Select Discount Type
                             </option>
 
-                            <option value={1}>Fixed</option>
-                            <option value={2}>Percentage</option>
+                            {type?.map(({ id, name }) => (
+                              <option key={id} value={id}>
+                                {name}
+                              </option>
+                            ))}
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
@@ -298,10 +333,11 @@ const DefaultMarkup = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="text"
+                            type="number"
                             className="form-control"
                             id="val-discountValue"
                             name="val-discountValue"
+                            step="any"
                             placeholder="Enter discount value"
                             {...register("discountValue")}
                           />
@@ -369,31 +405,12 @@ const DefaultMarkup = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Default Markup List</h4>
-              {/* <div className="col-lg-4 d-flex gap-2 justify-content-end">
-                <div className="search-input">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-search"
-                    name="val-search"
-                    placeholder="Search"
-                    ref={searchRef}
-                  />
-                  {Boolean(markUpName) && (
-                    <AiOutlineCloseCircle
-                      className="search-close"
-                      onClick={() => clearSearch()}
-                    />
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div> */}
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <DefaultMarkupTable

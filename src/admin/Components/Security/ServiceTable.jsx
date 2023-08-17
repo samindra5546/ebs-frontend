@@ -4,10 +4,11 @@ import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../helper/deleteConfirmation";
+import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
 import Loader from "../SharedLayouts/Loader";
 import ReactPagination from "../SharedLayouts/ReactPagination";
+import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
-import { notifyError } from "../SharedLayouts/Toaster";
 
 const ServiceTable = ({
   allServices,
@@ -36,9 +37,7 @@ const ServiceTable = ({
           reset();
           setServiceIdFromParent("");
         },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
   const serviceDeleteHandler = (id) => {
@@ -76,53 +75,50 @@ const ServiceTable = ({
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-            {allServices?.data?.data?.length === 0 && (
-              <tr>
-                <td colSpan={4} className="text-center text-danger ">
-                  No data found
-                </td>
-              </tr>
-            )}
-            {allServices?.data?.data?.map((item, idx) => {
-              const { name, moduleName, id: service_id } = item;
-              return (
-                <tr key={idx}>
-                  <th className="text-center">
-                    {(page - 1) * size + (idx + 1)}
-                  </th>
-                  <td>{name}</td>
-                  <td>{moduleName}</td>
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
-                      <button
-                        onClick={() => serviceUpdateHandler(item)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
-                      >
-                        <i className="fas fa-pencil-alt"></i>
-                      </button>
-                      {Boolean(
-                        serviceDeleteLoading && serviceId === service_id
-                      ) ? (
-                        <Loader roleDeleteLoading />
-                      ) : (
+            {!allServices?.data?.data?.length ? (
+              <TableEmptyMessage />
+            ) : (
+              allServices?.data?.data?.map((item, idx) => {
+                const { name, moduleName, id: service_id } = item;
+                return (
+                  <tr key={idx}>
+                    <th className="text-center">
+                      {(page - 1) * size + (idx + 1)}
+                    </th>
+                    <td>{name}</td>
+                    <td>{moduleName}</td>
+                    <td>
+                      <div className="d-flex gap-1 justify-content-center">
                         <button
-                          className="btn btn-danger shadow btn-xs sharp"
-                          onClick={() => {
-                            serviceDeleteHandler(service_id);
-                          }}
+                          onClick={() => serviceUpdateHandler(item)}
+                          className="btn btn-primary shadow btn-xs sharp me-1"
                         >
-                          <i className="fa fa-trash"></i>
+                          <i className="fas fa-pencil-alt"></i>
                         </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
+                        {Boolean(
+                          serviceDeleteLoading && serviceId === service_id
+                        ) ? (
+                          <Loader roleDeleteLoading />
+                        ) : (
+                          <button
+                            className="btn btn-danger shadow btn-xs sharp"
+                            onClick={() => {
+                              serviceDeleteHandler(service_id);
+                            }}
+                          >
+                            <i className="fa fa-trash"></i>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         )}
       </Table>
-      {allServices?.data?.data?.length > 0 && (
+      {!!allServices?.data?.totalRecords && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
@@ -130,10 +126,7 @@ const ServiceTable = ({
               name="page"
               id="page"
               className="form-select"
-              onChange={(e) => {
-                setSize(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => setSize(e.target.value)}
             >
               <option value={10}>10</option>
               <option value={20}>20</option>

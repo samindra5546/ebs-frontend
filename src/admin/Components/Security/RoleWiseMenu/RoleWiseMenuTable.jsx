@@ -1,22 +1,23 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import React from "react";
 import { Table } from "react-bootstrap";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 
 const RoleWiseMenuTable = ({
-  allMenu,
   refetch,
   menuDispatch,
   menus,
   roleId,
   serviceId,
 }) => {
+  const queryClient = useQueryClient();
   const remainMenuList = menus?.filter(
     (menu) => menu.isAdd || menu.isUpdate || menu.isView || menu.isDelete
   );
 
-  console.log(menus);
   // menu permission create mutation
   const { mutate: menuAddMutate, isLoading: menuAddLoading } = useMutation(
     (payload) => globalAxiosInstance.put("/api/RoleWiseMenu/Save", payload),
@@ -24,12 +25,12 @@ const RoleWiseMenuTable = ({
     {
       onSuccess: (response) => {
         notifySuccess(response.data.message);
+        queryClient.refetchQueries([
+          `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`,
+        ]);
         refetch();
       },
-      onError: (errors) => {
-        console.log("error", errors);
-        notifyError(errors.response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
@@ -45,6 +46,9 @@ const RoleWiseMenuTable = ({
               Menu Name
             </th>
             <th scope="col" className="text-center">
+              Has Permission
+            </th>
+            {/* <th scope="col" className="text-center">
               View
             </th>
             <th scope="col" className="text-center">
@@ -55,13 +59,15 @@ const RoleWiseMenuTable = ({
             </th>
             <th scope="col" className="text-center">
               Delete
-            </th>
+            </th> */}
           </tr>
         </thead>
 
         <tbody>
-          {Boolean(allMenu?.data?.length) &&
-            menus.map(
+          {!menus?.length ? (
+            <TableEmptyMessage />
+          ) : (
+            menus?.map(
               (
                 { menuName, isAdd, isUpdate, isView, isDelete, menuId },
                 idx
@@ -69,7 +75,7 @@ const RoleWiseMenuTable = ({
                 <tr key={idx}>
                   <th className="text-center">{idx + 1}</th>
                   <td>{menuName}</td>
-                  <td className="text-center">
+                  <td className="text-center" style={{ width: "10%" }}>
                     <input
                       id="isView"
                       className="form-check-input"
@@ -83,7 +89,7 @@ const RoleWiseMenuTable = ({
                       }
                     />
                   </td>
-                  <td className="text-center">
+                  {/* <td className="text-center">
                     <input
                       id="isAdd"
                       className="form-check-input"
@@ -125,10 +131,11 @@ const RoleWiseMenuTable = ({
                         })
                       }
                     />
-                  </td>
+                  </td> */}
                 </tr>
               )
-            )}
+            )
+          )}
         </tbody>
       </Table>
 

@@ -1,21 +1,24 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
+import Select from "react-select";
 import { toast } from "react-toastify";
 import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import CurrencyTable from "./CurrencyTable";
 
 const Currency = () => {
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
-  const [currencyName, setCurrencyName] = useState("");
+  const { page, size, setPage, setSize } = useUrlPagination();
+  const [searchParam, setSearchParam] = useState("");
   const [currencyUpdate, setCurrencyUpdate] = useState("");
 
   //getting currency data
@@ -25,9 +28,15 @@ const Currency = () => {
     data: { data: currencyData = {} } = {},
   } = useQuery(
     [
-      `/api/Currency/GetAll?Name=${currencyName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Currency/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
       onError: ({ response }) => {
         toast.error(response?.data?.message);
       },
@@ -54,9 +63,7 @@ const Currency = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message ?? "Something went wrong!");
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -71,25 +78,33 @@ const Currency = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message ?? "Something went wrong!");
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
   // Currency validation schema
   const currencySchema = yup
     .object({
-      name: yup.string().required("Name is required"),
-      countryId: yup.string().required("Country is required"),
-      code: yup.string().required("Code is required"),
-      symbol: yup.string(),
+      name: yup
+        .string()
+        .required("Name is required")
+        .max(200, "Name should not be more than 200 characters"),
+      countryId: yup.string().trim().required("Country is required"),
+      code: yup
+        .string()
+        .required("Code is required")
+        .max(50, "Code should not be more than 50 characters"),
+      symbol: yup
+        .string()
+        .required("Symbol is required")
+        .max(20, "Symbol should not be more than 20 characters"),
       isActive: yup.boolean().required("Status is required"),
     })
     .required();
 
   // Module submit form
   const {
+    control,
     register,
     handleSubmit,
     setValue,
@@ -97,42 +112,33 @@ const Currency = () => {
     reset,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(currencySchema),
   });
 
   const formSubmitHandler = (data) => {
     if (!currencyUpdate?.id) {
-      addCurrencyMutation({ ...data });
+      addCurrencyMutation(data);
     } else {
-      updateCurrencyMutation({
-        ...currencyUpdate,
-        ...data,
-      });
+      updateCurrencyMutation(data);
     }
   };
 
-  //search handler
-  const searchHandler = () => {
-    setCurrencyName(searchRef.current.value);
-  };
-
   const setFormData = (data) => {
-    setValue("name", data?.name);
-    setValue("countryId", data?.countryId);
-    setValue("code", data?.code);
-    setValue("symbol", data?.symbol);
-    setValue("isActive", data?.isActive);
-  };
-
-  const selectForUpdateHandler = (data) => {
-    setCurrencyUpdate(data);
-    setFormData(data);
+    Object.entries(data).forEach(([key, value]) => {
+      setValue(key, value);
+    });
 
     setFocus("name");
     window.scrollTo({
       behavior: "smooth",
       top: inputFormRef.current?.offsetTop - 100,
     });
+  };
+
+  const selectForUpdateHandler = (data) => {
+    setCurrencyUpdate(data);
+    setFormData(data);
   };
 
   return (
@@ -157,6 +163,52 @@ const Currency = () => {
                 >
                   <div className="row">
                     <div className="col-xl-6">
+                      {/* country input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-countryId"
+                        >
+                          Country
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <Controller
+                            control={control}
+                            name="countryId"
+                            defaultValue={null}
+                            render={({ field: { onChange, value, ref } }) => {
+                              const selectedCountry = countryData?.find(
+                                (e) => value === e?.id
+                              );
+
+                              return (
+                                <Select
+                                  inputRef={ref}
+                                  inputId="val-countryId"
+                                  options={countryData}
+                                  getOptionLabel={(option) => option?.name}
+                                  getOptionValue={(option) => option?.id}
+                                  onChange={(e) => onChange(e.id)}
+                                  value={selectedCountry ?? null}
+                                  classNamePrefix="select"
+                                  placeholder="Select a country"
+                                  style={{
+                                    lineHeight: "40px",
+                                    color: "#7e7e7e",
+                                    paddingLeft: " 15px",
+                                  }}
+                                />
+                              );
+                            }}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors?.countryId?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
                       {/* name input */}
                       <div className="form-group mb-3 row">
                         <label
@@ -173,6 +225,7 @@ const Currency = () => {
                             id="val-name"
                             name="val-name"
                             placeholder="Enter name"
+                            maxLength={200}
                             {...register("name")}
                           />
                           {errors && (
@@ -197,6 +250,7 @@ const Currency = () => {
                             className="form-control"
                             id="val-code"
                             name="val-code"
+                            maxLength={50}
                             placeholder="Enter Code"
                             {...register("code")}
                           />
@@ -207,38 +261,7 @@ const Currency = () => {
                           )}
                         </div>
                       </div>
-                      {/* country input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-countryId"
-                        >
-                          Country
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-countryId"
-                            name="val-countryId"
-                            {...register("countryId")}
-                          >
-                            <option value={""} hidden>
-                              Please select country
-                            </option>
-                            {countryData?.map(({ name = "", id = "" }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors?.countryId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+
                       {/* symbol input */}
                       <div className="form-group mb-3 row">
                         <label
@@ -246,12 +269,14 @@ const Currency = () => {
                           htmlFor="val-symbol"
                         >
                           Symbol
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
                             type="text"
                             className="form-control"
                             id="val-symbol"
+                            maxLength={20}
                             name="val-symbol"
                             placeholder="Enter symbol"
                             {...register("symbol")}
@@ -278,6 +303,7 @@ const Currency = () => {
                               className="form-check-input"
                               role="switch"
                               type="checkbox"
+                              defaultChecked={true}
                               {...register("isActive")}
                             />
                             <label
@@ -348,23 +374,12 @@ const Currency = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title col-lg-8">Currency List</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <CurrencyTable

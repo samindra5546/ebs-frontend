@@ -1,18 +1,19 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import React, { useMemo } from "react";
 import { Modal } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 
 //Menu create schema
 const menu_schema = yup
   .object({
-    name: yup.string().required("Menu name is required"),
-    menuOrder: yup.string().required("Menu Order is required"),
-    action: yup.string().required("Menu Action Path is required"),
+    name: yup.string().trim().required("Menu name is required"),
+    menuOrder: yup.string().trim().required("Menu Order is required"),
+    action: yup.string().trim().required("Menu Action Path is required"),
   })
   .required();
 
@@ -37,6 +38,7 @@ const MenuActionModal = ({
   handleClose = () => null,
   serviceId = null,
 }) => {
+  const queryClient = useQueryClient();
   const nodeHistory = menuAction?.key?.split("-");
   const nodeId = nodeHistory[nodeHistory.length - 1];
 
@@ -47,6 +49,7 @@ const MenuActionModal = ({
     reset,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(menu_schema),
     defaultValues: {
       isLeaf: true,
@@ -68,11 +71,12 @@ const MenuActionModal = ({
     {
       onSuccess: ({ data }) => {
         notifySuccess(data?.message);
+        queryClient.refetchQueries([
+          `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`,
+        ]);
         handleClose();
       },
-      onError: ({ response }) => {
-        notifyError(response?.data?.message ?? "Something went wrong");
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
@@ -83,11 +87,12 @@ const MenuActionModal = ({
       {
         onSuccess: ({ data }) => {
           notifySuccess(data?.message);
+          queryClient.refetchQueries([
+            `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`,
+          ]);
           handleClose();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message ?? "Something went wrong");
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -98,11 +103,12 @@ const MenuActionModal = ({
       {
         onSuccess: ({ data }) => {
           notifySuccess(data?.message);
+          queryClient.refetchQueries([
+            `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`,
+          ]);
           handleClose();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message ?? "Something went wrong");
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 

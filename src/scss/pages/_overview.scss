@@ -1,0 +1,162 @@
+#overview-page {
+  .overview-header-section {
+    .overview-header-title {
+      margin: 0;
+    }
+
+    .overview-range-btn {
+      min-width: 90px;
+      font-weight: 600;
+    }
+  }
+
+  .overview-section-card {
+    background-color: $gray-100;
+    padding: 20px 20px 0px 20px;
+    margin-bottom: 20px;
+    border-radius: 0.75rem;
+  }
+
+  .overview-stats-card {
+    .placeholder {
+      min-width: 120px;
+      border-radius: 3px;
+    }
+  }
+
+  #overview-sales-chart {
+    .apexcharts-legend-marker {
+      margin-right: 8px;
+    }
+  }
+
+  #overview-vertical-insights-tabs {
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: none;
+
+      .nav-link {
+        background-color: #d9d9d9;
+        color: $muted;
+        border: none;
+        font-weight: 600;
+
+        &:not([disabled]) {
+          &.active,
+          &:hover {
+            background-color: $white;
+            color: $black;
+          }
+        }
+      }
+
+      .nav-item {
+        padding: 0 !important;
+
+        button {
+          min-width: 120px;
+        }
+      }
+    }
+  }
+
+  #flight-insights {
+    .top-stats-card {
+      &-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+      }
+
+      &-items {
+        width: 100%;
+      }
+    }
+
+    #trip-types-donut-chart {
+      .switcher-position {
+        margin-top: 20px;
+        padding-left: 3rem;
+        width: 100%;
+      }
+    }
+
+    #transactions-summary-table {
+      th,
+      td {
+        padding: 5px 0;
+        width: 20%;
+        border: unset;
+      }
+
+      .progress {
+        max-width: 100px;
+        min-height: 12px;
+      }
+
+      .pagination {
+        margin: 0;
+      }
+    }
+
+    #top-transaction-stats-container {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+
+      .overview-stats-card {
+        flex-grow: 1;
+      }
+    }
+  }
+
+  .data-type-switch-btn {
+    background-color: $gray-400;
+    border-radius: 10rem !important;
+
+    .btn {
+      border-radius: 10rem !important;
+      background-color: $gray-400;
+      color: $black;
+      border-color: $gray-400;
+      min-width: 6rem;
+
+      &.active {
+        background-color: $primary;
+        color: $white;
+      }
+    }
+  }
+
+  .card {
+    margin: 0;
+    padding: 15px !important;
+    height: unset !important;
+
+    .card-title {
+      margin-bottom: 10px;
+    }
+
+    .card-body {
+      padding: 0 !important;
+      margin: 0 !important;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+
+      .card-text {
+        margin: 0;
+      }
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+}

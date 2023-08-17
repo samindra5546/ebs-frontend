@@ -1,14 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
-import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
-import Loader from "../SharedLayouts/Loader";
-import ConfirmModal from "../SharedLayouts/ConfirmModal";
 import { Table } from "react-bootstrap";
-import ReactPagination from "../SharedLayouts/ReactPagination";
-import { set } from "nprogress";
 import Swal from "sweetalert2";
+import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../helper/deleteConfirmation";
+import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
+import Loader from "../SharedLayouts/Loader";
+import ReactPagination from "../SharedLayouts/ReactPagination";
+import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
+import { notifySuccess } from "../SharedLayouts/Toaster";
 
 const SpecialCouponTable = ({
   allCoupons,
@@ -39,9 +39,7 @@ const SpecialCouponTable = ({
           setSpecialCouponIdFromParent("");
           setCouponId("");
         },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
   const couponDeleteHandler = (id) => {
@@ -87,6 +85,9 @@ const SpecialCouponTable = ({
               <th scope="col" className="">
                 Maximum Use Limit
               </th>
+              <th scope="col" className="">
+                Coupon Allowed
+              </th>
               <th scope="col" className="text-center" style={{ width: "7%" }}>
                 Action
               </th>
@@ -94,65 +95,75 @@ const SpecialCouponTable = ({
           </thead>
 
           <tbody>
-            {allCoupons?.data?.data?.length === 0 && (
-              <tr>
-                <td colSpan={8} className="text-center text-danger ">
-                  No data found
-                </td>
-              </tr>
-            )}
-            {allCoupons?.data?.data?.map((item, idx) => {
-              const {
-                code,
-                discountValue,
-                validFrom,
-                validTo,
-                maximumUseLimit,
-                coupoId: coupon_id,
-                discountType,
-              } = item;
-              return (
-                <tr key={idx}>
-                  <th className="text-center">
-                    {(page - 1) * size + (idx + 1)}
-                  </th>
-                  <td>{code}</td>
-                  <td>{discountType === 1 ? "Fixed" : "Percentage"}</td>
-                  <td>{discountValue}</td>
-                  <td>{validFrom}</td>
-                  <td>{validTo}</td>
-                  <td>{maximumUseLimit}</td>
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
-                      <button
-                        onClick={() => couponUpdateHandler(item)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
-                      >
-                        <i className="fas fa-pencil-alt"></i>
-                      </button>
-                      {Boolean(
-                        couponDeleteLoading && couponId === coupon_id
-                      ) ? (
-                        <Loader couponDeleteLoading />
+            {!allCoupons?.data?.data?.length ? (
+              <TableEmptyMessage />
+            ) : (
+              allCoupons?.data?.data?.map((item, idx) => {
+                const {
+                  code,
+                  discountValue,
+                  validFrom,
+                  validTo,
+                  maximumUseLimit,
+                  id: coupon_id,
+                  discountTypeName,
+                  isAllowWithCoupon,
+                } = item;
+                return (
+                  <tr key={idx}>
+                    <th className="text-center">
+                      {(page - 1) * size + (idx + 1)}
+                    </th>
+                    <td>{code}</td>
+                    <td>{discountTypeName}</td>
+                    <td>{discountValue}</td>
+                    <td>{validFrom}</td>
+                    <td>{validTo}</td>
+                    <td>{maximumUseLimit}</td>
+                    <td>
+                      {isAllowWithCoupon ? (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-success me-1"></i> Yes
+                        </div>
                       ) : (
-                        <button
-                          className="btn btn-danger shadow btn-xs sharp"
-                          onClick={() => {
-                            couponDeleteHandler(coupon_id);
-                          }}
-                        >
-                          <i className="fa fa-trash"></i>
-                        </button>
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-danger me-1"></i> No
+                        </div>
                       )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
+                    </td>
+                    <td>
+                      <div className="d-flex gap-1 justify-content-center">
+                        <button
+                          onClick={() => couponUpdateHandler(item)}
+                          className="btn btn-primary shadow btn-xs sharp me-1"
+                        >
+                          <i className="fas fa-pencil-alt"></i>
+                        </button>
+                        {Boolean(
+                          couponDeleteLoading && couponId === coupon_id
+                        ) ? (
+                          <Loader couponDeleteLoading />
+                        ) : (
+                          <button
+                            className="btn btn-danger shadow btn-xs sharp"
+                            onClick={() => {
+                              couponDeleteHandler(coupon_id);
+                            }}
+                          >
+                            <i className="fa fa-trash"></i>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         </Table>
       )}
-      {allCoupons?.data?.data?.length > 0 && (
+
+      {!!allCoupons?.data?.totalRecords && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
@@ -160,10 +171,7 @@ const SpecialCouponTable = ({
               name="page"
               id="page"
               className="form-select"
-              onChange={(e) => {
-                setSize(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => setSize(e.target.value)}
             >
               <option value={10}>10</option>
               <option value={20}>20</option>

@@ -1,34 +1,41 @@
-import React, { Fragment, useRef, useState } from "react";
-import PageTitle from "../../SharedLayouts/PageTitle";
+import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import React, { Fragment, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import PaymentMethodTable from "./PaymentMethodTable";
-import ImageDropzone from "../../Common/ImageDropzone";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import { imageDimensionChecker } from "../../../utils/helperUtils";
+import ImageDropzone from "../../Common/ImageDropzone";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
+import PageTitle from "../../SharedLayouts/PageTitle";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
+import PaymentMethodTable from "./PaymentMethodTable";
 
 const PaymentMethod = () => {
   const [paymentMethodId, setPaymentMethodId] = useState("");
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
-  const [paymentMethodName, setPaymentMethodName] = useState("");
-  const [allPaymentMethods, setAllPaymentMethods] = useState([]);
+  const { page, size, setPage, setSize } = useUrlPagination();
+  const [searchParam, setSearchParam] = useState("");
   const [singlePaymentMethod, setSinglePaymentMethod] = useState({});
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const { isLoading: allPaymentMethodLoading, refetch } = useQuery(
+  const {
+    data: allPaymentMethods,
+    isLoading: allPaymentMethodLoading,
+    refetch,
+  } = useQuery(
     [
-      `/api/PaymentMethod/GetAll?Name=${paymentMethodName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/PaymentMethod/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
-      cacheTime: 0,
-      onSuccess: (res) => {
-        setAllPaymentMethods(res);
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
       },
       onError: (error) => {
         toast.error(error?.response?.data?.message);
@@ -45,11 +52,11 @@ const PaymentMethod = () => {
         .trim()
         .required("Payment method name is required")
         .max(200, "Payment method name can not be more than 200 characters"),
-      chanel: yup
+      channel: yup
         .string()
         .trim()
-        .required("Chanel is required")
-        .max(10, "Chanel can not be more than 10 characters"),
+        .required("Channel is required")
+        .max(10, "Channel can not be more than 10 characters"),
       isCard: yup.string().trim().required("Is Card is required"),
       isActive: yup.string().trim().required("Status is required"),
       logo: yup
@@ -67,37 +74,37 @@ const PaymentMethod = () => {
     .required();
 
   const paymentMethodUpdateSchema = yup
-    .object(
-      {
-        // airlineId: yup
-        //   .mixed()
-        //   .oneOf(airlineDataId ?? [], "Airline is required")
-        //   .required("Airline is required"),
-        logo: yup
-          .mixed()
-          .test("fileSize", "Maximum file size 3MB", function (value) {
-            if (value) {
+    .object({
+      name: yup
+        .string()
+        .trim()
+        .required("Payment method name is required")
+        .max(200, "Payment method name can not be more than 200 characters"),
+      channel: yup
+        .string()
+        .trim()
+        .required("Channel is required")
+        .max(10, "Channel can not be more than 10 characters"),
+      isCard: yup.string().trim().required("Is Card is required"),
+      isActive: yup.string().trim().required("Status is required"),
+      logo: yup.lazy((value) => {
+        if (typeof value === "object") {
+          return yup
+            .mixed()
+            .test("fileSize", "Maximum file size 3MB", (value) => {
               return value?.size <= 3000000;
-            } else {
-              return true;
-            }
-          })
-          .test(
-            "fileDimension",
-            "Image should be width 240px and height 88px",
-            function (value) {
-              if (value) {
-                return async (value) =>
-                  await imageDimensionChecker(240, 88, value);
-              } else {
-                return true;
-              }
-            }
-          )
-          .nullable(),
-      },
-      [["image", "image"]]
-    )
+            })
+            .test(
+              "fileDimension",
+              "Image should be width 240px and height 88px",
+              async (value) => await imageDimensionChecker(240, 88, value)
+            )
+            .required("Image is required");
+        } else {
+          return yup.string().notRequired();
+        }
+      }),
+    })
     .required();
 
   // payment method  create mutation
@@ -112,9 +119,7 @@ const PaymentMethod = () => {
         reset();
         refetch();
       },
-      onError: (errors) => {
-        notifyError(errors.response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
@@ -132,9 +137,7 @@ const PaymentMethod = () => {
         reset();
         setPaymentMethodId("");
       },
-      onError: (errors) => {
-        notifyError(errors.response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
@@ -149,40 +152,35 @@ const PaymentMethod = () => {
     control,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(
       paymentMethodId ? paymentMethodUpdateSchema : paymentMethodCreateSchema
     ),
+    defaultValues: {
+      logo: undefined,
+    },
   });
 
   const onSubmit = (data) => {
     const formData = new FormData();
     formData.append("name", data.name);
-    formData.append("chanel", data.chanel);
+    formData.append("channel", data.channel);
     formData.append("isCard", data.isCard);
     formData.append("isActive", data.isActive);
     formData.append("logo", data.logo);
     if (paymentMethodId) {
-      paymentMethodUpdateMutate({
-        id: paymentMethodId,
-        ...formData,
-      });
+      formData.append("id", paymentMethodId);
+      paymentMethodUpdateMutate(formData);
     } else {
       paymentMethodAddMutate(formData);
     }
-  };
-  // payment method update handler
-  const paymentMethodUpdateHandler = (data) => {
-    reset();
-    setPaymentMethodId(data);
-    setFormValues(data);
-    setSinglePaymentMethod(data);
   };
 
   const setFormValues = (data) => {
     clearErrors();
     setValue("name", data.name);
-    setValue("logo", data.logo);
-    setValue("chanel", data.chanel);
+    setValue("logo", data.logoUrl);
+    setValue("channel", data.channel);
     setValue("isCard", data.isCard);
     setValue("isActive", data.isActive);
 
@@ -192,17 +190,12 @@ const PaymentMethod = () => {
       top: inputFormRef.current?.offsetTop,
     });
   };
-
-  //search handler
-  const searchHandler = () => {
-    setPage(1);
-    setPaymentMethodName(searchRef.current.value);
-  };
-
-  const clearSearch = () => {
-    searchRef.current.value = "";
-    setPaymentMethodName("");
-    setPage(1);
+  // payment method update handler
+  const paymentMethodUpdateHandler = (data) => {
+    reset();
+    setPaymentMethodId(data.id);
+    setFormValues(data);
+    setSinglePaymentMethod(data);
   };
 
   return (
@@ -256,21 +249,21 @@ const PaymentMethod = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-channel"
                         >
-                          Chanel
+                          Channel
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="text"
+                            type="number"
                             className="form-control"
                             id="val-channel"
                             name="val-channel"
                             placeholder="Enter channel"
-                            {...register("chanel")}
+                            {...register("channel")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.chanel?.message}
+                              {errors.channel?.message}
                             </p>
                           )}
                         </div>
@@ -291,7 +284,10 @@ const PaymentMethod = () => {
                               id="isCard"
                               {...register("isCard")}
                             />
-                            <label className="form-check-label" for="isCard">
+                            <label
+                              className="form-check-label"
+                              htmlFor="isCard"
+                            >
                               Is Card
                             </label>
                             {errors && (
@@ -316,9 +312,13 @@ const PaymentMethod = () => {
                               type="checkbox"
                               role="switch"
                               id="isActive"
+                              defaultChecked={true}
                               {...register("isActive")}
                             />
-                            <label className="form-check-label" for="isActive">
+                            <label
+                              className="form-check-label"
+                              htmlFor="isActive"
+                            >
                               Is Active
                             </label>
                             {errors && (
@@ -342,12 +342,11 @@ const PaymentMethod = () => {
                             control={control}
                             lenghtInfo={"(Width: 240px X Height: 88px)"}
                             aspectRatioInfo={"350/150"}
-                            // widthInfo={"350px"}
                             registerName={"logo"}
                           />
-                          {singlePaymentMethod?.data?.logoUrl && (
+                          {singlePaymentMethod?.logoUrl && paymentMethodId && (
                             <a
-                              href={singlePaymentMethod?.data?.logoUrl}
+                              href={singlePaymentMethod?.logoUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                             >
@@ -375,6 +374,17 @@ const PaymentMethod = () => {
                               Update
                             </button>
                           )}
+                          {paymentMethodId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setFormValues(singlePaymentMethod);
+                              }}
+                              className="btn btn-info"
+                            >
+                              Reset
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
@@ -383,7 +393,7 @@ const PaymentMethod = () => {
                             }}
                             className="btn btn-danger"
                           >
-                            Reset
+                            {paymentMethodId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
@@ -398,23 +408,12 @@ const PaymentMethod = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Payment Method List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <PaymentMethodTable

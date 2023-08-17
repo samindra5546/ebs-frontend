@@ -1,14 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
+import Swal from "sweetalert2";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
-import ConfirmModal from "../SharedLayouts/ConfirmModal";
+import { deleteConfirmation } from "../../helper/deleteConfirmation";
+import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
 import Loader from "../SharedLayouts/Loader";
 import ReactPagination from "../SharedLayouts/ReactPagination";
+import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
-import { deleteConfirmation } from "../../helper/deleteConfirmation";
-import Swal from "sweetalert2";
 
 const CurrenyConversionTable = ({
   allCurrencyConversionData,
@@ -19,9 +19,11 @@ const CurrenyConversionTable = ({
   setSize,
   currencyConvUpdateHandler,
   refetch,
+  reset,
+  setCurrencyConId: setCurrencyConIdFromParent,
 }) => {
   const [open, setOpen] = useState(false);
-  const [currencyConvId, setCurrencyConvId] = useState("");
+  const [currencyConId, setCurrencyConId] = useState("");
 
   // currency coversrion Delete mutation
   const {
@@ -30,16 +32,17 @@ const CurrenyConversionTable = ({
   } = useMutation(
     (payload) =>
       globalAxiosInstance.delete(
-        `/api/CurrencyConversion/Delete/${currencyConvId}`
+        `/api/CurrencyConversion/Delete/${currencyConId}`
       ),
     {
       onSuccess: (response) => {
         Swal.fire("Deleted!", `${response.data.message}`, "success");
         refetch();
+        reset();
+        setCurrencyConIdFromParent("");
+        setCurrencyConId("");
       },
-      onError: (errors) => {
-        notifyError(errors.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
@@ -47,7 +50,7 @@ const CurrenyConversionTable = ({
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          setCurrencyConvId(id);
+          setCurrencyConId(id);
           currencyConvDeleteMutate();
         }
       });
@@ -80,17 +83,17 @@ const CurrenyConversionTable = ({
             <TableLoaderSkeleton rowCount={size} />
           ) : (
             <tbody>
-              {Boolean(allCurrencyConversionData?.data?.data.length) ? (
-                allCurrencyConversionData?.data?.data?.map(
-                  (
-                    {
-                      fromCurrencyName,
-                      toCurrencyName,
-                      rate,
-                      id: currencyConId,
-                    },
-                    idx
-                  ) => (
+              {!allCurrencyConversionData?.data?.data?.length ? (
+                <TableEmptyMessage />
+              ) : (
+                allCurrencyConversionData?.data?.data?.map((item, idx) => {
+                  const {
+                    fromCurrencyName,
+                    toCurrencyName,
+                    rate,
+                    id: currencyConId,
+                  } = item;
+                  return (
                     <tr key={idx}>
                       <th className="text-center">
                         {(page - 1) * size + (idx + 1)}
@@ -101,16 +104,14 @@ const CurrenyConversionTable = ({
                       <td>
                         <div className="d-flex gap-1 justify-content-center">
                           <button
-                            onClick={() =>
-                              currencyConvUpdateHandler(currencyConId)
-                            }
+                            onClick={() => currencyConvUpdateHandler(item)}
                             className="btn btn-primary shadow btn-xs sharp me-1"
                           >
                             <i className="fas fa-pencil-alt"></i>
                           </button>
                           {Boolean(
                             currencyConvDeleteLoading &&
-                              currencyConvId === currencyConId
+                              currencyConId === currencyConId
                           ) ? (
                             <Loader />
                           ) : (
@@ -126,42 +127,35 @@ const CurrenyConversionTable = ({
                         </div>
                       </td>
                     </tr>
-                  )
-                )
-              ) : (
-                <tr>
-                  <td colSpan={4} className="text-center text-danger ">
-                    No data found
-                  </td>
-                </tr>
+                  );
+                })
               )}
             </tbody>
           )}
         </Table>
-        <div className="d-flex gap-2 justify-content-between align-items-center">
-          <div>
-            <select
-              value={size}
-              name="page"
-              id="page"
-              className="form-select"
-              onChange={(e) => {
-                setSize(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value={10}>10</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-            </select>
+        {!!allCurrencyConversionData?.data?.totalRecords && (
+          <div className="d-flex gap-2 justify-content-between align-items-center">
+            <div>
+              <select
+                value={size}
+                name="page"
+                id="page"
+                className="form-select"
+                onChange={(e) => setSize(e.target.value)}
+              >
+                <option value={10}>10</option>
+                <option value={20}>20</option>
+                <option value={50}>50</option>
+                <option value={100}>100</option>
+              </select>
+            </div>
+            <ReactPagination
+              currentPage={page}
+              setCurrentPage={setPage}
+              totalPages={allCurrencyConversionData?.data?.totalPages}
+            />
           </div>
-          <ReactPagination
-            currentPage={page}
-            setCurrentPage={setPage}
-            totalPages={allCurrencyConversionData?.data?.totalPages}
-          />
-        </div>
+        )}
       </>
     </div>
   );

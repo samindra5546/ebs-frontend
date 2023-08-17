@@ -4,19 +4,20 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import PaymentMethodCardInformationTable from "./PaymentMethodCardInformationTable";
 
 const PaymentMethodCardInformation = () => {
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
-  const [paymentMethodCardInfoName, setPaymentMethodCardInfoName] =
-    useState("");
+  const { page, size, setPage, setSize } = useUrlPagination();
+  const [searchParam, setSearchParam] = useState("");
   const [paymentMethodCardInfoUpdate, setPaymentMethodCardInfoUpdate] =
     useState("");
 
@@ -27,9 +28,15 @@ const PaymentMethodCardInformation = () => {
     data: { data: paymentMethodCardInfoAll = {} } = {},
   } = useQuery(
     [
-      `/api/PaymentMethodCardInformation/GetAll?Name=${paymentMethodCardInfoName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/PaymentMethodCardInformation/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
       onError: ({ response }) => {
         toast.error(response?.data?.message);
       },
@@ -38,7 +45,7 @@ const PaymentMethodCardInformation = () => {
 
   //getting payment Method Type data
   const { data: { data: paymentMethodTypeData = [] } = {} } = useQuery([
-    "/api/PaymentMethod/DropdownForPaymentMethods",
+    "/api/PaymentMethod/DropdownForCardTypePaymentMethods",
   ]);
 
   // Add Mutation
@@ -57,9 +64,7 @@ const PaymentMethodCardInformation = () => {
         refetch();
         reset();
       },
-      onError: ({ response }) => {
-        notifyError(response?.data?.message ?? "Something went wrong!");
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
@@ -80,19 +85,24 @@ const PaymentMethodCardInformation = () => {
         refetch();
         reset();
       },
-      onError: ({ response }) => {
-        notifyError(response?.data?.message ?? "Something went wrong!");
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
   // payment method card info validation schema
+  //paymentMethodType
+  let paymentMethodType = paymentMethodTypeData?.map(
+    (item = {}) => `${item?.id}`
+  );
   const paymentMethodCardInfoSchema = yup
     .object()
     .shape({
-      name: yup.string().required("Name is required"),
-      paymentMethodId: yup.string().required("Choose payment method"),
-      chanel: yup
+      name: yup.string().trim().required("Name is required"),
+      paymentMethodId: yup
+        .mixed()
+        .oneOf(paymentMethodType ?? [], "Choose a payment method")
+        .required(),
+      channel: yup
         .string()
         .test("channel", "Channel number must be greater then 0 ", (value) => {
           return parseInt(value) > 0;
@@ -110,6 +120,7 @@ const PaymentMethodCardInformation = () => {
     reset,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(paymentMethodCardInfoSchema),
   });
 
@@ -124,16 +135,11 @@ const PaymentMethodCardInformation = () => {
     }
   };
 
-  //search handler
-  const searchHandler = () => {
-    setPaymentMethodCardInfoName(searchRef.current.value);
-  };
-
   const setFormData = (data) => {
     setValue("name", data?.name);
-    setValue("paymentMethodId", data?.paymentMethodId);
-    setValue("chanel", data?.chanel);
-    setValue("isDefault", data?.isDefault);
+    setValue("paymentMethodId", `${data?.paymentMethodId}`);
+    setValue("channel", data?.channel);
+    // setValue("isDefault", data?.isDefault);
     setValue("isActive", data?.isActive);
   };
 
@@ -250,18 +256,18 @@ const PaymentMethodCardInformation = () => {
                             id="val-channel"
                             name="val-channel"
                             placeholder="Enter channel number"
-                            {...register("chanel")}
+                            {...register("channel")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.chanel?.message}
+                              {errors.channel?.message}
                             </p>
                           )}
                         </div>
                       </div>
 
                       {/* payment method card default Status  */}
-                      <div className="form-group mb-3 row align-items-center">
+                      {/* <div className="form-group mb-3 row align-items-center">
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-default"
@@ -290,7 +296,7 @@ const PaymentMethodCardInformation = () => {
                             </p>
                           )}
                         </div>
-                      </div>
+                      </div> */}
                       {/* payment method card Status  */}
                       <div className="form-group mb-3 row align-items-center">
                         <label
@@ -381,24 +387,15 @@ const PaymentMethodCardInformation = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title col-lg-8">Currency List</h4>
-              <div className="col-lg-4 d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <h4 className="card-title col-lg-8">
+                Payment Method Card Information list
+              </h4>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <PaymentMethodCardInformationTable

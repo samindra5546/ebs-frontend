@@ -1,32 +1,17 @@
-import React, { useState } from "react";
-
-//import RightSideBar from "./RightSideBar";
-import NavHeader from "./NavHeader";
-import Header from "./Header";
-import SideBar from "./SideBar";
-import ChatBox from "../ChatBox";
+import React from "react";
 import MenuProvider from "../../../../context/MenuProvider";
+import Header from "./Header";
+import NavHeader from "./NavHeader";
+import SideBar from "./SideBar";
 
-const JobieNav = ({ title, onClick: ClickToAddEvent, onClick2, onClick3 }) => {
-  const [toggle, setToggle] = useState("");
-  const onClick = (name) => setToggle(toggle === name ? "" : name);
-
+const NavigationPanels = () => {
   return (
     <MenuProvider>
       <NavHeader />
-      <ChatBox onClick={() => onClick("chatbox")} toggle={toggle} />
-      <Header
-        onNote={() => onClick("chatbox")}
-        onNotification={() => onClick("notification")}
-        onProfile={() => onClick("profile")}
-        toggle={toggle}
-        title={title}
-        onBox={() => onClick("box")}
-        // onClick={() => ClickToAddEvent()}
-      />
+      <Header />
       <SideBar />
     </MenuProvider>
   );
 };
 
-export default JobieNav;
+export default NavigationPanels;

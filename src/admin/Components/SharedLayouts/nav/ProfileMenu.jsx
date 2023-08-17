@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import React, { Fragment } from "react";
+import React from "react";
 import { Dropdown } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
@@ -32,7 +32,10 @@ const ProfileMenu = () => {
   };
 
   return (
-    <Fragment>
+    <Dropdown.Menu
+      align="right"
+      className="mt-2 dropdown-menu dropdown-menu-end"
+    >
       <Dropdown.Item
         as={Link}
         to={"/change-password"}
@@ -41,15 +44,14 @@ const ProfileMenu = () => {
         <i className="material-icons">password</i>
         <span className="ms-2">Change Password</span>
       </Dropdown.Item>
-      <Dropdown.Item
-        as="button"
+      <button
         className="dropdown-item ai-icon ms-1 d-flex align-items-center"
         onClick={() => logoutHandler()}
       >
         <i className="material-icons">logout</i>
         <span className="ms-2">Logout</span>
-      </Dropdown.Item>
-    </Fragment>
+      </button>
+    </Dropdown.Menu>
   );
 };
 

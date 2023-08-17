@@ -5,10 +5,8 @@ import Collapse from "react-bootstrap/Collapse";
 import PerfectScrollbar from "react-perfect-scrollbar";
 
 /// Link
-import { Link, NavLink, useLocation } from "react-router-dom";
-
-// import { MenuList } from "./SideMenu";
 import { useScrollPosition } from "@n8tb1t/use-scroll-position";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useMenuContext } from "../../../../context/MenuProvider";
 import { ThemeContext } from "../../../../context/ThemeContext";
 

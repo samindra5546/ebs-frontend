@@ -4,19 +4,20 @@ import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../helper/deleteConfirmation";
+import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
 import Loader from "../SharedLayouts/Loader";
 import ReactPagination from "../SharedLayouts/ReactPagination";
+import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
-import { notifyError } from "../SharedLayouts/Toaster";
 
 const RolesTable = ({
-  allRoles,
+  data,
+  dataLoading,
+  updateHandler,
   page,
   setPage,
   size,
   setSize,
-  roleUpdateHandler,
-  allRolesLoading,
   refetch,
   reset,
   setRoleId: setRoleIdFromParent,
@@ -37,13 +38,11 @@ const RolesTable = ({
           reset();
           setRoleIdFromParent("");
         },
-        onError: ({ response }) => {
-          notifyError(response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
-  const roleDeleteHandler = (id) => {
+  const deleteHandler = (id) => {
     // setOpen(true);
     if (id) {
       deleteConfirmation().then((result) => {
@@ -72,65 +71,60 @@ const RolesTable = ({
           </tr>
         </thead>
 
-        {allRolesLoading ? (
+        {dataLoading ? (
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-            {allRoles?.data?.length === 0 && (
-              <tr>
-                <td colSpan={3} className="text-center text-danger ">
-                  No data found
-                </td>
-              </tr>
-            )}
-            {allRoles?.data?.map((item, idx) => {
-              const { name, id: role_id } = item;
-              return (
-                <tr key={idx}>
-                  <th className="text-center">
-                    {(page - 1) * size + (idx + 1)}
-                  </th>
-                  <td>{name}</td>
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
-                      <button
-                        onClick={() => roleUpdateHandler(item)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
-                      >
-                        <i className="fas fa-pencil-alt"></i>
-                      </button>
-                      {Boolean(roleDeleteLoading && roleId === role_id) ? (
-                        <Loader roleDeleteLoading />
-                      ) : (
+            {!data?.data?.length ? (
+              <TableEmptyMessage />
+            ) : (
+              data?.data?.map((item, idx) => {
+                const { name, id: role_id } = item;
+                return (
+                  <tr key={idx}>
+                    <th className="text-center">
+                      {(page - 1) * size + (idx + 1)}
+                    </th>
+                    <td>{name}</td>
+                    <td>
+                      <div className="d-flex gap-1 justify-content-center">
                         <button
-                          className="btn btn-danger shadow btn-xs sharp"
-                          onClick={() => {
-                            roleDeleteHandler(role_id);
-                          }}
+                          onClick={() => updateHandler(item)}
+                          className="btn btn-primary shadow btn-xs sharp me-1"
                         >
-                          <i className="fa fa-trash"></i>
+                          <i className="fas fa-pencil-alt"></i>
                         </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
+                        {Boolean(roleDeleteLoading && roleId === role_id) ? (
+                          <Loader roleDeleteLoading />
+                        ) : (
+                          <button
+                            className="btn btn-danger shadow btn-xs sharp"
+                            onClick={() => {
+                              deleteHandler(role_id);
+                            }}
+                          >
+                            <i className="fa fa-trash"></i>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         )}
       </Table>
-      {allRoles?.data?.length > 0 && (
+
+      {!!data?.totalRecords && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
+              value={size}
               name="page"
               id="page"
               className="form-select"
-              value={size}
-              onChange={(e) => {
-                setSize(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => setSize(e.target.value)}
             >
               <option value={10}>10</option>
               <option value={20}>20</option>
@@ -141,7 +135,7 @@ const RolesTable = ({
           <ReactPagination
             currentPage={page}
             setCurrentPage={setPage}
-            totalPages={allRoles?.totalPages}
+            totalPages={data?.totalPages}
           />
         </div>
       )}

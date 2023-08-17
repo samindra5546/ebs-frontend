@@ -1,14 +1,15 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
+import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import ConfirmModal from "../../SharedLayouts/ConfirmModal";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
-import Swal from "sweetalert2";
-import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 
 const DefaultMarkupTable = ({
   allMarkups,
@@ -39,9 +40,7 @@ const DefaultMarkupTable = ({
           setMarkUpId("");
           setMarkUpIdFromParent("");
         },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
   const markUpDeleteHandler = (id) => {
@@ -86,61 +85,60 @@ const DefaultMarkupTable = ({
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-            {allMarkups?.data?.data?.length === 0 && (
-              <tr>
-                <td colSpan={7} className="text-center text-danger ">
-                  No data found
-                </td>
-              </tr>
-            )}
-            {allMarkups?.data?.data?.map((item, idx) => {
-              const {
-                supplierName,
-                markupType,
-                markupValue,
-                discountType,
-                discountValue,
-                id: markup_id,
-              } = item;
-              return (
-                <tr key={idx}>
-                  <th className="text-center">
-                    {(page - 1) * size + (idx + 1)}
-                  </th>
-                  <td>{supplierName}</td>
-                  <td>{markupType === 1 ? "Fixed" : "Percentage"}</td>
-                  <td>{markupValue}</td>
-                  <td>{discountType === 1 ? "Fixed" : "Percentage"}</td>
-                  <td>{discountValue}</td>
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
-                      <button
-                        onClick={() => defaultMarkUpUpdateHandler(item)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
-                      >
-                        <i className="fas fa-pencil-alt"></i>
-                      </button>
-                      {Boolean(userDeleteLoading && markUpId === markup_id) ? (
-                        <Loader userDeleteLoading />
-                      ) : (
+            {!allMarkups?.data?.data?.length ? (
+              <TableEmptyMessage />
+            ) : (
+              allMarkups?.data?.data?.map((item, idx) => {
+                const {
+                  supplierName,
+                  markupType,
+                  markupValue,
+                  discountType,
+                  discountValue,
+                  id: markup_id,
+                } = item;
+                return (
+                  <tr key={idx}>
+                    <th className="text-center">
+                      {(page - 1) * size + (idx + 1)}
+                    </th>
+                    <td>{supplierName}</td>
+                    <td>{markupType === "F" ? "Flat" : "Percentage"}</td>
+                    <td>{markupValue}</td>
+                    <td>{discountType === "F" ? "Flat" : "Percentage"}</td>
+                    <td>{discountValue}</td>
+                    <td>
+                      <div className="d-flex gap-1 justify-content-center">
                         <button
-                          className="btn btn-danger shadow btn-xs sharp"
-                          onClick={() => {
-                            markUpDeleteHandler(markup_id);
-                          }}
+                          onClick={() => defaultMarkUpUpdateHandler(item)}
+                          className="btn btn-primary shadow btn-xs sharp me-1"
                         >
-                          <i className="fa fa-trash"></i>
+                          <i className="fas fa-pencil-alt"></i>
                         </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
+                        {Boolean(
+                          userDeleteLoading && markUpId === markup_id
+                        ) ? (
+                          <Loader userDeleteLoading />
+                        ) : (
+                          <button
+                            className="btn btn-danger shadow btn-xs sharp"
+                            onClick={() => {
+                              markUpDeleteHandler(markup_id);
+                            }}
+                          >
+                            <i className="fa fa-trash"></i>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         )}
       </Table>
-      {allMarkups?.data?.data?.length > 0 && (
+      {allMarkups?.data?.totalRecords && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
@@ -148,10 +146,7 @@ const DefaultMarkupTable = ({
               name="page"
               id="page"
               className="form-select"
-              onChange={(e) => {
-                setSize(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => setSize(e.target.value)}
             >
               <option value={10}>10</option>
               <option value={20}>20</option>

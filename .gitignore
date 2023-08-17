@@ -26,6 +26,8 @@ build
 
 *.env
 *build.rar
+*build*.zip
 /.vs
 pnpm-lock.yaml
-
+*.zip
+package-lock.json

@@ -1,13 +1,43 @@
-import React, { useEffect, useState } from "react";
-import { Dropdown } from "react-bootstrap";
-import { FaUserAlt } from "react-icons/fa";
-import { RxSwitch } from "react-icons/rx";
+import React, { useEffect, useLayoutEffect, useReducer, useState } from "react";
 
+import { useQuery } from "@tanstack/react-query";
+import { Dropdown } from "react-bootstrap";
+import { FaBell, FaUserAlt } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { useMenuContext } from "../../../../context/MenuProvider";
+import useSignalR from "../../../../hooks/useSignalR";
+import useSignalRB2C from "../../../../hooks/useSignalRB2C";
+import { notifyError, notifySuccess } from "../Toaster";
 import ProfileMenu from "./ProfileMenu";
+import UnreadNotification from "./UnreadNotification";
 
-const Header = ({ onNote }) => {
+// REDUCER LOGICS
+function pushNotificationReducer(state, action) {
+  switch (action.type) {
+    case "SET_INITIAL_NOTIFICATIONS":
+      return {
+        unreadNotifications: action.payload?.data,
+        unreadCount: action.payload?.totalRecords,
+      };
+    case "ADD_NOTIFICATION":
+      return {
+        unreadNotifications: [
+          action.payload,
+          ...state.unreadNotifications?.slice(0, 19),
+        ],
+        unreadCount: state.unreadCount + 1,
+      };
+    default:
+      return state;
+  }
+}
+
+const initialState = {
+  unreadNotifications: [],
+  unreadCount: 0,
+};
+
+const Header = () => {
   const navigate = useNavigate();
   const [headerFix, setheaderFix] = useState(false);
 
@@ -39,22 +69,49 @@ const Header = ({ onNote }) => {
     handleServiceIdChange(id);
   };
 
+  const [{ unreadNotifications, unreadCount }, dispatch] = useReducer(
+    pushNotificationReducer,
+    initialState
+  );
+
+  const notifyConn = useSignalR();
+  const b2cNotification = useSignalRB2C();
+
+  const {
+    data: { data: notificationData } = {},
+    refetch: refetchUnreadNotifications,
+  } = useQuery([
+    "/api/PushNotification/GetAll?PushNotificationType=3&PageNumber=1&PageSize=20",
+  ]);
+
+  useLayoutEffect(() => {
+    dispatch({ type: "SET_INITIAL_NOTIFICATIONS", payload: notificationData });
+  }, [notificationData]);
+
+  const handlePushNotification = (notification) => {
+    if ([1, 3].includes(notification?.status)) {
+      notifySuccess(`${notification?.message}`);
+    } else {
+      notifyError(`${notification?.message}`);
+    }
+
+    dispatch({ type: "ADD_NOTIFICATION", payload: notification });
+  };
+
+  useLayoutEffect(() => {
+    notifyConn?.on("PushNotification", handlePushNotification);
+  }, [notifyConn]);
+
+  useLayoutEffect(() => {
+    b2cNotification?.on("PushNotification", console.log);
+  }, [b2cNotification]);
+
   return (
     <div className={`header ${headerFix ? "is-fixed" : ""}`}>
       <div className="header-content">
         <nav className="navbar navbar-expand">
           <div className="collapse navbar-collapse justify-content-between">
             <div className="header-left">
-              {/* <div
-                className="dashboard_bar"
-                style={{ textTransform: "capitalize" }}
-              >
-                {finalName.join(" ").length === 0
-                  ? "Dashboard"
-                  : finalName.join(" ") === "dashboard dark"
-                  ? "Dashboard"
-                  : finalName.join(" ")}
-              </div> */}
               <div
                 className="dashboard_bar"
                 style={{ textTransform: "capitalize" }}
@@ -63,7 +120,8 @@ const Header = ({ onNote }) => {
               </div>
             </div>
             <div className="navbar-nav header-right">
-              <div className="nav-item d-flex align-items-center row gap-3">
+              <div className="nav-item d-flex align-items-center gap-3">
+                {/* module selector */}
                 <div
                   className="form-group col-md-3 p-0 d-none d-md-block"
                   style={{ width: "150px" }}
@@ -88,6 +146,8 @@ const Header = ({ onNote }) => {
                     )}
                   </select>
                 </div>
+
+                {/* service selector */}
                 <div
                   className="form-group col-md-3 p-0 d-none d-md-block"
                   style={{ width: "150px" }}
@@ -111,92 +171,40 @@ const Header = ({ onNote }) => {
                     )}
                   </select>
                 </div>
-              </div>
-              <div className="dz-side-menu">
-                <Dropdown as="li" className="nav-item dropdown d-md-none">
+
+                {/* action buttons */}
+                <Dropdown
+                  as="li"
+                  className="nav-item dropdown notification_dropdown"
+                >
                   <Dropdown.Toggle
-                    className="nav-link  ai-icon i-false c-pointer"
+                    className="nav-link i-false c-pointer header-nav-toggle notification_toggle"
                     variant=""
-                    as="a"
                   >
-                    <RxSwitch className="" />
+                    <FaBell />
+                    {!!unreadCount && (
+                      <span className="badge badge-pill badge-danger notification_badge">
+                        {unreadCount > 99 ? "99+" : unreadCount}
+                      </span>
+                    )}
                   </Dropdown.Toggle>
-                  <Dropdown.Menu
-                    align="	right"
-                    className="mt-4 dropdown-menu dropdown-menu-end"
-                  >
-                    {/* <PerfectScrollbar className="widget-media dz-scroll p-3 height380"> */}
-                    <div className="d-flex gap-2 px-2">
-                      <div
-                        className="form-group col-md-3 p-0"
-                        style={{ width: "150px" }}
-                      >
-                        <select
-                          className="form-select"
-                          id="val-skill"
-                          name="val-skill"
-                          value={moduleId}
-                          onChange={(e) => {
-                            handleModuleChange(e.target.value);
-                          }}
-                        >
-                          {!!moduleData?.length ? (
-                            moduleData?.map(({ id, name }) => (
-                              <option key={id} value={id}>
-                                {name}
-                              </option>
-                            ))
-                          ) : (
-                            <option value="">No Modules</option>
-                          )}
-                        </select>
-                      </div>
-                      <div
-                        className="form-group col-md-3 p-0"
-                        style={{ width: "150px" }}
-                      >
-                        <select
-                          className="form-select"
-                          id="val-skill"
-                          name="val-skill"
-                          value={serviceId}
-                          onChange={(e) => handleServiceChange(e.target.value)}
-                          // style={{ height: "2rem", lineHeight: "1rem" }}
-                        >
-                          {!!servicesData?.length ? (
-                            servicesData?.map(({ id, name }) => (
-                              <option key={id} value={id}>
-                                {name}
-                              </option>
-                            ))
-                          ) : (
-                            <option value="">No Services</option>
-                          )}
-                        </select>
-                      </div>
-                    </div>
-                    {/* </PerfectScrollbar> */}
-                  </Dropdown.Menu>
+                  <UnreadNotification
+                    notifications={unreadNotifications}
+                    refetchNotification={refetchUnreadNotifications}
+                  />
                 </Dropdown>
-                <div className="sidebar-social-link ">
-                  <ul className=""></ul>
-                </div>
-                <ul>
-                  <Dropdown className="nav-item dropdown header-profile">
-                    <Dropdown.Toggle
-                      variant="none"
-                      className="nav-link i-false c-pointer"
-                    >
-                      <FaUserAlt className="" />
-                    </Dropdown.Toggle>
-                    <Dropdown.Menu
-                      align="right"
-                      className="dropdown-menu dropdown-menu-end"
-                    >
-                      <ProfileMenu />
-                    </Dropdown.Menu>
-                  </Dropdown>
-                </ul>
+
+                {/* user profile */}
+
+                <Dropdown as="li" className="nav-item dropdown ">
+                  <Dropdown.Toggle
+                    className="nav-link i-false c-pointer header-nav-toggle"
+                    variant=""
+                  >
+                    <FaUserAlt />
+                  </Dropdown.Toggle>
+                  <ProfileMenu />
+                </Dropdown>
               </div>
             </div>
           </div>

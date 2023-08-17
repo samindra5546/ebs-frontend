@@ -39,7 +39,11 @@ const BannerDraggableItem = ({
       <td className="text-center" {...attributes} {...listeners}>
         <RxDragHandleHorizontal className="d-block mx-auto fs-2" />
       </td>
-      <td className="text-center" {...attributes} {...listeners}>
+      <td
+        className="text-center sticky-col-left"
+        {...attributes}
+        {...listeners}
+      >
         {++i}
       </td>
 
@@ -58,7 +62,12 @@ const BannerDraggableItem = ({
         {bannerItem?.name}
       </td>
       <td>
-        <a href={bannerItem?.action} target="_blank" rel="noreferrer">
+        <a
+          href={bannerItem?.action}
+          target="_blank"
+          rel="noreferrer"
+          className="ellipsis-container"
+        >
           {bannerItem?.action}
         </a>
       </td>
@@ -74,10 +83,10 @@ const BannerDraggableItem = ({
           </div>
         )}
       </td>
-      <td>
+      <td className="sticky-col-right">
         <div className="d-flex gap-1 justify-content-center ">
           <button
-            onClick={() => bannerUpdateHandler(bannerItem?.id)}
+            onClick={() => bannerUpdateHandler(bannerItem)}
             className="btn btn-primary shadow btn-xs sharp me-1"
           >
             <i className="fas fa-pencil-alt"></i>

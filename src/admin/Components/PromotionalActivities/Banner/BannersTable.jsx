@@ -1,19 +1,18 @@
+import { DndContext, closestCenter } from "@dnd-kit/core";
+import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
-import Loader from "../../SharedLayouts/Loader";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
-import { useMutation } from "@tanstack/react-query";
-import { deleteConfirmation } from "../../../helper/deleteConfirmation";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import Swal from "sweetalert2";
-import { DndContext, closestCenter } from "@dnd-kit/core";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import Loader from "../../SharedLayouts/Loader";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 
 import {
   SortableContext,
-  arrayMove,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import CustomLoader from "../../SharedLayouts/CustomLoader";
 import BannerDraggableItem from "./BannerDraggableItem";
 
@@ -22,6 +21,8 @@ const BannersTable = ({
   bannerDataLoading,
   bannerUpdateHandler,
   refetch,
+  reset,
+  setBannerId: setBannerIdFromParent,
 }) => {
   const [bannerId, setBannerId] = useState("");
 
@@ -33,10 +34,10 @@ const BannersTable = ({
         onSuccess: (response) => {
           Swal.fire("Deleted!", `${response.data.message}`, "success");
           refetch();
+          reset();
+          setBannerIdFromParent("");
         },
-        onError: (errors) => {
-          notifyError(errors.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -58,34 +59,33 @@ const BannersTable = ({
         notifySuccess(response.data.message);
         refetch();
       },
-      onError: ({ response }) => {
-        notifyError(response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
 
   // on draggable handler
   const handleDragEnd = ({ active, over }) => {
-    const payload = {
-      reOrderList: bannerData?.map((item, idx) => {
-        const priority = idx + 1;
+    if (active?.id === over?.id) {
+      return;
+    }
 
-        if (item?.id === active.id) {
-          return {
-            id: over?.id,
-            priority,
-          };
-        } else if (item?.id === over.id) {
-          return {
-            id: active.id,
-            priority,
-          };
-        } else {
-          return {
-            id: item?.id,
-            priority,
-          };
+    const targetIndex = bannerData?.findIndex((e) => e.id === over?.id);
+    const activeIndex = bannerData?.findIndex((e) => e.id === active?.id);
+
+    const payload = {
+      reOrderList: bannerData?.map((item, index) => {
+        let priority = index + 1;
+
+        if (index === activeIndex) {
+          priority = targetIndex + 1;
+        } else if (index >= targetIndex && index < activeIndex) {
+          priority += 1;
+        } else if (index > activeIndex && index <= targetIndex) {
+          priority -= 1;
         }
+
+        item.priority = priority;
+        return item;
       }),
     };
 
@@ -93,7 +93,7 @@ const BannersTable = ({
   };
 
   return (
-    <>
+    <div className="table-container">
       {Boolean(bannerDataLoading) ? (
         <div className="loader-indicator d-flex justify-content-center align-items-center">
           <Loader />
@@ -105,7 +105,11 @@ const BannersTable = ({
               <th scope="col" className="text-center" style={{ width: "3%" }}>
                 Move
               </th>
-              <th scope="col" className="text-center" style={{ width: "4%" }}>
+              <th
+                scope="col"
+                className="text-center sticky-col-left"
+                style={{ width: "4%" }}
+              >
                 SL
               </th>
               <th scope="col" style={{ width: "10%" }}>
@@ -113,8 +117,14 @@ const BannersTable = ({
               </th>
               <th scope="col">Name</th>
               <th scope="col">Action</th>
-              <th scope="col">Status</th>
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
+              <th scope="col" style={{ width: "10%" }}>
+                Status
+              </th>
+              <th
+                scope="col"
+                className="text-center sticky-col-right"
+                style={{ width: "5%" }}
+              >
                 Action
               </th>
             </tr>
@@ -149,7 +159,7 @@ const BannersTable = ({
           </tbody>
         </Table>
       )}
-    </>
+    </div>
   );
 };
 

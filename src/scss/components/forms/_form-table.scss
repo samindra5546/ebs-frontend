@@ -1,0 +1,23 @@
+.form-table {
+  thead {
+    th {
+      border: unset !important;
+      padding-top: unset !important;
+      padding-bottom: unset !important;
+    }
+  }
+
+  tbody {
+    td {
+      padding-top: 5px !important;
+      padding-bottom: 5px !important;
+    }
+  }
+
+  .btn {
+    padding-top: unset !important;
+    padding-bottom: unset !important;
+    height: 35px !important;
+    width: 100%;
+  }
+}

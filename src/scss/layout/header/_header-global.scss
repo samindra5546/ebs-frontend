@@ -10,13 +10,10 @@
   background: var(--headerbg);
   z-index: 3;
   padding-left: 18.563rem;
-  padding-right: 100px;
+  padding-right: 1.875rem;
   padding-top: 0rem;
   transition: all 0.2s ease;
 
-  @include custommq($max: 100rem) {
-    padding-right: 90px;
-  }
   @include respond("phone-land") {
     padding-right: 0px;
   }

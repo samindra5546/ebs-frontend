@@ -20,3 +20,9 @@ export const imageDimensionChecker = async (w = 0, h = 0, image = "") => {
     return img.width === w && img.height === h;
   }
 };
+
+export const convertToTitleCase = (str = "") => {
+  return str
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/^./, (s) => s.toUpperCase());
+};

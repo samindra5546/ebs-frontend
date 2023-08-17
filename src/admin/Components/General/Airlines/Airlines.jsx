@@ -4,22 +4,33 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import AirlinesTable from "./AirlinesTable";
 
 //Airline create schema
 const airline_schema = yup
   .object({
-    name: yup.string().required("Airline Name is required"),
-    code: yup.string().required("Airline Code is required"),
-    // airlineIcon: yup
-    //   .mixed()
-    //   .required("Icon is required")
-    //   .test("fileSize", "The file is too large", (value) => {
-    //     return value?.size <= 1000000;
-    //   }),
+    name: yup
+      .string()
+      .required("Airline Name is required")
+      .max(200, "Airline Name should not be more than 200 characters")
+      .matches(
+        /^[a-zA-Z\s]+$/,
+        "Airline Name should not contain special characters or numbers"
+      ),
+    code: yup
+      .string()
+      .required("Airline Code is required")
+      .max(50, "Airline Code should not be more than 50 characters")
+      .matches(
+        /^[a-zA-Z0-9]+$/,
+        "Airline Code should not contain special characters"
+      ),
   })
   .required();
 
@@ -28,10 +39,9 @@ const Airlines = () => {
   const inputFormRef = useRef(null);
   // airline state
   const [airlineUpdate, setAirlineUpdate] = useState({});
-  const [airlineSearch, setAirlineSearch] = useState("");
+  const [searchParam, setSearchParam] = useState("");
   // pagination state
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
+  const { page, size, setPage, setSize } = useUrlPagination();
 
   // Airline submit form
   const {
@@ -43,6 +53,7 @@ const Airlines = () => {
     control,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(airline_schema),
     defaultValues: {
       airlineIcon: undefined,
@@ -56,9 +67,15 @@ const Airlines = () => {
     refetch,
   } = useQuery(
     [
-      `/api/Airline/GetAll?AirlineName=${airlineSearch}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Airline/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
       onError: ({ response }) => {
         toast.error(response?.data?.message);
       },
@@ -74,9 +91,7 @@ const Airlines = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -91,9 +106,7 @@ const Airlines = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -107,14 +120,10 @@ const Airlines = () => {
     }
   };
 
-  //search handler
-  const searchHandler = () => {
-    setAirlineSearch(searchRef.current.value);
-  };
-
   const setFormValue = (airline) => {
     setValue("name", airline?.name);
     setValue("code", airline?.code);
+    setValue("isPaymentFirst", airline?.isPaymentFirst);
     setFocus("name");
   };
 
@@ -206,20 +215,24 @@ const Airlines = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="isActive"
+                          htmlFor="isPaymentFirst"
                         >
-                          Is Payment First
+                          Payment First
                         </label>
                         <div className="col-lg-6">
-                          <div class="form-check form-switch">
+                          <div className="form-check form-switch">
                             <input
-                              class="form-check-input"
+                              className="form-check-input"
                               type="checkbox"
                               role="switch"
-                              id="isActive"
+                              id="isPaymentFirst"
+                              {...register("isPaymentFirst")}
                             />
-                            <label class="form-check-label" for="isActive">
-                              Is Payment First
+                            <label
+                              className="form-check-label"
+                              htmlFor="isPaymentFirst"
+                            >
+                              Yes
                             </label>
                           </div>
                         </div>
@@ -298,23 +311,12 @@ const Airlines = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Airlines List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <AirlinesTable

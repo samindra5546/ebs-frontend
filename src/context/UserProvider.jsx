@@ -23,7 +23,9 @@ const UserProvider = ({ children }) => {
     userData,
     userLoading,
     userFound: Boolean(!userLoading && !!userData?.id),
-
+    isPasswordUpdatedByUser: Boolean(
+      !userLoading && !!userData?.isPasswordUpdatedByUser
+    ),
     // methods
     userRefetch,
   };

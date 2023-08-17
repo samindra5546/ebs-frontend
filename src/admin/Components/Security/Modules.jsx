@@ -4,11 +4,13 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
+import useUrlPagination from "../../../hooks/useUrlPagination";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
+import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import { notifySuccess } from "../SharedLayouts/Toaster";
 import ModuleTable from "./ModuleTable";
-import { AiOutlineCloseCircle } from "react-icons/ai";
 
 const Modules = () => {
   const [moduleId, setModuleId] = useState("");
@@ -16,21 +18,25 @@ const Modules = () => {
   const inputFormRef = useRef(null);
 
   //getting modules data
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
-  const [moduleName, setModuleName] = useState("");
-  const [allModules, setAllModules] = useState([]);
+  const { page, size, setPage, setSize } = useUrlPagination();
+  const [searchParam, setSearchParam] = useState("");
   const [singleModule, setSingleModule] = useState("");
 
-  const { isLoading: allModulesLoading, refetch } = useQuery(
+  const {
+    data: allModules,
+    isLoading: allModulesLoading,
+    refetch,
+  } = useQuery(
     [
-      `/api/Module/GetAll?Name=${moduleName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Module/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
-      cacheTime: 0,
-      onSuccess: (res) => {
-        setAllModules(res);
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
       },
       onError: (error) => {
         toast.error(error.response.data.message);
@@ -59,9 +65,7 @@ const Modules = () => {
         reset();
         refetch();
       },
-      onError: (errors) => {
-        notifyError(errors.response.data.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
   // Module update mutation
@@ -77,9 +81,7 @@ const Modules = () => {
           setModuleId("");
           setSingleModule(null);
         },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -93,6 +95,7 @@ const Modules = () => {
     clearErrors,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(module_schema),
   });
 
@@ -124,18 +127,6 @@ const Modules = () => {
     clearErrors();
     setValue("name", data?.name);
     setFocus("name");
-  };
-
-  //search handler
-  const searchHandler = () => {
-    setPage(1);
-    setModuleName(searchRef.current.value);
-  };
-
-  const clearSearch = () => {
-    setPage(1);
-    setModuleName("");
-    searchRef.current.value = "";
   };
 
   return (
@@ -243,31 +234,12 @@ const Modules = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Modules List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <div className="search-input">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-search"
-                    name="val-search"
-                    placeholder="Search"
-                    ref={searchRef}
-                  />
-                  {Boolean(moduleName) && (
-                    <AiOutlineCloseCircle
-                      className="search-close"
-                      onClick={() => clearSearch()}
-                    />
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <ModuleTable

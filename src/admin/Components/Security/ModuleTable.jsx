@@ -4,10 +4,11 @@ import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../helper/deleteConfirmation";
+import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
 import Loader from "../SharedLayouts/Loader";
 import ReactPagination from "../SharedLayouts/ReactPagination";
+import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
-import { notifyError } from "../SharedLayouts/Toaster";
 
 const ModuleTable = ({
   allModules,
@@ -35,9 +36,7 @@ const ModuleTable = ({
           reset();
           setModuleIdFromParent("");
         },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
   const moduleDeleteHandler = (id) => {
@@ -72,52 +71,49 @@ const ModuleTable = ({
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-            {allModules?.data?.data?.length === 0 && (
-              <tr>
-                <td colSpan={3} className="text-center text-danger ">
-                  No data found
-                </td>
-              </tr>
-            )}
-            {allModules?.data?.data?.map((item, idx) => {
-              const { name, id: module_id } = item;
-              return (
-                <tr key={idx}>
-                  <th className="text-center">
-                    {(page - 1) * size + (idx + 1)}
-                  </th>
-                  <td>{name}</td>
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center h4">
-                      <button
-                        onClick={() => moduleUpdateHandler(item)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
-                      >
-                        <i className="fas fa-pencil-alt"></i>
-                      </button>
-                      {Boolean(
-                        moduleDeleteLoading && moduleId === module_id
-                      ) ? (
-                        <Loader moduleDeleteLoading />
-                      ) : (
+            {!allModules?.data?.data?.length ? (
+              <TableEmptyMessage />
+            ) : (
+              allModules?.data?.data?.map((item, idx) => {
+                const { name, id: module_id } = item;
+                return (
+                  <tr key={idx}>
+                    <th className="text-center">
+                      {(page - 1) * size + (idx + 1)}
+                    </th>
+                    <td>{name}</td>
+                    <td>
+                      <div className="d-flex gap-1 justify-content-center h4">
                         <button
-                          className="btn btn-danger shadow btn-xs sharp"
-                          onClick={() => {
-                            moduleDeleteHandler(module_id);
-                          }}
+                          onClick={() => moduleUpdateHandler(item)}
+                          className="btn btn-primary shadow btn-xs sharp me-1"
                         >
-                          <i className="fa fa-trash"></i>
+                          <i className="fas fa-pencil-alt"></i>
                         </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
+                        {Boolean(
+                          moduleDeleteLoading && moduleId === module_id
+                        ) ? (
+                          <Loader moduleDeleteLoading />
+                        ) : (
+                          <button
+                            className="btn btn-danger shadow btn-xs sharp"
+                            onClick={() => {
+                              moduleDeleteHandler(module_id);
+                            }}
+                          >
+                            <i className="fa fa-trash"></i>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         )}
       </Table>
-      {allModules?.data?.data?.length > 0 && (
+      {!!allModules?.data?.totalRecords && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
@@ -125,10 +121,7 @@ const ModuleTable = ({
               name="page"
               id="page"
               className="form-select"
-              onChange={(e) => {
-                setSize(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => setSize(e.target.value)}
             >
               <option value={10}>10</option>
               <option value={20}>20</option>

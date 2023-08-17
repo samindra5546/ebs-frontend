@@ -1,29 +1,19 @@
-import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import React, { Fragment, useState } from "react";
 import { toast } from "react-toastify";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import PageTitle from "../../SharedLayouts/PageTitle";
+import { notifyError } from "../../SharedLayouts/Toaster";
 import RoleWiseMenuTable from "./RoleWiseMenuTable";
-import { useReducer } from "react";
 import useMenuLogicHandler from "./useMenuLogicHandler";
 
 const RoleWiseMenu = () => {
   const [roleId, setRoleId] = useState("");
   const [moduleId, setModuleId] = useState("");
   const [serviceId, setServiceId] = useState("");
-  const [url, setUrl] = useState("");
-  const searchRef = useRef(null);
   const { menuDispatch, menus } = useMenuLogicHandler();
 
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
-  const [serviceName, setServiceName] = useState("");
-  const [singleService, setSingleService] = useState({});
-  const [allModules, setAllModules] = useState([]);
+  const { page, size, setPage, setSize } = useUrlPagination();
 
   //getting services data
   const {
@@ -40,7 +30,6 @@ const RoleWiseMenu = () => {
       enabled: !!serviceId,
       cacheTime: 0,
       onSuccess: (res) => {
-        console.log(res);
         menuDispatch({ type: "GetAllMenu", payload: res.data });
       },
       onError: (error) => {
@@ -50,67 +39,44 @@ const RoleWiseMenu = () => {
   );
   // console.log(allMenu);
   //getting Roles
-  const { isLoading: allRoleLoading, data: { data: roles = [] } = {} } =
-    useQuery(
-      [`/api/Role/DropdownForRoles`],
+  const { data: { data: roles = [] } = {} } = useQuery(
+    [`/api/Role/DropdownForRoles`],
 
-      {
-        cacheTime: 0,
-        onSuccess: (res = []) => {
-          if (res.isSuccess) {
-          } else {
-            toast.error(res.message);
-          }
-        },
-        onError: (error) => {
-          console.log(error);
-          toast.error("Unexpected Error");
-        },
-      }
-    );
+    {
+      cacheTime: 0,
+      onError: (error) => {
+        console.log(error);
+        toast.error("Unexpected Error");
+      },
+    }
+  );
 
   //getting modules
-  const { isLoading: allModulesLoading, data: { data: modules = [] } = {} } =
-    useQuery(
-      [`/api/Module/DropdownForModules`],
+  const { data: { data: modules = [] } = {} } = useQuery(
+    [`/api/Module/DropdownForModules`],
 
-      {
-        cacheTime: 0,
-        onSuccess: (res = []) => {
-          if (res.isSuccess) {
-            setAllModules(res);
-          } else {
-            toast.error(res.message);
-          }
-        },
-        onError: (error) => {
-          console.log(error);
-          toast.error("Unexpected Error");
-        },
-      }
-    );
+    {
+      cacheTime: 0,
+      onError: (error) => {
+        console.log(error);
+        toast.error("Unexpected Error");
+      },
+    }
+  );
 
   //getting Services
-  const { isLoading: allServiceLoading, data: { data: services = [] } = {} } =
-    useQuery(
-      [`/api/Service/DropdownForServicesByModuleId/${moduleId}`, moduleId],
+  const { data: { data: services = [] } = {} } = useQuery(
+    [`/api/Service/DropdownForServicesByModuleId/${moduleId}`, moduleId],
 
-      {
-        cacheTime: 0,
-        enabled: !!moduleId,
-        onSuccess: (res = []) => {
-          if (res.isSuccess) {
-            setAllModules(res);
-          } else {
-            toast.error(res.message);
-          }
-        },
-        onError: (error) => {
-          console.log(error);
-          toast.error("Unexpected Error");
-        },
-      }
-    );
+    {
+      cacheTime: 0,
+      enabled: !!moduleId,
+      onError: (error) => {
+        console.log(error);
+        toast.error("Unexpected Error");
+      },
+    }
+  );
 
   return (
     <Fragment>
@@ -225,6 +191,7 @@ const RoleWiseMenu = () => {
             </div>
           </div>
         </div>
+
         {Boolean(allMenu?.data?.length) && (
           <div className="col-lg-12">
             <div className="card">

@@ -1,18 +1,20 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import ImageDropzone from "../../Common/ImageDropzone";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import CampaignTable from "./CampaignTable";
 
 //Airline create schema
 const campaign_schema = yup
   .object({
-    name: yup.string().required("Name is required"),
+    name: yup.string().trim().required("Name is required"),
     isActive: yup.boolean().required("Status is required"),
-    order: yup.string().required("Order is required"),
-    action: yup.string().required("Action URL is required"),
+    order: yup.string().trim().required("Order is required"),
+    action: yup.string().trim().required("Action URL is required"),
     image: yup
       .mixed()
       .required("Image is required")
@@ -27,8 +29,7 @@ const Campaign = () => {
   const inputFormRef = useRef(null);
 
   // pagination state
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
+  const { page, size, setPage, setSize } = useUrlPagination();
 
   // hook form
   const {
@@ -41,6 +42,7 @@ const Campaign = () => {
     reset,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(campaign_schema),
     defaultValues: {
       image: undefined,
@@ -48,7 +50,7 @@ const Campaign = () => {
   });
 
   const handleFormSubmit = (data) => {
-    console.log(data);
+    // console.log(data);
   };
 
   return (
@@ -246,23 +248,12 @@ const Campaign = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Campaign List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  // onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+              // searchRef={searchRef}
+              // searchParam={searchParam}
+              // setSearchParam={setSearchParam}
+              // setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <CampaignTable

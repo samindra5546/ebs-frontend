@@ -2,8 +2,10 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import React from "react";
 import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
 import * as yup from "yup";
 import logo from "../../../images/logo/logo-full.svg";
+import { AiFillEye, AiFillEyeInvisible } from "react-icons/ai";
 import {
   notifyError,
   notifySuccess,
@@ -15,6 +17,7 @@ import {
   setAccessToken,
   setRefreshToken,
 } from "../../helper/localStorage";
+import { useState } from "react";
 
 //login schema
 const login_schema = yup
@@ -26,23 +29,28 @@ const login_schema = yup
         /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/,
         "Valid email is required"
       ),
-    password: yup.string().required("Password is required"),
+    password: yup.string().trim().required("Password is required"),
   })
   .required();
 
 const Login = () => {
+  const [passwordView, setPasswordView] = useState(false);
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(login_schema),
   });
   const onSubmit = (data) => {
     mutate(data);
   };
-
+  const watchedValue = watch("password");
   const { mutate, isLoading: loginLoading } = useMutation(
     (payload) => basicAxiosInstance.post("/api/Login/user-login", payload),
     {
@@ -51,6 +59,19 @@ const Login = () => {
         setRefreshToken(response?.data?.data?.refreshToken);
         notifySuccess(response?.data?.message);
         queryClient.resetQueries();
+        //  if(response?.data?.data?.isPasswordUpdatedByUser){
+        //     setAccessToken(response?.data?.data?.jwtToken);
+        //     setRefreshToken(response?.data?.data?.refreshToken);
+        //     notifySuccess(response?.data?.message);
+        //     queryClient.resetQueries();
+        //  }else{
+
+        //   setAccessTokenForChangeDefaultPassword(response?.data?.data);
+
+        //   navigate("/login/change-default-password")
+        //   notifySuccess(response?.data?.message);
+        //   queryClient.resetQueries();
+        //  }
       },
       onError: (errors) => {
         removeTokens();
@@ -84,7 +105,6 @@ const Login = () => {
                     <h3 className="form-title m-t0">Login Information</h3>
                     <p>Enter your e-mail address and password.</p>
                     <div className="form-group mb-3">
-                      {/* <input name="dzName" required="" className="form-control" placeholder="User Name" type="text" /> */}
                       <input
                         type="email"
                         className="form-control"
@@ -94,36 +114,36 @@ const Login = () => {
                       <p className="text-danger">{errors.email?.message}</p>
                     </div>
                     <div className="form-group mb-3">
-                      {/* <input name="dzName" required="" className="form-control " placeholder="Type Password" type="password" /> */}
-                      <input
-                        type="password"
-                        className="form-control"
-                        placeholder="Password"
-                        {...register("password")}
-                      />
+                      <div className="d-flex align-items-center gap-2 position-relative">
+                        <input
+                          type={!passwordView ? "password" : "text"}
+                          className="form-control"
+                          placeholder="Password"
+                          {...register("password")}
+                        />
+                        {Boolean(watchedValue) && (
+                          <div
+                            className="show-hide-password p-2"
+                            onClick={() => setPasswordView(!passwordView)}
+                          >
+                            {passwordView ? (
+                              <AiFillEye className="fs-3 text-primary" />
+                            ) : (
+                              <AiFillEyeInvisible className="fs-3 text-primary" />
+                            )}
+                          </div>
+                        )}
+                      </div>
                       <p className="text-danger">{errors.password?.message}</p>
                     </div>
                     <div className="form-group text-left mb-5">
                       <button
                         type="submit"
                         className="btn btn-primary dz-xs-flex m-r5"
+                        disabled={loginLoading}
                       >
                         {loginLoading ? "Logging..." : "Login"}
                       </button>
-                      {/* <span className="form-check d-inline-block ms-2">
-                                  <input
-                                    type="checkbox"
-                                    className="form-check-input"
-                                    id="check1"
-                                    name="example1"
-                                  />
-                                  <label
-                                    className="form-check-label"
-                                    htmlFor="check1"
-                                  >
-                                    Remember me
-                                  </label>
-                                </span> */}
                     </div>
                   </form>
                 </div>

@@ -4,9 +4,11 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 import SupplierCommissionTable from "./DefaultSupplierCommissionTable";
 
 const DefaultSupplierCommission = () => {
@@ -16,16 +18,11 @@ const DefaultSupplierCommission = () => {
     { id: 3, name: "NDC" },
     { id: 4, name: "Aggrigation" },
   ];
-  const commissionType = [
-    { id: 1, name: "Fixed" },
-    { id: 2, name: "Percentage" },
-  ];
   const [supplierCommissionId, setSupplierCommissionId] = useState("");
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
+  const { page, size, setPage, setSize } = useUrlPagination();
   const [singleSupplierCommission, setSingleSupplierCommission] = useState({});
 
   //getting all supplier data
@@ -33,16 +30,24 @@ const DefaultSupplierCommission = () => {
     isLoading: allSupplierLoading,
     data: allSupplierCommissions = {},
     refetch,
-  } = useQuery([
-    `/api/DefaultSupplierCommission/GetAll?PageNumber=${page}&PageSize=${size}`,
-    page,
-    size,
+  } = useQuery(
+    [
+      `/api/DefaultSupplierCommission/GetAll?PageNumber=${page}&PageSize=${size}`,
+      page,
+      size,
+    ],
     {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
       onError: (error) => {
         toast.error(error?.response?.data?.message);
       },
-    },
-  ]);
+    }
+  );
 
   //getting suppliers
   const { data: { data: suppliers = [] } = {} } = useQuery(
@@ -57,7 +62,13 @@ const DefaultSupplierCommission = () => {
 
   //supplier commission create validation schema
   let supplierData = suppliers?.map((item = {}) => `${item?.id}`);
-  let commissionTypeData = commissionType?.map((item = {}) => `${item?.id}`);
+
+  //.........getting Type data.........//data?.discountType
+  const { data: { data: type = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForCalculationTypes",
+  ]);
+
+  let typeData = type?.map((item = {}) => `${item?.id}`);
 
   const supplierSchema = yup
     .object({
@@ -65,8 +76,16 @@ const DefaultSupplierCommission = () => {
         .mixed()
         .oneOf(supplierData ?? [], "Choose a supplier")
         .required(),
-      commissionType: yup.string().required("Choose a commission type"),
-      commissionValue: yup.string().required("Commission value is required"),
+      commissionType: yup
+        .mixed()
+        .oneOf(typeData ?? [], "Choose a type")
+        .required(),
+      commissionValue: yup
+        .string()
+        .matches(
+          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+          "Enter number in maximum 16 digit and maximum decimal 2 digit"
+        ),
     })
     .required();
 
@@ -81,9 +100,7 @@ const DefaultSupplierCommission = () => {
           reset();
           refetch();
         },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
   // supplier commission update mutation
@@ -101,9 +118,7 @@ const DefaultSupplierCommission = () => {
           reset();
           setSupplierCommissionId("");
         },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -117,6 +132,7 @@ const DefaultSupplierCommission = () => {
     clearErrors,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(supplierSchema),
   });
 
@@ -138,7 +154,7 @@ const DefaultSupplierCommission = () => {
   const setFormValues = (data) => {
     clearErrors();
     setValue("supplierId", data.supplierId);
-    setValue("commissionType", data.commissionType);
+    setValue("commissionType", `${data.commissionType}`);
     setValue("commissionValue", `${data.commissionValue}`);
     setSingleSupplierCommission(data);
 
@@ -235,8 +251,11 @@ const DefaultSupplierCommission = () => {
                               Select Commission Type
                             </option>
 
-                            <option value={1}>Fixed</option>
-                            <option value={2}>Percentage</option>
+                            {type?.map(({ name, id }) => (
+                              <option key={id} value={id}>
+                                {name}
+                              </option>
+                            ))}
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
@@ -257,7 +276,7 @@ const DefaultSupplierCommission = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="text"
+                            type="number"
                             className="form-control"
                             id="val-commissionValue"
                             name="val-commissionValue"

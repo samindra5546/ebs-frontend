@@ -2,9 +2,11 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 
@@ -39,10 +41,7 @@ const PaymentMethodTypeTable = ({
             notifyError(response.data.message);
           }
         },
-        onError: (errors) => {
-          console.log("error", errors);
-          notifyError(errors.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
   const paymentDeleteHandler = (id) => {
@@ -85,67 +84,70 @@ const PaymentMethodTypeTable = ({
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-            {allPaymentMethodTypes?.data?.data?.map(
-              ({ roleName, roleId: role_id }, idx) => (
-                <tr key={idx}>
-                  <th className="text-center">
-                    {(page - 1) * size + (idx + 1)}
-                  </th>
-                  <td>{roleName}</td>
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
-                      <button
-                        onClick={() => paymentUpdateHandler(role_id)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
-                      >
-                        <i className="fas fa-pencil-alt"></i>
-                      </button>
-                      {Boolean(
-                        paymentDeleteLoading && PamentMethodTypeId === role_id
-                      ) ? (
-                        <Loader roleDeleteLoading />
-                      ) : (
+            {!allPaymentMethodTypes?.data?.data?.length ? (
+              <TableEmptyMessage />
+            ) : (
+              allPaymentMethodTypes?.data?.data?.map(
+                ({ roleName, roleId: role_id }, idx) => (
+                  <tr key={idx}>
+                    <th className="text-center">
+                      {(page - 1) * size + (idx + 1)}
+                    </th>
+                    <td>{roleName}</td>
+                    <td>
+                      <div className="d-flex gap-1 justify-content-center">
                         <button
-                          className="btn btn-danger shadow btn-xs sharp"
-                          onClick={() => {
-                            paymentDeleteHandler(role_id);
-                          }}
+                          onClick={() => paymentUpdateHandler(role_id)}
+                          className="btn btn-primary shadow btn-xs sharp me-1"
                         >
-                          <i className="fa fa-trash"></i>
+                          <i className="fas fa-pencil-alt"></i>
                         </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
+                        {Boolean(
+                          paymentDeleteLoading && PamentMethodTypeId === role_id
+                        ) ? (
+                          <Loader roleDeleteLoading />
+                        ) : (
+                          <button
+                            className="btn btn-danger shadow btn-xs sharp"
+                            onClick={() => {
+                              paymentDeleteHandler(role_id);
+                            }}
+                          >
+                            <i className="fa fa-trash"></i>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                )
               )
             )}
           </tbody>
         )}
       </Table>
-      <div className="d-flex gap-2 justify-content-between align-items-center">
-        <div>
-          <select
-            value={size}
-            name="page"
-            id="page"
-            className="form-select"
-            onChange={(e) => {
-              setSize(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value={10}>10</option>
-            <option value={20}>20</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
+      {!!allPaymentMethodTypes?.data?.totalRecords && (
+        <div className="d-flex gap-2 justify-content-between align-items-center">
+          <div>
+            <select
+              value={size}
+              name="page"
+              id="page"
+              className="form-select"
+              onChange={(e) => setSize(e.target.value)}
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
+          <ReactPagination
+            currentPage={page}
+            setCurrentPage={setPage}
+            totalPages={allPaymentMethodTypes?.data?.totalPages}
+          />
         </div>
-        <ReactPagination
-          currentPage={page}
-          setCurrentPage={setPage}
-          totalPages={allPaymentMethodTypes?.data?.totalPages}
-        />
-      </div>
+      )}
     </>
   );
 };

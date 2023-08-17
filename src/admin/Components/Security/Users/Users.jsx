@@ -2,9 +2,11 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { AiOutlineCloseCircle } from "react-icons/ai";
 import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import UserTable from "./UserTable";
@@ -14,9 +16,8 @@ const Users = () => {
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
-  const [userName, setUserName] = useState("");
+  const { page, size, setPage, setSize } = useUrlPagination();
+  const [searchParam, setSearchParam] = useState("");
   const [singleUser, setSingleUser] = useState({});
 
   //getting all users data
@@ -26,9 +27,15 @@ const Users = () => {
     data: { data: allUsers = {} } = {},
   } = useQuery(
     [
-      `/api/User/GetAll?UserName=${userName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/User/GetAll?UserName=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
       onError: ({ response }) => {
         notifyError(response?.data?.message);
       },
@@ -105,9 +112,7 @@ const Users = () => {
         refetch();
         reset();
       },
-      onError: ({ response }) => {
-        notifyError(response?.data?.message);
-      },
+      onError: handleOnErrorValidationMessage,
     }
   );
   // user update mutation
@@ -122,9 +127,7 @@ const Users = () => {
           refetch();
           reset();
         },
-        onError: ({ response }) => {
-          notifyError(response?.data?.message);
-        },
+        onError: handleOnErrorValidationMessage,
       }
     );
 
@@ -138,6 +141,7 @@ const Users = () => {
     reset,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(userId ? user_update_schema : user_create_schema),
   });
 
@@ -161,11 +165,7 @@ const Users = () => {
     setSingleUser(data);
     clearErrors();
     setUserId(data?.id);
-    setValue("userName", data.userName);
-    setValue("email", data.email);
-    setValue("roleId", `${data.roleId}`);
-    setValue("isActive", data.isActive);
-    setValue("isSuperAdmin", data.isSuperAdmin);
+    setFormValues(data);
     setFocus("userName");
     window.scrollTo({
       behavior: "smooth",
@@ -173,26 +173,14 @@ const Users = () => {
     });
   };
 
-  const singleUpdate = (data) => {
+  const setFormValues = (data) => {
     setUserId(data?.id);
     setValue("userName", data.userName);
     setValue("email", data.email);
     setValue("roleId", `${data.roleId}`);
     setValue("isActive", data.isActive);
     setValue("isSuperAdmin", data.isSuperAdmin);
-    setFocus("name");
-  };
-
-  //search handler
-  const searchHandler = () => {
-    setPage(1);
-    setUserName(searchRef.current.value);
-  };
-
-  const clearSearch = () => {
-    setPage(1);
-    searchRef.current.value = "";
-    setUserName("");
+    setFocus("userName");
   };
 
   return (
@@ -407,7 +395,7 @@ const Users = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                singleUpdate(singleUser);
+                                setFormValues(singleUser);
                               }}
                               className="btn btn-info"
                             >
@@ -437,31 +425,12 @@ const Users = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Users List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <div className="search-input">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-search"
-                    name="val-search"
-                    placeholder="Search"
-                    ref={searchRef}
-                  />
-                  {Boolean(userName) && (
-                    <AiOutlineCloseCircle
-                      className="search-close"
-                      onClick={() => clearSearch()}
-                    />
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <UserTable

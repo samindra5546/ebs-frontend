@@ -1,12 +1,15 @@
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "react-toastify";
+import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import SupplierTable from "./SupplierTable";
 
 const Supplier = () => {
@@ -14,10 +17,17 @@ const Supplier = () => {
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
-  const [supplierName, setSupplierName] = useState("");
+  const { page, size, setPage, setSize } = useUrlPagination();
+  const [searchParam, setSearchParam] = useState("");
   const [singleSupplier, setSingleSupplier] = useState({});
+  // const [isAggregator, setIsAggregator] = useState(false);
+
+  //.........getting Type data.........//
+  const { data: { data: feesType = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForCalculationTypes",
+  ]);
+
+  let feesTypeData = feesType?.map((item = {}) => `${item?.id}`);
 
   //getting all supplier data
   const {
@@ -26,12 +36,16 @@ const Supplier = () => {
     refetch,
   } = useQuery(
     [
-      `/api/Supplier/GetAll?Name=${supplierName}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Supplier/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
 
     {
-      cacheTime: 0,
-      onSuccess: (res) => {},
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
       onError: (error) => {
         notifyError(error?.response?.data?.message);
       },
@@ -53,6 +67,11 @@ const Supplier = () => {
       },
     }
   );
+
+  const isAggreator = supplierType
+    ?.find((supplier) => supplier?.name?.toLowerCase() === "aggregator")
+    ?.id?.toString();
+
   //getting currency
   const { isLoading: currencyLoading, data: { data: currency = [] } = {} } =
     useQuery(
@@ -70,6 +89,36 @@ const Supplier = () => {
   //supplier create validation schema
   let supplierTypeData = supplierType?.map((item = {}) => `${item?.id}`);
   let currencyData = currency?.map((item = {}) => `${item?.id}`);
+
+  // suppliercreate mutation
+  const { mutate: supplierCreateMutate, isLoading: supplierCreateLoading } =
+    useMutation(
+      (payload) => globalAxiosInstance.post("/api/Supplier/Add", payload),
+
+      {
+        onSuccess: (response) => {
+          notifySuccess(response.data.message);
+          reset();
+          refetch();
+        },
+        onError: handleOnErrorValidationMessage,
+      }
+    );
+  // supplier update mutation
+  const { mutate: supplierUpdateMutate, isLoading: supplierUpdateLoading } =
+    useMutation(
+      (payload) => globalAxiosInstance.put("/api/Supplier/Update", payload),
+
+      {
+        onSuccess: (response) => {
+          notifySuccess(response.data.message);
+          refetch();
+          reset();
+          setSupplierId("");
+        },
+        onError: handleOnErrorValidationMessage,
+      }
+    );
 
   const supplierSchema = yup
     .object({
@@ -100,48 +149,33 @@ const Supplier = () => {
         .max(50, "Supplier Color should be less than 50 characters"),
       supplierTypeId: yup
         .mixed()
-        .oneOf(supplierTypeData ?? [], "Choose a type")
+        .oneOf(supplierTypeData ?? [], "Choose a supplier type")
         .required(),
       currencyId: yup
         .mixed()
         .oneOf(currencyData ?? [], "Choose a currency")
         .required(),
+      feesType: yup
+        .mixed()
+        .oneOf(feesTypeData ?? [], "Choose a type")
+        .when("supplierTypeId", (supplierTypeId, schema) =>
+          supplierTypeId[0] === isAggreator
+            ? schema.required("Fees Type is required")
+            : schema.notRequired()
+        ),
+      feesValue: yup
+        .string()
+        .matches(
+          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+          "Enter number in maximum 16 digit and maximum decimal 2 digit"
+        )
+        .when("supplierTypeId", (supplierTypeId, schema) =>
+          supplierTypeId[0] === isAggreator
+            ? schema.required("Fees Value is required")
+            : schema.notRequired()
+        ),
     })
     .required();
-
-  // suppliercreate mutation
-  const { mutate: supplierCreateMutate, isLoading: supplierCreateLoading } =
-    useMutation(
-      (payload) => globalAxiosInstance.post("/api/Supplier/Add", payload),
-
-      {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-        },
-      }
-    );
-  // supplier update mutation
-  const { mutate: supplierUpdateMutate, isLoading: supplierUpdateLoading } =
-    useMutation(
-      (payload) => globalAxiosInstance.put("/api/Supplier/Update", payload),
-
-      {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
-          refetch();
-          reset();
-          setSupplierId("");
-        },
-        onError: (errors) => {
-          notifyError(errors.response?.data?.message);
-        },
-      }
-    );
 
   // Module submit form
   const {
@@ -151,8 +185,10 @@ const Supplier = () => {
     setFocus,
     clearErrors,
     reset,
+    watch,
     formState: { errors },
   } = useForm({
+    mode: "all",
     resolver: yupResolver(supplierSchema),
   });
 
@@ -194,11 +230,6 @@ const Supplier = () => {
     setValue("supplierShortCode", `${data.supplierShortCode}`);
     setValue("supplierColorCode", `${data.supplierColorCode}`);
     setFocus("name");
-  };
-
-  //search handler
-  const searchHandler = () => {
-    setSupplierName(searchRef.current.value);
   };
 
   return (
@@ -286,6 +317,64 @@ const Supplier = () => {
                           )}
                         </div>
                       </div>
+
+                      {watch("supplierTypeId") === isAggreator && (
+                        <>
+                          <div className="form-group mb-3 row">
+                            <label
+                              className="col-lg-4 col-form-label"
+                              htmlFor="val-feesType"
+                            >
+                              Fees Type
+                              <span className="text-danger">&nbsp;*</span>
+                            </label>
+                            <div className="col-lg-6">
+                              <select
+                                className="form-select"
+                                id="val-feesType"
+                                name="val-feesType"
+                                defaultValue={""}
+                                {...register("feesType")}
+                              >
+                                {feesType?.map(({ id, name }) => (
+                                  <option key={id} value={id}>
+                                    {name}
+                                  </option>
+                                ))}
+                              </select>
+                              {errors && (
+                                <p className="text-danger m-0">
+                                  {errors.feesType?.message}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                          <div className="form-group mb-3 row">
+                            <label
+                              className="col-lg-4 col-form-label"
+                              htmlFor="val-feesValue"
+                            >
+                              Fees Value
+                              <span className="text-danger">&nbsp;*</span>
+                            </label>
+                            <div className="col-lg-6">
+                              <input
+                                type="number"
+                                className="form-control"
+                                id="val-feesValue"
+                                name="val-feesValue"
+                                placeholder="Enter Platform Fees value"
+                                {...register("feesValue")}
+                              />
+                              {errors && (
+                                <p className="text-danger m-0">
+                                  {errors.feesValue?.message}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </>
+                      )}
 
                       {/*Currency*/}
                       <div className="form-group mb-3 row">
@@ -509,23 +598,12 @@ const Supplier = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Supllier List</h4>
-              <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div>
+              <TableSearchBar
+                searchRef={searchRef}
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                setPage={setPage}
+              />
             </div>
             <div className="card-body">
               <SupplierTable
