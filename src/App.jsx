@@ -3,27 +3,27 @@ import "./scss/main.scss";
 import { lazy } from "@loadable/component";
 import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import FailedAutoTickets from "./admin/Components/ActionCenter/FailedAutoTickets/FailedAutoTickets";
+import RefundRequests from "./admin/Components/ActionCenter/RefundRequests/RefundRequests";
+import ReissueRequests from "./admin/Components/ActionCenter/ReissueRequests/ReissueRequests";
 import AllTicketsTable from "./admin/Components/BookingAndTicket/AllTickets/AllTickets/AllTicketsTable";
 import InvoiceRegistry from "./admin/Components/BookingAndTicket/AllTickets/AllTickets/InvoiceRegistry";
 import SplitTicket from "./admin/Components/BookingAndTicket/AllTickets/SplitTicket/SplitTicket";
+import CancelledBookings from "./admin/Components/BookingAndTicket/CancelledBookings/CancelledBookings";
 import ChargeManagement from "./admin/Components/ChargeManagement/ChargeManagement";
 import EmailTemplate from "./admin/Components/Configuration/EmailTemplate/EmailTemplate";
 import SMSTemplate from "./admin/Components/Configuration/SMSTemplate/SMSTemplate";
+import ExpiredBookings from "./admin/Components/PotentialLeads/ExpiredBookings/ExpiredBookings";
+import FailedBooking from "./admin/Components/PotentialLeads/FailedBooking/FailedBooking";
+import FailedPayments from "./admin/Components/PotentialLeads/FailedPayments/FailedPayments";
 import DynamicSupplierCommision from "./admin/Components/Suppliers/DynamicSupplierCommision/DynamicSupplierCommision";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
 import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
 import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
-import FailedAutoTickets from "./admin/Components/ActionCenter/FailedAutoTickets/FailedAutoTickets";
-import TicketInvoice from "./admin/Pages/Reports/TicketInvoice";
 import TicketCopy from "./admin/Pages/Reports/TicketCopy";
-import CancelledBookings from "./admin/Components/BookingAndTicket/CancelledBookings/CancelledBookings";
-import RefundRequests from "./admin/Components/ActionCenter/RefundRequests/RefundRequests";
-import ReissueRequests from "./admin/Components/ActionCenter/ReissueRequests/ReissueRequests";
-import FailedPayments from "./admin/Components/PotentialLeads/FailedPayments/FailedPayments";
-import FailedBooking from "./admin/Components/PotentialLeads/FailedBooking/FailedBooking";
-import ExpiredBookings from "./admin/Components/PotentialLeads/ExpiredBookings/ExpiredBookings";
+import TicketInvoice from "./admin/Pages/Reports/TicketInvoice";
 
 const VoidTickets = lazy(() =>
   import("./admin/Components/BookingAndTicket/VoidTickets/VoidTickets")
