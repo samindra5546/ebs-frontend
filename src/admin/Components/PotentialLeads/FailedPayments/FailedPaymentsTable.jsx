@@ -50,7 +50,7 @@ const FailedPaymentsTable = ({
       field: "bookingDate",
       headerName: (
         <span>
-          Issue <br /> date &<br />
+          Booking <br /> date &<br />
           time
         </span>
       ),
