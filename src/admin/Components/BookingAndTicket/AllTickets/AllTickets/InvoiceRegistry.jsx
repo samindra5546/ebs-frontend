@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import moment from "moment";
 import { useState } from "react";
 import { Modal, Table } from "react-bootstrap";
@@ -12,6 +13,7 @@ import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
 import ReIssueInvoice from "../../Invoices/ReIssueInvoice";
 import RefundInvoice from "../../Invoices/RefundInvoice";
+import DownloadETicket from "./Popups/DownloadETicket";
 import TicketDetails from "./TicketDetails";
 
 const allInvoices = {
@@ -48,11 +50,15 @@ const allInvoices = {
 };
 
 const InvoiceRegistry = ({ allInvoicesLoading }) => {
-  const { page, size, setPage, setSize } = useUrlPagination();
+  const { size } = useUrlPagination();
   const navigate = useNavigate();
   const [modalShow, setModalShow] = useState(false);
   const [invoiceType, setInvoiceType] = useState(null);
+  const [eTicketDownloadPreview, setETicketDownloadPreview] = useState(false);
 
+  const { data: { data: bookingTicketReport = {} } = {} } = useQuery([
+    "/api/AllTicket/GetETicketReportInformation/8",
+  ]);
   const onSubmit = (data) => {
     setInvoiceType(parseInt(data.invoiceType));
   };
@@ -121,7 +127,13 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
         <div className="card py-3">
           <div className=" d-flex justify-content-evenly gap-2 custom-button">
             <button className="btn">EDIT E-TICKET</button>
-            <button className="btn">DOWNLOAD E-TICKET</button>
+            <button
+              className="btn"
+              // disabled={!bookingTicketReport}
+              onClick={() => setETicketDownloadPreview(true)}
+            >
+              DOWNLOAD E-TICKET
+            </button>
             <button className="btn">MAIL E-TICKET</button>
             <button className="btn" onClick={() => navigate("/split-ticket")}>
               SPLIT TICKET
@@ -255,6 +267,15 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
           </div>
         </div>
       </div>
+
+      {/* Download Confirm Modal */}
+      {!!eTicketDownloadPreview && (
+        <DownloadETicket
+          open={!!eTicketDownloadPreview}
+          handleClose={() => setETicketDownloadPreview(false)}
+          ticketData={bookingTicketReport}
+        />
+      )}
     </>
   );
 };

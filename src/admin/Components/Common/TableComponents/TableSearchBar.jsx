@@ -4,7 +4,7 @@ import useUrlPagination from "../../../../hooks/useUrlPagination";
 
 const TableSearchBar = () => {
   const searchRef = useRef(null);
-  const { search, setSearch } = useUrlPagination();
+  const { searchParam, setSearch } = useUrlPagination();
 
   //search handler
   const searchHandler = () => {
@@ -32,12 +32,12 @@ const TableSearchBar = () => {
           id="val-search"
           name="val-search"
           placeholder="Search"
-          defaultValue={search}
+          defaultValue={searchParam}
           ref={searchRef}
           onKeyDown={handleKeyDown}
         />
 
-        {Boolean(search) && (
+        {Boolean(searchParam) && (
           <AiOutlineCloseCircle
             className="search-close"
             onClick={() => searchClearHandler()}

@@ -1,28 +1,25 @@
 .ticket-invoice-container {
+  min-width: 700px;
   max-width: 1000px;
 
-  .ticket-header {
-    &-container {
-      margin: 50px 10px 25px 10px;
-      height: 1.5px;
-      display: flex;
-      justify-content: center;
-      position: relative;
+  .ticket-header-container {
+    margin: 30px 10px;
+    height: 1.5px;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    background-image: linear-gradient(
+      to right,
+      lighten($accent, 30%) 33%,
+      rgba(255, 255, 255, 0) 0%
+    );
+    background-position: bottom;
+    background-size: 18px 1.5px;
+    background-repeat: repeat-x;
 
-      background-image: linear-gradient(
-        to right,
-        lighten($accent, 30%) 33%,
-        rgba(255, 255, 255, 0) 0%
-      );
-      background-position: bottom;
-      background-size: 18px 1.5px;
-      background-repeat: repeat-x;
-    }
-
-    &-text {
+    .ticket-header-text {
       position: absolute;
       bottom: -16px;
-
       margin: 0;
       font-size: 14px;
       font-weight: 700;
@@ -141,7 +138,8 @@
       }
 
       tr {
-        th {
+        th,
+        td {
           padding: 5px 8px !important;
         }
       }
@@ -158,15 +156,17 @@
     }
 
     .notice {
-      margin-bottom: 15px;
+      margin-bottom: 10px;
 
       &-title {
-        font-size: 16px;
+        font-size: 14px;
+        margin-bottom: 3px;
       }
 
       &-text {
-        font-size: 14px;
+        font-size: 13px;
         line-height: 1.4;
+        margin-bottom: 3px;
       }
     }
   }

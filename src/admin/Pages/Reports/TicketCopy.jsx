@@ -1,8 +1,11 @@
-import React from "react";
+import moment from "moment";
+import React, { forwardRef } from "react";
 
-const TicketCopy = () => {
+const TicketCopy = forwardRef(({ ticketData = {} }, ref) => {
+  console.log(ticketData);
+
   return (
-    <div className="card p-5 ticket-invoice-container">
+    <div className="p-4 ticket-invoice-container" ref={ref}>
       {/* header start*/}
       <div className="row">
         <div className="col-md-6">
@@ -14,7 +17,7 @@ const TicketCopy = () => {
                 width={150}
               />
             </div>
-            <div className="mt-4">
+            <div className="mt-2">
               <img
                 src="/src/images/report/e-ticket.png"
                 alt="e-ticket"
@@ -24,27 +27,29 @@ const TicketCopy = () => {
           </div>
         </div>
         <div className="col-md-6">
-          <div className="text-end">
-            <p className="" style={{ fontSize: "18px" }}>
-              www.firsttrip.com
-            </p>
-            <div className="">
-              <span className="" style={{ fontSize: "18px" }}>
-                <b>Airline PNR &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</b>
-              </span>
+          <div className="text-end row">
+            <div className="col-12">
+              <p className="fs-4 m-0">www.firsttrip.com</p>
+            </div>
+            <div className="col-7 d-flex align-items-end justify-content-end">
+              <p className="m-0 me-4 fs-4">
+                <b>Airline PNR </b>
+              </p>
+            </div>
+            <div className="col-5">
               <img
                 src="/src/images/report/tc_barcode.png"
                 alt="e-ticket"
                 width={180}
               />
-              <p>
-                <span style={{ fontSize: "18px" }}>
-                  <b>
-                    Booking ID &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                  </b>
-                </span>{" "}
-                <span style={{ fontSize: "18px" }}>FTX12345678912345</span>
+            </div>
+            <div className="col-7">
+              <p className="m-0 me-4 fs-4">
+                <b>Booking ID</b>
               </p>
+            </div>
+            <div className="col-5">
+              <p className="m-0 fs-4">{ticketData?.bookingId}</p>
             </div>
           </div>
         </div>
@@ -62,30 +67,36 @@ const TicketCopy = () => {
               <th className="border-right-dashed top-semicircle-border">
                 <b>Name</b>
               </th>
-              <th>
-                <b>&nbsp;&nbsp;&nbsp;Type</b>
+              <th className="text-center">
+                <b>Type</b>
               </th>
-              <th>
+              <th className="text-center">
                 <b>Contact Number</b>
               </th>
-              <th>
+              <th className="text-center">
                 <b>E-ticket Number</b>
               </th>
-              <th>
+              <th className="text-center">
                 <b>Ticket Issue Date</b>
               </th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td className="border-right-dashed bottom-semicircle-border">
-                Mr SAMIN YASER
-              </td>
-              <td>&nbsp;&nbsp;&nbsp;Adult</td>
-              <td>+8801966744173</td>
-              <td>9989667441731</td>
-              <td>23-07-09, Sun</td>
-            </tr>
+            {ticketData?.eTicketPassengerInfoReport?.map((passenger, idx) => {
+              return (
+                <tr key={idx}>
+                  <td className="border-right-dashed bottom-semicircle-border">
+                    {passenger?.name}
+                  </td>
+                  <td className="text-center">{passenger?.type}</td>
+                  <td className="text-center">{passenger?.phone}</td>
+                  <td className="text-center">{passenger?.eTicketNumber}</td>
+                  <td className="text-center">
+                    {moment(passenger?.ticketIssueDate).format("DD-MM-YY, ddd")}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -94,78 +105,107 @@ const TicketCopy = () => {
         <p className="ticket-header-text">Flight Details</p>
       </div>
 
-      <div className="mt-3 ticker-card-container">
-        <table className="table table-sm table-borderless">
-          <thead>
-            <tr className="table-auxilary-header">
-              <td
-                colSpan={2}
-                className="border-right-dashed top-semicircle-border airplane-link-logo"
-              >
-                <h5 className="mb-0">DHAKA</h5>
-                <p className="mb-0">Shahjalal International Airport</p>
-              </td>
-              <td></td>
-              <td colSpan={4}>
-                <h5 className="mb-0">DUBAI</h5>
-                <p className="mb-0">Dubai International Airport</p>
-              </td>
-            </tr>
-            <tr>
-              <th>
-                <b>Date</b>
-              </th>
-              <th className="border-right-dashed">
-                <b>Time</b>
-              </th>
-              <th>
-                <b>&nbsp;&nbsp;&nbsp;Flight info</b>
-              </th>
-              <th>
-                <b>Flight Time</b>
-              </th>
-              <th>
-                <b>Flight Number</b>
-              </th>
-              <th>
-                <b>Baggage</b>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>12 Jul 2023</td>
-              <td className="border-right-dashed">19:15</td>
-              <td>
-                &nbsp;&nbsp;&nbsp;
-                <span className="text-accent">Departs:</span> Dhaka (DAC)
-              </td>
-              <td>3hr 55min</td>
-              <td>
-                <b>BG-386</b> <br />C (C)
-              </td>
-              <td>
-                <b>Adult</b> <br />
-                check in: 40 kg
-              </td>
-            </tr>
+      {ticketData?.eTicketFlightDetailsReport?.map((flight, idx) => {
+        return (
+          <div key={idx} className="mt-3 ticker-card-container">
+            <table className="table table-sm table-borderless">
+              <thead>
+                <tr className="table-auxilary-header">
+                  <td
+                    colSpan={2}
+                    className="border-right-dashed top-semicircle-border airplane-link-logo"
+                  >
+                    <h5 className="mb-0">{flight?.originCity}</h5>
+                    <p className="mb-0">{flight?.originAirportName}</p>
+                  </td>
+                  <td></td>
+                  <td colSpan={4}>
+                    <h5 className="mb-0">{flight?.destinationCity}</h5>
+                    <p className="mb-0">{flight?.destinationAirportName}</p>
+                  </td>
+                </tr>
+                <tr>
+                  <th>
+                    <b>Date</b>
+                  </th>
+                  <th className="border-right-dashed">
+                    <b>Time</b>
+                  </th>
+                  <th>
+                    <b>&nbsp;&nbsp;&nbsp;Flight info</b>
+                  </th>
+                  <th>
+                    <b>Flight Time</b>
+                  </th>
+                  <th>
+                    <b>Flight Number</b>
+                  </th>
+                  <th>
+                    <b>Baggage</b>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>{moment(flight?.depatureDate).format("DD MMM YYYY")}</td>
+                  <td className="border-right-dashed">
+                    {moment(flight?.depatureDate).format("HH:mm")}
+                  </td>
+                  <td>
+                    &nbsp;&nbsp;&nbsp;
+                    <span className="text-accent">Departs:</span>{" "}
+                    {flight?.originCity} ({flight?.originAirportCode})
+                  </td>
+                  <td>{moment.duration(flight?.travelTime).humanize()}</td>
+                  <td>
+                    <b>{flight?.flightNumber}</b>
+                  </td>
+                  <td rowSpan={2}>
+                    {!!flight?.adultBaggageAmount && (
+                      <span>
+                        <b>Adult</b> <br />
+                        Check in: {flight?.adultBaggageAmount}{" "}
+                        {flight?.adultBaggageUnit}
+                      </span>
+                    )}
+                    {!!flight?.childBaggageAmount && (
+                      <span>
+                        <br />
+                        <b>Child</b> <br />
+                        Check in: {flight?.childBaggageAmount}{" "}
+                        {flight?.childBaggageUnit}
+                      </span>
+                    )}
+                    {!!flight?.infantBaggageAmount && (
+                      <span>
+                        <br />
+                        <b>Infant</b> <br />
+                        Check in: {flight?.infantBaggageAmount}{" "}
+                        {flight?.infantBaggageUnit}
+                      </span>
+                    )}
+                  </td>
+                </tr>
 
-            <tr>
-              <td>12 Jul 2023</td>
-              <td className="border-right-dashed bottom-semicircle-border">
-                23:10
-              </td>
-              <td>
-                &nbsp;&nbsp;&nbsp;
-                <span className="text-accent">Arrival :</span> Dubai (DXB)
-              </td>
-              <td></td>
-              <td>Boeing 738</td>
-              <td></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+                <tr>
+                  <td>{moment(flight?.arivalDate).format("DD MMM YYYY")}</td>
+                  <td className="border-right-dashed bottom-semicircle-border">
+                    {moment(flight?.arivalDate).format("HH:mm")}
+                  </td>
+                  <td>
+                    &nbsp;&nbsp;&nbsp;
+                    <span className="text-accent">Arrival :</span>
+                    {flight?.destinationCity} ({flight?.destinationAirportCode})
+                  </td>
+                  <td></td>
+                  <td>{flight?.airlineModel}</td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        );
+      })}
 
       <div className="notice-container">
         <div className="mt-4">
@@ -216,6 +256,6 @@ const TicketCopy = () => {
       </div>
     </div>
   );
-};
+});
 
 export default TicketCopy;
