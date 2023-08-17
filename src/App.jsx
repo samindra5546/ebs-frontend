@@ -15,9 +15,15 @@ import MainOutlets from "./admin/Outlets/MainOutlets";
 import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
 import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
+import FailedAutoTickets from "./admin/Components/ActionCenter/FailedAutoTickets/FailedAutoTickets";
 import TicketInvoice from "./admin/Pages/Reports/TicketInvoice";
 import TicketCopy from "./admin/Pages/Reports/TicketCopy";
 import CancelledBookings from "./admin/Components/BookingAndTicket/CancelledBookings/CancelledBookings";
+import RefundRequests from "./admin/Components/ActionCenter/RefundRequests/RefundRequests";
+import ReissueRequests from "./admin/Components/ActionCenter/ReissueRequests/ReissueRequests";
+import FailedPayments from "./admin/Components/PotentialLeads/FailedPayments/FailedPayments";
+import FailedBooking from "./admin/Components/PotentialLeads/FailedBooking/FailedBooking";
+import ExpiredBookings from "./admin/Components/PotentialLeads/ExpiredBookings/ExpiredBookings";
 
 const VoidTickets = lazy(() =>
   import("./admin/Components/BookingAndTicket/VoidTickets/VoidTickets")
@@ -340,6 +346,7 @@ const MainApp = () => {
               path: "invoice-registry",
               element: <InvoiceRegistry />,
             },
+            { path: "auto-issued-tickets", element: <AutoIssuedTickets /> },
             {
               path: "ticket-invoice-report",
               element: <TicketInvoice />,
@@ -352,6 +359,7 @@ const MainApp = () => {
               path: "auto-issued-tickets",
               element: <AutoIssuedTickets />,
             },
+
             {
               path: "cancelled-tickets",
               element: <CancelledTickets />,
@@ -375,6 +383,30 @@ const MainApp = () => {
             {
               path: "cancelled-bookings",
               element: <CancelledBookings />,
+            },
+            {
+              path: "failed-auto-tickets",
+              element: <FailedAutoTickets />,
+            },
+            {
+              path: "refund-requests",
+              element: <RefundRequests />,
+            },
+            {
+              path: "reissue-requests",
+              element: <ReissueRequests />,
+            },
+            {
+              path: "failed-payments",
+              element: <FailedPayments />,
+            },
+            {
+              path: "failed-bookings",
+              element: <FailedBooking />,
+            },
+            {
+              path: "expired-bookings",
+              element: <ExpiredBookings />,
             },
             {
               path: "*",
