@@ -203,13 +203,13 @@ const InvalidTickets = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu={"Re-Issued Tickets"}
+        activeMenu={"Invalid Tickets"}
         motherMenu={"Bookings And Tickets"}
       />
       <div className="col-lg-12">
         <div className="card">
           <div className="card-header d-flex justify-content-between gap-2">
-            <h4 className="card-title">Re-Issued Tickets</h4>
+            <h4 className="card-title">Invalid Tickets</h4>
             <TableSearchBar
               searchRef={searchRef}
               searchParam={searchParam}
