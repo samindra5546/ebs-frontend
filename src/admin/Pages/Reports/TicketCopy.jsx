@@ -2,7 +2,7 @@ import React from "react";
 
 const TicketCopy = () => {
   return (
-    <div className="card p-5" id="e-ticket-invoice">
+    <div className="card p-5 ticket-invoice-container">
       {/* header start*/}
       <div className="row">
         <div className="col-md-6">
