@@ -1,10 +1,10 @@
 import React, { useRef, useState } from "react";
 import { Fragment } from "react";
 import { useQuery } from "@tanstack/react-query";
+import PageTitle from "../../SharedLayouts/PageTitle";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import FailedPaymentsTable from "./FailedPaymentsTable";
-import PageTitle from "../SharedLayouts/PageTitle";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import TableSearchBar from "../Common/TableComponents/TableSearchBar";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 
 const FailedPayments = () => {
   const searchRef = useRef(null);

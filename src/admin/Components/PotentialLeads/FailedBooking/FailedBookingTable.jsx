@@ -1,12 +1,12 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { AiFillEye } from "react-icons/ai";
-import CustomTable from "../Common/TableComponents/CustomTable";
-import ReactPagination from "../SharedLayouts/ReactPagination";
+import CustomTable from "../../Common/TableComponents/CustomTable";
+import ReactPagination from "../../SharedLayouts/ReactPagination";
 
-const FailedPaymentsTable = ({
-  allFailedPaymentsData,
-  allFailedPaymentsLoading,
+const FailedBookingTable = ({
+  allFailedBookingData,
+  allFailedBookingLoading,
   page,
   size,
   setPage,
@@ -50,7 +50,7 @@ const FailedPaymentsTable = ({
       field: "bookingDate",
       headerName: (
         <span>
-          Issue <br /> date &<br />
+          Booking <br /> date &<br />
           time
         </span>
       ),
@@ -116,10 +116,10 @@ const FailedPaymentsTable = ({
     <div>
       <CustomTable
         columns={columns}
-        data={allFailedPaymentsData?.data}
-        tableLoading={allFailedPaymentsLoading}
+        data={allFailedBookingData?.data}
+        tableLoading={allFailedBookingLoading}
       />
-      {!!allFailedPaymentsData?.totalRecords && (
+      {!!allFailedBookingData?.totalRecords && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
@@ -138,7 +138,7 @@ const FailedPaymentsTable = ({
           <ReactPagination
             currentPage={page}
             setCurrentPage={setPage}
-            totalPages={allFailedPaymentsData?.totalPages}
+            totalPages={allFailedBookingData?.totalPages}
           />
         </div>
       )}
@@ -146,4 +146,4 @@ const FailedPaymentsTable = ({
   );
 };
 
-export default FailedPaymentsTable;
+export default FailedBookingTable;
