@@ -1,16 +1,14 @@
-import React from "react";
+import React, { useRef } from "react";
 import { AiOutlineCloseCircle } from "react-icons/ai";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 
-const TableSearchBar = ({
-  searchRef = null,
-  searchParam = "",
-  setSearchParam = () => {},
-  setPage = () => {},
-}) => {
+const TableSearchBar = () => {
+  const searchRef = useRef(null);
+  const { search, setSearch } = useUrlPagination();
+
   //search handler
   const searchHandler = () => {
-    setPage(1);
-    setSearchParam(searchRef.current.value);
+    setSearch(searchRef?.current?.value ?? "");
   };
 
   const handleKeyDown = (event) => {
@@ -21,13 +19,12 @@ const TableSearchBar = ({
   };
 
   const searchClearHandler = () => {
-    setPage(1);
-    setSearchParam("");
+    setSearch("");
     searchRef.current.value = "";
   };
 
   return (
-    <div className="col-lg-4 d-flex gap-2 justify-content-end">
+    <div className="d-flex gap-2 justify-content-end">
       <div className="search-input">
         <input
           type="text"
@@ -35,10 +32,12 @@ const TableSearchBar = ({
           id="val-search"
           name="val-search"
           placeholder="Search"
+          defaultValue={search}
           ref={searchRef}
           onKeyDown={handleKeyDown}
         />
-        {Boolean(searchParam) && (
+
+        {Boolean(search) && (
           <AiOutlineCloseCircle
             className="search-close"
             onClick={() => searchClearHandler()}

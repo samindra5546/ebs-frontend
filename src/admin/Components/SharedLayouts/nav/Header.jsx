@@ -103,7 +103,7 @@ const Header = () => {
   }, [notifyConn]);
 
   useLayoutEffect(() => {
-    b2cNotification?.on("PushNotification", console.log);
+    b2cNotification?.on("PushNotification", handlePushNotification);
   }, [b2cNotification]);
 
   return (
@@ -112,12 +112,7 @@ const Header = () => {
         <nav className="navbar navbar-expand">
           <div className="collapse navbar-collapse justify-content-between">
             <div className="header-left">
-              <div
-                className="dashboard_bar"
-                style={{ textTransform: "capitalize" }}
-              >
-                Banani
-              </div>
+              <div className="dashboard_bar text-capitalize">Banani</div>
             </div>
             <div className="navbar-nav header-right">
               <div className="nav-item d-flex align-items-center gap-3">

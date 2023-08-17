@@ -3,10 +3,10 @@ import { useMutation } from "@tanstack/react-query";
 import React, { Fragment } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
 import { notifySuccess } from "../../Components/SharedLayouts/Toaster";
-import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../helper/validationMessageHandler";
 
 // change password form schema
 const passwordChangeSchema = yup

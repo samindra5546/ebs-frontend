@@ -7,8 +7,8 @@ import { LuFileWarning } from "react-icons/lu";
 import { TbBrandBooking, TbTicketOff } from "react-icons/tb";
 import PerfectScrollbar from "react-perfect-scrollbar";
 import { Link } from "react-router-dom";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import Loader from "../Loader";
 
 const statusIcons = {
