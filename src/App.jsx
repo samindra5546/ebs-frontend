@@ -15,7 +15,30 @@ import MainOutlets from "./admin/Outlets/MainOutlets";
 import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
 import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
+import CancelledBookings from "./admin/Components/BookingAndTicket/CancelledBookings/CancelledBookings";
 
+const VoidTickets = lazy(() =>
+  import("./admin/Components/BookingAndTicket/VoidTickets/VoidTickets")
+);
+const RefundedTickets = lazy(() =>
+  import("./admin/Components/BookingAndTicket/RefundedTickets/RefundedTickets")
+);
+const CancelledTickets = lazy(() =>
+  import(
+    "./admin/Components/BookingAndTicket/CancelledTickets/CancelledTickets"
+  )
+);
+const InvalidTickets = lazy(() =>
+  import("./admin/Components/BookingAndTicket/InvalidTickets/InvalidTickets")
+);
+const ReIssuedTickets = lazy(() =>
+  import("./admin/Components/BookingAndTicket/ReIssuedTickets/ReIssuedTickets")
+);
+const AutoIssuedTickets = lazy(() =>
+  import(
+    "./admin/Components/BookingAndTicket/AutoIssuedTickets/AutoIssuedTickets"
+  )
+);
 const DynamicMarkup = lazy(() =>
   import("./admin/Components/Markup/DynamicMarkup/DynamicMarkup")
 );
@@ -314,6 +337,34 @@ const MainApp = () => {
             {
               path: "invoice-registry",
               element: <InvoiceRegistry />,
+            },
+            {
+              path: "auto-issued-tickets",
+              element: <AutoIssuedTickets />,
+            },
+            {
+              path: "cancelled-tickets",
+              element: <CancelledTickets />,
+            },
+            {
+              path: "reissued-tickets",
+              element: <ReIssuedTickets />,
+            },
+            {
+              path: "invalid-tickets",
+              element: <InvalidTickets />,
+            },
+            {
+              path: "refunded-tickets",
+              element: <RefundedTickets />,
+            },
+            {
+              path: "void-tickets",
+              element: <VoidTickets />,
+            },
+            {
+              path: "cancelled-bookings",
+              element: <CancelledBookings />,
             },
             {
               path: "*",
