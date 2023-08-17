@@ -1,6 +1,4 @@
-import React from "react";
-
-export const Input = ({
+export const AppInput = ({
   placeholder = null,
   label,
   isRequired,

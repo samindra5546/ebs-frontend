@@ -1,3 +1,3 @@
-export { Select } from './Select'
-export { Input } from './Input'
-export { Switch } from "./Switch"
+export { AppSelect } from './AppSelect'
+export { AppInput } from './AppInput'
+export { AppSwitch } from "./AppSwitch"

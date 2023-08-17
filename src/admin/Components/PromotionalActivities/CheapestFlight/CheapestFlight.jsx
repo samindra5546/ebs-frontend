@@ -1,56 +1,95 @@
-import React, { Fragment } from "react";
+import { Fragment, useEffect } from "react";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Input, Select, Switch } from "../../Common/FormComponents";
+import { AppInput, AppSelect, AppSwitch } from "../../Common/FormComponents";
+import {
+  useAddCheapestFlightData,
+  useAllCheapestFlightsData,
+} from "./useCheapestFlightData";
+import { getAirportDropdownData, getTripTypeDropdownData } from "../../../utils/getDropdownData";
 
 const CheapestFlight = () => {
   const cheapestFlightCreateSchema = yup.object({
     // TODO - add appropriate validations
-    tripType: yup.mixed().required("Trip type is required"),
-    originAirport: yup.mixed().required("Origin airport is required"),
-    destinationAirport: yup.mixed().required("Destination airport is required"),
+    tripType: yup
+      .number()
+      .notOneOf([0], "Trip type is required")
+      .required("Trip type is required"),
+    originAirport: yup
+      .number()
+      .notOneOf([0], "Origin airport is required")
+      .required("Origin airport is required"),
+    destinationAirport: yup
+      .number()
+      .notOneOf([0], "Destination airport is required")
+      .required("Destination airport is required"),
     startFareAmount: yup.number().required("Start fare amount is required"),
     status: yup.boolean().required("Status is required"),
   });
 
   const {
     register,
-    reset,
+    reset: resetAddCheapestFlightsForm,
     handleSubmit,
     formState: { errors },
   } = useForm({
     mode: "all",
     resolver: yupResolver(cheapestFlightCreateSchema),
     defaultValues: {
-      tripType: null,
-      originAirport: null,
-      destinationAirport: null,
+      tripType: 0,
+      originAirport: 0,
+      destinationAirport: 0,
       startFareAmount: null,
-      status: null,
+      status: true,
     },
   });
 
+  // Get All
+  const {
+    isLoading,
+    data: CheapestFlightsData,
+    refetch: refetchCheapestFlightsData,
+  } = useAllCheapestFlightsData();
+  
+  const tripTypes = getTripTypeDropdownData();
+  const airports = getAirportDropdownData();
+
+  // Add Mutation
+  const {
+    mutate: addCheapestFlightMutate,
+    isSuccess: addCheapestFlightSuccess,
+    isLoading: addCheapestFlightLoading,
+  } = useAddCheapestFlightData("/api/CheapestFlight/Add");
+
   // form submit handler
   const onSubmit = (data) => {
-    console.log(data);
+    const {
+      tripType,
+      originAirport,
+      destinationAirport,
+      startFareAmount,
+      status,
+    } = data;
+
+    const payload = {
+      tripTypeId: tripType,
+      originAirportId: originAirport,
+      destinationAirportId: destinationAirport,
+      startFromAmount: startFareAmount,
+      isActive: status,
+    };
+
+    addCheapestFlightMutate(payload);
   };
 
-  const tripTypeItems = [
-    {
-      id: 1,
-      name: "Casual",
-    },
-    {
-      id: 2,
-      name: "Formal",
-    },
-    {
-      id: 3,
-      name: "Business",
-    },
-  ];
+  useEffect(() => {
+    if (addCheapestFlightSuccess) {
+      refetchCheapestFlightsData();
+      resetAddCheapestFlightsForm();
+    }
+  }, [addCheapestFlightSuccess]);
 
   return (
     <Fragment>
@@ -77,27 +116,27 @@ const CheapestFlight = () => {
                 <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
                     <div className="col-xl-6">
-                      <Select
+                      <AppSelect
                         label="Trip Type"
-                        items={tripTypeItems}
+                        items={tripTypes}
                         isRequired={true}
                         name="tripType"
                         register={register}
                         errors={errors}
                       />
 
-                      <Select
+                      <AppSelect
                         label="Origin Airport"
-                        items={tripTypeItems}
+                        items={airports}
                         isRequired={true}
                         name="originAirport"
                         register={register}
                         errors={errors}
                       />
 
-                      <Select
+                      <AppSelect
                         label="Destination Airport"
-                        items={tripTypeItems}
+                        items={airports}
                         isRequired={true}
                         name="destinationAirport"
                         register={register}
@@ -106,7 +145,7 @@ const CheapestFlight = () => {
                     </div>
 
                     <div className="col-xl-6">
-                      <Input 
+                      <AppInput
                         placeholder="Enter start fare amount"
                         label="Start Fare Amount"
                         isRequired={true}
@@ -114,16 +153,16 @@ const CheapestFlight = () => {
                         register={register}
                         errors={errors}
                       />
-                      <Switch 
+                      <AppSwitch
                         isChecked={true}
                         label="Status"
                         name="status"
                         register={register}
                       />
                     </div>
-                    
+
                     <div className="col-xl-12">
-                    <div className="form-group mb-3  gap-2">
+                      <div className="form-group mb-3  gap-2">
                         <div className="ms-auto d-flex gap-1">
                           {/* TODO - handle save logic */}
                           <button
@@ -134,12 +173,12 @@ const CheapestFlight = () => {
                           >
                             Save
                           </button>
-                          
+
                           {/* TODO - handle reset logic */}
                           <button
                             type="button"
                             onClick={() => {
-                              reset();
+                              resetAddCheapestFlightsForm();
                               // setCouponForUpdate({});
                             }}
                             className="btn btn-danger"
@@ -155,9 +194,7 @@ const CheapestFlight = () => {
             </div>
           </div>
         </div>
-        <div className="col-lg-12">
-          {/* TODO - display table */}
-        </div>
+        <div className="col-lg-12">{/* TODO - display table */}</div>
       </div>
     </Fragment>
   );

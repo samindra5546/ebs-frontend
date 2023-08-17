@@ -1,6 +1,4 @@
-import React from "react";
-
-export const Select = ({
+export const AppSelect = ({
   label,
   items,
   isRequired,
@@ -21,7 +19,7 @@ export const Select = ({
           name={name}
           {...register(name)}
         >
-          <option value={""} hidden>
+          <option value={0} hidden>
             Select one
           </option>
 

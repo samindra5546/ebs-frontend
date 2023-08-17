@@ -1,6 +1,4 @@
-import React from "react";
-
-export const Switch = ({ isChecked, label, name, register }) => {
+export const AppSwitch = ({ isChecked, label, name, register }) => {
   return (
     <div className="form-group mb-3 row">
       <label className="col-lg-4 col-form-label" htmlFor={name}>
