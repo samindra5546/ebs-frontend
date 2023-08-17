@@ -16,6 +16,8 @@ import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
 import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
 import FailedAutoTickets from "./admin/Components/ActionCenter/FailedAutoTickets/FailedAutoTickets";
+import TicketInvoice from "./admin/Pages/Reports/TicketInvoice";
+import TicketCopy from "./admin/Pages/Reports/TicketCopy";
 import CancelledBookings from "./admin/Components/BookingAndTicket/CancelledBookings/CancelledBookings";
 import RefundRequests from "./admin/Components/ActionCenter/RefundRequests/RefundRequests";
 import ReissueRequests from "./admin/Components/ActionCenter/ReissueRequests/ReissueRequests";
@@ -344,8 +346,20 @@ const MainApp = () => {
               path: "invoice-registry",
               element: <InvoiceRegistry />,
             },
-
             { path: "auto-issued-tickets", element: <AutoIssuedTickets /> },
+            {
+              path: "ticket-invoice-report",
+              element: <TicketInvoice />,
+            },
+            {
+              path: "ticket-copy-report",
+              element: <TicketCopy />,
+            },
+            {
+              path: "auto-issued-tickets",
+              element: <AutoIssuedTickets />,
+            },
+
             {
               path: "cancelled-tickets",
               element: <CancelledTickets />,
