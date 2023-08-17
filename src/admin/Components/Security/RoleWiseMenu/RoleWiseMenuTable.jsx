@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import React from "react";
 import { Table } from "react-bootstrap";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 

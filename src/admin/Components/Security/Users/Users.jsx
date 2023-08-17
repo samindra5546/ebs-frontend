@@ -3,9 +3,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
@@ -18,8 +18,7 @@ const Users = () => {
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const { page, size, setPage, setSize } = useUrlPagination();
-  const [searchParam, setSearchParam] = useState("");
+  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
   const [singleUser, setSingleUser] = useState({});
 
   //getting all users data
@@ -435,12 +434,7 @@ const Users = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Users List</h4>
-              <TableSearchBar
-                searchRef={searchRef}
-                searchParam={searchParam}
-                setSearchParam={setSearchParam}
-                setPage={setPage}
-              />
+              <TableSearchBar />
             </div>
             <div className="card-body">
               <UserTable

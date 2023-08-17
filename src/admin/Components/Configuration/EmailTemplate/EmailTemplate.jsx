@@ -4,15 +4,14 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
+import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
-import CEditor from "../../Common/CEditor";
+import RichTextEditor from "../../Common/RichTextEditor";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 import EmailTemplateTable from "./EmailTemplateTable";
-import RichTextEditor from "../../Common/RichTextEditor";
 
 const EmailTemplate = () => {
   const searchRef = useRef(null);
@@ -20,8 +19,7 @@ const EmailTemplate = () => {
 
   const [editorData, setEditorData] = useState("");
   const [mailFormatVal, setMailFormatVal] = useState("");
-  const { page, size, setPage, setSize } = useUrlPagination();
-  const [searchParam, setSearchParam] = useState("");
+  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
   const [emailTemplateUpdate, setEmailTemplateUpdate] = useState("");
 
   //getting email template data
@@ -386,12 +384,7 @@ const EmailTemplate = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title col-lg-8">Email Template List</h4>
-              <TableSearchBar
-                searchRef={searchRef}
-                searchParam={searchParam}
-                setSearchParam={setSearchParam}
-                setPage={setPage}
-              />
+              <TableSearchBar />
             </div>
             <div className="card-body">
               <EmailTemplateTable

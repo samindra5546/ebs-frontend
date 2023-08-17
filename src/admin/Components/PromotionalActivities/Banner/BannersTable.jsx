@@ -3,8 +3,8 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import { deleteConfirmation } from "../../../../helper/deleteConfirmation";
 import Loader from "../../SharedLayouts/Loader";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 
@@ -12,7 +12,7 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import CustomLoader from "../../SharedLayouts/CustomLoader";
 import BannerDraggableItem from "./BannerDraggableItem";
 

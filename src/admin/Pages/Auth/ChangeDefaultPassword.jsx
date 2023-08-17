@@ -1,18 +1,17 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import React from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import logo from "../../../images/logo/logo-full.svg";
 
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { removeTokens } from "../../../helper/localStorage";
 import {
   notifyError,
   notifySuccess,
 } from "../../Components/SharedLayouts/Toaster";
-import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { removeTokens } from "../../helper/localStorage";
 import PasswordHideShow from "../../Components/Common/PasswordHideShow";
-import { useState } from "react";
 
 // change password form schema
 const defaultPasswordChangeSchema = yup
