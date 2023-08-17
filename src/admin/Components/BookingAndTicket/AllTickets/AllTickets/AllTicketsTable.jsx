@@ -53,6 +53,9 @@ const AllTicketsTable = () => {
             >
               <thead className="thead-primary">
                 <tr>
+                  <th scope="col" className="text-center">
+                    SL
+                  </th>
                   <th
                     scope="col"
                     className="text-center"
@@ -123,7 +126,7 @@ const AllTicketsTable = () => {
                     allTickets?.data?.data?.map((item, idx) => {
                       const {
                         userId,
-                        bookingId,
+                        bookingCode,
                         supplierPNR,
                         airlinePNR,
                         issueDateTime,
@@ -139,8 +142,11 @@ const AllTicketsTable = () => {
                       } = item;
                       return (
                         <tr key={idx}>
+                          <th className="text-center">
+                            {(page - 1) * size + (idx + 1)}
+                          </th>
                           <td>{userId}</td>
-                          <td>{bookingId}</td>
+                          <td>{bookingCode}</td>
                           <td>{supplierPNR}</td>
                           <td>{airlinePNR}</td>
                           <td>
