@@ -3,21 +3,22 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import UserTable from "./UserTable";
+import PasswordHideShow from "../../Common/PasswordHideShow";
 
 const Users = () => {
   const [userId, setUserId] = useState("");
+  const [passwordView, setPasswordView] = useState(false);
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const { page, size, setPage, setSize } = useUrlPagination();
-  const [searchParam, setSearchParam] = useState("");
+  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
   const [singleUser, setSingleUser] = useState({});
 
   //getting all users data
@@ -139,12 +140,13 @@ const Users = () => {
     setValue,
     clearErrors,
     reset,
+    watch,
     formState: { errors },
   } = useForm({
     mode: "all",
     resolver: yupResolver(userId ? user_update_schema : user_create_schema),
   });
-
+  const watchedValue = watch("password");
   const onSubmit = (data) => {
     if (userId) {
       userUpdateMutate({
@@ -235,14 +237,21 @@ const Users = () => {
                             <span className="text-danger">&nbsp;*</span>
                           </label>
                           <div className="col-lg-6">
-                            <input
-                              type="password"
-                              className="form-control"
-                              id="val-password"
-                              name="val-password"
-                              placeholder="Enter password"
-                              {...register("password")}
-                            />
+                            <div className="d-flex align-items-center gap-2 position-relative">
+                              <input
+                                id="val-password"
+                                type={!passwordView ? "password" : "text"}
+                                className="form-control"
+                                placeholder="Password"
+                                {...register("password")}
+                              />
+
+                              <PasswordHideShow
+                                value={watchedValue}
+                                state={passwordView}
+                                setState={setPasswordView}
+                              />
+                            </div>
                             {errors && (
                               <p className="text-danger m-0">
                                 {errors.password?.message}
@@ -425,12 +434,7 @@ const Users = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Users List</h4>
-              <TableSearchBar
-                searchRef={searchRef}
-                searchParam={searchParam}
-                setSearchParam={setSearchParam}
-                setPage={setPage}
-              />
+              <TableSearchBar />
             </div>
             <div className="card-body">
               <UserTable

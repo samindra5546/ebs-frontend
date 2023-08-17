@@ -5,9 +5,9 @@ import ReactDOM from "react-dom/client";
 import { HelmetProvider } from "react-helmet-async";
 import { ToastContainer } from "react-toastify";
 import App from "./App";
-import queryClient from "./admin/helper/queryClient";
 import ThemeContext from "./context/ThemeContext";
 import UserProvider from "./context/UserProvider";
+import queryClient from "./helper/queryClient";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 

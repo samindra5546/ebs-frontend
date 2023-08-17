@@ -6,10 +6,10 @@ import { Navigate, useNavigate } from "react-router-dom";
 // image
 import { useQuery } from "@tanstack/react-query";
 import { ClipLoader } from "react-spinners";
+import { getStartedState, setStartedState } from "../../../helper/localStorage";
 import useUser from "../../../hooks/useUser";
 import bg6 from "../../../images/background/bg.png";
 import logo from "../../../images/logo/logo-full.svg";
-import { getStartedState, setStartedState } from "../../helper/localStorage";
 
 const GetStart = () => {
   const { user_data = {} } = useUser();

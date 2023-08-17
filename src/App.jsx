@@ -3,19 +3,50 @@ import "./scss/main.scss";
 import { lazy } from "@loadable/component";
 import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import FailedAutoTickets from "./admin/Components/ActionCenter/FailedAutoTickets/FailedAutoTickets";
+import RefundRequests from "./admin/Components/ActionCenter/RefundRequests/RefundRequests";
+import ReissueRequests from "./admin/Components/ActionCenter/ReissueRequests/ReissueRequests";
 import AllTicketsTable from "./admin/Components/BookingAndTicket/AllTickets/AllTickets/AllTicketsTable";
 import InvoiceRegistry from "./admin/Components/BookingAndTicket/AllTickets/AllTickets/InvoiceRegistry";
 import SplitTicket from "./admin/Components/BookingAndTicket/AllTickets/SplitTicket/SplitTicket";
+import CancelledBookings from "./admin/Components/BookingAndTicket/CancelledBookings/CancelledBookings";
 import ChargeManagement from "./admin/Components/ChargeManagement/ChargeManagement";
 import EmailTemplate from "./admin/Components/Configuration/EmailTemplate/EmailTemplate";
 import SMSTemplate from "./admin/Components/Configuration/SMSTemplate/SMSTemplate";
+import ExpiredBookings from "./admin/Components/PotentialLeads/ExpiredBookings/ExpiredBookings";
+import FailedBooking from "./admin/Components/PotentialLeads/FailedBooking/FailedBooking";
+import FailedPayments from "./admin/Components/PotentialLeads/FailedPayments/FailedPayments";
 import DynamicSupplierCommision from "./admin/Components/Suppliers/DynamicSupplierCommision/DynamicSupplierCommision";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
 import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
 import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
+import TicketCopy from "./admin/Pages/Reports/TicketCopy";
+import TicketInvoice from "./admin/Pages/Reports/TicketInvoice";
 
+const VoidTickets = lazy(() =>
+  import("./admin/Components/BookingAndTicket/VoidTickets/VoidTickets")
+);
+const RefundedTickets = lazy(() =>
+  import("./admin/Components/BookingAndTicket/RefundedTickets/RefundedTickets")
+);
+const CancelledTickets = lazy(() =>
+  import(
+    "./admin/Components/BookingAndTicket/CancelledTickets/CancelledTickets"
+  )
+);
+const InvalidTickets = lazy(() =>
+  import("./admin/Components/BookingAndTicket/InvalidTickets/InvalidTickets")
+);
+const ReIssuedTickets = lazy(() =>
+  import("./admin/Components/BookingAndTicket/ReIssuedTickets/ReIssuedTickets")
+);
+const AutoIssuedTickets = lazy(() =>
+  import(
+    "./admin/Components/BookingAndTicket/AutoIssuedTickets/AutoIssuedTickets"
+  )
+);
 const DynamicMarkup = lazy(() =>
   import("./admin/Components/Markup/DynamicMarkup/DynamicMarkup")
 );
@@ -318,6 +349,68 @@ const MainApp = () => {
             {
               path: "invoice-registry",
               element: <InvoiceRegistry />,
+            },
+            { path: "auto-issued-tickets", element: <AutoIssuedTickets /> },
+            {
+              path: "ticket-invoice-report",
+              element: <TicketInvoice />,
+            },
+            {
+              path: "ticket-copy-report",
+              element: <TicketCopy />,
+            },
+            {
+              path: "auto-issued-tickets",
+              element: <AutoIssuedTickets />,
+            },
+
+            {
+              path: "cancelled-tickets",
+              element: <CancelledTickets />,
+            },
+            {
+              path: "reissued-tickets",
+              element: <ReIssuedTickets />,
+            },
+            {
+              path: "invalid-tickets",
+              element: <InvalidTickets />,
+            },
+            {
+              path: "refunded-tickets",
+              element: <RefundedTickets />,
+            },
+            {
+              path: "void-tickets",
+              element: <VoidTickets />,
+            },
+            {
+              path: "cancelled-bookings",
+              element: <CancelledBookings />,
+            },
+            {
+              path: "failed-auto-tickets",
+              element: <FailedAutoTickets />,
+            },
+            {
+              path: "refund-requests",
+              element: <RefundRequests />,
+            },
+            {
+              path: "reissue-requests",
+              element: <ReissueRequests />,
+            },
+            {
+              path: "failed-payments",
+              element: <FailedPayments />,
+            },
+            {
+              path: "failed-bookings",
+              element: <FailedBooking />,
+            },
+            {
+              path: "expired-bookings",
+              element: <ExpiredBookings />,
             },
             {
               path: "cheapest-flight",

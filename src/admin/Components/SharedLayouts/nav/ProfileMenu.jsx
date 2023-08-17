@@ -2,13 +2,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import React from "react";
 import { Dropdown } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import {
   getRefreshToken,
   removeModSrvcState,
   removeStartedState,
   removeTokens,
-} from "../../../helper/localStorage";
+} from "../../../../helper/localStorage";
 
 const ProfileMenu = () => {
   const queryClient = useQueryClient();

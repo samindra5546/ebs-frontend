@@ -1,23 +1,23 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import React from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
+import { AiFillEye, AiFillEyeInvisible } from "react-icons/ai";
 import { useNavigate } from "react-router-dom";
 import * as yup from "yup";
-import logo from "../../../images/logo/logo-full.svg";
-import { AiFillEye, AiFillEyeInvisible } from "react-icons/ai";
-import {
-  notifyError,
-  notifySuccess,
-} from "../../Components/SharedLayouts/Toaster";
-import { basicAxiosInstance } from "../../helper/axiosInterceptor";
+import { basicAxiosInstance } from "../../../helper/axiosInterceptor";
 import {
   // getStartedState,
   removeTokens,
   setAccessToken,
   setRefreshToken,
-} from "../../helper/localStorage";
-import { useState } from "react";
+} from "../../../helper/localStorage";
+import PasswordHideShow from "../../Components/Common/PasswordHideShow";
+import logo from "../../../images/logo/logo-full.svg";
+import {
+  notifyError,
+  notifySuccess,
+} from "../../Components/SharedLayouts/Toaster";
 
 //login schema
 const login_schema = yup
@@ -121,18 +121,12 @@ const Login = () => {
                           placeholder="Password"
                           {...register("password")}
                         />
-                        {Boolean(watchedValue) && (
-                          <div
-                            className="show-hide-password p-2"
-                            onClick={() => setPasswordView(!passwordView)}
-                          >
-                            {passwordView ? (
-                              <AiFillEye className="fs-3 text-primary" />
-                            ) : (
-                              <AiFillEyeInvisible className="fs-3 text-primary" />
-                            )}
-                          </div>
-                        )}
+
+                        <PasswordHideShow
+                          value={watchedValue}
+                          state={passwordView}
+                          setState={setPasswordView}
+                        />
                       </div>
                       <p className="text-danger">{errors.password?.message}</p>
                     </div>

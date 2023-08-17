@@ -1,9 +1,9 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { deleteConfirmation } from "../../../helper/deleteConfirmation";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import { deleteConfirmation } from "../../../../helper/deleteConfirmation";
+import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
 

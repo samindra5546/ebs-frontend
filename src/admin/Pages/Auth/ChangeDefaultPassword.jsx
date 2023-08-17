@@ -1,16 +1,17 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import React from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import logo from "../../../images/logo/logo-full.svg";
 
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import { removeTokens } from "../../../helper/localStorage";
 import {
   notifyError,
   notifySuccess,
 } from "../../Components/SharedLayouts/Toaster";
-import globalAxiosInstance from "../../helper/axiosInterceptor";
-import { removeTokens } from "../../helper/localStorage";
+import PasswordHideShow from "../../Components/Common/PasswordHideShow";
 
 // change password form schema
 const defaultPasswordChangeSchema = yup
@@ -30,6 +31,8 @@ const defaultPasswordChangeSchema = yup
   .required();
 
 const ChangeDefaultPassword = () => {
+  const [passwordView, setPasswordView] = useState(false);
+  const [passwordView1, setPasswordView1] = useState(false);
   //react query client
   const queryClient = useQueryClient();
 
@@ -37,12 +40,15 @@ const ChangeDefaultPassword = () => {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm({
     mode: "all",
     resolver: yupResolver(defaultPasswordChangeSchema),
   });
 
+  const watchedValue = watch("newPassword");
+  const watchedValue1 = watch("confirmPassword");
   //react hook form handler
   const onSubmit = (data) => {
     mutate(data);
@@ -100,14 +106,27 @@ const ChangeDefaultPassword = () => {
                         <span className="text-danger">&nbsp;*</span>
                       </label>
                       <div className="col-lg-12">
-                        <input
-                          type="password"
-                          className="form-control"
-                          id="val-newPassword"
-                          name="val-newPassword"
-                          placeholder="New Password"
-                          {...register("newPassword")}
-                        />
+                        <div className="d-flex align-items-center gap-2 position-relative">
+                          <input
+                            type={!passwordView ? "password" : "text"}
+                            id="val-newPassword"
+                            name="val-newPassword"
+                            className="form-control"
+                            placeholder="New Password"
+                            {...register("newPassword")}
+                          />
+
+                          <PasswordHideShow
+                            value={watchedValue}
+                            state={passwordView}
+                            setState={setPasswordView}
+                          />
+                          {/* <PasswordHideShow
+                            value={watchedValue1}
+                            state={passwordView}
+                            setState={setPasswordView}
+                          /> */}
+                        </div>
                         {errors && (
                           <p className="text-danger m-0">
                             {errors.newPassword?.message}
@@ -126,14 +145,22 @@ const ChangeDefaultPassword = () => {
                         <span className="text-danger">&nbsp;*</span>
                       </label>
                       <div className="col-lg-12">
-                        <input
-                          type="password"
-                          className="form-control"
-                          id="val-confirmPassword"
-                          name="val-confirmPassword"
-                          placeholder="Confirm Password"
-                          {...register("confirmPassword")}
-                        />
+                        <div className="d-flex align-items-center gap-2 position-relative">
+                          <input
+                            type={!passwordView1 ? "password" : "text"}
+                            className="form-control"
+                            id="val-confirmPassword"
+                            name="val-confirmPassword"
+                            placeholder="Confirm Password"
+                            {...register("confirmPassword")}
+                          />
+
+                          <PasswordHideShow
+                            value={watchedValue1}
+                            state={passwordView1}
+                            setState={setPasswordView1}
+                          />
+                        </div>
                         {errors && (
                           <p className="text-danger m-0">
                             {errors.confirmPassword?.message}
@@ -143,13 +170,24 @@ const ChangeDefaultPassword = () => {
                     </div>
 
                     {/* action button  */}
-                    <div className="form-group text-left mb-5">
+                    <div className="form-group text-left mb-5 d-flex gap-3">
                       <button
                         type="submit"
                         className="btn btn-primary dz-xs-flex m-r5"
                         disabled={isLoading}
                       >
-                        {isLoading ? "Submiting..." : "Submit"}
+                        {isLoading ? "Changing..." : "Change Password"}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-primary dz-xs-flex m-r5"
+                        onClick={() => {
+                          queryClient.resetQueries();
+                          removeTokens();
+                          window.location.href = "/login";
+                        }}
+                      >
+                        Login with Another Account
                       </button>
                     </div>
                   </form>

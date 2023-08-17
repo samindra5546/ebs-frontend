@@ -1,0 +1,173 @@
+.ticket-invoice-container {
+  max-width: 1000px;
+
+  .ticket-header {
+    &-container {
+      margin: 50px 10px 25px 10px;
+      height: 1.5px;
+      display: flex;
+      justify-content: center;
+      position: relative;
+
+      background-image: linear-gradient(
+        to right,
+        lighten($accent, 30%) 33%,
+        rgba(255, 255, 255, 0) 0%
+      );
+      background-position: bottom;
+      background-size: 18px 1.5px;
+      background-repeat: repeat-x;
+    }
+
+    &-text {
+      position: absolute;
+      bottom: -16px;
+
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      background-color: $accent;
+      color: $white;
+      padding: 0px 30px;
+      border-radius: 30px;
+      height: 35px;
+      display: flex;
+      align-items: center;
+      letter-spacing: 2px;
+    }
+  }
+
+  .ticker-card-container {
+    border: 3px solid $gray-400;
+    border-radius: 5px;
+    padding: 10px;
+
+    table {
+      margin: 0;
+      padding: 0;
+
+      .border-right-dashed {
+        background-image: linear-gradient(
+          $gray-400 50%,
+          rgba(255, 255, 255, 0) 0%
+        );
+        background-position: right;
+        background-size: 1.5px 10px;
+        background-repeat: repeat-y;
+      }
+
+      thead {
+        tr {
+          .top-semicircle-border {
+            position: relative;
+
+            &::after {
+              content: "";
+              position: absolute;
+              top: -18.5px;
+              right: -7px;
+              width: 15px;
+              height: 15px;
+              background-color: $white;
+              border-bottom-right-radius: 50%;
+              border-right: 3px solid $gray-400;
+              border-bottom: 3px solid $gray-400;
+              transform: rotate(45deg);
+            }
+          }
+
+          .airplane-link-logo {
+            position: relative;
+
+            &::before {
+              content: "";
+              position: absolute;
+              top: 0;
+              bottom: 20px;
+              margin: auto;
+              right: -100px;
+              height: 30px;
+              width: 148px;
+              background-image: url("@images/report/flight_arrow.png");
+              background-size: 100%;
+              background-repeat: no-repeat;
+            }
+          }
+
+          th {
+            background-color: #efefef;
+            color: $accent;
+            font-size: 14px;
+            padding: 5px 8px;
+
+            &:first-child {
+              border-top-left-radius: 5px;
+            }
+            &:last-child {
+              border-top-right-radius: 5px;
+            }
+          }
+        }
+
+        .table-auxilary-header {
+          td {
+            padding: 5px;
+          }
+        }
+      }
+
+      tbody {
+        tr {
+          &:last-child {
+            .bottom-semicircle-border {
+              position: relative;
+
+              &::after {
+                content: "";
+                position: absolute;
+                bottom: -18.5px;
+                right: -7px;
+                width: 15px;
+                height: 15px;
+                background-color: $white;
+                border-top-left-radius: 50%;
+                border-left: 3px solid $gray-400;
+                border-top: 3px solid $gray-400;
+                transform: rotate(45deg);
+              }
+            }
+          }
+        }
+      }
+
+      tr {
+        th {
+          padding: 5px 8px !important;
+        }
+      }
+    }
+  }
+
+  .notice-container {
+    .notice-header {
+      background-color: #703e97;
+      color: #ffffff;
+      border-radius: 8px;
+      font-size: 16px;
+      padding: 5px 10px;
+    }
+
+    .notice {
+      margin-bottom: 15px;
+
+      &-title {
+        font-size: 16px;
+      }
+
+      &-text {
+        font-size: 14px;
+        line-height: 1.4;
+      }
+    }
+  }
+}

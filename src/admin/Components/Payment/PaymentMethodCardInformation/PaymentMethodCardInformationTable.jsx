@@ -3,10 +3,10 @@ import { Table } from "react-bootstrap";
 
 import { useMutation } from "@tanstack/react-query";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { defaultConfirmation } from "../../../helper/defaultConfirmation";
-import { deleteConfirmation } from "../../../helper/deleteConfirmation";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import { defaultConfirmation } from "../../../../helper/defaultConfirmation";
+import { deleteConfirmation } from "../../../../helper/deleteConfirmation";
+import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import Loader from "../../SharedLayouts/Loader";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";

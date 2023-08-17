@@ -1,12 +1,12 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
+import React, { Fragment, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
+import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
@@ -35,13 +35,10 @@ const airline_schema = yup
   .required();
 
 const Airlines = () => {
-  const searchRef = useRef(null);
-  const inputFormRef = useRef(null);
   // airline state
   const [airlineUpdate, setAirlineUpdate] = useState({});
-  const [searchParam, setSearchParam] = useState("");
   // pagination state
-  const { page, size, setPage, setSize } = useUrlPagination();
+  const { page, size, setPage, searchParam } = useUrlPagination();
 
   // Airline submit form
   const {
@@ -50,14 +47,10 @@ const Airlines = () => {
     setValue,
     setFocus,
     reset,
-    control,
     formState: { errors },
   } = useForm({
     mode: "all",
     resolver: yupResolver(airline_schema),
-    defaultValues: {
-      airlineIcon: undefined,
-    },
   });
 
   // Airline List Query
@@ -81,6 +74,7 @@ const Airlines = () => {
       },
     }
   );
+
   // Post Mutation
   const { mutate: airlinePostMutation, isLoading: airlinePostLoading } =
     useMutation(
@@ -124,18 +118,18 @@ const Airlines = () => {
     setValue("name", airline?.name);
     setValue("code", airline?.code);
     setValue("isPaymentFirst", airline?.isPaymentFirst);
+
     setFocus("name");
+    window.scrollTo({
+      top: 90,
+      behavior: "smooth",
+    });
   };
 
   // airline update handler
   const airlineUpdateHandler = (airline) => {
     setAirlineUpdate(airline);
     setFormValue(airline);
-
-    window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop - 100,
-    });
   };
 
   return (
@@ -147,7 +141,6 @@ const Airlines = () => {
       />
       <div className="row">
         <div className="col-lg-12">
-          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
@@ -158,8 +151,6 @@ const Airlines = () => {
               <div className="form-validation">
                 <form
                   className="form-valide"
-                  action="#"
-                  method="post"
                   onSubmit={handleSubmit(handleFormSubmit)}
                 >
                   <div className="row">
@@ -281,26 +272,6 @@ const Airlines = () => {
                         </div>
                       </div>
                     </div>
-                    {/* image */}
-                    {/* <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Airlines Icon
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-8">
-                          <ImageDropzone
-                            control={control}
-                            lenghtInfo={"(Width: 50px X Height: 50px)"}
-                            aspectRatioInfo={"300/120"}
-                            // widthInfo={"350px"}
-                            imageWidth={"50px"}
-                            imageHeight={"50px"}
-                            registerName={"airlineIcon"}
-                          />
-                        </div>
-                      </div>
-                    </div> */}
                   </div>
                 </form>
               </div>
@@ -311,20 +282,12 @@ const Airlines = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Airlines List</h4>
-              <TableSearchBar
-                searchRef={searchRef}
-                searchParam={searchParam}
-                setSearchParam={setSearchParam}
-                setPage={setPage}
-              />
+              <TableSearchBar />
             </div>
+
             <div className="card-body">
               <AirlinesTable
                 allAirlines={allAirlines}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
                 airlineUpdateHandler={airlineUpdateHandler}
                 allAirlinesLoading={allAirlinesLoading}
                 refetch={refetch}

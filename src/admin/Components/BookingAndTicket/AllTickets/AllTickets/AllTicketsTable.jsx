@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import moment from "moment";
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 import { Table } from "react-bootstrap";
 import { AiFillEye } from "react-icons/ai";
 import { Link } from "react-router-dom";
@@ -13,9 +13,8 @@ import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError } from "../../../SharedLayouts/Toaster";
 
 const AllTicketsTable = () => {
-  const [searchParam, setSearchParam] = useState("");
+  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
   const searchRef = useRef(null);
-  const { page, size, setPage, setSize } = useUrlPagination();
 
   // get all tickets data
   const { data: allTickets, isLoading: allTicketsLoading } = useQuery(
@@ -39,13 +38,9 @@ const AllTicketsTable = () => {
         <div className="card">
           <div className="card-header d-flex justify-content-between gap-2">
             <h4 className="card-title">All Tickets List</h4>
-            <TableSearchBar
-              searchRef={searchRef}
-              searchParam={searchParam}
-              setSearchParam={setSearchParam}
-              setPage={setPage}
-            />
+            <TableSearchBar />
           </div>
+
           <div className="card-body">
             <Table
               responsive
@@ -53,6 +48,9 @@ const AllTicketsTable = () => {
             >
               <thead className="thead-primary">
                 <tr>
+                  <th scope="col" className="text-center">
+                    SL
+                  </th>
                   <th
                     scope="col"
                     className="text-center"
@@ -123,7 +121,7 @@ const AllTicketsTable = () => {
                     allTickets?.data?.data?.map((item, idx) => {
                       const {
                         userId,
-                        bookingId,
+                        bookingCode,
                         supplierPNR,
                         airlinePNR,
                         issueDateTime,
@@ -139,8 +137,11 @@ const AllTicketsTable = () => {
                       } = item;
                       return (
                         <tr key={idx}>
+                          <th className="text-center">
+                            {(page - 1) * size + (idx + 1)}
+                          </th>
                           <td>{userId}</td>
-                          <td>{bookingId}</td>
+                          <td>{bookingCode}</td>
                           <td>{supplierPNR}</td>
                           <td>{airlinePNR}</td>
                           <td>
