@@ -217,7 +217,7 @@ const ReIssuedTickets = () => {
               setPage={setPage}
             />
           </div>
-          <div className="card-body">
+          <div className="card-body custom-table">
             <CustomTable data={data} columns={columns} />
           </div>
         </div>
