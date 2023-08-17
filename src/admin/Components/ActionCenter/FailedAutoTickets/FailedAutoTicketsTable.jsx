@@ -1,6 +1,17 @@
 import React from "react";
+import CustomTable from "../../Common/TableComponents/CustomTable";
+import { Link } from "react-router-dom";
+import { AiFillEye } from "react-icons/ai";
+import ReactPagination from "../../SharedLayouts/ReactPagination";
 
-const FailedAutoTicketsTable = () => {
+const FailedAutoTicketsTable = ({
+  allFailedAutoTicketData,
+  allFailedAutoTicketLoading,
+  page,
+  size,
+  setPage,
+  setSize,
+}) => {
   const columns = [
     {
       field: "id",
@@ -10,81 +21,123 @@ const FailedAutoTicketsTable = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1),
     },
     {
-      field: "userName",
-      headerName: "Full Name",
+      field: "userId",
+      headerName: "User ID",
     },
     {
-      field: "email",
-      headerName: "User Email",
+      field: "bookingCode",
+      headerName: "Booking ID",
     },
     {
-      field: "roleName",
-      headerName: "User Role",
+      field: "supplierPNR",
+      headerName: (
+        <span>
+          Supplier <br />
+          PNR
+        </span>
+      ),
     },
     {
-      field: "isActive",
-      headerName: "Status",
+      field: "airlinePNR",
+      headerName: (
+        <span>
+          Airline <br />
+          PNR
+        </span>
+      ),
+    },
+    {
+      field: "bookingDate",
+      headerName: (
+        <span>
+          Booking <br /> date &<br />
+          time
+        </span>
+      ),
+      renderCell: ({ value }) => {
+        return new Date(value).toLocaleString();
+      },
+    },
+    {
+      field: "airline",
+      headerName: "Airline",
+    },
+    {
+      field: "route",
+      headerName: "Route",
+    },
+    {
+      field: "flightDate",
+      headerName: "Flight Date",
+    },
+    {
+      field: "tripType",
+      headerName: "Trip Type",
+    },
+    {
+      field: "pax",
+      headerName: "Pax",
+    },
+    {
+      field: "primaryTravelerName",
+      headerName: (
+        <span>
+          Primary <br /> Traveler <br /> Name
+        </span>
+      ),
+    },
+    {
+      field: "primaryTravelerPhone",
+      headerName: (
+        <span>
+          Primary <br /> Traveler <br /> Phone
+        </span>
+      ),
+    },
+    {
+      field: "actions",
+      headerName: "Action",
+      headerClasses: "text-center",
       bodyClasses: "text-center",
-      renderCell: ({ value }) =>
-        value ? (
-          <div className="d-flex align-items-center">
-            <i className="fa fa-circle text-success me-1"></i> Active
-          </div>
-        ) : (
-          <div className="d-flex align-items-center">
-            <i className="fa fa-circle text-danger me-1"></i> Inactive
-          </div>
-        ),
-    },
-    {
-      field: "isSuperAdmin",
-      headerName: "Super Admin",
-      bodyClasses: "text-center",
-      renderCell: ({ value }) =>
-        value ? (
-          <div className="d-flex align-items-center">
-            <i className="fa fa-circle text-success me-1"></i> YES
-          </div>
-        ) : (
-          <div className="d-flex align-items-center">
-            <i className="fa fa-circle text-danger me-1"></i> NO
-          </div>
-        ),
-    },
-    {
-      field: "action",
-      headerClasses: "w-10 text-center",
-      renderCell: ({ row }) => (
-        <div className="d-flex gap-1 justify-content-center">
-          <button
-            onClick={() => userUpdateHandler(row)}
-            className="btn btn-primary shadow btn-xs sharp me-1"
-          >
-            <i className="fas fa-pencil-alt"></i>
-          </button>
-          <button
-            onClick={() => passwordResetHandler(row?.id, row?.userName)}
-            className="btn btn-warning shadow btn-xs sharp me-1"
-          >
-            <i className="fas fa-key"></i>
-          </button>
-          {Boolean(userDeleteLoading && userId === row?.id) ? (
-            <Loader userDeleteLoading />
-          ) : (
-            <button
-              className="btn btn-danger shadow btn-xs sharp"
-              onClick={() => {
-                userDeleteHandler(row?.id);
-              }}
-            >
-              <i className="fa fa-trash"></i>
-            </button>
-          )}
-        </div>
+      renderCell: ({ value }) => (
+        <Link to={"/invoice-registry"} title="View Details">
+          <AiFillEye className="text-primary fs-3" />
+        </Link>
       ),
     },
   ];
-  return <div>FailedAutoTicketsTable</div>;
+  return (
+    <div>
+      <CustomTable
+        columns={columns}
+        data={allFailedAutoTicketData?.data}
+        tableLoading={allFailedAutoTicketLoading}
+      />
+      {!!allFailedAutoTicketData?.totalRecords && (
+        <div className="d-flex gap-2 justify-content-between align-items-center">
+          <div>
+            <select
+              value={size}
+              name="page"
+              id="page"
+              className="form-select"
+              onChange={(e) => setSize(e.target.value)}
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
+          <ReactPagination
+            currentPage={page}
+            setCurrentPage={setPage}
+            totalPages={allFailedAutoTicketData?.totalPages}
+          />
+        </div>
+      )}
+    </div>
+  );
 };
 
 export default FailedAutoTicketsTable;

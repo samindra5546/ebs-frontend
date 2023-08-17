@@ -17,6 +17,7 @@ import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
 import FailedAutoTickets from "./admin/Components/ActionCenter/FailedAutoTickets/FailedAutoTickets";
 import CancelledBookings from "./admin/Components/BookingAndTicket/CancelledBookings/CancelledBookings";
+import RefundRequests from "./admin/Components/ActionCenter/RefundRequests/RefundRequests";
 
 const VoidTickets = lazy(() =>
   import("./admin/Components/BookingAndTicket/VoidTickets/VoidTickets")
@@ -339,10 +340,7 @@ const MainApp = () => {
               path: "invoice-registry",
               element: <InvoiceRegistry />,
             },
-            {
-              path: "failed-auto-tickets",
-              element: <FailedAutoTickets />,
-            },
+
             { path: "auto-issued-tickets", element: <AutoIssuedTickets /> },
             {
               path: "cancelled-tickets",
@@ -367,6 +365,14 @@ const MainApp = () => {
             {
               path: "cancelled-bookings",
               element: <CancelledBookings />,
+            },
+            {
+              path: "failed-auto-tickets",
+              element: <FailedAutoTickets />,
+            },
+            {
+              path: "refund-requests",
+              element: <RefundRequests />,
             },
             {
               path: "*",

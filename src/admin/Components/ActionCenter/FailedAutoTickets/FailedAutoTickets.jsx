@@ -3,11 +3,35 @@ import { Fragment } from "react";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import FailedAutoTicketsTable from "./FailedAutoTicketsTable";
+import { useQuery } from "@tanstack/react-query";
 
 const FailedAutoTickets = () => {
   const searchRef = useRef(null);
   const { page, size, setPage, setSize } = useUrlPagination();
   const [searchParam, setSearchParam] = useState("");
+
+  //getting all  data
+  const {
+    isLoading: allFailedAutoTicketLoading,
+    refetch,
+    data: { data: allFailedAutoTicketData = {} } = {},
+  } = useQuery(
+    [
+      `/api/FailedAutoTicket/GetAll?BookingId=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+    ],
+    {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
+      onError: ({ response }) => {
+        notifyError(response?.data?.message);
+      },
+    }
+  );
   return (
     <Fragment>
       <PageTitle activeMenu="Failed Auto Tickets" motherMenu="Action Center" />
@@ -23,7 +47,16 @@ const FailedAutoTickets = () => {
                 setPage={setPage}
               />
             </div>
-            <div className="card-body"></div>
+            <div className="card-body">
+              <FailedAutoTicketsTable
+                allFailedAutoTicketData={allFailedAutoTicketData}
+                allFailedAutoTicketLoading={allFailedAutoTicketLoading}
+                page={page}
+                setPage={setPage}
+                size={size}
+                setSize={setSize}
+              />
+            </div>
           </div>
         </div>
       </div>
