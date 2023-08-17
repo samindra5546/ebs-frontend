@@ -105,6 +105,9 @@ a {
 .text-primary {
   color: var(--primary) !important;
 }
+.text-accent {
+  color: $accent;
+}
 .fs-12 {
   font-size: 0.75rem !important;
   line-height: 1.5;
