@@ -4,9 +4,9 @@ import { Link } from "react-router-dom";
 import { AiFillEye } from "react-icons/ai";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
 
-const FailedAutoTicketsTable = ({
-  allFailedAutoTicketData,
-  allFailedAutoTicketLoading,
+const ReissueRequestsTable = ({
+  allReissueRequestsData,
+  allReissueRequestsLoading,
   page,
   size,
   setPage,
@@ -47,10 +47,10 @@ const FailedAutoTicketsTable = ({
       ),
     },
     {
-      field: "bookingDate",
+      field: "issueDate",
       headerName: (
         <span>
-          Booking <br /> date &<br />
+          Issue <br /> date &<br />
           time
         </span>
       ),
@@ -72,7 +72,12 @@ const FailedAutoTicketsTable = ({
     },
     {
       field: "tripType",
-      headerName: "Trip Type",
+      headerName: (
+        <span>
+          Trip <br />
+          Type
+        </span>
+      ),
     },
     {
       field: "pax",
@@ -110,10 +115,10 @@ const FailedAutoTicketsTable = ({
     <div>
       <CustomTable
         columns={columns}
-        data={allFailedAutoTicketData?.data}
-        tableLoading={allFailedAutoTicketLoading}
+        data={allReissueRequestsData?.data}
+        tableLoading={allReissueRequestsLoading}
       />
-      {!!allFailedAutoTicketData?.totalRecords && (
+      {!!allReissueRequestsData?.totalRecords && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
             <select
@@ -132,7 +137,7 @@ const FailedAutoTicketsTable = ({
           <ReactPagination
             currentPage={page}
             setCurrentPage={setPage}
-            totalPages={allFailedAutoTicketData?.totalPages}
+            totalPages={allReissueRequestsData?.totalPages}
           />
         </div>
       )}
@@ -140,4 +145,4 @@ const FailedAutoTicketsTable = ({
   );
 };
 
-export default FailedAutoTicketsTable;
+export default ReissueRequestsTable;

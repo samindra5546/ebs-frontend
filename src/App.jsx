@@ -18,6 +18,7 @@ import Overview from "./admin/Pages/Overview/Overview";
 import FailedAutoTickets from "./admin/Components/ActionCenter/FailedAutoTickets/FailedAutoTickets";
 import CancelledBookings from "./admin/Components/BookingAndTicket/CancelledBookings/CancelledBookings";
 import RefundRequests from "./admin/Components/ActionCenter/RefundRequests/RefundRequests";
+import ReissueRequests from "./admin/Components/ActionCenter/ReissueRequests/ReissueRequests";
 
 const VoidTickets = lazy(() =>
   import("./admin/Components/BookingAndTicket/VoidTickets/VoidTickets")
@@ -373,6 +374,10 @@ const MainApp = () => {
             {
               path: "refund-requests",
               element: <RefundRequests />,
+            },
+            {
+              path: "reissue-requests",
+              element: <ReissueRequests />,
             },
             {
               path: "*",
