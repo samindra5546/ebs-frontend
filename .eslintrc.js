@@ -32,5 +32,6 @@ module.exports = {
     "react-hooks/rules-of-hooks": "off",
     "react-hooks/exhaustive-deps": "off",
     "no-unused-vars": "warn", // Add this line to enable warning for unused variables
+    "no-extra-boolean-cast": "warn"
   },
 };

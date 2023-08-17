@@ -8,7 +8,7 @@ import {
   useAddCheapestFlightData,
   useAllCheapestFlightsData,
 } from "./useCheapestFlightData";
-import { getAirportDropdownData, getTripTypeDropdownData } from "../../../utils/getDropdownData";
+import { getAirportDropdownData, getTripTypeDropdownData } from "../../../../utils/getDropdownData";
 
 const CheapestFlight = () => {
   const cheapestFlightCreateSchema = yup.object({
