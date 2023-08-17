@@ -91,7 +91,7 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
                     className="col-lg-3 col-form-label"
                     htmlFor="val-invoiceType"
                   >
-                    Invoice Number:
+                    Invoice Type:
                   </label>
                   <div className="col-lg-4">
                     <select
@@ -101,7 +101,7 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
                       {...register("invoiceType")}
                     >
                       <option value={1}>Re-issue</option>
-                      <option value={2}>Canceled</option>
+                      <option value={2}>Refund Invoice</option>
                     </select>
                   </div>
                   <div className="col-lg-4">
