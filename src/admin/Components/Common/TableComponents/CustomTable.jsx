@@ -1,4 +1,4 @@
-import React, { Fragment, useCallback } from "react";
+import React, { Fragment, useCallback, useMemo } from "react";
 import { Table } from "react-bootstrap";
 import { convertToTitleCase } from "../../../utils/helperUtils";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
@@ -10,7 +10,11 @@ const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
       { headerClasses = "text-capitalize", headerName = "", field = "" },
       index
     ) => (
-      <th key={index} scope="col" className={`${headerClasses}`}>
+      <th
+        key={`table-header-cell-for-${field}-${index}`}
+        scope="col"
+        className={`${headerClasses}`}
+      >
         {headerName || convertToTitleCase(field)}
       </th>
     ),
@@ -21,14 +25,17 @@ const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
     (
       {
         field = "",
-        bodyClasses = "text-capitalize",
+        bodyClasses = "",
         renderCell = ({ value = "" }) => <Fragment>{value}</Fragment>,
       },
       index,
       item
     ) => {
       return (
-        <td key={index} className={`${bodyClasses}`}>
+        <td
+          key={`table-body-cell-for${field}-${index}`}
+          className={`${bodyClasses}`}
+        >
           {renderCell({
             index,
             row: item,
@@ -40,27 +47,30 @@ const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
     [data]
   );
 
+  const tableBody = useMemo(
+    () => (
+      <tbody>
+        {!data || data.length === 0 ? (
+          <TableEmptyMessage />
+        ) : (
+          data?.map((item, idx) => (
+            <tr key={`table-body-row-${idx}`}>
+              {columns.map((col) => renderColumn(col, idx, item))}
+            </tr>
+          ))
+        )}
+      </tbody>
+    ),
+    [data]
+  );
+
   return (
     <Table responsive className="primary-table-bordered table-bordered">
       <thead className="thead-primary">
         <tr>{columns.map(renderHeader)}</tr>
       </thead>
 
-      {tableLoading ? (
-        <TableLoaderSkeleton />
-      ) : (
-        <tbody>
-          {!data || data.length === 0 ? (
-            <TableEmptyMessage />
-          ) : (
-            data?.map((item, idx) => (
-              <tr key={idx}>
-                {columns.map((col) => renderColumn(col, idx, item))}
-              </tr>
-            ))
-          )}
-        </tbody>
-      )}
+      {tableLoading ? <TableLoaderSkeleton /> : tableBody}
     </Table>
   );
 };
