@@ -51,9 +51,6 @@ const Airlines = () => {
   } = useForm({
     mode: "all",
     resolver: yupResolver(airline_schema),
-    defaultValues: {
-      airlineIcon: undefined,
-    },
   });
 
   // Airline List Query
@@ -154,8 +151,6 @@ const Airlines = () => {
               <div className="form-validation">
                 <form
                   className="form-valide"
-                  action="#"
-                  method="post"
                   onSubmit={handleSubmit(handleFormSubmit)}
                 >
                   <div className="row">
@@ -277,26 +272,6 @@ const Airlines = () => {
                         </div>
                       </div>
                     </div>
-                    {/* image */}
-                    {/* <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Airlines Icon
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-8">
-                          <ImageDropzone
-                            control={control}
-                            lenghtInfo={"(Width: 50px X Height: 50px)"}
-                            aspectRatioInfo={"300/120"}
-                            // widthInfo={"350px"}
-                            imageWidth={"50px"}
-                            imageHeight={"50px"}
-                            registerName={"airlineIcon"}
-                          />
-                        </div>
-                      </div>
-                    </div> */}
                   </div>
                 </form>
               </div>
