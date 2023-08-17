@@ -30,4 +30,4 @@ build
 /.vs
 pnpm-lock.yaml
 *.zip
-
+package-lock.json
