@@ -34,12 +34,12 @@ const FailedBooking = () => {
   );
   return (
     <Fragment>
-      <PageTitle activeMenu="Failed Payments" motherMenu="Action Center" />
+      <PageTitle activeMenu="Failed Bookings" motherMenu="Action Center" />
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title col-lg-8">Failed Payments</h4>
+              <h4 className="card-title col-lg-8">Failed Bookings</h4>
               <TableSearchBar
                 searchRef={searchRef}
                 searchParam={searchParam}
