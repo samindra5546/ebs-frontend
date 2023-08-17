@@ -15,6 +15,8 @@ import MainOutlets from "./admin/Outlets/MainOutlets";
 import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
 import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
+import TicketInvoice from "./admin/Pages/Reports/TicketInvoice";
+import TicketCopy from "./admin/Pages/Reports/TicketCopy";
 import CancelledBookings from "./admin/Components/BookingAndTicket/CancelledBookings/CancelledBookings";
 
 const VoidTickets = lazy(() =>
@@ -337,6 +339,14 @@ const MainApp = () => {
             {
               path: "invoice-registry",
               element: <InvoiceRegistry />,
+            },
+            {
+              path: "ticket-invoice-report",
+              element: <TicketInvoice />,
+            },
+            {
+              path: "ticket-copy-report",
+              element: <TicketCopy />,
             },
             {
               path: "auto-issued-tickets",
