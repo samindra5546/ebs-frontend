@@ -28,6 +28,16 @@ const ChargeManagement = () => {
         .matches(
           /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
           "Enter number in maximum 16 digit and maximum decimal 2 digit"
+        )
+        .test(
+          "isPercentage",
+          "Platform fees must be between 1 and 100",
+          (value, testContext) => {
+            if (testContext.parent.platformFeesType === "P") {
+              return value > 0 && value <= 100;
+            }
+            return true;
+          }
         ),
       cancelledFeesType: yup
         .mixed()
@@ -38,6 +48,16 @@ const ChargeManagement = () => {
         .matches(
           /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
           "Enter number in maximum 16 digit and maximum decimal 2 digit"
+        )
+        .test(
+          "isPercentage",
+          "Cancelled fees must be between 1 and 100",
+          (value, testContext) => {
+            if (testContext.parent.cancelledFeesType === "P") {
+              return value > 0 && value <= 100;
+            }
+            return true;
+          }
         ),
       reissueFeesType: yup
         .mixed()
@@ -48,6 +68,16 @@ const ChargeManagement = () => {
         .matches(
           /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
           "Enter number in maximum 16 digit and maximum decimal 2 digit"
+        )
+        .test(
+          "isPercentage",
+          "Re-issue fees must be between 1 and 100",
+          (value, testContext) => {
+            if (testContext.parent.reissueFeesType === "P") {
+              return value > 0 && value <= 100;
+            }
+            return true;
+          }
         ),
       aitFeesType: yup
         .mixed()
@@ -58,6 +88,16 @@ const ChargeManagement = () => {
         .matches(
           /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
           "Enter number in maximum 16 digit and maximum decimal 2 digit"
+        )
+        .test(
+          "isPercentage",
+          "AIT fees must be between 1 and 100",
+          (value, testContext) => {
+            if (testContext.parent.aitFeesType === "P") {
+              return value > 0 && value <= 100;
+            }
+            return true;
+          }
         ),
     })
     .required();
