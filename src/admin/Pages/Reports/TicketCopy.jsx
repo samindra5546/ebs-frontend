@@ -1,5 +1,6 @@
 import moment from "moment";
 import React, { forwardRef } from "react";
+import Barcode from "react-barcode";
 import ETicketLogo from "../../../images/report/e-ticket.png";
 import FirstTripLogo from "../../../images/ticket/FirstTrip_Ticket_Logo.png";
 
@@ -28,7 +29,7 @@ const TicketCopy = forwardRef(({ ticketData = {} }, ref) => {
             </div>
             <div className="col-5">
               <div className="ticket-barcode">
-                <img src="/src/images/report/tc_barcode.png" alt="e-ticket" />
+                <Barcode value={ticketData?.airlinePNR} />
               </div>
             </div>
             <div className="col-7 mt-2">
