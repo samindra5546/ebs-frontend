@@ -20,7 +20,6 @@ const CurrenyConversionTable = ({
   currencyConvUpdateHandler,
   refetch,
   reset,
-  setCurrencyConId: setCurrencyConIdFromParent,
 }) => {
   const [open, setOpen] = useState(false);
   const [currencyConId, setCurrencyConId] = useState("");
@@ -35,11 +34,12 @@ const CurrenyConversionTable = ({
         `/api/CurrencyConversion/Delete/${currencyConId}`
       ),
     {
+      enabled: !!currencyConId,
       onSuccess: (response) => {
         Swal.fire("Deleted!", `${response.data.message}`, "success");
         refetch();
         reset();
-        setCurrencyConIdFromParent("");
+        // setCurrencyConIdFromParent("");
         setCurrencyConId("");
       },
       onError: handleOnErrorValidationMessage,
@@ -87,12 +87,7 @@ const CurrenyConversionTable = ({
                 <TableEmptyMessage />
               ) : (
                 allCurrencyConversionData?.data?.data?.map((item, idx) => {
-                  const {
-                    fromCurrencyName,
-                    toCurrencyName,
-                    rate,
-                    id: currencyConId,
-                  } = item;
+                  const { fromCurrencyName, toCurrencyName, rate, id } = item;
                   return (
                     <tr key={idx}>
                       <th className="text-center">
@@ -110,15 +105,14 @@ const CurrenyConversionTable = ({
                             <i className="fas fa-pencil-alt"></i>
                           </button>
                           {Boolean(
-                            currencyConvDeleteLoading &&
-                              currencyConId === currencyConId
+                            currencyConvDeleteLoading && currencyConId === id
                           ) ? (
                             <Loader />
                           ) : (
                             <button
                               className="btn btn-danger shadow btn-xs sharp"
                               onClick={() => {
-                                currencyConvDeleteHandler(currencyConId);
+                                currencyConvDeleteHandler(id);
                               }}
                             >
                               <i className="fa fa-trash"></i>

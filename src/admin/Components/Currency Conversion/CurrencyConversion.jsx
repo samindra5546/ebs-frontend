@@ -87,7 +87,7 @@ const CurrencyConversion = () => {
     {
       onSuccess: (response) => {
         notifySuccess(response.data.message);
-        setCurrencyConId("");
+        setSingleCurrencyCon({});
         refetch();
         reset();
       },
