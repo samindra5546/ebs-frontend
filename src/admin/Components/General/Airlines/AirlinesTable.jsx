@@ -86,7 +86,7 @@ const AirlinesTable = ({
           >
             <i className="fas fa-pencil-alt"></i>
           </button>
-          {airlineDeleteLoading && airlineId === row?.id ? (
+          {Boolean(airlineDeleteLoading && airlineId === row?.id) ? (
             <Loader />
           ) : (
             <button

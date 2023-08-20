@@ -12,19 +12,21 @@ export const CheapestFlightTable = ({
   cheapestFlightsUpdateHandler,
   refetch,
 }) => {
-  
   const { page, size } = useUrlPagination();
   const [cheapestFlightId, setCheapestFlightId] = useState("");
 
-  // Delete mutation
-  const { mutate: deleteCheapestFlightMutation, isSuccess: deleteCheapestFlightSuccess, isLoading: cheapestFlightDeleteLoading } = useDeleteCheapestFlightData();
+  const {
+    mutate: deleteCheapestFlightMutation,
+    isSuccess: deleteCheapestFlightSuccess,
+    isLoading: deleteLoading,
+  } = useDeleteCheapestFlightData();
 
   useEffect(() => {
-    if(deleteCheapestFlightSuccess) {
-        refetch();
+    if (deleteCheapestFlightSuccess) {
+      refetch();
     }
   }, [deleteCheapestFlightSuccess]);
-  
+
   const cheapestFlightsDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
@@ -58,7 +60,7 @@ export const CheapestFlightTable = ({
     },
     {
       field: "startFromAmount",
-      headerName: "Start Fare Amount"
+      headerName: "Start Fare Amount",
     },
     {
       field: "isActive",
@@ -86,7 +88,7 @@ export const CheapestFlightTable = ({
           >
             <i className="fas fa-pencil-alt"></i>
           </button>
-          {cheapestFlightDeleteLoading && cheapestFlightId === row?.id ? (
+          {deleteLoading && (cheapestFlightId === row?.id) ? (
             <Loader />
           ) : (
             <button
@@ -110,9 +112,7 @@ export const CheapestFlightTable = ({
         data={allCheapestFlights?.data}
         tableLoading={cheapestFlightsLoading}
       />
-
       <TablePagination totalPages={allCheapestFlights?.totalPages} />
     </>
   );
-    
 };

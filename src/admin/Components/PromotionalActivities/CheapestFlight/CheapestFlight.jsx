@@ -1,68 +1,115 @@
-import { Fragment, useEffect } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { AppInput, AppSelect, AppSwitch } from "../../Common/FormComponents";
 import {
   useAddCheapestFlightData,
   useGetAllCheapestFlightsData,
+  useUpdateCheapestFlightData,
 } from "./useCheapestFlightData";
-import { getAirportDropdownData, getTripTypeDropdownData } from "../../../../utils/getDropdownData";
+import {
+  getAirportDropdownData,
+  getTripTypeDropdownData,
+} from "../../../../utils/getDropdownData";
 import { CheapestFlightTable } from "./CheapestFlightTable";
-import { getCheapestFlightsForm } from "./cheapestFlightForm";
+import {
+  getCheapestFlightsForm,
+  setCheapestFlightsForm,
+} from "./cheapestFlightForm";
 
 const CheapestFlight = () => {
-  
+  const inputFormRef = useRef(null);
+
+  const [updateMode, setUpdateMode] = useState(false);
+  const [dataForUpdate, setDataForUpdate] = useState({});
+
   // Hook Form Section
   const {
     register,
-    reset: resetAddCheapestFlightsForm,
+    reset: resetForm,
     handleSubmit,
     formState: { errors },
+    setValue,
+    setFocus,
   } = getCheapestFlightsForm();
 
   // Get All Query
-  
+
   const {
     isLoading: getAllCheapestFlightsLoading,
     data: allCheapestFlightsData,
-    refetch: refetchCheapestFlightsData,
+    refetch: refetchData,
   } = useGetAllCheapestFlightsData();
-  
+
   // Dropdowns
-  
+
   const tripTypes = getTripTypeDropdownData();
   const airports = getAirportDropdownData();
 
   // Add Mutation
-  
+
   const {
     mutate: addCheapestFlightMutation,
     isSuccess: addCheapestFlightSuccess,
     isLoading: addCheapestFlightLoading,
   } = useAddCheapestFlightData();
 
-  // Submit Form - React Hook Form
-  
-  const onSubmit = (data) => {
-    
-    const payload = {
-      tripTypeId: data.tripType,
-      originAirportId: data.originAirport,
-      destinationAirportId: data.destinationAirport,
-      startFromAmount: data.startFareAmount,
-      isActive: data.status,
-    };
+  // Update
 
-    addCheapestFlightMutation(payload);
+  const {
+    mutate: updateCheapestFlightMutation,
+    isSuccess: updateCheapestFlightSuccess,
+    isLoading: updateCheapestFlightLoading,
+  } = useUpdateCheapestFlightData();
+
+  const cheapestFlightUpdateHandler = (data) => {
+    setUpdateMode(true);
+    setDataForUpdate(data);
+    setCheapestFlightsForm(data, setValue, setFocus);
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
   };
 
-  // Reload Table on Successful Save
-  
+  // Submit Form - React Hook Form
+
+  const onSubmit = (data) => {
+    if (!updateMode) {
+      addCheapestFlightMutation(data);
+    } else {
+      data.id = dataForUpdate.id;
+      updateCheapestFlightMutation(data);
+    }
+  };
+
+  // Reset Handlers
+
+  const resetHandlerForAddMode = () => {
+    resetForm();
+  };
+
+  const resetHandlerForUpdateMode = () => {
+    setCheapestFlightsForm(dataForUpdate, setValue, setFocus);
+  };
+
+  const cancelHandlerForUpdateMode = () => {
+    resetForm();
+    setUpdateMode(false);
+    setDataForUpdate({});
+  };
+
   useEffect(() => {
     if (addCheapestFlightSuccess) {
-      refetchCheapestFlightsData();
-      resetAddCheapestFlightsForm();
+      refetchData();
+      resetForm();
     }
-  }, [addCheapestFlightSuccess]);
+    if (updateCheapestFlightSuccess) {
+      refetchData();
+      resetForm();
+      setUpdateMode(false);
+      setDataForUpdate({});
+    }
+  }, [addCheapestFlightSuccess || updateCheapestFlightSuccess]);
 
   return (
     <Fragment>
@@ -72,15 +119,12 @@ const CheapestFlight = () => {
       />
       <div className="row">
         <div className="col-lg-12">
-          {/* TODO put scroll functionality */}
-          {/* <div ref={inputFormRef} /> */}
+          <div ref={inputFormRef} />
 
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                Create Cheapest Flight
-                {/* TODO add functionality to change button text */}
-                {/* {couponForUpdate?.id ? "Update" : "Create"} Coupon */}
+                {updateMode ? "Update" : "Create"} Cheapest Flight
               </h4>
             </div>
 
@@ -93,7 +137,7 @@ const CheapestFlight = () => {
                         label="Trip Type"
                         items={tripTypes}
                         isRequired={true}
-                        name="tripType"
+                        name="tripTypeId"
                         register={register}
                         errors={errors}
                       />
@@ -102,7 +146,7 @@ const CheapestFlight = () => {
                         label="Origin Airport"
                         items={airports}
                         isRequired={true}
-                        name="originAirport"
+                        name="originAirportId"
                         register={register}
                         errors={errors}
                       />
@@ -111,7 +155,7 @@ const CheapestFlight = () => {
                         label="Destination Airport"
                         items={airports}
                         isRequired={true}
-                        name="destinationAirport"
+                        name="destinationAirportId"
                         register={register}
                         errors={errors}
                       />
@@ -122,14 +166,14 @@ const CheapestFlight = () => {
                         placeholder="Enter start fare amount"
                         label="Start Fare Amount"
                         isRequired={true}
-                        name="startFareAmount"
+                        name="startFromAmount"
                         register={register}
                         errors={errors}
                       />
                       <AppSwitch
                         isChecked={true}
                         label="Status"
-                        name="status"
+                        name="isActive"
                         register={register}
                       />
                     </div>
@@ -137,27 +181,49 @@ const CheapestFlight = () => {
                     <div className="col-xl-12">
                       <div className="form-group mb-3  gap-2">
                         <div className="ms-auto d-flex gap-1">
-                          {/* TODO - handle save logic */}
                           <button
                             type="submit"
                             className="btn btn-primary"
-                            // TODO - turn disabled on/off
-                            // disabled={couponCreateLoading}
+                            disabled={
+                              addCheapestFlightLoading ||
+                              updateCheapestFlightLoading
+                            }
                           >
-                            Save
+                            {updateMode
+                              ? updateCheapestFlightLoading
+                                ? "Updating..."
+                                : "Update"
+                              : addCheapestFlightLoading
+                              ? "Saving..."
+                              : "Save"}
                           </button>
 
-                          {/* TODO - handle reset logic */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              resetAddCheapestFlightsForm();
-                              // setCouponForUpdate({});
-                            }}
-                            className="btn btn-danger"
-                          >
-                            Reset
-                          </button>
+                          {updateMode ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={resetHandlerForUpdateMode}
+                                className="btn btn-info"
+                              >
+                                Reset
+                              </button>
+                              <button
+                                type="button"
+                                onClick={cancelHandlerForUpdateMode}
+                                className="btn btn-danger"
+                              >
+                                Cancel
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={resetHandlerForAddMode}
+                              className="btn btn-danger"
+                            >
+                              Reset
+                            </button>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -171,7 +237,8 @@ const CheapestFlight = () => {
           <CheapestFlightTable
             allCheapestFlights={allCheapestFlightsData?.data}
             cheapestFlightsLoading={getAllCheapestFlightsLoading}
-            refetch={refetchCheapestFlightsData}
+            refetch={refetchData}
+            cheapestFlightsUpdateHandler={cheapestFlightUpdateHandler}
           />
         </div>
       </div>
