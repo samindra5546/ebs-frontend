@@ -13,11 +13,11 @@ export const CheapestFlightTable = ({
   refetch,
 }) => {
   
-    const { page, size } = useUrlPagination();
+  const { page, size } = useUrlPagination();
   const [cheapestFlightId, setCheapestFlightId] = useState("");
 
   // Delete mutation
-  const { mutate: cheapestFlightDeleteMutation, isSuccess: deleteCheapestFlightSuccess, isLoading: cheapestFlightDeleteLoading } = useDeleteCheapestFlightData();
+  const { mutate: deleteCheapestFlightMutation, isSuccess: deleteCheapestFlightSuccess, isLoading: cheapestFlightDeleteLoading } = useDeleteCheapestFlightData();
 
   useEffect(() => {
     if(deleteCheapestFlightSuccess) {
@@ -25,12 +25,12 @@ export const CheapestFlightTable = ({
     }
   }, [deleteCheapestFlightSuccess]);
   
-  const airlineDeleteHandler = (id) => {
+  const cheapestFlightsDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-            setCheapestFlightId(id);
-          cheapestFlightDeleteMutation();
+          setCheapestFlightId(id);
+          deleteCheapestFlightMutation(id);
         }
       });
     }
@@ -45,25 +45,33 @@ export const CheapestFlightTable = ({
       renderCell: ({ index }) => (page - 1) * size + (index + 1),
     },
     {
-      field: "name",
-      headerName: "Airline Name",
+      field: "tripTypeName",
+      headerName: "Trip Type",
     },
     {
-      field: "code",
-      headerName: "Airline Code",
+      field: "originAirportName",
+      headerName: "Origin Airport",
     },
     {
-      field: "isPaymentFirst",
-      headerName: "Payment First",
+      field: "destinationAirportName",
+      headerName: "Destination Airport",
+    },
+    {
+      field: "startFromAmount",
+      headerName: "Start Fare Amount"
+    },
+    {
+      field: "isActive",
+      headerName: "Status",
       bodyClasses: "text-center",
       renderCell: ({ value }) =>
         value ? (
           <div className="d-flex align-items-center">
-            <i className="fa fa-circle text-success me-1"></i> Yes
+            <i className="fa fa-circle text-success me-1"></i> Active
           </div>
         ) : (
           <div className="d-flex align-items-center">
-            <i className="fa fa-circle text-danger me-1"></i> No
+            <i className="fa fa-circle text-danger me-1"></i> Inactive
           </div>
         ),
     },
@@ -84,7 +92,7 @@ export const CheapestFlightTable = ({
             <button
               className="btn btn-danger shadow btn-xs sharp"
               onClick={() => {
-                airlineDeleteHandler(row?.id);
+                cheapestFlightsDeleteHandler(row?.id);
               }}
             >
               <i className="fa fa-trash"></i>

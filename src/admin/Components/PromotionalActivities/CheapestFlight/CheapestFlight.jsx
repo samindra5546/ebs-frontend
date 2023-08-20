@@ -1,89 +1,62 @@
 import { Fragment, useEffect } from "react";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import { yupResolver } from "@hookform/resolvers/yup";
 import { AppInput, AppSelect, AppSwitch } from "../../Common/FormComponents";
 import {
   useAddCheapestFlightData,
-  useAllCheapestFlightsData,
+  useGetAllCheapestFlightsData,
 } from "./useCheapestFlightData";
 import { getAirportDropdownData, getTripTypeDropdownData } from "../../../../utils/getDropdownData";
+import { CheapestFlightTable } from "./CheapestFlightTable";
+import { getCheapestFlightsForm } from "./cheapestFlightForm";
 
 const CheapestFlight = () => {
-  const cheapestFlightCreateSchema = yup.object({
-    // TODO - add appropriate validations
-    tripType: yup
-      .number()
-      .notOneOf([0], "Trip type is required")
-      .required("Trip type is required"),
-    originAirport: yup
-      .number()
-      .notOneOf([0], "Origin airport is required")
-      .required("Origin airport is required"),
-    destinationAirport: yup
-      .number()
-      .notOneOf([0], "Destination airport is required")
-      .required("Destination airport is required"),
-    startFareAmount: yup.number().required("Start fare amount is required"),
-    status: yup.boolean().required("Status is required"),
-  });
-
+  
+  // Hook Form Section
   const {
     register,
     reset: resetAddCheapestFlightsForm,
     handleSubmit,
     formState: { errors },
-  } = useForm({
-    mode: "all",
-    resolver: yupResolver(cheapestFlightCreateSchema),
-    defaultValues: {
-      tripType: 0,
-      originAirport: 0,
-      destinationAirport: 0,
-      startFareAmount: null,
-      status: true,
-    },
-  });
+  } = getCheapestFlightsForm();
 
-  // Get All
+  // Get All Query
+  
   const {
-    isLoading,
-    data: CheapestFlightsData,
+    isLoading: getAllCheapestFlightsLoading,
+    data: allCheapestFlightsData,
     refetch: refetchCheapestFlightsData,
-  } = useAllCheapestFlightsData();
+  } = useGetAllCheapestFlightsData();
+  
+  // Dropdowns
   
   const tripTypes = getTripTypeDropdownData();
   const airports = getAirportDropdownData();
 
   // Add Mutation
+  
   const {
-    mutate: addCheapestFlightMutate,
+    mutate: addCheapestFlightMutation,
     isSuccess: addCheapestFlightSuccess,
     isLoading: addCheapestFlightLoading,
-  } = useAddCheapestFlightData("/api/CheapestFlight/Add");
+  } = useAddCheapestFlightData();
 
-  // form submit handler
+  // Submit Form - React Hook Form
+  
   const onSubmit = (data) => {
-    const {
-      tripType,
-      originAirport,
-      destinationAirport,
-      startFareAmount,
-      status,
-    } = data;
-
+    
     const payload = {
-      tripTypeId: tripType,
-      originAirportId: originAirport,
-      destinationAirportId: destinationAirport,
-      startFromAmount: startFareAmount,
-      isActive: status,
+      tripTypeId: data.tripType,
+      originAirportId: data.originAirport,
+      destinationAirportId: data.destinationAirport,
+      startFromAmount: data.startFareAmount,
+      isActive: data.status,
     };
 
-    addCheapestFlightMutate(payload);
+    addCheapestFlightMutation(payload);
   };
 
+  // Reload Table on Successful Save
+  
   useEffect(() => {
     if (addCheapestFlightSuccess) {
       refetchCheapestFlightsData();
@@ -194,7 +167,13 @@ const CheapestFlight = () => {
             </div>
           </div>
         </div>
-        <div className="col-lg-12">{/* TODO - display table */}</div>
+        <div className="col-lg-12">
+          <CheapestFlightTable
+            allCheapestFlights={allCheapestFlightsData?.data}
+            cheapestFlightsLoading={getAllCheapestFlightsLoading}
+            refetch={refetchCheapestFlightsData}
+          />
+        </div>
       </div>
     </Fragment>
   );
