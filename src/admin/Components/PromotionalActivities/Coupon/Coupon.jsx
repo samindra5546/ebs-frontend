@@ -11,6 +11,7 @@ import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 import CouponTable from "./CouponTable";
 import PaymentTable from "./PaymentTable";
+import moment from "moment";
 
 const Coupon = () => {
   // coupon id setup
@@ -72,7 +73,7 @@ const Coupon = () => {
       .string()
       .matches(
         /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-        "Enter number in maximum 16 digit and maximum decimal 2 digit"
+        "Enter number in minimum decimal 2 digit and maximum 16 digit"
       ),
     validFrom: yup.string().trim().required("Valid From is required"),
     validTo: yup
@@ -412,8 +413,12 @@ const Coupon = () => {
                           <input
                             id="val-validFrom"
                             type="datetime-local"
-                            min={new Date().toISOString().slice(0, 16)}
-                            defaultValue={new Date().toISOString().slice(0, 16)}
+                            min={moment(
+                              new Date().toLocaleString([], {
+                                timeZone: "Asia/Dhaka",
+                              })
+                            ).format("YYYY-MM-DDTHH:mm")}
+                            // defaultValue={new Date().toISOString().slice(0, 16)}
                             className="form-control"
                             {...register("validFrom")}
                           />
@@ -438,7 +443,7 @@ const Coupon = () => {
                             id="val-validTo"
                             type="datetime-local"
                             min={validFrom}
-                            defaultValue={new Date().toISOString().slice(0, 16)}
+                            // defaultValue={new Date().toISOString().slice(0, 16)}
                             className="form-control"
                             {...register("validTo")}
                           />

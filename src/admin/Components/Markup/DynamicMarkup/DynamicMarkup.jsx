@@ -177,7 +177,7 @@ const DynamicMarkup = () => {
   const setFormValues = () => {
     // check airlines flag
     if (dynamicMarkupForUpdate?.airlineFlag !== "None") {
-      toggleActiveField("airline-switch", true);
+      toggleActiveField("airlines-switch", true);
     }
     // check trip type flag
     if (!!dynamicMarkupForUpdate?.tripTypes?.length) {

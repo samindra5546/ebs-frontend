@@ -16,7 +16,6 @@ const Banner = () => {
   const inputFormRef = useRef(null);
   const [bannerId, setBannerId] = useState("");
   const [bannerSingleData, setBannerSingleData] = useState({});
-
   //getting all Banners
   const {
     data: bannerData = {},
@@ -132,7 +131,12 @@ const Banner = () => {
     formData.append("name", data.name);
     formData.append("action", data.action);
     formData.append("isActive", data.isActive);
-    formData.append("image", data.image);
+
+    if (typeof data.imageUrl === "object") {
+      formData.append("image", data.imageUrl);
+    } else {
+      formData.append("image", null);
+    }
 
     if (!bannerId) {
       // top banner add mutation
@@ -334,9 +338,9 @@ const Banner = () => {
                             // widthInfo={"350px"}
                             registerName={"image"}
                           />
-                          {bannerSingleData?.data?.imageUrl && (
+                          {bannerSingleData?.imageUrl && (
                             <a
-                              href={bannerSingleData?.data?.imageUrl}
+                              href={bannerSingleData?.imageUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                             >

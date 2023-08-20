@@ -103,7 +103,19 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
         : schema.notRequired()
     ),
   commissionType: yup.string().oneOf(["F", "P"], "Commission type is required"),
-  commissionValue: yup.number().typeError("Commission Value is required"),
+  commissionValue: yup
+    .number()
+    .typeError("Commission Value is required")
+    .test(
+      "isPercentage",
+      "Commission value must be between 1 and 100",
+      (value, testContext) => {
+        if (testContext.parent.commissionType === "P") {
+          return value > 0 && value <= 100;
+        }
+        return true;
+      }
+    ),
   validFrom: yup
     .date()
     .typeError("Valid from date must be a valid date")
