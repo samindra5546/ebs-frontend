@@ -9,6 +9,7 @@ const DownloadETicket = ({
   handleClose = console.log,
   ticketData,
 }) => {
+  console.log(ticketData);
   const [isDownloading, setIsDownloading] = useState(false);
 
   const printRef = useRef();
@@ -21,11 +22,11 @@ const DownloadETicket = ({
     const element = printRef.current;
     let opt = {
       margin: [0, -0.08],
-      filename: "myfile.pdf",
+      filename: `E-Ticket Invoice for Booking ${ticketData?.bookingId}`,
       image: { type: "jpeg", quality: 0.98 },
       html2canvas: { scale: 1 },
-      jsPDF: { unit: "in", format: "letter", orientation: "portrait" },
-      pagebreak: { mode: "avoid-all" },
+      jsPDF: { unit: "in", format: "a4", orientation: "portrait" },
+      pagebreak: { mode: ["avoid-all", "css", "legacy"] },
     };
 
     // New Promise-based usage:

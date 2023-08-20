@@ -8,7 +8,7 @@
   }
 
   @media print {
-    width: 8in !important;
+    width: 100% !important;
 
     html,
     body {
@@ -47,7 +47,7 @@
   }
 
   .ticket-header-container {
-    margin: 20px 7px 35px;
+    margin: 25px 7px 35px;
     height: 1.5px;
     display: flex;
     justify-content: center;
@@ -86,7 +86,7 @@
     border: 3px solid $gray-400;
     border-radius: 5px;
     padding: 10px;
-    margin-bottom: 40px;
+    margin-bottom: 20px;
 
     table {
       margin: 0;
@@ -107,7 +107,6 @@
           &:first-child {
             .top-semicircle-border {
               position: relative;
-              width: 213px !important;
 
               &::after {
                 content: "";
@@ -126,7 +125,6 @@
 
             .airplane-link-logo {
               position: relative;
-              width: 200px !important;
 
               &::before {
                 content: "";
@@ -204,12 +202,13 @@
     background-color: #703e97;
     color: #ffffff;
     border-radius: 8px;
-    font-size: 16px;
-    padding: 5px 10px;
+    font-size: 15px;
+    padding: 0px 10px;
+    margin: 0;
   }
 
   .notice {
-    margin-bottom: 10px;
+    margin-top: 5px;
 
     &-title {
       font-size: 14px;

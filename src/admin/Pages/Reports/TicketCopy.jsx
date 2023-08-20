@@ -52,7 +52,7 @@ const TicketCopy = forwardRef(({ ticketData = {} }, ref) => {
         <table className="table table-sm table-borderless">
           <thead>
             <tr>
-              <th className="border-right-dashed top-semicircle-border">
+              <th className="border-right-dashed top-semicircle-border col-3">
                 <b>Name</b>
               </th>
               <th className="text-center">
@@ -113,10 +113,10 @@ const TicketCopy = forwardRef(({ ticketData = {} }, ref) => {
                   </td>
                 </tr>
                 <tr>
-                  <th>
+                  <th className="col-2">
                     <b>Date</b>
                   </th>
-                  <th className="border-right-dashed">
+                  <th className="border-right-dashed col-1">
                     <b>Time</b>
                   </th>
                   <th>
