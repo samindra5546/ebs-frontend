@@ -1,4 +1,5 @@
-import React, { useRef } from "react";
+import html2pdf from "html3pdf";
+import React, { useRef, useState } from "react";
 import { Modal } from "react-bootstrap";
 import { useReactToPrint } from "react-to-print";
 import TicketCopy from "../../../../../Pages/Reports/TicketCopy";
@@ -8,10 +9,30 @@ const DownloadETicket = ({
   handleClose = console.log,
   ticketData,
 }) => {
+  const [isDownloading, setIsDownloading] = useState(false);
+
   const printRef = useRef();
   const handlePrint = useReactToPrint({
     content: () => printRef?.current,
   });
+
+  const handleDownloadPdf = async () => {
+    setIsDownloading(true);
+    const element = printRef.current;
+    let opt = {
+      margin: [0, -0.08],
+      filename: "myfile.pdf",
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: { scale: 1 },
+      jsPDF: { unit: "in", format: "letter", orientation: "portrait" },
+      pagebreak: { mode: "avoid-all" },
+    };
+
+    // New Promise-based usage:
+    await html2pdf().set(opt).from(element).save();
+    // BUTTON SPINNER OFF
+    setIsDownloading(false);
+  };
 
   return (
     <Modal
@@ -26,7 +47,13 @@ const DownloadETicket = ({
           id="download-eticker-preview-modal"
           className="d-flex gap-3"
         >
-          <button className="btn btn-primary">Download</button>
+          <button
+            className="btn btn-primary"
+            disabled={isDownloading}
+            onClick={handleDownloadPdf}
+          >
+            Download
+          </button>
           <button className="btn btn-primary" onClick={handlePrint}>
             Print
           </button>
