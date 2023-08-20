@@ -20,6 +20,7 @@ const TripDetailsRemarksStatus = ({ control }) => {
                   <input
                     id="val-validFrom"
                     type="datetime-local"
+                    min={new Date().toISOString().slice(0, 16)}
                     className="form-control"
                     {...field}
                   />
@@ -49,6 +50,7 @@ const TripDetailsRemarksStatus = ({ control }) => {
                     id="val-validTo"
                     type="datetime-local"
                     className="form-control"
+                    min={new Date().toISOString().slice(0, 16)}
                     {...field}
                   />
 
