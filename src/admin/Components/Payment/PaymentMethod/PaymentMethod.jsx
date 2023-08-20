@@ -22,25 +22,20 @@ const PaymentMethod = () => {
   const inputFormRef = useRef(null);
 
   const {
-    data: allPaymentMethods,
+    data: allPaymentMethods = {},
     isLoading: allPaymentMethodLoading,
     refetch,
-  } = useQuery(
-    [
-      `/api/PaymentMethod/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
-    ],
-    {
-      onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
-      },
-      onError: (error) => {
-        toast.error(error?.response?.data?.message);
-      },
-    }
-  );
+  } = useQuery(["/api/PaymentMethod/GetAll"], {
+    onSuccess: ({ data = {} }) => {
+      // Go one page back
+      if (page > 1 && page * size - size >= data?.totalRecords) {
+        setPage((page) => page - 1);
+      }
+    },
+    onError: (error) => {
+      toast.error(error?.response?.data?.message);
+    },
+  });
 
   //payment method create schema
 
@@ -57,7 +52,6 @@ const PaymentMethod = () => {
         .required("Channel is required")
         .max(10, "Channel can not be more than 10 characters"),
       isCard: yup.string().trim().required("Is Card is required"),
-      isActive: yup.string().trim().required("Status is required"),
       logo: yup
         .mixed()
         .test("fileSize", "Maximum file size 3MB", (value) => {
@@ -85,7 +79,6 @@ const PaymentMethod = () => {
         .required("Channel is required")
         .max(10, "Channel can not be more than 10 characters"),
       isCard: yup.string().trim().required("Is Card is required"),
-      isActive: yup.string().trim().required("Status is required"),
       logo: yup.lazy((value) => {
         if (typeof value === "object") {
           return yup
@@ -166,7 +159,12 @@ const PaymentMethod = () => {
     formData.append("channel", data.channel);
     formData.append("isCard", data.isCard);
     formData.append("isActive", data.isActive);
-    formData.append("logo", data.logo);
+    if (typeof data.logo === "object") {
+      formData.append("logo", data.logo);
+    } else {
+      formData.append("logo", null);
+    }
+
     if (paymentMethodId) {
       formData.append("id", paymentMethodId);
       paymentMethodUpdateMutate(formData);
@@ -369,8 +367,14 @@ const PaymentMethod = () => {
                                 : "Save"}
                             </button>
                           ) : (
-                            <button type="submit" className="btn btn-primary">
-                              Update
+                            <button
+                              type="submit"
+                              className="btn btn-primary"
+                              disabled={paymentMethodUpdateLoading}
+                            >
+                              {paymentMethodUpdateLoading
+                                ? "Updating..."
+                                : "Update"}
                             </button>
                           )}
                           {paymentMethodId && (
@@ -407,7 +411,7 @@ const PaymentMethod = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Payment Method List</h4>
-              <TableSearchBar />
+              {/* <TableSearchBar /> */}
             </div>
             <div className="card-body">
               <PaymentMethodTable

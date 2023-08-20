@@ -133,8 +133,10 @@ const TopAirlines = () => {
     const formData = new FormData();
     formData.append("airlineId", data.airlineId);
     formData.append("isActive", data.isActive);
-    if (typeof data?.image === "object") {
-      formData.append("image", data.image);
+    if (typeof data.imageUrl === "object") {
+      formData.append("image", data.imageUrl);
+    } else {
+      formData.append("image", null);
     }
 
     if (!topAirlineUpdate?.id) {
