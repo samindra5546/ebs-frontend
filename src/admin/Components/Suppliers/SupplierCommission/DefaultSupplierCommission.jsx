@@ -82,8 +82,11 @@ const DefaultSupplierCommission = () => {
         .required(),
       commissionValue: yup
         .string()
+        .test("greater then 0", "Enter number greater then 0", (value) => {
+          return value > 0;
+        })
         .matches(
-          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+          /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/,
           "Enter number in minimum decimal 2 digit and maximum 16 digit"
         ),
     })
@@ -281,6 +284,7 @@ const DefaultSupplierCommission = () => {
                             id="val-commissionValue"
                             name="val-commissionValue"
                             placeholder="Enter commission value"
+                            step="0.01"
                             {...register("commissionValue")}
                           />
                           {errors && (
