@@ -31,7 +31,7 @@ const ChargeManagement = () => {
         )
         .test(
           "isPercentage",
-          "Platform fees must be between 1 and 100",
+          "Platform fee must be between 1 and 100",
           (value, testContext) => {
             if (testContext.parent.platformFeesType === "P") {
               return value > 0 && value <= 100;
@@ -51,7 +51,7 @@ const ChargeManagement = () => {
         )
         .test(
           "isPercentage",
-          "Cancelled fees must be between 1 and 100",
+          "Cancelled fee must be between 1 and 100",
           (value, testContext) => {
             if (testContext.parent.cancelledFeesType === "P") {
               return value > 0 && value <= 100;
@@ -71,7 +71,7 @@ const ChargeManagement = () => {
         )
         .test(
           "isPercentage",
-          "Re-issue fees must be between 1 and 100",
+          "Re-issue fee must be between 1 and 100",
           (value, testContext) => {
             if (testContext.parent.reissueFeesType === "P") {
               return value > 0 && value <= 100;
@@ -91,7 +91,7 @@ const ChargeManagement = () => {
         )
         .test(
           "isPercentage",
-          "AIT fees must be between 1 and 100",
+          "AIT fee must be between 1 and 100",
           (value, testContext) => {
             if (testContext.parent.aitFeesType === "P") {
               return value > 0 && value <= 100;
@@ -180,7 +180,7 @@ const ChargeManagement = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-platformFeesType"
                         >
-                          Platform Fees Type
+                          Platform Fee Type
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -209,7 +209,7 @@ const ChargeManagement = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-platformFees"
                         >
-                          Platform Fees
+                          Platform Fee
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -219,7 +219,7 @@ const ChargeManagement = () => {
                             className="form-control"
                             id="val-platformFees"
                             name="val-platformFees"
-                            placeholder="Enter Platform Fees value"
+                            placeholder="Enter Platform Fee value"
                             {...register("platformFees")}
                           />
                           {errors && (
@@ -234,7 +234,7 @@ const ChargeManagement = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-cancelledFeesType"
                         >
-                          Cancelled Fees Type
+                          Cancellation Fee Type
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -263,7 +263,7 @@ const ChargeManagement = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-cancelledFees"
                         >
-                          Cancelled Fees
+                          Cancellation Fee
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -273,7 +273,7 @@ const ChargeManagement = () => {
                             className="form-control"
                             id="val-cancelledFees"
                             name="val-cancelledFees"
-                            placeholder="Enter Cancelled Fees value"
+                            placeholder="Enter Cancelled Fee value"
                             {...register("cancelledFees")}
                           />
                           {errors && (
@@ -290,7 +290,7 @@ const ChargeManagement = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-reissueFeesType"
                         >
-                          Re-issue Fees Type
+                          Re-issue Fee Type
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -319,7 +319,7 @@ const ChargeManagement = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-reissueFees"
                         >
-                          Re-issue Fees
+                          Re-issue Fee
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -329,7 +329,7 @@ const ChargeManagement = () => {
                             className="form-control"
                             id="val-reissueFees"
                             name="val-reissueFees"
-                            placeholder="Enter Re-issue Fees value"
+                            placeholder="Enter Re-issue Fee value"
                             {...register("reissueFees")}
                           />
                           {errors && (
@@ -344,7 +344,7 @@ const ChargeManagement = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-aitFeesType"
                         >
-                          AIT Fees Type
+                          AIT Fee Type
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -373,7 +373,7 @@ const ChargeManagement = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-aitFees"
                         >
-                          AIT Fees
+                          AIT Fee
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -383,7 +383,7 @@ const ChargeManagement = () => {
                             className="form-control"
                             id="val-aitFees"
                             name="val-aitFees"
-                            placeholder="Enter AIT Fees value"
+                            placeholder="Enter AIT Fee value"
                             {...register("aitFees")}
                           />
                           {errors && (
