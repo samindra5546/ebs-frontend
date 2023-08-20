@@ -1,7 +1,11 @@
+import moment from "moment";
 import React from "react";
 import { Controller } from "react-hook-form";
 
 const TripDetailsRemarksStatus = ({ control }) => {
+  const nowDateTime = moment(
+    new Date().toLocaleString([], { timeZone: "Asia/Dhaka" })
+  ).format("YYYY-MM-DDTHH:mm");
   return (
     <div className="row">
       <div className="col-xl-6">
@@ -14,12 +18,13 @@ const TripDetailsRemarksStatus = ({ control }) => {
             <Controller
               control={control}
               name="validFrom"
-              defaultValue={new Date().toISOString().slice(0, 16)}
+              defaultValue={nowDateTime}
               render={({ field, fieldState: { error } }) => (
                 <>
                   <input
                     id="val-validFrom"
                     type="datetime-local"
+                    min={nowDateTime}
                     className="form-control"
                     {...field}
                   />
@@ -42,13 +47,14 @@ const TripDetailsRemarksStatus = ({ control }) => {
             <Controller
               control={control}
               name="validTo"
-              defaultValue={new Date().toISOString().slice(0, 16)}
+              defaultValue={nowDateTime}
               render={({ field, fieldState: { error } }) => (
                 <>
                   <input
                     id="val-validTo"
                     type="datetime-local"
                     className="form-control"
+                    min={nowDateTime}
                     {...field}
                   />
 

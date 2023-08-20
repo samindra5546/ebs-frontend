@@ -155,21 +155,23 @@ const Supplier = () => {
         .required(),
       feesType: yup
         .mixed()
-        .oneOf(feesTypeData ?? [], "Choose a type")
         .when("supplierTypeId", (supplierTypeId, schema) =>
           supplierTypeId[0] === isAggreator
-            ? schema.required("Fees Type is required")
+            ? schema
+                .required("Fees Type is required")
+                .oneOf(feesTypeData ?? [], "Choose a type")
             : schema.notRequired()
         ),
       feesValue: yup
         .string()
-        .matches(
-          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-          "Enter number in maximum 16 digit and maximum decimal 2 digit"
-        )
         .when("supplierTypeId", (supplierTypeId, schema) =>
           supplierTypeId[0] === isAggreator
-            ? schema.required("Fees Value is required")
+            ? schema
+                .required("Fees Value is required")
+                .matches(
+                  /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+                  "Enter number in minimum decimal 2 digit and maximum 16 digit"
+                )
             : schema.notRequired()
         ),
     })
