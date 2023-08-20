@@ -15,12 +15,15 @@ import {
   getCheapestFlightsForm,
   setCheapestFlightsForm,
 } from "./cheapestFlightForm";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 
 const CheapestFlight = () => {
   const inputFormRef = useRef(null);
 
   const [updateMode, setUpdateMode] = useState(false);
   const [dataForUpdate, setDataForUpdate] = useState({});
+  
+  const { page, size } = useUrlPagination();
 
   // Hook Form Section
   const {
@@ -38,7 +41,7 @@ const CheapestFlight = () => {
     isLoading: getAllCheapestFlightsLoading,
     data: allCheapestFlightsData,
     refetch: refetchData,
-  } = useGetAllCheapestFlightsData();
+  } = useGetAllCheapestFlightsData(page, size);
 
   // Dropdowns
 
@@ -81,6 +84,19 @@ const CheapestFlight = () => {
       updateCheapestFlightMutation(data);
     }
   };
+  
+  useEffect(() => {
+    if (addCheapestFlightSuccess) {
+      refetchData();
+      resetForm();
+    }
+    if (updateCheapestFlightSuccess) {
+      refetchData();
+      resetForm();
+      setUpdateMode(false);
+      setDataForUpdate({});
+    }
+  }, [addCheapestFlightSuccess || updateCheapestFlightSuccess]);
 
   // Reset Handlers
 
@@ -97,19 +113,6 @@ const CheapestFlight = () => {
     setUpdateMode(false);
     setDataForUpdate({});
   };
-
-  useEffect(() => {
-    if (addCheapestFlightSuccess) {
-      refetchData();
-      resetForm();
-    }
-    if (updateCheapestFlightSuccess) {
-      refetchData();
-      resetForm();
-      setUpdateMode(false);
-      setDataForUpdate({});
-    }
-  }, [addCheapestFlightSuccess || updateCheapestFlightSuccess]);
 
   return (
     <Fragment>
