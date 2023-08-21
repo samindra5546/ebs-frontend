@@ -132,8 +132,8 @@ const Banner = () => {
     formData.append("action", data.action);
     formData.append("isActive", data.isActive);
 
-    if (typeof data.imageUrl === "object") {
-      formData.append("image", data.imageUrl);
+    if (typeof data.image === "object") {
+      formData.append("image", data.image);
     } else {
       formData.append("image", null);
     }
