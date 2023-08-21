@@ -15,6 +15,7 @@ import ReIssueInvoice from "../../Invoices/ReIssueInvoice";
 import RefundInvoice from "../../Invoices/RefundInvoice";
 import DownloadETicket from "./Popups/DownloadETicket";
 import EditETicket from "./Popups/EditETicket";
+import SendETicketEmail from "./Popups/SendETicketEmail";
 import TicketDetails from "./TicketDetails";
 
 const allInvoices = {
@@ -56,6 +57,7 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
   const [modalShow, setModalShow] = useState(false);
   const [invoiceType, setInvoiceType] = useState(null);
   const [eTicketDownloadPreview, setETicketDownloadPreview] = useState(false);
+  const [eTicketEmailPreview, setETicketEmailPreview] = useState(false);
   const [eTicketEditModal, setETicketEditModal] = useState(false);
 
   const { data: { data: bookingTicketReport = {} } = {} } = useQuery([
@@ -143,7 +145,12 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
             >
               DOWNLOAD E-TICKET
             </button>
-            <button className="btn">MAIL E-TICKET</button>
+            <button
+              className="btn"
+              onClick={() => setETicketEmailPreview(true)}
+            >
+              MAIL E-TICKET
+            </button>
             <button className="btn" onClick={() => navigate("/split-ticket")}>
               SPLIT TICKET
             </button>
@@ -291,6 +298,15 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
         <DownloadETicket
           open={!!eTicketDownloadPreview}
           handleClose={() => setETicketDownloadPreview(false)}
+          ticketData={bookingTicketReport}
+        />
+      )}
+
+      {/* Email Confirm Modal */}
+      {!!eTicketEmailPreview && (
+        <SendETicketEmail
+          open={!!eTicketEmailPreview}
+          handleClose={() => setETicketEmailPreview(false)}
           ticketData={bookingTicketReport}
         />
       )}

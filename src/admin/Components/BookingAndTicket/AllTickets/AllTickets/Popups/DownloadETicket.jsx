@@ -66,7 +66,7 @@ const DownloadETicket = ({
         </Modal.Title>
       </Modal.Header>
       <Modal.Body className="m-0 p-0">
-        <div className="d-flex justify-content-center mt-5 mb-5">
+        <div className="d-flex justify-content-center">
           <TicketCopy ref={printRef} ticketData={ticketData} />
         </div>
       </Modal.Body>
