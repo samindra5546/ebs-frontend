@@ -163,29 +163,10 @@ const CheapestFlight = () => {
                         register={register}
                         errors={errors}
                       />
-                    </div>
-
-                    <div className="col-xl-6">
-                      <AppInput
-                        placeholder="Enter start fare amount"
-                        label="Start Fare Amount"
-                        isRequired={true}
-                        name="startFromAmount"
-                        register={register}
-                        errors={errors}
-                      />
-                      <AppSwitch
-                        isChecked={true}
-                        label="Status"
-                        name="isActive"
-                        register={register}
-                      />
-                    </div>
-
-                    <div className="col-xl-12">
-                      <div className="form-group mb-3  gap-2">
-                        <div className="ms-auto d-flex gap-1">
-                          <button
+                      
+                      <div className="form-group mb-3 row gap-2">
+                        <div className="col-lg-8 ms-auto d-flex gap-1">
+                        <button
                             type="submit"
                             className="btn btn-primary"
                             disabled={
@@ -231,6 +212,23 @@ const CheapestFlight = () => {
                         </div>
                       </div>
                     </div>
+
+                    <div className="col-xl-6">
+                      <AppInput
+                        placeholder="Enter start fare amount"
+                        label="Start Fare Amount"
+                        isRequired={true}
+                        name="startFromAmount"
+                        register={register}
+                        errors={errors}
+                      />
+                      <AppSwitch
+                        isChecked={true}
+                        label="Status"
+                        name="isActive"
+                        register={register}
+                      />
+                    </div>
                   </div>
                 </form>
               </div>
@@ -238,10 +236,9 @@ const CheapestFlight = () => {
           </div>
         </div>
         <div className="col-lg-12">
-        <div className="card">
+          <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Cheapest Flights List</h4>
-              <TableSearchBar />
             </div>
             <div className="card-body">
               <CheapestFlightTable
@@ -252,7 +249,6 @@ const CheapestFlight = () => {
               />
             </div>
           </div>
-          
         </div>
       </div>
     </Fragment>
