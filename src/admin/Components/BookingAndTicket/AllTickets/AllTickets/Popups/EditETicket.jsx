@@ -144,8 +144,6 @@ const EditETicket = ({
   ];
 
   const handleFormSubmit = (data) => {
-    console.log(data?.passengerInfo);
-
     updatePassengerInfoMutation(data?.passengerInfo);
   };
 

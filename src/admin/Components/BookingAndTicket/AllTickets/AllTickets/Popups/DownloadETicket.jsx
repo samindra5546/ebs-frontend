@@ -1,5 +1,5 @@
 import html2pdf from "html3pdf";
-import React, { useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Modal } from "react-bootstrap";
 import { useReactToPrint } from "react-to-print";
 import TicketCopy from "../../../../../Pages/Reports/TicketCopy";
@@ -32,12 +32,12 @@ const DownloadETicket = ({
     const pdf = html2pdf().set(opt).from(element);
 
     if (recursion) {
-      pdf.save();
+      await pdf.save();
+      setIsDownloading(false);
     } else {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
       handleDownloadPdf({ recursion: true });
     }
-    // BUTTON SPINNER OFF
-    setIsDownloading(false);
   };
 
   return (
