@@ -10,9 +10,11 @@ import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import UserTable from "./UserTable";
+import PasswordHideShow from "../../Common/PasswordHideShow";
 
 const Users = () => {
   const [userId, setUserId] = useState("");
+  const [passwordView, setPasswordView] = useState(false);
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
@@ -138,12 +140,13 @@ const Users = () => {
     setValue,
     clearErrors,
     reset,
+    watch,
     formState: { errors },
   } = useForm({
     mode: "all",
     resolver: yupResolver(userId ? user_update_schema : user_create_schema),
   });
-
+  const watchedValue = watch("password");
   const onSubmit = (data) => {
     if (userId) {
       userUpdateMutate({
@@ -234,14 +237,21 @@ const Users = () => {
                             <span className="text-danger">&nbsp;*</span>
                           </label>
                           <div className="col-lg-6">
-                            <input
-                              type="password"
-                              className="form-control"
-                              id="val-password"
-                              name="val-password"
-                              placeholder="Enter password"
-                              {...register("password")}
-                            />
+                            <div className="d-flex align-items-center gap-2 position-relative">
+                              <input
+                                id="val-password"
+                                type={!passwordView ? "password" : "text"}
+                                className="form-control"
+                                placeholder="Password"
+                                {...register("password")}
+                              />
+
+                              <PasswordHideShow
+                                value={watchedValue}
+                                state={passwordView}
+                                setState={setPasswordView}
+                              />
+                            </div>
                             {errors && (
                               <p className="text-danger m-0">
                                 {errors.password?.message}

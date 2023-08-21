@@ -81,7 +81,7 @@ const DefaultMarkup = () => {
         .string()
         .matches(
           /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-          "Enter number in maximum 16 digit and maximum decimal 2 digit"
+          "Enter number in minimum decimal 2 digit and maximum 16 digit"
         ),
       supplierId: yup
         .mixed()

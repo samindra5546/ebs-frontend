@@ -79,15 +79,15 @@ const PaymentMethodTable = ({
       return;
     }
 
-    const targetIndex = allPaymentMethods?.data?.data?.findIndex(
+    const targetIndex = allPaymentMethods?.data?.findIndex(
       (e) => e.id === over?.id
     );
-    const activeIndex = allPaymentMethods?.data?.data?.findIndex(
+    const activeIndex = allPaymentMethods?.data?.findIndex(
       (e) => e.id === active?.id
     );
 
     const payload = {
-      reOrderList: allPaymentMethods?.data?.data?.map((item, index) => {
+      reOrderList: allPaymentMethods?.data?.map((item, index) => {
         let priority = index + 1;
 
         if (index === activeIndex) {
@@ -150,10 +150,10 @@ const PaymentMethodTable = ({
               onDragEnd={handleDragEnd}
             >
               <SortableContext
-                items={allPaymentMethods?.data?.data}
+                items={allPaymentMethods?.data}
                 strategy={verticalListSortingStrategy}
               >
-                {allPaymentMethods.data?.data?.map((paymentMethod = {}, i) => (
+                {allPaymentMethods?.data?.map((paymentMethod = {}, i) => (
                   <PaymentMethodDraggableItem
                     i={i}
                     key={i}

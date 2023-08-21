@@ -12,6 +12,7 @@ import {
   setAccessToken,
   setRefreshToken,
 } from "../../../helper/localStorage";
+import PasswordHideShow from "../../Components/Common/PasswordHideShow";
 import logo from "../../../images/logo/logo-full.svg";
 import {
   notifyError,
@@ -120,18 +121,12 @@ const Login = () => {
                           placeholder="Password"
                           {...register("password")}
                         />
-                        {Boolean(watchedValue) && (
-                          <div
-                            className="show-hide-password p-2"
-                            onClick={() => setPasswordView(!passwordView)}
-                          >
-                            {passwordView ? (
-                              <AiFillEye className="fs-3 text-primary" />
-                            ) : (
-                              <AiFillEyeInvisible className="fs-3 text-primary" />
-                            )}
-                          </div>
-                        )}
+
+                        <PasswordHideShow
+                          value={watchedValue}
+                          state={passwordView}
+                          setState={setPasswordView}
+                        />
                       </div>
                       <p className="text-danger">{errors.password?.message}</p>
                     </div>

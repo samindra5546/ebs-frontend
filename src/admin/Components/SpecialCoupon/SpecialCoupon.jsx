@@ -11,6 +11,7 @@ import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
 import { notifySuccess } from "../SharedLayouts/Toaster";
 import SpecialCouponTable from "./SpecialCouponTable";
+import moment from "moment";
 
 const SpecialCoupon = () => {
   const [specialCouponId, setSpecialCouponId] = useState("");
@@ -65,7 +66,7 @@ const SpecialCoupon = () => {
         .string()
         .matches(
           /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-          "Enter number in maximum 16 digit and maximum decimal 2 digit"
+          "Enter number in minimum decimal 2 digit and maximum 16 digit"
         ),
       validFrom: yup.string().trim().required("Valid From is required"),
       validTo: yup
@@ -171,7 +172,10 @@ const SpecialCoupon = () => {
     });
   };
 
-  const nowDateTime = new Date().toISOString().slice(0, 16);
+  const nowDateTime = moment(
+    new Date().toLocaleString([], { timeZone: "Asia/Dhaka" })
+  ).format("YYYY-MM-DDTHH:mm");
+
   const validFromDateTime = watch("validFrom");
 
   return (
