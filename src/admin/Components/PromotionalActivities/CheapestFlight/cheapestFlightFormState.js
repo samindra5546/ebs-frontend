@@ -17,7 +17,10 @@ function getCheapestFlightsFormSchema() {
       .number()
       .notOneOf([0], "Destination airport is required")
       .required("Destination airport is required"),
-    startFromAmount: yup.number().required("Start fare amount is required"),
+    startFromAmount: yup
+      .number()
+      .typeError("Start fare amount is required")
+      .required("Start fare amount is required"),
     isActive: yup.boolean().required("Status is required"),
   });
 }

@@ -14,7 +14,7 @@ import { CheapestFlightTable } from "./CheapestFlightTable";
 import {
   getCheapestFlightsForm,
   setCheapestFlightsForm,
-} from "./cheapestFlightForm";
+} from "./cheapestFlightFormState";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
 
 const CheapestFlight = () => {
