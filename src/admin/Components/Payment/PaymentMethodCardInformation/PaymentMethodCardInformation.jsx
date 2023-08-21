@@ -106,6 +106,10 @@ const PaymentMethodCardInformation = () => {
         .test("channel", "Channel number must be greater then 0 ", (value) => {
           return parseInt(value) > 0;
         })
+        .matches(
+          /^(?!0\d)\d{1,3}$/,
+          "Maximum number limit 3 digit and no decimal number"
+        )
         .required("Channel number required"),
     })
     .required();
