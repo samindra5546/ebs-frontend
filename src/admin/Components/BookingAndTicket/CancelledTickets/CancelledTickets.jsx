@@ -18,7 +18,7 @@ const columns = [
     ),
   },
   {
-    field: "bookingId",
+    field: "bookingCode",
     headerName: (
       <span>
         Booking <br /> ID
@@ -166,7 +166,11 @@ const CancelledTickets = () => {
             <TableSearchBar />
           </div>
           <div className="card-body custom-table">
-            <CustomTable data={allTickets?.data?.data} columns={columns} />
+            <CustomTable
+              data={allTickets?.data?.data}
+              tableLoading={allTicketsLoading}
+              columns={columns}
+            />
 
             {!!allTickets?.data?.data && (
               <div className="d-flex gap-2 justify-content-between align-items-center">
