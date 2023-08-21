@@ -1,69 +1,13 @@
-import React, { Fragment, useRef, useState } from "react";
+import React, { Fragment } from "react";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import { Link } from "react-router-dom";
 import { AiFillEye } from "react-icons/ai";
-
-const data = [
-  {
-    id: 1,
-    userId: "FT112",
-    bookingId: "FT1234",
-    supplierPNR: "HBD78D",
-    airlinePNR: "HBD78",
-    issueDate: "20-12-2021",
-    issueTime: "12:00",
-    airline: "BS",
-    route: "DAC-COX, COX-DAC",
-    flightDate: "20-12-2021",
-    tripType: "Round Trip",
-    pax: "2 Adult, 1 Child",
-    primaryTravelerName: "Mr. X",
-    primaryTravelerPhone: "0227772772",
-    status: "Issued",
-    reissuedBy: "Tafsir",
-    action: "View",
-  },
-  {
-    id: 2,
-    userId: "FT112",
-    bookingId: "FT1234",
-    supplierPNR: "HBD78D",
-    airlinePNR: "HBD78",
-    issueDate: "20-12-2021",
-    issueTime: "12:00",
-    airline: "BS",
-    route: "DAC-COX, COX-DAC",
-    flightDate: "12-12-2021",
-    tripType: "Round Trip",
-    pax: "2 Adult,1 Child",
-    primaryTravelerName: "Mr. X",
-    primaryTravelerPhone: "0227772772",
-    status: "Issued",
-    reissuedBy: "Tafsir",
-    action: "View",
-  },
-  {
-    id: 3,
-    userId: "FT112",
-    bookingId: "FT1234",
-    supplierPNR: "HBD78D",
-    airlinePNR: "HBD78",
-    issueDate: "20-12-2021",
-    issueTime: "12:00",
-    airline: "BS",
-    route: "DAC-COX ,COX-DAC",
-    flightDate: "20-12-2021",
-    tripType: "Round Trip",
-    pax: "2 Adult, 1 Child",
-    primaryTravelerName: "Mr. X",
-    primaryTravelerPhone: "0227772772",
-    status: "Issued",
-    reissuedBy: "Tafsir",
-    action: "View",
-  },
-];
+import { notifyError } from "../../SharedLayouts/Toaster";
+import { useQuery } from "@tanstack/react-query";
+import ReactPagination from "../../SharedLayouts/ReactPagination";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 
 const columns = [
   {
@@ -75,7 +19,7 @@ const columns = [
     ),
   },
   {
-    field: "bookingId",
+    field: "bookingCode",
     headerName: (
       <span>
         Booking <br /> ID
@@ -196,9 +140,19 @@ const columns = [
 ];
 
 const InvalidTickets = () => {
-  const searchRef = useRef();
-  const [searchParam, setSearchParam] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+
+  // get all tickets data
+  const { data: allTickets, isLoading: allTicketsLoading } = useQuery(
+    [
+      `/api/InvalidTicket/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+    ],
+    {
+      onError: (error) => {
+        notifyError(error?.response?.data?.message);
+      },
+    }
+  );
 
   return (
     <Fragment>
@@ -210,15 +164,38 @@ const InvalidTickets = () => {
         <div className="card">
           <div className="card-header d-flex justify-content-between gap-2">
             <h4 className="card-title">Invalid Tickets</h4>
-            <TableSearchBar
-              searchRef={searchRef}
-              searchParam={searchParam}
-              setSearchParam={setSearchParam}
-              setPage={setPage}
-            />
+            <TableSearchBar />
           </div>
           <div className="card-body custom-table">
-            <CustomTable data={data} columns={columns} />
+            <CustomTable
+              data={allTickets?.data?.data}
+              tableLoading={allTicketsLoading}
+              columns={columns}
+            />
+
+            {!!allTickets?.data?.data && (
+              <div className="d-flex gap-2 justify-content-between align-items-center">
+                <div>
+                  <select
+                    value={size}
+                    name="page"
+                    id="page"
+                    className="form-select"
+                    onChange={(e) => setSize(e.target.value)}
+                  >
+                    <option value={10}>10</option>
+                    <option value={20}>20</option>
+                    <option value={50}>50</option>
+                    <option value={100}>100</option>
+                  </select>
+                </div>
+                <ReactPagination
+                  currentPage={page}
+                  setCurrentPage={setPage}
+                  totalPages={allTickets?.data?.totalPages}
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>
