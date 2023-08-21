@@ -24,6 +24,7 @@ import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
 import TicketCopy from "./admin/Pages/Reports/TicketCopy";
 import TicketInvoice from "./admin/Pages/Reports/TicketInvoice";
+import RefundCreditNote from "./admin/Pages/Reports/RefundCreditNote";
 
 const VoidTickets = lazy(() =>
   import("./admin/Components/BookingAndTicket/VoidTickets/VoidTickets")
@@ -354,6 +355,10 @@ const MainApp = () => {
             {
               path: "ticket-copy-report",
               element: <TicketCopy />,
+            },
+            {
+              path: "refund-credit-note-report",
+              element: <RefundCreditNote />,
             },
             {
               path: "auto-issued-tickets",

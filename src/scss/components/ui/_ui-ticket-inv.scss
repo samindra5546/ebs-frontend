@@ -11,8 +11,8 @@
     }
   }
 
-  .ticket-header-container {
-    margin: 50px 10px 25px 10px;
+  .ticket-dash-line {
+    margin: 30px 10px 25px 10px;
     height: 1.5px;
     display: flex;
     justify-content: center;
@@ -28,7 +28,7 @@
     background-repeat: repeat-x;
   }
 
-  .info-button {
+  .common-button {
     font-size: 14px;
     font-weight: 700;
     background-color: $accent;
@@ -218,6 +218,14 @@
 
     .p-mr {
       margin-right: 75px;
+    }
+
+    .td-pad-rig {
+      padding-right: 85px;
+    }
+
+    .th-b-pad-rig {
+      padding-right: 75px;
     }
   }
 }
