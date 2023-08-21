@@ -8,6 +8,7 @@ import useUrlPagination from "../../../../hooks/useUrlPagination";
 import { useQuery } from "@tanstack/react-query";
 import { notifyError } from "../../SharedLayouts/Toaster";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import moment from "moment";
 
 const columns = [
   {
@@ -50,6 +51,14 @@ const columns = [
         <br /> Time
       </span>
     ),
+    renderCell: ({ value }) => {
+      return (
+        <p className="m-0">
+          {moment(value).format("DD-MM-YYYY")} <br />
+          {moment(value).format("HH:mm")}
+        </p>
+      );
+    },
   },
   {
     field: "airline",
@@ -75,6 +84,15 @@ const columns = [
         Flight <br /> Date
       </span>
     ),
+    renderCell: ({ value }) => {
+      return value?.split(",")?.map((r, i) => {
+        return (
+          <p key={i} className="m-0">
+            {r}
+          </p>
+        );
+      });
+    },
   },
   {
     field: "tripType",

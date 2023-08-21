@@ -145,7 +145,7 @@ const RefundedTickets = () => {
   // get all tickets data
   const { data: allTickets, isLoading: allTicketsLoading } = useQuery(
     [
-      `/api/AutoIssuedTicket/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/RefundedTicket/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onError: (error) => {
