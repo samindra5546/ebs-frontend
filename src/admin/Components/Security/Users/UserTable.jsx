@@ -91,11 +91,11 @@ const UserTable = ({
     },
     {
       field: "userName",
-      headerName: "Full Name",
+      headerName: "User Name",
     },
     {
       field: "email",
-      headerName: "User Email",
+      headerName: "Email",
     },
     {
       field: "roleName",

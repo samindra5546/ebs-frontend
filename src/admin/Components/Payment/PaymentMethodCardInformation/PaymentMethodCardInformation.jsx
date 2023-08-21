@@ -160,7 +160,7 @@ const PaymentMethodCardInformation = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Payment method card information"
+        activeMenu="Payment Bank information"
         motherMenu="Configuration"
       />
 
@@ -171,7 +171,7 @@ const PaymentMethodCardInformation = () => {
             <div className="card-header">
               <h4 className="card-title">
                 {!!paymentMethodCardInfoUpdate?.id ? "Update" : "Create"}{" "}
-                Payment Card info
+                Payment Bank info
               </h4>
             </div>
             <div className="card-body">
@@ -321,7 +321,7 @@ const PaymentMethodCardInformation = () => {
                               htmlFor="isActive"
                               className="form-check-label"
                             >
-                              Is Active
+                              Active
                             </label>
                           </div>
                           {errors && (
@@ -391,7 +391,7 @@ const PaymentMethodCardInformation = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title col-lg-8">
-                Payment Method Card Information list
+                Payment Bank Information list
               </h4>
               <TableSearchBar />
             </div>
