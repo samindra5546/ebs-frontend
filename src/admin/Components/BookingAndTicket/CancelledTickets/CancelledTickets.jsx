@@ -1,4 +1,4 @@
-import React, { Fragment, useRef, useState } from "react";
+import React, { Fragment } from "react";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import CustomTable from "../../Common/TableComponents/CustomTable";
@@ -7,6 +7,7 @@ import { AiFillEye } from "react-icons/ai";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
 import { useQuery } from "@tanstack/react-query";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import { notifyError } from "../../SharedLayouts/Toaster";
 
 const columns = [
   {
@@ -144,7 +145,7 @@ const CancelledTickets = () => {
   // get all tickets data
   const { data: allTickets, isLoading: allTicketsLoading } = useQuery(
     [
-      `/api/CancelledBooking/GetAll?BookingId=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/CancelledTicket/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onError: (error) => {
