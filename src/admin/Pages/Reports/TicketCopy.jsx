@@ -8,7 +8,7 @@ const TicketCopy = forwardRef(({ ticketData = {} }, ref) => {
   return (
     <div className="p-4 ticket-invoice-container" ref={ref}>
       {/* header start*/}
-      <div className="row ticket-top-header-container">
+      <div className="row ticket-top-header-container break-avoid">
         <div className="col-md-6 brand-logo-container">
           <div className="brand-logo">
             <img src={FirstTripLogo} alt="brand-logo" />
@@ -45,11 +45,11 @@ const TicketCopy = forwardRef(({ ticketData = {} }, ref) => {
       </div>
       {/* header end */}
 
-      <div className="ticket-header-container">
+      <div className="ticket-header-container break-avoid">
         <p className="ticket-header-text">Passenger Info</p>
       </div>
 
-      <div className="mt-3 ticket-card-container">
+      <div className="mt-3 ticket-card-container break-avoid">
         <table className="table table-sm table-borderless">
           <thead>
             <tr>
@@ -90,13 +90,13 @@ const TicketCopy = forwardRef(({ ticketData = {} }, ref) => {
         </table>
       </div>
 
-      <div className="ticket-header-container">
+      <div className="ticket-header-container break-avoid">
         <p className="ticket-header-text">Flight Details</p>
       </div>
 
       {ticketData?.eTicketFlightDetailsReport?.map((flight, idx) => {
         return (
-          <div key={idx} className="mt-3 ticket-card-container">
+          <div key={idx} className="mt-3 ticket-card-container break-avoid">
             <table className="table table-sm table-borderless">
               <thead>
                 <tr className="table-auxilary-header">
@@ -198,7 +198,7 @@ const TicketCopy = forwardRef(({ ticketData = {} }, ref) => {
         );
       })}
 
-      <div className="mt-4">
+      <div className="mt-4 break-avoid">
         <p className="notice-header">Import ant Notice For Travelers</p>
       </div>
 
