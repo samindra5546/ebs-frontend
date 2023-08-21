@@ -130,11 +130,12 @@ const TopAirlines = () => {
   });
 
   const handleFormSubmit = (data) => {
+    console.log(data);
     const formData = new FormData();
     formData.append("airlineId", data.airlineId);
     formData.append("isActive", data.isActive);
-    if (typeof data.imageUrl === "object") {
-      formData.append("image", data.imageUrl);
+    if (typeof data.image === "object") {
+      formData.append("image", data.image);
     } else {
       formData.append("image", null);
     }
