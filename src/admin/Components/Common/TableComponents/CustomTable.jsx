@@ -61,7 +61,7 @@ const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
         )}
       </tbody>
     ),
-    [data]
+    [data, columns]
   );
 
   return (

@@ -8,8 +8,7 @@ import RefundRequestsTable from "./RefundRequestsTable";
 
 const RefundRequests = () => {
   const searchRef = useRef(null);
-  const { page, size, setPage, setSize } = useUrlPagination();
-  const [searchParam, setSearchParam] = useState("");
+  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
 
   //getting all data
   const {
@@ -40,12 +39,7 @@ const RefundRequests = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title col-lg-8">Refund Requests</h4>
-              <TableSearchBar
-                searchRef={searchRef}
-                searchParam={searchParam}
-                setSearchParam={setSearchParam}
-                setPage={setPage}
-              />
+              <TableSearchBar />
             </div>
             <div className="card-body">
               <RefundRequestsTable
