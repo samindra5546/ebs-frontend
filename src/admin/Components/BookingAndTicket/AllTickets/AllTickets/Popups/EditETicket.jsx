@@ -21,7 +21,10 @@ const EditETicket = ({
           .string()
           .required("Email can not be empty")
           .email("Must be a valid email"),
-        phone: yup.string().required("Phone number can not be empty"),
+        phone: yup
+          .string()
+          .required("Phone number can not be empty")
+          .matches(/^\d{11}$/, "Phone number must be 11 digits"),
         bookingPassengerId: yup.string().notRequired(),
       })
     ),
@@ -61,9 +64,9 @@ const EditETicket = ({
             name={`passengerInfo.${index}.bookingPassengerId`}
             control={control}
             defaultValue={value}
-            render={({ field, fieldState: { error } }) => (
+            render={({ field }) => (
               <>
-                {value}
+                {index + 1}
                 <input hidden {...field} />
               </>
             )}
@@ -72,10 +75,16 @@ const EditETicket = ({
       },
     },
     {
+      field: "eTicketNumber",
+    },
+    {
       field: "passengerName",
     },
     {
       field: "type",
+    },
+    {
+      field: "ticketIssueDate",
     },
     {
       field: "email",
@@ -94,7 +103,9 @@ const EditETicket = ({
                   {...field}
                 />
                 {!!error && (
-                  <p className="text-danger m-0 fs-11 ps-3">{error?.message}</p>
+                  <p className="text-danger m-0 error-message">
+                    {error?.message}
+                  </p>
                 )}
               </div>
             )}
@@ -104,6 +115,7 @@ const EditETicket = ({
     },
     {
       field: "phone",
+      headerName: "Contact Number",
       renderCell: ({ value, index }) => {
         return (
           <Controller
@@ -115,11 +127,13 @@ const EditETicket = ({
                 <input
                   type="tel"
                   className="form-control"
-                  placeholder="Enter passenger's phone number"
+                  placeholder="Enter passenger's Contact Number"
                   {...field}
                 />
                 {!!error && (
-                  <p className="text-danger m-0 fs-11 ps-3">{error?.message}</p>
+                  <p className="text-danger m-0 error-message">
+                    {error?.message}
+                  </p>
                 )}
               </div>
             )}
@@ -148,7 +162,7 @@ const EditETicket = ({
           Edit E-Ticket
         </Modal.Title>
       </Modal.Header>
-      <Modal.Body className="m-0 p-0">
+      <Modal.Body className="m-0 p-0 passenger-info-edit">
         <form className="m-3" onSubmit={handleSubmit(handleFormSubmit)}>
           <CustomTable columns={columns} data={passengerInfo} />
 
