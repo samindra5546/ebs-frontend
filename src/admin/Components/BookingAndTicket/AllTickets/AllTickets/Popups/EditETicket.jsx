@@ -1,17 +1,75 @@
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useMutation } from "@tanstack/react-query";
 import React from "react";
 import { Modal } from "react-bootstrap";
+import { Controller, useForm } from "react-hook-form";
+import * as yup from "yup";
+import globalAxiosInstance from "../../../../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../../../../helper/validationMessageHandler";
 import CustomTable from "../../../../Common/TableComponents/CustomTable";
+import { notifySuccess } from "../../../../SharedLayouts/Toaster";
 
 const EditETicket = ({
   open = false,
   handleClose = console.log,
   passengerInfo,
 }) => {
+  const passengerInfoValidationScheme = yup.object({
+    passengerInfo: yup.array().of(
+      yup.object().shape({
+        email: yup
+          .string()
+          .required("Email can not be empty")
+          .email("Must be a valid email"),
+        phone: yup.string().required("Phone number can not be empty"),
+        bookingPassengerId: yup.string().notRequired(),
+      })
+    ),
+  });
+
+  const { control, handleSubmit, reset } = useForm({
+    mode: "all",
+    resolver: yupResolver(passengerInfoValidationScheme),
+  });
+
+  const {
+    mutate: updatePassengerInfoMutation,
+    isLoading: updatePassengerInfoLoading,
+  } = useMutation(
+    (payload) =>
+      globalAxiosInstance.put(
+        "/api/AllTicket/UpdatePassengerInfoETicket",
+        payload
+      ),
+    {
+      onSuccess: ({ data }) => {
+        handleClose();
+        notifySuccess(data?.message);
+      },
+      onError: handleOnErrorValidationMessage,
+    }
+  );
+
   const columns = [
     {
       field: "bookingPassengerId",
       headerName: "Id",
       headerClasses: "w-5",
+      renderCell: ({ index, value }) => {
+        return (
+          <Controller
+            name={`passengerInfo.${index}.bookingPassengerId`}
+            control={control}
+            defaultValue={value}
+            render={({ field, fieldState: { error } }) => (
+              <>
+                {value}
+                <input hidden {...field} />
+              </>
+            )}
+          />
+        );
+      },
     },
     {
       field: "passengerName",
@@ -20,15 +78,62 @@ const EditETicket = ({
       field: "type",
     },
     {
-      field: "ticketIssueDate",
-    },
-    {
-      field: "emial",
+      field: "email",
+      renderCell: ({ value, index }) => {
+        return (
+          <Controller
+            name={`passengerInfo.${index}.email`}
+            control={control}
+            defaultValue={value}
+            render={({ field, fieldState: { error } }) => (
+              <div>
+                <input
+                  type="email"
+                  className="form-control"
+                  placeholder="Enter passenger's email"
+                  {...field}
+                />
+                {!!error && (
+                  <p className="text-danger m-0 fs-11 ps-3">{error?.message}</p>
+                )}
+              </div>
+            )}
+          />
+        );
+      },
     },
     {
       field: "phone",
+      renderCell: ({ value, index }) => {
+        return (
+          <Controller
+            name={`passengerInfo.${index}.phone`}
+            control={control}
+            defaultValue={value}
+            render={({ field, fieldState: { error } }) => (
+              <div>
+                <input
+                  type="tel"
+                  className="form-control"
+                  placeholder="Enter passenger's phone number"
+                  {...field}
+                />
+                {!!error && (
+                  <p className="text-danger m-0 fs-11 ps-3">{error?.message}</p>
+                )}
+              </div>
+            )}
+          />
+        );
+      },
     },
   ];
+
+  const handleFormSubmit = (data) => {
+    console.log(data?.passengerInfo);
+
+    updatePassengerInfoMutation(data?.passengerInfo);
+  };
 
   return (
     <Modal
@@ -44,9 +149,31 @@ const EditETicket = ({
         </Modal.Title>
       </Modal.Header>
       <Modal.Body className="m-0 p-0">
-        <div className="m-3">
+        <form className="m-3" onSubmit={handleSubmit(handleFormSubmit)}>
           <CustomTable columns={columns} data={passengerInfo} />
-        </div>
+
+          <div className="form-group my-3 ">
+            <div className="ms-auto d-flex gap-2 px-1">
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={updatePassengerInfoLoading}
+              >
+                {updatePassengerInfoLoading ? "Updating..." : "Update"}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  reset();
+                }}
+                className="btn btn-danger"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+        </form>
       </Modal.Body>
     </Modal>
   );
