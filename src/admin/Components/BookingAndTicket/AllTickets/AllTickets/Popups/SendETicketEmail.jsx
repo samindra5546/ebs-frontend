@@ -12,24 +12,24 @@ const SendETicketEmail = ({
   handleClose = console.log,
   ticketData,
 }) => {
-  const [isDownloading, setIsDownloading] = useState(false);
+  const [isMailSending, setIsMailSending] = useState(false);
   const printRef = useRef();
 
-  const { mutate: emailEticketMutation, isLoading: emailEticketLoading } =
-    useMutation(
-      (payload) =>
-        globalAxiosInstance.post("/api/AllTicket/SendEMailForETicket", payload),
-      {
-        onSuccess: ({ data }) => {
-          handleClose();
-          notifySuccess(data?.message);
-        },
-        onError: handleOnErrorValidationMessage,
-      }
-    );
+  const { mutate: emailEticketMutation } = useMutation(
+    (payload) =>
+      globalAxiosInstance.post("/api/AllTicket/SendEMailForETicket", payload),
+    {
+      onSuccess: ({ data }) => {
+        handleClose();
+        notifySuccess(data?.message);
+      },
+      onError: handleOnErrorValidationMessage,
+      onSettled: () => setIsMailSending(false),
+    }
+  );
 
-  const handleDownloadPdf = async ({ recursion = false }) => {
-    setIsDownloading(true);
+  const handleDownloadPdf = async () => {
+    setIsMailSending(true);
     const element = printRef.current;
     let opt = {
       margin: [0, -0.08],
@@ -41,26 +41,20 @@ const SendETicketEmail = ({
     };
 
     // New Promise-based usage:
-    const pdf = html2pdf().set(opt).from(element);
+    const pdf = await html2pdf()
+      .set(opt)
+      .from(element)
+      .outputPdf("datauristring");
 
-    if (recursion) {
-      // Assuming 'pdf' is a Promise that resolves to the PDF Blob
-      pdf.outputPdf("datauristring").then((pdfAsString) => {
-        const base64String = pdfAsString.replace(
-          /^data:application\/pdf;filename=generated.pdf;base64,/,
-          ""
-        );
+    const pdfBase64String = pdf.replace(
+      /^data:application\/pdf;filename=generated.pdf;base64,/,
+      ""
+    );
 
-        emailEticketMutation({
-          bookingId: 8,
-          base64Html: base64String,
-        });
-      });
-      setIsDownloading(false);
-    } else {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      handleDownloadPdf({ recursion: true });
-    }
+    emailEticketMutation({
+      bookingId: 8,
+      base64Html: pdfBase64String,
+    });
   };
 
   return (
@@ -78,7 +72,7 @@ const SendETicketEmail = ({
         >
           <button
             className="btn btn-primary"
-            disabled={isDownloading || emailEticketLoading}
+            disabled={isMailSending}
             onClick={handleDownloadPdf}
           >
             Send as E-mail

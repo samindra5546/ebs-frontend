@@ -16,28 +16,22 @@ const DownloadETicket = ({
     content: () => printRef?.current,
   });
 
-  const handleDownloadPdf = async ({ recursion = false }) => {
+  const handleDownloadPdf = async () => {
     setIsDownloading(true);
     const element = printRef.current;
     let opt = {
       margin: [0, -0.08],
       filename: `E-Ticket Invoice for Booking ${ticketData?.bookingId}`,
-      image: { type: "jpeg", quality: 0.98 },
-      html2canvas: { scale: 1 },
-      jsPDF: { unit: "in", format: "a4", orientation: "portrait" },
-      pagebreak: { mode: ["avoid-all", "css", "legacy"] },
+      image: { type: "jpeg", quality: 1 },
+      html2canvas: { scale: 4 },
+      jsPDF: { format: "a4", orientation: "portrait" },
+      pagebreak: { mode: "css", avoid: "div" },
     };
 
     // New Promise-based usage:
-    const pdf = html2pdf().set(opt).from(element);
+    await html2pdf().set(opt).from(element).toPdf().save();
 
-    if (recursion) {
-      await pdf.save();
-      setIsDownloading(false);
-    } else {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      handleDownloadPdf({ recursion: true });
-    }
+    setIsDownloading(false);
   };
 
   return (
