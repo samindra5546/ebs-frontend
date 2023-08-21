@@ -552,7 +552,6 @@ const Coupon = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Coupons List</h4>
-              <TableSearchBar />
             </div>
             <div className="card-body">
               <CouponTable

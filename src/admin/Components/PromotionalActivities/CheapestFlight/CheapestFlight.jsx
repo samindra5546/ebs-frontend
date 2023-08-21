@@ -16,6 +16,7 @@ import {
   setCheapestFlightsForm,
 } from "./cheapestFlightFormState";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 
 const CheapestFlight = () => {
   const inputFormRef = useRef(null);
@@ -237,12 +238,21 @@ const CheapestFlight = () => {
           </div>
         </div>
         <div className="col-lg-12">
-          <CheapestFlightTable
-            allCheapestFlights={allCheapestFlightsData?.data}
-            cheapestFlightsLoading={getAllCheapestFlightsLoading}
-            refetch={refetchData}
-            cheapestFlightsUpdateHandler={cheapestFlightUpdateHandler}
-          />
+        <div className="card">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title">Cheapest Flights List</h4>
+              <TableSearchBar />
+            </div>
+            <div className="card-body">
+              <CheapestFlightTable
+                allCheapestFlights={allCheapestFlightsData?.data}
+                cheapestFlightsLoading={getAllCheapestFlightsLoading}
+                refetch={refetchData}
+                cheapestFlightsUpdateHandler={cheapestFlightUpdateHandler}
+              />
+            </div>
+          </div>
+          
         </div>
       </div>
     </Fragment>
