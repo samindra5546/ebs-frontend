@@ -25,6 +25,8 @@ const AirlinesTable = ({
       {
         onSuccess: (response) => {
           Swal.fire("Deleted!", "Entry has been deleted.", "success");
+
+          setAirlineId("");
           // notifySuccess(response.data.message);
           refetch();
         },
@@ -93,6 +95,7 @@ const AirlinesTable = ({
               className="btn btn-danger shadow btn-xs sharp"
               onClick={() => {
                 airlineDeleteHandler(row?.id);
+                setAirlineId(row?.id);
               }}
             >
               <i className="fa fa-trash"></i>
