@@ -9,7 +9,6 @@ const DownloadETicket = ({
   handleClose = console.log,
   ticketData,
 }) => {
-  console.log(ticketData);
   const [isDownloading, setIsDownloading] = useState(false);
 
   const printRef = useRef();
@@ -17,7 +16,7 @@ const DownloadETicket = ({
     content: () => printRef?.current,
   });
 
-  const handleDownloadPdf = async () => {
+  const handleDownloadPdf = async ({ recursion = false }) => {
     setIsDownloading(true);
     const element = printRef.current;
     let opt = {
@@ -30,7 +29,13 @@ const DownloadETicket = ({
     };
 
     // New Promise-based usage:
-    await html2pdf().set(opt).from(element).save();
+    const pdf = html2pdf().set(opt).from(element);
+
+    if (recursion) {
+      pdf.save();
+    } else {
+      handleDownloadPdf({ recursion: true });
+    }
     // BUTTON SPINNER OFF
     setIsDownloading(false);
   };

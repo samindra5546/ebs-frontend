@@ -14,6 +14,7 @@ import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
 import ReIssueInvoice from "../../Invoices/ReIssueInvoice";
 import RefundInvoice from "../../Invoices/RefundInvoice";
 import DownloadETicket from "./Popups/DownloadETicket";
+import EditETicket from "./Popups/EditETicket";
 import TicketDetails from "./TicketDetails";
 
 const allInvoices = {
@@ -55,10 +56,16 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
   const [modalShow, setModalShow] = useState(false);
   const [invoiceType, setInvoiceType] = useState(null);
   const [eTicketDownloadPreview, setETicketDownloadPreview] = useState(false);
+  const [eTicketEditModal, setETicketEditModal] = useState(false);
 
   const { data: { data: bookingTicketReport = {} } = {} } = useQuery([
     "/api/AllTicket/GetETicketReportInformation/8",
   ]);
+
+  const { data: { data: passengerInfo = [] } = {} } = useQuery([
+    "/api/AllTicket/GetPassengerInfoETicket?id=8",
+  ]);
+
   const onSubmit = (data) => {
     setInvoiceType(parseInt(data.invoiceType));
   };
@@ -126,7 +133,9 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
       <div className="col-lg-12">
         <div className="card py-3">
           <div className=" d-flex justify-content-evenly gap-2 custom-button">
-            <button className="btn">EDIT E-TICKET</button>
+            <button className="btn" onClick={() => setETicketEditModal(true)}>
+              EDIT E-TICKET
+            </button>
             <button
               className="btn"
               // disabled={!bookingTicketReport}
@@ -267,6 +276,15 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
           </div>
         </div>
       </div>
+
+      {/* Edit Confirm Modal */}
+      {!!eTicketEditModal && (
+        <EditETicket
+          open={!!eTicketEditModal}
+          handleClose={() => setETicketEditModal(false)}
+          passengerInfo={passengerInfo}
+        />
+      )}
 
       {/* Download Confirm Modal */}
       {!!eTicketDownloadPreview && (
