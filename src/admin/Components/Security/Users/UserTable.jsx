@@ -6,6 +6,7 @@ import { deleteConfirmation } from "../../../../helper/deleteConfirmation";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import Loader from "../../SharedLayouts/Loader";
 
 const UserTable = ({
   allUsers,
@@ -90,11 +91,11 @@ const UserTable = ({
     },
     {
       field: "userName",
-      headerName: "Full Name",
+      headerName: "User Name",
     },
     {
       field: "email",
-      headerName: "User Email",
+      headerName: "Email",
     },
     {
       field: "roleName",
@@ -137,6 +138,7 @@ const UserTable = ({
         <div className="d-flex gap-1 justify-content-center">
           <button
             onClick={() => userUpdateHandler(row)}
+            title="User Update"
             className="btn btn-primary shadow btn-xs sharp me-1"
           >
             <i className="fas fa-pencil-alt"></i>
@@ -144,6 +146,7 @@ const UserTable = ({
           <button
             onClick={() => passwordResetHandler(row?.id, row?.userName)}
             className="btn btn-warning shadow btn-xs sharp me-1"
+            title="Password Reset"
           >
             <i className="fas fa-key"></i>
           </button>
@@ -152,6 +155,7 @@ const UserTable = ({
           ) : (
             <button
               className="btn btn-danger shadow btn-xs sharp"
+              title="User Delete"
               onClick={() => {
                 userDeleteHandler(row?.id);
               }}

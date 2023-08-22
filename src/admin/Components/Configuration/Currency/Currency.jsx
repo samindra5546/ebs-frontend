@@ -109,6 +109,7 @@ const Currency = () => {
     setValue,
     setFocus,
     reset,
+    clearErrors,
     formState: { errors },
   } = useForm({
     mode: "all",
@@ -124,6 +125,7 @@ const Currency = () => {
   };
 
   const setFormData = (data) => {
+    reset();
     Object.entries(data).forEach(([key, value]) => {
       setValue(key, value);
     });
@@ -309,7 +311,7 @@ const Currency = () => {
                               htmlFor="isActive"
                               className="form-check-label"
                             >
-                              Is Active
+                              Active
                             </label>
                           </div>
                           {errors && (
