@@ -104,3 +104,25 @@
     }
   }
 }
+
+.modal-ticket-container-body {
+  min-height: 70vh;
+
+  .modal-eticket-container {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .nav-item {
+    > a {
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+
+      > i {
+        font-size: 12px;
+        margin-right: 10px;
+      }
+    }
+  }
+}

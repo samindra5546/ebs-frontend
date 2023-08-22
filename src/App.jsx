@@ -24,6 +24,7 @@ import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
 import TicketCopy from "./admin/Pages/Reports/TicketCopy";
 import TicketInvoice from "./admin/Pages/Reports/TicketInvoice";
+import { onProduction } from "./helper/API";
 
 const VoidTickets = lazy(() =>
   import("./admin/Components/BookingAndTicket/VoidTickets/VoidTickets")
@@ -425,7 +426,7 @@ const MainApp = () => {
           ],
         },
       ],
-      errorElement: <Error404 />,
+      errorElement: onProduction && <Error404 />,
     },
   ]);
 
