@@ -156,9 +156,11 @@ const SupplierType = lazy(() =>
   import("./admin/Components/Configuration/SupplierType/SupplierTypes")
 );
 
-const CheapestFlight = lazy(() => 
-    import("./admin/Components/PromotionalActivities/CheapestFlight/CheapestFlight")
-)
+const CheapestFlight = lazy(() =>
+  import(
+    "./admin/Components/PromotionalActivities/CheapestFlight/CheapestFlight"
+  )
+);
 
 const MainApp = () => {
   // const { user_loading } = useUser();
@@ -347,10 +349,13 @@ const MainApp = () => {
               element: <AllTicketsTable />,
             },
             {
-              path: "invoice-registry",
+              path: "invoice-registry/:bookingId",
               element: <InvoiceRegistry />,
             },
-            { path: "auto-issued-tickets", element: <AutoIssuedTickets /> },
+            {
+              path: "auto-issued-tickets",
+              element: <AutoIssuedTickets />,
+            },
             {
               path: "ticket-invoice-report",
               element: <TicketInvoice />,
@@ -363,7 +368,6 @@ const MainApp = () => {
               path: "auto-issued-tickets",
               element: <AutoIssuedTickets />,
             },
-
             {
               path: "cancelled-tickets",
               element: <CancelledTickets />,
@@ -414,7 +418,7 @@ const MainApp = () => {
             },
             {
               path: "cheapest-flight",
-              element: <CheapestFlight />
+              element: <CheapestFlight />,
             },
             {
               path: "*",
