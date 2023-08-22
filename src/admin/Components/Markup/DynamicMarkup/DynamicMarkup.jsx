@@ -103,9 +103,21 @@ const dynamicMarkupSchema = yup.object().shape({
         : schema.notRequired()
     ),
   markupType: yup.string().oneOf(["F", "P"], "Markup type is required"),
-  markupValue: yup.number().typeError("Markup Value is required"),
+  // markupValue: yup.number().typeError("Markup Value is required"),
+  markupValue: yup
+    .string()
+    .matches(
+      /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+      "Enter number in minimum decimal 2 digit and maximum 16 digit"
+    ),
   discountType: yup.string().oneOf(["F", "P"], "Discount type is required"),
-  discountValue: yup.number().typeError("Discount Value is required"),
+  // discountValue: yup.number().typeError("Discount Value is required"),
+  discountValue: yup
+    .string()
+    .matches(
+      /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+      "Enter number in minimum decimal 2 digit and maximum 16 digit"
+    ),
   validFrom: yup
     .date()
     .typeError("Valid from date must be a valid date")

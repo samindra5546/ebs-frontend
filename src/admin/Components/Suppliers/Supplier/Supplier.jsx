@@ -533,7 +533,7 @@ const Supplier = () => {
                               htmlFor="isActive"
                               className="form-check-label"
                             >
-                              Is Active
+                              Active
                             </label>
                           </div>
                           {errors && (

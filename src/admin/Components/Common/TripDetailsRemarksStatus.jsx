@@ -95,7 +95,7 @@ const TripDetailsRemarksStatus = ({ control }) => {
                 )}
               />
               <label className="form-check-label" htmlFor="isActive">
-                Is Active
+                Active
               </label>
             </div>
           </div>
