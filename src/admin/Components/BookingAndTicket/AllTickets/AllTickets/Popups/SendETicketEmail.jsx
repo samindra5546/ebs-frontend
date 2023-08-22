@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import html2pdf from "html3pdf";
+import html2pdf from "html2pdf.js";
 import { useRef, useState } from "react";
 import { Modal } from "react-bootstrap";
 import globalAxiosInstance from "../../../../../../helper/axiosInterceptor";
@@ -28,41 +28,27 @@ const SendETicketEmail = ({
     }
   );
 
-  // letter page size
-  let pageHeight = 1100;
-  let pageWidth = 850;
-
   const handleDownloadPdf = async () => {
     setIsMailSending(true);
     const element = printRef.current;
-    let opt = {
-      margin: [0, -0.08],
+    const pdfOptions = {
+      margin: [20, 0],
       filename: `E-Ticket Invoice for Booking ${ticketData?.bookingId}`,
       image: { type: "jpeg", quality: 0.98 },
-      html2canvas: {
-        scrollX: 0,
-        scrollY: 0,
-        quality: 3,
-        scale: 2,
+      html2canvas: { scale: 1, letterRendering: true },
+      jsPDF: { unit: "pt", format: "a4", orientation: "portrait" },
+      pagebreak: {
+        avoid: ".break-avoid",
       },
-      jsPDF: {
-        unit: "pt",
-        format: [pageHeight, pageWidth],
-        orientation: "portrait",
-      },
-      pagebreak: { mode: ["avoid-all", "css", "legacy"] },
     };
 
     // New Promise-based usage:
     const pdf = await html2pdf()
-      .set(opt)
+      .set(pdfOptions)
       .from(element)
       .outputPdf("datauristring");
 
-    const pdfBase64String = pdf.replace(
-      /^data:application\/pdf;filename=generated.pdf;base64,/,
-      ""
-    );
+    const pdfBase64String = pdf.replace(/^data:application\/pdf;base64,/, "");
 
     emailEticketMutation({
       bookingId: 8,

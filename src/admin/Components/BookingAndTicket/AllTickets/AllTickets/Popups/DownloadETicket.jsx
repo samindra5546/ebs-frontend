@@ -1,4 +1,4 @@
-import html2pdf from "html3pdf";
+import html2pdf from "html2pdf.js";
 import { useRef, useState } from "react";
 import { Modal } from "react-bootstrap";
 import { useReactToPrint } from "react-to-print";
@@ -16,33 +16,26 @@ const DownloadETicket = ({
     content: () => printRef?.current,
   });
 
-  // letter page size
-  let pageHeight = 1100;
-  let pageWidth = 850;
-
   const handleDownloadPdf = async () => {
     setIsDownloading(true);
     const element = printRef.current;
-    let opt = {
-      margin: [0, -0.08],
+    const pdfOptions = {
+      margin: [20, 0],
       filename: `E-Ticket Invoice for Booking ${ticketData?.bookingId}`,
-      image: { type: "jpeg", quality: 1 },
-      html2canvas: {
-        scrollX: 0,
-        scrollY: 0,
-        quality: 3,
-        scale: 2,
-      },
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: { scale: 1, letterRendering: true },
       jsPDF: {
         unit: "pt",
-        format: [pageHeight, pageWidth],
+        format: "a4",
         orientation: "portrait",
       },
-      pagebreak: { mode: "css", avoid: "div" },
+      pagebreak: {
+        avoid: ".break-avoid",
+      },
     };
 
     // New Promise-based usage:
-    await html2pdf().set(opt).from(element).toPdf().save();
+    await html2pdf().set(pdfOptions).from(element).toPdf().save();
 
     setIsDownloading(false);
   };
