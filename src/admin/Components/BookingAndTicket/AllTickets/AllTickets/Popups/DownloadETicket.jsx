@@ -16,6 +16,10 @@ const DownloadETicket = ({
     content: () => printRef?.current,
   });
 
+  // letter page size
+  let pageHeight = 1100;
+  let pageWidth = 850;
+
   const handleDownloadPdf = async () => {
     setIsDownloading(true);
     const element = printRef.current;
@@ -23,8 +27,17 @@ const DownloadETicket = ({
       margin: [0, -0.08],
       filename: `E-Ticket Invoice for Booking ${ticketData?.bookingId}`,
       image: { type: "jpeg", quality: 1 },
-      html2canvas: { scale: 4 },
-      jsPDF: { format: "a4", orientation: "portrait" },
+      html2canvas: {
+        scrollX: 0,
+        scrollY: 0,
+        quality: 3,
+        scale: 2,
+      },
+      jsPDF: {
+        unit: "pt",
+        format: [pageHeight, pageWidth],
+        orientation: "portrait",
+      },
       pagebreak: { mode: "css", avoid: "div" },
     };
 

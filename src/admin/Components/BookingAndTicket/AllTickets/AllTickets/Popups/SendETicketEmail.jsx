@@ -28,6 +28,10 @@ const SendETicketEmail = ({
     }
   );
 
+  // letter page size
+  let pageHeight = 1100;
+  let pageWidth = 850;
+
   const handleDownloadPdf = async () => {
     setIsMailSending(true);
     const element = printRef.current;
@@ -35,8 +39,17 @@ const SendETicketEmail = ({
       margin: [0, -0.08],
       filename: `E-Ticket Invoice for Booking ${ticketData?.bookingId}`,
       image: { type: "jpeg", quality: 0.98 },
-      html2canvas: { scale: 1 },
-      jsPDF: { unit: "in", format: "a4", orientation: "portrait" },
+      html2canvas: {
+        scrollX: 0,
+        scrollY: 0,
+        quality: 3,
+        scale: 2,
+      },
+      jsPDF: {
+        unit: "pt",
+        format: [pageHeight, pageWidth],
+        orientation: "portrait",
+      },
       pagebreak: { mode: ["avoid-all", "css", "legacy"] },
     };
 
