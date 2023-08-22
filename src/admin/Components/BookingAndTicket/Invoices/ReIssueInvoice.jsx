@@ -1,22 +1,74 @@
+import { useMutation } from "@tanstack/react-query";
 import React, { useEffect, useState } from "react";
+import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 
-const ReIssueInvoice = () => {
+const ReIssueInvoice = ({ data }) => {
+  console.log(data);
   const [baseFare, setBaseFare] = useState(0);
   const [tax, setTax] = useState(0);
   const [penalty, setPenalty] = useState(0);
   const [serviceCharge, setServiceCharge] = useState(0);
   const [newTicketPrice, setNewTicketPrice] = useState(0);
   const [grandTotal, setGrandTotal] = useState(0);
-  const [reIssueFee, setReIssueFee] = useState(11000);
   const [othersCharge, setOthersCharge] = useState(0);
+  const [remarks, setRemarks] = useState("");
+  const [adjustmentFee, setAdjustmentFee] = useState(0);
 
   useEffect(() => {
     setNewTicketPrice(baseFare + tax);
   }, [baseFare, tax]);
 
   useEffect(() => {
-    setGrandTotal(penalty + serviceCharge + reIssueFee + othersCharge);
-  }, [penalty, serviceCharge, reIssueFee, othersCharge]);
+    setAdjustmentFee(
+      isNaN(newTicketPrice - data?.websitePrice)
+        ? 0
+        : newTicketPrice - data?.websitePrice
+    );
+  }, [newTicketPrice, data?.websitePrice]);
+
+  useEffect(() => {
+    setGrandTotal(
+      isNaN(penalty + serviceCharge + adjustmentFee + othersCharge)
+        ? 0
+        : penalty + serviceCharge + adjustmentFee + othersCharge
+    );
+  }, [penalty, serviceCharge, adjustmentFee, othersCharge]);
+
+  // refundinvoice create mutation
+  const { mutate: reIssueInvoiceAddMutate, isLoading: refundLoading } =
+    useMutation(
+      (payload) =>
+        globalAxiosInstance.post("/api/AllTicket/AddReissueInvoice", payload),
+      {
+        onSuccess: (response) => {
+          notifySuccess(response.data.message);
+        },
+        onError: handleOnErrorValidationMessage,
+      }
+    );
+
+  const onSubmit = () => {
+    if (
+      baseFare < 0 ||
+      tax < 0 ||
+      serviceCharge < 0 ||
+      othersCharge < 0 ||
+      penalty < 0
+    ) {
+      return notifyError("Charge amount can't be negative");
+    }
+    reIssueInvoiceAddMutate({
+      bookingId: parseInt(data?.bookingId),
+      newBasePrice: baseFare,
+      newTax: tax,
+      airlineCharge: penalty,
+      serviceCharge: serviceCharge,
+      otherCharge: othersCharge,
+      remarks: remarks,
+    });
+  };
 
   return (
     <div className="table-responsive my-5">
@@ -36,10 +88,10 @@ const ReIssueInvoice = () => {
           <tr>
             <td>Previous Ticket Price</td>
             <td className="text-center">Booking ID - FST3323</td>
-            <td className="text-center">12000</td>
-            <td className="text-center">3000</td>
-            <td className="text-center">15000</td>
-            <td className="text-center">15500</td>
+            <td className="text-center">{data?.baseFare}</td>
+            <td className="text-center">{data?.tax}</td>
+            <td className="text-center">{data?.supplierPrice}</td>
+            <td className="text-center">{data?.websitePrice}</td>
             <td></td>
           </tr>
           <tr>
@@ -50,6 +102,7 @@ const ReIssueInvoice = () => {
                 className="form-control text-center table-input"
                 type="number"
                 value={baseFare}
+                min={0}
                 onChange={(e) =>
                   setBaseFare(
                     isNaN(parseInt(e.target.value))
@@ -64,6 +117,7 @@ const ReIssueInvoice = () => {
                 className="form-control text-center table-input"
                 type="number"
                 value={tax}
+                min={0}
                 onChange={(e) =>
                   setTax(
                     isNaN(parseInt(e.target.value))
@@ -73,14 +127,20 @@ const ReIssueInvoice = () => {
                 }
               />
             </td>
-            <td className="text-center">{newTicketPrice}</td>
-            <td className="text-center">26500</td>
+            <td className="text-center">
+              {newTicketPrice < 0 ? 0 : newTicketPrice}
+            </td>
+            <td className="text-center">
+              {newTicketPrice < 0 ? 0 : newTicketPrice}
+            </td>
             <td></td>
           </tr>
           <tr>
             <td>Price Adjustment For Re-issue</td>
             <td colSpan={5}></td>
-            <td className="text-center">11000</td>
+            <td className="text-center">
+              {adjustmentFee < 0 ? 0 : adjustmentFee}
+            </td>
           </tr>
           <tr>
             <td>Re-issue Penalty</td>
@@ -89,6 +149,7 @@ const ReIssueInvoice = () => {
               <input
                 className="form-control text-center table-input"
                 type="number"
+                min={0}
                 value={penalty}
                 onChange={(e) =>
                   setPenalty(
@@ -108,6 +169,7 @@ const ReIssueInvoice = () => {
                 className="form-control text-center table-input"
                 type="number"
                 value={serviceCharge}
+                min={0}
                 onChange={(e) =>
                   setServiceCharge(
                     isNaN(parseInt(e.target.value))
@@ -121,7 +183,12 @@ const ReIssueInvoice = () => {
           <tr>
             <td>Others Charge</td>
             <td colSpan={4}>
-              <input className="form-control rounded-0 h-25" type="text" />
+              <input
+                className="form-control rounded-0 table-input"
+                type="text"
+                onChange={(e) => setRemarks(e.target.value)}
+                placeholder="Provide charge information"
+              />
             </td>
             <td></td>
             <td>
@@ -129,6 +196,7 @@ const ReIssueInvoice = () => {
                 className="form-control text-center table-input"
                 type="number"
                 value={othersCharge}
+                min={0}
                 onChange={(e) =>
                   setOthersCharge(
                     isNaN(parseInt(e.target.value))
@@ -142,12 +210,14 @@ const ReIssueInvoice = () => {
           <tr>
             <td colSpan={5}></td>
             <td className="text-center">Grand Total</td>
-            <td className="text-center">{grandTotal}</td>
+            <td className="text-center">{grandTotal < 0 ? 0 : grandTotal}</td>
           </tr>
         </tbody>
       </table>
       <div className="text-end me-4">
-        <button className="btn btn-primary">Save</button>
+        <button className="btn btn-primary" onClick={() => onSubmit()}>
+          {refundLoading ? "Saving..." : "Save"}
+        </button>
       </div>
     </div>
   );

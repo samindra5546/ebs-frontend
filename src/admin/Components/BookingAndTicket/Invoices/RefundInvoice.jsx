@@ -1,15 +1,55 @@
+import { useMutation } from "@tanstack/react-query";
 import React, { useState, useEffect } from "react";
+import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 
-const RefundInvoice = () => {
+const RefundInvoice = ({ data }) => {
+  console.log(data, "RefundInvoice");
   const [penalty, setPenalty] = useState(0);
   const [serviceCharge, setServiceCharge] = useState(0);
   const [grandTotal, setGrandTotal] = useState(0);
-  const [ticketPrice, setTicketPrice] = useState(15500);
+  const [ticketPrice, setTicketPrice] = useState(0);
   const [othersCharge, setOthersCharge] = useState(0);
+  const [remarks, setRemarks] = useState("");
 
   useEffect(() => {
-    setGrandTotal(penalty + serviceCharge + ticketPrice + othersCharge);
+    setTicketPrice(data?.totalSellingPrice);
+  }, [ticketPrice]);
+
+  useEffect(() => {
+    setGrandTotal(
+      isNaN(ticketPrice - penalty - serviceCharge - othersCharge)
+        ? 0
+        : ticketPrice - penalty - serviceCharge - othersCharge
+    );
   }, [penalty, serviceCharge, ticketPrice, othersCharge]);
+
+  // refundinvoice create mutation
+  const { mutate: refundInvoiceAddMutate, isLoading: refundLoading } =
+    useMutation(
+      (payload) =>
+        globalAxiosInstance.post("/api/AllTicket/AddCancelledInvoice", payload),
+      {
+        onSuccess: (response) => {
+          notifySuccess(response.data.message);
+        },
+        onError: handleOnErrorValidationMessage,
+      }
+    );
+
+  const onSubmit = () => {
+    if (serviceCharge < 0 || othersCharge < 0 || penalty < 0) {
+      return notifyError("Charge amount can't be negative");
+    }
+    refundInvoiceAddMutate({
+      bookingId: parseInt(data?.bookingId),
+      airlineCharge: data.name,
+      serviceCharge: serviceCharge,
+      otherCharge: othersCharge,
+      remarks: remarks,
+    });
+  };
 
   return (
     <div className="table-responsive my-5">
@@ -27,7 +67,7 @@ const RefundInvoice = () => {
             <td>Original Ticket Price</td>
             <td className="text-center">Booking ID - FST3323</td>
             <td></td>
-            <td className="text-center">15500</td>
+            <td className="text-center">{data?.totalSellingPrice}</td>
           </tr>
           <tr>
             <td>Refund Penalty</td>
@@ -38,6 +78,7 @@ const RefundInvoice = () => {
                 className="form-control text-center table-input"
                 type="number"
                 value={penalty}
+                min={0}
                 onChange={(e) =>
                   setPenalty(
                     isNaN(parseInt(e.target.value))
@@ -56,6 +97,7 @@ const RefundInvoice = () => {
               <input
                 className="form-control text-center table-input"
                 type="number"
+                min={0}
                 value={serviceCharge}
                 onChange={(e) =>
                   setServiceCharge(
@@ -70,13 +112,19 @@ const RefundInvoice = () => {
           <tr>
             <td>Others Charge</td>
             <td>
-              <input className="form-control rounded-0 h-25" type="text" />
+              <input
+                className="form-control rounded-0 table-input"
+                onChange={(e) => setRemarks(e.target.value)}
+                type="text"
+                placeholder="Provide charge information"
+              />
             </td>
             <td></td>
             <td>
               <input
                 className="form-control text-center table-input"
                 type="number"
+                min={0}
                 value={othersCharge}
                 onChange={(e) =>
                   setOthersCharge(
@@ -92,12 +140,14 @@ const RefundInvoice = () => {
             <td></td>
             <td></td>
             <td className="text-center">Grand Total</td>
-            <td className="text-center">{grandTotal}</td>
+            <td className="text-center">{grandTotal < 0 ? 0 : grandTotal}</td>
           </tr>
         </tbody>
       </table>
       <div className="text-end me-3">
-        <button className="btn btn-primary">Save</button>
+        <button className="btn btn-primary" onClick={() => onSubmit()}>
+          {refundLoading ? "Saving..." : "Save"}
+        </button>
       </div>
     </div>
   );

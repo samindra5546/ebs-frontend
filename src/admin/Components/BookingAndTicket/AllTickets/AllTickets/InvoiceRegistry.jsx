@@ -72,27 +72,21 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
   const {
     data: { data: reIssueInvoice = {} } = {},
     isLoading: reIssueInvoiceLoading,
-  } = useQuery(
-    [`/api/AllTicket/GetInvoiceInfoForReissue?bookingId=${bookingId}`],
-    {
-      enabled: !!bookingId,
-      onError: (err) => {
-        notifyError(err?.response?.data?.message);
-      },
-    }
-  );
+  } = useQuery([`/api/AllTicket/GetInvoiceInfoForReissue/${bookingId}`], {
+    enabled: !!bookingId,
+    onError: (err) => {
+      notifyError(err?.response?.data?.message);
+    },
+  });
   const {
     data: { data: refundInvoice = {} } = {},
     isLoading: refundInvoiceLoading,
-  } = useQuery(
-    [`/api/AllTicket/GetInvoiceInfoForCancel?bookingId=${bookingId}`],
-    {
-      enabled: !!bookingId,
-      onError: (err) => {
-        notifyError(err?.response?.data?.message);
-      },
-    }
-  );
+  } = useQuery([`/api/AllTicket/GetInvoiceInfoForCancel/${bookingId}`], {
+    enabled: !!bookingId,
+    onError: (err) => {
+      notifyError(err?.response?.data?.message);
+    },
+  });
 
   const onSubmit = (data) => {
     setInvoiceType(parseInt(data.invoiceType));
@@ -154,8 +148,8 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
               </div>
             </div>
           </form>
-          {invoiceType === 1 && <ReIssueInvoice />}
-          {invoiceType === 2 && <RefundInvoice />}
+          {invoiceType === 1 && <ReIssueInvoice data={reIssueInvoice} />}
+          {invoiceType === 2 && <RefundInvoice data={refundInvoice} />}
         </Modal.Body>
       </Modal>
       <div className="col-lg-12">
