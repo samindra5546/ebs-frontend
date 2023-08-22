@@ -25,6 +25,7 @@ import Overview from "./admin/Pages/Overview/Overview";
 import TicketCopy from "./admin/Pages/Reports/TicketCopy";
 import TicketInvoice from "./admin/Pages/Reports/TicketInvoice";
 import RefundCreditNote from "./admin/Pages/Reports/RefundCreditNote";
+import ReissueInvoice from "./admin/Pages/Reports/ReissueInvoice";
 
 const VoidTickets = lazy(() =>
   import("./admin/Components/BookingAndTicket/VoidTickets/VoidTickets")
@@ -157,9 +158,11 @@ const SupplierType = lazy(() =>
   import("./admin/Components/Configuration/SupplierType/SupplierTypes")
 );
 
-const CheapestFlight = lazy(() => 
-    import("./admin/Components/PromotionalActivities/CheapestFlight/CheapestFlight")
-)
+const CheapestFlight = lazy(() =>
+  import(
+    "./admin/Components/PromotionalActivities/CheapestFlight/CheapestFlight"
+  )
+);
 
 const MainApp = () => {
   // const { user_loading } = useUser();
@@ -365,6 +368,10 @@ const MainApp = () => {
               element: <RefundCreditNote />,
             },
             {
+              path: "reissue-invoice-report",
+              element: <ReissueInvoice />,
+            },
+            {
               path: "auto-issued-tickets",
               element: <AutoIssuedTickets />,
             },
@@ -419,7 +426,7 @@ const MainApp = () => {
             },
             {
               path: "cheapest-flight",
-              element: <CheapestFlight />
+              element: <CheapestFlight />,
             },
             {
               path: "*",
