@@ -1,16 +1,15 @@
 import React, { useState, useEffect } from "react";
 
 const RefundInvoice = () => {
-  const [baseFare, setBaseFare] = useState(0);
-  const [tax, setTax] = useState(0);
   const [penalty, setPenalty] = useState(0);
   const [serviceCharge, setServiceCharge] = useState(0);
   const [grandTotal, setGrandTotal] = useState(0);
-  const [ticketPrice, setTicketPrice] = useState(-15500);
+  const [ticketPrice, setTicketPrice] = useState(15500);
+  const [othersCharge, setOthersCharge] = useState(0);
 
   useEffect(() => {
-    setGrandTotal(penalty + serviceCharge + ticketPrice);
-  }, [penalty, serviceCharge, ticketPrice]);
+    setGrandTotal(penalty + serviceCharge + ticketPrice + othersCharge);
+  }, [penalty, serviceCharge, ticketPrice, othersCharge]);
 
   return (
     <div className="table-responsive my-5">
@@ -28,7 +27,7 @@ const RefundInvoice = () => {
             <td>Original Ticket Price</td>
             <td className="text-center">Booking ID - FST3323</td>
             <td></td>
-            <td className="text-center">-15500</td>
+            <td className="text-center">15500</td>
           </tr>
           <tr>
             <td>Refund Penalty</td>
@@ -60,6 +59,27 @@ const RefundInvoice = () => {
                 value={serviceCharge}
                 onChange={(e) =>
                   setServiceCharge(
+                    isNaN(parseInt(e.target.value))
+                      ? 0
+                      : parseInt(e.target.value)
+                  )
+                }
+              />
+            </td>
+          </tr>
+          <tr>
+            <td>Others Charge</td>
+            <td>
+              <input className="form-control rounded-0 h-25" type="text" />
+            </td>
+            <td></td>
+            <td>
+              <input
+                className="form-control text-center table-input"
+                type="number"
+                value={othersCharge}
+                onChange={(e) =>
+                  setOthersCharge(
                     isNaN(parseInt(e.target.value))
                       ? 0
                       : parseInt(e.target.value)

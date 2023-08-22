@@ -6,7 +6,7 @@ import Tab from "react-bootstrap/Tab";
 import Tabs from "react-bootstrap/Tabs";
 import { useForm } from "react-hook-form";
 import { AiFillMail, AiFillPrinter } from "react-icons/ai";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import useUrlPagination from "../../../../../hooks/useUrlPagination";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
@@ -16,6 +16,7 @@ import RefundInvoice from "../../Invoices/RefundInvoice";
 import DownloadETicket from "./Popups/DownloadETicket";
 import EditETicket from "./Popups/EditETicket";
 import TicketDetails from "./TicketDetails";
+import { notifyError } from "../../../SharedLayouts/Toaster";
 
 const allInvoices = {
   data: {
@@ -57,6 +58,8 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
   const [invoiceType, setInvoiceType] = useState(null);
   const [eTicketDownloadPreview, setETicketDownloadPreview] = useState(false);
   const [eTicketEditModal, setETicketEditModal] = useState(false);
+  const { bookingId } = useParams();
+  console.log(bookingId);
 
   const { data: { data: bookingTicketReport = {} } = {} } = useQuery([
     "/api/AllTicket/GetETicketReportInformation/8",
@@ -65,6 +68,31 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
   const { data: { data: passengerInfo = [] } = {} } = useQuery([
     "/api/AllTicket/GetPassengerInfoETicket?id=8",
   ]);
+
+  const {
+    data: { data: reIssueInvoice = {} } = {},
+    isLoading: reIssueInvoiceLoading,
+  } = useQuery(
+    [`/api/AllTicket/GetInvoiceInfoForReissue?bookingId=${bookingId}`],
+    {
+      enabled: !!bookingId,
+      onError: (err) => {
+        notifyError(err?.response?.data?.message);
+      },
+    }
+  );
+  const {
+    data: { data: refundInvoice = {} } = {},
+    isLoading: refundInvoiceLoading,
+  } = useQuery(
+    [`/api/AllTicket/GetInvoiceInfoForCancel?bookingId=${bookingId}`],
+    {
+      enabled: !!bookingId,
+      onError: (err) => {
+        notifyError(err?.response?.data?.message);
+      },
+    }
+  );
 
   const onSubmit = (data) => {
     setInvoiceType(parseInt(data.invoiceType));

@@ -8,14 +8,15 @@ const ReIssueInvoice = () => {
   const [newTicketPrice, setNewTicketPrice] = useState(0);
   const [grandTotal, setGrandTotal] = useState(0);
   const [reIssueFee, setReIssueFee] = useState(11000);
+  const [othersCharge, setOthersCharge] = useState(0);
 
   useEffect(() => {
     setNewTicketPrice(baseFare + tax);
   }, [baseFare, tax]);
 
   useEffect(() => {
-    setGrandTotal(penalty + serviceCharge + reIssueFee);
-  }, [penalty, serviceCharge, reIssueFee]);
+    setGrandTotal(penalty + serviceCharge + reIssueFee + othersCharge);
+  }, [penalty, serviceCharge, reIssueFee, othersCharge]);
 
   return (
     <div className="table-responsive my-5">
@@ -109,6 +110,27 @@ const ReIssueInvoice = () => {
                 value={serviceCharge}
                 onChange={(e) =>
                   setServiceCharge(
+                    isNaN(parseInt(e.target.value))
+                      ? 0
+                      : parseInt(e.target.value)
+                  )
+                }
+              />
+            </td>
+          </tr>
+          <tr>
+            <td>Others Charge</td>
+            <td colSpan={4}>
+              <input className="form-control rounded-0 h-25" type="text" />
+            </td>
+            <td></td>
+            <td>
+              <input
+                className="form-control text-center table-input"
+                type="number"
+                value={othersCharge}
+                onChange={(e) =>
+                  setOthersCharge(
                     isNaN(parseInt(e.target.value))
                       ? 0
                       : parseInt(e.target.value)

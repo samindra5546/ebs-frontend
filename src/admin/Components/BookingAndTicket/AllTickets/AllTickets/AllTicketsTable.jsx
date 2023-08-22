@@ -68,8 +68,8 @@ const AllTicketsTable = () => {
       renderCell: ({ value }) => {
         return (
           <>
-            {moment(value).format("DD-MM-YYYY")} <br />
-            {moment(value).format("HH:mm")}
+            {value && moment(value).format("DD-MM-YYYY")} <br />
+            {value && moment(value).format("HH:mm")}
           </>
         );
       },
@@ -166,9 +166,12 @@ const AllTicketsTable = () => {
     {
       field: "action",
       headerName: "Action",
-      renderCell: () => {
+      renderCell: ({ row }) => {
         return (
-          <Link to={"/invoice-registry"} title="View Details">
+          <Link
+            to={`/invoice-registry/${row?.id}`}
+            title="View Details"
+          >
             <AiFillEye className="text-primary fs-3" />
           </Link>
         );

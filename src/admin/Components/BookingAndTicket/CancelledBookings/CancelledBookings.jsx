@@ -54,8 +54,8 @@ const columns = [
     renderCell: ({ value }) => {
       return (
         <p className="m-0">
-          {moment(value).format("DD-MM-YYYY")} <br />
-          {moment(value).format("HH:mm")}
+          {value && moment(value).format("DD-MM-YYYY")} <br />
+          {value && moment(value).format("HH:mm")}
         </p>
       );
     },
