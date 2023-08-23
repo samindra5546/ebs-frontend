@@ -18,6 +18,7 @@ import DownloadETicket from "./Popups/DownloadETicket";
 import DownloadInvoice from "./Popups/DownloadInvoice";
 import EditETicket from "./Popups/EditETicket";
 import SendETicketEmail from "./Popups/SendETicketEmail";
+import SendInvoiceEmail from "./Popups/SendInvoiceEmail";
 import TicketDetails from "./TicketDetails";
 
 const allInvoices = {
@@ -62,6 +63,7 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
   const [eTicketEmailPreview, setETicketEmailPreview] = useState(false);
   const [eTicketEditModal, setETicketEditModal] = useState(false);
   const [invoiceForDownload, setInvoiceForDownload] = useState(null);
+  const [invoiceForEmail, setInvoiceForEmail] = useState(null);
   const { bookingId } = useParams();
   // console.log(bookingId);
 
@@ -274,7 +276,11 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
                               >
                                 <AiFillPrinter className="cusotom-icon" />
                               </button>
-                              <button className="btn p-0" title="Mail Invoice">
+                              <button
+                                className="btn p-0"
+                                title="Mail Invoice"
+                                onClick={() => setInvoiceForEmail(item)}
+                              >
                                 <AiFillMail className="cusotom-icon" />
                               </button>
                             </td>
@@ -345,6 +351,15 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
           open={!!invoiceForDownload}
           handleClose={() => setInvoiceForDownload(null)}
           invoiceData={invoiceForDownload}
+        />
+      )}
+
+      {/* Email Invoice Confirm Modal */}
+      {!!invoiceForEmail && (
+        <SendInvoiceEmail
+          open={!!invoiceForEmail}
+          handleClose={() => setInvoiceForEmail(null)}
+          invoiceData={invoiceForEmail}
         />
       )}
     </>
