@@ -352,10 +352,13 @@ const MainApp = () => {
               element: <AllTicketsTable />,
             },
             {
-              path: "invoice-registry",
+              path: "invoice-registry/:bookingId",
               element: <InvoiceRegistry />,
             },
-            { path: "auto-issued-tickets", element: <AutoIssuedTickets /> },
+            {
+              path: "auto-issued-tickets",
+              element: <AutoIssuedTickets />,
+            },
             {
               path: "ticket-invoice-report",
               element: <TicketInvoice />,
@@ -376,7 +379,6 @@ const MainApp = () => {
               path: "auto-issued-tickets",
               element: <AutoIssuedTickets />,
             },
-
             {
               path: "cancelled-tickets",
               element: <CancelledTickets />,

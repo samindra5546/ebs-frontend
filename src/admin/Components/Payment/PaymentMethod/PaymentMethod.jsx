@@ -48,9 +48,14 @@ const PaymentMethod = () => {
         .max(200, "Payment method name can not be more than 200 characters"),
       channel: yup
         .string()
-        .trim()
-        .required("Channel is required")
-        .max(10, "Channel can not be more than 10 characters"),
+        .test("channel", "Channel number must be greater then 0 ", (value) => {
+          return parseInt(value) > 0;
+        })
+        .matches(
+          /^(?!0\d)\d{1,3}$/,
+          "Maximum number limit 3 digit and no decimal number"
+        )
+        .required("Channel number required"),
       isCard: yup.string().trim().required("Is Card is required"),
       logo: yup
         .mixed()
@@ -75,9 +80,14 @@ const PaymentMethod = () => {
         .max(200, "Payment method name can not be more than 200 characters"),
       channel: yup
         .string()
-        .trim()
-        .required("Channel is required")
-        .max(10, "Channel can not be more than 10 characters"),
+        .test("channel", "Channel number must be greater then 0 ", (value) => {
+          return parseInt(value) > 0;
+        })
+        .matches(
+          /^(?!0\d)\d{1,3}$/,
+          "Maximum number limit 3 digit and no decimal number"
+        )
+        .required("Channel number required"),
       isCard: yup.string().trim().required("Is Card is required"),
       logo: yup.lazy((value) => {
         if (typeof value === "object") {
@@ -285,7 +295,7 @@ const PaymentMethod = () => {
                               className="form-check-label"
                               htmlFor="isCard"
                             >
-                              Is Card
+                              Yes
                             </label>
                             {errors && (
                               <p className="text-danger m-0">
@@ -316,7 +326,7 @@ const PaymentMethod = () => {
                               className="form-check-label"
                               htmlFor="isActive"
                             >
-                              Is Active
+                              Active
                             </label>
                             {errors && (
                               <p className="text-danger m-0">
