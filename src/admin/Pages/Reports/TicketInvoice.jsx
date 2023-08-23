@@ -1,12 +1,14 @@
-import React from "react";
+import { forwardRef } from "react";
 import { FaAvianex } from "react-icons/fa";
-import HeaderInfo from "../../Components/Reports/HeaderInfo";
 import CustomButton from "../../Components/Reports/CustomButton";
 import CustomerInfo from "../../Components/Reports/CustomerInfo";
+import HeaderInfo from "../../Components/Reports/HeaderInfo";
 
-const TicketInvoice = () => {
+const TicketInvoice = ({ invoiceData = {} }, ref) => {
+  console.log(invoiceData);
+
   return (
-    <div className="card py-3 ticket-inv-container px-3">
+    <div className="card py-3 ticket-inv-container px-3" ref={ref}>
       <HeaderInfo reportName="Invoice" />
 
       <div className="ticket-dash-line"></div>
@@ -125,4 +127,4 @@ const TicketInvoice = () => {
   );
 };
 
-export default TicketInvoice;
+export default forwardRef(TicketInvoice);
