@@ -1,11 +1,12 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useQuery } from "@tanstack/react-query";
+import html2pdf from "html2pdf.js";
 import { Controller, useForm } from "react-hook-form";
 import Select from "react-select";
 import * as yup from "yup";
 import AppMarkDownEditor from "../../../../Common/FormComponents/AppMarkDownEditor";
 
-const EmailConfigurations = () => {
+const EmailConfigurations = ({ printRef = null }) => {
   //getting notification option data
   const { data: { data: notificationOptionData = [] } = {} } = useQuery([
     "/api/CommonDropdown/DropdownForNotificationData",
@@ -23,8 +24,8 @@ const EmailConfigurations = () => {
   // validation schema
   const validationSchema = yup
     .object({
-      to: yup.mixed().oneOf(emails ?? [], "Emails as to is required"),
-      cc: yup.mixed().oneOf(emails ?? [], "Emails as cc is required"),
+      to: yup.array().min(1, "Select at least one option"),
+      cc: yup.array().min(1, "Select at least one option"),
       subject: yup.string().trim().required("Subject is required"),
       body: yup.string().trim().required("Message is required"),
     })
@@ -33,6 +34,36 @@ const EmailConfigurations = () => {
   const { control, handleSubmit, reset } = useForm({
     resolver: yupResolver(validationSchema),
   });
+
+  const exportPdfToBase64 = async () => {
+    const element = printRef?.current;
+    const pdfOptions = {
+      margin: [20, 0],
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: { scale: 1, letterRendering: true },
+      jsPDF: {
+        unit: "pt",
+        format: "a4",
+        orientation: "portrait",
+      },
+      pagebreak: {
+        avoid: ".break-avoid",
+      },
+    };
+
+    // New Promise-based usage:
+    const pdf = await html2pdf()
+      .set(pdfOptions)
+      .from(element)
+      .outputPdf("datauristring");
+
+    return pdf.replace(/^data:application\/pdf;base64,/, "");
+  };
+
+  const handleEmailSend = async (data) => {
+    console.log("base64", await exportPdfToBase64());
+    console.log("form", data);
+  };
 
   return (
     <div>
@@ -43,7 +74,10 @@ const EmailConfigurations = () => {
         <div className="card-body">
           <div className="form-validation">
             {/* input form section */}
-            <form className="form-valide" onSubmit={handleSubmit(console.log)}>
+            <form
+              className="form-valide"
+              onSubmit={handleSubmit(handleEmailSend)}
+            >
               <div className="row">
                 <div className="col-xl-12">
                   {/* To  input */}
@@ -142,6 +176,7 @@ const EmailConfigurations = () => {
                   <Controller
                     control={control}
                     name="subject"
+                    defaultValue=""
                     render={({ field, fieldState: { error } }) => {
                       return (
                         <div className="form-group mb-3 row">
@@ -157,7 +192,6 @@ const EmailConfigurations = () => {
                               type="text"
                               className="form-control"
                               id="val-subject"
-                              name="subject"
                               placeholder="Enter email subject"
                               maxLength={200}
                               {...field}
@@ -201,7 +235,26 @@ const EmailConfigurations = () => {
                                     key={id}
                                     className="text-primary m-1 inline-block"
                                     role="button"
-                                    onClick={() => console.log(name)}
+                                    onClick={() => {
+                                      const lastTagRegex =
+                                        /<(\w+)[^>]*>([\s\S]*?)<\/\1>/g;
+                                      let match;
+                                      let lastTagEnd = 0;
+
+                                      while (
+                                        (match = lastTagRegex.exec(value))
+                                      ) {
+                                        lastTagEnd =
+                                          match.index + match[0].length;
+                                      }
+
+                                      const modifiedContent = `${value.slice(
+                                        0,
+                                        lastTagEnd
+                                      )}${value.slice(lastTagEnd)}${name}`;
+
+                                      onChange(modifiedContent);
+                                    }}
                                   >
                                     {name},
                                   </span>
@@ -212,6 +265,42 @@ const EmailConfigurations = () => {
                             <AppMarkDownEditor
                               value={value}
                               onChange={onChange}
+                            />
+
+                            {!!error && (
+                              <p className="text-danger m-0">
+                                {error?.message}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    }}
+                  />
+
+                  {/* email attachment input */}
+                  <Controller
+                    control={control}
+                    name="attachment"
+                    render={({
+                      field: { onChange },
+                      fieldState: { error },
+                    }) => {
+                      return (
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-3 col-form-label"
+                            htmlFor="val-attachment"
+                          >
+                            Attachment
+                          </label>
+                          <div className="col-lg-6">
+                            <input
+                              type="file"
+                              className="form-control"
+                              id="val-attachment"
+                              placeholder="Enter email attachment"
+                              onChange={(e) => onChange(e.target.files[0])}
                             />
 
                             {!!error && (
