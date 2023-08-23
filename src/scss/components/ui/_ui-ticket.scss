@@ -81,5 +81,48 @@
   border-radius: 0px !important;
   height: 30px !important;
   padding: 0 5px !important;
-  width: 100px !important;
+  // width: 100px !important;
+}
+
+.passenger-info-edit {
+  table {
+    th,
+    td {
+      padding: 5px;
+    }
+
+    .form-control {
+      height: 30px !important;
+      font-size: 15px !important;
+    }
+
+    .error-message {
+      margin-top: 3px !important;
+      height: 15px;
+      line-height: 0.9;
+      font-size: 13px;
+    }
+  }
+}
+
+.modal-ticket-container-body {
+  min-height: 70vh;
+
+  .modal-eticket-container {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .nav-item {
+    > a {
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+
+      > i {
+        font-size: 12px;
+        margin-right: 10px;
+      }
+    }
+  }
 }

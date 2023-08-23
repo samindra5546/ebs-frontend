@@ -1,5 +1,5 @@
-import html2pdf from "html3pdf";
-import React, { useRef, useState } from "react";
+import html2pdf from "html2pdf.js";
+import { useRef, useState } from "react";
 import { Modal } from "react-bootstrap";
 import { useReactToPrint } from "react-to-print";
 import TicketCopy from "../../../../../Pages/Reports/TicketCopy";
@@ -16,27 +16,27 @@ const DownloadETicket = ({
     content: () => printRef?.current,
   });
 
-  const handleDownloadPdf = async ({ recursion = false }) => {
+  const handleDownloadPdf = async () => {
     setIsDownloading(true);
     const element = printRef.current;
-    let opt = {
-      margin: [0, -0.08],
+    const pdfOptions = {
+      margin: [20, 0],
       filename: `E-Ticket Invoice for Booking ${ticketData?.bookingId}`,
       image: { type: "jpeg", quality: 0.98 },
-      html2canvas: { scale: 1 },
-      jsPDF: { unit: "in", format: "a4", orientation: "portrait" },
-      pagebreak: { mode: ["avoid-all", "css", "legacy"] },
+      html2canvas: { scale: 1, letterRendering: true },
+      jsPDF: {
+        unit: "pt",
+        format: "a4",
+        orientation: "portrait",
+      },
+      pagebreak: {
+        avoid: ".break-avoid",
+      },
     };
 
     // New Promise-based usage:
-    const pdf = html2pdf().set(opt).from(element);
+    await html2pdf().set(pdfOptions).from(element).toPdf().save();
 
-    if (recursion) {
-      pdf.save();
-    } else {
-      handleDownloadPdf({ recursion: true });
-    }
-    // BUTTON SPINNER OFF
     setIsDownloading(false);
   };
 
@@ -66,7 +66,7 @@ const DownloadETicket = ({
         </Modal.Title>
       </Modal.Header>
       <Modal.Body className="m-0 p-0">
-        <div className="d-flex justify-content-center mt-5 mb-5">
+        <div className="d-flex justify-content-center modal-eticket-container">
           <TicketCopy ref={printRef} ticketData={ticketData} />
         </div>
       </Modal.Body>

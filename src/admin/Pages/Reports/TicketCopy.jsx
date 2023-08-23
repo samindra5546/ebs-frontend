@@ -1,15 +1,15 @@
 import moment from "moment";
-import React, { forwardRef } from "react";
+import { forwardRef } from "react";
 import Barcode from "react-barcode";
 import ETicketLogo from "../../../images/report/e-ticket.png";
 import FirstTripLogo from "../../../images/ticket/FirstTrip_Ticket_Logo.png";
 
-const TicketCopy = forwardRef(({ ticketData = {} }, ref) => {
+const TicketCopy = ({ ticketData = {} }, ref) => {
   return (
     <div className="p-4 ticket-invoice-container" ref={ref}>
       {/* header start*/}
       <div className="row ticket-top-header-container break-avoid">
-        <div className="col-md-6 brand-logo-container">
+        <div className="col-6 brand-logo-container">
           <div className="brand-logo">
             <img src={FirstTripLogo} alt="brand-logo" />
           </div>
@@ -17,7 +17,7 @@ const TicketCopy = forwardRef(({ ticketData = {} }, ref) => {
             <img src={ETicketLogo} alt="e-ticket" />
           </div>
         </div>
-        <div className="col-md-6 ticket-id-container">
+        <div className="col-6 ticket-id-container">
           <div className="text-end row">
             <div className="col-12">
               <p className="fs-5 m-0">www.firsttrip.com</p>
@@ -29,7 +29,7 @@ const TicketCopy = forwardRef(({ ticketData = {} }, ref) => {
             </div>
             <div className="col-5">
               <div className="ticket-barcode">
-                <Barcode value={ticketData?.airlinePNR} />
+                <Barcode value={ticketData?.airlinePNR} height={70} />
               </div>
             </div>
             <div className="col-7 mt-2">
@@ -242,6 +242,6 @@ const TicketCopy = forwardRef(({ ticketData = {} }, ref) => {
       </div>
     </div>
   );
-});
+};
 
-export default TicketCopy;
+export default forwardRef(TicketCopy);

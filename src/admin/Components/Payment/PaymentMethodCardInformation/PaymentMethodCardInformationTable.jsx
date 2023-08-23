@@ -150,6 +150,7 @@ const PaymentMethodCardInformationTable = ({
                           disabled={Boolean(isDefault)}
                           onClick={() => defaultHandler(id)}
                           className="btn btn-warning shadow btn-xs sharp me-1"
+                          title="Set as Default"
                         >
                           <i class="fa-solid fa-gear"></i>
                         </button>
