@@ -11,12 +11,14 @@ import useUrlPagination from "../../../../../hooks/useUrlPagination";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
+import { notifyError } from "../../../SharedLayouts/Toaster";
 import ReIssueInvoice from "../../Invoices/ReIssueInvoice";
 import RefundInvoice from "../../Invoices/RefundInvoice";
 import DownloadETicket from "./Popups/DownloadETicket";
+import DownloadInvoice from "./Popups/DownloadInvoice";
 import EditETicket from "./Popups/EditETicket";
+import SendETicketEmail from "./Popups/SendETicketEmail";
 import TicketDetails from "./TicketDetails";
-import { notifyError } from "../../../SharedLayouts/Toaster";
 
 const allInvoices = {
   data: {
@@ -57,9 +59,11 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
   const [modalShow, setModalShow] = useState(false);
   const [invoiceType, setInvoiceType] = useState(null);
   const [eTicketDownloadPreview, setETicketDownloadPreview] = useState(false);
+  const [eTicketEmailPreview, setETicketEmailPreview] = useState(false);
   const [eTicketEditModal, setETicketEditModal] = useState(false);
+  const [invoiceForDownload, setInvoiceForDownload] = useState(null);
   const { bookingId } = useParams();
-  console.log(bookingId);
+  // console.log(bookingId);
 
   const { data: { data: bookingTicketReport = {} } = {} } = useQuery([
     "/api/AllTicket/GetETicketReportInformation/8",
@@ -165,7 +169,12 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
             >
               DOWNLOAD E-TICKET
             </button>
-            <button className="btn">MAIL E-TICKET</button>
+            <button
+              className="btn"
+              onClick={() => setETicketEmailPreview(true)}
+            >
+              MAIL E-TICKET
+            </button>
             <button className="btn" onClick={() => navigate("/split-ticket")}>
               SPLIT TICKET
             </button>
@@ -258,7 +267,11 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
                             <td>{trxId}</td>
                             <td>{pgw}</td>
                             <td className="d-flex align-items-center justify-content-evenly p-0 m-0">
-                              <button className="btn p-0" title="Print Invoice">
+                              <button
+                                className="btn p-0"
+                                title="Print Invoice"
+                                onClick={() => setInvoiceForDownload(item)}
+                              >
                                 <AiFillPrinter className="cusotom-icon" />
                               </button>
                               <button className="btn p-0" title="Mail Invoice">
@@ -314,6 +327,24 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
           open={!!eTicketDownloadPreview}
           handleClose={() => setETicketDownloadPreview(false)}
           ticketData={bookingTicketReport}
+        />
+      )}
+
+      {/* Email Confirm Modal */}
+      {!!eTicketEmailPreview && (
+        <SendETicketEmail
+          open={!!eTicketEmailPreview}
+          handleClose={() => setETicketEmailPreview(false)}
+          ticketData={bookingTicketReport}
+        />
+      )}
+
+      {/* Download Invoice Confirm Modal */}
+      {!!invoiceForDownload && (
+        <DownloadInvoice
+          open={!!invoiceForDownload}
+          handleClose={() => setInvoiceForDownload(null)}
+          invoiceData={invoiceForDownload}
         />
       )}
     </>
