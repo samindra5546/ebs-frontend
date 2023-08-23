@@ -59,7 +59,6 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
   const [eTicketDownloadPreview, setETicketDownloadPreview] = useState(false);
   const [eTicketEditModal, setETicketEditModal] = useState(false);
   const { bookingId } = useParams();
-  console.log(bookingId);
 
   const { data: { data: bookingTicketReport = {} } = {} } = useQuery([
     "/api/AllTicket/GetETicketReportInformation/8",
@@ -69,24 +68,24 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
     "/api/AllTicket/GetPassengerInfoETicket?id=8",
   ]);
 
-  const {
-    data: { data: reIssueInvoice = {} } = {},
-    isLoading: reIssueInvoiceLoading,
-  } = useQuery([`/api/AllTicket/GetInvoiceInfoForReissue/${bookingId}`], {
-    enabled: !!bookingId,
-    onError: (err) => {
-      notifyError(err?.response?.data?.message);
-    },
-  });
-  const {
-    data: { data: refundInvoice = {} } = {},
-    isLoading: refundInvoiceLoading,
-  } = useQuery([`/api/AllTicket/GetInvoiceInfoForCancel/${bookingId}`], {
-    enabled: !!bookingId,
-    onError: (err) => {
-      notifyError(err?.response?.data?.message);
-    },
-  });
+  const { data: { data: reIssueInvoice = {} } = {} } = useQuery(
+    [`/api/AllTicket/GetInvoiceInfoForReissue/${bookingId}`],
+    {
+      enabled: !!bookingId,
+      onError: (err) => {
+        notifyError(err?.response?.data?.message);
+      },
+    }
+  );
+  const { data: { data: refundInvoice = {} } = {} } = useQuery(
+    [`/api/AllTicket/GetInvoiceInfoForCancel/${bookingId}`],
+    {
+      enabled: !!bookingId,
+      onError: (err) => {
+        notifyError(err?.response?.data?.message);
+      },
+    }
+  );
 
   const onSubmit = (data) => {
     setInvoiceType(parseInt(data.invoiceType));
@@ -148,8 +147,12 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
               </div>
             </div>
           </form>
-          {invoiceType === 1 && <ReIssueInvoice data={reIssueInvoice} />}
-          {invoiceType === 2 && <RefundInvoice data={refundInvoice} />}
+          {invoiceType === 1 && (
+            <ReIssueInvoice data={reIssueInvoice} setModalShow={setModalShow} />
+          )}
+          {invoiceType === 2 && (
+            <RefundInvoice data={refundInvoice} setModalShow={setModalShow} />
+          )}
         </Modal.Body>
       </Modal>
       <div className="col-lg-12">
