@@ -104,18 +104,24 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
     ),
   commissionType: yup.string().oneOf(["F", "P"], "Commission type is required"),
   commissionValue: yup
-    .number()
-    .typeError("Commission Value is required")
-    .test(
-      "isPercentage",
-      "Commission value must be between 1 and 100",
-      (value, testContext) => {
-        if (testContext.parent.commissionType === "P") {
-          return value > 0 && value <= 100;
-        }
-        return true;
-      }
+    .string()
+    .matches(
+      /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+      "Enter number in minimum decimal 2 digit and maximum 16 digit"
     ),
+  // commissionValue: yup
+  //   .number()
+  //   .typeError("Commission Value is required")
+  //   .test(
+  //     "isPercentage",
+  //     "Commission value must be between 1 and 100",
+  //     (value, testContext) => {
+  //       if (testContext.parent.commissionType === "P") {
+  //         return value > 0 && value <= 100;
+  //       }
+  //       return true;
+  //     }
+  //   ),
   validFrom: yup
     .date()
     .typeError("Valid from date must be a valid date")
