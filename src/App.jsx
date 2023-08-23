@@ -26,6 +26,7 @@ import TicketCopy from "./admin/Pages/Reports/TicketCopy";
 import TicketInvoice from "./admin/Pages/Reports/TicketInvoice";
 import RefundCreditNote from "./admin/Pages/Reports/RefundCreditNote";
 import ReissueInvoice from "./admin/Pages/Reports/ReissueInvoice";
+import FlownTicketPnr from "./admin/Pages/Reports/FlownTicketPnr";
 
 const VoidTickets = lazy(() =>
   import("./admin/Components/BookingAndTicket/VoidTickets/VoidTickets")
@@ -427,6 +428,10 @@ const MainApp = () => {
             {
               path: "cheapest-flight",
               element: <CheapestFlight />,
+            },
+            {
+              path: "flown-ticket-pnr",
+              element: <FlownTicketPnr />,
             },
             {
               path: "*",
