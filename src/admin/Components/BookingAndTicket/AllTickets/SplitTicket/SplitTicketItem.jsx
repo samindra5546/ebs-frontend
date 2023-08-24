@@ -1,7 +1,7 @@
 import React from "react";
 import SplitTicketSingleTable from "./SplitTicketSingleTable";
 
-const SplitTicketItem = ({ table_index, dispatch, state }) => {
+const SplitTicketItem = ({ table_index, dispatch, state, dataLoading }) => {
   const next_action = [
     { id: 1, name: "No-change" },
     { id: 2, name: "Re-issue" },
@@ -94,6 +94,7 @@ const SplitTicketItem = ({ table_index, dispatch, state }) => {
             table_index={table_index}
             dispatch={dispatch}
             state={state}
+            dataLoading={dataLoading}
           />
         </div>
       </div>
