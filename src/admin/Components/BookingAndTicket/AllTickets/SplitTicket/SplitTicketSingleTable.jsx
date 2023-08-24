@@ -18,18 +18,20 @@ const SplitTicketSingleTable = ({
           <th scope="col" className="text-center" style={{ width: "5%" }}>
             SL
           </th>
-          <th scope="col" className="w-50">
-            Name
+          <th scope="col">
+            e-Ticket <br /> Number
           </th>
-          <th scope="col" className="w-25">
-            Type
-          </th>
-          <th scope="col" className="w-50">
+          <th scope="col">Name</th>
+          <th scope="col">Type</th>
+          <th scope="col">
             Passport
             <br /> Number
           </th>
-          <th scope="col" className="w-50">
+          <th scope="col">
             Passport <br /> Expiry
+          </th>
+          <th scope="col">
+            Lead <br /> Pax
           </th>
           <th scope="col" className="w-50">
             Contact Number
@@ -41,17 +43,15 @@ const SplitTicketSingleTable = ({
             Base
             <br /> Fare(BDT)
           </th>
-          <th scope="col" className="w-50">
-            Tax(BDT)
-          </th>
-          <th scope="col" className="w-50">
+          <th scope="col">Tax(BDT)</th>
+          <th scope="col">
             Add-Ons
             <br />
             (BDT)
           </th>
-          <th scope="col" className="w-50">
+          <th scope="col">
             Total <br />
-            Fare(BDT)
+            Fare (BDT)
           </th>
           <th scope="col" className="text-center w-50">
             Action
@@ -68,8 +68,9 @@ const SplitTicketSingleTable = ({
           ) : (
             data?.passengers?.map((item, idx) => {
               const {
+                eTicketNumber,
                 passengerName: name = "",
-                bookingPassengerId: id = "",
+                bookingPassengerId = "",
                 type = "",
                 passportNumber = "",
                 passportExpiry = "",
@@ -87,10 +88,33 @@ const SplitTicketSingleTable = ({
                     {/* {(page - 1) * size + (idx + 1)} */}
                     {idx + 1}
                   </th>
+                  <td>{eTicketNumber}</td>
                   <td>{name}</td>
                   <td>{type}</td>
                   <td>{passportNumber}</td>
                   <td>{moment(passportExpiry).format("DD-MM-YYYY")}</td>
+                  <td className="text-center">
+                    <input
+                      className="form-check-input"
+                      type="radio"
+                      name=""
+                      id=""
+                      role="button"
+                      checked={isLeadPax}
+                      disabled={type == "CHD"}
+                      onChange={(e) => {
+                        dispatch({
+                          type: "UPDATE_LEAD_PAX_TABLE_ELEMENT",
+                          payload: {
+                            bookingPassengerId: bookingPassengerId,
+                            table_index: table_index,
+                            target_field: "isLeadPax",
+                            value: e.target.checked,
+                          },
+                        });
+                      }}
+                    />
+                  </td>
                   <td>
                     <input
                       type="number"
@@ -103,7 +127,7 @@ const SplitTicketSingleTable = ({
                         dispatch({
                           type: "UPDATE_TABLE_ELEMENT",
                           payload: {
-                            id: id,
+                            bookingPassengerId: bookingPassengerId,
                             table_index: table_index,
                             target_field: "phone",
                             value: e.target.value,
@@ -159,7 +183,7 @@ const SplitTicketSingleTable = ({
                                       payload: {
                                         targetTable: linkIdx,
                                         sourceTable: table_index,
-                                        targetElementId: id,
+                                        targetElementId: bookingPassengerId,
                                       },
                                     })
                                   }
@@ -179,22 +203,46 @@ const SplitTicketSingleTable = ({
             })
           )}
           <tr>
-            <td colSpan={10} className="text-end fw-bold">
+            <td colSpan={12} className="text-end fw-bold">
               Sub-Total
             </td>
             <td>{data?.subTotal}</td>
           </tr>
           {table_index === 0 && (
             <tr>
-              <td colSpan={10} className="text-end fw-bold">
-                Coupon Offer​
+              <td colSpan={12} className="text-end fw-bold">
+                Coupon
               </td>
-              <td>{data?.couponOffer}</td>
+              <td>{data?.coupon}</td>
             </tr>
           )}
           {table_index === 0 && (
             <tr>
-              <td colSpan={10} className="text-end fw-bold">
+              <td colSpan={12} className="text-end fw-bold">
+                Special Coupon
+              </td>
+              <td>{data?.specialCoupon}</td>
+            </tr>
+          )}
+          {table_index === 0 && (
+            <tr>
+              <td colSpan={12} className="text-end fw-bold">
+                AIT
+              </td>
+              <td>{data?.ait}</td>
+            </tr>
+          )}
+          {table_index === 0 && (
+            <tr>
+              <td colSpan={12} className="text-end fw-bold">
+                PlatForm Fee
+              </td>
+              <td>{data?.platformFee}</td>
+            </tr>
+          )}
+          {table_index === 0 && (
+            <tr>
+              <td colSpan={12} className="text-end fw-bold">
                 Grand Total​
               </td>
               <td>{data?.grandTotal}</td>

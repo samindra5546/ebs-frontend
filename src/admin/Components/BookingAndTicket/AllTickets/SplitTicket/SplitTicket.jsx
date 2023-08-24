@@ -99,7 +99,7 @@ const SplitTicket = () => {
     },
   });
 
-  // console.log(ticketsState);
+  console.log(ticketsState);
 
   //split ticket schema
   const schema = yup
@@ -134,6 +134,7 @@ const SplitTicket = () => {
         splitSize: data.splitSize,
       },
     });
+    setSplitTicketSize(data.splitSize);
   };
 
   useEffect(() => {
@@ -141,14 +142,17 @@ const SplitTicket = () => {
       type: "INIT",
       payload: {
         data: {
-          isOriginal: true,
-          couponOffer: -4000,
+          isCurrentTicket: true,
+          coupon: orginalTicket.coupon,
+          specialCoupon: orginalTicket.specialCoupon,
+          ait: orginalTicket.ait,
+          platformFee: orginalTicket.platformFee,
           passengers: orginalTicket?.passengersInfoSplitETicket,
         },
         table_index: "0",
       },
     });
-  }, [splitTicketSize, orginalTicket?.passengersInfoSplitETicket]);
+  }, [splitTicketSize, orginalTicket]);
 
   return (
     <Fragment>
