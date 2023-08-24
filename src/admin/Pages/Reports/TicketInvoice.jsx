@@ -45,42 +45,42 @@ const TicketInvoice = ({ invoiceData = {} }, ref) => {
             <table className="table table-sm table-borderless">
               <thead>
                 <tr>
-                  <th className="">
+                  <th className="text-center">
                     <b>Type</b>
                   </th>
-                  <th>
+                  <th className="text-center">
                     <b>Base fare</b>
                   </th>
-                  <th>
+                  <th className="text-center">
                     <b>Tax</b>
                   </th>
-                  <th>
+                  <th className="text-center">
                     <b> AIT/VAT</b>
                   </th>
-                  <th>
+                  <th className="text-center">
                     <b>Person</b>
                   </th>
-                  <th>
+                  <th className="text-center">
                     <b>Total (৳)</b>
                   </th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td className="">Adult</td>
-                  <td>6,000</td>
-                  <td>1,100</td>
-                  <td>0</td>
-                  <td>1</td>
-                  <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;7,100</td>
+                  <td className="text-center">Adult</td>
+                  <td className="text-center">6,000</td>
+                  <td className="text-center">1,100</td>
+                  <td className="text-center">0</td>
+                  <td className="text-center">1</td>
+                  <td className="text-center">7,100</td>
                 </tr>
                 <tr>
-                  <td className="">Child</td>
-                  <td>4,000</td>
-                  <td>800</td>
-                  <td>0</td>
-                  <td>1</td>
-                  <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4,800</td>
+                  <td className="text-center">Child</td>
+                  <td className="text-center">4,000</td>
+                  <td className="text-center">800</td>
+                  <td className="text-center">0</td>
+                  <td className="text-center">1</td>
+                  <td className="text-center">4,800</td>
                 </tr>
               </tbody>
             </table>

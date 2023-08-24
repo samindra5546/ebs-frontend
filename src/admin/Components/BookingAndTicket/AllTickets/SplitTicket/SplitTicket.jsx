@@ -5,6 +5,7 @@ import * as yup from "yup";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import SplitTicketItem from "./SplitTicketItem";
 import splitTicketHelper from "./splitTicketHelper";
+import { useQuery } from "@tanstack/react-query";
 
 const SplitTicket = () => {
   const ticketData = [
@@ -80,10 +81,24 @@ const SplitTicket = () => {
     },
   ];
 
-  const [orginalTicket, setOrginalTicket] = useState(ticketData);
   const [splitTicketSize, setSplitTicketSize] = useState(0);
-
   const { ticketsState, splitTicketdispatch } = splitTicketHelper();
+  const [orginalTicket, setOrginalTicket] = useState({});
+
+  const {
+    data: { data: ticketsData = [] } = {},
+    isLoading: ticketsDataLoading,
+    error: ticketsDataError,
+  } = useQuery([`/api/AllTicket/GetPassengerInfoForSplitTicket/7`], {
+    onSuccess: (data) => {
+      // setOrginalTicket(data?.passengersInfoSplitETicket);
+      setOrginalTicket(data.data);
+    },
+    onError: (error) => {
+      console.log(error);
+    },
+  });
+
   // console.log(ticketsState);
 
   //split ticket schema
@@ -128,12 +143,12 @@ const SplitTicket = () => {
         data: {
           isOriginal: true,
           couponOffer: -4000,
-          passengers: orginalTicket,
+          passengers: orginalTicket?.passengersInfoSplitETicket,
         },
         table_index: "0",
       },
     });
-  }, [splitTicketSize]);
+  }, [splitTicketSize, orginalTicket?.passengersInfoSplitETicket]);
 
   return (
     <Fragment>
@@ -199,6 +214,7 @@ const SplitTicket = () => {
                   table_index={idx}
                   state={ticketsState}
                   dispatch={splitTicketdispatch}
+                  dataLoading={ticketsDataLoading}
                 />
               ))
           : "No Data Found"}

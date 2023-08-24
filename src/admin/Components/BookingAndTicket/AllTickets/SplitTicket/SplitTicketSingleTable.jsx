@@ -2,6 +2,7 @@ import React from "react";
 import { Table } from "react-bootstrap";
 import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
 import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
+import moment from "moment";
 
 const SplitTicketSingleTable = ({
   data,
@@ -67,18 +68,18 @@ const SplitTicketSingleTable = ({
           ) : (
             data?.passengers?.map((item, idx) => {
               const {
-                name = "",
-                id,
-                travelerType = "",
+                passengerName: name = "",
+                bookingPassengerId: id = "",
+                type = "",
                 passportNumber = "",
                 passportExpiry = "",
-                contactNumber = "",
+                phone = "",
                 email = "",
                 baseFare = "",
                 tax = "",
-                addOns = "",
+                insuranceAmount = "",
                 totalFare = "",
-                primaryTraveler = false,
+                isLeadPax = false,
               } = item;
               return (
                 <tr key={idx}>
@@ -87,24 +88,24 @@ const SplitTicketSingleTable = ({
                     {idx + 1}
                   </th>
                   <td>{name}</td>
-                  <td>{travelerType}</td>
+                  <td>{type}</td>
                   <td>{passportNumber}</td>
-                  <td>{passportExpiry}</td>
+                  <td>{moment(passportExpiry).format("DD-MM-YYYY")}</td>
                   <td>
                     <input
                       type="number"
                       className="form-control"
                       placeholder="contact"
-                      defaultValue={contactNumber}
-                      title={contactNumber}
-                      disabled={primaryTraveler}
+                      defaultValue={phone}
+                      title={phone}
+                      disabled={isLeadPax}
                       onBlur={(e) => {
                         dispatch({
                           type: "UPDATE_TABLE_ELEMENT",
                           payload: {
                             id: id,
                             table_index: table_index,
-                            target_field: "contactNumber",
+                            target_field: "phone",
                             value: e.target.value,
                           },
                         });
@@ -117,7 +118,7 @@ const SplitTicketSingleTable = ({
                       className="form-control"
                       placeholder="email"
                       defaultValue={email}
-                      disabled={primaryTraveler}
+                      disabled={isLeadPax}
                       title={email}
                       onBlur={(e) => {
                         dispatch({
@@ -135,7 +136,7 @@ const SplitTicketSingleTable = ({
 
                   <td>{baseFare}</td>
                   <td>{tax}</td>
-                  <td>{addOns}</td>
+                  <td>{insuranceAmount}</td>
                   <td>{totalFare}</td>
                   <td>
                     {Array(state?.split_size)

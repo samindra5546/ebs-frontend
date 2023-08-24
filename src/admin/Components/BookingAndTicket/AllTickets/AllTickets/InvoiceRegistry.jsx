@@ -18,6 +18,7 @@ import DownloadETicket from "./Popups/DownloadETicket";
 import DownloadInvoice from "./Popups/DownloadInvoice";
 import EditETicket from "./Popups/EditETicket";
 import SendETicketEmail from "./Popups/SendETicketEmail";
+import SendInvoiceEmail from "./Popups/SendInvoiceEmail";
 import TicketDetails from "./TicketDetails";
 import CustomInvoice from "../../Invoices/CustomInvoice";
 
@@ -63,14 +64,15 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
   const [eTicketEmailPreview, setETicketEmailPreview] = useState(false);
   const [eTicketEditModal, setETicketEditModal] = useState(false);
   const [invoiceForDownload, setInvoiceForDownload] = useState(null);
+  const [invoiceForEmail, setInvoiceForEmail] = useState(null);
   const { bookingId } = useParams();
 
   const { data: { data: bookingTicketReport = {} } = {} } = useQuery([
-    "/api/AllTicket/GetETicketReportInformation/8",
+    `/api/AllTicket/GetETicketReportInformation/${bookingId}`,
   ]);
 
   const { data: { data: passengerInfo = [] } = {} } = useQuery([
-    "/api/AllTicket/GetPassengerInfoETicket?id=8",
+    `/api/AllTicket/GetPassengerInfoETicket/${bookingId}`,
   ]);
 
   const { data: { data: reIssueInvoice = {} } = {} } = useQuery(
@@ -167,18 +169,23 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
       <div className="col-lg-12">
         <div className="card py-3">
           <div className=" d-flex justify-content-evenly gap-2 custom-button">
-            <button className="btn" onClick={() => setETicketEditModal(true)}>
+            <button
+              className="btn"
+              onClick={() => setETicketEditModal(true)}
+              disabled={!passengerInfo?.length}
+            >
               EDIT E-TICKET
             </button>
             <button
               className="btn"
-              // disabled={!bookingTicketReport}
+              disabled={!bookingTicketReport}
               onClick={() => setETicketDownloadPreview(true)}
             >
               DOWNLOAD E-TICKET
             </button>
             <button
               className="btn"
+              disabled={!bookingTicketReport}
               onClick={() => setETicketEmailPreview(true)}
             >
               MAIL E-TICKET
@@ -282,7 +289,11 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
                               >
                                 <AiFillPrinter className="cusotom-icon" />
                               </button>
-                              <button className="btn p-0" title="Mail Invoice">
+                              <button
+                                className="btn p-0"
+                                title="Mail Invoice"
+                                onClick={() => setInvoiceForEmail(item)}
+                              >
                                 <AiFillMail className="cusotom-icon" />
                               </button>
                             </td>
@@ -344,6 +355,7 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
           open={!!eTicketEmailPreview}
           handleClose={() => setETicketEmailPreview(false)}
           ticketData={bookingTicketReport}
+          bookingId={bookingId}
         />
       )}
 
@@ -353,6 +365,15 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
           open={!!invoiceForDownload}
           handleClose={() => setInvoiceForDownload(null)}
           invoiceData={invoiceForDownload}
+        />
+      )}
+
+      {/* Email Invoice Confirm Modal */}
+      {!!invoiceForEmail && (
+        <SendInvoiceEmail
+          open={!!invoiceForEmail}
+          handleClose={() => setInvoiceForEmail(null)}
+          invoiceData={invoiceForEmail}
         />
       )}
     </>
