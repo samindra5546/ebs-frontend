@@ -37,9 +37,8 @@ const splitTicketHelper = () => {
           ?.map((passenger) => parseInt(passenger?.totalFare))
           .reduce((accumulator, currentValue) => accumulator + currentValue, 0);
         const grandTotal =
-          subTotal +
-          action.payload.data.coupon +
-          action.payload.data.specialCoupon +
+          subTotal -
+          (action.payload.data.coupon + action.payload.data.specialCoupon) +
           action.payload.data.platformFee +
           action.payload.data.ait;
         const isCurrentTicket = action.payload.data.isCurrentTicket;

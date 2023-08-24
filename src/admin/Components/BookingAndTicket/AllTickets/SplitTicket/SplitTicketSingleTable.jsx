@@ -122,7 +122,6 @@ const SplitTicketSingleTable = ({
                       placeholder="contact"
                       defaultValue={phone}
                       title={phone}
-                      disabled={isLeadPax}
                       onBlur={(e) => {
                         dispatch({
                           type: "UPDATE_TABLE_ELEMENT",
@@ -142,7 +141,6 @@ const SplitTicketSingleTable = ({
                       className="form-control"
                       placeholder="email"
                       defaultValue={email}
-                      disabled={isLeadPax}
                       title={email}
                       onBlur={(e) => {
                         dispatch({
