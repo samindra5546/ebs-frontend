@@ -179,6 +179,10 @@ const CheapestFlight = lazy(() =>
   )
 );
 
+// reports
+
+const VoidReport = lazy(() => import("./admin/Components/Reports/Void/VoidReport"))
+
 const MainApp = () => {
   // const { user_loading } = useUser();
 
@@ -444,6 +448,10 @@ const MainApp = () => {
             {
               path: "cheapest-flight",
               element: <CheapestFlight />,
+            },
+            {
+              path: "void-report",
+              element: <VoidReport />
             },
             {
               path: "sales-flight",
