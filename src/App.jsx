@@ -29,6 +29,9 @@ import ReissueInvoice from "./admin/Pages/Reports/ReissueInvoice";
 import TicketCopy from "./admin/Pages/Reports/TicketCopy";
 import TicketInvoice from "./admin/Pages/Reports/TicketInvoice";
 
+const PurchaseReport = lazy(() =>
+  import("./admin/Pages/Reports/PurchaseReport")
+);
 const BookingRatioReport = lazy(() =>
   import("./admin/Pages/Reports/BookingRatioReport")
 );
@@ -454,6 +457,10 @@ const MainApp = () => {
             {
               path: "booking-ratio-report",
               element: <BookingRatioReport />,
+            },
+            {
+              path: "purchase-report",
+              element: <PurchaseReport />,
             },
             {
               path: "*",
