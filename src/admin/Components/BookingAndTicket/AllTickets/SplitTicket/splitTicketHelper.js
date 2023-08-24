@@ -31,7 +31,7 @@ const splitTicketHelper = () => {
       case "INIT":
         const passengersList = action.payload.data.passengers;
         const subTotal = passengersList
-          .map((passenger) => parseInt(passenger.totalFare))
+          ?.map((passenger) => parseInt(passenger?.totalFare))
           .reduce((accumulator, currentValue) => accumulator + currentValue, 0);
         const grandTotal = subTotal + action.payload.data.couponOffer;
         const isOriginal = action.payload.data.isOriginal;
