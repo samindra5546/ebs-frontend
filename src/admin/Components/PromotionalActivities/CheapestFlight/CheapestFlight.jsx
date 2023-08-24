@@ -22,7 +22,6 @@ const CheapestFlight = () => {
 
   const [updateMode, setUpdateMode] = useState(false);
   const [dataForUpdate, setDataForUpdate] = useState({});
-  
   const { page, size, setPage } = useUrlPagination();
 
   // Hook Form Section
@@ -87,7 +86,7 @@ const CheapestFlight = () => {
       updateCheapestFlightMutation(data);
     }
   };
-  
+
   useEffect(() => {
     if (addCheapestFlightSuccess) {
       refetchData();
@@ -171,10 +170,10 @@ const CheapestFlight = () => {
                         register={register}
                         errors={errors}
                       />
-                      
+
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                        <button
+                          <button
                             type="submit"
                             className="btn btn-primary"
                             disabled={
@@ -232,7 +231,7 @@ const CheapestFlight = () => {
                       />
                       <AppSwitch
                         isChecked={true}
-                        label="Status"
+                        label="Active"
                         name="isActive"
                         register={register}
                       />

@@ -233,7 +233,7 @@ const Users = () => {
                             className="col-lg-4 col-form-label"
                             htmlFor="val-password"
                           >
-                            User Password
+                            Password
                             <span className="text-danger">&nbsp;*</span>
                           </label>
                           <div className="col-lg-6">
@@ -266,7 +266,7 @@ const Users = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-email"
                         >
-                          User Email
+                          Email
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -292,7 +292,7 @@ const Users = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-roleId"
                         >
-                          Role Name
+                          Role
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -339,7 +339,7 @@ const Users = () => {
                               htmlFor="isActive"
                               className="form-check-label"
                             >
-                              Is Active
+                              Active
                             </label>
                           </div>
                           {errors && (
@@ -369,7 +369,7 @@ const Users = () => {
                               htmlFor="isSuperAdmin"
                               className="form-check-label"
                             >
-                              Is Super Admin
+                              Yes
                             </label>
                           </div>
                           {errors && (

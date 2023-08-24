@@ -49,7 +49,15 @@ const CurrencyConversion = () => {
 
   const currencyConvSchema = yup
     .object({
-      rate: yup.string().trim().required("Rate is required"),
+      rate: yup
+        .string()
+        .test("greater then 0", "Enter number greater then 0", (value) => {
+          return value > 0;
+        })
+        .matches(
+          /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/,
+          "Enter number in minimum decimal 2 digit and maximum 16 digit"
+        ),
       fromCurrencyId: yup
         .mixed()
         .oneOf(currenciesData ?? [], "Choose a from currency")
@@ -122,6 +130,7 @@ const CurrencyConversion = () => {
   };
   // currency conversion update handler
   const currencyConvUpdateHandler = (data) => {
+    reset();
     setFormValues(data);
     setSingleCurrencyCon(data);
   };

@@ -1,8 +1,9 @@
+import { lazy } from "@loadable/component";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { onProduction } from "./helper/API";
 import "./scss/main.scss";
 
-import { lazy } from "@loadable/component";
-import React from "react";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+// Page Components
 import FailedAutoTickets from "./admin/Components/ActionCenter/FailedAutoTickets/FailedAutoTickets";
 import RefundRequests from "./admin/Components/ActionCenter/RefundRequests/RefundRequests";
 import ReissueRequests from "./admin/Components/ActionCenter/ReissueRequests/ReissueRequests";
@@ -22,6 +23,8 @@ import MainOutlets from "./admin/Outlets/MainOutlets";
 import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
 import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
+import RefundCreditNote from "./admin/Pages/Reports/RefundCreditNote";
+import ReissueInvoice from "./admin/Pages/Reports/ReissueInvoice";
 import TicketCopy from "./admin/Pages/Reports/TicketCopy";
 import TicketInvoice from "./admin/Pages/Reports/TicketInvoice";
 
@@ -156,9 +159,11 @@ const SupplierType = lazy(() =>
   import("./admin/Components/Configuration/SupplierType/SupplierTypes")
 );
 
-const CheapestFlight = lazy(() => 
-    import("./admin/Components/PromotionalActivities/CheapestFlight/CheapestFlight")
-)
+const CheapestFlight = lazy(() =>
+  import(
+    "./admin/Components/PromotionalActivities/CheapestFlight/CheapestFlight"
+  )
+);
 
 // reports
 
@@ -351,10 +356,13 @@ const MainApp = () => {
               element: <AllTicketsTable />,
             },
             {
-              path: "invoice-registry",
+              path: "invoice-registry/:bookingId",
               element: <InvoiceRegistry />,
             },
-            { path: "auto-issued-tickets", element: <AutoIssuedTickets /> },
+            {
+              path: "auto-issued-tickets",
+              element: <AutoIssuedTickets />,
+            },
             {
               path: "ticket-invoice-report",
               element: <TicketInvoice />,
@@ -364,10 +372,17 @@ const MainApp = () => {
               element: <TicketCopy />,
             },
             {
+              path: "refund-credit-note-report",
+              element: <RefundCreditNote />,
+            },
+            {
+              path: "reissue-invoice-report",
+              element: <ReissueInvoice />,
+            },
+            {
               path: "auto-issued-tickets",
               element: <AutoIssuedTickets />,
             },
-
             {
               path: "cancelled-tickets",
               element: <CancelledTickets />,
@@ -418,7 +433,7 @@ const MainApp = () => {
             },
             {
               path: "cheapest-flight",
-              element: <CheapestFlight />
+              element: <CheapestFlight />,
             },
             {
               path: "void-report",
@@ -431,7 +446,7 @@ const MainApp = () => {
           ],
         },
       ],
-      errorElement: <Error404 />,
+      errorElement: onProduction && <Error404 />,
     },
   ]);
 
