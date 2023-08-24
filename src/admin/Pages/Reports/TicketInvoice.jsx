@@ -1,110 +1,29 @@
-import React from "react";
-import {
-  FaAvianex,
-  FaDiceD20,
-  FaEnvelope,
-  FaMapMarkerAlt,
-  FaPhoneAlt,
-} from "react-icons/fa";
+import { forwardRef } from "react";
+import { FaAvianex } from "react-icons/fa";
+import CustomButton from "../../Components/Reports/CustomButton";
+import CustomerInfo from "../../Components/Reports/CustomerInfo";
+import HeaderInfo from "../../Components/Reports/HeaderInfo";
 
-const TicketInvoice = () => {
+const TicketInvoice = ({ invoiceData = {} }, ref) => {
+  console.log(invoiceData);
+
   return (
-    <div className="card py-3 ticket-inv-container px-3">
-      <div className="row">
-        <div className="col-md-4 px-4">
-          <img src="/src/images/logo/logo-full.svg" alt="brand-logo" />
-          <div className="mt-3 header-left-text">
-            <p className="mb-0">
-              <b>
-                Date
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-              </b>{" "}
-              Thu, 06 Jul, 2023
-            </p>
-            <p>
-              <b>Invoice ID &nbsp;&nbsp;&nbsp;</b> NVFLA2307070068
-            </p>
-          </div>
-        </div>
-        <div className="col-md-4">
-          <h2 className="text-center mt-3">Invoice</h2>
+    <div className="card py-3 ticket-inv-container px-3" ref={ref}>
+      <HeaderInfo reportName="Invoice" />
 
-          <div className="mt-3  header-left-text">
-            <p className="mb-0">
-              <b>
-                Booking ID
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-              </b>{" "}
-              FTX12345678912345
-            </p>
-            <p>
-              <b>
-                Airline PNR
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;
-              </b>{" "}
-              4NG43MG
-            </p>
-          </div>
-        </div>
-        <div className="col-md-4 header-right-text">
-          {" "}
-          <p className="fw-bold margin-bottom">
-            <FaDiceD20 /> &nbsp;&nbsp;FirstTrip LTD - WC
-          </p>
-          <p className="fw-bold margin-bottom">
-            <FaMapMarkerAlt />
-            &nbsp;&nbsp;Sharif Plaza (Level-3), 39 Kemal Ataturk Avenue, Banani,
-            Dhaka 1213
-          </p>
-          <p className="fw-bold margin-bottom">
-            <FaPhoneAlt /> 01777707577
-          </p>
-          <p className="fw-bold margin-bottom">
-            <FaEnvelope /> &nbsp;&nbsp;reservation@firsttrip.com
-          </p>
-        </div>
-      </div>
+      <div className="ticket-dash-line"></div>
 
-      <div className="ticket-header-container"></div>
+      <CustomButton buttonName="Customer Info" />
 
-      <div className="">
-        <button className="info-button">Customer Info</button>
-      </div>
+      <CustomerInfo />
 
-      <div className="mt-3 ticket-card-container px-3">
-        <table className="table table-sm table-borderless">
-          <tbody>
-            <tr>
-              <td className="border-right-dashed semicircle-border">Name</td>
-              <td className="px-5">Mr SAMIN YASER</td>
-            </tr>
-            <tr>
-              <td className="border-right-dashed semicircle-border">Email</td>
-              <td className="px-5">amisamin@gmail.com</td>
-            </tr>
-            <tr>
-              <td className="border-right-dashed semicircle-border">Phone</td>
-              <td className="px-5">+8801966744173</td>
-            </tr>
-            <tr>
-              <td className="border-right-dashed semicircle-border">
-                Payment Method
-              </td>
-              <td className="px-5">Online</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <div className="ticket-dash-line"></div>
 
-      <div className="ticket-header-container"></div>
-
-      <div className="">
-        <button className="info-button">Fare Details</button>
-      </div>
+      <CustomButton buttonName="Fare Details" />
 
       <div className="mt-3 fare-table-container">
         <div className="row">
-          <div className="col-md-4 border-right-dashed top-semicircle-border bottom-semicircle-border">
+          <div className="col-md-3 border-right-dashed top-semicircle-border bottom-semicircle-border">
             <p className="fare-left-header">
               <b>Item:</b>
             </p>
@@ -122,7 +41,7 @@ const TicketInvoice = () => {
             <p className="fare-left-text">Thu, 13 Jul at 07:15 AM-</p>
             <p className="fare-left-text">Sat, 29 Jul at 14:25 AM</p>
           </div>
-          <div className="col-md-8 fare-right-container">
+          <div className="col-md-9 fare-right-container">
             <table className="table table-sm table-borderless">
               <thead>
                 <tr>
@@ -153,7 +72,7 @@ const TicketInvoice = () => {
                   <td>1,100</td>
                   <td>0</td>
                   <td>1</td>
-                  <td>7,100</td>
+                  <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;7,100</td>
                 </tr>
                 <tr>
                   <td className="">Child</td>
@@ -161,7 +80,7 @@ const TicketInvoice = () => {
                   <td>800</td>
                   <td>0</td>
                   <td>1</td>
-                  <td>4,800</td>
+                  <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4,800</td>
                 </tr>
               </tbody>
             </table>
@@ -208,4 +127,4 @@ const TicketInvoice = () => {
   );
 };
 
-export default TicketInvoice;
+export default forwardRef(TicketInvoice);
