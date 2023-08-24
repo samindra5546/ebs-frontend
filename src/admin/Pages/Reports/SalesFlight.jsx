@@ -2,6 +2,8 @@ import React from "react";
 import TableSearchBar from "../../Components/Common/TableComponents/TableSearchBar";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
 import { Table } from "react-bootstrap";
+import useUrlPagination from "../../../hooks/useUrlPagination";
+import ReactPagination from "../../Components/SharedLayouts/ReactPagination";
 
 const data = [
   {
@@ -171,6 +173,7 @@ const data = [
 
 const SalesFlight = () => {
   const paxLength = data.map((booking) => booking.paxInfo.length);
+  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
   return (
     <div>
       <PageTitle activeMenu="Sales Flight" motherMenu="Reports"></PageTitle>
@@ -462,6 +465,30 @@ const SalesFlight = () => {
                 ))}
               </tbody>
             </Table>
+
+            {!!data?.totalPages && (
+              <div className="d-flex gap-2 justify-content-between align-items-center">
+                <div>
+                  <select
+                    value={size}
+                    name="page"
+                    id="page"
+                    className="form-select"
+                    onChange={(e) => setSize(e.target.value)}
+                  >
+                    <option value={10}>10</option>
+                    <option value={20}>20</option>
+                    <option value={50}>50</option>
+                    <option value={100}>100</option>
+                  </select>
+                </div>
+                <ReactPagination
+                  currentPage={page}
+                  setCurrentPage={setPage}
+                  totalPages={data?.totalPages}
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>
