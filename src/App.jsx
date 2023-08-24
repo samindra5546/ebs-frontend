@@ -23,11 +23,12 @@ import MainOutlets from "./admin/Outlets/MainOutlets";
 import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
 import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
+import FlownTicketPnr from "./admin/Pages/Reports/FlownTicketPnr";
 import RefundCreditNote from "./admin/Pages/Reports/RefundCreditNote";
 import ReissueInvoice from "./admin/Pages/Reports/ReissueInvoice";
+import SalesFlight from "./admin/Pages/Reports/SalesFlight";
 import TicketCopy from "./admin/Pages/Reports/TicketCopy";
 import TicketInvoice from "./admin/Pages/Reports/TicketInvoice";
-import SalesFlight from "./admin/Pages/Reports/SalesFlight";
 
 const VoidTickets = lazy(() =>
   import("./admin/Components/BookingAndTicket/VoidTickets/VoidTickets")
@@ -435,6 +436,10 @@ const MainApp = () => {
             {
               path: "sales-flight",
               element: <SalesFlight />,
+            },
+            {
+              path: "flown-ticket-pnr",
+              element: <FlownTicketPnr />,
             },
             {
               path: "*",

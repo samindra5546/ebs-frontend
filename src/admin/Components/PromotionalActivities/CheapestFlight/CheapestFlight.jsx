@@ -16,15 +16,13 @@ import {
   setCheapestFlightsForm,
 } from "./cheapestFlightFormState";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 
 const CheapestFlight = () => {
   const inputFormRef = useRef(null);
 
   const [updateMode, setUpdateMode] = useState(false);
   const [dataForUpdate, setDataForUpdate] = useState({});
-
-  const { page, size } = useUrlPagination();
+  const { page, size, setPage } = useUrlPagination();
 
   // Hook Form Section
   const {
@@ -42,7 +40,10 @@ const CheapestFlight = () => {
     isLoading: getAllCheapestFlightsLoading,
     data: allCheapestFlightsData,
     refetch: refetchData,
-  } = useGetAllCheapestFlightsData(page, size);
+    isSuccess: allCheapestFlightsSuccess
+  } = useGetAllCheapestFlightsData(page, size, setPage);
+  
+  
 
   // Dropdowns
 
@@ -97,7 +98,13 @@ const CheapestFlight = () => {
       setUpdateMode(false);
       setDataForUpdate({});
     }
-  }, [addCheapestFlightSuccess || updateCheapestFlightSuccess]);
+    if(allCheapestFlightsSuccess){
+      if (page > 1 && page * size - size >= allCheapestFlightsData?.data?.totalRecords) {
+        setPage((page) => page - 1);
+      }
+    }
+  }, [addCheapestFlightSuccess , updateCheapestFlightSuccess, allCheapestFlightsData]);
+
 
   // Reset Handlers
 
