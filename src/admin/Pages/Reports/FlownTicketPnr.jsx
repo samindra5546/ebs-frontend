@@ -13,6 +13,7 @@ import TableSearchBar from "../../Components/Common/TableComponents/TableSearchB
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import FailedAutoTicketsTable from "../../Components/ActionCenter/FailedAutoTickets/FailedAutoTicketsTable";
 import { useQuery } from "@tanstack/react-query";
+import { notifyError } from "../../Components/SharedLayouts/Toaster";
 
 const FlownTicketPnr = () => {
   const searchRef = useRef(null);

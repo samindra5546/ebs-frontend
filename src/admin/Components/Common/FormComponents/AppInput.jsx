@@ -5,7 +5,7 @@ export const AppInput = ({
   name,
   register,
   errors,
-  type = "number",
+  type = "text",
 }) => {
   return (
     <div className="form-group mb-3 row">
@@ -20,7 +20,7 @@ export const AppInput = ({
           id={name}
           name={name}
           placeholder={placeholder}
-          {...register(name)}
+          {...(register && name && register(name))}
         />
         {errors && <p className="text-danger m-0">{errors?.[name]?.message}</p>}
       </div>
