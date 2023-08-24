@@ -1,26 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
 import moment from "moment";
 import { useState } from "react";
-import { Modal, Table } from "react-bootstrap";
+import { Table } from "react-bootstrap";
 import Tab from "react-bootstrap/Tab";
 import Tabs from "react-bootstrap/Tabs";
-import { useForm } from "react-hook-form";
 import { AiFillMail, AiFillPrinter } from "react-icons/ai";
 import { useNavigate, useParams } from "react-router-dom";
 import useUrlPagination from "../../../../../hooks/useUrlPagination";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
-import { notifyError } from "../../../SharedLayouts/Toaster";
-import ReIssueInvoice from "../../Invoices/ReIssueInvoice";
-import RefundInvoice from "../../Invoices/RefundInvoice";
 import DownloadETicket from "./Popups/DownloadETicket";
 import DownloadInvoice from "./Popups/DownloadInvoice";
 import EditETicket from "./Popups/EditETicket";
 import SendETicketEmail from "./Popups/SendETicketEmail";
 import SendInvoiceEmail from "./Popups/SendInvoiceEmail";
 import TicketDetails from "./TicketDetails";
-import CustomInvoice from "../../Invoices/CustomInvoice";
+import GenerateInvoice from "./Popups/GenerateInvoice";
 
 const allInvoices = {
   data: {
@@ -59,7 +55,6 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
   const { size } = useUrlPagination();
   const navigate = useNavigate();
   const [modalShow, setModalShow] = useState(false);
-  const [invoiceType, setInvoiceType] = useState(null);
   const [eTicketDownloadPreview, setETicketDownloadPreview] = useState(false);
   const [eTicketEmailPreview, setETicketEmailPreview] = useState(false);
   const [eTicketEditModal, setETicketEditModal] = useState(false);
@@ -75,30 +70,6 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
     `/api/AllTicket/GetPassengerInfoETicket/${bookingId}`,
   ]);
 
-  const { data: { data: reIssueInvoice = {} } = {} } = useQuery(
-    [`/api/AllTicket/GetInvoiceInfoForReissue/${bookingId}`],
-    {
-      enabled: !!bookingId,
-      onError: (err) => {
-        notifyError(err?.response?.data?.message);
-      },
-    }
-  );
-  const { data: { data: refundInvoice = {} } = {} } = useQuery(
-    [`/api/AllTicket/GetInvoiceInfoForCancel/${bookingId}`],
-    {
-      enabled: !!bookingId,
-      onError: (err) => {
-        notifyError(err?.response?.data?.message);
-      },
-    }
-  );
-
-  const onSubmit = (data) => {
-    setInvoiceType(parseInt(data.invoiceType));
-  };
-
-  const { register, handleSubmit, reset } = useForm();
   return (
     <>
       <PageTitle
@@ -107,65 +78,7 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
         subMenus={["Invoice Registry"]}
         isBack={true}
       />
-      <Modal
-        show={modalShow}
-        onHide={() => {
-          setModalShow(false);
-          setInvoiceType(null);
-          reset();
-        }}
-        size="xl"
-        aria-labelledby="contained-modal-title-vcenter"
-        centered
-      >
-        <Modal.Header closeButton>
-          <Modal.Title id="contained-modal-title-vcenter">
-            Generate New Invoice
-          </Modal.Title>
-        </Modal.Header>
-        <Modal.Body style={{ minHeight: "450px" }}>
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <div className="row">
-              <div className="col-lg-8">
-                <div className="form-group row">
-                  <label
-                    className="col-lg-3 col-form-label"
-                    htmlFor="val-invoiceType"
-                  >
-                    Invoice Type:
-                  </label>
-                  <div className="col-lg-4">
-                    <select
-                      className="form-select"
-                      id="val-invoiceType"
-                      name="val-invoiceType"
-                      {...register("invoiceType")}
-                    >
-                      <option value={1}>Re-issue</option>
-                      <option value={2}>Refund Invoice</option>
-                      <option value={3}>Custom Invoice</option>
-                    </select>
-                  </div>
-                  <div className="col-lg-4">
-                    <button type="submit" className="btn btn-primary">
-                      Apply
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </form>
-          {invoiceType === 1 && (
-            <ReIssueInvoice data={reIssueInvoice} setModalShow={setModalShow} />
-          )}
-          {invoiceType === 2 && (
-            <RefundInvoice data={refundInvoice} setModalShow={setModalShow} />
-          )}
-          {invoiceType === 3 && (
-            <CustomInvoice data={refundInvoice} setModalShow={setModalShow} />
-          )}
-        </Modal.Body>
-      </Modal>
+      <GenerateInvoice modalShow={modalShow} setModalShow={setModalShow} />
       <div className="col-lg-12">
         <div className="card py-3">
           <div className=" d-flex justify-content-evenly gap-2 custom-button">
