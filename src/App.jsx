@@ -29,6 +29,9 @@ import ReissueInvoice from "./admin/Pages/Reports/ReissueInvoice";
 import TicketCopy from "./admin/Pages/Reports/TicketCopy";
 import TicketInvoice from "./admin/Pages/Reports/TicketInvoice";
 
+const RefundReportCustomer = lazy(() =>
+  import("./admin/Pages/Reports/RefundReportCustomer")
+);
 const PurchaseReport = lazy(() =>
   import("./admin/Pages/Reports/PurchaseReport")
 );
@@ -461,6 +464,10 @@ const MainApp = () => {
             {
               path: "purchase-report",
               element: <PurchaseReport />,
+            },
+            {
+              path: "refund-report-customer",
+              element: <RefundReportCustomer />,
             },
             {
               path: "*",
