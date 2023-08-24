@@ -68,11 +68,11 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
   // console.log(bookingId);
 
   const { data: { data: bookingTicketReport = {} } = {} } = useQuery([
-    "/api/AllTicket/GetETicketReportInformation/8",
+    `/api/AllTicket/GetETicketReportInformation/${bookingId}`,
   ]);
 
   const { data: { data: passengerInfo = [] } = {} } = useQuery([
-    "/api/AllTicket/GetPassengerInfoETicket?id=8",
+    `/api/AllTicket/GetPassengerInfoETicket/${bookingId}`,
   ]);
 
   const {
@@ -84,6 +84,7 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
       notifyError(err?.response?.data?.message);
     },
   });
+
   const {
     data: { data: refundInvoice = {} } = {},
     isLoading: refundInvoiceLoading,
@@ -161,18 +162,23 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
       <div className="col-lg-12">
         <div className="card py-3">
           <div className=" d-flex justify-content-evenly gap-2 custom-button">
-            <button className="btn" onClick={() => setETicketEditModal(true)}>
+            <button
+              className="btn"
+              onClick={() => setETicketEditModal(true)}
+              disabled={!passengerInfo?.length}
+            >
               EDIT E-TICKET
             </button>
             <button
               className="btn"
-              // disabled={!bookingTicketReport}
+              disabled={!bookingTicketReport}
               onClick={() => setETicketDownloadPreview(true)}
             >
               DOWNLOAD E-TICKET
             </button>
             <button
               className="btn"
+              disabled={!bookingTicketReport}
               onClick={() => setETicketEmailPreview(true)}
             >
               MAIL E-TICKET
@@ -342,6 +348,7 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
           open={!!eTicketEmailPreview}
           handleClose={() => setETicketEmailPreview(false)}
           ticketData={bookingTicketReport}
+          bookingId={bookingId}
         />
       )}
 
