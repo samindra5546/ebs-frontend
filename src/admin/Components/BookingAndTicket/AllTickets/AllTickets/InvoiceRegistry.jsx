@@ -19,6 +19,7 @@ import DownloadInvoice from "./Popups/DownloadInvoice";
 import EditETicket from "./Popups/EditETicket";
 import SendETicketEmail from "./Popups/SendETicketEmail";
 import TicketDetails from "./TicketDetails";
+import CustomInvoice from "../../Invoices/CustomInvoice";
 
 const allInvoices = {
   data: {
@@ -140,6 +141,7 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
                     >
                       <option value={1}>Re-issue</option>
                       <option value={2}>Refund Invoice</option>
+                      <option value={3}>Custom Invoice</option>
                     </select>
                   </div>
                   <div className="col-lg-4">
@@ -156,6 +158,9 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
           )}
           {invoiceType === 2 && (
             <RefundInvoice data={refundInvoice} setModalShow={setModalShow} />
+          )}
+          {invoiceType === 3 && (
+            <CustomInvoice data={refundInvoice} setModalShow={setModalShow} />
           )}
         </Modal.Body>
       </Modal>
