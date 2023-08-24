@@ -6,6 +6,7 @@ import PageTitle from "../../../SharedLayouts/PageTitle";
 import SplitTicketItem from "./SplitTicketItem";
 import splitTicketHelper from "./splitTicketHelper";
 import { useQuery } from "@tanstack/react-query";
+import { data } from "jquery";
 
 const SplitTicket = () => {
   const ticketData = [
@@ -90,18 +91,31 @@ const SplitTicket = () => {
     isLoading: ticketsDataLoading,
     error: ticketsDataError,
   } = useQuery([`/api/AllTicket/GetPassengerInfoForSplitTicket/7`], {
+    cacheTime: 0,
     onSuccess: (data) => {
       // setOrginalTicket(data?.passengersInfoSplitETicket);
       setOrginalTicket(data.data);
+      splitTicketdispatch({
+        type: "INIT",
+        payload: {
+          data: {
+            isCurrentTicket: true,
+            coupon: data.data.coupon,
+            specialCoupon: data.data.specialCoupon,
+            ait: data.data.ait,
+            platformFee: data.data.platformFee,
+            passengers: data.data?.passengersInfoSplitETicket,
+          },
+          table_index: "0",
+        },
+      });
     },
     onError: (error) => {
       console.log(error);
     },
   });
 
-  console.log(ticketsState);
-
-  //split ticket schema
+  //split size  schema
   const schema = yup
     .object({
       splitSize: yup
@@ -116,7 +130,7 @@ const SplitTicket = () => {
         .required("Split size is required"),
     })
     .required();
-
+  // useForm for splitSize
   const {
     register,
     handleSubmit,
@@ -135,6 +149,45 @@ const SplitTicket = () => {
       },
     });
     setSplitTicketSize(data.splitSize);
+  };
+
+  //split ticket schema
+  const splitTicketSchema = yup.object().shape({
+    table_data: yup.array().of(
+      yup.object({
+        nextAction: yup
+          .string()
+          .oneOf(["1", "2", "3"], "Choose one of the options")
+          .required("This action is required"),
+        // supplierPnr: yup.string().required("Supplier PNR is required"),
+        // airlinePnr: yup.string().required("Airline PNR is required"),
+        passengers: yup.array().of(
+          yup.object().shape({
+            isLeadPax: yup.string().required("Ticket must one Lead Pax"),
+            phone: yup
+              .string()
+              .required("Phone number can not be empty")
+              .matches(/^\d{11}$/, "Phone number must be 11 digits"),
+            email: yup.string().notRequired(),
+          })
+        ),
+      })
+    ),
+  });
+
+  // useForm for split Ticket
+  const {
+    control: splitTicketControl,
+    register: splitTicketRegister,
+    handleSubmit: splitTicketHandleSubmit,
+    formState: { errors: splitTicketError },
+  } = useForm({
+    mode: "all",
+    resolver: yupResolver(splitTicketSchema),
+  });
+
+  const onSubmitSplitTicket = (data) => {
+    console.log(data);
   };
 
   useEffect(() => {
@@ -209,23 +262,26 @@ const SplitTicket = () => {
           </div>
         </div>
 
-        {ticketsState.split_size >= 1
-          ? Array(ticketsState.split_size)
-              .fill(null)
-              .map((item, idx) => (
-                <SplitTicketItem
-                  key={idx + 1}
-                  table_index={idx}
-                  state={ticketsState}
-                  dispatch={splitTicketdispatch}
-                  dataLoading={ticketsDataLoading}
-                />
-              ))
-          : "No Data Found"}
+        <form onSubmit={splitTicketHandleSubmit(onSubmitSplitTicket)}>
+          {ticketsState.split_size >= 1
+            ? Array(ticketsState.split_size)
+                .fill(null)
+                .map((item, idx) => (
+                  <SplitTicketItem
+                    key={idx + 1}
+                    table_index={idx}
+                    state={ticketsState}
+                    dispatch={splitTicketdispatch}
+                    dataLoading={ticketsDataLoading}
+                    splitTicketControl={splitTicketControl}
+                  />
+                ))
+            : "No Data Found"}
 
-        <div className="col-lg-2 mx-auto">
-          <button className="btn btn-primary w-100 mx-auto">Save</button>
-        </div>
+          <div className="col-lg-2 mx-auto">
+            <button className="btn btn-primary w-100 mx-auto">Save</button>
+          </div>
+        </form>
       </div>
     </Fragment>
   );
