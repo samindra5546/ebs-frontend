@@ -808,6 +808,11 @@ h6,
   white-space: nowrap;
 }
 
+.jodit-status-bar-link[href="https://xdsoft.net/jodit/"]
+{
+  display: none;
+}
+
 label {
   margin-bottom: 0.5rem;
 }
