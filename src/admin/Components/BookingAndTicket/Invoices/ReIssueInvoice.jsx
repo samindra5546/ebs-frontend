@@ -4,7 +4,7 @@ import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 
-const ReIssueInvoice = ({ data }) => {
+const ReIssueInvoice = ({ data, setModalShow }) => {
   console.log(data);
   const [baseFare, setBaseFare] = useState(0);
   const [tax, setTax] = useState(0);
@@ -22,9 +22,9 @@ const ReIssueInvoice = ({ data }) => {
 
   useEffect(() => {
     setAdjustmentFee(
-      isNaN(newTicketPrice - data?.websitePrice)
+      isNaN(newWebsitePrice() - data?.websitePrice)
         ? 0
-        : newTicketPrice - data?.websitePrice
+        : newWebsitePrice() - data?.websitePrice
     );
   }, [newTicketPrice, data?.websitePrice]);
 
@@ -36,6 +36,10 @@ const ReIssueInvoice = ({ data }) => {
     );
   }, [penalty, serviceCharge, adjustmentFee, othersCharge]);
 
+  const newWebsitePrice = () => {
+    return (newTicketPrice * data?.websitePrice) / data?.supplierPrice;
+  };
+
   // refundinvoice create mutation
   const { mutate: reIssueInvoiceAddMutate, isLoading: refundLoading } =
     useMutation(
@@ -44,6 +48,7 @@ const ReIssueInvoice = ({ data }) => {
       {
         onSuccess: (response) => {
           notifySuccess(response.data.message);
+          setModalShow(false)
         },
         onError: handleOnErrorValidationMessage,
       }
@@ -61,8 +66,8 @@ const ReIssueInvoice = ({ data }) => {
     }
     reIssueInvoiceAddMutate({
       bookingId: parseInt(data?.bookingId),
-      newBasePrice: baseFare,
-      newTax: tax,
+      newBasePurchasePrice: baseFare,
+      newTaxPurchasePrice: tax,
       airlineCharge: penalty,
       serviceCharge: serviceCharge,
       otherCharge: othersCharge,
@@ -88,8 +93,8 @@ const ReIssueInvoice = ({ data }) => {
           <tr>
             <td>Previous Ticket Price</td>
             <td className="text-center">Booking ID - FST3323</td>
-            <td className="text-center">{data?.baseFare}</td>
-            <td className="text-center">{data?.tax}</td>
+            <td className="text-center">{data?.basePurchasePrice}</td>
+            <td className="text-center">{data?.taxPurchasePrice}</td>
             <td className="text-center">{data?.supplierPrice}</td>
             <td className="text-center">{data?.websitePrice}</td>
             <td></td>
@@ -131,7 +136,7 @@ const ReIssueInvoice = ({ data }) => {
               {newTicketPrice < 0 ? 0 : newTicketPrice}
             </td>
             <td className="text-center">
-              {newTicketPrice < 0 ? 0 : newTicketPrice}
+              {newWebsitePrice() < 0 ? 0 : newWebsitePrice()}
             </td>
             <td></td>
           </tr>
