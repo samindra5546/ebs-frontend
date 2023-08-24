@@ -8,7 +8,7 @@ const TicketInvoice = ({ invoiceData = {} }, ref) => {
   console.log(invoiceData);
 
   return (
-    <div className="card py-3 ticket-inv-container px-3" ref={ref}>
+    <div className="py-3 ticket-inv-container px-3" ref={ref}>
       <HeaderInfo reportName="Invoice" />
 
       <div className="ticket-dash-line"></div>

@@ -161,6 +161,7 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
           )}
         </Modal.Body>
       </Modal>
+
       <div className="col-lg-12">
         <div className="card py-3">
           <div className=" d-flex justify-content-evenly gap-2 custom-button">
@@ -369,6 +370,7 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
           open={!!invoiceForEmail}
           handleClose={() => setInvoiceForEmail(null)}
           invoiceData={invoiceForEmail}
+          bookingId={bookingId}
         />
       )}
     </>
