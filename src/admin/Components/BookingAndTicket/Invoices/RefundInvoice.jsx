@@ -5,7 +5,6 @@ import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 
 const RefundInvoice = ({ data, setModalShow }) => {
-  console.log(data, "RefundInvoice");
   const [penalty, setPenalty] = useState(0);
   const [serviceCharge, setServiceCharge] = useState(0);
   const [grandTotal, setGrandTotal] = useState(0);
