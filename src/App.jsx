@@ -170,6 +170,8 @@ const CheapestFlight = lazy(() =>
 // reports
 
 const VoidReport = lazy(() => import("./admin/Components/Reports/Void/VoidReport"))
+const AirTicketingReport = lazy(() => import("./admin/Components/Reports/AirTicketing/AirTicketingReport"))
+const RouteWiseReport = lazy(() => import("./admin/Components/Reports/RouteWise/RouteWiseReport"))
 
 const MainApp = () => {
   // const { user_loading } = useUser();
@@ -450,9 +452,17 @@ const MainApp = () => {
               element: <FlownTicketPnr />,
             },
             {
+              path: "air-ticketing",
+              element: <AirTicketingReport />
+            },
+            {
+              path: "route-wise-report",
+              element: <RouteWiseReport />
+            },
+            {
               path: "*",
               element: <ErrorComponent />,
-            },
+            }
           ],
         },
       ],
