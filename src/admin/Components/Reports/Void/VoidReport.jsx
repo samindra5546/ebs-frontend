@@ -37,8 +37,8 @@ const VoidReport = () => {
             </div>
             <div className="card-body">
               <VoidReportTable
-                allCheapestFlights={data}
-                cheapestFlightsLoading={isLoading}
+                allFilterData={data}
+                filterDataLoading={isLoading}
               />
             </div>
           </div>
