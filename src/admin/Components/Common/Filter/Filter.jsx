@@ -170,7 +170,7 @@ export const Filter = ({ title, topicName, terms }) => {
 
             <div className="row">
               {/* lower section */}
-              <div className="col-md-10">
+              <div className="col-md-8">
                 <div className="form-group mb-3  gap-2">
                   <div className="ms-auto d-flex gap-1">
                     <button
@@ -204,7 +204,7 @@ export const Filter = ({ title, topicName, terms }) => {
                   </div>
                 </div>
               </div>
-              <div className="col-md-2">
+              <div className="col-md-4">
                 <AppSelect
                   label="Download As"
                   items={downloadTypes}
