@@ -4,7 +4,7 @@ import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 
-const CustomInvoice = ({ data, setModalShow }) => {
+const CustomInvoice = ({ bookingId, setModalShow }) => {
   const [othersCharge, setOthersCharge] = useState(0);
   const [remarks, setRemarks] = useState("");
 
@@ -27,7 +27,7 @@ const CustomInvoice = ({ data, setModalShow }) => {
       return notifyError("Charge amount can't be negative");
     }
     customInvoiceAddMutate({
-      bookingId: parseInt(data?.bookingId),
+      bookingId: parseInt(bookingId),
       otherCharge: othersCharge,
       remarks: remarks,
     });
