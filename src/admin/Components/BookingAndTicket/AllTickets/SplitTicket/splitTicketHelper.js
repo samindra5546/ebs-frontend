@@ -77,6 +77,16 @@ const splitTicketHelper = () => {
           (element) =>
             element.bookingPassengerId !== action.payload.targetElementId
         );
+        // new remaining source table set new leadPax
+        if (targetElement.isLeadPax === true) {
+          const newSourceTableAdt = newSourceTable.find(
+            (item) => item.type === "ADT"
+          );
+          if (newSourceTableAdt) {
+            newSourceTableAdt.isLeadPax = true;
+            [...newSourceTable, newSourceTableAdt];
+          }
+        }
 
         const newSourceTableSubTotal = newSourceTable
           .map((passenger) => parseInt(passenger.totalFare))
