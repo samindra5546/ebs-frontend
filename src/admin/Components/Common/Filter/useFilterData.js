@@ -6,7 +6,7 @@ const urlConstructor = (topic, context, pageNumber, pageSize, terms) => {
 
   let url = `/api/${topic}/${context}?PageNumber=${pageNumber}&PageSize=${pageSize}`;
 
-  terms.forEach((term) => {
+  terms?.forEach((term) => {
     if (term !== "page" && term !== "size") {
       const termValue = getTerm(term);
       if (termValue?.length) url += `&${term}=${termValue}`;
@@ -16,7 +16,7 @@ const urlConstructor = (topic, context, pageNumber, pageSize, terms) => {
   return url;
 };
 
-export const useGetAllFilterData = (topic, pageNumber, pageSize, terms = []) => {
+export const useGetAllFilterData = (topic, pageNumber, pageSize, terms) => {
   const url = urlConstructor(topic, "GetAll", pageNumber, pageSize, terms);
   return useQuery([url]);
 };

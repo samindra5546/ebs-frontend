@@ -13,7 +13,7 @@ function getFilterFormSchema(terms) {
   
   const selectedSchemas = {}
   
-  terms.forEach(termName => {
+  terms?.forEach(termName => {
     selectedSchemas[termName] = schemaLibrary?.[termName]
   })
 
@@ -57,7 +57,7 @@ function getFilterFormSchema(terms) {
 export function getFilterForm(terms) {
   const termDefaults = {};
 
-  terms.forEach((term) => {
+  terms?.forEach((term) => {
     termDefaults[term] = null;
   });
 
@@ -75,7 +75,7 @@ export function getFilterForm(terms) {
 export function setFilterForm(data, setValue, terms) {
   setValue("fromDate", data?.fromDate);
   setValue("toDate", data?.toDate);
-  terms.forEach((termName) => {
+  terms?.forEach((termName) => {
     setValue(termName, data?.[termName]);
   });
 }

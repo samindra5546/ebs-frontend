@@ -92,7 +92,7 @@ export const Filter = ({ title, topicName, terms }) => {
 
     // setting the filter names
     // which also work as url query parameters
-    terms.forEach((termName) => {
+    terms?.forEach((termName) => {
       payload[termsLibrary?.[termName]?.urlName] = data?.[termName];
     });
 
