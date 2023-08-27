@@ -11,7 +11,7 @@ const VoidReport = () => {
   const { page, size, getTermNames } = useUrlPagination();
   
   const title = "Void Report";
-  const topicName = "VoidReport";
+  const topicName = "VoidReport"; // used for url name
 
   // Get All Query
 
