@@ -10,12 +10,6 @@ const SplitTicketItem = ({
   dataLoading,
   splitTicketControl,
 }) => {
-  const next_action = [
-    { id: 1, name: "No-change" },
-    { id: 2, name: "Re-issue" },
-    { id: 3, name: "Refund" },
-  ];
-
   return (
     <div className="col-lg-12">
       <div className="card">
@@ -24,84 +18,82 @@ const SplitTicketItem = ({
             {table_index === 0 ? "Original" : `New Ticket- ${table_index}`}
           </h4>
           <div className="d-flex justify-content-between align-items-center flex-wrap gap-4">
-            {table_index > 0 && (
-              <div className="d-flex justify-content-between align-items-center flex-wrap gap-1">
-                <h4 className="card-title">Supplier PNR​​:</h4>
-                <div>
-                  <Controller
-                    name={`table_data.${table_index}.supplierPnr`} // The name you want to give to this field
-                    control={splitTicketControl}
-                    render={({
-                      field: { value, onChange },
-                      fieldState: { error },
-                    }) => {
-                      return (
-                        <>
-                          <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Enter Supplier PNR"
-                            value={value}
-                            onChange={(e) => {
-                              onChange(e.target.value);
-                              dispatch({
-                                type: "SET_SUPPLIER_PNR",
-                                payload: {
-                                  table_index: table_index,
-                                  value: e.target.value,
-                                },
-                              });
-                            }}
-                          />
-                          {!!error && (
-                            <p className="text-danger m-0">{error?.message}</p>
-                          )}
-                        </>
-                      );
-                    }}
-                  />
-                </div>
+            <div className="d-flex justify-content-between align-items-center flex-wrap gap-1">
+              <h4 className="card-title">Supplier PNR​​:</h4>
+              <div>
+                <Controller
+                  name={`table_data.${table_index}.supplierPnr`} // The name you want to give to this field
+                  control={splitTicketControl}
+                  render={({
+                    field: { value, onChange },
+                    fieldState: { error },
+                  }) => {
+                    return (
+                      <>
+                        <input
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter Supplier PNR"
+                          value={value}
+                          disabled={table_index === 0}
+                          onChange={(e) => {
+                            onChange(e.target.value);
+                            dispatch({
+                              type: "SET_SUPPLIER_PNR",
+                              payload: {
+                                table_index: table_index,
+                                value: e.target.value,
+                              },
+                            });
+                          }}
+                        />
+                        {!!error && (
+                          <p className="text-danger m-0">{error?.message}</p>
+                        )}
+                      </>
+                    );
+                  }}
+                />
               </div>
-            )}
-            {table_index > 0 && (
-              <div className="d-flex justify-content-between align-items-center flex-wrap gap-1">
-                <h4 className="card-title">Airline PNR​:</h4>
-                <div>
-                  <Controller
-                    name={`table_data.${table_index}.airlinePnr`} // The name you want to give to this field
-                    control={splitTicketControl}
-                    render={({
-                      field: { value, onChange },
-                      fieldState: { error },
-                    }) => {
-                      return (
-                        <>
-                          <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Enter Airline PNR"
-                            value={value}
-                            onChange={(e) => {
-                              onChange(e.target.value);
-                              dispatch({
-                                type: "SET_AIRLINE_PNR",
-                                payload: {
-                                  table_index: table_index,
-                                  value: e.target.value,
-                                },
-                              });
-                            }}
-                          />
-                          {!!error && (
-                            <p className="text-danger m-0">{error?.message}</p>
-                          )}
-                        </>
-                      );
-                    }}
-                  />
-                </div>
+            </div>
+            <div className="d-flex justify-content-between align-items-center flex-wrap gap-1">
+              <h4 className="card-title">Airline PNR​:</h4>
+              <div>
+                <Controller
+                  name={`table_data.${table_index}.airlinePnr`} // The name you want to give to this field
+                  control={splitTicketControl}
+                  render={({
+                    field: { value, onChange },
+                    fieldState: { error },
+                  }) => {
+                    return (
+                      <>
+                        <input
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter Airline PNR"
+                          value={value}
+                          disabled={table_index === 0}
+                          onChange={(e) => {
+                            onChange(e.target.value);
+                            dispatch({
+                              type: "SET_AIRLINE_PNR",
+                              payload: {
+                                table_index: table_index,
+                                value: e.target.value,
+                              },
+                            });
+                          }}
+                        />
+                        {!!error && (
+                          <p className="text-danger m-0">{error?.message}</p>
+                        )}
+                      </>
+                    );
+                  }}
+                />
               </div>
-            )}
+            </div>
             <div className="d-flex justify-content-between align-items-center flex-wrap gap-1">
               <h4 className="card-title">Next Action:</h4>
               <div>
@@ -142,9 +134,9 @@ const SplitTicketItem = ({
                           <option value="2">Re-Issue</option>
                           <option value="3">Refund</option>
                         </select>
-                        {/* {!!error && (
+                        {!!error && (
                           <p className="text-danger m-0">{error?.message}</p>
-                        )} */}
+                        )}
                       </>
                     );
                   }}
@@ -155,6 +147,7 @@ const SplitTicketItem = ({
         </div>
         <div className="card-body">
           <SplitTicketSingleTable
+            splitTicketControl={splitTicketControl}
             data={state?.table_data[table_index] ?? {}}
             table_index={table_index}
             dispatch={dispatch}

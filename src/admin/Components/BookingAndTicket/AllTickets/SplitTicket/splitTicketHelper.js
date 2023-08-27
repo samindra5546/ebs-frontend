@@ -27,6 +27,7 @@ const splitTicketHelper = () => {
       case "SET_SPLIT_SIZE":
         return {
           ...state,
+          ...state.table_data,
           split_size: action.payload.splitSize,
         };
 
@@ -57,6 +58,8 @@ const splitTicketHelper = () => {
               specialCoupon: action.payload.data.specialCoupon,
               platformFee: action.payload.data.platformFee,
               ait: action.payload.data.ait,
+              supplierPnr: action.payload.data.supplierPnr,
+              airlinePnr: action.payload.data.airlinePnr,
             },
           },
         };
@@ -105,16 +108,14 @@ const splitTicketHelper = () => {
           // isLeadPax logic
 
           if (newTargetTable.length <= 0) {
-            console.log(newTargetTable.length <= 0);
             if (targetElement.type === "ADT") {
               targetElement.isLeadPax = true;
             }
           } else {
-            console.log(newTargetTable.length <= 0);
             const newT = newTargetTable?.find(
               (item) => item.isLeadPax === true
             );
-            console.log(Boolean(newT));
+
             if (Boolean(newTargetTable.length > 0) && newT) {
               targetElement.isLeadPax = false;
             } else if (

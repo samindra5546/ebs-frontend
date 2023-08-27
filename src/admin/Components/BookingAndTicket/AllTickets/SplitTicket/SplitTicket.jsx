@@ -90,30 +90,35 @@ const SplitTicket = () => {
     data: { data: ticketsData = [] } = {},
     isLoading: ticketsDataLoading,
     error: ticketsDataError,
-  } = useQuery([`/api/AllTicket/GetPassengerInfoForSplitTicket/7`], {
-    cacheTime: 0,
-    onSuccess: (data) => {
-      // setOrginalTicket(data?.passengersInfoSplitETicket);
-      setOrginalTicket(data.data);
-      splitTicketdispatch({
-        type: "INIT",
-        payload: {
-          data: {
-            isCurrentTicket: true,
-            coupon: data.data.coupon,
-            specialCoupon: data.data.specialCoupon,
-            ait: data.data.ait,
-            platformFee: data.data.platformFee,
-            passengers: data.data?.passengersInfoSplitETicket,
+  } = useQuery(
+    [`/api/AllTicket/GetPassengerInfoForSplitTicket/7`, splitTicketSize],
+    {
+      cacheTime: 0,
+      onSuccess: (data) => {
+        setFormValue(data.data);
+        setOrginalTicket(data.data);
+        splitTicketdispatch({
+          type: "INIT",
+          payload: {
+            data: {
+              isCurrentTicket: true,
+              coupon: data.data.coupon,
+              specialCoupon: data.data.specialCoupon,
+              ait: data.data.ait,
+              airlinePnr: data.data.airlinePnr,
+              supplierPnr: data.data.supplierPnr,
+              platformFee: data.data.platformFee,
+              passengers: data.data?.passengersInfoSplitETicket,
+            },
+            table_index: "0",
           },
-          table_index: "0",
-        },
-      });
-    },
-    onError: (error) => {
-      console.log(error);
-    },
-  });
+        });
+      },
+      onError: (error) => {
+        console.log(error);
+      },
+    }
+  );
 
   //split size  schema
   const schema = yup
@@ -159,18 +164,19 @@ const SplitTicket = () => {
           .string()
           .oneOf(["1", "2", "3"], "Choose one of the options")
           .required("This action is required"),
-        // supplierPnr: yup.string().required("Supplier PNR is required"),
-        // airlinePnr: yup.string().required("Airline PNR is required"),
-        passengers: yup.array().of(
-          yup.object().shape({
-            isLeadPax: yup.string().required("Ticket must one Lead Pax"),
-            phone: yup
-              .string()
-              .required("Phone number can not be empty")
-              .matches(/^\d{11}$/, "Phone number must be 11 digits"),
-            email: yup.string().notRequired(),
-          })
-        ),
+
+        supplierPnr: yup.string().required("Supplier PNR is required"),
+        airlinePnr: yup.string().required("Airline PNR is required"),
+        // passengers: yup.array().of(
+        //   yup.object().shape({
+        //     isLeadPax: yup.string().required("Ticket must one Lead Pax"),
+        //     phone: yup
+        //       .string()
+        //       .required("Phone number can not be empty")
+        //       .matches(/^\d{11}$/, "Phone number must be 11 digits"),
+        //     email: yup.string().notRequired(),
+        //   })
+        // ),
       })
     ),
   });
@@ -181,12 +187,23 @@ const SplitTicket = () => {
     register: splitTicketRegister,
     handleSubmit: splitTicketHandleSubmit,
     formState: { errors: splitTicketError },
+    setValue,
   } = useForm({
     mode: "all",
     resolver: yupResolver(splitTicketSchema),
   });
 
+  // set value into form
+  const setFormValue = (data) => {
+    console.log(data);
+    setValue(`table_data.${0}.supplierPnr`, data.airlinePnr);
+    setValue(`table_data.${0}.airlinePnr`, data.supplierPnr);
+    setValue(`table_data.${0}.passengers`, data.passengersInfoSplitETicket);
+  };
+
   const onSubmitSplitTicket = (data) => {
+    console.log(Object.values(ticketsState.table_data));
+    // Object.values(ticketsState);
     console.log(data);
   };
 
@@ -199,13 +216,15 @@ const SplitTicket = () => {
           coupon: orginalTicket.coupon,
           specialCoupon: orginalTicket.specialCoupon,
           ait: orginalTicket.ait,
+          airlinePnr: orginalTicket.airlinePnr,
+          supplierPnr: orginalTicket.supplierPnr,
           platformFee: orginalTicket.platformFee,
           passengers: orginalTicket?.passengersInfoSplitETicket,
         },
         table_index: "0",
       },
     });
-  }, [splitTicketSize, orginalTicket]);
+  }, [splitTicketSize]);
 
   return (
     <Fragment>
