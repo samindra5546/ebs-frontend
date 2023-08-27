@@ -10,6 +10,7 @@ import { Filter, termNames } from "../../Common/Filter/Filter";
 const VoidReport = () => {
   const { page, size, getTermNames } = useUrlPagination();
   
+  const title = "Void Report";
   const topicName = "VoidReport";
 
   // Get All Query
@@ -23,16 +24,16 @@ const VoidReport = () => {
 
   return (
     <Fragment>
-      <PageTitle motherMenu="Reports" activeMenu="Void Report" />
+      <PageTitle motherMenu="Reports" activeMenu={title} />
       <div className="row">
         <div className="col-lg-12">
-          <Filter title="Void Report" topicName={topicName} terms={[termNames.bookingId]} />
+          <Filter title={title} topicName={topicName} terms={[termNames.bookingId]} />
         </div>
 
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Void Report List</h4>
+              <h4 className="card-title">{title} List</h4>
             </div>
             <div className="card-body">
               <VoidReportTable
