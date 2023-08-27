@@ -2,7 +2,21 @@ import * as yup from "yup";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 
-function getVoidReportFormSchema() {
+function getFilterFormSchema(terms) {
+  
+  // add a new schema to this library
+  // for any new filter term that you
+  // want to use
+  const schemaLibrary = {
+    bookingId: yup.string().notRequired()
+  }
+  
+  const selectedSchemas = {}
+  
+  terms?.forEach(termName => {
+    selectedSchemas[termName] = schemaLibrary?.[termName]
+  })
+
   return yup.object().shape(
     {
       fromDate: yup
@@ -34,26 +48,34 @@ function getVoidReportFormSchema() {
         })
         .typeError(""),
 
-      bookingId: yup.string().notRequired(),
+      ...selectedSchemas
     },
     ["fromDate", "toDate"]
   );
 }
 
-export function getVoidReportForm() {
+export function getFilterForm(terms) {
+  const termDefaults = {};
+
+  terms?.forEach((term) => {
+    termDefaults[term] = null;
+  });
+
   return useForm({
     mode: "all",
-    resolver: yupResolver(getVoidReportFormSchema()),
+    resolver: yupResolver(getFilterFormSchema(terms)),
     defaultValues: {
       fromDate: null,
       toDate: null,
-      bookingId: null,
+      ...termDefaults,
     },
   });
 }
 
-export function setVoidReportForm(data, setValue) {
+export function setFilterForm(data, setValue, terms) {
   setValue("fromDate", data?.fromDate);
   setValue("toDate", data?.toDate);
-  setValue("bookingId", data?.bookingId);
+  terms?.forEach((termName) => {
+    setValue(termName, data?.[termName]);
+  });
 }
