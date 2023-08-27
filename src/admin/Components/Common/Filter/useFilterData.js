@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
 
-const urlConstructor = (context, pageNumber, pageSize, terms) => {
+const urlConstructor = (topic, context, pageNumber, pageSize, terms) => {
   const { getTerm } = useUrlPagination();
 
-  let url = `/api/VoidReport/${context}?PageNumber=${pageNumber}&PageSize=${pageSize}`;
+  let url = `/api/${topic}/${context}?PageNumber=${pageNumber}&PageSize=${pageSize}`;
 
   terms.forEach((term) => {
     if (term !== "page" && term !== "size") {
@@ -16,17 +16,18 @@ const urlConstructor = (context, pageNumber, pageSize, terms) => {
   return url;
 };
 
-export const useGetAllVoidReportData = (pageNumber, pageSize, terms = []) => {
-  const url = urlConstructor("GetAll", pageNumber, pageSize, terms);
+export const useGetAllFilterData = (topic, pageNumber, pageSize, terms = []) => {
+  const url = urlConstructor(topic, "GetAll", pageNumber, pageSize, terms);
   return useQuery([url]);
 };
 
-export const useDownloadVoidReportData = (
+export const useDownloadFilterData = (
+  topic,
   pageNumber,
   pageSize,
   terms = [],
   selectedDownload
 ) => {
-  const url = urlConstructor("Download", pageNumber, pageSize, terms);
+  const url = urlConstructor(topic, "Download", pageNumber, pageSize, terms);
   return useQuery([url], { enabled: Boolean(Number(selectedDownload)) });
 };
