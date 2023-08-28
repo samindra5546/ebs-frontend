@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import html2pdf from "html2pdf.js";
 import { useRef, useState } from "react";
 import { Modal } from "react-bootstrap";
 import { useReactToPrint } from "react-to-print";
+import { exportPdfAndSaveAsync } from "../../../../../../utils/exportPdfUtils";
 import ReissueInvoice from "../../../../../Pages/Reports/ReissueInvoice";
 import CustomLoading from "../../../../SharedLayouts/CustomLoading";
 
@@ -30,24 +30,11 @@ const DownloadInvoice = ({
 
   const handleDownloadPdf = async () => {
     setIsDownloading(true);
-    const element = printRef.current;
-    const pdfOptions = {
-      margin: [20, 0],
-      filename: `E-Ticket Invoice for Booking ${bookingInvoiceData?.bookingCode}`,
-      image: { type: "jpeg", quality: 0.98 },
-      html2canvas: { scale: 1, letterRendering: true },
-      jsPDF: {
-        unit: "pt",
-        format: "a4",
-        orientation: "portrait",
-      },
-      pagebreak: {
-        avoid: ".break-avoid",
-      },
-    };
 
-    // New Promise-based usage:
-    await html2pdf().set(pdfOptions).from(element).toPdf().save();
+    await exportPdfAndSaveAsync(
+      printRef,
+      `Invoice ID ${bookingInvoiceData?.invoiceCode}`
+    );
 
     setIsDownloading(false);
   };

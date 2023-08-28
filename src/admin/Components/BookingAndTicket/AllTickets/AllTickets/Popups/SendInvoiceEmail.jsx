@@ -1,12 +1,12 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import html2pdf from "html2pdf.js";
 import { toFormData } from "multipart-object";
 import { useEffect, useRef, useState } from "react";
 import { Modal, Nav, Tab } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../../../helper/axiosInterceptor";
+import { exportPdfToBase64Async } from "../../../../../../utils/exportPdfUtils";
 import ReissueInvoice from "../../../../../Pages/Reports/ReissueInvoice";
 import CustomLoading from "../../../../SharedLayouts/CustomLoading";
 import { notifySuccess } from "../../../../SharedLayouts/Toaster";
@@ -80,39 +80,12 @@ const SendInvoiceEmail = ({
     }
   );
 
-  const exportPdfToBase64 = async () => {
-    const element = printRef?.current;
-    const pdfOptions = {
-      margin: [20, 0],
-      image: { type: "jpeg", quality: 0.98 },
-      html2canvas: { scale: 1, letterRendering: true },
-      jsPDF: {
-        unit: "pt",
-        format: "a4",
-        orientation: "portrait",
-      },
-      pagebreak: {
-        avoid: ".break-avoid",
-      },
-    };
-
-    // New Promise-based usage:
-    const pdf = await html2pdf()
-      .set(pdfOptions)
-      .from(element)
-      .outputPdf("datauristring");
-
-    return pdf.replace(/^data:application\/pdf;base64,/, "");
-  };
-
   const handleEmailSend = async (data) => {
     setIsMailSending(true);
-    data["base64Data"] = await exportPdfToBase64();
+    data["base64Data"] = await exportPdfToBase64Async(printRef);
     data["to"] = data?.to?.map((e) => e?.value);
     data["cc"] = data?.cc?.map((e) => e?.value);
-    data[
-      "base64FileName"
-    ] = `Invoice for Booking ${bookingInvoiceData?.bookingCode}`;
+    data["base64FileName"] = `Invoice ID ${bookingInvoiceData?.invoiceCode}`;
 
     emailEticketMutation(
       toFormData(data, {
