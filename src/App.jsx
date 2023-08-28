@@ -28,6 +28,8 @@ import RefundCreditNote from "./admin/Pages/Reports/RefundCreditNote";
 import ReissueInvoice from "./admin/Pages/Reports/ReissueInvoice";
 import TicketCopy from "./admin/Pages/Reports/TicketCopy";
 import TicketInvoice from "./admin/Pages/Reports/TicketInvoice";
+import ReissueReport from "./admin/Pages/Reports/ReissueReport";
+import RefundReport from "./admin/Pages/Reports/RefundReport";
 
 const RefundReportCustomer = lazy(() =>
   import("./admin/Pages/Reports/RefundReportCustomer")
@@ -181,9 +183,15 @@ const CheapestFlight = lazy(() =>
 
 // reports
 
-const VoidReport = lazy(() => import("./admin/Components/Reports/Void/VoidReport"))
-const AirTicketingReport = lazy(() => import("./admin/Components/Reports/AirTicketing/AirTicketingReport"))
-const RouteWiseReport = lazy(() => import("./admin/Components/Reports/RouteWise/RouteWiseReport"))
+const VoidReport = lazy(() =>
+  import("./admin/Components/Reports/Void/VoidReport")
+);
+const AirTicketingReport = lazy(() =>
+  import("./admin/Components/Reports/AirTicketing/AirTicketingReport")
+);
+const RouteWiseReport = lazy(() =>
+  import("./admin/Components/Reports/RouteWise/RouteWiseReport")
+);
 
 const MainApp = () => {
   // const { user_loading } = useUser();
@@ -453,7 +461,7 @@ const MainApp = () => {
             },
             {
               path: "void-report",
-              element: <VoidReport />
+              element: <VoidReport />,
             },
             {
               path: "sales-flight",
@@ -464,12 +472,20 @@ const MainApp = () => {
               element: <FlownTicketPnr />,
             },
             {
+              path: "reissue-report",
+              element: <ReissueReport />,
+            },
+            {
+              path: "refund-report",
+              element: <RefundReport />,
+            },
+            {
               path: "air-ticketing",
-              element: <AirTicketingReport />
+              element: <AirTicketingReport />,
             },
             {
               path: "route-wise-report",
-              element: <RouteWiseReport />
+              element: <RouteWiseReport />,
             },
             {
               path: "supplier-wise-report",
@@ -490,7 +506,7 @@ const MainApp = () => {
             {
               path: "*",
               element: <ErrorComponent />,
-            }
+            },
           ],
         },
       ],
