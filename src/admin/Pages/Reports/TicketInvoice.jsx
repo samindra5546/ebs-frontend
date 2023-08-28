@@ -5,17 +5,15 @@ import CustomerInfo from "../../Components/Reports/CustomerInfo";
 import HeaderInfo from "../../Components/Reports/HeaderInfo";
 
 const TicketInvoice = ({ invoiceData = {} }, ref) => {
-  console.log(invoiceData);
-
   return (
     <div className="py-3 ticket-inv-container px-3" ref={ref}>
-      <HeaderInfo reportName="Invoice" />
+      <HeaderInfo reportName="Invoice" invoiceData={invoiceData} />
 
       <div className="ticket-dash-line"></div>
 
       <CustomButton buttonName="Customer Info" />
 
-      <CustomerInfo />
+      <CustomerInfo invoiceData={invoiceData} />
 
       <div className="ticket-dash-line"></div>
 

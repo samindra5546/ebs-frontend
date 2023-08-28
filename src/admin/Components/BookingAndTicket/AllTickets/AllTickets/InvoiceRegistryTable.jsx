@@ -7,8 +7,8 @@ import DownloadInvoice from "./Popups/DownloadInvoice";
 import SendInvoiceEmail from "./Popups/SendInvoiceEmail";
 
 const InvoiceRegistryTable = ({ bookingId = null }) => {
-  const [invoiceForDownload, setInvoiceForDownload] = useState(null);
-  const [invoiceForEmail, setInvoiceForEmail] = useState(null);
+  const [invoiceForDownloadId, setInvoiceForDownloadId] = useState(null);
+  const [invoiceForEmailId, setInvoiceForEmailId] = useState(null);
 
   const {
     data: { data: allInvoices = [] } = {},
@@ -104,14 +104,14 @@ const InvoiceRegistryTable = ({ bookingId = null }) => {
           <button
             className="btn p-0"
             title="Print Invoice"
-            onClick={() => setInvoiceForDownload(row)}
+            onClick={() => setInvoiceForDownloadId(row?.id)}
           >
             <AiFillPrinter className="cusotom-icon" />
           </button>
           <button
             className="btn p-0"
             title="Mail Invoice"
-            onClick={() => setInvoiceForEmail(row)}
+            onClick={() => setInvoiceForEmailId(row?.id)}
           >
             <AiFillMail className="cusotom-icon" />
           </button>
@@ -129,20 +129,20 @@ const InvoiceRegistryTable = ({ bookingId = null }) => {
       />
 
       {/* Download Invoice Confirm Modal */}
-      {!!invoiceForDownload && (
+      {!!invoiceForDownloadId && (
         <DownloadInvoice
-          open={!!invoiceForDownload}
-          handleClose={() => setInvoiceForDownload(null)}
-          invoiceData={invoiceForDownload}
+          open={!!invoiceForDownloadId}
+          handleClose={() => setInvoiceForDownloadId(null)}
+          bookingInvoiceId={invoiceForDownloadId}
         />
       )}
 
       {/* Email Invoice Confirm Modal */}
-      {!!invoiceForEmail && (
+      {!!invoiceForEmailId && (
         <SendInvoiceEmail
-          open={!!invoiceForEmail}
-          handleClose={() => setInvoiceForEmail(null)}
-          invoiceData={invoiceForEmail}
+          open={!!invoiceForEmailId}
+          handleClose={() => setInvoiceForEmailId(null)}
+          bookingInvoiceId={invoiceForEmailId}
           bookingId={bookingId}
         />
       )}

@@ -1,15 +1,27 @@
+import { useQuery } from "@tanstack/react-query";
 import html2pdf from "html2pdf.js";
 import { useRef, useState } from "react";
 import { Modal } from "react-bootstrap";
 import { useReactToPrint } from "react-to-print";
-import TicketInvoice from "../../../../../Pages/Reports/TicketInvoice";
+import ReissueInvoice from "../../../../../Pages/Reports/ReissueInvoice";
+import CustomLoading from "../../../../SharedLayouts/CustomLoading";
 
 const DownloadInvoice = ({
   open = false,
   handleClose = console.log,
-  invoiceData,
+  bookingInvoiceId = null,
 }) => {
   const [isDownloading, setIsDownloading] = useState(false);
+
+  const {
+    data: { data: bookingInvoiceData = {} } = {},
+    isLoading: bookingInvoiceLoading,
+  } = useQuery(
+    [`/api/AllTicket/GetReissueInvoiceInfoForReport/${bookingInvoiceId}`],
+    {
+      enabled: !!bookingInvoiceId,
+    }
+  );
 
   const printRef = useRef();
   const handlePrint = useReactToPrint({
@@ -21,7 +33,7 @@ const DownloadInvoice = ({
     const element = printRef.current;
     const pdfOptions = {
       margin: [20, 0],
-      filename: `E-Ticket Invoice for Booking ${invoiceData?.id}`,
+      filename: `E-Ticket Invoice for Booking ${bookingInvoiceData?.bookingCode}`,
       image: { type: "jpeg", quality: 0.98 },
       html2canvas: { scale: 1, letterRendering: true },
       jsPDF: {
@@ -66,9 +78,13 @@ const DownloadInvoice = ({
         </Modal.Title>
       </Modal.Header>
       <Modal.Body className="m-0 p-0">
-        <div className="d-flex justify-content-center modal-eticket-container">
-          <TicketInvoice ref={printRef} invoiceData={invoiceData} />
-        </div>
+        {bookingInvoiceLoading ? (
+          <CustomLoading />
+        ) : (
+          <div className="d-flex justify-content-center modal-eticket-container mb-5">
+            <ReissueInvoice ref={printRef} invoiceData={bookingInvoiceData} />
+          </div>
+        )}
       </Modal.Body>
     </Modal>
   );

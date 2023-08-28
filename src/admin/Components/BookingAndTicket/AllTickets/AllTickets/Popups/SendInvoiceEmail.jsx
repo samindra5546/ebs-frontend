@@ -7,7 +7,7 @@ import { Modal, Nav, Tab } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../../../helper/axiosInterceptor";
-import TicketInvoice from "../../../../../Pages/Reports/TicketInvoice";
+import ReissueInvoice from "../../../../../Pages/Reports/ReissueInvoice";
 import CustomLoading from "../../../../SharedLayouts/CustomLoading";
 import { notifySuccess } from "../../../../SharedLayouts/Toaster";
 import EmailConfigurations from "./EmailConfigurations";
@@ -15,11 +15,21 @@ import EmailConfigurations from "./EmailConfigurations";
 const SendInvoiceEmail = ({
   open = false,
   handleClose = console.log,
-  invoiceData,
+  bookingInvoiceId,
   bookingId = null,
 }) => {
   const [isMailSending, setIsMailSending] = useState(false);
   const printRef = useRef();
+
+  const {
+    data: { data: bookingInvoiceData = {} } = {},
+    isLoading: bookingInvoiceLoading,
+  } = useQuery(
+    [`/api/AllTicket/GetReissueInvoiceInfoForReport/${bookingInvoiceId}`],
+    {
+      enabled: !!bookingInvoiceId,
+    }
+  );
 
   // validation schema
   const validationSchema = yup
@@ -100,7 +110,9 @@ const SendInvoiceEmail = ({
     data["base64Data"] = await exportPdfToBase64();
     data["to"] = data?.to?.map((e) => e?.value);
     data["cc"] = data?.cc?.map((e) => e?.value);
-    data["base64FileName"] = `Invoice for Booking ${invoiceData?.id}`;
+    data[
+      "base64FileName"
+    ] = `Invoice for Booking ${bookingInvoiceData?.bookingCode}`;
 
     emailEticketMutation(
       toFormData(data, {
@@ -135,7 +147,7 @@ const SendInvoiceEmail = ({
             </Nav.Item>
           </Nav>
 
-          {emailConfigsLoading ? (
+          {emailConfigsLoading || bookingInvoiceLoading ? (
             <CustomLoading />
           ) : (
             <Tab.Content className="pt-4">
@@ -153,7 +165,10 @@ const SendInvoiceEmail = ({
               </Tab.Pane>
               <Tab.Pane eventKey={"ticket"}>
                 <div className="d-flex justify-content-center modal-eticket-container">
-                  <TicketInvoice ref={printRef} invoiceData={invoiceData} />
+                  <ReissueInvoice
+                    ref={printRef}
+                    invoiceData={bookingInvoiceData}
+                  />
                 </div>
               </Tab.Pane>
             </Tab.Content>
