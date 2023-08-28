@@ -147,6 +147,7 @@ const NotificationSetup = () => {
               </Table>
 
               <button
+                disabled={notificationAddLoading}
                 className="btn btn-primary w-100 mt-3"
                 onClick={() =>
                   notificationAddMutate({
@@ -154,7 +155,7 @@ const NotificationSetup = () => {
                   })
                 }
               >
-                Save
+                {notificationAddLoading ? "Saving..." : "Save"}
               </button>
             </div>
           </div>
