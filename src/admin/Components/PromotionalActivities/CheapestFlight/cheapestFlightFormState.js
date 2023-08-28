@@ -4,7 +4,6 @@ import { yupResolver } from "@hookform/resolvers/yup";
 
 function getCheapestFlightsFormSchema() {
   return yup.object({
-    // TODO - add appropriate validations
     tripTypeId: yup
       .number()
       .notOneOf([0], "Trip type is required")

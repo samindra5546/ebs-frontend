@@ -3500,6 +3500,11 @@
   "resolved" "https://registry.npmjs.org/ms/-/ms-2.1.2.tgz"
   "version" "2.1.2"
 
+"multipart-object@^1.2.0":
+  "integrity" "sha512-OjrfLtV3Whkyal/Uh14orzXO2gkqoAKUt/1dxqbGy7JXBpbmpxhYS50QP0E28XwJUyXMXyGoROGbQhsDmVnujw=="
+  "resolved" "https://registry.npmjs.org/multipart-object/-/multipart-object-1.2.0.tgz"
+  "version" "1.2.0"
+
 "nanoid@^3.3.6":
   "integrity" "sha512-BGcqMMJuToF7i1rt+2PWSNVnWIkGCU78jBG3RxO/bZlnZPK2Cmi2QaffxGO/2RvWi9sL+FAiRiXMgsyxQ1DIDA=="
   "resolved" "https://registry.npmjs.org/nanoid/-/nanoid-3.3.6.tgz"

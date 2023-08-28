@@ -1,24 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
 import moment from "moment";
 import { useState } from "react";
-import { Modal, Table } from "react-bootstrap";
+import { Table } from "react-bootstrap";
 import Tab from "react-bootstrap/Tab";
 import Tabs from "react-bootstrap/Tabs";
-import { useForm } from "react-hook-form";
 import { AiFillMail, AiFillPrinter } from "react-icons/ai";
 import { useNavigate, useParams } from "react-router-dom";
 import useUrlPagination from "../../../../../hooks/useUrlPagination";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
-import { notifyError } from "../../../SharedLayouts/Toaster";
-import ReIssueInvoice from "../../Invoices/ReIssueInvoice";
-import RefundInvoice from "../../Invoices/RefundInvoice";
 import DownloadETicket from "./Popups/DownloadETicket";
 import DownloadInvoice from "./Popups/DownloadInvoice";
 import EditETicket from "./Popups/EditETicket";
 import SendETicketEmail from "./Popups/SendETicketEmail";
+import SendInvoiceEmail from "./Popups/SendInvoiceEmail";
 import TicketDetails from "./TicketDetails";
+import GenerateInvoice from "./Popups/GenerateInvoice";
 
 const allInvoices = {
   data: {
@@ -57,46 +55,21 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
   const { size } = useUrlPagination();
   const navigate = useNavigate();
   const [modalShow, setModalShow] = useState(false);
-  const [invoiceType, setInvoiceType] = useState(null);
   const [eTicketDownloadPreview, setETicketDownloadPreview] = useState(false);
   const [eTicketEmailPreview, setETicketEmailPreview] = useState(false);
   const [eTicketEditModal, setETicketEditModal] = useState(false);
   const [invoiceForDownload, setInvoiceForDownload] = useState(null);
+  const [invoiceForEmail, setInvoiceForEmail] = useState(null);
   const { bookingId } = useParams();
-  // console.log(bookingId);
 
   const { data: { data: bookingTicketReport = {} } = {} } = useQuery([
-    "/api/AllTicket/GetETicketReportInformation/8",
+    `/api/AllTicket/GetETicketReportInformation/${bookingId}`,
   ]);
 
   const { data: { data: passengerInfo = [] } = {} } = useQuery([
-    "/api/AllTicket/GetPassengerInfoETicket?id=8",
+    `/api/AllTicket/GetPassengerInfoETicket/${bookingId}`,
   ]);
 
-  const {
-    data: { data: reIssueInvoice = {} } = {},
-    isLoading: reIssueInvoiceLoading,
-  } = useQuery([`/api/AllTicket/GetInvoiceInfoForReissue/${bookingId}`], {
-    enabled: !!bookingId,
-    onError: (err) => {
-      notifyError(err?.response?.data?.message);
-    },
-  });
-  const {
-    data: { data: refundInvoice = {} } = {},
-    isLoading: refundInvoiceLoading,
-  } = useQuery([`/api/AllTicket/GetInvoiceInfoForCancel/${bookingId}`], {
-    enabled: !!bookingId,
-    onError: (err) => {
-      notifyError(err?.response?.data?.message);
-    },
-  });
-
-  const onSubmit = (data) => {
-    setInvoiceType(parseInt(data.invoiceType));
-  };
-
-  const { register, handleSubmit, reset } = useForm();
   return (
     <>
       <PageTitle
@@ -105,72 +78,27 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
         subMenus={["Invoice Registry"]}
         isBack={true}
       />
-      <Modal
-        show={modalShow}
-        onHide={() => {
-          setModalShow(false);
-          setInvoiceType(null);
-          reset();
-        }}
-        size="xl"
-        aria-labelledby="contained-modal-title-vcenter"
-        centered
-      >
-        <Modal.Header closeButton>
-          <Modal.Title id="contained-modal-title-vcenter">
-            Generate New Invoice
-          </Modal.Title>
-        </Modal.Header>
-        <Modal.Body style={{ minHeight: "450px" }}>
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <div className="row">
-              <div className="col-lg-8">
-                <div className="form-group row">
-                  <label
-                    className="col-lg-3 col-form-label"
-                    htmlFor="val-invoiceType"
-                  >
-                    Invoice Type:
-                  </label>
-                  <div className="col-lg-4">
-                    <select
-                      className="form-select"
-                      id="val-invoiceType"
-                      name="val-invoiceType"
-                      {...register("invoiceType")}
-                    >
-                      <option value={1}>Re-issue</option>
-                      <option value={2}>Refund Invoice</option>
-                    </select>
-                  </div>
-                  <div className="col-lg-4">
-                    <button type="submit" className="btn btn-primary">
-                      Apply
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </form>
-          {invoiceType === 1 && <ReIssueInvoice data={reIssueInvoice} />}
-          {invoiceType === 2 && <RefundInvoice data={refundInvoice} />}
-        </Modal.Body>
-      </Modal>
+      <GenerateInvoice modalShow={modalShow} setModalShow={setModalShow} />
       <div className="col-lg-12">
         <div className="card py-3">
           <div className=" d-flex justify-content-evenly gap-2 custom-button">
-            <button className="btn" onClick={() => setETicketEditModal(true)}>
+            <button
+              className="btn"
+              onClick={() => setETicketEditModal(true)}
+              disabled={!passengerInfo?.length}
+            >
               EDIT E-TICKET
             </button>
             <button
               className="btn"
-              // disabled={!bookingTicketReport}
+              disabled={!bookingTicketReport}
               onClick={() => setETicketDownloadPreview(true)}
             >
               DOWNLOAD E-TICKET
             </button>
             <button
               className="btn"
+              disabled={!bookingTicketReport}
               onClick={() => setETicketEmailPreview(true)}
             >
               MAIL E-TICKET
@@ -274,7 +202,11 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
                               >
                                 <AiFillPrinter className="cusotom-icon" />
                               </button>
-                              <button className="btn p-0" title="Mail Invoice">
+                              <button
+                                className="btn p-0"
+                                title="Mail Invoice"
+                                onClick={() => setInvoiceForEmail(item)}
+                              >
                                 <AiFillMail className="cusotom-icon" />
                               </button>
                             </td>
@@ -336,6 +268,7 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
           open={!!eTicketEmailPreview}
           handleClose={() => setETicketEmailPreview(false)}
           ticketData={bookingTicketReport}
+          bookingId={bookingId}
         />
       )}
 
@@ -345,6 +278,15 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
           open={!!invoiceForDownload}
           handleClose={() => setInvoiceForDownload(null)}
           invoiceData={invoiceForDownload}
+        />
+      )}
+
+      {/* Email Invoice Confirm Modal */}
+      {!!invoiceForEmail && (
+        <SendInvoiceEmail
+          open={!!invoiceForEmail}
+          handleClose={() => setInvoiceForEmail(null)}
+          invoiceData={invoiceForEmail}
         />
       )}
     </>

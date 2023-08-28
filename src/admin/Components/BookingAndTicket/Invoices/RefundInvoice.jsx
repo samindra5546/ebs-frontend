@@ -4,8 +4,7 @@ import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 
-const RefundInvoice = ({ data }) => {
-  console.log(data, "RefundInvoice");
+const RefundInvoice = ({ data, setModalShow }) => {
   const [penalty, setPenalty] = useState(0);
   const [serviceCharge, setServiceCharge] = useState(0);
   const [grandTotal, setGrandTotal] = useState(0);
@@ -33,6 +32,7 @@ const RefundInvoice = ({ data }) => {
       {
         onSuccess: (response) => {
           notifySuccess(response.data.message);
+          setModalShow(false);
         },
         onError: handleOnErrorValidationMessage,
       }
@@ -44,7 +44,7 @@ const RefundInvoice = ({ data }) => {
     }
     refundInvoiceAddMutate({
       bookingId: parseInt(data?.bookingId),
-      airlineCharge: data.name,
+      airlineCharge: penalty,
       serviceCharge: serviceCharge,
       otherCharge: othersCharge,
       remarks: remarks,

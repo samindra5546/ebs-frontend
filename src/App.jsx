@@ -23,12 +23,25 @@ import MainOutlets from "./admin/Outlets/MainOutlets";
 import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
 import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
+import FlownTicketPnr from "./admin/Pages/Reports/FlownTicketPnr";
 import RefundCreditNote from "./admin/Pages/Reports/RefundCreditNote";
 import ReissueInvoice from "./admin/Pages/Reports/ReissueInvoice";
-import FlownTicketPnr from "./admin/Pages/Reports/FlownTicketPnr";
 import TicketCopy from "./admin/Pages/Reports/TicketCopy";
 import TicketInvoice from "./admin/Pages/Reports/TicketInvoice";
 
+const RefundReportCustomer = lazy(() =>
+  import("./admin/Pages/Reports/RefundReportCustomer")
+);
+const PurchaseReport = lazy(() =>
+  import("./admin/Pages/Reports/PurchaseReport")
+);
+const BookingRatioReport = lazy(() =>
+  import("./admin/Pages/Reports/BookingRatioReport")
+);
+const SupplierWiseReport = lazy(() =>
+  import("./admin/Pages/Reports/SupplierWiseReport")
+);
+const SalesFlight = lazy(() => import("./admin/Pages/Reports/SalesFlight"));
 const VoidTickets = lazy(() =>
   import("./admin/Components/BookingAndTicket/VoidTickets/VoidTickets")
 );
@@ -165,6 +178,12 @@ const CheapestFlight = lazy(() =>
     "./admin/Components/PromotionalActivities/CheapestFlight/CheapestFlight"
   )
 );
+
+// reports
+
+const VoidReport = lazy(() => import("./admin/Components/Reports/Void/VoidReport"))
+const AirTicketingReport = lazy(() => import("./admin/Components/Reports/AirTicketing/AirTicketingReport"))
+const RouteWiseReport = lazy(() => import("./admin/Components/Reports/RouteWise/RouteWiseReport"))
 
 const MainApp = () => {
   // const { user_loading } = useUser();
@@ -433,13 +452,45 @@ const MainApp = () => {
               element: <CheapestFlight />,
             },
             {
+              path: "void-report",
+              element: <VoidReport />
+            },
+            {
+              path: "sales-flight",
+              element: <SalesFlight />,
+            },
+            {
               path: "flown-ticket-pnr",
               element: <FlownTicketPnr />,
             },
             {
+              path: "air-ticketing",
+              element: <AirTicketingReport />
+            },
+            {
+              path: "route-wise-report",
+              element: <RouteWiseReport />
+            },
+            {
+              path: "supplier-wise-report",
+              element: <SupplierWiseReport />,
+            },
+            {
+              path: "booking-ratio-report",
+              element: <BookingRatioReport />,
+            },
+            {
+              path: "purchase-report",
+              element: <PurchaseReport />,
+            },
+            {
+              path: "refund-report-customer",
+              element: <RefundReportCustomer />,
+            },
+            {
               path: "*",
               element: <ErrorComponent />,
-            },
+            }
           ],
         },
       ],

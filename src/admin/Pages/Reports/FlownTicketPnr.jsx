@@ -5,6 +5,7 @@ import TableSearchBar from "../../Components/Common/TableComponents/TableSearchB
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import { useQuery } from "@tanstack/react-query";
 import FlownTicketPnrTable from "../../Components/Reports/FlownTicketPnr/FlownTicketPnrTable";
+import { notifyError } from "../../Components/SharedLayouts/Toaster";
 
 const FlownTicketPnr = () => {
   const [fromDate, setFromDate] = useState(null);
