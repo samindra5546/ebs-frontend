@@ -1,4 +1,4 @@
-import React, { Fragment, useCallback, useMemo } from "react";
+import { Fragment, useCallback, useMemo } from "react";
 import { Table } from "react-bootstrap";
 import { convertToTitleCase } from "../../../../utils/helperUtils";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
@@ -50,7 +50,7 @@ const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
   const tableBody = useMemo(
     () => (
       <tbody>
-        {!data || data.length === 0 ? (
+        {!data || !Array.isArray(data) || data?.length === 0 ? (
           <TableEmptyMessage />
         ) : (
           data?.map((item, idx) => (
@@ -67,7 +67,12 @@ const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
   return (
     <Table responsive className="primary-table-bordered table-bordered">
       <thead className="thead-primary">
-        <tr>{columns.map(renderHeader)}</tr>
+        <tr>
+          {!!columns &&
+            Array.isArray(columns) &&
+            columns?.length > 0 &&
+            columns?.map(renderHeader)}
+        </tr>
       </thead>
 
       {tableLoading ? <TableLoaderSkeleton /> : tableBody}

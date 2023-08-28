@@ -1,65 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
-import moment from "moment";
 import { useState } from "react";
-import { Table } from "react-bootstrap";
 import Tab from "react-bootstrap/Tab";
 import Tabs from "react-bootstrap/Tabs";
-import { AiFillMail, AiFillPrinter } from "react-icons/ai";
 import { useNavigate, useParams } from "react-router-dom";
-import useUrlPagination from "../../../../../hooks/useUrlPagination";
 import PageTitle from "../../../SharedLayouts/PageTitle";
-import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
+import InvoiceRegistryTable from "./InvoiceRegistryTable";
 import DownloadETicket from "./Popups/DownloadETicket";
-import DownloadInvoice from "./Popups/DownloadInvoice";
 import EditETicket from "./Popups/EditETicket";
-import SendETicketEmail from "./Popups/SendETicketEmail";
-import SendInvoiceEmail from "./Popups/SendInvoiceEmail";
-import TicketDetails from "./TicketDetails";
 import GenerateInvoice from "./Popups/GenerateInvoice";
+import SendETicketEmail from "./Popups/SendETicketEmail";
+import TicketDetails from "./TicketDetails";
 
-const allInvoices = {
-  data: {
-    data: [
-      {
-        id: 1,
-        generatedOn: "2021-09-01T22:00:00",
-        generatedBy: "Sayem",
-        invoiceNumber: "FT1234",
-        costComponent: "Ticket Issue",
-        remarks: "N/A",
-        invoiceAmount: "25,500",
-        paymentStatus: "Paid",
-        paidOn: "2021-09-01T13:00:00",
-        trxId: "9F34K43B98",
-        pgw: "Brac",
-      },
-      {
-        id: 2,
-        generatedOn: "2021-09-01T20:00:00",
-        generatedBy: "Sayem",
-        invoiceNumber: "FT1234",
-        costComponent: "Ticket Issue",
-        remarks: "N/A",
-        invoiceAmount: "25,500",
-        paymentStatus: "Paid",
-        paidOn: "2021-09-01T21:00:00",
-        trxId: "9F34K43B98",
-        pgw: "Brac",
-      },
-    ],
-  },
-};
-
-const InvoiceRegistry = ({ allInvoicesLoading }) => {
-  const { size } = useUrlPagination();
+const InvoiceRegistry = () => {
   const navigate = useNavigate();
   const [modalShow, setModalShow] = useState(false);
   const [eTicketDownloadPreview, setETicketDownloadPreview] = useState(false);
   const [eTicketEmailPreview, setETicketEmailPreview] = useState(false);
   const [eTicketEditModal, setETicketEditModal] = useState(false);
-  const [invoiceForDownload, setInvoiceForDownload] = useState(null);
-  const [invoiceForEmail, setInvoiceForEmail] = useState(null);
   const { bookingId } = useParams();
 
   const { data: { data: bookingTicketReport = {} } = {} } = useQuery([
@@ -123,105 +80,8 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
             </h4>
           </div>
           <div className="card-body">
-            <div>
-              <Table
-                responsive
-                className="primary-table-bordered table-bordered my-4 custom-table"
-              >
-                <thead className="thead-primary">
-                  <tr>
-                    <th scope="col">
-                      Generated <br /> on
-                    </th>
-                    <th scope="col">
-                      Generated <br /> by
-                    </th>
-                    <th scope="col">
-                      Invoice <br /> Number
-                    </th>
-                    <th scope="col">
-                      Cost <br /> Component
-                    </th>
-                    <th scope="col">Remarks</th>
-                    <th scope="col">
-                      Invoice <br /> Amount <br /> (BDT)
-                    </th>
-                    <th scope="col">
-                      Payment <br /> Status
-                    </th>
-                    <th scope="col">
-                      Paid <br /> on
-                    </th>
-                    <th scope="col">
-                      Trx <br /> ID
-                    </th>
-                    <th scope="col">PGW</th>
-                    <th scope="col">Actions</th>
-                  </tr>
-                </thead>
-
-                {allInvoicesLoading ? (
-                  <TableLoaderSkeleton rowCount={size} />
-                ) : (
-                  <tbody>
-                    {!allInvoices?.data?.data?.length ? (
-                      <TableEmptyMessage />
-                    ) : (
-                      allInvoices?.data?.data?.map((item, i) => {
-                        const {
-                          generatedOn,
-                          generatedBy,
-                          invoiceNumber,
-                          costComponent,
-                          remarks,
-                          invoiceAmount,
-                          paymentStatus,
-                          paidOn,
-                          trxId,
-                          pgw,
-                        } = item;
-                        return (
-                          <tr key={i}>
-                            <td>
-                              {" "}
-                              {moment(generatedOn).format("YYYY-MM-DD")} <br />
-                              {moment(generatedOn).format(" HH:mm")}
-                            </td>
-                            <td>{generatedBy}</td>
-                            <td>{invoiceNumber}</td>
-                            <td>{costComponent}</td>
-                            <td>{remarks}</td>
-                            <td>{invoiceAmount}</td>
-                            <td>{paymentStatus}</td>
-                            <td>
-                              {moment(paidOn).format("YYYY-MM-DD")} <br />
-                              {moment(paidOn).format(" HH:mm")}
-                            </td>
-                            <td>{trxId}</td>
-                            <td>{pgw}</td>
-                            <td className="d-flex align-items-center justify-content-evenly p-0 m-0">
-                              <button
-                                className="btn p-0"
-                                title="Print Invoice"
-                                onClick={() => setInvoiceForDownload(item)}
-                              >
-                                <AiFillPrinter className="cusotom-icon" />
-                              </button>
-                              <button
-                                className="btn p-0"
-                                title="Mail Invoice"
-                                onClick={() => setInvoiceForEmail(item)}
-                              >
-                                <AiFillMail className="cusotom-icon" />
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                )}
-              </Table>
+            <div className="mb-4">
+              <InvoiceRegistryTable bookingId={bookingId} />
             </div>
 
             <Tabs
@@ -274,24 +134,6 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
           handleClose={() => setETicketEmailPreview(false)}
           ticketData={bookingTicketReport}
           bookingId={bookingId}
-        />
-      )}
-
-      {/* Download Invoice Confirm Modal */}
-      {!!invoiceForDownload && (
-        <DownloadInvoice
-          open={!!invoiceForDownload}
-          handleClose={() => setInvoiceForDownload(null)}
-          invoiceData={invoiceForDownload}
-        />
-      )}
-
-      {/* Email Invoice Confirm Modal */}
-      {!!invoiceForEmail && (
-        <SendInvoiceEmail
-          open={!!invoiceForEmail}
-          handleClose={() => setInvoiceForEmail(null)}
-          invoiceData={invoiceForEmail}
         />
       )}
     </>

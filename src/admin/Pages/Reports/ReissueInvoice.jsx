@@ -1,18 +1,19 @@
-import React from "react";
-import HeaderInfo from "../../Components/Reports/HeaderInfo";
+import { forwardRef } from "react";
+import { Table } from "react-bootstrap";
 import CustomButton from "../../Components/Reports/CustomButton";
 import CustomerInfo from "../../Components/Reports/CustomerInfo";
+import HeaderInfo from "../../Components/Reports/HeaderInfo";
 
-const ReissueInvoice = () => {
+const ReissueInvoice = ({ invoiceData = {} }, ref) => {
   return (
-    <div className="card py-3 ticket-inv-container px-3">
-      <HeaderInfo reportName="Invoice" />
+    <div className="py-3 ticket-inv-container px-3" ref={ref}>
+      <HeaderInfo reportName="Invoice" invoiceData={invoiceData} />
 
       <div className="ticket-dash-line"></div>
 
       <CustomButton buttonName="Customer Info" />
 
-      <CustomerInfo />
+      <CustomerInfo invoiceData={invoiceData} />
 
       <div className="ticket-dash-line"></div>
 
@@ -21,15 +22,40 @@ const ReissueInvoice = () => {
       <div className="mt-3 fare-table-container">
         <div className="row">
           <div className="col-md-4 border-right-dashed top-semicircle-border bottom-semicircle-border">
-            <p className="fare-left-header">
-              <b>Item:</b>
-            </p>
-            <p className="fare-left-text mt-3">Price Adjustment for Reissue</p>
-            <p className="fare-left-text  mt-4">Reissue Penalty</p>
-            <p className="fare-left-text  mt-4">FirstTrip Service Charge</p>
+            <Table borderless>
+              <thead>
+                <tr>
+                  <th>
+                    <b>Item:</b>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <p className="mb-0">Price Adjustment for Reissue</p>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <p className="mb-0">Reissue Penalty</p>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <p className="mb-0">FirstTrip Service Charge</p>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <p className="mb-0">Others Charge</p>
+                  </td>
+                </tr>
+              </tbody>
+            </Table>
           </div>
-          <div className="col-md-8 fare-right-container">
-            <table className="table table-sm table-borderless">
+          <div className="col-md-8">
+            <Table borderless>
               <thead>
                 <tr>
                   <th>
@@ -42,60 +68,44 @@ const ReissueInvoice = () => {
               </thead>
               <tbody>
                 <tr>
-                  <td className="">
-                    Booking ID &nbsp;&nbsp;&nbsp; INVFLA2307070068
+                  <td>
+                    <p className="mb-0">
+                      Booking ID &nbsp;&nbsp;&nbsp; {invoiceData?.bookingCode}
+                    </p>
                   </td>
-
-                  <td className="text-end td-pad-rig">7,100</td>
-                </tr>
-                <tr>
-                  <td colSpan={2} className="text-end td-pad-rig">
-                    800
+                  <td className="text-end td-pad-rig">
+                    <p className="mb-0">{invoiceData?.adjustmentPrice}</p>
                   </td>
                 </tr>
                 <tr>
                   <td colSpan={2} className="text-end td-pad-rig">
-                    100
+                    <p className="mb-0">{invoiceData?.airlineCharge}</p>
+                  </td>
+                </tr>
+                <tr>
+                  <td colSpan={2} className="text-end td-pad-rig">
+                    <p className="mb-0">{invoiceData?.serviceCharge}</p>
+                  </td>
+                </tr>
+                <tr>
+                  <td>{invoiceData?.remarks}</td>
+                  <td className="text-end td-pad-rig">
+                    <p className="mb-0">{invoiceData?.otherCharge}</p>
+                  </td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td className=" fare-table-header">
+                    <div className="d-flex justify-content-between">
+                      <p className="m-0">
+                        <b>Grand Total</b>
+                      </p>
+                      <p className="m-0">{invoiceData?.ammount}</p>
+                    </div>
                   </td>
                 </tr>
               </tbody>
-            </table>
-
-            <div className="offset-md-6">
-              <div className="d-flex justify-content-between fare-left-header">
-                <p className="p-remove-margin">
-                  <b>Sub Total</b>
-                </p>
-                <p className="p-remove-margin p-mr">11,900</p>
-              </div>
-
-              <div className="d-flex justify-content-between px-2">
-                <p className="p-remove-margin">Travel Insurance </p>
-                <p className="p-remove-margin p-mr">20&nbsp;</p>
-              </div>
-
-              <div className="d-flex justify-content-between px-2">
-                <p className="p-remove-margin">Baggage Protection</p>
-                <p className="p-remove-margin p-mr">40&nbsp;</p>
-              </div>
-
-              <div className="d-flex justify-content-between px-2">
-                <p className="p-remove-margin">Discount</p>
-                <p className="p-remove-margin p-mr">0&nbsp;</p>
-              </div>
-
-              <div className="d-flex justify-content-between px-2">
-                <p className="p-remove-margin">Convenience Charge</p>
-                <p className="p-remove-margin p-mr">40&nbsp;</p>
-              </div>
-
-              <div className="d-flex justify-content-between fare-left-header">
-                <p className="p-remove-margin">
-                  <b>Grand Total</b>
-                </p>
-                <p className="p-remove-margin p-mr">12,000</p>
-              </div>
-            </div>
+            </Table>
           </div>
         </div>
       </div>
@@ -103,4 +113,4 @@ const ReissueInvoice = () => {
   );
 };
 
-export default ReissueInvoice;
+export default forwardRef(ReissueInvoice);
