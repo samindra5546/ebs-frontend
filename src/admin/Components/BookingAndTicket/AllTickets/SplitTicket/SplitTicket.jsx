@@ -5,9 +5,15 @@ import * as yup from "yup";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import SplitTicketItem from "./SplitTicketItem";
 import splitTicketHelper from "./splitTicketHelper";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { data } from "jquery";
+import { notifySuccess } from "../../../SharedLayouts/Toaster";
+import { handleOnErrorValidationMessage } from "../../../../../helper/validationMessageHandler";
+import globalAxiosInstance from "../../../../../helper/axiosInterceptor";
+import { useParams } from "react-router-dom";
 
 const SplitTicket = () => {
+  const { bookingId } = useParams();
   const ticketData = [
     {
       id: 1,
@@ -84,24 +90,49 @@ const SplitTicket = () => {
   const [splitTicketSize, setSplitTicketSize] = useState(0);
   const { ticketsState, splitTicketdispatch } = splitTicketHelper();
   const [orginalTicket, setOrginalTicket] = useState({});
+  // const [bookingId, setBookingId] = useState(0);
 
   const {
     data: { data: ticketsData = [] } = {},
     isLoading: ticketsDataLoading,
     error: ticketsDataError,
-  } = useQuery([`/api/AllTicket/GetPassengerInfoForSplitTicket/7`], {
-    onSuccess: (data) => {
-      // setOrginalTicket(data?.passengersInfoSplitETicket);
-      setOrginalTicket(data.data);
-    },
-    onError: (error) => {
-      console.log(error);
-    },
-  });
+  } = useQuery(
+    [
+      `/api/AllTicket/GetPassengerInfoForSplitTicket/${bookingId}`,
+      bookingId,
+      splitTicketSize,
+    ],
+    {
+      cacheTime: 0,
+      onSuccess: (data) => {
+        // setBookingId(data?.data?.passengersInfoSplitETicket[0]?.bookingId);
+        setFormValue(data.data);
+        setOrginalTicket(data.data);
+        splitTicketdispatch({
+          type: "INIT",
+          payload: {
+            data: {
+              isCurrentTicket: true,
+              bookingId: data?.data?.passengersInfoSplitETicket[0]?.bookingId,
+              coupon: data.data.coupon,
+              specialCoupon: data.data.specialCoupon,
+              ait: data.data.ait,
+              airlinePnr: data.data.airlinePnr,
+              supplierPnr: data.data.supplierPnr,
+              platformFee: data.data.platformFee,
+              passengers: data.data?.passengersInfoSplitETicket,
+            },
+            table_index: "0",
+          },
+        });
+      },
+      onError: (error) => {
+        console.log(error);
+      },
+    }
+  );
 
-  // console.log(ticketsState);
-
-  //split ticket schema
+  //split size  schema
   const schema = yup
     .object({
       splitSize: yup
@@ -116,7 +147,7 @@ const SplitTicket = () => {
         .required("Split size is required"),
     })
     .required();
-
+  // useForm for splitSize
   const {
     register,
     handleSubmit,
@@ -134,6 +165,82 @@ const SplitTicket = () => {
         splitSize: data.splitSize,
       },
     });
+    setSplitTicketSize(data.splitSize);
+  };
+
+  //split ticket schema
+  const splitTicketSchema = yup.object().shape({
+    table_data: yup.array().of(
+      yup.object({
+        nextAction: yup
+          .string()
+          .oneOf(["1", "2", "3"], "Choose one of the options")
+          .required("This action is required"),
+
+        supplierPnr: yup.string().required("Supplier PNR is required"),
+        airlinePnr: yup.string().required("Airline PNR is required"),
+        // passengers: yup.array().of(
+        //   yup.object().shape({
+        //     isLeadPax: yup.string().required("Ticket must one Lead Pax"),
+        //     phone: yup
+        //       .string()
+        //       .required("Phone number can not be empty")
+        //       .matches(/^\d{11}$/, "Phone number must be 11 digits"),
+        //     email: yup.string().notRequired(),
+        //   })
+        // ),
+      })
+    ),
+  });
+
+  //add mutation
+
+  const { mutate: splitTicektAddMutate, isLoading: splitTicektAddLoading } =
+    useMutation(
+      (payload) =>
+        globalAxiosInstance.post("/api/AllTicket/AddSplitTicket", payload),
+      {
+        onSuccess: ({ data }) => {
+          notifySuccess(data?.message);
+        },
+        onError: handleOnErrorValidationMessage,
+      }
+    );
+
+  // useForm for split Ticket
+  const {
+    control: splitTicketControl,
+    register: splitTicketRegister,
+    handleSubmit: splitTicketHandleSubmit,
+    formState: { errors: splitTicketError },
+    setValue,
+  } = useForm({
+    mode: "all",
+    resolver: yupResolver(splitTicketSchema),
+  });
+
+  // set value into form
+  const setFormValue = (data) => {
+    setValue(`table_data.${0}.supplierPnr`, data.airlinePnr);
+    setValue(`table_data.${0}.airlinePnr`, data.supplierPnr);
+    setValue(`table_data.${0}.passengers`, data.passengersInfoSplitETicket);
+  };
+
+  const onSubmitSplitTicket = (data) => {
+    const newVal = Object.values(ticketsState.table_data).map((item) => {
+      return {
+        bookingId: bookingId,
+        isCurrentTicket: item?.isCurrentTicket ?? false,
+        supplierPnr: item?.supplierPnr,
+        airlinePnr: item?.airlinePnr,
+        nextAction: parseInt(item?.nextAction),
+        passengers: item?.passengers,
+      };
+    });
+
+    if (newVal) {
+      splitTicektAddMutate(newVal);
+    }
   };
 
   useEffect(() => {
@@ -141,14 +248,20 @@ const SplitTicket = () => {
       type: "INIT",
       payload: {
         data: {
-          isOriginal: true,
-          couponOffer: -4000,
+          isCurrentTicket: true,
+          bookingId: bookingId,
+          coupon: orginalTicket.coupon,
+          specialCoupon: orginalTicket.specialCoupon,
+          ait: orginalTicket.ait,
+          airlinePnr: orginalTicket.airlinePnr,
+          supplierPnr: orginalTicket.supplierPnr,
+          platformFee: orginalTicket.platformFee,
           passengers: orginalTicket?.passengersInfoSplitETicket,
         },
         table_index: "0",
       },
     });
-  }, [splitTicketSize, orginalTicket?.passengersInfoSplitETicket]);
+  }, [splitTicketSize]);
 
   return (
     <Fragment>
@@ -205,23 +318,31 @@ const SplitTicket = () => {
           </div>
         </div>
 
-        {ticketsState.split_size >= 1
-          ? Array(ticketsState.split_size)
-              .fill(null)
-              .map((item, idx) => (
-                <SplitTicketItem
-                  key={idx + 1}
-                  table_index={idx}
-                  state={ticketsState}
-                  dispatch={splitTicketdispatch}
-                  dataLoading={ticketsDataLoading}
-                />
-              ))
-          : "No Data Found"}
+        <form onSubmit={splitTicketHandleSubmit(onSubmitSplitTicket)}>
+          {ticketsState.split_size >= 1
+            ? Array(ticketsState.split_size)
+                .fill(null)
+                .map((item, idx) => (
+                  <SplitTicketItem
+                    key={idx + 1}
+                    table_index={idx}
+                    state={ticketsState}
+                    dispatch={splitTicketdispatch}
+                    dataLoading={ticketsDataLoading}
+                    splitTicketControl={splitTicketControl}
+                  />
+                ))
+            : "No Data Found"}
 
-        <div className="col-lg-2 mx-auto">
-          <button className="btn btn-primary w-100 mx-auto">Save</button>
-        </div>
+          <div className="col-lg-2 mx-auto">
+            <button
+              className="btn btn-primary w-100 mx-auto"
+              disabled={splitTicektAddLoading}
+            >
+              {splitTicektAddLoading ? "Saving..." : "Save"}
+            </button>
+          </div>
+        </form>
       </div>
     </Fragment>
   );

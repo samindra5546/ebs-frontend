@@ -1,32 +1,98 @@
-import { useMutation } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { toFormData } from "multipart-object";
+import { useEffect, useRef, useState } from "react";
 import { Modal, Nav, Tab } from "react-bootstrap";
+import { useForm } from "react-hook-form";
+import * as yup from "yup";
 import globalAxiosInstance from "../../../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../../../helper/validationMessageHandler";
-import TicketInvoice from "../../../../../Pages/Reports/TicketInvoice";
+import { exportPdfToBase64Async } from "../../../../../../utils/exportPdfUtils";
+import ReissueInvoice from "../../../../../Pages/Reports/ReissueInvoice";
+import CustomLoading from "../../../../SharedLayouts/CustomLoading";
 import { notifySuccess } from "../../../../SharedLayouts/Toaster";
 import EmailConfigurations from "./EmailConfigurations";
 
 const SendInvoiceEmail = ({
   open = false,
   handleClose = console.log,
-  invoiceData,
+  bookingInvoiceId,
+  bookingId = null,
 }) => {
   const [isMailSending, setIsMailSending] = useState(false);
   const printRef = useRef();
 
+  const {
+    data: { data: bookingInvoiceData = {} } = {},
+    isLoading: bookingInvoiceLoading,
+  } = useQuery(
+    [`/api/AllTicket/GetReissueInvoiceInfoForReport/${bookingInvoiceId}`],
+    {
+      enabled: !!bookingInvoiceId,
+    }
+  );
+
+  // validation schema
+  const validationSchema = yup
+    .object({
+      to: yup.array().min(1, "Select at least one option"),
+      cc: yup.array().notRequired(),
+      subject: yup.string().trim().required("Subject is required"),
+      body: yup.string().trim().required("Message is required"),
+    })
+    .required();
+
+  const { control, handleSubmit, reset } = useForm({
+    resolver: yupResolver(validationSchema),
+  });
+
+  const {
+    data: { data: emailConfigs = {} } = {},
+    isLoading: emailConfigsLoading,
+  } = useQuery([`/api/AllTicket/GetEmailReceiverInforForETicket/${bookingId}`]);
+
+  useEffect(() => {
+    if (emailConfigs) {
+      reset({
+        to: emailConfigs?.to?.map((mail) => ({ value: mail, label: mail })),
+        cc: emailConfigs?.cc?.map((mail) => ({ value: mail, label: mail })),
+        subject: emailConfigs?.subject,
+        body: emailConfigs?.htmlBody,
+      });
+    }
+  }, [emailConfigs]);
+
   const { mutate: emailEticketMutation } = useMutation(
     (payload) =>
-      globalAxiosInstance.post("/api/AllTicket/SendEMailForETicket", payload),
+      globalAxiosInstance.post("/api/Email/SendEmail", payload, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }),
     {
       onSuccess: ({ data }) => {
         handleClose();
         notifySuccess(data?.message);
       },
-      onError: handleOnErrorValidationMessage,
+      onError: ({ response }) => {
+        console.log(response);
+      },
       onSettled: () => setIsMailSending(false),
     }
   );
+
+  const handleEmailSend = async (data) => {
+    setIsMailSending(true);
+    data["base64Data"] = await exportPdfToBase64Async(printRef);
+    data["to"] = data?.to?.map((e) => e?.value);
+    data["cc"] = data?.cc?.map((e) => e?.value);
+    data["base64FileName"] = `Invoice ID ${bookingInvoiceData?.invoiceCode}`;
+
+    emailEticketMutation(
+      toFormData(data, {
+        separator: "bracket",
+      })
+    );
+  };
 
   return (
     <Modal
@@ -53,16 +119,33 @@ const SendInvoiceEmail = ({
               </Nav.Link>
             </Nav.Item>
           </Nav>
-          <Tab.Content className="pt-4">
-            <Tab.Pane eventKey={""}>
-              <EmailConfigurations printRef={printRef} />
-            </Tab.Pane>
-            <Tab.Pane eventKey={"ticket"}>
-              <div className="d-flex justify-content-center modal-eticket-container">
-                <TicketInvoice ref={printRef} invoiceData={invoiceData} />
-              </div>
-            </Tab.Pane>
-          </Tab.Content>
+
+          {emailConfigsLoading || bookingInvoiceLoading ? (
+            <CustomLoading />
+          ) : (
+            <Tab.Content className="pt-4">
+              <Tab.Pane eventKey={""}>
+                <form
+                  className="form-valide"
+                  onSubmit={handleSubmit(handleEmailSend)}
+                >
+                  <EmailConfigurations
+                    reset={reset}
+                    control={control}
+                    isLoading={isMailSending}
+                  />
+                </form>
+              </Tab.Pane>
+              <Tab.Pane eventKey={"ticket"}>
+                <div className="d-flex justify-content-center modal-eticket-container">
+                  <ReissueInvoice
+                    ref={printRef}
+                    invoiceData={bookingInvoiceData}
+                  />
+                </div>
+              </Tab.Pane>
+            </Tab.Content>
+          )}
         </Tab.Container>
       </Modal.Body>
     </Modal>
