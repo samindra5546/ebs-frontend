@@ -5,6 +5,7 @@ const splitTicketHelper = () => {
     table_data: {
       0: {
         isCurrentTicket: false,
+        bookingId: "",
         supplierPnr: "",
         airlinePnr: "",
         nextAction: 0,
@@ -27,6 +28,7 @@ const splitTicketHelper = () => {
       case "SET_SPLIT_SIZE":
         return {
           ...state,
+          ...state.table_data,
           split_size: action.payload.splitSize,
         };
 
@@ -46,7 +48,6 @@ const splitTicketHelper = () => {
         return {
           ...state,
           table_data: {
-            // ...state.table_data,
             [action.payload.table_index]: {
               ...state.table_data[action.payload.table_index],
               isCurrentTicket: isCurrentTicket,
@@ -57,6 +58,9 @@ const splitTicketHelper = () => {
               specialCoupon: action.payload.data.specialCoupon,
               platformFee: action.payload.data.platformFee,
               ait: action.payload.data.ait,
+              supplierPnr: action.payload.data.supplierPnr,
+              airlinePnr: action.payload.data.airlinePnr,
+              bookingId: action.payload.data.bookingId,
             },
           },
         };
@@ -77,6 +81,16 @@ const splitTicketHelper = () => {
           (element) =>
             element.bookingPassengerId !== action.payload.targetElementId
         );
+        // new remaining source table set new leadPax
+        if (targetElement.isLeadPax === true) {
+          const newSourceTableAdt = newSourceTable.find(
+            (item) => item.type === "ADT"
+          );
+          if (newSourceTableAdt) {
+            newSourceTableAdt.isLeadPax = true;
+            [...newSourceTable, newSourceTableAdt];
+          }
+        }
 
         const newSourceTableSubTotal = newSourceTable
           .map((passenger) => parseInt(passenger.totalFare))
@@ -95,16 +109,14 @@ const splitTicketHelper = () => {
           // isLeadPax logic
 
           if (newTargetTable.length <= 0) {
-            console.log(newTargetTable.length <= 0);
             if (targetElement.type === "ADT") {
               targetElement.isLeadPax = true;
             }
           } else {
-            console.log(newTargetTable.length <= 0);
             const newT = newTargetTable?.find(
               (item) => item.isLeadPax === true
             );
-            console.log(Boolean(newT));
+
             if (Boolean(newTargetTable.length > 0) && newT) {
               targetElement.isLeadPax = false;
             } else if (

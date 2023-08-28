@@ -130,7 +130,6 @@ const TopAirlines = () => {
   });
 
   const handleFormSubmit = (data) => {
-    console.log(data);
     const formData = new FormData();
     formData.append("airlineId", data.airlineId);
     formData.append("isActive", data.isActive);

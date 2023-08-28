@@ -3,6 +3,7 @@ import { Table } from "react-bootstrap";
 import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
 import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
 import moment from "moment";
+import { Controller } from "react-hook-form";
 
 const SplitTicketSingleTable = ({
   data,
@@ -10,6 +11,7 @@ const SplitTicketSingleTable = ({
   table_index,
   dispatch,
   state,
+  splitTicketControl,
 }) => {
   return (
     <Table responsive className="primary-table-bordered table-bordered">
@@ -116,6 +118,42 @@ const SplitTicketSingleTable = ({
                     />
                   </td>
                   <td>
+                    {/* <Controller
+                      name={`table_data.${table_index}.passengers.${idx}.phone`} // The name you want to give to this field
+                      control={splitTicketControl}
+                      render={({
+                        field: { value, onChange },
+                        fieldState: { error },
+                      }) => {
+                        return (
+                          <>
+                            <input
+                              type="number"
+                              className="form-control"
+                              placeholder="contact"
+                              defaultValue={phone}
+                              title={phone}
+                              onBlur={(e) => {
+                                dispatch({
+                                  type: "UPDATE_TABLE_ELEMENT",
+                                  payload: {
+                                    bookingPassengerId: bookingPassengerId,
+                                    table_index: table_index,
+                                    target_field: "phone",
+                                    value: e.target.value,
+                                  },
+                                });
+                              }}
+                            />
+                            {!!error && (
+                              <p className="text-danger m-0">
+                                {error?.message}
+                              </p>
+                            )}
+                          </>
+                        );
+                      }}
+                    /> */}
                     <input
                       type="number"
                       className="form-control"

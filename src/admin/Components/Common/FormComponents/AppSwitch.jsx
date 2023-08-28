@@ -12,7 +12,7 @@ export const AppSwitch = ({ isChecked, label, name, register }) => {
             type="checkbox"
             role="switch"
             id={name}
-            {...register(name)}
+            {...(register && name && register(name))}
           />
           <label className="form-check-label" htmlFor={name}>
             {label}
