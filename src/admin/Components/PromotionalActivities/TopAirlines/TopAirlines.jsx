@@ -182,8 +182,7 @@ const TopAirlines = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {/* {airlineId ? "Update" : "Add"} Airline */}
-                Create Top Airlines
+                {topAirlineUpdate?.id ? "Update" : "Create"} Top Airlines
               </h4>
             </div>
             <div className="card-body">
