@@ -103,7 +103,12 @@ const InvoiceRegistry = ({ allInvoicesLoading }) => {
             >
               MAIL E-TICKET
             </button>
-            <button className="btn" onClick={() => navigate("/split-ticket")}>
+            <button
+              className="btn"
+              onClick={() =>
+                navigate(`/invoice-registry/${bookingId}/split-ticket`)
+              }
+            >
               SPLIT TICKET
             </button>
           </div>

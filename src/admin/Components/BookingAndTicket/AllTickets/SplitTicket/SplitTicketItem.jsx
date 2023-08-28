@@ -38,6 +38,8 @@ const SplitTicketItem = ({
                           disabled={table_index === 0}
                           onChange={(e) => {
                             onChange(e.target.value);
+                          }}
+                          onBlur={(e) => {
                             dispatch({
                               type: "SET_SUPPLIER_PNR",
                               payload: {
@@ -76,6 +78,8 @@ const SplitTicketItem = ({
                           disabled={table_index === 0}
                           onChange={(e) => {
                             onChange(e.target.value);
+                          }}
+                          onBlur={(e) => {
                             dispatch({
                               type: "SET_AIRLINE_PNR",
                               payload: {

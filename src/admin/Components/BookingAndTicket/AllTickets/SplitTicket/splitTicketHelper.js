@@ -5,6 +5,7 @@ const splitTicketHelper = () => {
     table_data: {
       0: {
         isCurrentTicket: false,
+        bookingId: "",
         supplierPnr: "",
         airlinePnr: "",
         nextAction: 0,
@@ -47,7 +48,6 @@ const splitTicketHelper = () => {
         return {
           ...state,
           table_data: {
-            // ...state.table_data,
             [action.payload.table_index]: {
               ...state.table_data[action.payload.table_index],
               isCurrentTicket: isCurrentTicket,
@@ -60,6 +60,7 @@ const splitTicketHelper = () => {
               ait: action.payload.data.ait,
               supplierPnr: action.payload.data.supplierPnr,
               airlinePnr: action.payload.data.airlinePnr,
+              bookingId: action.payload.data.bookingId,
             },
           },
         };

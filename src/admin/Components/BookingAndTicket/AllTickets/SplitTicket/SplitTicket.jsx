@@ -5,10 +5,15 @@ import * as yup from "yup";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import SplitTicketItem from "./SplitTicketItem";
 import splitTicketHelper from "./splitTicketHelper";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { data } from "jquery";
+import { notifySuccess } from "../../../SharedLayouts/Toaster";
+import { handleOnErrorValidationMessage } from "../../../../../helper/validationMessageHandler";
+import globalAxiosInstance from "../../../../../helper/axiosInterceptor";
+import { useParams } from "react-router-dom";
 
 const SplitTicket = () => {
+  const { bookingId } = useParams();
   const ticketData = [
     {
       id: 1,
@@ -85,16 +90,22 @@ const SplitTicket = () => {
   const [splitTicketSize, setSplitTicketSize] = useState(0);
   const { ticketsState, splitTicketdispatch } = splitTicketHelper();
   const [orginalTicket, setOrginalTicket] = useState({});
+  // const [bookingId, setBookingId] = useState(0);
 
   const {
     data: { data: ticketsData = [] } = {},
     isLoading: ticketsDataLoading,
     error: ticketsDataError,
   } = useQuery(
-    [`/api/AllTicket/GetPassengerInfoForSplitTicket/7`, splitTicketSize],
+    [
+      `/api/AllTicket/GetPassengerInfoForSplitTicket/${bookingId}`,
+      bookingId,
+      splitTicketSize,
+    ],
     {
       cacheTime: 0,
       onSuccess: (data) => {
+        // setBookingId(data?.data?.passengersInfoSplitETicket[0]?.bookingId);
         setFormValue(data.data);
         setOrginalTicket(data.data);
         splitTicketdispatch({
@@ -102,6 +113,7 @@ const SplitTicket = () => {
           payload: {
             data: {
               isCurrentTicket: true,
+              bookingId: data?.data?.passengersInfoSplitETicket[0]?.bookingId,
               coupon: data.data.coupon,
               specialCoupon: data.data.specialCoupon,
               ait: data.data.ait,
@@ -181,6 +193,20 @@ const SplitTicket = () => {
     ),
   });
 
+  //add mutation
+
+  const { mutate: splitTicektAddMutate, isLoading: splitTicektAddLoading } =
+    useMutation(
+      (payload) =>
+        globalAxiosInstance.post("/api/AllTicket/AddSplitTicket", payload),
+      {
+        onSuccess: ({ data }) => {
+          notifySuccess(data?.message);
+        },
+        onError: handleOnErrorValidationMessage,
+      }
+    );
+
   // useForm for split Ticket
   const {
     control: splitTicketControl,
@@ -195,16 +221,26 @@ const SplitTicket = () => {
 
   // set value into form
   const setFormValue = (data) => {
-    console.log(data);
     setValue(`table_data.${0}.supplierPnr`, data.airlinePnr);
     setValue(`table_data.${0}.airlinePnr`, data.supplierPnr);
     setValue(`table_data.${0}.passengers`, data.passengersInfoSplitETicket);
   };
 
   const onSubmitSplitTicket = (data) => {
-    console.log(Object.values(ticketsState.table_data));
-    // Object.values(ticketsState);
-    console.log(data);
+    const newVal = Object.values(ticketsState.table_data).map((item) => {
+      return {
+        bookingId: bookingId,
+        isCurrentTicket: item?.isCurrentTicket ?? false,
+        supplierPnr: item?.supplierPnr,
+        airlinePnr: item?.airlinePnr,
+        nextAction: parseInt(item?.nextAction),
+        passengers: item?.passengers,
+      };
+    });
+
+    if (newVal) {
+      splitTicektAddMutate(newVal);
+    }
   };
 
   useEffect(() => {
@@ -213,6 +249,7 @@ const SplitTicket = () => {
       payload: {
         data: {
           isCurrentTicket: true,
+          bookingId: bookingId,
           coupon: orginalTicket.coupon,
           specialCoupon: orginalTicket.specialCoupon,
           ait: orginalTicket.ait,
@@ -298,7 +335,12 @@ const SplitTicket = () => {
             : "No Data Found"}
 
           <div className="col-lg-2 mx-auto">
-            <button className="btn btn-primary w-100 mx-auto">Save</button>
+            <button
+              className="btn btn-primary w-100 mx-auto"
+              disabled={splitTicektAddLoading}
+            >
+              {splitTicektAddLoading ? "Saving..." : "Save"}
+            </button>
           </div>
         </form>
       </div>
