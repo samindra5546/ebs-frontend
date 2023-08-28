@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import React, { useState } from "react";
+import { useState } from "react";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../../helper/deleteConfirmation";
@@ -23,7 +23,7 @@ const AirlinesTable = ({
     useMutation(
       () => globalAxiosInstance.delete(`/api/Airline/Delete/${airlineId}`),
       {
-        onSuccess: (response) => {
+        onSuccess: () => {
           Swal.fire("Deleted!", "Entry has been deleted.", "success");
 
           setAirlineId("");

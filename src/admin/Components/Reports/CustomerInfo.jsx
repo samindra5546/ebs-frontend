@@ -1,27 +1,39 @@
-import React from "react";
-
-const CustomerInfo = () => {
+const CustomerInfo = ({ invoiceData = {} }) => {
   return (
-    <div className="mt-3 ticket-card-container px-3">
+    <div className="mt-3 ticket-card-container">
       <table className="table table-sm table-borderless">
         <tbody>
           <tr>
-            <td className="border-right-dashed semicircle-border">Name</td>
-            <td className="px-5">Mr SAMIN YASER</td>
-          </tr>
-          <tr>
-            <td className="border-right-dashed semicircle-border">Email</td>
-            <td className="px-5">amisamin@gmail.com</td>
-          </tr>
-          <tr>
-            <td className="border-right-dashed semicircle-border">Phone</td>
-            <td className="px-5">+8801966744173</td>
-          </tr>
-          <tr>
-            <td className="border-right-dashed semicircle-border">
-              Payment Method
+            <td className="border-right-dashed semicircle-border col-md-4">
+              <p className="m-0">Name</p>
             </td>
-            <td className="px-5">Online</td>
+            <td className="px-5">
+              <p className="m-0">{invoiceData?.name}</p>
+            </td>
+          </tr>
+          <tr>
+            <td className="border-right-dashed semicircle-border col-md-4">
+              <p className="m-0">Email</p>
+            </td>
+            <td className="px-5">
+              <p className="m-0">{invoiceData?.email}</p>
+            </td>
+          </tr>
+          <tr>
+            <td className="border-right-dashed semicircle-border col-md-4">
+              <p className="m-0">Phone</p>
+            </td>
+            <td className="px-5">
+              <p className="m-0">{invoiceData?.phone}</p>
+            </td>
+          </tr>
+          <tr>
+            <td className="border-right-dashed semicircle-border col-md-4">
+              <p className="m-0">Payment Method</p>
+            </td>
+            <td className="px-5">
+              <p className="m-0">{invoiceData?.paymentMethod ?? "N/A"}</p>
+            </td>
           </tr>
         </tbody>
       </table>
