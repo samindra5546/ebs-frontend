@@ -3,8 +3,8 @@ import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 
 export const VoidReportTable = ({
-  allCheapestFlights,
-  cheapestFlightsLoading,
+  allFilterData,
+  filterDataLoading,
 }) => {
   const { page, size } = useUrlPagination();
 
@@ -145,10 +145,10 @@ export const VoidReportTable = ({
     <>
       <CustomTable
         columns={columns}
-        data={allCheapestFlights?.data}
-        tableLoading={cheapestFlightsLoading}
+        data={allFilterData?.data}
+        tableLoading={filterDataLoading}
       />
-      <TablePagination totalPages={allCheapestFlights?.totalPages} />
+      <TablePagination totalPages={allFilterData?.totalPages} />
     </>
   );
 };

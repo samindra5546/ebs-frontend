@@ -1,5 +1,6 @@
 export const AppSelect = ({
   label,
+  placeholder,
   items,
   isRequired,
   name,
@@ -20,7 +21,7 @@ export const AppSelect = ({
           {...(register && name && register(name))}
         >
           <option value={0} hidden>
-            Select one
+            {placeholder || "Select one"}
           </option>
 
           {items?.map(({ name, id }) => (
