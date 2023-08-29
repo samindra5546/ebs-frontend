@@ -1,23 +1,22 @@
-import { forwardRef } from "react";
 import { Table } from "react-bootstrap";
-import CustomButton from "../../Components/Reports/CustomButton";
-import CustomerInfo from "../../Components/Reports/CustomerInfo";
-import HeaderInfo from "../../Components/Reports/HeaderInfo";
+import CustomerInfo from "../Components/CustomerInfo";
+import HeaderInfo from "../Components/HeaderInfo";
+import InvoiceTitleHeader from "../Components/InvoiceTitleHeader";
 
-const ReissueInvoice = ({ invoiceData = {} }, ref) => {
+const ReissueInvoice = ({ invoiceData = {} }) => {
   return (
-    <div className="py-3 ticket-inv-container px-3" ref={ref}>
+    <div className="py-3 ticket-inv-container px-3">
       <HeaderInfo reportName="Invoice" invoiceData={invoiceData} />
 
       <div className="ticket-dash-line"></div>
 
-      <CustomButton buttonName="Customer Info" />
+      <InvoiceTitleHeader buttonName="Customer Info" />
 
       <CustomerInfo invoiceData={invoiceData} />
 
       <div className="ticket-dash-line"></div>
 
-      <CustomButton buttonName="Cost Components" />
+      <InvoiceTitleHeader buttonName="Cost Components" />
 
       <div className="mt-3 fare-table-container">
         <div className="row">
@@ -31,26 +30,18 @@ const ReissueInvoice = ({ invoiceData = {} }, ref) => {
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>
-                    <p className="mb-0">Price Adjustment for Reissue</p>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <p className="mb-0">Reissue Penalty</p>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <p className="mb-0">FirstTrip Service Charge</p>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <p className="mb-0">Others Charge</p>
-                  </td>
-                </tr>
+                {[
+                  "Price Adjustment for Reissue",
+                  "Reissue Penalty",
+                  "FirstTrip Service Charge",
+                  "Others Charge",
+                ].map((item) => (
+                  <tr key={item}>
+                    <td>
+                      <p className="mb-0">{item}</p>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </Table>
           </div>
@@ -113,4 +104,4 @@ const ReissueInvoice = ({ invoiceData = {} }, ref) => {
   );
 };
 
-export default forwardRef(ReissueInvoice);
+export default ReissueInvoice;

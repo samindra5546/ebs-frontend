@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../../../helper/axiosInterceptor";
 import { exportPdfToBase64Async } from "../../../../../../utils/exportPdfUtils";
-import TicketCopy from "../../../../../Pages/Reports/TicketCopy";
+import TicketCopy from "../../../../Common/ReportTemplates/Tickets/TicketCopy";
 import CustomLoading from "../../../../SharedLayouts/CustomLoading";
 import { notifySuccess } from "../../../../SharedLayouts/Toaster";
 import EmailConfigurations from "./EmailConfigurations";

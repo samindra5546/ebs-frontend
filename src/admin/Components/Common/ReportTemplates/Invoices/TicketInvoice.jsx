@@ -1,23 +1,22 @@
-import { forwardRef } from "react";
 import { FaAvianex } from "react-icons/fa";
-import CustomButton from "../../Components/Reports/CustomButton";
-import CustomerInfo from "../../Components/Reports/CustomerInfo";
-import HeaderInfo from "../../Components/Reports/HeaderInfo";
+import CustomerInfo from "../Components/CustomerInfo";
+import HeaderInfo from "../Components/HeaderInfo";
+import InvoiceTitleHeader from "../Components/InvoiceTitleHeader";
 
-const TicketInvoice = ({ invoiceData = {} }, ref) => {
+const TicketInvoice = ({ invoiceData = {} }) => {
   return (
-    <div className="py-3 ticket-inv-container px-3" ref={ref}>
+    <div className="py-3 ticket-inv-container px-3">
       <HeaderInfo reportName="Invoice" invoiceData={invoiceData} />
 
       <div className="ticket-dash-line"></div>
 
-      <CustomButton buttonName="Customer Info" />
+      <InvoiceTitleHeader buttonName="Customer Info" />
 
       <CustomerInfo invoiceData={invoiceData} />
 
       <div className="ticket-dash-line"></div>
 
-      <CustomButton buttonName="Fare Details" />
+      <InvoiceTitleHeader buttonName="Fare Details" />
 
       <div className="mt-3 fare-table-container">
         <div className="row">
@@ -125,4 +124,4 @@ const TicketInvoice = ({ invoiceData = {} }, ref) => {
   );
 };
 
-export default forwardRef(TicketInvoice);
+export default TicketInvoice;

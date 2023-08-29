@@ -1,8 +1,8 @@
 import moment from "moment";
 import { forwardRef } from "react";
 import Barcode from "react-barcode";
-import ETicketLogo from "../../../images/report/e-ticket.png";
-import FirstTripLogo from "../../../images/ticket/FirstTrip_Ticket_Logo.png";
+import ETicketLogo from "../../../../../images/report/e-ticket.png";
+import FirstTripLogo from "../../../../../images/ticket/FirstTrip_Ticket_Logo.png";
 
 const TicketCopy = ({ ticketData = {} }, ref) => {
   return (

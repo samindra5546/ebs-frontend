@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Modal } from "react-bootstrap";
 import { useReactToPrint } from "react-to-print";
 import { exportPdfAndSaveAsync } from "../../../../../../utils/exportPdfUtils";
-import TicketCopy from "../../../../../Pages/Reports/TicketCopy";
+import TicketCopy from "../../../../Common/ReportTemplates/Tickets/TicketCopy";
 
 const DownloadETicket = ({
   open = false,
