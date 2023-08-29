@@ -26,18 +26,25 @@ const AllTicketsTable = () => {
 
   const columns = [
     {
-      field: "userId",
-      headerName: (
-        <span>
-          User <br /> ID
-        </span>
-      ),
+      field: "id",
+      headerName: "SL",
+      headerClasses: "w-5 text-center",
+      bodyClasses: "text-center fw-bold",
+      renderCell: ({ index }) => (page - 1) * size + (index + 1),
     },
     {
       field: "bookingCode",
       headerName: (
         <span>
           Booking <br /> ID
+        </span>
+      ),
+    },
+    {
+      field: "userId",
+      headerName: (
+        <span>
+          User <br /> ID
         </span>
       ),
     },
@@ -156,6 +163,7 @@ const AllTicketsTable = () => {
     },
     {
       field: "ticketType",
+      headerClasses: "text-center",
       headerName: (
         <span>
           Ticket <br />
@@ -166,6 +174,8 @@ const AllTicketsTable = () => {
     {
       field: "action",
       headerName: "Action",
+      headerClasses: "text-center",
+      bodyClasses: "text-center",
       renderCell: ({ row }) => {
         return (
           <Link to={`/invoice-registry/${row?.id}`} title="View Details">
