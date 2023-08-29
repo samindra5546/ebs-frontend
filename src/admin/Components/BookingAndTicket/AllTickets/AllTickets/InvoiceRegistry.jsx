@@ -27,6 +27,12 @@ const InvoiceRegistry = () => {
     `/api/AllTicket/GetPassengerInfoETicket/${bookingId}`,
   ]);
 
+  const {
+    data: { data: allInvoices = [] } = {},
+    refetch: refetchAllInvoices,
+    isLoading: allInvoicesLoading,
+  } = useQuery([`/api/AllTicket/GetInvoiceRegistry/${bookingId}`]);
+
   return (
     <>
       <PageTitle
@@ -35,7 +41,6 @@ const InvoiceRegistry = () => {
         subMenus={["Invoice Registry"]}
         isBack={true}
       />
-      <GenerateInvoice modalShow={modalShow} setModalShow={setModalShow} />
       <div className="col-lg-12">
         <div className="card py-3">
           <div className=" d-flex justify-content-evenly gap-2 custom-button">
@@ -81,7 +86,11 @@ const InvoiceRegistry = () => {
           </div>
           <div className="card-body">
             <div className="mb-4">
-              <InvoiceRegistryTable bookingId={bookingId} />
+              <InvoiceRegistryTable
+                bookingId={bookingId}
+                allInvoices={allInvoices}
+                allInvoicesLoading={allInvoicesLoading}
+              />
             </div>
 
             <Tabs
@@ -134,6 +143,14 @@ const InvoiceRegistry = () => {
           handleClose={() => setETicketEmailPreview(false)}
           ticketData={bookingTicketReport}
           bookingId={bookingId}
+        />
+      )}
+
+      {!!modalShow && (
+        <GenerateInvoice
+          modalShow={modalShow}
+          setModalShow={setModalShow}
+          refetchAllInvoices={refetchAllInvoices}
         />
       )}
     </>

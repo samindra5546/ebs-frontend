@@ -1,10 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useEffect, useState } from "react";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 
-const ReIssueInvoice = ({ data, setModalShow }) => {
+const ReIssueInvoice = ({
+  data,
+  setModalShow,
+  refetchAllInvoices = console.log,
+}) => {
   const [baseFare, setBaseFare] = useState(0);
   const [tax, setTax] = useState(0);
   const [penalty, setPenalty] = useState(0);
@@ -46,6 +50,7 @@ const ReIssueInvoice = ({ data, setModalShow }) => {
         globalAxiosInstance.post("/api/AllTicket/AddReissueInvoice", payload),
       {
         onSuccess: (response) => {
+          refetchAllInvoices();
           notifySuccess(response.data.message);
           setModalShow(false);
         },
@@ -214,7 +219,9 @@ const ReIssueInvoice = ({ data, setModalShow }) => {
           <tr>
             <td colSpan={5}></td>
             <td className="text-center">Grand Total</td>
-            <td className="text-center">{grandTotal < 0 ? 0 : grandTotal.toFixed(2)}</td>
+            <td className="text-center">
+              {grandTotal < 0 ? 0 : grandTotal.toFixed(2)}
+            </td>
           </tr>
         </tbody>
       </table>

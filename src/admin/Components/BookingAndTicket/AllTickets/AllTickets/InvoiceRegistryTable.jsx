@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import moment from "moment";
 import { Fragment, useState } from "react";
 import { AiFillMail, AiFillPrinter } from "react-icons/ai";
@@ -6,15 +5,14 @@ import CustomTable from "../../../Common/TableComponents/CustomTable";
 import DownloadInvoice from "./Popups/DownloadInvoice";
 import SendInvoiceEmail from "./Popups/SendInvoiceEmail";
 
-const InvoiceRegistryTable = ({ bookingId = null }) => {
+const InvoiceRegistryTable = ({
+  bookingId = null,
+  allInvoicesLoading = false,
+  allInvoices = [],
+}) => {
   const [invoiceForDownloadId, setInvoiceForDownloadId] = useState(null);
   const [invoiceForEmailId, setInvoiceForEmailId] = useState(null);
   const [invoiceTypeId, setInvoiceTypeId] = useState(null);
-
-  const {
-    data: { data: allInvoices = [] } = {},
-    isLoading: allInvoicesLoading,
-  } = useQuery([`/api/AllTicket/GetInvoiceRegistry/${bookingId}`]);
 
   const columns = [
     {
