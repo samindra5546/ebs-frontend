@@ -1,0 +1,228 @@
+import React, { useRef, useState } from "react";
+import { Fragment } from "react";
+import PageTitle from "../../Components/SharedLayouts/PageTitle";
+import TableSearchBar from "../../Components/Common/TableComponents/TableSearchBar";
+import useUrlPagination from "../../../hooks/useUrlPagination";
+import { useQuery } from "@tanstack/react-query";
+import FlownTicketPnrTable from "../../Components/Reports/FlownTicketPnr/FlownTicketPnrTable";
+import { notifyError } from "../../Components/SharedLayouts/Toaster";
+import { AppSelect } from "../../Components/Common/FormComponents";
+import { dateFormatter, getSubtractedDate } from "../../../utils/dateFormatter";
+
+const RefundReport = () => {
+  const [fromDate, setFromDate] = useState(null);
+  const [toDate, setToDate] = useState(null);
+  const [getData, setGetData] = useState(false);
+  const searchRef = useRef(null);
+  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+
+  //getting all  data
+  const {
+    isLoading: allFailedAutoTicketLoading,
+    refetch,
+    data: { data: allFlownTicketPnrData = {} } = {},
+  } = useQuery(
+    [
+      `/api/Report/GetFlownTicketReport?FromDate=${fromDate}&ToDate=${toDate}&PageNumber=${page}&PageSize=${size}`,
+    ],
+    {
+      onSuccess: ({ data = {} }) => {
+        // Go one page back
+        if (page > 1 && page * size - size >= data?.totalRecords) {
+          setPage((page) => page - 1);
+        }
+      },
+      // onError: ({ response }) => {
+      //   notifyError(response?.data?.message);
+      // },
+    }
+  );
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    console.log("--handleSub");
+    console.log(fromDate);
+    console.log(toDate);
+    setGetData(true);
+    console.log(getData);
+  };
+
+  const downloadTypes = [
+    {
+      id: 1,
+      name: "Excel",
+    },
+    {
+      id: 2,
+      name: "CSV",
+    },
+  ];
+
+  const handleDays = (day) => {
+    const data = {
+      fromDate: dateFormatter(getSubtractedDate(day)),
+      toDate: dateFormatter(new Date()),
+    };
+    setFromDate(data.fromDate);
+    setToDate(data.toDate);
+    setGetData(false);
+  };
+
+  const handleClear = () => {
+    setFromDate("");
+    setToDate("");
+    setGetData(false);
+  };
+
+  return (
+    <Fragment>
+      <PageTitle activeMenu="Refund Report" motherMenu="Reports" />
+
+      <div className="card">
+        <div className="card-header">
+          <h4 className="card-title">Refund Report Filter</h4>
+        </div>
+        <div className="card-body">
+          <form action="" onSubmit={handleSubmit}>
+            <div className="row">
+              {/* inputs section */}
+              <div className="col-md-10">
+                <div className="row">
+                  <div className="col-md-4">
+                    <div className="form-group mb-3 row">
+                      <label className="col-lg-4 col-form-label">
+                        From Date:
+                      </label>
+                      <div className="col-lg-6">
+                        <input
+                          type="date"
+                          className="form-control"
+                          onChange={(e) => setFromDate(e.target.value)}
+                          required
+                          value={fromDate}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="col-md-4">
+                    <div className="form-group mb-3 row">
+                      <label className="col-lg-4 col-form-label">
+                        To Date:
+                      </label>
+                      <div className="col-lg-6">
+                        <input
+                          type="date"
+                          className="form-control"
+                          onChange={(e) => setToDate(e.target.value)}
+                          required
+                          value={toDate}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  {/* <div className="col-md-4">
+                    <div className="form-group mb-3 row">
+                      <label className="col-lg-4 col-form-label">
+                        Booking ID
+                      </label>
+                      <div className="col-lg-6">
+                        <input
+                          type="text"
+                          className="form-control"
+                          onChange={(e) => setToDate(e.target.value)}
+                          placeholder="Booking ID"
+                        />
+                      </div>
+                    </div>
+                  </div> */}
+                </div>
+              </div>
+              <div className="col-md-2">
+                <button type="submit" className="btn btn-primary">
+                  Search
+                </button>
+              </div>
+            </div>
+
+            <div className="row">
+              {/* lower section */}
+              <div className="col-md-9">
+                <div className="form-group mb-3  gap-2">
+                  <div className="ms-auto d-flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handleDays(1)}
+                      className="btn btn-primary"
+                    >
+                      Today
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDays(7)}
+                      className="btn btn-primary"
+                    >
+                      7 Days
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDays(30)}
+                      className="btn btn-primary"
+                    >
+                      30 Days
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleClear}
+                      className="btn btn-warning"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div className="col-md-3">
+                <div className="form-group mb-3 row">
+                  <label className="col-lg-4 col-form-label"></label>
+                  <div className="col-lg-6">
+                    <select className="form-select">
+                      <option value={0} hidden>
+                        {"Download As"}
+                      </option>
+
+                      {downloadTypes?.map(({ name, id }) => (
+                        <option value={id} key={id}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title col-lg-8">Refund Report</h4>
+              {/* <TableSearchBar /> */}
+            </div>
+            {getData && (
+              <div className="card-body">
+                <FlownTicketPnrTable
+                  allFlownTicketPnrData={allFlownTicketPnrData}
+                  allFailedAutoTicketLoading={allFailedAutoTicketLoading}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </Fragment>
+  );
+};
+
+export default RefundReport;

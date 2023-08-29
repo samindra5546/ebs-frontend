@@ -24,6 +24,8 @@ import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
 import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
 import FlownTicketPnr from "./admin/Pages/Reports/FlownTicketPnr";
+import RefundReport from "./admin/Pages/Reports/RefundReport";
+import ReissueReport from "./admin/Pages/Reports/ReissueReport";
 
 const RefundReportCustomer = lazy(() =>
   import("./admin/Pages/Reports/RefundReportCustomer")
@@ -449,6 +451,14 @@ const MainApp = () => {
             {
               path: "flown-ticket-pnr",
               element: <FlownTicketPnr />,
+            },
+            {
+              path: "reissue-report",
+              element: <ReissueReport />,
+            },
+            {
+              path: "refund-report",
+              element: <RefundReport />,
             },
             {
               path: "air-ticketing",
