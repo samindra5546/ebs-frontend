@@ -15,7 +15,7 @@ const AllTicketsTable = () => {
   // get all tickets data
   const { data: allTickets, isLoading: allTicketsLoading } = useQuery(
     [
-      `/api/AllTicket/GetAll?BookingId=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/AllTicket/GetAll?bookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onError: (error) => {
@@ -168,10 +168,7 @@ const AllTicketsTable = () => {
       headerName: "Action",
       renderCell: ({ row }) => {
         return (
-          <Link
-            to={`/invoice-registry/${row?.id}`}
-            title="View Details"
-          >
+          <Link to={`/invoice-registry/${row?.id}`} title="View Details">
             <AiFillEye className="text-primary fs-3" />
           </Link>
         );
