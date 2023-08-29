@@ -190,11 +190,17 @@ const Supplier = () => {
       data.id = supplierId;
       supplierUpdateMutate(
         watch("supplierTypeId") === isAggreator
-          ? data
+          ? {
+              ...data,
+              supplierTypeId: parseInt(data.supplierTypeId),
+              currencyId: parseInt(data.currencyId),
+            }
           : {
               ...data,
-              feesType: null,
-              feesValue: null,
+              supplierTypeId: parseInt(data.supplierTypeId),
+              currencyId: parseInt(data.currencyId),
+              feesType: "",
+              feesValue: 0,
             }
       );
     } else {
