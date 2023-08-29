@@ -17,7 +17,7 @@ const TicketInvoice = lazy(() => import("./Invoices/TicketInvoice"));
 const getApiEndpointByType = (type) => {
   switch (type) {
     case 1:
-      return "";
+      return "/api/AllTicket/GetTicketInvoiceInfoForReport";
 
     case 2:
       return "/api/AllTicket/GetReissueInvoiceInfoForReport";
@@ -60,7 +60,7 @@ const DynamicInvoiceByType = (
     data: { data: invoiceData = {} } = {},
     isLoading: invoiceDataLoading,
   } = useQuery([`${getApiEndpointByType(invoiceTypeId)}/${bookingInvoiceId}`], {
-    enabled: !!bookingInvoiceId,
+    enabled: !!bookingInvoiceId && !!getApiEndpointByType(invoiceTypeId),
   });
 
   const InvoiceComponent = getInvoiceByType(invoiceTypeId);

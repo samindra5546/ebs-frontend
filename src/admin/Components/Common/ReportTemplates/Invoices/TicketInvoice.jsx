@@ -1,3 +1,4 @@
+import { Table } from "react-bootstrap";
 import { FaAvianex } from "react-icons/fa";
 import CustomerInfo from "../Components/CustomerInfo";
 import HeaderInfo from "../Components/HeaderInfo";
@@ -20,26 +21,63 @@ const TicketInvoice = ({ invoiceData = {} }) => {
 
       <div className="mt-3 fare-table-container">
         <div className="row">
-          <div className="col-md-3 border-right-dashed top-semicircle-border bottom-semicircle-border">
-            <p className="fare-left-header">
-              <b>Item:</b>
-            </p>
-            <p className="fare-left-text">Dhaka - Kuala Lumpur,</p>
-            <p className="fare-left-text">Kuala Lumpur - Dhaka</p>
-
-            <p className="fare-left-header">
-              <b>Airlines:</b> <FaAvianex />
-            </p>
-            <p className="fare-left-text">Biman Bangladesh Airlines</p>
-
-            <p className="fare-left-header">
-              <b>Journey Period:</b>
-            </p>
-            <p className="fare-left-text">Thu, 13 Jul at 07:15 AM-</p>
-            <p className="fare-left-text">Sat, 29 Jul at 14:25 AM</p>
+          <div className="col-md-4 border-right-dashed top-semicircle-border bottom-semicircle-border">
+            <Table borderless>
+              <thead>
+                <tr>
+                  <th>
+                    <b>Item:</b>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    {invoiceData?.routeWithoutSegment
+                      ?.split(",")
+                      ?.map((item) => (
+                        <p key={item} className="fare-left-text">
+                          {item}
+                        </p>
+                      ))}
+                  </td>
+                </tr>
+              </tbody>
+              <thead>
+                <tr>
+                  <th>
+                    <b>Airlines:</b> <FaAvianex />
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <p className="fare-left-text">
+                      {invoiceData?.platingCarrierName}
+                    </p>
+                  </td>
+                </tr>
+              </tbody>
+              <thead>
+                <tr>
+                  <th>
+                    <b>Journey Period:</b>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <p className="fare-left-text">Thu, 13 Jul at 07:15 AM-</p>
+                    <p className="fare-left-text">Sat, 29 Jul at 14:25 AM</p>
+                  </td>
+                </tr>
+              </tbody>
+            </Table>
           </div>
-          <div className="col-md-9 fare-right-container">
-            <table className="table table-sm table-borderless">
+          <div className="col-md-8">
+            <Table borderless>
               <thead>
                 <tr>
                   <th className="text-center">
@@ -62,61 +100,106 @@ const TicketInvoice = ({ invoiceData = {} }) => {
                   </th>
                 </tr>
               </thead>
+
               <tbody>
+                {invoiceData?.passengersInfo?.map((passenger) => (
+                  <tr key={passenger?.id}>
+                    <td className="text-center">{passenger?.type}</td>
+                    <td className="text-center">
+                      {passenger?.baseSellingPrice ?? 0}
+                    </td>
+                    <td className="text-center">
+                      {passenger?.taxSellingPrice ?? 0}
+                    </td>
+                    <td className="text-center">{passenger?.ait}</td>
+                    <td className="text-center">{passenger?.count}</td>
+                    <td className="text-center">
+                      {passenger?.baseSellingPrice ?? 0}
+                    </td>
+                  </tr>
+                ))}
+                {/*  */}
                 <tr>
-                  <td className="text-center">Adult</td>
-                  <td className="text-center">6,000</td>
-                  <td className="text-center">1,100</td>
-                  <td className="text-center">0</td>
-                  <td className="text-center">1</td>
-                  <td className="text-center">7,100</td>
+                  <td colSpan={3}></td>
+                  <td className="fare-table-header" colSpan={3}>
+                    <div className="d-flex justify-content-between">
+                      <p className="m-0">Sub Total</p>
+                      <p className="m-0">{invoiceData?.ammount ?? 0}</p>
+                    </div>
+                  </td>
                 </tr>
+                {!!invoiceData?.insuranceAmount && (
+                  <tr>
+                    <td colSpan={3}></td>
+                    <td colSpan={3}>
+                      <div className="d-flex justify-content-between">
+                        <p className="m-0">Travel Insurance</p>
+                        <p className="m-0">
+                          {invoiceData?.insuranceAmount ?? 0}
+                        </p>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+                {!!invoiceData?.platformFees && (
+                  <tr>
+                    <td colSpan={3}></td>
+                    <td colSpan={3}>
+                      <div className="d-flex justify-content-between">
+                        <p className="m-0">Platform Fees</p>
+                        <p className="m-0">{invoiceData?.platformFees ?? 0}</p>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+                {!!invoiceData?.gatewayCharge && (
+                  <tr>
+                    <td colSpan={3}></td>
+                    <td colSpan={3}>
+                      <div className="d-flex justify-content-between">
+                        <p className="m-0">Gateway Charge</p>
+                        <p className="m-0">{invoiceData?.gatewayCharge ?? 0}</p>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+                {!!invoiceData?.couponAmount && (
+                  <tr>
+                    <td colSpan={3}></td>
+                    <td colSpan={3}>
+                      <div className="d-flex justify-content-between">
+                        <p className="m-0">Coupon</p>
+                        <p className="m-0">{invoiceData?.couponAmount ?? 0}</p>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+                {!!invoiceData?.specialCouponAmount && (
+                  <tr>
+                    <td colSpan={3}></td>
+                    <td colSpan={3}>
+                      <div className="d-flex justify-content-between">
+                        <p className="m-0">Special Coupon</p>
+                        <p className="m-0">
+                          {invoiceData?.specialCouponAmount ?? 0}
+                        </p>
+                      </div>
+                    </td>
+                  </tr>
+                )}
                 <tr>
-                  <td className="text-center">Child</td>
-                  <td className="text-center">4,000</td>
-                  <td className="text-center">800</td>
-                  <td className="text-center">0</td>
-                  <td className="text-center">1</td>
-                  <td className="text-center">4,800</td>
+                  <td colSpan={3}></td>
+                  <td className="fare-table-header" colSpan={3}>
+                    <div className="d-flex justify-content-between">
+                      <p className="m-0">
+                        <b>Grand Total</b>
+                      </p>
+                      <p className="m-0">{invoiceData?.ammount}</p>
+                    </div>
+                  </td>
                 </tr>
               </tbody>
-            </table>
-
-            <div className="offset-md-6">
-              <div className="d-flex justify-content-between fare-left-header">
-                <p className="p-remove-margin">
-                  <b>Sub Total</b>
-                </p>
-                <p className="p-remove-margin p-mr">11,900</p>
-              </div>
-
-              <div className="d-flex justify-content-between px-2">
-                <p className="p-remove-margin">Travel Insurance</p>
-                <p className="p-remove-margin p-mr">20&nbsp;</p>
-              </div>
-
-              <div className="d-flex justify-content-between px-2">
-                <p className="p-remove-margin">Baggage Protection</p>
-                <p className="p-remove-margin p-mr">40&nbsp;</p>
-              </div>
-
-              <div className="d-flex justify-content-between px-2">
-                <p className="p-remove-margin">Discount</p>
-                <p className="p-remove-margin p-mr">0&nbsp;</p>
-              </div>
-
-              <div className="d-flex justify-content-between px-2">
-                <p className="p-remove-margin">Convenience Charge</p>
-                <p className="p-remove-margin p-mr">40&nbsp;</p>
-              </div>
-
-              <div className="d-flex justify-content-between fare-left-header">
-                <p className="p-remove-margin">
-                  <b>Grand Total</b>
-                </p>
-                <p className="p-remove-margin p-mr">12,000</p>
-              </div>
-            </div>
+            </Table>
           </div>
         </div>
       </div>
