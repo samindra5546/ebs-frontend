@@ -1,43 +1,44 @@
 import React from "react";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
 import useUrlPagination from "../../../hooks/useUrlPagination";
-import TableSearchBar from "../../Components/Common/TableComponents/TableSearchBar";
 import { Table } from "react-bootstrap";
 import ReactPagination from "../../Components/SharedLayouts/ReactPagination";
-
-const data = [
-  {
-    sl: 1,
-    supplier: "Biman Bangladesh Airlines",
-    route: "DAC-CGP",
-    sector: "DAC-CGP",
-    career: "BG",
-    ticketCount: 1,
-    grossSale: 1000,
-    netSale: 1000,
-  },
-  {
-    sl: 2,
-    supplier: "US Bangla Airlines",
-    route: "CGP-DAC",
-    sector: "CGP-DAC",
-    career: "BS",
-    ticketCount: 1,
-    grossSale: 1000,
-    netSale: 1000,
-  },
-];
+import { useQuery } from "@tanstack/react-query";
+import { notifyError } from "../../Components/SharedLayouts/Toaster";
+import { Filter } from "../../Components/Common/Filter/Filter";
+import TableLoaderSkeleton from "../../Components/SharedLayouts/TableLoaderSkeleton";
 
 const SupplierWiseReport = () => {
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, setPage, setSize } = useUrlPagination();
+
+  const { data: allSuppliersData, isLoading: allSuppliersLoading } = useQuery(
+    [
+      `/api/Report/GetSupplierWiseSalesReport?PageNumber=${page}&PageSize=${size}`,
+    ],
+    {
+      onError: (error) => {
+        notifyError(error?.response?.data?.message);
+      },
+    }
+  );
+
   return (
     <div>
       <PageTitle activeMenu={"Supplier Wise Report"} motherMenu={"Reports"} />
       <div className="col-lg-12">
+        <div className="row">
+          <div className="col-lg-12">
+            <Filter
+              title={"Supplier Wise Report"}
+              topicName={"GetSupplierWiseSalesReport"}
+            />
+          </div>
+        </div>
+
         <div className="card">
           <div className="card-header d-flex justify-content-between gap-2">
             <h4 className="card-title">Supplier Wise Report</h4>
-            <TableSearchBar />
+            {/* <TableSearchBar /> */}
           </div>
 
           <div className="card-body">
@@ -54,10 +55,11 @@ const SupplierWiseReport = () => {
                   <th>Net Sale</th>
                 </tr>
               </thead>
+              {allSuppliersLoading && <TableLoaderSkeleton />}
               <tbody>
-                {data.map((item, i) => (
+                {allSuppliersData?.data?.data.map((item, i) => (
                   <tr key={i}>
-                    <td>{item.sl}</td>
+                    <td>{(page - 1) * size + (i + 1)}</td>
                     <td>{item.supplier}</td>
                     <td>{item.route}</td>
                     <td>{item.sector}</td>
@@ -70,7 +72,7 @@ const SupplierWiseReport = () => {
               </tbody>
             </Table>
 
-            {!!data?.totalPages && (
+            {allSuppliersData?.data?.data && (
               <div className="d-flex gap-2 justify-content-between align-items-center">
                 <div>
                   <select
@@ -89,7 +91,7 @@ const SupplierWiseReport = () => {
                 <ReactPagination
                   currentPage={page}
                   setCurrentPage={setPage}
-                  totalPages={data?.totalPages}
+                  totalPages={allSuppliersData?.data?.totalPages}
                 />
               </div>
             )}
