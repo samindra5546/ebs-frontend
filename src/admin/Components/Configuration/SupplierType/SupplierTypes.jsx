@@ -129,6 +129,7 @@ const SupplierTypes = () => {
   };
 
   const singleUpdate = (data) => {
+    clearErrors();
     setValue("name", data?.name);
     setValue("description", data?.description);
     setFocus("name");

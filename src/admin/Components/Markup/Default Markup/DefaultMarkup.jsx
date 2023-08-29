@@ -15,7 +15,6 @@ import DefaultMarkupTable from "./DefaultMarkupTable";
 const DefaultMarkup = () => {
   const [markUpId, setMarkUpId] = useState("");
   const inputFormRef = useRef(null);
-  const searchRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize } = useUrlPagination();
   const [singleMarkUp, setSingleMarkUp] = useState({});
