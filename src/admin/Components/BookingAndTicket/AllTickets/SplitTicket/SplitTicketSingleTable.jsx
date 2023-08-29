@@ -184,7 +184,7 @@ const SplitTicketSingleTable = ({
                         dispatch({
                           type: "UPDATE_TABLE_ELEMENT",
                           payload: {
-                            id: id,
+                            bookingPassengerId: bookingPassengerId,
                             table_index: table_index,
                             target_field: "email",
                             value: e.target.value,

@@ -14,7 +14,6 @@ import SupplierTable from "./SupplierTable";
 
 const Supplier = () => {
   const [supplierId, setSupplierId] = useState("");
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize } = useUrlPagination();
@@ -51,15 +50,11 @@ const Supplier = () => {
   );
 
   //getting supplier type
-  const {
-    isLoading: supplierTypeLoading,
-    data: { data: supplierType = [] } = {},
-  } = useQuery(
+  const { data: { data: supplierType = [] } = {} } = useQuery(
     [`/api/SupplierType/DropdownForSupplierTypes`],
 
     {
       cacheTime: 0,
-      onSuccess: (res = []) => {},
       onError: (error) => {
         notifyError(error?.response?.data?.message);
       },
@@ -71,18 +66,16 @@ const Supplier = () => {
     ?.id?.toString();
 
   //getting currency
-  const { isLoading: currencyLoading, data: { data: currency = [] } = {} } =
-    useQuery(
-      [`/api/Currency/DropdownForCurrencies`],
+  const { data: { data: currency = [] } = {} } = useQuery(
+    [`/api/Currency/DropdownForCurrencies`],
 
-      {
-        cacheTime: 0,
-        onSuccess: (res = []) => {},
-        onError: (error) => {
-          toast.error(error.response.data.message);
-        },
-      }
-    );
+    {
+      cacheTime: 0,
+      onError: (error) => {
+        toast.error(error.response.data.message);
+      },
+    }
+  );
 
   //supplier create validation schema
   let supplierTypeData = supplierType?.map((item = {}) => `${item?.id}`);
@@ -195,12 +188,26 @@ const Supplier = () => {
   const onSubmit = (data) => {
     if (supplierId) {
       data.id = supplierId;
-      supplierUpdateMutate(data);
+      supplierUpdateMutate(
+        watch("supplierTypeId") === isAggreator
+          ? {
+              ...data,
+              supplierTypeId: parseInt(data.supplierTypeId),
+              currencyId: parseInt(data.currencyId),
+            }
+          : {
+              ...data,
+              supplierTypeId: parseInt(data.supplierTypeId),
+              currencyId: parseInt(data.currencyId),
+              feesType: "",
+              feesValue: 0,
+            }
+      );
     } else {
       supplierCreateMutate(data);
     }
   };
-  // service update handler
+  // supplier update handler
   const supplierUpdateHandler = (data) => {
     clearErrors();
     setSupplierId(data?.id);
@@ -208,6 +215,8 @@ const Supplier = () => {
     setValue("name", data.name);
     setValue("description", data.description);
     setValue("isActive", data.isActive);
+    setValue("feesType", `${data.feesType}`);
+    setValue("feesValue", data.feesValue);
     setValue("supplierTypeId", `${data.supplierTypeId}`);
     setValue("currencyId", `${data.currencyId}`);
     setValue("supplierCode", `${data.supplierCode}`);
@@ -221,9 +230,12 @@ const Supplier = () => {
   };
 
   const singleUpdate = (data) => {
+    clearErrors();
     setValue("name", data.name);
     setValue("description", data.description);
     setValue("isActive", data.isActive);
+    setValue("feesType", `${data.feesType}`);
+    setValue("feesValue", data.feesValue);
     setValue("supplierTypeId", `${data.supplierTypeId}`);
     setValue("currencyId", `${data.currencyId}`);
     setValue("supplierCode", `${data.supplierCode}`);

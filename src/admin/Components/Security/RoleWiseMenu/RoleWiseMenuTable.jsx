@@ -148,8 +148,9 @@ const RoleWiseMenuTable = ({
             permissionList: remainMenuList ?? [],
           })
         }
+        disabled={menuAddLoading}
       >
-        Save
+        {menuAddLoading ? "Saving..." : "Save"}
       </button>
     </>
   );
