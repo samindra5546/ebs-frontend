@@ -1,5 +1,5 @@
 .ticket-inv-container {
-  max-width: 1000px;
+  min-width: 800px;
   font-size: 13px;
 
   .header-left-text {
@@ -212,6 +212,14 @@
       border-top-right-radius: 5px;
       margin-bottom: 2px;
       margin-top: 0px;
+
+      &.left-only {
+        border-top-right-radius: 0;
+      }
+
+      &.right-only {
+        border-top-left-radius: 0;
+      }
     }
 
     .fare-left-text {

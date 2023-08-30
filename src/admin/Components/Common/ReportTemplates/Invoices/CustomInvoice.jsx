@@ -54,7 +54,9 @@ const CustomInvoice = ({ invoiceData = {} }) => {
                 <tr>
                   <td>{invoiceData?.remarks}</td>
                   <td className="text-end td-pad-rig">
-                    <p className="mb-0">{invoiceData?.otherCharge || 0}</p>
+                    <p className="mb-0">
+                      {invoiceData?.otherCharge?.toLocaleString("en-IN") ?? 0}
+                    </p>
                   </td>
                 </tr>
                 <tr>
@@ -64,7 +66,9 @@ const CustomInvoice = ({ invoiceData = {} }) => {
                       <p className="m-0">
                         <b>Grand Total</b>
                       </p>
-                      <p className="m-0">{invoiceData?.ammount || 0}</p>
+                      <p className="m-0">
+                        {invoiceData?.ammount?.toLocaleString("en-IN") ?? 0}
+                      </p>
                     </div>
                   </td>
                 </tr>

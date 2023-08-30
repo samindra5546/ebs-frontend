@@ -1,3 +1,4 @@
+import moment from "moment";
 import { Table } from "react-bootstrap";
 import { FaAvianex } from "react-icons/fa";
 import CustomerInfo from "../Components/CustomerInfo";
@@ -33,7 +34,7 @@ const TicketInvoice = ({ invoiceData = {} }) => {
               <tbody>
                 <tr>
                   <td>
-                    {invoiceData?.routeWithoutSegment
+                    {invoiceData?.cityRouteWithSegments
                       ?.split(",")
                       ?.map((item) => (
                         <p key={item} className="fare-left-text">
@@ -69,8 +70,13 @@ const TicketInvoice = ({ invoiceData = {} }) => {
               <tbody>
                 <tr>
                   <td>
-                    <p className="fare-left-text">Thu, 13 Jul at 07:15 AM-</p>
-                    <p className="fare-left-text">Sat, 29 Jul at 14:25 AM</p>
+                    {invoiceData?.departureDateWithoutSegment
+                      ?.split(",")
+                      ?.map((item) => (
+                        <p key={item} className="fare-left-text">
+                          {moment(item).format("ddd, DD MMM [at] hh:mm A")}
+                        </p>
+                      ))}
                   </td>
                 </tr>
               </tbody>
@@ -106,96 +112,122 @@ const TicketInvoice = ({ invoiceData = {} }) => {
                   <tr key={passenger?.id}>
                     <td className="text-center">{passenger?.type}</td>
                     <td className="text-center">
-                      {passenger?.baseSellingPrice ?? 0}
+                      {passenger?.baseSellingPrice?.toLocaleString("en-IN") ??
+                        0}
                     </td>
                     <td className="text-center">
-                      {passenger?.taxSellingPrice ?? 0}
+                      {passenger?.taxSellingPrice?.toLocaleString("en-IN") ?? 0}
                     </td>
                     <td className="text-center">{passenger?.ait}</td>
                     <td className="text-center">{passenger?.count}</td>
                     <td className="text-center">
-                      {passenger?.baseSellingPrice ?? 0}
+                      {passenger?.totalAmount?.toLocaleString("en-IN") ?? 0}
                     </td>
                   </tr>
                 ))}
                 {/*  */}
                 <tr>
                   <td colSpan={3}></td>
-                  <td className="fare-table-header" colSpan={3}>
-                    <div className="d-flex justify-content-between">
-                      <p className="m-0">Sub Total</p>
-                      <p className="m-0">{invoiceData?.ammount ?? 0}</p>
-                    </div>
+                  <td className="fare-table-header left-only" colSpan={2}>
+                    <p className="m-0">Sub Total</p>
+                  </td>
+                  <td className="fare-table-header right-only" colSpan={1}>
+                    <p className="m-0 text-center">
+                      {invoiceData?.passengersInfo
+                        ?.reduce(
+                          (acc, passenger) => acc + passenger?.totalAmount,
+                          0
+                        )
+                        ?.toLocaleString("en-IN") ?? 0}
+                    </p>
                   </td>
                 </tr>
+
                 {!!invoiceData?.insuranceAmount && (
                   <tr>
                     <td colSpan={3}></td>
-                    <td colSpan={3}>
-                      <div className="d-flex justify-content-between">
-                        <p className="m-0">Travel Insurance</p>
-                        <p className="m-0">
-                          {invoiceData?.insuranceAmount ?? 0}
-                        </p>
-                      </div>
+                    <td colSpan={2}>
+                      <p className="m-0">Travel Insurance</p>
+                    </td>
+                    <td colSpan={1}>
+                      <p className="m-0 text-center">
+                        {invoiceData?.insuranceAmount?.toLocaleString(
+                          "en-IN"
+                        ) ?? 0}
+                      </p>
                     </td>
                   </tr>
                 )}
+
                 {!!invoiceData?.platformFees && (
                   <tr>
                     <td colSpan={3}></td>
-                    <td colSpan={3}>
-                      <div className="d-flex justify-content-between">
-                        <p className="m-0">Platform Fees</p>
-                        <p className="m-0">{invoiceData?.platformFees ?? 0}</p>
-                      </div>
+                    <td colSpan={2}>
+                      <p className="m-0">Platform Fees</p>
+                    </td>
+                    <td colSpan={1}>
+                      <p className="m-0 text-center">
+                        {invoiceData?.platformFees?.toLocaleString("en-IN") ??
+                          0}
+                      </p>
                     </td>
                   </tr>
                 )}
+
                 {!!invoiceData?.gatewayCharge && (
                   <tr>
                     <td colSpan={3}></td>
-                    <td colSpan={3}>
-                      <div className="d-flex justify-content-between">
-                        <p className="m-0">Gateway Charge</p>
-                        <p className="m-0">{invoiceData?.gatewayCharge ?? 0}</p>
-                      </div>
+                    <td colSpan={2}>
+                      <p className="m-0">Gateway Charge</p>
+                    </td>
+                    <td colSpan={1}>
+                      <p className="m-0 text-center">
+                        {invoiceData?.gatewayCharge?.toLocaleString("en-IN") ??
+                          0}
+                      </p>
                     </td>
                   </tr>
                 )}
+
                 {!!invoiceData?.couponAmount && (
                   <tr>
                     <td colSpan={3}></td>
-                    <td colSpan={3}>
-                      <div className="d-flex justify-content-between">
-                        <p className="m-0">Coupon</p>
-                        <p className="m-0">{invoiceData?.couponAmount ?? 0}</p>
-                      </div>
+                    <td colSpan={2}>
+                      <p className="m-0">Coupon</p>
+                    </td>
+                    <td colSpan={1}>
+                      <p className="m-0 text-center">
+                        {invoiceData?.couponAmount?.toLocaleString("en-IN") ??
+                          0}
+                      </p>
                     </td>
                   </tr>
                 )}
+
                 {!!invoiceData?.specialCouponAmount && (
                   <tr>
                     <td colSpan={3}></td>
-                    <td colSpan={3}>
-                      <div className="d-flex justify-content-between">
-                        <p className="m-0">Special Coupon</p>
-                        <p className="m-0">
-                          {invoiceData?.specialCouponAmount ?? 0}
-                        </p>
-                      </div>
+                    <td colSpan={2}>
+                      <p className="m-0">Special Coupon</p>
+                    </td>
+                    <td colSpan={1}>
+                      <p className="m-0 text-center">
+                        {invoiceData?.specialCouponAmount?.toLocaleString(
+                          "en-IN"
+                        ) ?? 0}
+                      </p>
                     </td>
                   </tr>
                 )}
                 <tr>
                   <td colSpan={3}></td>
-                  <td className="fare-table-header" colSpan={3}>
-                    <div className="d-flex justify-content-between">
-                      <p className="m-0">
-                        <b>Grand Total</b>
-                      </p>
-                      <p className="m-0">{invoiceData?.ammount}</p>
-                    </div>
+                  <td className="fare-table-header left-only" colSpan={2}>
+                    <p className="m-0">Grand Total</p>
+                  </td>
+                  <td className="fare-table-header right-only" colSpan={1}>
+                    <p className="m-0 text-center">
+                      {invoiceData?.totalAmount?.toLocaleString("en-IN") ?? 0}
+                    </p>
                   </td>
                 </tr>
               </tbody>

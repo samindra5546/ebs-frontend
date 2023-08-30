@@ -8,8 +8,8 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
   return (
     <div className="p-4 ticket-invoice-container" ref={ref}>
       {/* header start*/}
-      <div className="row ticket-top-header-container break-avoid">
-        <div className="col-6 brand-logo-container">
+      <div className="row justify-content-between ticket-top-header-container break-avoid">
+        <div className="col-3 brand-logo-container">
           <div className="brand-logo">
             <img src={FirstTripLogo} alt="brand-logo" />
           </div>
@@ -17,30 +17,38 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
             <img src={ETicketLogo} alt="e-ticket" />
           </div>
         </div>
-        <div className="col-6 ticket-id-container">
-          <div className="text-end row">
-            <div className="col-12">
-              <p className="fs-5 m-0">www.firsttrip.com</p>
-            </div>
-            <div className="col-7 d-flex align-items-end justify-content-end">
-              <p className="m-0 me-4">
-                <b>Airline PNR </b>
-              </p>
-            </div>
-            <div className="col-5">
-              <div className="ticket-barcode">
-                <Barcode value={ticketData?.airlinePNR} height={70} />
-              </div>
-            </div>
-            <div className="col-7 mt-2">
-              <p className="m-0 me-4">
-                <b>Booking ID</b>
-              </p>
-            </div>
-            <div className="col-5 mt-2">
-              <p className="m-0 fs-5">{ticketData?.bookingId}</p>
-            </div>
-          </div>
+        <div className="col-5 ticket-id-container">
+          <table className="table table-sm table-borderless">
+            <tbody>
+              <tr>
+                <td colSpan={2}>
+                  <p className="fs-5 m-0 text-end">www.firsttrip.com</p>
+                </td>
+              </tr>
+              <tr>
+                <td className="align-bottom">
+                  <p className="m-0 fw-bold">Airline PNR</p>
+                </td>
+                <td className="d-flex justify-content-end">
+                  <div className="ticket-barcode">
+                    <Barcode
+                      value={ticketData?.airlinePNR ?? "N/A"}
+                      height={40}
+                      fontSize={16}
+                    />
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td className="align-bottom">
+                  <p className="m-0  fw-bold">Booking ID</p>
+                </td>
+                <td className="d-flex justify-content-end">
+                  <p className="m-0">{ticketData?.bookingId}</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
       {/* header end */}

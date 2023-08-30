@@ -65,23 +65,32 @@ const ReissueInvoice = ({ invoiceData = {} }) => {
                     </p>
                   </td>
                   <td className="text-end td-pad-rig">
-                    <p className="mb-0">{invoiceData?.adjustmentPrice}</p>
+                    <p className="mb-0">
+                      {invoiceData?.adjustmentPrice?.toLocaleString("en-IN") ??
+                        0}
+                    </p>
                   </td>
                 </tr>
                 <tr>
                   <td colSpan={2} className="text-end td-pad-rig">
-                    <p className="mb-0">{invoiceData?.airlineCharge}</p>
+                    <p className="mb-0">
+                      {invoiceData?.airlineCharge?.toLocaleString("en-IN") ?? 0}
+                    </p>
                   </td>
                 </tr>
                 <tr>
                   <td colSpan={2} className="text-end td-pad-rig">
-                    <p className="mb-0">{invoiceData?.serviceCharge}</p>
+                    <p className="mb-0">
+                      {invoiceData?.serviceCharge?.toLocaleString("en-IN") ?? 0}
+                    </p>
                   </td>
                 </tr>
                 <tr>
                   <td>{invoiceData?.remarks}</td>
                   <td className="text-end td-pad-rig">
-                    <p className="mb-0">{invoiceData?.otherCharge}</p>
+                    <p className="mb-0">
+                      {invoiceData?.otherCharge?.toLocaleString("en-IN") ?? 0}
+                    </p>
                   </td>
                 </tr>
                 <tr>
@@ -91,7 +100,9 @@ const ReissueInvoice = ({ invoiceData = {} }) => {
                       <p className="m-0">
                         <b>Grand Total</b>
                       </p>
-                      <p className="m-0">{invoiceData?.ammount}</p>
+                      <p className="m-0">
+                        {invoiceData?.ammount?.toLocaleString("en-IN") ?? 0}
+                      </p>
                     </div>
                   </td>
                 </tr>
