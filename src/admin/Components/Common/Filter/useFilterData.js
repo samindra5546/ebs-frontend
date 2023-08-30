@@ -4,15 +4,8 @@ import { BASE_URL } from "../../../../helper/API";
 import axios from "axios";
 import { getAccessToken } from "../../../../helper/localStorage";
 import FileSaver from "file-saver";
-
-export const FileClient = axios.create({
-	baseURL: BASE_URL,
-	headers: {
-		Authorization: `Bearer ${getAccessToken()}`,
-	},
-	timeout: 3000,
-	responseType: "blob",
-});
+import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import { notifyError } from "../../SharedLayouts/Toaster";
 
 const urlConstructor = (
 	topic,
@@ -61,17 +54,32 @@ export const useDownloadFilterData = async (
 		getTerm
 	);
 	apiEndpoint += `&Type=${selectedDownload}`;
-	const response = await FileClient.get(apiEndpoint);
+	try {
+		const response = await axios.get(apiEndpoint, {
+			baseURL: BASE_URL,
+			headers: {
+				Authorization: `Bearer ${getAccessToken()}`,
+			},
+			timeout: 3000,
+			responseType: "blob",
+		});
 
-	let fileName = "";
-	terms?.forEach(term => {
-		const termValue = getTerm(term);
-		if (termValue?.length) fileName += `-${term}=${termValue}`;
-	});
-	const fullFileName = topic + fileName + "." + selectedDownload;
+		let fileName = "";
+		terms?.forEach(term => {
+			const termValue = getTerm(term);
+			if (termValue?.length) fileName += `-${term}=${termValue}`;
+		});
+		const fullFileName =
+			topic + fileName + "." + (selectedDownload === "CSV" ? "csv" : "xlsx");
 
-	var file = new File([response?.data], fullFileName, {
-		type: response.headers.get("Content-Type"),
-	});
-	FileSaver.saveAs(file);
+		var file = new File([response?.data], fullFileName, {
+			type: response.headers.get("Content-Type"),
+		});
+		FileSaver.saveAs(file);
+	} catch (error) {
+		error.response.data.text().then(value => {
+			let e = JSON.parse(value);
+			handleOnErrorValidationMessage({ response: { data: e } });
+		});
+	}
 };

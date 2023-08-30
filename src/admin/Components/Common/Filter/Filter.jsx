@@ -54,11 +54,11 @@ export const Filter = ({ title, topicName, terms }) => {
 
 	const downloadTypes = [
 		{
-			value: "xlsx",
+			value: "Excel",
 			name: "Excel",
 		},
 		{
-			value: "csv",
+			value: "CSV",
 			name: "CSV",
 		},
 	];
@@ -71,7 +71,7 @@ export const Filter = ({ title, topicName, terms }) => {
 	// Download Report
 
 	useEffect(() => {
-		if (selectedDownload === "xlsx" || selectedDownload === "csv") {
+		if (selectedDownload === "Excel" || selectedDownload === "CSV") {
 			useDownloadFilterData(
 				topicName,
 				page,
