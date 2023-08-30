@@ -28,6 +28,8 @@ import RefundCreditNote from "./admin/Pages/Reports/RefundCreditNote";
 import ReissueInvoice from "./admin/Pages/Reports/ReissueInvoice";
 import TicketCopy from "./admin/Pages/Reports/TicketCopy";
 import TicketInvoice from "./admin/Pages/Reports/TicketInvoice";
+import ReissueReport from "./admin/Pages/Reports/ReissueReport";
+import RefundReport from "./admin/Pages/Reports/RefundReport";
 
 const RefundReportCustomer = lazy(() =>
   import("./admin/Pages/Reports/RefundReportCustomer")
@@ -469,6 +471,14 @@ const MainApp = () => {
             {
               path: "flown-ticket-pnr",
               element: <FlownTicketPnr />,
+            },
+            {
+              path: "reissue-report",
+              element: <ReissueReport />,
+            },
+            {
+              path: "refund-report",
+              element: <RefundReport />,
             },
             {
               path: "air-ticketing",
