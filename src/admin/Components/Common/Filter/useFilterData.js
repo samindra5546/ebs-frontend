@@ -70,9 +70,6 @@ export const useDownloadFilterData = async (
 	});
 	const fullFileName = topic + fileName + "." + selectedDownload;
 
-	console.log("Full File Name");
-	console.log(fullFileName);
-
 	var file = new File([response?.data], fullFileName, {
 		type: response.headers.get("Content-Type"),
 	});
