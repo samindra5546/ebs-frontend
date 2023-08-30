@@ -5,15 +5,6 @@ import axios from "axios";
 import { getAccessToken } from "../../../../helper/localStorage";
 import FileSaver from "file-saver";
 
-export const FileClient = axios.create({
-	baseURL: BASE_URL,
-	headers: {
-		Authorization: `Bearer ${getAccessToken()}`,
-	},
-	timeout: 3000,
-	responseType: "blob",
-});
-
 const urlConstructor = (
 	topic,
 	context,
@@ -61,17 +52,28 @@ export const useDownloadFilterData = async (
 		getTerm
 	);
 	apiEndpoint += `&Type=${selectedDownload}`;
-	const response = await FileClient.get(apiEndpoint);
+	try {
+		const response = await axios.get(apiEndpoint, {
+			baseURL: BASE_URL,
+			headers: {
+				Authorization: `Bearer ${getAccessToken()}`,
+			},
+			timeout: 3000,
+			responseType: "blob",
+		});
 
-	let fileName = "";
-	terms?.forEach(term => {
-		const termValue = getTerm(term);
-		if (termValue?.length) fileName += `-${term}=${termValue}`;
-	});
-	const fullFileName = topic + fileName + "." + selectedDownload;
+		let fileName = "";
+		terms?.forEach(term => {
+			const termValue = getTerm(term);
+			if (termValue?.length) fileName += `-${term}=${termValue}`;
+		});
+		const fullFileName = topic + fileName + "." + selectedDownload;
 
-	var file = new File([response?.data], fullFileName, {
-		type: response.headers.get("Content-Type"),
-	});
-	FileSaver.saveAs(file);
+		var file = new File([response?.data], fullFileName, {
+			type: response.headers.get("Content-Type"),
+		});
+		FileSaver.saveAs(file);
+	} catch (error) {
+		console.log(error.response.data);
+	}
 };
