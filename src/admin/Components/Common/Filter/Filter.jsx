@@ -73,7 +73,7 @@ export const Filter = ({ title, topicName, terms }) => {
 	// Download Report
 
 	useEffect(() => {
-		(selectedDownload === "excel" || selectedDownload === "csv") &&
+		if (selectedDownload === "excel" || selectedDownload === "csv") {
 			useDownloadFilterData(
 				topicName,
 				page,
@@ -82,12 +82,14 @@ export const Filter = ({ title, topicName, terms }) => {
 				selectedDownload,
 				getTerm
 			);
+			setValue("downloadType", 0);
+		}
 	}, [selectedDownload]);
 
 	// Submit Handlers
 
 	const submitForm = data => {
-		// setValue("downloadType", 0);
+		setValue("downloadType", 0);
 		let payload = {
 			FromDate: dateFormatter(data?.fromDate),
 			ToDate: dateFormatter(data?.toDate),

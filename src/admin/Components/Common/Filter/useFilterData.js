@@ -1,5 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import { BASE_URL } from "../../../../helper/API";
+import axios from "axios";
+import { getAccessToken } from "../../../../helper/localStorage";
+
+export const FileClient = axios.create({
+	baseURL: BASE_URL,
+	headers: {
+		Authorization: `Bearer ${getAccessToken()}`,
+	},
+	timeout: 3000,
+	responseType: "blob",
+});
 
 export const urlConstructor = (
 	topic,
@@ -29,7 +41,7 @@ export const useGetAllFilterData = (topic, pageNumber, pageSize, terms) => {
 	return useQuery([url]);
 };
 
-export const useDownloadFilterData = (
+export const useDownloadFilterData = async (
 	topic,
 	pageNumber,
 	pageSize,
@@ -39,7 +51,7 @@ export const useDownloadFilterData = (
 ) => {
 	let link = document.createElement("a");
 
-	let url = urlConstructor(
+	let apiEndpoint = urlConstructor(
 		topic,
 		"Export",
 		pageNumber,
@@ -47,14 +59,17 @@ export const useDownloadFilterData = (
 		terms,
 		getTerm
 	);
-	url += `&Type=${selectedDownload}`;
-	link.href = url;
+	apiEndpoint += `&Type=${selectedDownload}`;
+
+	const { data } = await FileClient.get(apiEndpoint);
+	link.href = URL.createObjectURL(data);
 
 	let fileName = "";
 	terms?.forEach(term => {
 		const termValue = getTerm(term);
 		if (termValue?.length) fileName += `-${term}=${termValue}`;
 	});
-	link.download = topic + fileName;
+	link.download =
+		topic + fileName + "." + (selectedDownload === "excel" ? "xls" : "csv");
 	(selectedDownload === "excel" || selectedDownload === "csv") && link.click();
 };
