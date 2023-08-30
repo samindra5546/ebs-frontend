@@ -10,10 +10,11 @@ import { data } from "jquery";
 import { notifySuccess } from "../../../SharedLayouts/Toaster";
 import { handleOnErrorValidationMessage } from "../../../../../helper/validationMessageHandler";
 import globalAxiosInstance from "../../../../../helper/axiosInterceptor";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 const SplitTicket = () => {
   const { bookingId } = useParams();
+  const navigate = useNavigate();
   const ticketData = [
     {
       id: 1,
@@ -202,6 +203,7 @@ const SplitTicket = () => {
       {
         onSuccess: ({ data }) => {
           notifySuccess(data?.message);
+          navigate("/all-tickets");
         },
         onError: handleOnErrorValidationMessage,
       }

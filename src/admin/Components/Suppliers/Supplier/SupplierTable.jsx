@@ -67,6 +67,7 @@ const SupplierTable = ({
             <th scope="col" className="text-center">
               Color
             </th>
+            <th scope="col">Auto Ticket</th>
             <th scope="col">Status</th>
             <th scope="col" className="text-center" style={{ width: "5%" }}>
               Action
@@ -92,6 +93,7 @@ const SupplierTable = ({
                   id: supplier_id,
                   supplierColorCode,
                   isActive,
+                  isAutoTicket,
                 } = item;
                 return (
                   <tr key={idx}>
@@ -112,6 +114,17 @@ const SupplierTable = ({
                         disabled
                         defaultValue={supplierColorCode ?? ""}
                       />
+                    </td>
+                    <td>
+                      {isAutoTicket ? (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-success me-1"></i> Yes
+                        </div>
+                      ) : (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-danger me-1"></i> No
+                        </div>
+                      )}
                     </td>
                     <td>
                       {isActive ? (

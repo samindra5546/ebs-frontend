@@ -319,7 +319,6 @@ const PaymentMethod = () => {
                               type="checkbox"
                               role="switch"
                               id="isActive"
-                              defaultChecked={true}
                               {...register("isActive")}
                             />
                             <label
