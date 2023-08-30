@@ -1,6 +1,6 @@
 import React from "react";
 
-const CustomButton = ({ buttonName }) => {
+const InvoiceTitleHeader = ({ buttonName }) => {
   return (
     <div className="">
       <button className="common-button">{buttonName}</button>
@@ -8,4 +8,4 @@ const CustomButton = ({ buttonName }) => {
   );
 };
 
-export default CustomButton;
+export default InvoiceTitleHeader;
