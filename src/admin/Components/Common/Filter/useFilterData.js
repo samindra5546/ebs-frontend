@@ -4,6 +4,8 @@ import { BASE_URL } from "../../../../helper/API";
 import axios from "axios";
 import { getAccessToken } from "../../../../helper/localStorage";
 import FileSaver from "file-saver";
+import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import { notifyError } from "../../SharedLayouts/Toaster";
 
 const urlConstructor = (
 	topic,
@@ -74,6 +76,9 @@ export const useDownloadFilterData = async (
 		});
 		FileSaver.saveAs(file);
 	} catch (error) {
-		console.log(error.response.data);
+		error.response.data.text().then(value => {
+			let e = JSON.parse(value);
+			handleOnErrorValidationMessage({ response: { data: e } });
+		});
 	}
 };
