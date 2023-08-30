@@ -1,49 +1,37 @@
-import React from "react";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import TableSearchBar from "../../Components/Common/TableComponents/TableSearchBar";
 import { Table } from "react-bootstrap";
 import ReactPagination from "../../Components/SharedLayouts/ReactPagination";
+import { Filter } from "../../Components/Common/Filter/Filter";
+import TableLoaderSkeleton from "../../Components/SharedLayouts/TableLoaderSkeleton";
+import { useGetAllFilterData } from "../../Components/Common/Filter/useFilterData";
 
-const data = [
-  {
-    sl: 1,
-    userId: "FT11",
-    searchDate: "2021-08-01",
-    journeyType: "One Way",
-    routes: "DAC-CGP",
-    classType: "Economy",
-    adults: 1,
-    childs: 0,
-    infants: 0,
-    bookingDate: "2021-08-01",
-    bookingId: "FT11",
-    finalStatus: "Success",
-    ticketStatus: "Success",
-    bookingRatio: "100%",
-  },
-  {
-    sl: 2,
-    userId: "FT12",
-    searchDate: "2021-08-01",
-    journeyType: "One Way",
-    routes: "DAC-CGP",
-    classType: "Economy",
-    adults: 1,
-    childs: 0,
-    infants: 0,
-    bookingDate: "2021-08-01",
-    bookingId: "FT12",
-    finalStatus: "Success",
-    ticketStatus: "Success",
-    bookingRatio: "100%",
-  },
-];
 const BookingRatioReport = () => {
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, setPage, setSize, getTermNames } = useUrlPagination();
+
+  const topicName = "BookingRatioReport";
+
+  const { isLoading, mainData } = useGetAllFilterData(
+    topicName,
+    page,
+    size,
+    getTermNames()
+  );
+
   return (
     <div>
       <PageTitle activeMenu={"Booking Ratio Report"} motherMenu={"Reports"} />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <Filter
+            title={"Booking Ratio Report"}
+            topicName={"BookingRatioReport"}
+          />
+        </div>
+      </div>
+
       <div className="col-lg-12">
         <div className="card">
           <div className="card-header d-flex justify-content-between gap-2">
@@ -71,10 +59,11 @@ const BookingRatioReport = () => {
                   <th>Booking Ratio</th>
                 </tr>
               </thead>
+              {isLoading && <TableLoaderSkeleton />}
               <tbody>
-                {data.map((item, i) => (
+                {mainData?.data.map((item, i) => (
                   <tr key={i}>
-                    <td>{item.sl}</td>
+                    <td>{(page - 1) * size + (i + 1)}</td>
                     <td>{item.userId}</td>
                     <td>{item.searchDate}</td>
                     <td>{item.journeyType}</td>
@@ -93,7 +82,7 @@ const BookingRatioReport = () => {
               </tbody>
             </Table>
 
-            {!!data?.totalPages && (
+            {mainData?.data && (
               <div className="d-flex gap-2 justify-content-between align-items-center">
                 <div>
                   <select
@@ -112,7 +101,7 @@ const BookingRatioReport = () => {
                 <ReactPagination
                   currentPage={page}
                   setCurrentPage={setPage}
-                  totalPages={data?.totalPages}
+                  totalPages={mainData?.totalPages}
                 />
               </div>
             )}

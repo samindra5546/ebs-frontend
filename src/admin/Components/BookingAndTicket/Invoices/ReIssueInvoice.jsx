@@ -1,11 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 
-const ReIssueInvoice = ({ data, setModalShow }) => {
-  console.log(data);
+const ReIssueInvoice = ({
+  data,
+  setModalShow,
+  refetchAllInvoices = console.log,
+}) => {
   const [baseFare, setBaseFare] = useState(0);
   const [tax, setTax] = useState(0);
   const [penalty, setPenalty] = useState(0);
@@ -47,8 +50,9 @@ const ReIssueInvoice = ({ data, setModalShow }) => {
         globalAxiosInstance.post("/api/AllTicket/AddReissueInvoice", payload),
       {
         onSuccess: (response) => {
+          refetchAllInvoices();
           notifySuccess(response.data.message);
-          setModalShow(false)
+          setModalShow(false);
         },
         onError: handleOnErrorValidationMessage,
       }
@@ -136,7 +140,7 @@ const ReIssueInvoice = ({ data, setModalShow }) => {
               {newTicketPrice < 0 ? 0 : newTicketPrice}
             </td>
             <td className="text-center">
-              {newWebsitePrice() < 0 ? 0 : newWebsitePrice()}
+              {newWebsitePrice() < 0 ? 0 : newWebsitePrice().toFixed(2)}
             </td>
             <td></td>
           </tr>
@@ -144,7 +148,7 @@ const ReIssueInvoice = ({ data, setModalShow }) => {
             <td>Price Adjustment For Re-issue</td>
             <td colSpan={5}></td>
             <td className="text-center">
-              {adjustmentFee < 0 ? 0 : adjustmentFee}
+              {adjustmentFee < 0 ? 0 : adjustmentFee.toFixed(2)}
             </td>
           </tr>
           <tr>
@@ -215,7 +219,9 @@ const ReIssueInvoice = ({ data, setModalShow }) => {
           <tr>
             <td colSpan={5}></td>
             <td className="text-center">Grand Total</td>
-            <td className="text-center">{grandTotal < 0 ? 0 : grandTotal}</td>
+            <td className="text-center">
+              {grandTotal < 0 ? 0 : grandTotal.toFixed(2)}
+            </td>
           </tr>
         </tbody>
       </table>

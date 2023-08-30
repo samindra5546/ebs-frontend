@@ -1,6 +1,6 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
@@ -190,9 +190,15 @@ const Supplier = () => {
       data.id = supplierId;
       supplierUpdateMutate(
         watch("supplierTypeId") === isAggreator
-          ? data
+          ? {
+              ...data,
+              supplierTypeId: parseInt(data.supplierTypeId),
+              currencyId: parseInt(data.currencyId),
+            }
           : {
               ...data,
+              supplierTypeId: parseInt(data.supplierTypeId),
+              currencyId: parseInt(data.currencyId),
               feesType: "",
               feesValue: 0,
             }

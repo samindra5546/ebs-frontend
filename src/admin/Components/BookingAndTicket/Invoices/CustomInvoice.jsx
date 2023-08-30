@@ -1,10 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 
-const CustomInvoice = ({ bookingId, setModalShow }) => {
+const CustomInvoice = ({
+  bookingId,
+  setModalShow,
+  refetchAllInvoices = console.log,
+}) => {
   const [othersCharge, setOthersCharge] = useState(0);
   const [remarks, setRemarks] = useState("");
 
@@ -15,6 +19,7 @@ const CustomInvoice = ({ bookingId, setModalShow }) => {
         globalAxiosInstance.post("/api/AllTicket/AddCustomInvoice", payload),
       {
         onSuccess: (response) => {
+          refetchAllInvoices();
           notifySuccess(response.data.message);
           setModalShow(false);
         },

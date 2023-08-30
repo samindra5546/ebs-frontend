@@ -3,11 +3,11 @@ import moment from "moment";
 import { AiFillEye } from "react-icons/ai";
 import { Link } from "react-router-dom";
 import useUrlPagination from "../../../../../hooks/useUrlPagination";
+import CustomTable from "../../../Common/TableComponents/CustomTable";
 import TableSearchBar from "../../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import ReactPagination from "../../../SharedLayouts/ReactPagination";
 import { notifyError } from "../../../SharedLayouts/Toaster";
-import CustomTable from "../../../Common/TableComponents/CustomTable";
 
 const AllTicketsTable = () => {
   const { page, size, searchParam, setPage, setSize } = useUrlPagination();
@@ -195,14 +195,14 @@ const AllTicketsTable = () => {
   ];
 
   return (
-    <>
+    <div className="all-ticket-page-container">
       <PageTitle
         activeMenu="All Tickets"
         motherMenu="Bookings And Tickets"
       ></PageTitle>
       <div className="col-lg-12">
         <div className="card">
-          <div className="card-header d-flex justify-content-between gap-2">
+          <div className="card-header d-flex justify-content-between gap-2 all-tickets-title-section">
             <h4 className="card-title">All Tickets List</h4>
             <TableSearchBar />
           </div>
@@ -240,7 +240,7 @@ const AllTicketsTable = () => {
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import moment from "moment";
 import { Fragment, useState } from "react";
 import { AiFillMail, AiFillPrinter } from "react-icons/ai";
@@ -6,14 +5,14 @@ import CustomTable from "../../../Common/TableComponents/CustomTable";
 import DownloadInvoice from "./Popups/DownloadInvoice";
 import SendInvoiceEmail from "./Popups/SendInvoiceEmail";
 
-const InvoiceRegistryTable = ({ bookingId = null }) => {
+const InvoiceRegistryTable = ({
+  bookingId = null,
+  allInvoicesLoading = false,
+  allInvoices = [],
+}) => {
   const [invoiceForDownloadId, setInvoiceForDownloadId] = useState(null);
   const [invoiceForEmailId, setInvoiceForEmailId] = useState(null);
-
-  const {
-    data: { data: allInvoices = [] } = {},
-    isLoading: allInvoicesLoading,
-  } = useQuery([`/api/AllTicket/GetInvoiceRegistry/${bookingId}`]);
+  const [invoiceTypeId, setInvoiceTypeId] = useState(null);
 
   const columns = [
     {
@@ -104,14 +103,20 @@ const InvoiceRegistryTable = ({ bookingId = null }) => {
           <button
             className="btn p-0"
             title="Print Invoice"
-            onClick={() => setInvoiceForDownloadId(row?.id)}
+            onClick={() => {
+              setInvoiceForDownloadId(row?.id);
+              setInvoiceTypeId(row?.invoiceTypeId);
+            }}
           >
             <AiFillPrinter className="cusotom-icon" />
           </button>
           <button
             className="btn p-0"
             title="Mail Invoice"
-            onClick={() => setInvoiceForEmailId(row?.id)}
+            onClick={() => {
+              setInvoiceForEmailId(row?.id);
+              setInvoiceTypeId(row?.invoiceTypeId);
+            }}
           >
             <AiFillMail className="cusotom-icon" />
           </button>
@@ -134,6 +139,7 @@ const InvoiceRegistryTable = ({ bookingId = null }) => {
           open={!!invoiceForDownloadId}
           handleClose={() => setInvoiceForDownloadId(null)}
           bookingInvoiceId={invoiceForDownloadId}
+          invoiceTypeId={invoiceTypeId}
         />
       )}
 
@@ -144,6 +150,7 @@ const InvoiceRegistryTable = ({ bookingId = null }) => {
           handleClose={() => setInvoiceForEmailId(null)}
           bookingInvoiceId={invoiceForEmailId}
           bookingId={bookingId}
+          invoiceTypeId={invoiceTypeId}
         />
       )}
     </Fragment>

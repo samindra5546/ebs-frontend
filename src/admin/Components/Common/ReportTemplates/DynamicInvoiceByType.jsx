@@ -1,0 +1,79 @@
+import { lazy } from "@loadable/component";
+import { useQuery } from "@tanstack/react-query";
+import { Suspense, forwardRef } from "react";
+import CustomLoading from "../../SharedLayouts/CustomLoading";
+
+const CustomInvoice = lazy(() => import("./Invoices/CustomInvoice"));
+const RefundCreditNote = lazy(() => import("./Invoices/RefundCreditNote"));
+const ReissueInvoice = lazy(() => import("./Invoices/ReissueInvoice"));
+const TicketInvoice = lazy(() => import("./Invoices/TicketInvoice"));
+
+// Id	Name
+// 1	TicketIssue
+// 2	Reissue
+// 3	CreditNote
+// 4	Custom
+
+const getApiEndpointByType = (type) => {
+  switch (type) {
+    case 1:
+      return "/api/AllTicket/GetTicketInvoiceInfoForReport";
+
+    case 2:
+      return "/api/AllTicket/GetReissueInvoiceInfoForReport";
+
+    case 3:
+      return "/api/AllTicket/GetCancelledInvoiceInfoForReport";
+
+    case 4:
+      return "/api/AllTicket/GetCustomInvoiceInfoForReport";
+
+    default:
+      return "";
+  }
+};
+
+const getInvoiceByType = (type) => {
+  switch (type) {
+    case 1:
+      return TicketInvoice;
+
+    case 2:
+      return ReissueInvoice;
+
+    case 3:
+      return RefundCreditNote;
+
+    case 4:
+      return CustomInvoice;
+
+    default:
+      return <div>No Invoice</div>;
+  }
+};
+
+const DynamicInvoiceByType = (
+  { bookingInvoiceId = null, invoiceTypeId = null },
+  ref
+) => {
+  const {
+    data: { data: invoiceData = {} } = {},
+    isLoading: invoiceDataLoading,
+  } = useQuery([`${getApiEndpointByType(invoiceTypeId)}/${bookingInvoiceId}`], {
+    enabled: !!bookingInvoiceId && !!getApiEndpointByType(invoiceTypeId),
+  });
+
+  const InvoiceComponent = getInvoiceByType(invoiceTypeId);
+
+  return (
+    <Suspense fallback={<CustomLoading />}>
+      {invoiceDataLoading ? (
+        <CustomLoading />
+      ) : (
+        <div ref={ref}>{<InvoiceComponent invoiceData={invoiceData} />}</div>
+      )}
+    </Suspense>
+  );
+};
+
+export default forwardRef(DynamicInvoiceByType);

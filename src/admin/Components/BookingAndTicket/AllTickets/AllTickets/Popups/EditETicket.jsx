@@ -1,19 +1,27 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation } from "@tanstack/react-query";
-import React from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Modal } from "react-bootstrap";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../../../../helper/validationMessageHandler";
 import CustomTable from "../../../../Common/TableComponents/CustomTable";
+import CustomLoading from "../../../../SharedLayouts/CustomLoading";
 import { notifySuccess } from "../../../../SharedLayouts/Toaster";
 
 const EditETicket = ({
   open = false,
   handleClose = console.log,
-  passengerInfo,
+  refetchAllPassengers = console.log,
+  bookingId,
 }) => {
+  const {
+    data: { data: passengerInfo = [] } = {},
+    isLoading: passengerInfoLoading,
+  } = useQuery([`/api/AllTicket/GetPassengerInfoETicket/${bookingId}`], {
+    cacheTime: 0,
+  });
+
   const passengerInfoValidationScheme = yup.object({
     passengerInfo: yup.array().of(
       yup.object().shape({
@@ -46,6 +54,7 @@ const EditETicket = ({
       ),
     {
       onSuccess: ({ data }) => {
+        refetchAllPassengers();
         handleClose();
         notifySuccess(data?.message);
       },
@@ -161,31 +170,35 @@ const EditETicket = ({
         </Modal.Title>
       </Modal.Header>
       <Modal.Body className="m-0 p-0 passenger-info-edit">
-        <form className="m-3" onSubmit={handleSubmit(handleFormSubmit)}>
-          <CustomTable columns={columns} data={passengerInfo} />
+        {passengerInfoLoading ? (
+          <CustomLoading />
+        ) : (
+          <form className="m-3" onSubmit={handleSubmit(handleFormSubmit)}>
+            <CustomTable columns={columns} data={passengerInfo} />
 
-          <div className="form-group my-3 ">
-            <div className="ms-auto d-flex gap-2 px-1">
-              <button
-                type="submit"
-                className="btn btn-primary"
-                disabled={updatePassengerInfoLoading}
-              >
-                {updatePassengerInfoLoading ? "Updating..." : "Update"}
-              </button>
+            <div className="form-group my-3 ">
+              <div className="ms-auto d-flex gap-2 px-1">
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={updatePassengerInfoLoading}
+                >
+                  {updatePassengerInfoLoading ? "Updating..." : "Update"}
+                </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  reset();
-                }}
-                className="btn btn-danger"
-              >
-                Reset
-              </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    reset();
+                  }}
+                  className="btn btn-danger"
+                >
+                  Reset
+                </button>
+              </div>
             </div>
-          </div>
-        </form>
+          </form>
+        )}
       </Modal.Body>
     </Modal>
   );
