@@ -10,8 +10,8 @@ import { AppSelect } from "../../Components/Common/FormComponents";
 import { dateFormatter, getSubtractedDate } from "../../../utils/dateFormatter";
 
 const ReissueReport = () => {
-  const [fromDate, setFromDate] = useState(null);
-  const [toDate, setToDate] = useState(null);
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
   const [getData, setGetData] = useState(false);
   const searchRef = useRef(null);
   const { page, size, searchParam, setPage, setSize } = useUrlPagination();
@@ -23,7 +23,7 @@ const ReissueReport = () => {
     data: { data: allFlownTicketPnrData = {} } = {},
   } = useQuery(
     [
-      `/api/Report/GetFlownTicketReport?FromDate=${fromDate}&ToDate=${toDate}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Report/GetReissueReport?FromDate=${fromDate}&ToDate=${toDate}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -32,19 +32,15 @@ const ReissueReport = () => {
           setPage((page) => page - 1);
         }
       },
-      // onError: ({ response }) => {
-      //   notifyError(response?.data?.message);
-      // },
+      onError: ({ response }) => {
+        notifyError(response?.data?.message);
+      },
     }
   );
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("--handleSub");
-    console.log(fromDate);
-    console.log(toDate);
     setGetData(true);
-    console.log(getData);
   };
 
   const downloadTypes = [
