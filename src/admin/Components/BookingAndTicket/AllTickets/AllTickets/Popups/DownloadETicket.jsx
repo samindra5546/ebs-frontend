@@ -1,15 +1,22 @@
+import { useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { Modal } from "react-bootstrap";
 import { useReactToPrint } from "react-to-print";
 import { exportPdfAndSaveAsync } from "../../../../../../utils/exportPdfUtils";
 import TicketCopy from "../../../../Common/ReportTemplates/Tickets/TicketCopy";
+import CustomLoading from "../../../../SharedLayouts/CustomLoading";
 
 const DownloadETicket = ({
   open = false,
   handleClose = console.log,
-  ticketData,
+  bookingId = "",
 }) => {
   const [isDownloading, setIsDownloading] = useState(false);
+
+  const { data: { data: ticketData = {} } = {}, isLoading: ticketDataLoading } =
+    useQuery([`/api/AllTicket/GetETicketReportInformation/${bookingId}`], {
+      cacheTime: 0,
+    });
 
   const printRef = useRef();
   const handlePrint = useReactToPrint({
@@ -53,9 +60,13 @@ const DownloadETicket = ({
         </Modal.Title>
       </Modal.Header>
       <Modal.Body className="m-0 p-0">
-        <div className="d-flex justify-content-center modal-eticket-container pb-4">
-          <TicketCopy ref={printRef} ticketData={ticketData} />
-        </div>
+        {ticketDataLoading ? (
+          <CustomLoading />
+        ) : (
+          <div className="d-flex justify-content-center modal-eticket-container pb-4">
+            <TicketCopy ref={printRef} ticketData={ticketData} />
+          </div>
+        )}
       </Modal.Body>
     </Modal>
   );

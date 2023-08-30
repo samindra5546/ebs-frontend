@@ -15,8 +15,7 @@ import EmailConfigurations from "./EmailConfigurations";
 const SendETicketEmail = ({
   open = false,
   handleClose = console.log,
-  ticketData,
-  bookingId = null,
+  bookingId = "",
 }) => {
   const [isMailSending, setIsMailSending] = useState(false);
   const printRef = useRef();
@@ -39,6 +38,11 @@ const SendETicketEmail = ({
     data: { data: emailConfigs = {} } = {},
     isLoading: emailConfigsLoading,
   } = useQuery([`/api/AllTicket/GetEmailReceiverInforForETicket/${bookingId}`]);
+
+  const { data: { data: ticketData = {} } = {}, isLoading: ticketDataLoading } =
+    useQuery([`/api/AllTicket/GetETicketReportInformation/${bookingId}`], {
+      cacheTime: 0,
+    });
 
   useEffect(() => {
     if (emailConfigs) {
@@ -94,7 +98,7 @@ const SendETicketEmail = ({
     >
       <Modal.Header closeButton></Modal.Header>
       <Modal.Body className="m-0 p-0 custom-tab-1 modal-ticket-container-body">
-        {emailConfigsLoading ? (
+        {emailConfigsLoading || ticketDataLoading ? (
           <CustomLoading />
         ) : (
           <Tab.Container defaultActiveKey={""}>

@@ -20,25 +20,10 @@ const InvoiceRegistry = () => {
   const { bookingId } = useParams();
 
   const {
-    data: { data: bookingTicketReport = {} } = {},
-    refetch: refetchBookingTicketReport,
-  } = useQuery([`/api/AllTicket/GetETicketReportInformation/${bookingId}`]);
-
-  const {
-    data: { data: passengerInfo = [] } = {},
-    refetch: refetchPassengerInfo,
-  } = useQuery([`/api/AllTicket/GetPassengerInfoETicket/${bookingId}`]);
-
-  const {
     data: { data: allInvoices = [] } = {},
     refetch: refetchAllInvoices,
     isLoading: allInvoicesLoading,
   } = useQuery([`/api/AllTicket/GetInvoiceRegistry/${bookingId}`]);
-
-  const refetchAllPassengers = () => {
-    refetchBookingTicketReport();
-    refetchPassengerInfo();
-  };
 
   return (
     <>
@@ -51,23 +36,17 @@ const InvoiceRegistry = () => {
       <div className="col-lg-12">
         <div className="card py-3">
           <div className=" d-flex justify-content-evenly gap-2 custom-button">
-            <button
-              className="btn"
-              onClick={() => setETicketEditModal(true)}
-              disabled={!passengerInfo?.length}
-            >
+            <button className="btn" onClick={() => setETicketEditModal(true)}>
               EDIT E-TICKET
             </button>
             <button
               className="btn"
-              disabled={!bookingTicketReport}
               onClick={() => setETicketDownloadPreview(true)}
             >
               DOWNLOAD E-TICKET
             </button>
             <button
               className="btn"
-              disabled={!bookingTicketReport}
               onClick={() => setETicketEmailPreview(true)}
             >
               MAIL E-TICKET
@@ -130,8 +109,7 @@ const InvoiceRegistry = () => {
         <EditETicket
           open={!!eTicketEditModal}
           handleClose={() => setETicketEditModal(false)}
-          passengerInfo={passengerInfo}
-          refetchAllPassengers={refetchAllPassengers}
+          bookingId={bookingId}
         />
       )}
 
@@ -140,7 +118,7 @@ const InvoiceRegistry = () => {
         <DownloadETicket
           open={!!eTicketDownloadPreview}
           handleClose={() => setETicketDownloadPreview(false)}
-          ticketData={bookingTicketReport}
+          bookingId={bookingId}
         />
       )}
 
@@ -149,7 +127,6 @@ const InvoiceRegistry = () => {
         <SendETicketEmail
           open={!!eTicketEmailPreview}
           handleClose={() => setETicketEmailPreview(false)}
-          ticketData={bookingTicketReport}
           bookingId={bookingId}
         />
       )}
