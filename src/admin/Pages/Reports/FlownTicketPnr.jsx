@@ -12,6 +12,7 @@ import { dateFormatter, getSubtractedDate } from "../../../utils/dateFormatter";
 const FlownTicketPnr = () => {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+  const [bookingID, setBookingID] = useState("");
   const [getData, setGetData] = useState(false);
   const searchRef = useRef(null);
   const { page, size, searchParam, setPage, setSize } = useUrlPagination();
@@ -23,7 +24,7 @@ const FlownTicketPnr = () => {
     data: { data: allFlownTicketPnrData = {} } = {},
   } = useQuery(
     [
-      `/api/Report/GetFlownTicketReport?FromDate=${fromDate}&ToDate=${toDate}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Report/GetFlownTicketReport?BookingID=${bookingID}&FromDate=${fromDate}&ToDate=${toDate}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -32,9 +33,9 @@ const FlownTicketPnr = () => {
           setPage((page) => page - 1);
         }
       },
-      // onError: ({ response }) => {
-      //   notifyError(response?.data?.message);
-      // },
+      onError: ({ response }) => {
+        notifyError(response?.data?.message);
+      },
     }
   );
 
@@ -71,6 +72,7 @@ const FlownTicketPnr = () => {
   const handleClear = () => {
     setFromDate("");
     setToDate("");
+    setBookingID("");
     setGetData(false);
   };
 
@@ -129,8 +131,9 @@ const FlownTicketPnr = () => {
                         <input
                           type="text"
                           className="form-control"
-                          onChange={(e) => setToDate(e.target.value)}
+                          onChange={(e) => setBookingID(e.target.value)}
                           placeholder="Booking ID"
+                          value={bookingID}
                         />
                       </div>
                     </div>
