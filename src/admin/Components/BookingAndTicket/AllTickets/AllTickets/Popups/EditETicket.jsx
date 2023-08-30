@@ -1,6 +1,5 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation } from "@tanstack/react-query";
-import React from "react";
 import { Modal } from "react-bootstrap";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
@@ -12,6 +11,7 @@ import { notifySuccess } from "../../../../SharedLayouts/Toaster";
 const EditETicket = ({
   open = false,
   handleClose = console.log,
+  refetchAllPassengers = console.log,
   passengerInfo,
 }) => {
   const passengerInfoValidationScheme = yup.object({
@@ -46,6 +46,7 @@ const EditETicket = ({
       ),
     {
       onSuccess: ({ data }) => {
+        refetchAllPassengers();
         handleClose();
         notifySuccess(data?.message);
       },

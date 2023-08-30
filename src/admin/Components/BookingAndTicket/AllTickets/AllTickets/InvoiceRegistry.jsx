@@ -19,19 +19,26 @@ const InvoiceRegistry = () => {
   const [eTicketEditModal, setETicketEditModal] = useState(false);
   const { bookingId } = useParams();
 
-  const { data: { data: bookingTicketReport = {} } = {} } = useQuery([
-    `/api/AllTicket/GetETicketReportInformation/${bookingId}`,
-  ]);
+  const {
+    data: { data: bookingTicketReport = {} } = {},
+    refetch: refetchBookingTicketReport,
+  } = useQuery([`/api/AllTicket/GetETicketReportInformation/${bookingId}`]);
 
-  const { data: { data: passengerInfo = [] } = {} } = useQuery([
-    `/api/AllTicket/GetPassengerInfoETicket/${bookingId}`,
-  ]);
+  const {
+    data: { data: passengerInfo = [] } = {},
+    refetch: refetchPassengerInfo,
+  } = useQuery([`/api/AllTicket/GetPassengerInfoETicket/${bookingId}`]);
 
   const {
     data: { data: allInvoices = [] } = {},
     refetch: refetchAllInvoices,
     isLoading: allInvoicesLoading,
   } = useQuery([`/api/AllTicket/GetInvoiceRegistry/${bookingId}`]);
+
+  const refetchAllPassengers = () => {
+    refetchBookingTicketReport();
+    refetchPassengerInfo();
+  };
 
   return (
     <>
@@ -124,6 +131,7 @@ const InvoiceRegistry = () => {
           open={!!eTicketEditModal}
           handleClose={() => setETicketEditModal(false)}
           passengerInfo={passengerInfo}
+          refetchAllPassengers={refetchAllPassengers}
         />
       )}
 

@@ -26,22 +26,21 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
                 </td>
               </tr>
               <tr>
-                <td className="align-bottom">
-                  <p className="m-0 fw-bold">Airline PNR</p>
+                <td className="align-bottom text-end col-lg-6">
+                  <p className="m-0 fw-bold me-2">Airline PNR</p>
                 </td>
                 <td className="d-flex justify-content-end">
                   <div className="ticket-barcode">
                     <Barcode
                       value={ticketData?.airlinePNR ?? "N/A"}
-                      height={40}
-                      fontSize={16}
+                      height={70}
                     />
                   </div>
                 </td>
               </tr>
               <tr>
-                <td className="align-bottom">
-                  <p className="m-0  fw-bold">Booking ID</p>
+                <td className="align-bottom text-end">
+                  <p className="m-0  fw-bold me-2">Booking ID</p>
                 </td>
                 <td className="d-flex justify-content-end">
                   <p className="m-0">{ticketData?.bookingId}</p>
