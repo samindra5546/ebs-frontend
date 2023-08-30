@@ -69,7 +69,8 @@ export const useDownloadFilterData = async (
 			const termValue = getTerm(term);
 			if (termValue?.length) fileName += `-${term}=${termValue}`;
 		});
-		const fullFileName = topic + fileName + "." + selectedDownload;
+		const fullFileName =
+			topic + fileName + "." + (selectedDownload === "CSV" ? "csv" : "xlsx");
 
 		var file = new File([response?.data], fullFileName, {
 			type: response.headers.get("Content-Type"),
