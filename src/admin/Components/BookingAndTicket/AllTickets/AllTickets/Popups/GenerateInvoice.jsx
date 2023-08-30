@@ -91,7 +91,7 @@ const GenerateInvoice = ({ modalShow, setModalShow }) => {
           <RefundInvoice data={refundInvoice} setModalShow={setModalShow} />
         )}
         {invoiceType === 3 && (
-          <CustomInvoice data={refundInvoice} setModalShow={setModalShow} />
+          <CustomInvoice bookingId={bookingId} setModalShow={setModalShow} />
         )}
       </Modal.Body>
     </Modal>
