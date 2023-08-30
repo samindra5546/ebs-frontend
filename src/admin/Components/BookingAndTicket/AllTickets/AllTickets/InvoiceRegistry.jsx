@@ -19,13 +19,11 @@ const InvoiceRegistry = () => {
   const [eTicketEditModal, setETicketEditModal] = useState(false);
   const { bookingId } = useParams();
 
-  const { data: { data: bookingTicketReport = {} } = {} } = useQuery([
-    `/api/AllTicket/GetETicketReportInformation/${bookingId}`,
-  ]);
-
-  const { data: { data: passengerInfo = [] } = {} } = useQuery([
-    `/api/AllTicket/GetPassengerInfoETicket/${bookingId}`,
-  ]);
+  const {
+    data: { data: allInvoices = [] } = {},
+    refetch: refetchAllInvoices,
+    isLoading: allInvoicesLoading,
+  } = useQuery([`/api/AllTicket/GetInvoiceRegistry/${bookingId}`]);
 
   return (
     <>
@@ -35,27 +33,20 @@ const InvoiceRegistry = () => {
         subMenus={["Invoice Registry"]}
         isBack={true}
       />
-      <GenerateInvoice modalShow={modalShow} setModalShow={setModalShow} />
       <div className="col-lg-12">
         <div className="card py-3">
           <div className=" d-flex justify-content-evenly gap-2 custom-button">
-            <button
-              className="btn"
-              onClick={() => setETicketEditModal(true)}
-              disabled={!passengerInfo?.length}
-            >
+            <button className="btn" onClick={() => setETicketEditModal(true)}>
               EDIT E-TICKET
             </button>
             <button
               className="btn"
-              disabled={!bookingTicketReport}
               onClick={() => setETicketDownloadPreview(true)}
             >
               DOWNLOAD E-TICKET
             </button>
             <button
               className="btn"
-              disabled={!bookingTicketReport}
               onClick={() => setETicketEmailPreview(true)}
             >
               MAIL E-TICKET
@@ -81,7 +72,11 @@ const InvoiceRegistry = () => {
           </div>
           <div className="card-body">
             <div className="mb-4">
-              <InvoiceRegistryTable bookingId={bookingId} />
+              <InvoiceRegistryTable
+                bookingId={bookingId}
+                allInvoices={allInvoices}
+                allInvoicesLoading={allInvoicesLoading}
+              />
             </div>
 
             <Tabs
@@ -114,7 +109,7 @@ const InvoiceRegistry = () => {
         <EditETicket
           open={!!eTicketEditModal}
           handleClose={() => setETicketEditModal(false)}
-          passengerInfo={passengerInfo}
+          bookingId={bookingId}
         />
       )}
 
@@ -123,7 +118,7 @@ const InvoiceRegistry = () => {
         <DownloadETicket
           open={!!eTicketDownloadPreview}
           handleClose={() => setETicketDownloadPreview(false)}
-          ticketData={bookingTicketReport}
+          bookingId={bookingId}
         />
       )}
 
@@ -132,8 +127,15 @@ const InvoiceRegistry = () => {
         <SendETicketEmail
           open={!!eTicketEmailPreview}
           handleClose={() => setETicketEmailPreview(false)}
-          ticketData={bookingTicketReport}
           bookingId={bookingId}
+        />
+      )}
+
+      {!!modalShow && (
+        <GenerateInvoice
+          modalShow={modalShow}
+          setModalShow={setModalShow}
+          refetchAllInvoices={refetchAllInvoices}
         />
       )}
     </>

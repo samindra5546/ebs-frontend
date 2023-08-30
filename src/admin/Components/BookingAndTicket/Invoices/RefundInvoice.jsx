@@ -1,10 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 
-const RefundInvoice = ({ data, setModalShow }) => {
+const RefundInvoice = ({
+  data,
+  setModalShow,
+  refetchAllInvoices = console.log,
+}) => {
   const [penalty, setPenalty] = useState(0);
   const [serviceCharge, setServiceCharge] = useState(0);
   const [grandTotal, setGrandTotal] = useState(0);
@@ -31,6 +35,7 @@ const RefundInvoice = ({ data, setModalShow }) => {
         globalAxiosInstance.post("/api/AllTicket/AddCancelledInvoice", payload),
       {
         onSuccess: (response) => {
+          refetchAllInvoices();
           notifySuccess(response.data.message);
           setModalShow(false);
         },

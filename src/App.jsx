@@ -24,12 +24,8 @@ import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
 import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
 import FlownTicketPnr from "./admin/Pages/Reports/FlownTicketPnr";
-import RefundCreditNote from "./admin/Pages/Reports/RefundCreditNote";
-import ReissueInvoice from "./admin/Pages/Reports/ReissueInvoice";
-import TicketCopy from "./admin/Pages/Reports/TicketCopy";
-import TicketInvoice from "./admin/Pages/Reports/TicketInvoice";
-import ReissueReport from "./admin/Pages/Reports/ReissueReport";
 import RefundReport from "./admin/Pages/Reports/RefundReport";
+import ReissueReport from "./admin/Pages/Reports/ReissueReport";
 
 const RefundReportCustomer = lazy(() =>
   import("./admin/Pages/Reports/RefundReportCustomer")
@@ -387,22 +383,6 @@ const MainApp = () => {
             {
               path: "auto-issued-tickets",
               element: <AutoIssuedTickets />,
-            },
-            {
-              path: "ticket-invoice-report",
-              element: <TicketInvoice />,
-            },
-            {
-              path: "ticket-copy-report",
-              element: <TicketCopy />,
-            },
-            {
-              path: "refund-credit-note-report",
-              element: <RefundCreditNote />,
-            },
-            {
-              path: "reissue-invoice-report",
-              element: <ReissueInvoice />,
             },
             {
               path: "auto-issued-tickets",

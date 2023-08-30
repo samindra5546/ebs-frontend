@@ -1,14 +1,14 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Modal } from "react-bootstrap";
 import { useForm } from "react-hook-form";
-import ReIssueInvoice from "../../../Invoices/ReIssueInvoice";
-import RefundInvoice from "../../../Invoices/RefundInvoice";
-import CustomInvoice from "../../../Invoices/CustomInvoice";
-import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
 import { notifyError } from "../../../../SharedLayouts/Toaster";
+import CustomInvoice from "../../../Invoices/CustomInvoice";
+import ReIssueInvoice from "../../../Invoices/ReIssueInvoice";
+import RefundInvoice from "../../../Invoices/RefundInvoice";
 
-const GenerateInvoice = ({ modalShow, setModalShow }) => {
+const GenerateInvoice = ({ modalShow, setModalShow, refetchAllInvoices }) => {
   const [invoiceType, setInvoiceType] = useState(null);
   const { register, handleSubmit, reset } = useForm();
   const { bookingId } = useParams();
@@ -85,13 +85,25 @@ const GenerateInvoice = ({ modalShow, setModalShow }) => {
           </div>
         </form>
         {invoiceType === 1 && (
-          <ReIssueInvoice data={reIssueInvoice} setModalShow={setModalShow} />
+          <ReIssueInvoice
+            data={reIssueInvoice}
+            setModalShow={setModalShow}
+            refetchAllInvoices={refetchAllInvoices}
+          />
         )}
         {invoiceType === 2 && (
-          <RefundInvoice data={refundInvoice} setModalShow={setModalShow} />
+          <RefundInvoice
+            data={refundInvoice}
+            setModalShow={setModalShow}
+            refetchAllInvoices={refetchAllInvoices}
+          />
         )}
         {invoiceType === 3 && (
-          <CustomInvoice bookingId={bookingId} setModalShow={setModalShow} />
+          <CustomInvoice
+            bookingId={bookingId}
+            setModalShow={setModalShow}
+            refetchAllInvoices={refetchAllInvoices}
+          />
         )}
       </Modal.Body>
     </Modal>
