@@ -15,7 +15,7 @@ const VoidReport = () => {
 
 	// Get All Query
 
-	const { isLoading, data } = useGetAllFilterData(
+	const { isLoading, mainData } = useGetAllFilterData(
 		topicName,
 		page,
 		size,
@@ -41,7 +41,7 @@ const VoidReport = () => {
 						</div>
 						<div className="card-body">
 							<VoidReportTable
-								allFilterData={data}
+								allFilterData={mainData}
 								filterDataLoading={isLoading}
 							/>
 						</div>

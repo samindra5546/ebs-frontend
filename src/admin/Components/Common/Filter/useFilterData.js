@@ -38,7 +38,9 @@ export const urlConstructor = (
 export const useGetAllFilterData = (topic, pageNumber, pageSize, terms) => {
 	const { getTerm } = useUrlPagination();
 	const url = urlConstructor(topic, "", pageNumber, pageSize, terms, getTerm);
-	return useQuery([url]);
+	const response = useQuery([url]);
+	const { data: mainData } = response.data || {};
+	return { ...response, mainData };
 };
 
 export const useDownloadFilterData = async (

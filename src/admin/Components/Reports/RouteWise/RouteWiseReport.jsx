@@ -15,7 +15,7 @@ const RouteWiseReport = () => {
 
 	// Get All Query
 
-	const { isLoading, data } = useGetAllFilterData(
+	const { isLoading, mainData } = useGetAllFilterData(
 		topicName,
 		page,
 		size,
@@ -37,7 +37,7 @@ const RouteWiseReport = () => {
 						</div>
 						<div className="card-body">
 							<RouteWiseReportTable
-								allFilterData={data}
+								allFilterData={mainData}
 								filterDataLoading={isLoading}
 							/>
 						</div>

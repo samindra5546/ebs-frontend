@@ -15,7 +15,7 @@ const AirTicketingReport = () => {
 
 	// Get All Query
 
-	const { isLoading, data } = useGetAllFilterData(
+	const { isLoading, mainData } = useGetAllFilterData(
 		topicName,
 		page,
 		size,
@@ -37,7 +37,7 @@ const AirTicketingReport = () => {
 						</div>
 						<div className="card-body">
 							<AirTicketingReportTable
-								allFilterData={data}
+								allFilterData={mainData}
 								filterDataLoading={isLoading}
 							/>
 						</div>
