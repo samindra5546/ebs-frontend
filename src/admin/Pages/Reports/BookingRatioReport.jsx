@@ -1,26 +1,23 @@
-import React from "react";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import TableSearchBar from "../../Components/Common/TableComponents/TableSearchBar";
 import { Table } from "react-bootstrap";
 import ReactPagination from "../../Components/SharedLayouts/ReactPagination";
-import { useQuery } from "@tanstack/react-query";
-import { notifyError } from "../../Components/SharedLayouts/Toaster";
 import { Filter } from "../../Components/Common/Filter/Filter";
 import TableLoaderSkeleton from "../../Components/SharedLayouts/TableLoaderSkeleton";
+import { useGetAllFilterData } from "../../Components/Common/Filter/useFilterData";
 
 const BookingRatioReport = () => {
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, setPage, setSize, getTermNames } = useUrlPagination();
 
-  const { data: allBookingRatioData, isLoading: allBookingRatioLoading } =
-    useQuery(
-      [`/api/Report/GetBookingRatioReport?PageNumber=${page}&PageSize=${size}`],
-      {
-        onError: (error) => {
-          notifyError(error?.response?.data?.message);
-        },
-      }
-    );
+  const topicName = "BookingRatioReport";
+
+  const { isLoading, mainData } = useGetAllFilterData(
+    topicName,
+    page,
+    size,
+    getTermNames()
+  );
 
   return (
     <div>
@@ -62,9 +59,9 @@ const BookingRatioReport = () => {
                   <th>Booking Ratio</th>
                 </tr>
               </thead>
-              {allBookingRatioLoading && <TableLoaderSkeleton />}
+              {isLoading && <TableLoaderSkeleton />}
               <tbody>
-                {allBookingRatioData?.data?.data.map((item, i) => (
+                {mainData?.data.map((item, i) => (
                   <tr key={i}>
                     <td>{(page - 1) * size + (i + 1)}</td>
                     <td>{item.userId}</td>
@@ -85,7 +82,7 @@ const BookingRatioReport = () => {
               </tbody>
             </Table>
 
-            {allBookingRatioData?.data?.data && (
+            {mainData?.data && (
               <div className="d-flex gap-2 justify-content-between align-items-center">
                 <div>
                   <select
@@ -104,7 +101,7 @@ const BookingRatioReport = () => {
                 <ReactPagination
                   currentPage={page}
                   setCurrentPage={setPage}
-                  totalPages={allBookingRatioData?.data?.totalPages}
+                  totalPages={mainData?.totalPages}
                 />
               </div>
             )}
