@@ -1,7 +1,7 @@
 /**
  * To add a new filter term to this component
  * You just need to write codes in three places
- *  1. add an entry for the term into the termNames variable 
+ *  1. add an entry for the term into the termNames variable
  *  2. add a respective entry to the termsLibrary variable
  *  3. add a validation schema to the schemaLibrary variable (in the filterFormState.js file)
  * Note: In this filter component, fromDate and toDate are non removable.
@@ -14,209 +14,212 @@ import useUrlPagination from "../../../../hooks/useUrlPagination";
 import { AppDateInput, AppInput, AppSelect } from "../FormComponents";
 import { getFilterForm, setFilterForm } from "./filterFormState";
 import {
-  dateFormatter,
-  getSubtractedDate,
+	dateFormatter,
+	getSubtractedDate,
 } from "../../../../utils/dateFormatter";
 
 // this is to ensure that the supplied term name
 // and the keys of termsLibrary match with each other
 export const termNames = {
-  bookingId: "bookingId"
-}
+	bookingId: "bookingId",
+};
 
 // topicName goes to the url bar terms is an array
 //  of the filter term names that we want to show
-export const Filter = ({ title, topicName, terms }) => {  
-  const {
-    register,
-    reset,
-    handleSubmit,
-    formState: { errors },
-    watch,
-    setValue,
-  } = getFilterForm(terms);
+export const Filter = ({ title, topicName, terms }) => {
+	const {
+		register,
+		reset,
+		handleSubmit,
+		formState: { errors },
+		watch,
+		setValue,
+	} = getFilterForm(terms);
 
-  // this library acts as an index for all our filter terms.
-  const termsLibrary = {
-    bookingId: {
-      urlName: "BookingId", // this property goes into the url bar
-      inputField: (
-        <AppInput
-          label="Booking Id"
-          placeholder="Enter Booking Id"
-          name="bookingId"
-          register={register}
-          errors={errors}
-        />
-      )
-    }
-  };
+	// this library acts as an index for all our filter terms.
+	const termsLibrary = {
+		bookingId: {
+			urlName: "BookingId", // this property goes into the url bar
+			inputField: (
+				<AppInput
+					label="Booking Id"
+					placeholder="Enter Booking Id"
+					name="bookingId"
+					register={register}
+					errors={errors}
+				/>
+			),
+		},
+	};
 
-  const downloadTypes = [
-    {
-      id: 1,
-      name: "Excel",
-    },
-    {
-      id: 2,
-      name: "CSV",
-    },
-  ];
+	const downloadTypes = [
+		{
+			value: "xlsx",
+			name: "Excel",
+		},
+		{
+			value: "csv",
+			name: "CSV",
+		},
+	];
 
-  const selectedDownload = watch("downloadType");
+	const selectedDownload = watch("downloadType");
 
-  const { page, size, getTermNames, setTerms, clearTerms } = useUrlPagination();
+	const { page, size, getTermNames, getTerm, setTerms, clearTerms } =
+		useUrlPagination();
 
-  // Download Report
+	// Download Report
 
-  const { isSuccess: downloadSuccess } = useDownloadFilterData(
-    topicName,
-    page,
-    size,
-    getTermNames(),
-    selectedDownload
-  );
+	useEffect(() => {
+		if (selectedDownload === "xlsx" || selectedDownload === "csv") {
+			useDownloadFilterData(
+				topicName,
+				page,
+				size,
+				getTermNames(),
+				selectedDownload,
+				getTerm
+			);
+			setValue("downloadType", 0);
+		}
+	}, [selectedDownload]);
 
-  useEffect(() => {
-    downloadSuccess && setValue("downloadType", 0);
-  }, [downloadSuccess]);
+	// Submit Handlers
 
-  // Submit Handlers
+	const submitForm = data => {
+		setValue("downloadType", 0);
+		let payload = {
+			FromDate: dateFormatter(data?.fromDate),
+			ToDate: dateFormatter(data?.toDate),
+		};
 
-  const submitForm = (data) => {
-    setValue("downloadType", 0);
-    let payload = {
-      FromDate: dateFormatter(data?.fromDate),
-      ToDate: dateFormatter(data?.toDate),
-    };
+		// setting the filter names
+		// which also work as url query parameters
+		terms?.forEach(termName => {
+			payload[termsLibrary?.[termName]?.urlName] = data?.[termName];
+		});
 
-    // setting the filter names
-    // which also work as url query parameters
-    terms?.forEach((termName) => {
-      payload[termsLibrary?.[termName]?.urlName] = data?.[termName];
-    });
+		setTerms(payload);
+	};
 
-    setTerms(payload);
-  };
+	// Handle Clear
 
-  // Handle Clear
+	const handleClear = () => {
+		setValue("downloadType", 0);
+		reset();
+		clearTerms(getTermNames());
+	};
 
-  const handleClear = () => {
-    setValue("downloadType", 0);
-    reset();
-    clearTerms(getTermNames());
-  };
+	// Handle Days
 
-  // Handle Days
+	const handleDays = day => {
+		const data = {
+			fromDate: dateFormatter(getSubtractedDate(day)),
+			toDate: dateFormatter(new Date()),
+		};
+		setFilterForm(data, setValue, terms);
+		submitForm(data);
+	};
 
-  const handleDays = (day) => {
-    const data = {
-      fromDate: dateFormatter(getSubtractedDate(day)),
-      toDate: dateFormatter(new Date()),
-    };
-    setFilterForm(data, setValue, terms);
-    submitForm(data);
-  };
+	return (
+		<div className="card">
+			<div className="card-header">
+				<h4 className="card-title">{title} Filter</h4>
+			</div>
 
-  return (
-    <div className="card">
-      <div className="card-header">
-        <h4 className="card-title">{title} Filter</h4>
-      </div>
+			<div className="card-body">
+				<div className="form-validation">
+					<form
+						className="form-valide"
+						onSubmit={handleSubmit(submitForm)}
+						noValidate
+					>
+						{/* upper section */}
+						<div className="row">
+							{/* inputs section */}
+							<div className="col-md-10">
+								<div className="row">
+									<div className="col-md-4">
+										<AppDateInput
+											label="From Date"
+											placeholder="Enter From Date"
+											name="fromDate"
+											register={register}
+											errors={errors}
+										/>
+									</div>
+									<div className="col-md-4">
+										<AppDateInput
+											label="To Date"
+											placeholder="Enter To Date"
+											name="toDate"
+											register={register}
+											errors={errors}
+										/>
+									</div>
+									{terms?.map(termName => (
+										<div key={termName} className="col-md-4">
+											{termsLibrary?.[termName]?.inputField}
+										</div>
+									))}
+								</div>
+							</div>
+							<div className="col-md-2">
+								<button type="submit" className="btn btn-primary">
+									Search
+								</button>
+							</div>
+						</div>
 
-      <div className="card-body">
-        <div className="form-validation">
-          <form
-            className="form-valide"
-            onSubmit={handleSubmit(submitForm)}
-            noValidate
-          >
-            {/* upper section */}
-            <div className="row">
-              {/* inputs section */}
-              <div className="col-md-10">
-                <div className="row">
-                  <div className="col-md-4">
-                    <AppDateInput
-                      label="From Date"
-                      placeholder="Enter From Date"
-                      name="fromDate"
-                      register={register}
-                      errors={errors}
-                    />
-                  </div>
-                  <div className="col-md-4">
-                    <AppDateInput
-                      label="To Date"
-                      placeholder="Enter To Date"
-                      name="toDate"
-                      register={register}
-                      errors={errors}
-                    />
-                  </div>
-                  {terms?.map((termName) => (
-                    <div key={termName} className="col-md-4">
-                      {termsLibrary?.[termName]?.inputField}
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="col-md-2">
-                <button type="submit" className="btn btn-primary">
-                  Search
-                </button>
-              </div>
-            </div>
-
-            <div className="row">
-              {/* lower section */}
-              <div className="col-md-9">
-                <div className="form-group mb-3  gap-2">
-                  <div className="ms-auto d-flex gap-1">
-                    <button
-                      type="button"
-                      onClick={() => handleDays(1)}
-                      className="btn btn-primary"
-                    >
-                      Today
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDays(7)}
-                      className="btn btn-primary"
-                    >
-                      7 Days
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDays(30)}
-                      className="btn btn-primary"
-                    >
-                      30 Days
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleClear}
-                      className="btn btn-warning"
-                    >
-                      Clear
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <div className="col-md-3">
-                <AppSelect
-                  placeholder="Download As"
-                  items={downloadTypes}
-                  name="downloadType"
-                  register={register}
-                  errors={errors}
-                />
-              </div>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-  );
+						<div className="row">
+							{/* lower section */}
+							<div className="col-md-9">
+								<div className="form-group mb-3  gap-2">
+									<div className="ms-auto d-flex gap-1">
+										<button
+											type="button"
+											onClick={() => handleDays(1)}
+											className="btn btn-primary"
+										>
+											Today
+										</button>
+										<button
+											type="button"
+											onClick={() => handleDays(7)}
+											className="btn btn-primary"
+										>
+											7 Days
+										</button>
+										<button
+											type="button"
+											onClick={() => handleDays(30)}
+											className="btn btn-primary"
+										>
+											30 Days
+										</button>
+										<button
+											type="button"
+											onClick={handleClear}
+											className="btn btn-warning"
+										>
+											Clear
+										</button>
+									</div>
+								</div>
+							</div>
+							<div className="col-md-3">
+								<AppSelect
+									placeholder="Download As"
+									items={downloadTypes}
+									name="downloadType"
+									register={register}
+									errors={errors}
+								/>
+							</div>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	);
 };
