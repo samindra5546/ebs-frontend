@@ -1,7 +1,7 @@
 import moment from "moment";
 import React, { Fragment } from "react";
 import { Table } from "react-bootstrap";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TablePagination from "../../Common/TableComponents/TablePagination";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 
@@ -90,29 +90,11 @@ const BookingRestrictionsTable = ({
           </tbody>
         )}
       </Table>
-      {!!data?.totalRecords && (
-        <div className="d-flex gap-2 justify-content-between align-items-center">
-          <div>
-            <select
-              value={size}
-              name="page"
-              id="page"
-              className="form-select"
-              onChange={(e) => setSize(e.target.value)}
-            >
-              <option value={10}>10</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-            </select>
-          </div>
-          <ReactPagination
-            currentPage={page}
-            setCurrentPage={setPage}
-            totalPages={data?.totalPages}
-          />
-        </div>
-      )}
+
+      <TablePagination
+        totalPages={data?.totalPages}
+        totalRecords={data?.totalRecords}
+      />
     </Fragment>
   );
 };

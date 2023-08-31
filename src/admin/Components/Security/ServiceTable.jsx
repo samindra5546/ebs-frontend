@@ -5,17 +5,15 @@ import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import TablePagination from "../Common/TableComponents/TablePagination";
 import Loader from "../SharedLayouts/Loader";
-import ReactPagination from "../SharedLayouts/ReactPagination";
 import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
 
 const ServiceTable = ({
   allServices,
   page,
-  setPage,
   size,
-  setSize,
   serviceUpdateHandler,
   allServicesLoading,
   refetch,
@@ -27,8 +25,7 @@ const ServiceTable = ({
   // service Delete mutation
   const { mutate: serviceDeleteMutate, isLoading: serviceDeleteLoading } =
     useMutation(
-      (payload) =>
-        globalAxiosInstance.delete(`/api/Service/Delete/${serviceId}`),
+      () => globalAxiosInstance.delete(`/api/Service/Delete/${serviceId}`),
       {
         enabled: !!serviceId,
         onSuccess: (response) => {
@@ -118,29 +115,11 @@ const ServiceTable = ({
           </tbody>
         )}
       </Table>
-      {!!allServices?.data?.totalRecords && (
-        <div className="d-flex gap-2 justify-content-between align-items-center">
-          <div>
-            <select
-              value={size}
-              name="page"
-              id="page"
-              className="form-select"
-              onChange={(e) => setSize(e.target.value)}
-            >
-              <option value={10}>10</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-            </select>
-          </div>
-          <ReactPagination
-            currentPage={page}
-            setCurrentPage={setPage}
-            totalPages={allServices?.data?.totalPages}
-          />
-        </div>
-      )}
+
+      <TablePagination
+        totalPages={allServices?.data?.totalPages}
+        totalRecords={allServices?.data?.totalRecords}
+      />
     </>
   );
 };

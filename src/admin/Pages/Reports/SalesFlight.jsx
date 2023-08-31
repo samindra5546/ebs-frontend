@@ -1,9 +1,9 @@
 import React from "react";
-import TableSearchBar from "../../Components/Common/TableComponents/TableSearchBar";
-import PageTitle from "../../Components/SharedLayouts/PageTitle";
 import { Table } from "react-bootstrap";
 import useUrlPagination from "../../../hooks/useUrlPagination";
-import ReactPagination from "../../Components/SharedLayouts/ReactPagination";
+import TablePagination from "../../Components/Common/TableComponents/TablePagination";
+import TableSearchBar from "../../Components/Common/TableComponents/TableSearchBar";
+import PageTitle from "../../Components/SharedLayouts/PageTitle";
 
 const data = [
   {
@@ -466,29 +466,10 @@ const SalesFlight = () => {
               </tbody>
             </Table>
 
-            {!!data?.totalPages && (
-              <div className="d-flex gap-2 justify-content-between align-items-center">
-                <div>
-                  <select
-                    value={size}
-                    name="page"
-                    id="page"
-                    className="form-select"
-                    onChange={(e) => setSize(e.target.value)}
-                  >
-                    <option value={10}>10</option>
-                    <option value={20}>20</option>
-                    <option value={50}>50</option>
-                    <option value={100}>100</option>
-                  </select>
-                </div>
-                <ReactPagination
-                  currentPage={page}
-                  setCurrentPage={setPage}
-                  totalPages={data?.totalPages}
-                />
-              </div>
-            )}
+            <TablePagination
+              totalPages={data?.totalPages}
+              totalRecords={data?.totalRecords}
+            />
           </div>
         </div>
       </div>

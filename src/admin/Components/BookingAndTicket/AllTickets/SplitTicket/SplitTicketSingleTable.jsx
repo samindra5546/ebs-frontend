@@ -1,9 +1,8 @@
+import moment from "moment";
 import React from "react";
 import { Table } from "react-bootstrap";
-import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
 import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
-import moment from "moment";
-import { Controller } from "react-hook-form";
+import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
 
 const SplitTicketSingleTable = ({
   data,
@@ -279,7 +278,7 @@ const SplitTicketSingleTable = ({
           {table_index === 0 && (
             <tr>
               <td colSpan={12} className="text-end fw-bold">
-                Grand Total​
+                Grand Total
               </td>
               <td>{data?.grandTotal}</td>
             </tr>

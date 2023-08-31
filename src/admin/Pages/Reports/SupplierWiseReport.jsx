@@ -1,10 +1,10 @@
-import PageTitle from "../../Components/SharedLayouts/PageTitle";
-import useUrlPagination from "../../../hooks/useUrlPagination";
 import { Table } from "react-bootstrap";
-import ReactPagination from "../../Components/SharedLayouts/ReactPagination";
+import useUrlPagination from "../../../hooks/useUrlPagination";
 import { Filter } from "../../Components/Common/Filter/Filter";
-import TableLoaderSkeleton from "../../Components/SharedLayouts/TableLoaderSkeleton";
 import { useGetAllFilterData } from "../../Components/Common/Filter/useFilterData";
+import TablePagination from "../../Components/Common/TableComponents/TablePagination";
+import PageTitle from "../../Components/SharedLayouts/PageTitle";
+import TableLoaderSkeleton from "../../Components/SharedLayouts/TableLoaderSkeleton";
 
 const SupplierWiseReport = () => {
   const { page, size, setPage, setSize, getTermNames } = useUrlPagination();
@@ -65,29 +65,10 @@ const SupplierWiseReport = () => {
               </tbody>
             </Table>
 
-            {mainData?.data && (
-              <div className="d-flex gap-2 justify-content-between align-items-center">
-                <div>
-                  <select
-                    value={size}
-                    name="page"
-                    id="page"
-                    className="form-select"
-                    onChange={(e) => setSize(e.target.value)}
-                  >
-                    <option value={10}>10</option>
-                    <option value={20}>20</option>
-                    <option value={50}>50</option>
-                    <option value={100}>100</option>
-                  </select>
-                </div>
-                <ReactPagination
-                  currentPage={page}
-                  setCurrentPage={setPage}
-                  totalPages={mainData?.totalPages}
-                />
-              </div>
-            )}
+            <TablePagination
+              totalPages={mainData?.totalPages}
+              totalRecords={mainData?.totalRecords}
+            />
           </div>
         </div>
       </div>

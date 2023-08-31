@@ -3,9 +3,9 @@ import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import TablePagination from "../../Common/TableComponents/TablePagination";
 import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import Loader from "../../SharedLayouts/Loader";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
@@ -125,29 +125,11 @@ const PaymentMethodTypeTable = ({
           </tbody>
         )}
       </Table>
-      {!!allPaymentMethodTypes?.data?.totalRecords && (
-        <div className="d-flex gap-2 justify-content-between align-items-center">
-          <div>
-            <select
-              value={size}
-              name="page"
-              id="page"
-              className="form-select"
-              onChange={(e) => setSize(e.target.value)}
-            >
-              <option value={10}>10</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-            </select>
-          </div>
-          <ReactPagination
-            currentPage={page}
-            setCurrentPage={setPage}
-            totalPages={allPaymentMethodTypes?.data?.totalPages}
-          />
-        </div>
-      )}
+
+      <TablePagination
+        totalPages={allPaymentMethodTypes?.data?.totalPages}
+        totalRecords={allPaymentMethodTypes?.data?.totalRecords}
+      />
     </>
   );
 };

@@ -6,8 +6,8 @@ import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../../helper/deleteConfirmation";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 
@@ -118,29 +118,10 @@ const SupplierTypeTable = ({
           )}
         </Table>
 
-        {!!data?.totalRecords && (
-          <div className="d-flex gap-2 justify-content-between align-items-center">
-            <div>
-              <select
-                value={size}
-                name="page"
-                id="page"
-                className="form-select"
-                onChange={(e) => setSize(e.target.value)}
-              >
-                <option value={10}>10</option>
-                <option value={20}>20</option>
-                <option value={50}>50</option>
-                <option value={100}>100</option>
-              </select>
-            </div>
-            <ReactPagination
-              currentPage={page}
-              setCurrentPage={setPage}
-              totalPages={data?.totalPages}
-            />
-          </div>
-        )}
+        <TablePagination
+          totalPages={data?.totalPages}
+          totalRecords={data?.totalRecords}
+        />
       </Fragment>
     </>
   );
