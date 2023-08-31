@@ -5,6 +5,7 @@ export const dateFormatter = (date) => {
 };
 
 export const prettyDateTime = (date, formatName = "short") => {
+  // expects incoming date in this format: 2023-08-31 15:30:00
   let prettyFormat =  "";
   switch(formatName) {
     case "short":
@@ -14,7 +15,7 @@ export const prettyDateTime = (date, formatName = "short") => {
       prettyFormat = "DD MMM, YYYY - hh:mm a"
       break;
   } 
-  return moment(date).format(prettyFormat)
+  return date ? moment(date).format(prettyFormat) : null;
 }
 
 export const getCurrentDateTime = () => {
