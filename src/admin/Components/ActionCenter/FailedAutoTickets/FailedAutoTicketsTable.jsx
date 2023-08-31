@@ -3,15 +3,13 @@ import React from "react";
 import { AiFillEye } from "react-icons/ai";
 import { Link } from "react-router-dom";
 import CustomTable from "../../Common/TableComponents/CustomTable";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
+import TablePagination from "../../Common/TableComponents/TablePagination";
 
 const FailedAutoTicketsTable = ({
   allFailedAutoTicketData,
   allFailedAutoTicketLoading,
   page,
   size,
-  setPage,
-  setSize,
 }) => {
   const columns = [
     {
@@ -93,6 +91,7 @@ const FailedAutoTicketsTable = ({
       },
     },
   ];
+
   return (
     <div className="table-container">
       <CustomTable
@@ -100,29 +99,11 @@ const FailedAutoTicketsTable = ({
         data={allFailedAutoTicketData?.data}
         tableLoading={allFailedAutoTicketLoading}
       />
-      {!!allFailedAutoTicketData?.totalRecords && (
-        <div className="d-flex gap-2 justify-content-between align-items-center">
-          <div>
-            <select
-              value={size}
-              name="page"
-              id="page"
-              className="form-select"
-              onChange={(e) => setSize(e.target.value)}
-            >
-              <option value={10}>10</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-            </select>
-          </div>
-          <ReactPagination
-            currentPage={page}
-            setCurrentPage={setPage}
-            totalPages={allFailedAutoTicketData?.totalPages}
-          />
-        </div>
-      )}
+
+      <TablePagination
+        totalPages={allFailedAutoTicketData?.totalPages}
+        totalRecords={allFailedAutoTicketData?.totalRecords}
+      />
     </div>
   );
 };
