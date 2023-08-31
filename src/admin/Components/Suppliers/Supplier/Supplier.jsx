@@ -1,6 +1,6 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
@@ -204,7 +204,15 @@ const Supplier = () => {
             }
       );
     } else {
-      supplierCreateMutate(data);
+      supplierCreateMutate(
+        watch("supplierTypeId") === isAggreator
+          ? data
+          : {
+              ...data,
+              feesType: "",
+              feesValue: 0,
+            }
+      );
     }
   };
   // supplier update handler
@@ -222,6 +230,7 @@ const Supplier = () => {
     setValue("supplierCode", `${data.supplierCode}`);
     setValue("supplierShortCode", `${data.supplierShortCode}`);
     setValue("supplierColorCode", `${data.supplierColorCode}`);
+    setValue("isAutoTicket", data.isAutoTicket);
     setFocus("name");
     window.scrollTo({
       behavior: "smooth",
@@ -241,6 +250,7 @@ const Supplier = () => {
     setValue("supplierCode", `${data.supplierCode}`);
     setValue("supplierShortCode", `${data.supplierShortCode}`);
     setValue("supplierColorCode", `${data.supplierColorCode}`);
+    setValue("isAutoTicket", data.isAutoTicket);
     setFocus("name");
   };
 
@@ -551,6 +561,37 @@ const Supplier = () => {
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.isActive?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* auto ticket Status  */}
+                      <div className="form-group mb-3 row align-items-center">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-isAutoTicket"
+                        >
+                          Auto Ticket
+                        </label>
+                        <div className="col-lg-6">
+                          <div className="form-check form-switch">
+                            <input
+                              id="isAutoTicket"
+                              className="form-check-input"
+                              role="switch"
+                              type="checkbox"
+                              {...register("isAutoTicket")}
+                            />
+                            <label
+                              htmlFor="isAutoTicket"
+                              className="form-check-label"
+                            >
+                              Yes
+                            </label>
+                          </div>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.isAutoTicket?.message}
                             </p>
                           )}
                         </div>

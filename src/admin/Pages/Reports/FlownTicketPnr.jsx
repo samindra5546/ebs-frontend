@@ -8,22 +8,25 @@ import FlownTicketPnrTable from "../../Components/Reports/FlownTicketPnr/FlownTi
 import { notifyError } from "../../Components/SharedLayouts/Toaster";
 import { AppSelect } from "../../Components/Common/FormComponents";
 import { dateFormatter, getSubtractedDate } from "../../../utils/dateFormatter";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import moment from "moment";
 
 const FlownTicketPnr = () => {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+  const [bookingID, setBookingID] = useState("");
   const [getData, setGetData] = useState(false);
   const searchRef = useRef(null);
   const { page, size, searchParam, setPage, setSize } = useUrlPagination();
 
   //getting all  data
   const {
-    isLoading: allFailedAutoTicketLoading,
+    isLoading: allFlownTicketPnrLoading,
     refetch,
     data: { data: allFlownTicketPnrData = {} } = {},
   } = useQuery(
     [
-      `/api/Report/GetFlownTicketReport?FromDate=${fromDate}&ToDate=${toDate}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Report/GetFlownTicketReport?BookingID=${bookingID}&FromDate=${fromDate}&ToDate=${toDate}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -32,9 +35,9 @@ const FlownTicketPnr = () => {
           setPage((page) => page - 1);
         }
       },
-      // onError: ({ response }) => {
-      //   notifyError(response?.data?.message);
-      // },
+      onError: ({ response }) => {
+        notifyError(response?.data?.message);
+      },
     }
   );
 
@@ -46,17 +49,6 @@ const FlownTicketPnr = () => {
     setGetData(true);
     console.log(getData);
   };
-
-  const downloadTypes = [
-    {
-      id: 1,
-      name: "Excel",
-    },
-    {
-      id: 2,
-      name: "CSV",
-    },
-  ];
 
   const handleDays = (day) => {
     const data = {
@@ -71,7 +63,43 @@ const FlownTicketPnr = () => {
   const handleClear = () => {
     setFromDate("");
     setToDate("");
+    setBookingID("");
     setGetData(false);
+  };
+
+  const download = (type) => {
+    if (fromDate == "" || toDate == "") {
+      notifyError("From Date & To Date can not be empty");
+      return;
+    }
+    if (confirm("Do you want to download?") == true) {
+      globalAxiosInstance
+        .get(
+          `/api/Report/GetFlownTicketReportExport?Type=${type}&BookingID=${bookingID}&FromDate=${fromDate}&ToDate=${toDate}`,
+          {
+            headers: {
+              "Content-Disposition": "attachment; filename=template.xlsx",
+              "Content-Type":
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            },
+            responseType: "arraybuffer",
+          }
+        )
+        .then((response) => {
+          const url = window.URL.createObjectURL(new Blob([response.data]));
+          const link = document.createElement("a");
+          link.href = url;
+          link.setAttribute(
+            "download",
+            `FlownTicketReport-${moment().format("YYYYMMDDHmmss")}${Math.floor(
+              Math.random() * 1000
+            )}.xlsx`
+          );
+          document.body.appendChild(link);
+          link.click();
+        })
+        .catch((error) => console.log(error));
+    }
   };
 
   return (
@@ -129,8 +157,9 @@ const FlownTicketPnr = () => {
                         <input
                           type="text"
                           className="form-control"
-                          onChange={(e) => setToDate(e.target.value)}
+                          onChange={(e) => setBookingID(e.target.value)}
                           placeholder="Booking ID"
+                          value={bookingID}
                         />
                       </div>
                     </div>
@@ -146,7 +175,7 @@ const FlownTicketPnr = () => {
 
             <div className="row">
               {/* lower section */}
-              <div className="col-md-9">
+              <div className="col-md-6">
                 <div className="form-group mb-3  gap-2">
                   <div className="ms-auto d-flex gap-1">
                     <button
@@ -180,22 +209,22 @@ const FlownTicketPnr = () => {
                   </div>
                 </div>
               </div>
-              <div className="col-md-3">
-                <div className="form-group mb-3 row">
-                  <label className="col-lg-4 col-form-label"></label>
-                  <div className="col-lg-6">
-                    <select className="form-select">
-                      <option value={0} hidden>
-                        {"Download As"}
-                      </option>
-
-                      {downloadTypes?.map(({ name, id }) => (
-                        <option value={id} key={id}>
-                          {name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+              <div className="col-md-6">
+                <div className="ms-auto d-flex gap-2 float-end">
+                  <button
+                    type="button"
+                    onClick={() => download("Excel")}
+                    className="btn btn-primary"
+                  >
+                    Download Excel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => download("CSV")}
+                    className="btn btn-warning"
+                  >
+                    Download CSV
+                  </button>
                 </div>
               </div>
             </div>
@@ -214,7 +243,7 @@ const FlownTicketPnr = () => {
               <div className="card-body">
                 <FlownTicketPnrTable
                   allFlownTicketPnrData={allFlownTicketPnrData}
-                  allFailedAutoTicketLoading={allFailedAutoTicketLoading}
+                  allFlownTicketPnrLoading={allFlownTicketPnrLoading}
                 />
               </div>
             )}

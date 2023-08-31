@@ -49,6 +49,14 @@ const AllTicketsTable = () => {
       ),
     },
     {
+      field: "supplierName",
+      headerName: (
+        <span>
+          Supplier <br /> Name
+        </span>
+      ),
+    },
+    {
       field: "supplierPNR",
       headerName: (
         <span>
