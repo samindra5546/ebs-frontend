@@ -1,103 +1,26 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import React, { Fragment, useEffect, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Fragment, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useNavigate, useParams } from "react-router-dom";
 import * as yup from "yup";
+import globalAxiosInstance from "../../../../../helper/axiosInterceptor";
+import { handleOnErrorValidationMessage } from "../../../../../helper/validationMessageHandler";
 import PageTitle from "../../../SharedLayouts/PageTitle";
+import { notifySuccess } from "../../../SharedLayouts/Toaster";
 import SplitTicketItem from "./SplitTicketItem";
 import splitTicketHelper from "./splitTicketHelper";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { data } from "jquery";
-import { notifySuccess } from "../../../SharedLayouts/Toaster";
-import { handleOnErrorValidationMessage } from "../../../../../helper/validationMessageHandler";
-import globalAxiosInstance from "../../../../../helper/axiosInterceptor";
-import { useNavigate, useParams } from "react-router-dom";
 
 const SplitTicket = () => {
   const { bookingId } = useParams();
   const navigate = useNavigate();
-  const ticketData = [
-    {
-      id: 1,
-      name: "Primary Traveler",
-      travelerType: "Adult",
-      passportNumber: "AB123456",
-      passportExpiry: "12/12/2023",
-      contactNumber: "0123456789",
-      email: "test@email.com",
-      baseFare: "10000",
-      tax: "1000",
-      addOns: "200",
-      totalFare: "11000",
-      primaryTraveler: true,
-    },
-    {
-      id: 2,
-      name: "Traveler 2",
-      travelerType: "Adult",
-      passportNumber: "AB123456",
-      passportExpiry: "12/12/2023",
-      contactNumber: "",
-      email: "",
-      baseFare: "10000",
-      tax: "1000",
-      addOns: "200",
-      totalFare: "11000",
-      primaryTraveler: false,
-    },
-    {
-      id: 3,
-      name: "Traveler 3",
-      travelerType: "Adult",
-      passportNumber: "AB123456",
-      passportExpiry: "12/12/2023",
-      contactNumber: "0123456789",
-      email: "",
-      baseFare: "10000",
-      tax: "1000",
-      addOns: "200",
-      totalFare: "11000",
-      primaryTraveler: false,
-    },
-    {
-      id: 4,
-      name: "Traveler 4",
-      travelerType: "Adult",
-      passportNumber: "AB123456",
-      passportExpiry: "12/12/2023",
-      contactNumber: "",
-      email: "test@email.com",
-      baseFare: "10000",
-      tax: "1000",
-      addOns: "200",
-      totalFare: "11000",
-      primaryTraveler: false,
-    },
-    {
-      id: 5,
-      name: "Traveler 5",
-      travelerType: "Adult",
-      passportNumber: "AB123456",
-      passportExpiry: "12/12/2023",
-      contactNumber: "0123456789",
-      email: "test@email.com",
-      baseFare: "10000",
-      tax: "1000",
-      addOns: "200",
-      totalFare: "11000",
-      primaryTraveler: false,
-    },
-  ];
 
   const [splitTicketSize, setSplitTicketSize] = useState(0);
   const { ticketsState, splitTicketdispatch } = splitTicketHelper();
   const [orginalTicket, setOrginalTicket] = useState({});
   // const [bookingId, setBookingId] = useState(0);
 
-  const {
-    data: { data: ticketsData = [] } = {},
-    isLoading: ticketsDataLoading,
-    error: ticketsDataError,
-  } = useQuery(
+  const { isLoading: ticketsDataLoading } = useQuery(
     [
       `/api/AllTicket/GetPassengerInfoForSplitTicket/${bookingId}`,
       bookingId,
@@ -212,9 +135,7 @@ const SplitTicket = () => {
   // useForm for split Ticket
   const {
     control: splitTicketControl,
-    register: splitTicketRegister,
     handleSubmit: splitTicketHandleSubmit,
-    formState: { errors: splitTicketError },
     setValue,
   } = useForm({
     mode: "all",
@@ -228,7 +149,7 @@ const SplitTicket = () => {
     setValue(`table_data.${0}.passengers`, data.passengersInfoSplitETicket);
   };
 
-  const onSubmitSplitTicket = (data) => {
+  const onSubmitSplitTicket = () => {
     const newVal = Object.values(ticketsState.table_data).map((item) => {
       return {
         bookingId: bookingId,

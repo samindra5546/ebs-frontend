@@ -1,5 +1,4 @@
 import { QueryClient } from "@tanstack/react-query";
-import { onProduction } from "./API";
 import globalAxiosInstance from "./axiosInterceptor";
 
 // this is default query function that will receive the query key
@@ -12,9 +11,9 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: false,
-      refetchOnWindowFocus: onProduction,
-      refetchOnMount: onProduction,
-      refetchOnReconnect: onProduction,
+      refetchOnWindowFocus: true,
+      refetchOnMount: true,
+      refetchOnReconnect: true,
       queryFn: defaultQueryFn,
     },
   },
