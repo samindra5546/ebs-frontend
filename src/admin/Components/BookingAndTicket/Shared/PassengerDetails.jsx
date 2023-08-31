@@ -1,6 +1,4 @@
-import React from "react";
-
-const PassengerDetails = () => {
+const PassengerDetails = ({ passengers = [] }) => {
   return (
     <div className="table-responsive">
       <table className="table table-borderless table-information">
@@ -13,22 +11,18 @@ const PassengerDetails = () => {
             <th>E-ticket Number</th>
             <th>Ticket Issue Date</th>
           </tr>
-          <tr className="data">
-            <td>Mr SAMIN YASER</td>
-            <td>Adult</td>
-            <td>017432383737</td>
-            <td>samin.yaser@triplover.com</td>
-            <td>7657667867</td>
-            <td>23-07-09, Sun</td>
-          </tr>
-          <tr className="data">
-            <td>Mr SAMIN YASER</td>
-            <td>Adult</td>
-            <td>017432383737</td>
-            <td>samin.yaser@triplover.com</td>
-            <td>7657667867</td>
-            <td>23-07-09, Sun</td>
-          </tr>
+          {passengers?.map((passenger) => {
+            return (
+              <tr className="data" key={passenger?.id}>
+                <td>{passenger?.name ?? "N/A"}</td>
+                <td>{passenger?.type ?? "N/A"}</td>
+                <td>{passenger?.phone ?? "N/A"}</td>
+                <td>{passenger?.email ?? "N/A"}</td>
+                <td>{passenger?.eTicketNumber ?? "N/A"}</td>
+                <td>{passenger?.ticketIssueDate ?? "N/A"}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

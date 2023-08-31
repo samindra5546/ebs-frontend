@@ -1,18 +1,40 @@
-import React from "react";
+import { Fragment } from "react";
+import FareDetails from "../../Shared/FareDetails";
+import FlightDetails from "../../Shared/FlightDetails";
 import PassengerDetails from "../../Shared/PassengerDetails";
 import TicketDetailsHeader from "../../Shared/TicketDetailsHeader";
-import FlightDetails from "../../Shared/FlightDetails";
-import FareDetails from "../../Shared/FareDetails";
+import InvoiceRegistryTable from "./InvoiceRegistryTable";
 
-const TicketDetails = () => {
+const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
   return (
     <div className="w-75 p-2 mx-auto bg-white">
       <TicketDetailsHeader text="Passenger Details" />
-      <PassengerDetails />
+
+      <PassengerDetails passengers={ticket?.eTicketHistoryPassengerInfo} />
+
       <TicketDetailsHeader text="Flight Details" />
-      <FlightDetails />
+
+      <FlightDetails
+        flights={ticket?.eTicketHistoryFlightDetails}
+        currentTicket={currentTicket}
+      />
+
       <TicketDetailsHeader text="Fare Details" />
-      <FareDetails />
+
+      <FareDetails ticket={ticket} />
+
+      {!currentTicket && (
+        <Fragment>
+          <TicketDetailsHeader text="Invoice Details" />
+
+          <div className="previous-invoice-registry-table-container">
+            <InvoiceRegistryTable
+              allInvoices={ticket?.eTicketHistoryInvoiceRegistries}
+              bookingId={ticket?.bookingId}
+            />
+          </div>
+        </Fragment>
+      )}
     </div>
   );
 };

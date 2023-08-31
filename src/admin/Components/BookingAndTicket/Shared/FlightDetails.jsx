@@ -1,54 +1,86 @@
-import React from "react";
+import moment from "moment";
 
-const FlightDetails = () => {
+const FlightDetails = ({ flights = [], currentTicket = false }) => {
   return (
     <div>
       <div className=" table-responsive">
         <table className="table table-borderless table-information">
           <tbody className="">
             <tr className="title">
-              <th></th>
+              {!!currentTicket && <th></th>}
               <th>Departure</th>
               <th>Arrival</th>
               <th>Flight Number</th>
               <th>Duration</th>
               <th>Baggage</th>
             </tr>
-            <tr className="data">
-              <td>
-                <input type="checkbox" name="" id="" />
-              </td>
-              <td>
-                DAC(Dhaka, Bangladesh) <br /> Shahjala International Airport{" "}
-                <br />
-                12 Jul 2023 01:15
-              </td>
-              <td>
-                DXB(Dubai, DXB) <br />
-                Dubai International Airport <br />
-                13 Jul 2023 05:10
-              </td>
-              <td>
-                BG-375 <br />
-                Economy(C) <br />
-                Boieng 738
-              </td>
-              <td>3hr 55min</td>
-              <td>
-                Adult <br /> Check in: 40kg
-              </td>
-            </tr>
+            {flights?.map((flight, idx) => {
+              return (
+                <tr className="data" key={idx}>
+                  {!!currentTicket && (
+                    <td>
+                      <input type="checkbox" name="" id="" />
+                    </td>
+                  )}
+                  <td>
+                    {flight?.originAirportCode} ({flight?.originCity},
+                    {flight?.originCountry}) <br /> {flight?.originAirportName}{" "}
+                    <br />
+                    {moment(flight?.depatureDate).format("DD MMM YYYY hh:mm a")}
+                  </td>
+                  <td>
+                    {flight?.destinationAirportCode} ({flight?.destinationCity},
+                    {flight?.destinationCountry}) <br />{" "}
+                    {flight?.destinationAirportName} <br />
+                    {moment(flight?.arivalDate).format("DD MMM YYYY hh:mm a")}
+                  </td>
+                  <td>
+                    {flight?.flightNumber} <br />
+                    {flight?.cabinClassName} <br />
+                    {flight?.airlineModel}
+                  </td>
+                  <td>
+                    {moment.duration(flight?.travelTime).hours()} hours{" "}
+                    {moment.duration(flight?.travelTime).minutes()} minutes
+                  </td>
+                  <td>
+                    {!!flight?.adultBaggageAmount && (
+                      <span>
+                        <b>Adult: </b>
+                        {`${flight?.adultBaggageAmount} ${flight?.adultBaggageUnit}`}
+                      </span>
+                    )}
+                    {!!flight?.childBaggageAmount && (
+                      <span>
+                        <br />
+                        <b>Child: </b>
+                        {`${flight?.childBaggageAmount} ${flight?.childBaggageUnit}`}
+                      </span>
+                    )}
+                    {!!flight?.infantBaggageAmount && (
+                      <span>
+                        <br />
+                        <b>Infant: </b>
+                        {`${flight?.infantBaggageAmount} ${flight?.infantBaggageUnit}`}
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
-      <div className="d-flex justify-content-center gap-3 custom-button">
-        <button className="btn">
-          MARK AS <b>ISSUED</b>
-        </button>
-        <button className="btn">
-          MARK AS <b>REFUNDED</b>
-        </button>
-      </div>
+      {!!currentTicket && (
+        <div className="d-flex justify-content-center gap-3 custom-button">
+          <button className="btn">
+            MARK AS <b>ISSUED</b>
+          </button>
+          <button className="btn">
+            MARK AS <b>REFUNDED</b>
+          </button>
+        </div>
+      )}
     </div>
   );
 };

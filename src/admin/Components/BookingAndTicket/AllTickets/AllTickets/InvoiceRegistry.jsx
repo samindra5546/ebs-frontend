@@ -1,15 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import Tab from "react-bootstrap/Tab";
-import Tabs from "react-bootstrap/Tabs";
 import { useNavigate, useParams } from "react-router-dom";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import InvoiceRegistryTable from "./InvoiceRegistryTable";
+import InvoiceTicketHistory from "./InvoiceTicketHistory";
 import DownloadETicket from "./Popups/DownloadETicket";
 import EditETicket from "./Popups/EditETicket";
 import GenerateInvoice from "./Popups/GenerateInvoice";
 import SendETicketEmail from "./Popups/SendETicketEmail";
-import TicketDetails from "./TicketDetails";
 
 const InvoiceRegistry = () => {
   const navigate = useNavigate();
@@ -79,27 +77,7 @@ const InvoiceRegistry = () => {
               />
             </div>
 
-            <Tabs
-              defaultActiveKey="currentTicket"
-              id="uncontrolled-tab-example"
-              className="mb-3 custom-tab"
-            >
-              <Tab eventKey="ticket1" title="Ticket 1">
-                Tab content for Ticket 1
-              </Tab>
-              <Tab eventKey="ticket2" title="Ticket 2">
-                Tab content for Ticket 2
-              </Tab>
-              <Tab eventKey="currentTicket" title="Current Ticket">
-                <TicketDetails />
-              </Tab>
-            </Tabs>
-            {/* 
-          <div className="border border-primary border-4">
-            <p className="text-center my-5">
-              <Link to={"/ticket-details"}>TICKET DETAILS</Link>
-            </p>
-          </div> */}
+            <InvoiceTicketHistory bookingId={bookingId} />
           </div>
         </div>
       </div>

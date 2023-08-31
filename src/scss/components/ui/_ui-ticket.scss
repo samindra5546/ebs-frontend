@@ -15,6 +15,41 @@
   }
 }
 
+.previous-invoice-registry-table-container {
+  table {
+    border: unset !important;
+
+    thead {
+      th {
+        background-color: #efefef !important;
+        color: #703e97 !important;
+        font-size: 14px !important;
+        font-weight: 600;
+      }
+
+      tr,
+      th {
+        border: unset !important;
+      }
+    }
+
+    tbody {
+      tr {
+        border-top: unset !important;
+      }
+
+      td {
+        border: unset !important;
+      }
+    }
+
+    td,
+    th {
+      padding: 5px !important;
+    }
+  }
+}
+
 .passenger-info-header {
   p {
     color: #703e97;

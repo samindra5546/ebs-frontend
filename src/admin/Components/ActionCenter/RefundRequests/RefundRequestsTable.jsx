@@ -107,6 +107,7 @@ const RefundRequestsTable = ({
       ),
     },
   ];
+
   return (
     <div>
       <CustomTable

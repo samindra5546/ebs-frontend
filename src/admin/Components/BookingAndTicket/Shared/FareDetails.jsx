@@ -1,6 +1,4 @@
-import React from "react";
-
-const FareDetails = () => {
+const FareDetails = ({ ticket = {} }) => {
   return (
     <div className=" table-responsive">
       <table className="table table-borderless table-information">
@@ -8,54 +6,66 @@ const FareDetails = () => {
           <tr className="title">
             <th>SL</th>
             <th>Type</th>
-            <th className="text-end">Base Fare (BDT)</th>
+            <th>Base Fare (BDT)</th>
             <th>Tax (BDT)</th>
             <th>AIT/VAT (BDT)</th>
             <th>Person</th>
             <th>Total</th>
           </tr>
-          <tr className="">
-            <td>1</td>
-            <td>Adult</td>
-            <td className="text-end">6000</td>
-            <td>1100</td>
-            <td>0</td>
-            <td>1</td>
-            <td>7100</td>
-          </tr>
-          <tr className="data">
-            <td>2</td>
-            <td>Adult</td>
-            <td className="text-end">6000</td>
-            <td>1100</td>
-            <td>0</td>
-            <td>1</td>
-            <td>7100</td>
-          </tr>
+          {ticket?.eTicketHistoryFareDetails?.map((fare, index) => {
+            return (
+              <tr className="" key={index}>
+                <td>{index + 1}</td>
+                <td>{fare?.type}</td>
+                <td>{fare?.baseSellingPrice}</td>
+                <td>{fare?.taxSellingPrice}</td>
+                <td>{fare?.ait}</td>
+                <td>{fare?.count}</td>
+                <td>{fare?.totalAmount}</td>
+              </tr>
+            );
+          })}
           <tr className="">
             <td colSpan={5}></td>
             <td className="title">Sub Total</td>
-            <td className="title">11900</td>
+            <td className="title">
+              {" "}
+              {ticket?.eTicketHistoryFareDetails
+                ?.reduce((acc, fare) => acc + fare?.totalAmount, 0)
+                ?.toLocaleString("en-IN") ?? 0}
+            </td>
           </tr>
           <tr className="">
             <td colSpan={5}></td>
-            <td>Tarvel Insurance</td>
-            <td>20</td>
+            <td>Travel Insurance</td>
+            <td>{ticket?.insuranceAmount?.toLocaleString("en-IN") ?? 0}</td>
           </tr>
           <tr className="">
             <td colSpan={5}></td>
-            <td>Baggage Protection</td>
-            <td>80</td>
+            <td>Platform Fees</td>
+            <td>{ticket?.platformFees?.toLocaleString("en-IN") ?? 0}</td>
           </tr>
           <tr className="">
             <td colSpan={5}></td>
-            <td>Convinent Charge</td>
-            <td>80</td>
+            <td>Gateway Charge</td>
+            <td>{ticket?.gatewayCharge?.toLocaleString("en-IN") ?? 0}</td>
+          </tr>
+          <tr className="">
+            <td colSpan={5}></td>
+            <td>Coupon</td>
+            <td>{ticket?.couponAmount?.toLocaleString("en-IN") ?? 0}</td>
+          </tr>
+          <tr className="">
+            <td colSpan={5}></td>
+            <td>Special Coupon</td>
+            <td>{ticket?.specialCouponAmount?.toLocaleString("en-IN") ?? 0}</td>
           </tr>
           <tr className="">
             <td colSpan={5}></td>
             <td className="title">Grand Total</td>
-            <td className="title">12000</td>
+            <td className="title">
+              {ticket?.totalSellingPrice?.toLocaleString("en-IN") ?? 0}
+            </td>
           </tr>
         </tbody>
       </table>

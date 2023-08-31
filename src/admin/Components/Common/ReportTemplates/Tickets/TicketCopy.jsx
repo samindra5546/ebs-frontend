@@ -152,32 +152,32 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
                     <span className="text-accent">Departs:</span>{" "}
                     {flight?.originCity} ({flight?.originAirportCode})
                   </td>
-                  <td>{moment.duration(flight?.travelTime).humanize()}</td>
+                  <td>
+                    {moment.duration(flight?.travelTime).hours()} hours{" "}
+                    {moment.duration(flight?.travelTime).minutes()} minutes
+                  </td>
                   <td>
                     <b>{flight?.flightNumber}</b>
                   </td>
                   <td rowSpan={2}>
                     {!!flight?.adultBaggageAmount && (
                       <span>
-                        <b>Adult</b> <br />
-                        <small>Check in: {flight?.adultBaggageAmount} </small>
-                        {flight?.adultBaggageUnit}
+                        <b>Adult: </b>
+                        {`${flight?.adultBaggageAmount} ${flight?.adultBaggageUnit}`}
                       </span>
                     )}
                     {!!flight?.childBaggageAmount && (
                       <span>
                         <br />
-                        <b>Child</b> <br />
-                        <small>Check in: {flight?.childBaggageAmount} </small>
-                        {flight?.childBaggageUnit}
+                        <b>Child: </b>
+                        {`${flight?.childBaggageAmount} ${flight?.childBaggageUnit}`}
                       </span>
                     )}
                     {!!flight?.infantBaggageAmount && (
                       <span>
                         <br />
-                        <b>Infant</b> <br />
-                        <small>Check in: {flight?.infantBaggageAmount}</small>
-                        {flight?.infantBaggageUnit}
+                        <b>Infant: </b>
+                        {`${flight?.infantBaggageAmount} ${flight?.infantBaggageUnit}`}
                       </span>
                     )}
                   </td>
