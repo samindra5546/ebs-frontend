@@ -30,7 +30,7 @@ const VoidReport = () => {
 					<Filter
 						title={title}
 						topicName={topicName}
-						terms={[termNames.bookingId]}
+						terms={[termNames.bookingCode]}
 					/>
 				</div>
 
