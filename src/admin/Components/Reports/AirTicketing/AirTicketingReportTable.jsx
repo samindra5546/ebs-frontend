@@ -104,11 +104,11 @@ export const AirTicketingReportTable = ({
 				value === "Pending" ? 
 				(
 				<div className="d-flex align-items-center">
-            <i className="fa fa-circle text-danger me-1"></i> Pending
+            <i className="fa fa-circle text-danger me-1"></i> {value}
           </div>
 				) : (
 				<div className="d-flex align-items-center">
-            <i className="fa fa-circle text-success me-1"></i> Approved
+            <i className="fa fa-circle text-success me-1"></i> {value}
           </div>
 				)
 			)
