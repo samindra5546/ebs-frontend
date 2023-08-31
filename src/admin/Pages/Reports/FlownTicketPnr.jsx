@@ -69,7 +69,7 @@ const FlownTicketPnr = () => {
 
   const download = (type) => {
     if (fromDate == "" || toDate == "") {
-      notifyError("From Date & To Date can not be empty");
+      notifyError("From Date & To Date are required");
       return;
     }
     if (confirm("Do you want to download?") == true) {
@@ -114,9 +114,9 @@ const FlownTicketPnr = () => {
           <form action="" onSubmit={handleSubmit}>
             <div className="row">
               {/* inputs section */}
-              <div className="col-md-10">
+              <div className="col-md-6">
                 <div className="row">
-                  <div className="col-md-4">
+                  <div className="col-md-6">
                     <div className="form-group mb-3 row">
                       <label className="col-lg-4 col-form-label">
                         From Date:
@@ -132,7 +132,7 @@ const FlownTicketPnr = () => {
                       </div>
                     </div>
                   </div>
-                  <div className="col-md-4">
+                  <div className="col-md-6">
                     <div className="form-group mb-3 row">
                       <label className="col-lg-4 col-form-label">
                         To Date:
@@ -148,7 +148,11 @@ const FlownTicketPnr = () => {
                       </div>
                     </div>
                   </div>
-                  <div className="col-md-4">
+                </div>
+              </div>
+              <div className="col-md-6">
+                <div className="row px-4">
+                  <div className="offset-md-4 col-md-6">
                     <div className="form-group mb-3 row">
                       <label className="col-lg-4 col-form-label">
                         Booking ID
@@ -164,12 +168,12 @@ const FlownTicketPnr = () => {
                       </div>
                     </div>
                   </div>
+                  <div className="col-md-2">
+                    <button type="submit" className="btn btn-primary">
+                      Search
+                    </button>
+                  </div>
                 </div>
-              </div>
-              <div className="col-md-2">
-                <button type="submit" className="btn btn-primary">
-                  Search
-                </button>
               </div>
             </div>
 
