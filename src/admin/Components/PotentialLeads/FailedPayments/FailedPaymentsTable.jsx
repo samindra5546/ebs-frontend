@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { AiFillEye } from "react-icons/ai";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import moment from "moment";
 
 const FailedPaymentsTable = ({
   allFailedPaymentsData,
@@ -55,7 +56,7 @@ const FailedPaymentsTable = ({
         </span>
       ),
       renderCell: ({ value }) => {
-        return new Date(value).toLocaleString();
+        return moment(value).format("DD MMM, YYYY - hh:mm a");
       },
     },
     {
@@ -69,6 +70,9 @@ const FailedPaymentsTable = ({
     {
       field: "flightDate",
       headerName: "Flight Date",
+      renderCell: ({ value }) => {
+        return moment(value).format("DD MMM, YYYY - hh:mm a");
+      },
     },
 
     {

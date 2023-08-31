@@ -114,14 +114,17 @@ const AllTicketsTable = () => {
         </span>
       ),
       renderCell: ({ value }) => {
-        return value?.split(",")?.map((f, i) => {
-          return (
-            <p key={i} className="m-0">
-              {f}
-            </p>
-          );
-        });
+        return moment(value).format("DD MMM, YYYY - hh:mm a");
       },
+      // renderCell: ({ value }) => {
+      //   return value?.split(",")?.map((f, i) => {
+      //     return (
+      //       <p key={i} className="m-0">
+      //         {f}
+      //       </p>
+      //     );
+      //   });
+      // },
     },
     {
       field: "tripType",
