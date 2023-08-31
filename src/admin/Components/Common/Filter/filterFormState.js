@@ -8,7 +8,7 @@ function getFilterFormSchema(terms) {
   // for any new filter term that you
   // want to use
   const schemaLibrary = {
-    bookingId: yup.string().notRequired()
+    bookingCode: yup.string().notRequired()
   }
   
   const selectedSchemas = {}

@@ -21,7 +21,7 @@ import {
 // this is to ensure that the supplied term name
 // and the keys of termsLibrary match with each other
 export const termNames = {
-	bookingId: "bookingId",
+	bookingCode: "bookingCode",
 };
 
 // topicName goes to the url bar terms is an array
@@ -38,13 +38,13 @@ export const Filter = ({ title, topicName, terms }) => {
 
 	// this library acts as an index for all our filter terms.
 	const termsLibrary = {
-		bookingId: {
-			urlName: "BookingId", // this property goes into the url bar
+		bookingCode: {
+			urlName: "BookingCode", // this property goes into the url bar
 			inputField: (
 				<AppInput
-					label="Booking Id"
-					placeholder="Enter Booking Id"
-					name="bookingId"
+					label="Booking Code"
+					placeholder="Enter Booking Code"
+					name="bookingCode"
 					register={register}
 					errors={errors}
 				/>
