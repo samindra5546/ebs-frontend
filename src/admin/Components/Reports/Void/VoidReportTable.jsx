@@ -3,10 +3,7 @@ import { prettyDateTime } from "../../../../utils/dateFormatter";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 
-export const VoidReportTable = ({
-  allFilterData,
-  filterDataLoading,
-}) => {
+export const VoidReportTable = ({ allFilterData, filterDataLoading }) => {
   const { page, size } = useUrlPagination();
 
   const columns = [
@@ -23,121 +20,119 @@ export const VoidReportTable = ({
     },
     {
       field: "userName",
-      headerName: "User Name"
+      headerName: "User Name",
     },
     {
       field: "leadPax",
-      headerName: "Lead Pax"
+      headerName: "Lead Pax",
     },
     {
       field: "ticketNumber",
-      headerName: "Ticket Number"
+      headerName: "Ticket Number",
     },
     {
       field: "bookingDate",
-      headerName: "Booking Date"
+      headerName: "Booking Date",
     },
     {
       field: "issueDate",
-      headerName: "Issue Date"
+      headerName: "Issue Date",
     },
     {
       field: "flightDate",
       headerName: "Flight Date",
-      renderCell: ({value}) => prettyDateTime(value)
+      renderCell: ({ value }) => prettyDateTime(value),
     },
     {
       field: "voidDate",
-      headerName: "Void Date"
+      headerName: "Void Date",
     },
     {
       field: "route",
-      headerName: "Route"
+      headerName: "Route",
     },
     {
       field: "tripType",
-      headerName: "Trip Type"
+      headerName: "Trip Type",
     },
     {
       field: "sector",
-      headerName: "Sector"
+      headerName: "Sector",
     },
     {
       field: "airline",
-      headerName: "Airline"
+      headerName: "Airline",
     },
     {
       field: "bookingId",
-      headerName: "Booking ID"
+      headerName: "Booking ID",
     },
     {
       field: "supplier",
-      headerName: "Supplier"
+      headerName: "Supplier",
     },
     {
       field: "airLinePNR",
-      headerName: "Airline PNR"
+      headerName: "Airline PNR",
     },
     {
       field: "supplierPNR",
-      headerName: "Supplier PNR"
+      headerName: "Supplier PNR",
     },
     {
       field: "base",
-      headerName: "Base"
+      headerName: "Base",
     },
     {
       field: "tax",
-      headerName: "Tax"
+      headerName: "Tax",
     },
     {
       field: "ait",
-      headerName: "AIT"
+      headerName: "AIT",
     },
     {
       field: "grossFare",
-      headerName: "Gross Fare"
+      headerName: "Gross Fare",
     },
     {
       field: "discount",
-      headerName: "Discount"
+      headerName: "Discount",
     },
     {
       field: "netFare",
-      headerName: "Net Fare"
+      headerName: "Net Fare",
     },
     {
       field: "voidCharge",
-      headerName: "Void Charge"
+      headerName: "Void Charge",
     },
     {
       field: "adminFee",
-      headerName: "Admin Fee"
+      headerName: "Admin Fee",
     },
     {
       field: "refundAmount",
-      headerName: "Refund Amount"
+      headerName: "Refund Amount",
     },
     {
       field: "refundType",
-      headerName: "Refund Type"
+      headerName: "Refund Type",
     },
     {
       field: "voidStatus",
       headerName: "Void Status",
-			renderCell: ({value}) => (
-				value === "Adjusted" ? 
-				(
+      renderCell: ({ value }) =>
+        value === "Adjusted" ? (
           <div className="d-flex align-items-center">
             <i className="fa fa-circle text-success me-1"></i> {value}
           </div>
-				) : (
+        ) : (
           <div className="d-flex align-items-center">
             <i className="fa fa-circle text-danger me-1"></i> {value}
           </div>
-				)
-			)
-    }
+        ),
+    },
   ];
 
   return (
@@ -147,7 +142,10 @@ export const VoidReportTable = ({
         data={allFilterData?.data}
         tableLoading={filterDataLoading}
       />
-      <TablePagination totalPages={allFilterData?.totalPages} />
+      <TablePagination
+        totalPages={allFilterData?.totalPages}
+        totalRecords={allFilterData?.totalRecords}
+      />
     </>
   );
 };

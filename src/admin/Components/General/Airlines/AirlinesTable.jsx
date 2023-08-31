@@ -114,7 +114,10 @@ const AirlinesTable = ({
         tableLoading={allAirlinesLoading}
       />
 
-      <TablePagination totalPages={allAirlines?.totalPages} />
+      <TablePagination
+        totalPages={allAirlines?.totalPages}
+        totalRecords={allAirlines?.totalRecords}
+      />
     </>
   );
 };

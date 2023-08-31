@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { useDeleteCheapestFlightData } from "./useCheapestFlightData";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
 import { deleteConfirmation } from "../../../../helper/deleteConfirmation";
-import Loader from "../../SharedLayouts/Loader";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
+import Loader from "../../SharedLayouts/Loader";
+import { useDeleteCheapestFlightData } from "./useCheapestFlightData";
 
 export const CheapestFlightTable = ({
   allCheapestFlights,
@@ -88,7 +88,7 @@ export const CheapestFlightTable = ({
           >
             <i className="fas fa-pencil-alt"></i>
           </button>
-          {deleteLoading && (cheapestFlightId === row?.id) ? (
+          {deleteLoading && cheapestFlightId === row?.id ? (
             <Loader />
           ) : (
             <button
@@ -112,7 +112,11 @@ export const CheapestFlightTable = ({
         data={allCheapestFlights?.data}
         tableLoading={cheapestFlightsLoading}
       />
-      <TablePagination totalPages={allCheapestFlights?.totalPages} />
+
+      <TablePagination
+        totalPages={allCheapestFlights?.totalPages}
+        totalRecords={allCheapestFlights?.totalRecords}
+      />
     </>
   );
 };

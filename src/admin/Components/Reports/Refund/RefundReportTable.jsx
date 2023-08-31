@@ -1,10 +1,7 @@
 import React from "react";
-import CustomTable from "../../Common/TableComponents/CustomTable";
-import { Link } from "react-router-dom";
-import { AiFillEye } from "react-icons/ai";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
-import TablePagination from "../../Common/TableComponents/TablePagination";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import CustomTable from "../../Common/TableComponents/CustomTable";
+import TablePagination from "../../Common/TableComponents/TablePagination";
 
 const RefundReportTable = ({ allRefundReportData, allRefundReportLoading }) => {
   const { page, size } = useUrlPagination();
@@ -154,7 +151,10 @@ const RefundReportTable = ({ allRefundReportData, allRefundReportLoading }) => {
         tableLoading={allRefundReportLoading}
       />
 
-      <TablePagination totalPages={allRefundReportData?.totalPages} />
+      <TablePagination
+        totalPages={allRefundReportData?.totalPages}
+        totalRecords={allRefundReportData?.totalRecords}
+      />
     </>
   );
 };

@@ -2,10 +2,7 @@ import useUrlPagination from "../../../../hooks/useUrlPagination";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 
-export const RouteWiseReportTable = ({
-  allFilterData,
-  filterDataLoading,
-}) => {
+export const RouteWiseReportTable = ({ allFilterData, filterDataLoading }) => {
   const { page, size } = useUrlPagination();
 
   const columns = [
@@ -43,7 +40,7 @@ export const RouteWiseReportTable = ({
     {
       field: "netSale",
       headerName: "Net Sale",
-    }
+    },
   ];
 
   return (
@@ -53,7 +50,10 @@ export const RouteWiseReportTable = ({
         data={allFilterData?.data}
         tableLoading={filterDataLoading}
       />
-      <TablePagination totalPages={allFilterData?.totalPages} />
+      <TablePagination
+        totalPages={allFilterData?.totalPages}
+        totalRecords={allFilterData?.totalRecords}
+      />
     </>
   );
 };
