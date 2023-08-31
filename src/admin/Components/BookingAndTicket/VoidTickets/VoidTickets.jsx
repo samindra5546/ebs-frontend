@@ -1,164 +1,124 @@
-import React, { Fragment } from "react";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
-import CustomTable from "../../Common/TableComponents/CustomTable";
-import { Link } from "react-router-dom";
-import { AiFillEye } from "react-icons/ai";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
 import { useQuery } from "@tanstack/react-query";
-import { notifyError } from "../../SharedLayouts/Toaster";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
 import moment from "moment";
-
-const columns = [
-  {
-    field: "userId",
-    headerName: (
-      <span>
-        User <br /> ID
-      </span>
-    ),
-  },
-  {
-    field: "bookingCode",
-    headerName: (
-      <span>
-        Booking <br /> ID
-      </span>
-    ),
-  },
-  {
-    field: "supplierPNR",
-    headerName: (
-      <span>
-        Supplier <br /> PNR
-      </span>
-    ),
-  },
-  {
-    field: "airlinePNR",
-    headerName: (
-      <span>
-        Airline <br /> PNR
-      </span>
-    ),
-  },
-  {
-    field: "issueDate",
-    headerName: (
-      <span>
-        Issue <br /> Date &
-        <br /> Time
-      </span>
-    ),
-    renderCell: ({ value }) => {
-      return (
-        <p className="m-0">
-          {value && moment(value).format("DD-MM-YYYY")} <br />
-          {value && moment(value).format("HH:mm")}
-        </p>
-      );
-    },
-  },
-  {
-    field: "airline",
-    headerName: "Airline",
-  },
-  {
-    field: "route",
-    headerName: "Route",
-    renderCell: ({ value }) => {
-      return value?.split(",")?.map((r, i) => {
-        return (
-          <p key={i} className="m-0">
-            {r}
-          </p>
-        );
-      });
-    },
-  },
-  {
-    field: "flightDate",
-    headerName: (
-      <span>
-        Flight <br /> Date
-      </span>
-    ),
-    renderCell: ({ value }) => {
-      return value?.split(",")?.map((r, i) => {
-        return (
-          <p key={i} className="m-0">
-            {r}
-          </p>
-        );
-      });
-    },
-  },
-  {
-    field: "tripType",
-    headerName: (
-      <span>
-        Trip <br /> Type
-      </span>
-    ),
-  },
-  {
-    field: "pax",
-    headerName: "Pax",
-    renderCell: ({ value }) => {
-      return value?.split(",")?.map((r, i) => {
-        return (
-          <p key={i} className="m-0">
-            {r}
-          </p>
-        );
-      });
-    },
-  },
-  {
-    field: "primaryTravelerName",
-    headerName: (
-      <span>
-        Primary <br /> Traveler <br /> Name
-      </span>
-    ),
-  },
-  {
-    field: "primaryTravelerPhone",
-    headerName: (
-      <span>
-        Primary <br /> Traveler <br /> Phone
-      </span>
-    ),
-  },
-  {
-    field: "status",
-    headerName: "Status",
-  },
-  {
-    field: "voidedBy",
-    headerName: (
-      <span>
-        Voided <br /> By
-      </span>
-    ),
-  },
-  {
-    field: "action",
-    headerName: "Action",
-    bodyClasses: "text-center",
-    renderCell: () => {
-      return (
-        <Link to={"/invoice-registry"} title="View Details">
-          <AiFillEye className="text-primary fs-3" />
-        </Link>
-      );
-    },
-  },
-];
+import React, { Fragment } from "react";
+import { AiFillEye } from "react-icons/ai";
+import { Link } from "react-router-dom";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
+import CustomTable from "../../Common/TableComponents/CustomTable";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
+import PageTitle from "../../SharedLayouts/PageTitle";
+import ReactPagination from "../../SharedLayouts/ReactPagination";
+import { notifyError } from "../../SharedLayouts/Toaster";
 
 const VoidTickets = () => {
   const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+
+  const columns = [
+    {
+      field: "id",
+      headerName: "SL",
+      headerClasses: "w-5 text-center",
+      bodyClasses: "text-center fw-bold",
+      renderCell: ({ index }) => (page - 1) * size + (index + 1),
+    },
+    {
+      field: "userId",
+    },
+    {
+      field: "bookingCode",
+      headerName: "Booking ID",
+    },
+    {
+      field: "supplierName",
+    },
+    {
+      field: "supplierPNR",
+    },
+    {
+      field: "airlinePNR",
+    },
+    {
+      field: "issueDate",
+      headerName: "Issue date & time",
+      renderCell: ({ value }) => {
+        return (
+          <p className="m-0">
+            {value && moment(value).format("DD-MM-YYYY")} <br />
+            {value && moment(value).format("HH:mm")}
+          </p>
+        );
+      },
+    },
+    {
+      field: "airline",
+    },
+    {
+      field: "route",
+      renderCell: ({ value }) => {
+        return value?.split(",")?.map((r, i) => {
+          return (
+            <p key={i} className="m-0">
+              {r}
+            </p>
+          );
+        });
+      },
+    },
+    {
+      field: "flightDate",
+      renderCell: ({ value }) => {
+        return value?.split(",")?.map((r, i) => {
+          return (
+            <p key={i} className="m-0">
+              {r}
+            </p>
+          );
+        });
+      },
+    },
+    {
+      field: "tripType",
+    },
+    {
+      field: "pax",
+      renderCell: ({ value }) => {
+        return value?.split(",")?.map((r, i) => {
+          return (
+            <p key={i} className="m-0">
+              {r}
+            </p>
+          );
+        });
+      },
+    },
+    {
+      field: "primaryTravelerName",
+    },
+    {
+      field: "primaryTravelerPhone",
+    },
+    {
+      field: "customerStatus",
+    },
+    {
+      field: "status",
+    },
+    {
+      field: "voidedBy",
+    },
+    {
+      field: "action",
+      headerClasses: "text-center sticky-col-right",
+      bodyClasses: "text-center sticky-col-right",
+      renderCell: ({ row }) => {
+        return (
+          <Link to={`/invoice-registry/${row?.id}`} title="View Details">
+            <AiFillEye className="text-primary fs-3" />
+          </Link>
+        );
+      },
+    },
+  ];
 
   // get all tickets data
   const { data: allTickets, isLoading: allTicketsLoading } = useQuery(

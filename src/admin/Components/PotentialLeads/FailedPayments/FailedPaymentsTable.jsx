@@ -1,9 +1,8 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import moment from "moment";
 import { AiFillEye } from "react-icons/ai";
+import { Link } from "react-router-dom";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
-import moment from "moment";
 
 const FailedPaymentsTable = ({
   allFailedPaymentsData,
@@ -23,97 +22,78 @@ const FailedPaymentsTable = ({
     },
     {
       field: "userId",
-      headerName: "User ID",
     },
     {
       field: "bookingCode",
       headerName: "Booking ID",
     },
     {
+      field: "supplierName",
+    },
+    {
       field: "supplierPNR",
-      headerName: (
-        <span>
-          Supplier <br />
-          PNR
-        </span>
-      ),
     },
     {
       field: "airlinePNR",
-      headerName: (
-        <span>
-          Airline <br />
-          PNR
-        </span>
-      ),
     },
     {
       field: "bookingDate",
-      headerName: (
-        <span>
-          Booking <br /> date &<br />
-          time
-        </span>
-      ),
+      headerName: "Booking date & time",
       renderCell: ({ value }) => {
         return moment(value).format("DD MMM, YYYY - hh:mm a");
       },
     },
     {
       field: "airline",
-      headerName: "Airline",
     },
     {
       field: "route",
-      headerName: "Route",
     },
     {
       field: "flightDate",
-      headerName: "Flight Date",
       renderCell: ({ value }) => {
         return moment(value).format("DD MMM, YYYY - hh:mm a");
       },
     },
-
     {
       field: "pax",
       headerName: "Pax",
+      renderCell: ({ value }) => {
+        return value?.split(",")?.map((p, i) => {
+          return (
+            <p key={i} className="m-0">
+              {p}
+            </p>
+          );
+        });
+      },
     },
     {
       field: "primaryTravelerName",
-      headerName: (
-        <span>
-          Primary <br /> Traveler <br /> Name
-        </span>
-      ),
     },
     {
       field: "primaryTravelerPhone",
-      headerName: (
-        <span>
-          Primary <br /> Traveler <br /> Phone
-        </span>
-      ),
+    },
+    {
+      field: "customerStatus",
     },
     {
       field: "status",
-      headerName: "Status",
     },
     {
       field: "tripType",
-      headerName: "Trip Type",
     },
-
     {
-      field: "actions",
-      headerName: "Action",
-      headerClasses: "text-center",
-      bodyClasses: "text-center",
-      renderCell: ({ value }) => (
-        <Link to={"/invoice-registry"} title="View Details">
-          <AiFillEye className="text-primary fs-3" />
-        </Link>
-      ),
+      field: "action",
+      headerClasses: "text-center sticky-col-right",
+      bodyClasses: "text-center sticky-col-right",
+      renderCell: ({ row }) => {
+        return (
+          <Link to={`/invoice-registry/${row?.id}`} title="View Details">
+            <AiFillEye className="text-primary fs-3" />
+          </Link>
+        );
+      },
     },
   ];
   return (

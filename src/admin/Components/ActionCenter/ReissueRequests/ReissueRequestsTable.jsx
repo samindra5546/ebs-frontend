@@ -1,9 +1,8 @@
-import React from "react";
-import CustomTable from "../../Common/TableComponents/CustomTable";
-import { Link } from "react-router-dom";
-import { AiFillEye } from "react-icons/ai";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
 import moment from "moment";
+import { AiFillEye } from "react-icons/ai";
+import { Link } from "react-router-dom";
+import CustomTable from "../../Common/TableComponents/CustomTable";
+import ReactPagination from "../../SharedLayouts/ReactPagination";
 
 const ReissueRequestsTable = ({
   allReissueRequestsData,
@@ -30,93 +29,71 @@ const ReissueRequestsTable = ({
       headerName: "Booking ID",
     },
     {
+      field: "supplierName",
+    },
+    {
       field: "supplierPNR",
-      headerName: (
-        <span>
-          Supplier <br />
-          PNR
-        </span>
-      ),
     },
     {
       field: "airlinePNR",
-      headerName: (
-        <span>
-          Airline <br />
-          PNR
-        </span>
-      ),
     },
     {
       field: "issueDate",
-      headerName: (
-        <span>
-          Issue <br /> date &<br />
-          time
-        </span>
-      ),
+      headerName: "Issue Date & Time",
       renderCell: ({ value }) => {
         return moment(value).format("DD MMM, YYYY - hh:mm a");
       },
     },
     {
       field: "airline",
-      headerName: "Airline",
     },
     {
       field: "route",
-      headerName: "Route",
     },
     {
       field: "flightDate",
-      headerName: "Flight Date",
       renderCell: ({ value }) => {
         return moment(value).format("DD MMM, YYYY - hh:mm a");
       },
     },
     {
       field: "tripType",
-      headerName: (
-        <span>
-          Trip <br />
-          Type
-        </span>
-      ),
     },
     {
       field: "pax",
       headerName: "Pax",
+      renderCell: ({ value }) => {
+        return value?.split(",")?.map((p, i) => {
+          return (
+            <p key={i} className="m-0">
+              {p}
+            </p>
+          );
+        });
+      },
     },
     {
       field: "primaryTravelerName",
-      headerName: (
-        <span>
-          Primary <br /> Traveler <br /> Name
-        </span>
-      ),
     },
     {
       field: "primaryTravelerPhone",
-      headerName: (
-        <span>
-          Primary <br /> Traveler <br /> Phone
-        </span>
-      ),
     },
     {
-      field: "actions",
-      headerName: "Action",
-      headerClasses: "text-center",
-      bodyClasses: "text-center",
-      renderCell: ({ value }) => (
-        <Link to={"/invoice-registry"} title="View Details">
-          <AiFillEye className="text-primary fs-3" />
-        </Link>
-      ),
+      field: "action",
+      headerClasses: "text-center sticky-col-right",
+      bodyClasses: "text-center sticky-col-right",
+      renderCell: ({ row }) => {
+        return (
+          <Link to={`/invoice-registry/${row?.id}`} title="View Details">
+            <AiFillEye className="text-primary fs-3" />
+          </Link>
+        );
+      },
     },
   ];
+
   return (
-    <div>
+    <div className="table-container">
       <CustomTable
         columns={columns}
         data={allReissueRequestsData?.data}

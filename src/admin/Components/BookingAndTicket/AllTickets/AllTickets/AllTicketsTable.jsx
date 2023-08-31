@@ -80,15 +80,6 @@ const AllTicketsTable = () => {
       renderCell: ({ value }) => {
         return moment(value).format("DD MMM, YYYY - hh:mm a");
       },
-      // renderCell: ({ value }) => {
-      //   return value?.split(",")?.map((f, i) => {
-      //     return (
-      //       <p key={i} className="m-0">
-      //         {f}
-      //       </p>
-      //     );
-      //   });
-      // },
     },
     {
       field: "tripType",
@@ -122,7 +113,6 @@ const AllTicketsTable = () => {
     },
     {
       field: "action",
-      headerName: "Action",
       headerClasses: "text-center sticky-col-right",
       bodyClasses: "text-center sticky-col-right",
       renderCell: ({ row }) => {
