@@ -5,7 +5,6 @@ import TableSearchBar from "../../Components/Common/TableComponents/TableSearchB
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import { useQuery } from "@tanstack/react-query";
 import { notifyError } from "../../Components/SharedLayouts/Toaster";
-import { AppSelect } from "../../Components/Common/FormComponents";
 import { dateFormatter, getSubtractedDate } from "../../../utils/dateFormatter";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import moment from "moment";
@@ -65,7 +64,7 @@ const ReissueReport = () => {
 
   const download = (type) => {
     if (fromDate == "" || toDate == "") {
-      notifyError("From Date & To Date fields are required!");
+      notifyError("From Date & To Date are required");
       return;
     }
     if (confirm("Do you want to download?") == true) {
@@ -85,12 +84,21 @@ const ReissueReport = () => {
           const url = window.URL.createObjectURL(new Blob([response.data]));
           const link = document.createElement("a");
           link.href = url;
-          link.setAttribute(
-            "download",
-            `ReissueReport-${moment().format("YYYYMMDDHmmss")}${Math.floor(
-              Math.random() * 1000
-            )}.xlsx`
-          );
+          if (type == "CSV") {
+            link.setAttribute(
+              "download",
+              `ReissueReport-${moment().format("YYYYMMDDHmmss")}${Math.floor(
+                Math.random() * 1000
+              )}.csv`
+            );
+          } else {
+            link.setAttribute(
+              "download",
+              `ReissueReport-${moment().format("YYYYMMDDHmmss")}${Math.floor(
+                Math.random() * 1000
+              )}.xlsx`
+            );
+          }
           document.body.appendChild(link);
           link.click();
         })
