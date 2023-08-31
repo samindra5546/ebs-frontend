@@ -1,4 +1,5 @@
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import { prettyDateTime } from "../../../../utils/dateFormatter";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 
@@ -21,7 +22,7 @@ export const VoidReportTable = ({
       headerName: "User ID",
     },
     {
-      field: "username",
+      field: "userName",
       headerName: "User Name"
     },
     {
@@ -42,7 +43,8 @@ export const VoidReportTable = ({
     },
     {
       field: "flightDate",
-      headerName: "Flight Date"
+      headerName: "Flight Date",
+      renderCell: ({value}) => prettyDateTime(value)
     },
     {
       field: "voidDate",
@@ -73,11 +75,11 @@ export const VoidReportTable = ({
       headerName: "Supplier"
     },
     {
-      field: "airlinePnr",
+      field: "airLinePNR",
       headerName: "Airline PNR"
     },
     {
-      field: "supplierPnr",
+      field: "supplierPNR",
       headerName: "Supplier PNR"
     },
     {
@@ -122,23 +124,20 @@ export const VoidReportTable = ({
     },
     {
       field: "voidStatus",
-      headerName: "Void Status"
-    },
-    // {
-    //   field: "isActive",
-    //   headerName: "Status",
-    //   bodyClasses: "text-center",
-    //   renderCell: ({ value }) =>
-    //     value ? (
-    //       <div className="d-flex align-items-center">
-    //         <i className="fa fa-circle text-success me-1"></i> Active
-    //       </div>
-    //     ) : (
-    //       <div className="d-flex align-items-center">
-    //         <i className="fa fa-circle text-danger me-1"></i> Inactive
-    //       </div>
-    //     ),
-    // },
+      headerName: "Void Status",
+			renderCell: ({value}) => (
+				value === "Adjusted" ? 
+				(
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-success me-1"></i> {value}
+          </div>
+				) : (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-danger me-1"></i> {value}
+          </div>
+				)
+			)
+    }
   ];
 
   return (
