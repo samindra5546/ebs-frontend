@@ -230,7 +230,7 @@ const Supplier = () => {
     setValue("supplierCode", `${data.supplierCode}`);
     setValue("supplierShortCode", `${data.supplierShortCode}`);
     setValue("supplierColorCode", `${data.supplierColorCode}`);
-    setValue("isAutoTicket", `${data.isAutoTicket}`);
+    setValue("isAutoTicket", data.isAutoTicket);
     setFocus("name");
     window.scrollTo({
       behavior: "smooth",
@@ -250,7 +250,7 @@ const Supplier = () => {
     setValue("supplierCode", `${data.supplierCode}`);
     setValue("supplierShortCode", `${data.supplierShortCode}`);
     setValue("supplierColorCode", `${data.supplierColorCode}`);
-    setValue("isAutoTicket", `${data.isAutoTicket}`);
+    setValue("isAutoTicket", data.isAutoTicket);
     setFocus("name");
   };
 
