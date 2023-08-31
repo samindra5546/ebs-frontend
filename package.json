@@ -102,7 +102,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint --ext .js .",
-    "format": "prettier --ignore-path .eslintignore --write src/**/*.js{,x}"
+    "format": "prettier --ignore-path .eslintignore --write src/**/*.{js,jsx,scss}"
   },
   "eslintConfig": {
     "extends": [
