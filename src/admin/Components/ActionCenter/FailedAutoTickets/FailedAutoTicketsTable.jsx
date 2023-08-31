@@ -70,6 +70,9 @@ const FailedAutoTicketsTable = ({
     {
       field: "flightDate",
       headerName: "Flight Date",
+      renderCell: ({ value }) => {
+        return moment(value).format("DD MMM, YYYY - hh:mm a");
+      },
     },
     {
       field: "tripType",
