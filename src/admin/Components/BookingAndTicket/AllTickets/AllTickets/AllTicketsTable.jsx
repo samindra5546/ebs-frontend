@@ -34,52 +34,23 @@ const AllTicketsTable = () => {
     },
     {
       field: "bookingCode",
-      headerName: (
-        <span>
-          Booking <br /> ID
-        </span>
-      ),
+      headerName: "Booking ID",
     },
     {
       field: "userId",
-      headerName: (
-        <span>
-          User <br /> ID
-        </span>
-      ),
     },
     {
       field: "supplierName",
-      headerName: (
-        <span>
-          Supplier <br /> Name
-        </span>
-      ),
     },
     {
       field: "supplierPNR",
-      headerName: (
-        <span>
-          Supplier <br /> PNR
-        </span>
-      ),
     },
     {
       field: "airlinePNR",
-      headerName: (
-        <span>
-          Airline <br /> PNR
-        </span>
-      ),
     },
     {
       field: "issueDate",
-      headerName: (
-        <span>
-          Issue <br /> Date &
-          <br /> Time
-        </span>
-      ),
+      headerName: "Issue Date & Time",
       renderCell: ({ value }) => {
         return (
           <>
@@ -91,11 +62,9 @@ const AllTicketsTable = () => {
     },
     {
       field: "airline",
-      headerName: "Airline",
     },
     {
       field: "route",
-      headerName: "Route",
       renderCell: ({ value }) => {
         return value?.split(",")?.map((r, i) => {
           return (
@@ -108,11 +77,6 @@ const AllTicketsTable = () => {
     },
     {
       field: "flightDate",
-      headerName: (
-        <span>
-          Flight <br /> Date
-        </span>
-      ),
       renderCell: ({ value }) => {
         return value?.split(",")?.map((f, i) => {
           return (
@@ -125,11 +89,6 @@ const AllTicketsTable = () => {
     },
     {
       field: "tripType",
-      headerName: (
-        <span>
-          Trip <br /> Type
-        </span>
-      ),
     },
     {
       field: "pax",
@@ -147,43 +106,22 @@ const AllTicketsTable = () => {
 
     {
       field: "primaryTravelerName",
-      headerName: (
-        <span>
-          Primary <br />
-          Traveler <br />
-          Name
-        </span>
-      ),
     },
     {
       field: "primaryTravelerPhone",
-      headerName: (
-        <span>
-          Primary <br />
-          Traveler <br />
-          Phone
-        </span>
-      ),
     },
     {
       field: "status",
-      headerName: "Status",
     },
     {
       field: "ticketType",
       headerClasses: "text-center",
-      headerName: (
-        <span>
-          Ticket <br />
-          Type
-        </span>
-      ),
     },
     {
       field: "action",
       headerName: "Action",
-      headerClasses: "text-center",
-      bodyClasses: "text-center",
+      headerClasses: "text-center sticky-col-right",
+      bodyClasses: "text-center sticky-col-right",
       renderCell: ({ row }) => {
         return (
           <Link to={`/invoice-registry/${row?.id}`} title="View Details">
@@ -207,7 +145,7 @@ const AllTicketsTable = () => {
             <TableSearchBar />
           </div>
 
-          <div className="card-body">
+          <div className="card-body table-container">
             <CustomTable
               columns={columns}
               data={allTickets?.data?.data}
