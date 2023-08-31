@@ -1,4 +1,5 @@
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import { prettyDateTime } from "../../../../utils/dateFormatter";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 
@@ -26,12 +27,17 @@ export const AirTicketingReportTable = ({
 			headerName: "Pax Name",
 		},
 		{
+			field: "bookingCode",
+			headerName: "Booking Code",
+		},
+		{
 			field: "bookingType",
 			headerName: "Booking Type",
 		},
 		{
 			field: "bookingDate",
 			headerName: "Booking Date",
+			renderCell: ({value}) => prettyDateTime(value)
 		},
 		{
 			field: "issueDate",
@@ -52,10 +58,12 @@ export const AirTicketingReportTable = ({
 		{
 			field: "departureDate",
 			headerName: "Departure Date Time",
+			renderCell: ({value}) => prettyDateTime(value)
 		},
 		{
 			field: "arrivalDate",
 			headerName: "Arrival Date Time",
+			renderCell: ({value}) => prettyDateTime(value)
 		},
 		{
 			field: "route",
@@ -66,7 +74,7 @@ export const AirTicketingReportTable = ({
 			headerName: "Sector",
 		},
 		{
-			field: "pnr",
+			field: "supplierPNR",
 			headerName: "PNR",
 		},
 		{
@@ -92,6 +100,18 @@ export const AirTicketingReportTable = ({
 		{
 			field: "ticketStatus",
 			headerName: "Status",
+			renderCell: ({value}) => (
+				value === "Pending" ? 
+				(
+				<div className="d-flex align-items-center">
+            <i className="fa fa-circle text-danger me-1"></i> Pending
+          </div>
+				) : (
+				<div className="d-flex align-items-center">
+            <i className="fa fa-circle text-success me-1"></i> Approved
+          </div>
+				)
+			)
 		},
 	];
 
