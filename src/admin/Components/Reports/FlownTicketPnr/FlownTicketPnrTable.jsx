@@ -8,7 +8,7 @@ import useUrlPagination from "../../../../hooks/useUrlPagination";
 
 const FlownTicketPnrTable = ({
   allFlownTicketPnrData,
-  allFailedAutoTicketLoading,
+  allFlownTicketPnrLoading,
 }) => {
   const { page, size } = useUrlPagination();
   const columns = [
@@ -129,6 +129,10 @@ const FlownTicketPnrTable = ({
     },
     {
       field: "discount",
+      headerName: "Discount",
+    },
+    {
+      field: "netFare",
       headerName: "Net Fare",
     },
     {
@@ -145,7 +149,7 @@ const FlownTicketPnrTable = ({
       <CustomTable
         columns={columns}
         data={allFlownTicketPnrData?.data}
-        tableLoading={allFailedAutoTicketLoading}
+        tableLoading={allFlownTicketPnrLoading}
       />
 
       <TablePagination totalPages={allFlownTicketPnrData?.totalPages} />
