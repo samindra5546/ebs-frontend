@@ -9,6 +9,7 @@ import Loader from "../SharedLayouts/Loader";
 import ReactPagination from "../SharedLayouts/ReactPagination";
 import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
 import { notifySuccess } from "../SharedLayouts/Toaster";
+import moment from "moment";
 
 const SpecialCouponTable = ({
   allCoupons,
@@ -117,8 +118,11 @@ const SpecialCouponTable = ({
                     <td>{code}</td>
                     <td>{discountTypeName}</td>
                     <td>{discountValue}</td>
-                    <td>{validFrom}</td>
-                    <td>{validTo}</td>
+                    <td>
+                      {moment(validFrom).format("DD MMM, YYYY - hh:mm a")}
+                    </td>
+                    <td>{moment(validTo).format("DD MMM, YYYY - hh:mm a")}</td>
+
                     <td>{maximumUseLimit}</td>
                     <td>
                       {isAllowWithCoupon ? (
