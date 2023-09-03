@@ -409,11 +409,15 @@ const Coupon = () => {
                           <input
                             id="val-validFrom"
                             type="datetime-local"
-                            min={moment(
-                              new Date().toLocaleString([], {
-                                timeZone: "Asia/Dhaka",
-                              }),
-                            ).format("YYYY-MM-DDTHH:mm")}
+                            min={
+                              !couponForUpdate?.id
+                                ? moment(
+                                    new Date().toLocaleString([], {
+                                      timeZone: "Asia/Dhaka",
+                                    }),
+                                  ).format("YYYY-MM-DDTHH:mm")
+                                : couponForUpdate?.validFrom
+                            }
                             // defaultValue={new Date().toISOString().slice(0, 16)}
                             className="form-control"
                             {...register("validFrom")}
