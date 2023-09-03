@@ -1,5 +1,6 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import moment from "moment";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
@@ -10,7 +11,6 @@ import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 import CouponTable from "./CouponTable";
 import PaymentTable from "./PaymentTable";
-import moment from "moment";
 
 const Coupon = () => {
   // coupon id setup
@@ -418,7 +418,6 @@ const Coupon = () => {
                                   ).format("YYYY-MM-DDTHH:mm")
                                 : couponForUpdate?.validFrom
                             }
-                            // defaultValue={new Date().toISOString().slice(0, 16)}
                             className="form-control"
                             {...register("validFrom")}
                           />
