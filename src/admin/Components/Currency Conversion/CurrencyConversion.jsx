@@ -11,10 +11,10 @@ import PageTitle from "../SharedLayouts/PageTitle";
 import CurrenyConversionTable from "./CurrenyConversionTable";
 
 const CurrencyConversion = () => {
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [singleCurrencyCon, setSingleCurrencyCon] = useState({});
 
   //getting currency conv data
@@ -31,17 +31,15 @@ const CurrencyConversion = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );
 
   //getting currencies for dropdown
-  const { data: { data: currencies = [] } = {}, isLoading: currenciesLoading } =
-    useQuery(["/api/Currency/DropdownForCurrencies"]);
+  const { data: { data: currencies = [] } = {} } = useQuery([
+    "/api/Currency/DropdownForCurrencies",
+  ]);
 
   //currency conv create validation schema
   let currenciesData = currencies?.map((item = {}) => `${item?.id}`);

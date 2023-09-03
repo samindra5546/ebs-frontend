@@ -1,19 +1,17 @@
-import React, { useRef, useState } from "react";
-import { Fragment } from "react";
 import { useQuery } from "@tanstack/react-query";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
-import FailedBookingTable from "./FailedBookingTable";
+import React, { Fragment } from "react";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
+import PageTitle from "../../SharedLayouts/PageTitle";
+import FailedBookingTable from "./FailedBookingTable";
 
 const FailedBooking = () => {
-  const searchRef = useRef(null);
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
 
   //getting all data
   const {
     isLoading: allFailedBookingLoading,
-    refetch,
     data: { data: allFailedBookingData = {} } = {},
   } = useQuery(
     [
@@ -21,19 +19,14 @@ const FailedBooking = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
-      },
-      onError: ({ response }) => {
-        notifyError(response?.data?.message);
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );
   return (
     <Fragment>
       <PageTitle activeMenu="Failed Bookings" motherMenu="Action Center" />
+
       <div className="row">
         <div className="col-lg-12">
           <div className="card">

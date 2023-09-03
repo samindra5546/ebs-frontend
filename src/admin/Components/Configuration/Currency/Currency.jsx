@@ -16,7 +16,8 @@ const Currency = () => {
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [currencyUpdate, setCurrencyUpdate] = useState("");
 
   //getting currency data
@@ -30,13 +31,7 @@ const Currency = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
-      },
-      onError: ({ response }) => {
-        toast.error(response?.data?.message);
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );

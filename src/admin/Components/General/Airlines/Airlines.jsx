@@ -37,7 +37,7 @@ const Airlines = () => {
   // airline state
   const [airlineUpdate, setAirlineUpdate] = useState({});
   // pagination state
-  const { page, size, setPage, searchParam } = useUrlPagination();
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   // Airline submit form
   const {
@@ -63,10 +63,7 @@ const Airlines = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
+        rollbackPageByRecords(data?.totalRecords);
       },
       onError: ({ response }) => {
         toast.error(response?.data?.message);

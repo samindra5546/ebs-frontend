@@ -2,7 +2,6 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
@@ -15,7 +14,8 @@ const Country = () => {
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [countryUpdate, setCountryUpdate] = useState("");
 
   //getting country data
@@ -29,13 +29,7 @@ const Country = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
-      },
-      onError: ({ response }) => {
-        toast.error(response?.data?.message);
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );

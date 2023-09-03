@@ -15,7 +15,8 @@ const Modules = () => {
   const inputFormRef = useRef(null);
 
   //getting modules data
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [singleModule, setSingleModule] = useState("");
 
   const {
@@ -28,10 +29,7 @@ const Modules = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );

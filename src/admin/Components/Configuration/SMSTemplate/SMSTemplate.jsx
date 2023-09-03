@@ -4,7 +4,6 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
 import mutationToaster from "../../../../utils/mutationToaster";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
@@ -12,13 +11,11 @@ import PageTitle from "../../SharedLayouts/PageTitle";
 import SMSTemplateTable from "./SMSTemplateTable";
 
 const SMSTemplate = () => {
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const [editorData, setEditorData] = useState("");
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [smsTemplateUpdate, setSMSTemplateUpdate] = useState("");
-  const [smsFormatVal, setSMSFormatVal] = useState("");
 
   //getting sms template data
   const {
@@ -31,12 +28,8 @@ const SMSTemplate = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
+        rollbackPageByRecords(data?.totalRecords);
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 
@@ -157,7 +150,6 @@ const SMSTemplate = () => {
     try {
       const textToCopy = text;
       await navigator.clipboard.writeText(textToCopy);
-      setSMSFormatVal(textToCopy);
       let messageVal = getValues("message");
       let modiString = messageVal + textToCopy;
       setValue("message", modiString);
@@ -356,7 +348,6 @@ const SMSTemplate = () => {
                             onClick={() => {
                               reset();
                               setSMSTemplateUpdate({});
-                              setEditorData("");
                             }}
                             className="btn btn-danger"
                           >

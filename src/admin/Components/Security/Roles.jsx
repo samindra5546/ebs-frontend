@@ -8,16 +8,15 @@ import useUrlPagination from "../../../hooks/useUrlPagination";
 import mutationToaster from "../../../utils/mutationToaster";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
-import { notifyError } from "../SharedLayouts/Toaster";
 import RolesTable from "./RolesTable";
 
 const Roles = () => {
   const [roleId, setRoleId] = useState("");
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
   //getting roles data
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [singleRole, setSingleRole] = useState({});
 
   const {
@@ -31,13 +30,7 @@ const Roles = () => {
 
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
-      },
-      onError: ({ response }) => {
-        notifyError(response?.data?.message);
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );

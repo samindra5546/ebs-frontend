@@ -13,10 +13,10 @@ import BranchTable from "./BranchTable";
 
 const Branch = () => {
   const [branchId, setBranchId] = useState("");
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [singleBranch, setSingleBranch] = useState({});
   const [orgId, setOrgId] = useState("");
 
@@ -31,13 +31,7 @@ const Branch = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
-      },
-      onError: (error) => {
-        toast.error(error.response.data.message);
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );

@@ -11,17 +11,11 @@ import PageTitle from "../../SharedLayouts/PageTitle";
 import SupplierCommissionTable from "./DefaultSupplierCommissionTable";
 
 const DefaultSupplierCommission = () => {
-  const suppliersType = [
-    { id: 1, name: "GDS" },
-    { id: 2, name: "Direct Connect" },
-    { id: 3, name: "NDC" },
-    { id: 4, name: "Aggrigation" },
-  ];
   const [supplierCommissionId, setSupplierCommissionId] = useState("");
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const { page, size, setPage, setSize } = useUrlPagination();
+  const { page, size, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [singleSupplierCommission, setSingleSupplierCommission] = useState({});
 
   //getting all supplier data
@@ -37,13 +31,7 @@ const DefaultSupplierCommission = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
-      },
-      onError: (error) => {
-        toast.error(error?.response?.data?.message);
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );

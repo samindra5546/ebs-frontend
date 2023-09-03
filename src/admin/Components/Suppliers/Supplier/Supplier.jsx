@@ -16,7 +16,8 @@ const Supplier = () => {
   const [supplierId, setSupplierId] = useState("");
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [singleSupplier, setSingleSupplier] = useState({});
 
   //.........getting Type data.........//
@@ -38,13 +39,7 @@ const Supplier = () => {
 
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
-      },
-      onError: (error) => {
-        notifyError(error?.response?.data?.message);
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );

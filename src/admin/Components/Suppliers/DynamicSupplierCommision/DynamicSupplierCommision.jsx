@@ -160,7 +160,14 @@ const DynamicSupplierCommision = () => {
     }));
   };
 
-  const { control, handleSubmit, reset, setValue, setFocus } = useForm({
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setValue,
+    setFocus,
+    rollbackPageByRecords,
+  } = useForm({
     mode: "all",
     resolver: yupResolver(dynamicSupplierCommissionSchema),
   });
@@ -175,10 +182,7 @@ const DynamicSupplierCommision = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );

@@ -13,9 +13,7 @@ import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 const CompanyTable = ({
   allcompanies,
   page,
-  setPage,
   size,
-  setSize,
   companyUpdateHandler,
   allCompaniesLoading,
   refetch,

@@ -15,10 +15,10 @@ import UserTable from "./UserTable";
 const Users = () => {
   const [userId, setUserId] = useState("");
   const [passwordView, setPasswordView] = useState(false);
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [singleUser, setSingleUser] = useState({});
 
   //getting all users data
@@ -32,13 +32,7 @@ const Users = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
-      },
-      onError: ({ response }) => {
-        notifyError(response?.data?.message);
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );

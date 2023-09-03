@@ -13,11 +13,11 @@ import CompanyTable from "./CompanyTable";
 
 const Company = () => {
   const [companyId, setCompanyId] = useState("");
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
   // getting company data
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [singleCompany, setSingleCompany] = useState("");
 
   const {
@@ -31,13 +31,7 @@ const Company = () => {
 
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
-      },
-      onError: (error) => {
-        toast.error(error.response.data.message);
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );

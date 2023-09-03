@@ -13,11 +13,11 @@ import PaymentMethodTypeTable from "./PaymentMethodTypeTable";
 
 const PaymentMethodType = () => {
   const [paymentMethodTypeId, setPaymentMethodTypeId] = useState("");
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
   //getting payment method type data
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
 
   const {
     data: allPaymentMethodTypes,
@@ -30,10 +30,7 @@ const PaymentMethodType = () => {
 
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );

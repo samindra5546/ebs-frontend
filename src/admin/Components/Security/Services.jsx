@@ -13,10 +13,10 @@ import ServiceTable from "./ServiceTable";
 
 const Services = () => {
   const [serviceId, setServiceId] = useState("");
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [singleService, setSingleService] = useState({});
   const [allModules, setAllModules] = useState([]);
 
@@ -32,32 +32,25 @@ const Services = () => {
 
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
+        rollbackPageByRecords(data?.totalRecords);
+      },
+    },
+  );
+
+  //getting modules
+  const { data: { data: modules = [] } = {} } = useQuery(
+    [`/api/Module/DropdownForModules`],
+
+    {
+      cacheTime: 0,
+      onSuccess: (res = []) => {
+        setAllModules(res);
       },
       onError: (error) => {
         toast.error(error.response.data.message);
       },
     },
   );
-
-  //getting modules
-  const { isLoading: allModulesLoading, data: { data: modules = [] } = {} } =
-    useQuery(
-      [`/api/Module/DropdownForModules`],
-
-      {
-        cacheTime: 0,
-        onSuccess: (res = []) => {
-          setAllModules(res);
-        },
-        onError: (error) => {
-          toast.error(error.response.data.message);
-        },
-      },
-    );
 
   //service create validation schema
   let moduleData = modules?.map((item = {}) => `${item?.id}`);

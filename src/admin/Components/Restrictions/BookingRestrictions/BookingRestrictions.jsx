@@ -125,7 +125,8 @@ const BookingRestrictions = () => {
     useState(null);
 
   // page and size for pagination
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
 
   const [activeFields, setActiveFields] = useState({});
 
@@ -155,10 +156,7 @@ const BookingRestrictions = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );
