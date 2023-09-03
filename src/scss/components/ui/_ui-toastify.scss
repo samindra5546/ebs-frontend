@@ -15,6 +15,10 @@
       0 2px 15px 0 rgba(0, 0, 0, 0.05) !important;
   }
 
+  &__toast-body {
+    white-space: pre-line;
+  }
+
   &__close-button {
     svg {
       height: 18px !important;

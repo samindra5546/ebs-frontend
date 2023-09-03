@@ -2,19 +2,16 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../hooks/useUrlPagination";
+import mutationToaster from "../../../utils/mutationToaster";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
-import { notifySuccess } from "../SharedLayouts/Toaster";
 import ModuleTable from "./ModuleTable";
 
 const Modules = () => {
   const [moduleId, setModuleId] = useState("");
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
   //getting modules data
@@ -29,16 +26,12 @@ const Modules = () => {
     [
       `/api/Module/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
-
     {
       onSuccess: ({ data = {} }) => {
         // Go one page back
         if (page > 1 && page * size - size >= data?.totalRecords) {
           setPage((page) => page - 1);
         }
-      },
-      onError: (error) => {
-        toast.error(error.response.data.message);
       },
     },
   );
@@ -56,31 +49,28 @@ const Modules = () => {
 
   // Module create mutation
   const { mutate: moduleAddMutate, isLoading: moduleLoading } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/Module/Add", payload),
-
+    (payload) =>
+      mutationToaster(globalAxiosInstance.post("/api/Module/Add", payload)),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         reset();
         refetch();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
+
   // Module update mutation
   const { mutate: moduleUpdateMutate, isLoading: moduleUpdateLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.put("/api/Module/Update", payload),
-
+      (payload) =>
+        mutationToaster(globalAxiosInstance.put("/api/Module/Update", payload)),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           refetch();
           reset();
           setModuleId("");
           setSingleModule(null);
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 
@@ -104,7 +94,6 @@ const Modules = () => {
         ...singleModule,
         ...data,
       });
-      setModuleId(null);
     } else {
       moduleAddMutate(data);
     }
