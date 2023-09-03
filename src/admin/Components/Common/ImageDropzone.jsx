@@ -23,7 +23,10 @@ const ImageDropzone = ({
             // onDrop={console.log}
             noClick
             accept={{
-              "image/*": [".jpeg", ".jpg", ".png", ".svg", ".webp"],
+              "image/jpeg": [],
+              "image/png": [],
+              "image/webp": [],
+              "image/svg": [".svg"],
             }}
           >
             {({ getRootProps, getInputProps, open }) => (

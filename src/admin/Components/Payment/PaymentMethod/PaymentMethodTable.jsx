@@ -16,10 +16,7 @@ import PaymentMethodDraggableItem from "./PaymentMethodDraggableItem";
 
 const PaymentMethodTable = ({
   allPaymentMethods,
-  page,
-  setPage,
   size,
-  setSize,
   paymentMethodUpdateHandler,
   allPaymentMethodLoading,
   refetch,
@@ -29,10 +26,7 @@ const PaymentMethodTable = ({
   const [paymentMethodId, setPaymentMethodId] = useState("");
 
   // organization Delete mutation
-  const {
-    mutate: paymentMethodDeleteMutate,
-    isLoading: paymentMethodDeleteLoading,
-  } = useMutation(
+  const { mutate: paymentMethodDeleteMutate } = useMutation(
     () =>
       globalAxiosInstance.delete(
         `/api/PaymentMethod/Delete/${paymentMethodId}`,

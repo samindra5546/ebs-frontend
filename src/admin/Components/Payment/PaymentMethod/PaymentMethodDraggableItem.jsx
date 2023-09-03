@@ -44,12 +44,11 @@ const PaymentMethodDraggableItem = ({
       </td>
 
       <td {...attributes} {...listeners}>
-        <div className="">
+        <div className="d-flex justify-content-center align-items-center">
           <img
             src={paymentMethod?.logoUrl ?? "https://via.placeholder.com/150x40"}
             alt=""
             className="rounded d-block"
-            width={"100px"}
             height={"40px"}
           />
         </div>
