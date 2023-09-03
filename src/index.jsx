@@ -3,7 +3,6 @@ import React from "react";
 import "react-bootstrap/dist/react-bootstrap";
 import ReactDOM from "react-dom/client";
 import { HelmetProvider } from "react-helmet-async";
-import { ToastContainer } from "react-toastify";
 import App from "./App";
 import ThemeContext from "./context/ThemeContext";
 import UserProvider from "./context/UserProvider";
@@ -18,7 +17,6 @@ root.render(
         <ThemeContext>
           <UserProvider>
             <App />
-            <ToastContainer autoClose={2000} />
           </UserProvider>
         </ThemeContext>
       </HelmetProvider>

@@ -5,19 +5,18 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../hooks/useUrlPagination";
+import mutationToaster from "../../../utils/mutationToaster";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
-import { notifySuccess } from "../SharedLayouts/Toaster";
 import ServiceTable from "./ServiceTable";
 
 const Services = () => {
   const [serviceId, setServiceId] = useState("");
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [singleService, setSingleService] = useState({});
   const [allModules, setAllModules] = useState([]);
 
@@ -33,32 +32,25 @@ const Services = () => {
 
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
+        rollbackPageByRecords(data?.totalRecords);
+      },
+    },
+  );
+
+  //getting modules
+  const { data: { data: modules = [] } = {} } = useQuery(
+    [`/api/Module/DropdownForModules`],
+
+    {
+      cacheTime: 0,
+      onSuccess: (res = []) => {
+        setAllModules(res);
       },
       onError: (error) => {
         toast.error(error.response.data.message);
       },
     },
   );
-
-  //getting modules
-  const { isLoading: allModulesLoading, data: { data: modules = [] } = {} } =
-    useQuery(
-      [`/api/Module/DropdownForModules`],
-
-      {
-        cacheTime: 0,
-        onSuccess: (res = []) => {
-          setAllModules(res);
-        },
-        onError: (error) => {
-          toast.error(error.response.data.message);
-        },
-      },
-    );
 
   //service create validation schema
   let moduleData = modules?.map((item = {}) => `${item?.id}`);
@@ -79,31 +71,29 @@ const Services = () => {
 
   // service create mutation
   const { mutate: serviceAddMutate, isLoading: serviceLoading } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/Service/Add", payload),
-
+    (payload) =>
+      mutationToaster(globalAxiosInstance.post("/api/Service/Add", payload)),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         reset();
         refetch();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
   // service update mutation
   const { mutate: serviceUpdateMutate, isLoading: serviceUpdateLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.put("/api/Service/Update", payload),
-
+      (payload) =>
+        mutationToaster(
+          globalAxiosInstance.put("/api/Service/Update", payload),
+        ),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           refetch();
           reset();
           setServiceId("");
           setSingleService(null);
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 

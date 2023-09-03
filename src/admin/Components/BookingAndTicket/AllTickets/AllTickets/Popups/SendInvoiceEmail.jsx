@@ -7,9 +7,9 @@ import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../../../helper/axiosInterceptor";
 import { exportPdfToBase64Async } from "../../../../../../utils/exportPdfUtils";
+import mutationToaster from "../../../../../../utils/mutationToaster";
 import DynamicInvoiceByType from "../../../../Common/ReportTemplates/DynamicInvoiceByType";
 import CustomLoading from "../../../../SharedLayouts/CustomLoading";
-import { notifySuccess } from "../../../../SharedLayouts/Toaster";
 import EmailConfigurations from "./EmailConfigurations";
 
 const SendInvoiceEmail = ({
@@ -54,18 +54,16 @@ const SendInvoiceEmail = ({
 
   const { mutate: emailEticketMutation } = useMutation(
     (payload) =>
-      globalAxiosInstance.post("/api/Email/SendEmail", payload, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      }),
+      mutationToaster(
+        globalAxiosInstance.post("/api/Email/SendEmail", payload, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }),
+      ),
     {
-      onSuccess: ({ data }) => {
+      onSuccess: () => {
         handleClose();
-        notifySuccess(data?.message);
-      },
-      onError: ({ response }) => {
-        console.log(response);
       },
       onSettled: () => setIsMailSending(false),
     },

@@ -5,18 +5,18 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import DefaultMarkupTable from "./DefaultMarkupTable";
 
 const DefaultMarkup = () => {
   const [markUpId, setMarkUpId] = useState("");
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [singleMarkUp, setSingleMarkUp] = useState({});
 
   //getting suppliers
@@ -40,10 +40,7 @@ const DefaultMarkup = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
+        rollbackPageByRecords(data?.totalRecords);
       },
       onError: (error) => {
         toast.error(error?.response?.data?.message);
@@ -92,16 +89,17 @@ const DefaultMarkup = () => {
   // markup create mutation
   const { mutate: defaultMarkUpAddMutate, isLoading: defaultMarkUpAddLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.post("/api/DefaultMarkUp/Add", payload),
+      (payload) =>
+        mutationToaster(
+          globalAxiosInstance.post("/api/DefaultMarkUp/Add", payload),
+        ),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           setMarkUpId("");
           reset();
           refetch();
           setSingleMarkUp(null);
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 
@@ -110,15 +108,16 @@ const DefaultMarkup = () => {
     mutate: defaultMarkUpUpdateMutate,
     isLoading: defaultMarkUpUpdateLoading,
   } = useMutation(
-    (payload) => globalAxiosInstance.put("/api/DefaultMarkup/Update", payload),
+    (payload) =>
+      mutationToaster(
+        globalAxiosInstance.put("/api/DefaultMarkup/Update", payload),
+      ),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         refetch();
         reset();
         setMarkUpId("");
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 

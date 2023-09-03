@@ -4,11 +4,10 @@ import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import { imageDimensionChecker } from "../../../../utils/helperUtils";
+import mutationToaster from "../../../../utils/mutationToaster";
 import ImageDropzone from "../../Common/ImageDropzone";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import TopAirlinesTable from "./TopAirlinesTable";
 
 const TopAirlines = () => {
@@ -30,29 +29,31 @@ const TopAirlines = () => {
   //POST Add top airlines
   const { isLoading: addTopAirlinesLoading, mutate: addTopAirlines } =
     useMutation(
-      (payload) => globalAxiosInstance.post("/api/TopAirline/Add", payload),
+      (payload) =>
+        mutationToaster(
+          globalAxiosInstance.post("/api/TopAirline/Add", payload),
+        ),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           reset();
           refetch();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 
   //update top airlines
   const { isLoading: updateTopAirlinesLoading, mutate: updateTopAirlines } =
     useMutation(
-      (payload) => globalAxiosInstance.put("/api/TopAirline/Update", payload),
+      (payload) =>
+        mutationToaster(
+          globalAxiosInstance.put("/api/TopAirline/Update", payload),
+        ),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           setTopAirlineUpdate({});
           refetch();
           reset();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 

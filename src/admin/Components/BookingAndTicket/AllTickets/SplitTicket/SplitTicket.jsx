@@ -5,9 +5,8 @@ import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../../helper/validationMessageHandler";
+import mutationToaster from "../../../../../utils/mutationToaster";
 import PageTitle from "../../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../../SharedLayouts/Toaster";
 import SplitTicketItem from "./SplitTicketItem";
 import splitTicketHelper from "./splitTicketHelper";
 
@@ -122,13 +121,13 @@ const SplitTicket = () => {
   const { mutate: splitTicektAddMutate, isLoading: splitTicektAddLoading } =
     useMutation(
       (payload) =>
-        globalAxiosInstance.post("/api/AllTicket/AddSplitTicket", payload),
+        mutationToaster(
+          globalAxiosInstance.post("/api/AllTicket/AddSplitTicket", payload),
+        ),
       {
-        onSuccess: ({ data }) => {
-          notifySuccess(data?.message);
+        onSuccess: () => {
           navigate("/all-tickets");
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 

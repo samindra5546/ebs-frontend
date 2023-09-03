@@ -5,20 +5,19 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import CompanyTable from "./CompanyTable";
 
 const Company = () => {
   const [companyId, setCompanyId] = useState("");
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
   // getting company data
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [singleCompany, setSingleCompany] = useState("");
 
   const {
@@ -32,13 +31,7 @@ const Company = () => {
 
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
-      },
-      onError: (error) => {
-        toast.error(error.response.data.message);
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );
@@ -74,30 +67,27 @@ const Company = () => {
 
   // company create mutation
   const { mutate: companyAddMutate, isLoading: companyLoading } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/Company/Add", payload),
-
+    (payload) =>
+      mutationToaster(globalAxiosInstance.post("/api/Company/Add", payload)),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         reset();
         refetch();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 
   // company update mutation
   const { mutate: companyUpdateMutate } = useMutation(
-    (payload) => globalAxiosInstance.put("/api/Company/Update", payload),
+    (payload) =>
+      mutationToaster(globalAxiosInstance.put("/api/Company/Update", payload)),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         refetch();
         reset();
         setCompanyId("");
         setSingleCompany("");
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 

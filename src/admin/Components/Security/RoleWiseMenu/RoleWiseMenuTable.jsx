@@ -2,9 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import React from "react";
 import { Table } from "react-bootstrap";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import mutationToaster from "../../../../utils/mutationToaster";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 
 const RoleWiseMenuTable = ({
   refetch,
@@ -20,17 +19,17 @@ const RoleWiseMenuTable = ({
 
   // menu permission create mutation
   const { mutate: menuAddMutate, isLoading: menuAddLoading } = useMutation(
-    (payload) => globalAxiosInstance.put("/api/RoleWiseMenu/Save", payload),
-
+    (payload) =>
+      mutationToaster(
+        globalAxiosInstance.put("/api/RoleWiseMenu/Save", payload),
+      ),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         queryClient.refetchQueries([
           `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`,
         ]);
         refetch();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 

@@ -1,27 +1,23 @@
-import React, { useRef, useState } from "react";
-import { Fragment } from "react";
-import PageTitle from "../../Components/SharedLayouts/PageTitle";
-import TableSearchBar from "../../Components/Common/TableComponents/TableSearchBar";
-import useUrlPagination from "../../../hooks/useUrlPagination";
 import { useQuery } from "@tanstack/react-query";
-import FlownTicketPnrTable from "../../Components/Reports/FlownTicketPnr/FlownTicketPnrTable";
-import { notifyError } from "../../Components/SharedLayouts/Toaster";
-import { dateFormatter, getSubtractedDate } from "../../../utils/dateFormatter";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import moment from "moment";
+import React, { Fragment, useState } from "react";
+import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import useUrlPagination from "../../../hooks/useUrlPagination";
+import { dateFormatter, getSubtractedDate } from "../../../utils/dateFormatter";
+import FlownTicketPnrTable from "../../Components/Reports/FlownTicketPnr/FlownTicketPnrTable";
+import PageTitle from "../../Components/SharedLayouts/PageTitle";
+import { notifyError } from "../../Components/SharedLayouts/Toaster";
 
 const FlownTicketPnr = () => {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [bookingID, setBookingID] = useState("");
   const [getData, setGetData] = useState(false);
-  const searchRef = useRef(null);
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
 
   //getting all  data
   const {
     isLoading: allFlownTicketPnrLoading,
-    refetch,
     data: { data: allFlownTicketPnrData = {} } = {},
   } = useQuery(
     [
@@ -29,13 +25,7 @@ const FlownTicketPnr = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
-      },
-      onError: ({ response }) => {
-        notifyError(response?.data?.message);
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );

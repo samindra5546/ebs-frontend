@@ -6,13 +6,13 @@ import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../../helper/deleteConfirmation";
 import Loader from "../../SharedLayouts/Loader";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 
 import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import mutationToaster from "../../../../utils/mutationToaster";
 import CustomLoader from "../../SharedLayouts/CustomLoader";
 import BannerDraggableItem from "./BannerDraggableItem";
 
@@ -53,13 +53,12 @@ const BannersTable = ({
   };
 
   const { mutate: reorderMutation, isLoading: reorderLoading } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/Banner/Reorder", payload),
+    (payload) =>
+      mutationToaster(globalAxiosInstance.post("/api/Banner/Reorder", payload)),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         refetch();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 

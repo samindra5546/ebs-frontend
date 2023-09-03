@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useEffect, useState } from "react";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import mutationToaster from "../../../../utils/mutationToaster";
 import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 
 const RefundInvoice = ({
@@ -32,7 +33,12 @@ const RefundInvoice = ({
   const { mutate: refundInvoiceAddMutate, isLoading: refundLoading } =
     useMutation(
       (payload) =>
-        globalAxiosInstance.post("/api/AllTicket/AddCancelledInvoice", payload),
+        mutationToaster(
+          globalAxiosInstance.post(
+            "/api/AllTicket/AddCancelledInvoice",
+            payload,
+          ),
+        ),
       {
         onSuccess: (response) => {
           refetchAllInvoices();

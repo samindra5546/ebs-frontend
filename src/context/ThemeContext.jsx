@@ -9,6 +9,7 @@ import "@fontsource/roboto";
 
 // module imports
 import React, { createContext, useEffect, useReducer } from "react";
+import { Slide, ToastContainer } from "react-toastify";
 import { dezThemeSet } from "./ThemeDemo";
 
 export const ThemeContext = createContext();
@@ -359,6 +360,16 @@ const ThemeContextProvider = (props) => {
       }}
     >
       {props.children}
+      <ToastContainer
+        position="top-right"
+        transition={Slide}
+        autoClose={5000}
+        limit={6}
+        hideProgressBar={false}
+        draggable={false}
+        closeOnClick
+        pauseOnHover
+      />
     </ThemeContext.Provider>
   );
 };

@@ -5,19 +5,18 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import BranchTable from "./BranchTable";
 
 const Branch = () => {
   const [branchId, setBranchId] = useState("");
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [singleBranch, setSingleBranch] = useState({});
   const [orgId, setOrgId] = useState("");
 
@@ -32,13 +31,7 @@ const Branch = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
-      },
-      onError: (error) => {
-        toast.error(error.response.data.message);
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );
@@ -112,31 +105,27 @@ const Branch = () => {
 
   // branch create mutation
   const { mutate: branchAddMutate, isLoading: branchLoading } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/Branch/Add", payload),
-
+    (payload) =>
+      mutationToaster(globalAxiosInstance.post("/api/Branch/Add", payload)),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         reset();
         refetch();
         setSingleBranch(null);
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
   // Branch update mutation
   const { mutate: branchUpdateMutate, isLoading: branchUpdateLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.put("/api/Branch/Update", payload),
-
+      (payload) =>
+        mutationToaster(globalAxiosInstance.put("/api/Branch/Update", payload)),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           refetch();
           reset();
           setBranchId("");
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 

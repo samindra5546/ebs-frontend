@@ -4,13 +4,12 @@ import React, { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import TripDetailsInputs from "../../Common/TripDetailsInputs";
 import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import DynamicSupplierCommisionInputExtras from "./DynamicMarkupInputExtras";
 import DynamicSupplierCommisionTable from "./DynamicMarkupTable";
 
@@ -161,7 +160,14 @@ const DynamicSupplierCommision = () => {
     }));
   };
 
-  const { control, handleSubmit, reset, setValue, setFocus } = useForm({
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setValue,
+    setFocus,
+    rollbackPageByRecords,
+  } = useForm({
     mode: "all",
     resolver: yupResolver(dynamicSupplierCommissionSchema),
   });
@@ -176,10 +182,7 @@ const DynamicSupplierCommision = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );
@@ -251,14 +254,14 @@ const DynamicSupplierCommision = () => {
     isLoading: isSupplierCommissionSubmissionLoading,
   } = useMutation(
     (payload) =>
-      globalAxiosInstance.post("/api/DynamicSupplierCommission/Add", payload),
+      mutationToaster(
+        globalAxiosInstance.post("/api/DynamicSupplierCommission/Add", payload),
+      ),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         refetchAllDynamicSupplierCommissions();
         handleReset();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 
@@ -267,14 +270,17 @@ const DynamicSupplierCommision = () => {
     isLoading: supplierCommissionUpdateLoading,
   } = useMutation(
     (payload) =>
-      globalAxiosInstance.put("/api/DynamicSupplierCommission/Update", payload),
+      mutationToaster(
+        globalAxiosInstance.put(
+          "/api/DynamicSupplierCommission/Update",
+          payload,
+        ),
+      ),
     {
-      onSuccess: ({ data }) => {
-        notifySuccess(data?.message);
+      onSuccess: () => {
         refetchAllDynamicSupplierCommissions();
         handleReset();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 

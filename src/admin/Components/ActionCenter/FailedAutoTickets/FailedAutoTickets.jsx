@@ -1,19 +1,17 @@
-import React, { useRef, useState } from "react";
-import { Fragment } from "react";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
-import FailedAutoTicketsTable from "./FailedAutoTicketsTable";
 import { useQuery } from "@tanstack/react-query";
+import React, { Fragment } from "react";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
+import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
+import PageTitle from "../../SharedLayouts/PageTitle";
+import FailedAutoTicketsTable from "./FailedAutoTicketsTable";
 
 const FailedAutoTickets = () => {
-  const searchRef = useRef(null);
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
 
   //getting all  data
   const {
     isLoading: allFailedAutoTicketLoading,
-    refetch,
     data: { data: allFailedAutoTicketData = {} } = {},
   } = useQuery(
     [
@@ -21,16 +19,11 @@ const FailedAutoTickets = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
-      },
-      onError: ({ response }) => {
-        notifyError(response?.data?.message);
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );
+
   return (
     <Fragment>
       <PageTitle activeMenu="Failed Auto Tickets" motherMenu="Action Center" />
@@ -41,6 +34,7 @@ const FailedAutoTickets = () => {
               <h4 className="card-title col-lg-8">Failed Auto Tickets</h4>
               <TableSearchBar />
             </div>
+
             <div className="card-body">
               <FailedAutoTicketsTable
                 allFailedAutoTicketData={allFailedAutoTicketData}

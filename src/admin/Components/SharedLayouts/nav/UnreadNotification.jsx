@@ -8,7 +8,7 @@ import { TbBrandBooking, TbTicketOff } from "react-icons/tb";
 import PerfectScrollbar from "react-perfect-scrollbar";
 import { Link } from "react-router-dom";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import mutationToaster from "../../../../utils/mutationToaster";
 import Loader from "../Loader";
 
 const statusIcons = {
@@ -37,15 +37,16 @@ const UnreadNotification = ({
   const { mutate: readNotificationMutation, isLoading: readLoading } =
     useMutation(
       () =>
-        globalAxiosInstance.put("/api/PushNotification/Update", {
-          id: updateId,
-        }),
+        mutationToaster(
+          globalAxiosInstance.put("/api/PushNotification/Update", {
+            id: updateId,
+          }),
+        ),
       {
         onSuccess: () => {
           setUpdateId(null);
           refetchNotification();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 
