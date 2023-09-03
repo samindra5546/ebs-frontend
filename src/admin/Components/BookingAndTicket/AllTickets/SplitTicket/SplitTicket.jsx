@@ -53,7 +53,7 @@ const SplitTicket = () => {
       onError: (error) => {
         console.log(error);
       },
-    }
+    },
   );
 
   //split size  schema
@@ -65,7 +65,7 @@ const SplitTicket = () => {
         .test(
           "maxDigit",
           "Maximum digit 1",
-          (val) => val.toString().length === 1
+          (val) => val.toString().length === 1,
         )
         .test("minDigit", "Minimum number of tickets is 2", (val) => val > 1)
         .required("Split size is required"),
@@ -113,7 +113,7 @@ const SplitTicket = () => {
         //     email: yup.string().notRequired(),
         //   })
         // ),
-      })
+      }),
     ),
   });
 
@@ -129,7 +129,7 @@ const SplitTicket = () => {
           navigate("/all-tickets");
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // useForm for split Ticket

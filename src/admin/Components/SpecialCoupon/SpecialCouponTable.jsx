@@ -41,7 +41,7 @@ const SpecialCouponTable = ({
           setCouponId("");
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
   const couponDeleteHandler = (id) => {
     if (id) {
@@ -144,7 +144,7 @@ const SpecialCouponTable = ({
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {Boolean(
-                          couponDeleteLoading && couponId === coupon_id
+                          couponDeleteLoading && couponId === coupon_id,
                         ) ? (
                           <Loader couponDeleteLoading />
                         ) : (

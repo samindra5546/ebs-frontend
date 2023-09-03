@@ -3,19 +3,18 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 
 function getFilterFormSchema(terms) {
-  
   // add a new schema to this library
   // for any new filter term that you
   // want to use
   const schemaLibrary = {
-    bookingCode: yup.string().notRequired()
-  }
-  
-  const selectedSchemas = {}
-  
-  terms?.forEach(termName => {
-    selectedSchemas[termName] = schemaLibrary?.[termName]
-  })
+    bookingCode: yup.string().notRequired(),
+  };
+
+  const selectedSchemas = {};
+
+  terms?.forEach((termName) => {
+    selectedSchemas[termName] = schemaLibrary?.[termName];
+  });
 
   return yup.object().shape(
     {
@@ -27,7 +26,7 @@ function getFilterFormSchema(terms) {
             schema
               .max(
                 yup.ref("toDate"),
-                "From date must not be greater than the to date"
+                "From date must not be greater than the to date",
               )
               .required("From date is a required field"),
           otherwise: (schema) => schema.notRequired(),
@@ -41,16 +40,16 @@ function getFilterFormSchema(terms) {
             schema
               .min(
                 yup.ref("fromDate"),
-                "To date must not be less than the from date"
+                "To date must not be less than the from date",
               )
               .required("To date is a required field"),
           otherwise: (schema) => schema.notRequired(),
         })
         .typeError(""),
 
-      ...selectedSchemas
+      ...selectedSchemas,
     },
-    ["fromDate", "toDate"]
+    ["fromDate", "toDate"],
   );
 }
 

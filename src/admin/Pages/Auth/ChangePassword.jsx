@@ -17,7 +17,7 @@ const passwordChangeSchema = yup
       .required("Please enter your password.")
       .matches(
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*[\]{}()?"\\,><':;|_~`=+-])[a-zA-Z\d!@#$%^&*[\]{}()?"\\,><':;|_~`=+-]{8,99}$/,
-        "Must contain at least 8 Characters, 1 Uppercase, 1 Lowercase, 1 Special Character, and 1 Number"
+        "Must contain at least 8 Characters, 1 Uppercase, 1 Lowercase, 1 Special Character, and 1 Number",
       ),
     confirmPassword: yup
       .string()
@@ -47,7 +47,7 @@ const ChangePassword = () => {
         reset();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   const handleFormSubmit = ({ oldPassword = "", newPassword = "" }) => {

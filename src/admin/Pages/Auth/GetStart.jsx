@@ -79,7 +79,7 @@ const GetStart = () => {
           return;
         }
       },
-    }
+    },
   );
 
   //branch_data fetching
@@ -101,7 +101,7 @@ const GetStart = () => {
           return;
         }
       },
-    }
+    },
   );
 
   const getStartedSubmit = (e) => {
@@ -197,7 +197,7 @@ const GetStart = () => {
                                           selected={
                                             id ===
                                             parseInt(
-                                              state_value?.organizationId
+                                              state_value?.organizationId,
                                             )
                                           }
                                         >

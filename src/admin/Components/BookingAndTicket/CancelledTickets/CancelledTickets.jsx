@@ -120,7 +120,7 @@ const CancelledTickets = () => {
       onError: (error) => {
         notifyError(error?.response?.data?.message);
       },
-    }
+    },
   );
 
   return (

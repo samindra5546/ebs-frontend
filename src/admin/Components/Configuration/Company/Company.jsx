@@ -40,7 +40,7 @@ const Company = () => {
       onError: (error) => {
         toast.error(error.response.data.message);
       },
-    }
+    },
   );
 
   //getting organizations
@@ -53,7 +53,7 @@ const Company = () => {
         console.log(error);
         toast.error(error.response.data.message);
       },
-    }
+    },
   );
 
   //company create schema
@@ -83,7 +83,7 @@ const Company = () => {
         refetch();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   // company update mutation
@@ -98,7 +98,7 @@ const Company = () => {
         setSingleCompany("");
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   // company submit form

@@ -35,7 +35,7 @@ const UserTable = ({
           setUserIdFromParent("");
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // password reset mutation
@@ -49,7 +49,7 @@ const UserTable = ({
           refetch();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   const userDeleteHandler = (id) => {

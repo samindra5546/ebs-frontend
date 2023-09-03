@@ -39,7 +39,7 @@ const RolesTable = ({
           setRoleIdFromParent("");
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   const deleteHandler = (id) => {

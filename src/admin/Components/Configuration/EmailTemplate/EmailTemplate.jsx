@@ -41,7 +41,7 @@ const EmailTemplate = () => {
       onError: ({ response }) => {
         toast.error(response?.data?.message);
       },
-    }
+    },
   );
 
   //getting notification Area data
@@ -59,7 +59,7 @@ const EmailTemplate = () => {
 
   const notificationAreaIds = notificationAreaData.map((item) => `${item.id}`);
   const notificationOptionIds = notificationOptionData.map(
-    (item) => `${item.id}`
+    (item) => `${item.id}`,
   );
   // validation schema
   const validationSchema = yup
@@ -105,7 +105,7 @@ const EmailTemplate = () => {
         reset();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   // Update Mutation
@@ -123,7 +123,7 @@ const EmailTemplate = () => {
         setEditorData("");
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   const formSubmitHandler = (data) => {
@@ -220,7 +220,7 @@ const EmailTemplate = () => {
                                 <option value={id} key={id}>
                                   {name}
                                 </option>
-                              )
+                              ),
                             )}
                           </select>
                           {errors && (
@@ -254,7 +254,7 @@ const EmailTemplate = () => {
                                 <option value={id} key={id}>
                                   {name}
                                 </option>
-                              )
+                              ),
                             )}
                           </select>
                           {errors && (
@@ -314,7 +314,7 @@ const EmailTemplate = () => {
                                 >
                                   {name},
                                 </span>
-                              )
+                              ),
                             )}
                           </div>
 

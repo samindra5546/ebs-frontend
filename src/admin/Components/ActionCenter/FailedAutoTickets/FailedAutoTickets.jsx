@@ -29,7 +29,7 @@ const FailedAutoTickets = () => {
       onError: ({ response }) => {
         notifyError(response?.data?.message);
       },
-    }
+    },
   );
   return (
     <Fragment>

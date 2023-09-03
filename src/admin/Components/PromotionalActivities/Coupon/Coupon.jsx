@@ -37,7 +37,7 @@ const Coupon = () => {
           setPage((page) => page - 1);
         }
       },
-    }
+    },
   );
 
   //.........getting discount Type data.........//
@@ -69,7 +69,7 @@ const Coupon = () => {
       .string()
       .matches(
         /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-        "Enter number in minimum decimal 2 digit and maximum 16 digit"
+        "Enter number in minimum decimal 2 digit and maximum 16 digit",
       ),
     validFrom: yup.string().trim().required("Valid From is required"),
     validTo: yup
@@ -85,7 +85,7 @@ const Coupon = () => {
           } else {
             return true;
           }
-        }
+        },
       ),
     couponPaymentMethods: yup
       .array()
@@ -101,23 +101,23 @@ const Coupon = () => {
             .when("isCardType", (isCardType, schema) =>
               isCardType[0] === "true"
                 ? schema.required("Payment Card is required")
-                : schema.notRequired()
+                : schema.notRequired(),
             ),
           brandType: yup
             .string()
             .when("isCardType", (isCardType, schema) =>
               isCardType[0] === "true"
                 ? schema.required("Brand is required")
-                : schema.notRequired()
+                : schema.notRequired(),
             ),
           cardType: yup
             .string()
             .when("isCardType", (isCardType, schema) =>
               isCardType[0] === "true"
                 ? schema.required("Card Type is required")
-                : schema.notRequired()
+                : schema.notRequired(),
             ),
-        })
+        }),
       )
       .required("Payment Method is required")
       .test(
@@ -128,7 +128,7 @@ const Coupon = () => {
             (item) =>
               `${item.paymentMethodId}-${
                 item.paymentMethodCardInformationId ?? ""
-              }-${item.brandType ?? ""}-${item.cardType ?? ""}`
+              }-${item.brandType ?? ""}-${item.cardType ?? ""}`,
           );
 
           const uniquePaymentMethodIds = new Set(paymentMethodIds);
@@ -137,7 +137,7 @@ const Coupon = () => {
           }
 
           return true;
-        }
+        },
       ),
   });
 
@@ -185,7 +185,7 @@ const Coupon = () => {
           reset();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // Update Mutation
@@ -200,7 +200,7 @@ const Coupon = () => {
           reset();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   const setFormValues = (data) => {
@@ -357,7 +357,7 @@ const Coupon = () => {
                                 <option value={id} key={id}>
                                   {name}
                                 </option>
-                              )
+                              ),
                             )}
                           </select>
                           {errors && (
@@ -412,7 +412,7 @@ const Coupon = () => {
                             min={moment(
                               new Date().toLocaleString([], {
                                 timeZone: "Asia/Dhaka",
-                              })
+                              }),
                             ).format("YYYY-MM-DDTHH:mm")}
                             // defaultValue={new Date().toISOString().slice(0, 16)}
                             className="form-control"

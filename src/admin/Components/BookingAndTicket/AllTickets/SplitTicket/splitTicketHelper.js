@@ -71,7 +71,7 @@ const splitTicketHelper = () => {
         const targetElement = state.table_data[
           action.payload.sourceTable
         ].passengers.find(
-          (item) => item.bookingPassengerId === action.payload.targetElementId
+          (item) => item.bookingPassengerId === action.payload.targetElementId,
         );
 
         //new source table
@@ -79,12 +79,12 @@ const splitTicketHelper = () => {
           action.payload.sourceTable
         ].passengers.filter(
           (element) =>
-            element.bookingPassengerId !== action.payload.targetElementId
+            element.bookingPassengerId !== action.payload.targetElementId,
         );
         // new remaining source table set new leadPax
         if (targetElement.isLeadPax === true) {
           const newSourceTableAdt = newSourceTable.find(
-            (item) => item.type === "ADT"
+            (item) => item.type === "ADT",
           );
           if (newSourceTableAdt) {
             newSourceTableAdt.isLeadPax = true;
@@ -102,7 +102,8 @@ const splitTicketHelper = () => {
 
         // target element push target table
         const t = newTargetTable.find(
-          (item) => item.bookingPassengerId === targetElement.bookingPassengerId
+          (item) =>
+            item.bookingPassengerId === targetElement.bookingPassengerId,
         );
 
         if (!t) {
@@ -114,7 +115,7 @@ const splitTicketHelper = () => {
             }
           } else {
             const newT = newTargetTable?.find(
-              (item) => item.isLeadPax === true
+              (item) => item.isLeadPax === true,
             );
 
             if (Boolean(newTargetTable.length > 0) && newT) {
@@ -158,7 +159,7 @@ const splitTicketHelper = () => {
         const value = action.payload.value;
         const table_index = action.payload.table_index;
         const foundElement = state.table_data[table_index]?.passengers?.find(
-          (item) => item.bookingPassengerId === item_id
+          (item) => item.bookingPassengerId === item_id,
         );
         foundElement[field] = value;
         return {
@@ -186,7 +187,7 @@ const splitTicketHelper = () => {
         }
 
         const fndElement = state.table_data[table_idx]?.passengers?.find(
-          (item) => item.bookingPassengerId === elementId
+          (item) => item.bookingPassengerId === elementId,
         );
 
         if (fndElement.type === "ADT" && fndElement[targetField] === false) {

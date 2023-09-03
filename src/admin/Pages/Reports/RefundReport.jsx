@@ -37,7 +37,7 @@ const RefundReport = () => {
       onError: ({ response }) => {
         notifyError(response?.data?.message);
       },
-    }
+    },
   );
 
   const handleSubmit = (e) => {
@@ -78,7 +78,7 @@ const RefundReport = () => {
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             },
             responseType: "arraybuffer",
-          }
+          },
         )
         .then((response) => {
           const url = window.URL.createObjectURL(new Blob([response.data]));
@@ -88,15 +88,15 @@ const RefundReport = () => {
             link.setAttribute(
               "download",
               `RefundReport-${moment().format("YYYYMMDDHmmss")}${Math.floor(
-                Math.random() * 1000
-              )}.csv`
+                Math.random() * 1000,
+              )}.csv`,
             );
           } else {
             link.setAttribute(
               "download",
               `RefundReport-${moment().format("YYYYMMDDHmmss")}${Math.floor(
-                Math.random() * 1000
-              )}.xlsx`
+                Math.random() * 1000,
+              )}.xlsx`,
             );
           }
           document.body.appendChild(link);

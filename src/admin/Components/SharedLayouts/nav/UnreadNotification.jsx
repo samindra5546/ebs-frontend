@@ -46,7 +46,7 @@ const UnreadNotification = ({
           refetchNotification();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   const handleNotificationClick = (id) => {

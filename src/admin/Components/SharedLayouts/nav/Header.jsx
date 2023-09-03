@@ -71,7 +71,7 @@ const Header = () => {
 
   const [{ unreadNotifications, unreadCount }, dispatch] = useReducer(
     pushNotificationReducer,
-    initialState
+    initialState,
   );
 
   const notifyConn = useSignalR();

@@ -37,7 +37,7 @@ const SupplierTable = ({
           setSupplierIdFromParent("");
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
   const supplierDeleteHandler = (id) => {
     if (id) {
@@ -148,7 +148,7 @@ const SupplierTable = ({
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {Boolean(
-                          supplierDeleteLoading && supplierId === supplier_id
+                          supplierDeleteLoading && supplierId === supplier_id,
                         ) ? (
                           <Loader supplierDeleteLoading />
                         ) : (

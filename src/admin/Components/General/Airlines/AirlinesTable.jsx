@@ -31,7 +31,7 @@ const AirlinesTable = ({
           refetch();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   const airlineDeleteHandler = (id) => {

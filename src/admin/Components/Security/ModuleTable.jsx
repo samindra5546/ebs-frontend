@@ -37,7 +37,7 @@ const ModuleTable = ({
           setModuleIdFromParent("");
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
   const moduleDeleteHandler = (id) => {
     if (id) {
@@ -91,7 +91,7 @@ const ModuleTable = ({
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {Boolean(
-                          moduleDeleteLoading && moduleId === module_id
+                          moduleDeleteLoading && moduleId === module_id,
                         ) ? (
                           <Loader moduleDeleteLoading />
                         ) : (

@@ -32,7 +32,7 @@ const CouponTable = ({
         refetch();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   const deleteHandler = (id) => {

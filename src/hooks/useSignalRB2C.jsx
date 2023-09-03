@@ -36,7 +36,7 @@ const useSignalRB2C = ({ endpoint = "/signalr/push-notification" } = {}) => {
       retry: false,
       refetchOnReconnect: false,
       refetchOnWindowFocus: false,
-    }
+    },
   );
 
   useEffect(() => {

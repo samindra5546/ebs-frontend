@@ -28,35 +28,32 @@ const useUrlPagination = () => {
       return params;
     });
   };
-  
+
   const setTerms = (terms) => {
     setQueryParams((params) => {
-      
-      Object.keys(terms).forEach(key => {
-        terms[key] ? params.set(key, terms[key]) : params.delete(key) // : to handle empty input cases
-      })
-      
-      return params
-    })
-  }
-  
+      Object.keys(terms).forEach((key) => {
+        terms[key] ? params.set(key, terms[key]) : params.delete(key); // : to handle empty input cases
+      });
+
+      return params;
+    });
+  };
+
   const clearTerms = (terms) => {
     setQueryParams((params) => {
-      
-      Object.keys(terms).forEach(key => {
+      Object.keys(terms).forEach((key) => {
         params.delete(key);
-      })
-      
-    })
-  }
-  
+      });
+    });
+  };
+
   const getTerm = (key) => {
     return queryParams.get(key);
-  }
-  
+  };
+
   const getTermNames = () => {
     return Array.from(queryParams.keys());
-  }
+  };
 
   return {
     page,
@@ -68,7 +65,7 @@ const useUrlPagination = () => {
     setTerms,
     clearTerms,
     getTerm,
-    getTermNames
+    getTermNames,
   };
 };
 

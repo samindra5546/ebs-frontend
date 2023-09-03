@@ -54,7 +54,7 @@ const getInvoiceByType = (type) => {
 
 const DynamicInvoiceByType = (
   { bookingInvoiceId = null, invoiceTypeId = null },
-  ref
+  ref,
 ) => {
   const {
     data: { data: invoiceData = {} } = {},

@@ -39,7 +39,7 @@ const Currency = () => {
       onError: ({ response }) => {
         toast.error(response?.data?.message);
       },
-    }
+    },
   );
 
   //getting currency data
@@ -49,7 +49,7 @@ const Currency = () => {
       refetchOnMount: false,
       refetchOnReconnect: false,
       refetchOnWindowFocus: false,
-    }
+    },
   );
 
   // Add Mutation
@@ -63,7 +63,7 @@ const Currency = () => {
           reset();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // Update Mutation
@@ -78,7 +78,7 @@ const Currency = () => {
           reset();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // Currency validation schema
@@ -180,7 +180,7 @@ const Currency = () => {
                             defaultValue={null}
                             render={({ field: { onChange, value, ref } }) => {
                               const selectedCountry = countryData?.find(
-                                (e) => value === e?.id
+                                (e) => value === e?.id,
                               );
 
                               return (

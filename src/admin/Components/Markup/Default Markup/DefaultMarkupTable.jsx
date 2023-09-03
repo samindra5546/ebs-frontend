@@ -41,7 +41,7 @@ const DefaultMarkupTable = ({
           setMarkUpIdFromParent("");
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
   const markUpDeleteHandler = (id) => {
     if (id) {
@@ -116,7 +116,7 @@ const DefaultMarkupTable = ({
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {Boolean(
-                          userDeleteLoading && markUpId === markup_id
+                          userDeleteLoading && markUpId === markup_id,
                         ) ? (
                           <Loader userDeleteLoading />
                         ) : (

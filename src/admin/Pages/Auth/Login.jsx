@@ -27,7 +27,7 @@ const login_schema = yup
       .required("Email is required")
       .matches(
         /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/,
-        "Valid email is required"
+        "Valid email is required",
       ),
     password: yup.string().trim().required("Password is required"),
   })
@@ -77,7 +77,7 @@ const Login = () => {
         removeTokens();
         notifyError(errors.response.data.message);
       },
-    }
+    },
   );
 
   return (

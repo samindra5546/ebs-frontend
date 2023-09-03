@@ -31,7 +31,7 @@ const TopAirlinesTable = ({
         refetch();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   const topAirlineDeleteHandler = (id) => {
@@ -53,7 +53,7 @@ const TopAirlinesTable = ({
         refetch();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   // on draggable handler

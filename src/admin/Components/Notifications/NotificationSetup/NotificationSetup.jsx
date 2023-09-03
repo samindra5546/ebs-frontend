@@ -43,11 +43,11 @@ const NotificationSetup = () => {
           refetch();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   const remainNotificationsList = notifications?.filter(
-    (notification) => notification.isEmailSend || notification.isSmsSend
+    (notification) => notification.isEmailSend || notification.isSmsSend,
   );
   return (
     <Fragment>
@@ -100,7 +100,7 @@ const NotificationSetup = () => {
                           isSmsSend,
                           notificationAreaId,
                         },
-                        idx
+                        idx,
                       ) => (
                         <tr key={idx}>
                           <th className="text-center">{idx + 1}</th>
@@ -140,7 +140,7 @@ const NotificationSetup = () => {
                             />
                           </td>
                         </tr>
-                      )
+                      ),
                     )
                   )}
                 </tbody>

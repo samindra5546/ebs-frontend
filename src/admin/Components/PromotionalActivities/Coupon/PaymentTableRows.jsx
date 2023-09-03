@@ -15,24 +15,24 @@ const PaymentTableRows = ({
   const { data: { data: paymentMethodTypeDetails = {} } = {} } = useQuery(
     [
       `/api/PaymentMethod/Get/${watch(
-        `couponPaymentMethods.${index}.paymentMethodId`
+        `couponPaymentMethods.${index}.paymentMethodId`,
       )}`,
     ],
     {
       enabled: !!watch(`couponPaymentMethods.${index}.paymentMethodId`),
-    }
+    },
   );
 
   useEffect(() => {
     if (paymentMethodTypeDetails?.id) {
       setValue(
         `couponPaymentMethods.${index}.isCardType`,
-        paymentMethodTypeDetails?.isCard
+        paymentMethodTypeDetails?.isCard,
       );
       if (!paymentMethodTypeDetails?.isCard) {
         setValue(
           `couponPaymentMethods.${index}.paymentMethodCardInformationId`,
-          null
+          null,
         );
         setValue(`couponPaymentMethods.${index}.brandType`, null);
         setValue(`couponPaymentMethods.${index}.cardType`, null);
@@ -44,22 +44,22 @@ const PaymentTableRows = ({
   const { data: { data: paymentMethodCardInforData = [] } = {} } = useQuery(
     [
       `/api/PaymentMethodCardInformation/DropdownForPaymentMethods?paymentMethodId=${watch(
-        `couponPaymentMethods.${index}.paymentMethodId`
+        `couponPaymentMethods.${index}.paymentMethodId`,
       )}`,
     ],
-    { cacheTime: 0, enabled: !!paymentMethodTypeDetails?.isCard }
+    { cacheTime: 0, enabled: !!paymentMethodTypeDetails?.isCard },
   );
 
   //.........getting brandType data.........//
   const { data: { data: brandType = [] } = {} } = useQuery(
     ["/api/CommonDropdown/DropdownForBrandTypes"],
-    { cacheTime: 0, enabled: !!paymentMethodTypeDetails?.isCard }
+    { cacheTime: 0, enabled: !!paymentMethodTypeDetails?.isCard },
   );
 
   //.........getting cardType data.........//
   const { data: { data: cardType = [] } = {} } = useQuery(
     ["/api/CommonDropdown/DropdownForCardTypes"],
-    { cacheTime: 0, enabled: !!paymentMethodTypeDetails?.isCard }
+    { cacheTime: 0, enabled: !!paymentMethodTypeDetails?.isCard },
   );
   return (
     <tr key={index}>

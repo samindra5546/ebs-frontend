@@ -69,7 +69,7 @@ const SupplierTypes = () => {
       onError: ({ response }) => {
         toast.error(response?.data?.message);
       },
-    }
+    },
   );
 
   // Add Mutation
@@ -83,7 +83,7 @@ const SupplierTypes = () => {
           reset();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // Update Mutation
@@ -100,7 +100,7 @@ const SupplierTypes = () => {
         reset();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   const formSubmitHandler = (data) => {

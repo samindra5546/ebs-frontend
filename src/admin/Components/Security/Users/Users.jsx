@@ -40,7 +40,7 @@ const Users = () => {
       onError: ({ response }) => {
         notifyError(response?.data?.message);
       },
-    }
+    },
   );
 
   //getting roles
@@ -51,7 +51,7 @@ const Users = () => {
       onError: ({ response }) => {
         notifyError(response?.data?.message);
       },
-    }
+    },
   );
 
   //user create validation schema
@@ -114,7 +114,7 @@ const Users = () => {
         reset();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
   // user update mutation
   const { mutate: userUpdateMutate, isLoading: userUpdateLoading } =
@@ -129,7 +129,7 @@ const Users = () => {
           reset();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // user submit form

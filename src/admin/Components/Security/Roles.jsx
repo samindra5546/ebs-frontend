@@ -39,7 +39,7 @@ const Roles = () => {
       onError: ({ response }) => {
         notifyError(response?.data?.message);
       },
-    }
+    },
   );
 
   //role create schema
@@ -64,7 +64,7 @@ const Roles = () => {
         refetch();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
   // role update mutation
   const { mutate: roleUpdateMutate, isLoading: roleUpdateLoading } =
@@ -79,7 +79,7 @@ const Roles = () => {
           setRoleId("");
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // role submit form

@@ -34,7 +34,7 @@ const EditETicket = ({
           .required("Phone number can not be empty")
           .matches(/^\d{11}$/, "Phone number must be 11 digits"),
         bookingPassengerId: yup.string().notRequired(),
-      })
+      }),
     ),
   });
 
@@ -50,7 +50,7 @@ const EditETicket = ({
     (payload) =>
       globalAxiosInstance.put(
         "/api/AllTicket/UpdatePassengerInfoETicket",
-        payload
+        payload,
       ),
     {
       onSuccess: ({ data }) => {
@@ -59,7 +59,7 @@ const EditETicket = ({
         notifySuccess(data?.message);
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   const columns = [

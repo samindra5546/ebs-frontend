@@ -37,7 +37,7 @@ const CompanyTable = ({
           setCompanyIdFromParent("");
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
   const companyDeleteHandler = (id) => {
     if (id) {

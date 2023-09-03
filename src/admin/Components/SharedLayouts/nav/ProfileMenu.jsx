@@ -22,7 +22,7 @@ const ProfileMenu = () => {
         removeStartedState();
         removeModSrvcState();
       },
-    }
+    },
   );
 
   const logoutHandler = async () => {

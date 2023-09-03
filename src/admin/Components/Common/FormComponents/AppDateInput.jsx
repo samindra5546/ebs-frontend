@@ -5,7 +5,7 @@ export const AppDateInput = ({
   name,
   register,
   errors,
-  min = null
+  min = null,
 }) => {
   return (
     <div className="form-group mb-3 row">

@@ -37,7 +37,7 @@ const SMSTemplate = () => {
         }
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   //getting notification Area data
@@ -55,7 +55,7 @@ const SMSTemplate = () => {
 
   const notificationAreaIds = notificationAreaData.map((item) => `${item.id}`);
   const notificationOptionIds = notificationOptionData.map(
-    (item) => `${item.id}`
+    (item) => `${item.id}`,
   );
   // validation schema
   const validationSchema = yup
@@ -102,7 +102,7 @@ const SMSTemplate = () => {
           reset();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // Update Mutation
@@ -119,7 +119,7 @@ const SMSTemplate = () => {
         reset();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   const formSubmitHandler = (data) => {
@@ -210,7 +210,7 @@ const SMSTemplate = () => {
                                 <option value={id} key={id}>
                                   {name}
                                 </option>
-                              )
+                              ),
                             )}
                           </select>
                           {errors && (
@@ -244,7 +244,7 @@ const SMSTemplate = () => {
                                 <option value={id} key={id}>
                                   {name}
                                 </option>
-                              )
+                              ),
                             )}
                           </select>
                           {errors && (
@@ -278,7 +278,7 @@ const SMSTemplate = () => {
                                 >
                                   {name},
                                 </span>
-                              )
+                              ),
                             )}
                           </div>
                           <textarea

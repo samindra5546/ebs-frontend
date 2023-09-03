@@ -117,7 +117,7 @@ const AutoIssuedTickets = () => {
       onError: (error) => {
         notifyError(error?.response?.data?.message);
       },
-    }
+    },
   );
 
   return (

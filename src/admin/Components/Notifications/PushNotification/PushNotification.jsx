@@ -37,7 +37,7 @@ const Notifications = () => {
       onError: (error) => {
         toast.error(error.response.data.message);
       },
-    }
+    },
   );
 
   // push notifications update mutation
@@ -51,7 +51,7 @@ const Notifications = () => {
         refetch();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   const pushNotificationUpdateHandler = (id) => {

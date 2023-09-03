@@ -27,7 +27,7 @@ const ReIssueInvoice = ({
     setAdjustmentFee(
       isNaN(newWebsitePrice() - data?.websitePrice)
         ? 0
-        : newWebsitePrice() - data?.websitePrice
+        : newWebsitePrice() - data?.websitePrice,
     );
   }, [newTicketPrice, data?.websitePrice]);
 
@@ -35,7 +35,7 @@ const ReIssueInvoice = ({
     setGrandTotal(
       isNaN(penalty + serviceCharge + adjustmentFee + othersCharge)
         ? 0
-        : penalty + serviceCharge + adjustmentFee + othersCharge
+        : penalty + serviceCharge + adjustmentFee + othersCharge,
     );
   }, [penalty, serviceCharge, adjustmentFee, othersCharge]);
 
@@ -55,7 +55,7 @@ const ReIssueInvoice = ({
           setModalShow(false);
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   const onSubmit = () => {
@@ -116,7 +116,7 @@ const ReIssueInvoice = ({
                   setBaseFare(
                     isNaN(parseInt(e.target.value))
                       ? 0
-                      : parseInt(e.target.value)
+                      : parseInt(e.target.value),
                   )
                 }
               />
@@ -131,7 +131,7 @@ const ReIssueInvoice = ({
                   setTax(
                     isNaN(parseInt(e.target.value))
                       ? 0
-                      : parseInt(e.target.value)
+                      : parseInt(e.target.value),
                   )
                 }
               />
@@ -164,7 +164,7 @@ const ReIssueInvoice = ({
                   setPenalty(
                     isNaN(parseInt(e.target.value))
                       ? 0
-                      : parseInt(e.target.value)
+                      : parseInt(e.target.value),
                   )
                 }
               />
@@ -183,7 +183,7 @@ const ReIssueInvoice = ({
                   setServiceCharge(
                     isNaN(parseInt(e.target.value))
                       ? 0
-                      : parseInt(e.target.value)
+                      : parseInt(e.target.value),
                   )
                 }
               />
@@ -210,7 +210,7 @@ const ReIssueInvoice = ({
                   setOthersCharge(
                     isNaN(parseInt(e.target.value))
                       ? 0
-                      : parseInt(e.target.value)
+                      : parseInt(e.target.value),
                   )
                 }
               />

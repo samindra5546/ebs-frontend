@@ -40,7 +40,7 @@ const Branch = () => {
       onError: (error) => {
         toast.error(error.response.data.message);
       },
-    }
+    },
   );
 
   //getting Organization
@@ -52,7 +52,7 @@ const Branch = () => {
       onError: (error) => {
         toast.error(error.response.data.message);
       },
-    }
+    },
   );
   //getting company
   const { data: { data: company = [] } = {} } = useQuery(
@@ -69,7 +69,7 @@ const Branch = () => {
           }
         }, 0);
       },
-    }
+    },
   );
 
   //branch create validation schema
@@ -122,7 +122,7 @@ const Branch = () => {
         setSingleBranch(null);
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
   // Branch update mutation
   const { mutate: branchUpdateMutate, isLoading: branchUpdateLoading } =
@@ -137,7 +137,7 @@ const Branch = () => {
           setBranchId("");
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // Module submit form

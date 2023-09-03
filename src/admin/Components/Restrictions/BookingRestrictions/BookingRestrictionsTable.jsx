@@ -55,7 +55,7 @@ const BookingRestrictionsTable = ({
                   <td>{restriction?.name}</td>
                   <td>
                     {moment(restriction?.validFrom).format(
-                      "DD-MM-YYYY - h:mm A"
+                      "DD-MM-YYYY - h:mm A",
                     )}
                   </td>
                   <td>

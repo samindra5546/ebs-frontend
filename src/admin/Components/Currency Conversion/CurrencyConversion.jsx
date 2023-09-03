@@ -37,7 +37,7 @@ const CurrencyConversion = () => {
           setPage((page) => page - 1);
         }
       },
-    }
+    },
   );
 
   //getting currencies for dropdown
@@ -56,7 +56,7 @@ const CurrencyConversion = () => {
         })
         .matches(
           /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/,
-          "Enter number in minimum decimal 2 digit and maximum 16 digit"
+          "Enter number in minimum decimal 2 digit and maximum 16 digit",
         ),
       fromCurrencyId: yup
         .mixed()
@@ -81,7 +81,7 @@ const CurrencyConversion = () => {
           refetch();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // currency conversion update mutation
@@ -100,7 +100,7 @@ const CurrencyConversion = () => {
         reset();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   // currency conversion submit form

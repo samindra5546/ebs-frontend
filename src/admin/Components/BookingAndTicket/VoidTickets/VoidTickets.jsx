@@ -129,7 +129,7 @@ const VoidTickets = () => {
       onError: (error) => {
         notifyError(error?.response?.data?.message);
       },
-    }
+    },
   );
 
   return (

@@ -23,5 +23,5 @@ root.render(
         </ThemeContext>
       </HelmetProvider>
     </QueryClientProvider>
-  </React.StrictMode>
+  </React.StrictMode>,
 );
