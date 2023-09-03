@@ -63,7 +63,7 @@ const ReactTreeView = ({ treeData = [], contextActions = [] }) => {
                     {title}
                   </Dropdown.Item>
                 );
-              }
+              },
             )}
           </Dropdown.Menu>
         </Dropdown>

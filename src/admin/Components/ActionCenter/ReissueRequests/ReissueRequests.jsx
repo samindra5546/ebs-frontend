@@ -29,7 +29,7 @@ const ReissueRequests = () => {
       onError: ({ response }) => {
         notifyError(response?.data?.message);
       },
-    }
+    },
   );
   return (
     <Fragment>

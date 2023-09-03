@@ -40,10 +40,8 @@ const CheapestFlight = () => {
     isLoading: getAllCheapestFlightsLoading,
     data: allCheapestFlightsData,
     refetch: refetchData,
-    isSuccess: allCheapestFlightsSuccess
+    isSuccess: allCheapestFlightsSuccess,
   } = useGetAllCheapestFlightsData(page, size, setPage);
-  
-  
 
   // Dropdowns
 
@@ -98,13 +96,19 @@ const CheapestFlight = () => {
       setUpdateMode(false);
       setDataForUpdate({});
     }
-    if(allCheapestFlightsSuccess){
-      if (page > 1 && page * size - size >= allCheapestFlightsData?.data?.totalRecords) {
+    if (allCheapestFlightsSuccess) {
+      if (
+        page > 1 &&
+        page * size - size >= allCheapestFlightsData?.data?.totalRecords
+      ) {
         setPage((page) => page - 1);
       }
     }
-  }, [addCheapestFlightSuccess , updateCheapestFlightSuccess, allCheapestFlightsData]);
-
+  }, [
+    addCheapestFlightSuccess,
+    updateCheapestFlightSuccess,
+    allCheapestFlightsData,
+  ]);
 
   // Reset Handlers
 

@@ -67,7 +67,7 @@ const RefundCreditNote = ({ invoiceData = {} }) => {
                   <td className="text-end td-pad-rig">
                     <p className="mb-0">
                       {invoiceData?.originalTicketPrice?.toLocaleString(
-                        "en-IN"
+                        "en-IN",
                       ) ?? 0}
                     </p>
                   </td>

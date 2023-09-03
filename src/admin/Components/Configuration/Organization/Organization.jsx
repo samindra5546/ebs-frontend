@@ -39,7 +39,7 @@ const Organization = () => {
       onError: (error) => {
         toast.error(error.response.data.message);
       },
-    }
+    },
   );
 
   //organization create schema
@@ -64,7 +64,7 @@ const Organization = () => {
         refetch();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   // organization update mutation
@@ -80,7 +80,7 @@ const Organization = () => {
         setOrganizationId(null);
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   // organization submit form

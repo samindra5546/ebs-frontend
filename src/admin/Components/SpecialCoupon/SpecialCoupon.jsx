@@ -40,7 +40,7 @@ const SpecialCoupon = () => {
       onError: (error) => {
         toast.error(error?.response?.data?.message);
       },
-    }
+    },
   );
 
   //.........getting Type data.........//
@@ -66,7 +66,7 @@ const SpecialCoupon = () => {
         .string()
         .matches(
           /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-          "Enter number in minimum decimal 2 digit and maximum 16 digit"
+          "Enter number in minimum decimal 2 digit and maximum 16 digit",
         ),
       validFrom: yup.string().trim().required("Valid From is required"),
       validTo: yup
@@ -82,7 +82,7 @@ const SpecialCoupon = () => {
             } else {
               return true;
             }
-          }
+          },
         )
         .required("Valid To is required"),
       maximumUseLimit: yup.number().typeError("Maximum use limit is required"),
@@ -99,7 +99,7 @@ const SpecialCoupon = () => {
         refetch();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
   // coupon update mutation
   const { mutate: couponUpdateMutate, isLoading: couponUpdateLoading } =
@@ -114,7 +114,7 @@ const SpecialCoupon = () => {
           setSpecialCouponId("");
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // coupon submit form
@@ -173,7 +173,7 @@ const SpecialCoupon = () => {
   };
 
   const nowDateTime = moment(
-    new Date().toLocaleString([], { timeZone: "Asia/Dhaka" })
+    new Date().toLocaleString([], { timeZone: "Asia/Dhaka" }),
   ).format("YYYY-MM-DDTHH:mm");
 
   const validFromDateTime = watch("validFrom");

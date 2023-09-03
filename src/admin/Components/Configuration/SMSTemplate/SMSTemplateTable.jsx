@@ -33,7 +33,7 @@ const SMSTemplateTable = ({
         refetch();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   const deleteHandler = (id) => {

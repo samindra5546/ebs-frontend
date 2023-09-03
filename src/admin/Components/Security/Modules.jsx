@@ -40,7 +40,7 @@ const Modules = () => {
       onError: (error) => {
         toast.error(error.response.data.message);
       },
-    }
+    },
   );
 
   //Module create schema
@@ -65,7 +65,7 @@ const Modules = () => {
         refetch();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
   // Module update mutation
   const { mutate: moduleUpdateMutate, isLoading: moduleUpdateLoading } =
@@ -81,7 +81,7 @@ const Modules = () => {
           setSingleModule(null);
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // Module submit form

@@ -38,7 +38,7 @@ const BannersTable = ({
           setBannerIdFromParent("");
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   const bannerDeleteHandler = (id) => {
@@ -60,7 +60,7 @@ const BannersTable = ({
         refetch();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   // on draggable handler

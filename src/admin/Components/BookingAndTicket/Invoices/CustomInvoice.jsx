@@ -24,7 +24,7 @@ const CustomInvoice = ({
           setModalShow(false);
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   const onSubmit = () => {
@@ -74,7 +74,7 @@ const CustomInvoice = ({
                   setOthersCharge(
                     isNaN(parseInt(e.target.value))
                       ? 0
-                      : parseInt(e.target.value)
+                      : parseInt(e.target.value),
                   )
                 }
               />

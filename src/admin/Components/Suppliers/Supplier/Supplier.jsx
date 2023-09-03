@@ -46,7 +46,7 @@ const Supplier = () => {
       onError: (error) => {
         notifyError(error?.response?.data?.message);
       },
-    }
+    },
   );
 
   //getting supplier type
@@ -58,7 +58,7 @@ const Supplier = () => {
       onError: (error) => {
         notifyError(error?.response?.data?.message);
       },
-    }
+    },
   );
 
   const isAggreator = supplierType
@@ -74,7 +74,7 @@ const Supplier = () => {
       onError: (error) => {
         toast.error(error.response.data.message);
       },
-    }
+    },
   );
 
   //supplier create validation schema
@@ -93,7 +93,7 @@ const Supplier = () => {
           refetch();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
   // supplier update mutation
   const { mutate: supplierUpdateMutate, isLoading: supplierUpdateLoading } =
@@ -108,7 +108,7 @@ const Supplier = () => {
           setSupplierId("");
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   const supplierSchema = yup
@@ -153,7 +153,7 @@ const Supplier = () => {
             ? schema
                 .required("Fees Type is required")
                 .oneOf(feesTypeData ?? [], "Choose a type")
-            : schema.notRequired()
+            : schema.notRequired(),
         ),
       feesValue: yup
         .string()
@@ -163,9 +163,9 @@ const Supplier = () => {
                 .required("Fees Value is required")
                 .matches(
                   /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-                  "Enter number in minimum decimal 2 digit and maximum 16 digit"
+                  "Enter number in minimum decimal 2 digit and maximum 16 digit",
                 )
-            : schema.notRequired()
+            : schema.notRequired(),
         ),
     })
     .required();
@@ -201,7 +201,7 @@ const Supplier = () => {
               currencyId: parseInt(data.currencyId),
               feesType: "",
               feesValue: 0,
-            }
+            },
       );
     } else {
       supplierCreateMutate(
@@ -211,7 +211,7 @@ const Supplier = () => {
               ...data,
               feesType: "",
               feesValue: 0,
-            }
+            },
       );
     }
   };

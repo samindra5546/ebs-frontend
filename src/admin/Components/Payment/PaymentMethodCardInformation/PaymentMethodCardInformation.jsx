@@ -39,7 +39,7 @@ const PaymentMethodCardInformation = () => {
       onError: ({ response }) => {
         toast.error(response?.data?.message);
       },
-    }
+    },
   );
 
   //getting payment Method Type data
@@ -55,7 +55,7 @@ const PaymentMethodCardInformation = () => {
     (payload) =>
       globalAxiosInstance.post(
         "/api/PaymentMethodCardInformation/Add",
-        payload
+        payload,
       ),
     {
       onSuccess: (response) => {
@@ -64,7 +64,7 @@ const PaymentMethodCardInformation = () => {
         reset();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   // Update Mutation
@@ -75,7 +75,7 @@ const PaymentMethodCardInformation = () => {
     (payload) =>
       globalAxiosInstance.put(
         "/api/PaymentMethodCardInformation/Update",
-        payload
+        payload,
       ),
     {
       onSuccess: ({ data }) => {
@@ -85,13 +85,13 @@ const PaymentMethodCardInformation = () => {
         reset();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   // payment method card info validation schema
   //paymentMethodType
   let paymentMethodType = paymentMethodTypeData?.map(
-    (item = {}) => `${item?.id}`
+    (item = {}) => `${item?.id}`,
   );
   const paymentMethodCardInfoSchema = yup
     .object()
@@ -108,7 +108,7 @@ const PaymentMethodCardInformation = () => {
         })
         .matches(
           /^(?!0\d)\d{1,3}$/,
-          "Maximum number limit 3 digit and no decimal number"
+          "Maximum number limit 3 digit and no decimal number",
         )
         .required("Channel number required"),
     })
@@ -233,7 +233,7 @@ const PaymentMethodCardInformation = () => {
                                 <option value={id} key={id}>
                                   {name}
                                 </option>
-                              )
+                              ),
                             )}
                           </select>
                           {errors && (

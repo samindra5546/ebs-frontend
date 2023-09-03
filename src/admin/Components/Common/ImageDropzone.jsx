@@ -38,30 +38,7 @@ const ImageDropzone = ({
                 })}
               >
                 <input {...getInputProps()} />
-                {!!value ? (
-                  <div className="dropzone__preview ">
-                    <img
-                      src={
-                        typeof value === "string"
-                          ? value
-                          : URL.createObjectURL(value)
-                      }
-                      alt=""
-                      style={{
-                        aspectRatio: aspectRatioInfo,
-                        width: imageWidth,
-                        height: imageHeight,
-                        objectFit: "contain",
-                      }}
-                    />
-                    <button
-                      className="dropzone__preview__remove"
-                      onClick={() => onChange(null)}
-                    >
-                      <i className="material-icons">close</i>
-                    </button>
-                  </div>
-                ) : (
+                {!value ? (
                   <div className="dropzone__selector">
                     <p className="text-primary ">
                       Drag and drop your image here...
@@ -82,6 +59,29 @@ const ImageDropzone = ({
                       className="btn btn-primary mt-2 choose-image-dzone-btn"
                     >
                       Choose image
+                    </button>
+                  </div>
+                ) : (
+                  <div className="dropzone__preview ">
+                    <img
+                      src={
+                        typeof value === "string"
+                          ? value
+                          : URL.createObjectURL(value)
+                      }
+                      alt=""
+                      style={{
+                        aspectRatio: aspectRatioInfo,
+                        width: imageWidth,
+                        height: imageHeight,
+                        objectFit: "contain",
+                      }}
+                    />
+                    <button
+                      className="dropzone__preview__remove"
+                      onClick={() => onChange(null)}
+                    >
+                      <i className="material-icons">close</i>
                     </button>
                   </div>
                 )}

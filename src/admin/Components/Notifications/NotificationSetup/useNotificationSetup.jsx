@@ -10,7 +10,10 @@ const useNotificationSetup = () => {
 
       case "EMAIL":
         return state.map((notification) => {
-          if (notification.notificationAreaId === action.payload.notificationAreaId) {
+          if (
+            notification.notificationAreaId ===
+            action.payload.notificationAreaId
+          ) {
             return {
               ...notification,
               isEmailSend: action.payload.status,
@@ -22,7 +25,10 @@ const useNotificationSetup = () => {
 
       case "SMS":
         return state.map((notification) => {
-          if (notification.notificationAreaId === action.payload.notificationAreaId) {
+          if (
+            notification.notificationAreaId ===
+            action.payload.notificationAreaId
+          ) {
             return {
               ...notification,
               isSmsSend: action.payload.status,
@@ -39,7 +45,7 @@ const useNotificationSetup = () => {
 
   const [notifications, dispatch] = useReducer(
     notificationReducer,
-    initialNotifications
+    initialNotifications,
   );
 
   return {

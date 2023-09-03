@@ -8,7 +8,7 @@ const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
   const renderHeader = useCallback(
     (
       { headerClasses = "text-capitalize", headerName = "", field = "" },
-      index
+      index,
     ) => (
       <th
         key={`table-header-cell-for-${field}-${index}`}
@@ -18,7 +18,7 @@ const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
         {headerName || convertToTitleCase(field)}
       </th>
     ),
-    [columns]
+    [columns],
   );
 
   const renderColumn = useCallback(
@@ -29,7 +29,7 @@ const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
         renderCell = ({ value = "" }) => <Fragment>{value}</Fragment>,
       },
       index,
-      item
+      item,
     ) => {
       return (
         <td
@@ -44,7 +44,7 @@ const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
         </td>
       );
     },
-    [data]
+    [data],
   );
 
   const tableBody = useMemo(
@@ -61,7 +61,7 @@ const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
         )}
       </tbody>
     ),
-    [data, columns]
+    [data, columns],
   );
 
   return (

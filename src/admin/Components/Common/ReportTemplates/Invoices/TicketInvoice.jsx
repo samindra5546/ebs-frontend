@@ -136,7 +136,7 @@ const TicketInvoice = ({ invoiceData = {} }) => {
                       {invoiceData?.passengersInfo
                         ?.reduce(
                           (acc, passenger) => acc + passenger?.totalAmount,
-                          0
+                          0,
                         )
                         ?.toLocaleString("en-IN") ?? 0}
                     </p>
@@ -152,7 +152,7 @@ const TicketInvoice = ({ invoiceData = {} }) => {
                     <td colSpan={1}>
                       <p className="m-0 text-center">
                         {invoiceData?.insuranceAmount?.toLocaleString(
-                          "en-IN"
+                          "en-IN",
                         ) ?? 0}
                       </p>
                     </td>
@@ -213,7 +213,7 @@ const TicketInvoice = ({ invoiceData = {} }) => {
                     <td colSpan={1}>
                       <p className="m-0 text-center">
                         {invoiceData?.specialCouponAmount?.toLocaleString(
-                          "en-IN"
+                          "en-IN",
                         ) ?? 0}
                       </p>
                     </td>

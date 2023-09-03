@@ -27,7 +27,7 @@ const EmailTemplateTable = ({
   const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
     () =>
       globalAxiosInstance.delete(
-        `/api/EmailTemplate/Delete/${emailTemplateId}`
+        `/api/EmailTemplate/Delete/${emailTemplateId}`,
       ),
     {
       onSuccess: () => {
@@ -35,7 +35,7 @@ const EmailTemplateTable = ({
         refetch();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   const deleteHandler = (id) => {

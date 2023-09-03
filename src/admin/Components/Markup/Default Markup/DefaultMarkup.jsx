@@ -24,7 +24,7 @@ const DefaultMarkup = () => {
     [`/api/Supplier/DropdownForSuppliers`],
     {
       cacheTime: 0,
-    }
+    },
   );
 
   //getting all dfault mark up data
@@ -48,7 +48,7 @@ const DefaultMarkup = () => {
       onError: (error) => {
         toast.error(error?.response?.data?.message);
       },
-    }
+    },
   );
 
   //.........getting Type data.........//data?.discountType
@@ -70,7 +70,7 @@ const DefaultMarkup = () => {
         .string()
         .matches(
           /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-          "Enter number in maximum 6 digit and maximum decimal 2 digit"
+          "Enter number in maximum 6 digit and maximum decimal 2 digit",
         ),
       discountType: yup
         .mixed()
@@ -80,7 +80,7 @@ const DefaultMarkup = () => {
         .string()
         .matches(
           /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-          "Enter number in minimum decimal 2 digit and maximum 16 digit"
+          "Enter number in minimum decimal 2 digit and maximum 16 digit",
         ),
       supplierId: yup
         .mixed()
@@ -102,7 +102,7 @@ const DefaultMarkup = () => {
           setSingleMarkUp(null);
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // mark up update mutation
@@ -119,7 +119,7 @@ const DefaultMarkup = () => {
         setMarkUpId("");
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   const setFormValues = (data) => {

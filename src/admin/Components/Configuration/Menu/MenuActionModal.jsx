@@ -77,7 +77,7 @@ const MenuActionModal = ({
         handleClose();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   // update menu mutation
@@ -93,7 +93,7 @@ const MenuActionModal = ({
           handleClose();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // menu delete mutation
@@ -109,7 +109,7 @@ const MenuActionModal = ({
           handleClose();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   const handleFormSubmit = (data) => {

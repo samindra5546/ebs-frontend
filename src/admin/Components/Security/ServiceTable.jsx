@@ -35,7 +35,7 @@ const ServiceTable = ({
           setServiceIdFromParent("");
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
   const serviceDeleteHandler = (id) => {
     if (id) {
@@ -93,7 +93,7 @@ const ServiceTable = ({
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {Boolean(
-                          serviceDeleteLoading && serviceId === service_id
+                          serviceDeleteLoading && serviceId === service_id,
                         ) ? (
                           <Loader roleDeleteLoading />
                         ) : (

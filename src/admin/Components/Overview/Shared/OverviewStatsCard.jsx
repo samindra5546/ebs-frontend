@@ -19,7 +19,7 @@ const OverviewStatsCard = ({
     ],
     {
       enabled: !!apiEndpoint,
-    }
+    },
   );
 
   return (

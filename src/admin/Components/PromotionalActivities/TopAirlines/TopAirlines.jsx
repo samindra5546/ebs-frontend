@@ -38,7 +38,7 @@ const TopAirlines = () => {
           refetch();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   //update top airlines
@@ -53,7 +53,7 @@ const TopAirlines = () => {
           reset();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // airline array data for validation
@@ -74,7 +74,7 @@ const TopAirlines = () => {
         .test(
           "fileDimension",
           "Image should be width 240px and height 88px",
-          async (value) => await imageDimensionChecker(240, 88, value)
+          async (value) => await imageDimensionChecker(240, 88, value),
         )
         .required("Image is required"),
     })
@@ -98,7 +98,7 @@ const TopAirlines = () => {
             .test(
               "fileDimension",
               "Image should be width 240px and height 88px",
-              async (value) => await imageDimensionChecker(240, 88, value)
+              async (value) => await imageDimensionChecker(240, 88, value),
             )
             .required("Image is required");
         } else {
@@ -122,7 +122,7 @@ const TopAirlines = () => {
   } = useForm({
     mode: "all",
     resolver: yupResolver(
-      topAirlineUpdate?.id ? topAirlines_update_schema : topAirlines_schema
+      topAirlineUpdate?.id ? topAirlines_update_schema : topAirlines_schema,
     ),
     defaultValues: {
       image: undefined,

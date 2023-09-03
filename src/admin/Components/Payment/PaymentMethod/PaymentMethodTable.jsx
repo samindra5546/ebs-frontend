@@ -35,7 +35,7 @@ const PaymentMethodTable = ({
   } = useMutation(
     () =>
       globalAxiosInstance.delete(
-        `/api/PaymentMethod/Delete/${paymentMethodId}`
+        `/api/PaymentMethod/Delete/${paymentMethodId}`,
       ),
 
     {
@@ -48,7 +48,7 @@ const PaymentMethodTable = ({
         setPaymentMethodIdfromParent("");
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
   const paymentMethodDeleteHandler = (id) => {
     if (id) {
@@ -70,7 +70,7 @@ const PaymentMethodTable = ({
         refetch();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   // on draggable handler
@@ -80,10 +80,10 @@ const PaymentMethodTable = ({
     }
 
     const targetIndex = allPaymentMethods?.data?.findIndex(
-      (e) => e.id === over?.id
+      (e) => e.id === over?.id,
     );
     const activeIndex = allPaymentMethods?.data?.findIndex(
-      (e) => e.id === active?.id
+      (e) => e.id === active?.id,
     );
 
     const payload = {

@@ -38,7 +38,7 @@ const BranchTable = ({
           setBranchIdFromParent("");
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
   const branchDeleteHandler = (id) => {
     if (id) {
@@ -125,7 +125,7 @@ const BranchTable = ({
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {Boolean(
-                          branchDeleteLoading && branchId === branch_id
+                          branchDeleteLoading && branchId === branch_id,
                         ) ? (
                           <Loader branchDeleteLoading />
                         ) : (

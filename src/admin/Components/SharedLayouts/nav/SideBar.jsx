@@ -22,7 +22,7 @@ const SideBar = () => {
       const isShow = currPos.y > prevPos.y;
       if (isShow !== hideOnScroll) setHideOnScroll(isShow);
     },
-    [hideOnScroll]
+    [hideOnScroll],
   );
 
   /// Path

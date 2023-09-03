@@ -20,7 +20,7 @@ const GenerateInvoice = ({ modalShow, setModalShow, refetchAllInvoices }) => {
       onError: (err) => {
         notifyError(err?.response?.data?.message);
       },
-    }
+    },
   );
   const { data: { data: refundInvoice = {} } = {} } = useQuery(
     [`/api/AllTicket/GetInvoiceInfoForCancel/${bookingId}`],
@@ -29,7 +29,7 @@ const GenerateInvoice = ({ modalShow, setModalShow, refetchAllInvoices }) => {
       onError: (err) => {
         notifyError(err?.response?.data?.message);
       },
-    }
+    },
   );
 
   const onSubmit = (data) => {

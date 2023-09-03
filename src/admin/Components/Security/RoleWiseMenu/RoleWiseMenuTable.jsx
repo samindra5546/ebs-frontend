@@ -15,7 +15,7 @@ const RoleWiseMenuTable = ({
 }) => {
   const queryClient = useQueryClient();
   const remainMenuList = menus?.filter(
-    (menu) => menu.isAdd || menu.isUpdate || menu.isView || menu.isDelete
+    (menu) => menu.isAdd || menu.isUpdate || menu.isView || menu.isDelete,
   );
 
   // menu permission create mutation
@@ -31,7 +31,7 @@ const RoleWiseMenuTable = ({
         refetch();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   return (
@@ -70,7 +70,7 @@ const RoleWiseMenuTable = ({
             menus?.map(
               (
                 { menuName, isAdd, isUpdate, isView, isDelete, menuId },
-                idx
+                idx,
               ) => (
                 <tr key={idx}>
                   <th className="text-center">{idx + 1}</th>
@@ -133,7 +133,7 @@ const RoleWiseMenuTable = ({
                     />
                   </td> */}
                 </tr>
-              )
+              ),
             )
           )}
         </tbody>

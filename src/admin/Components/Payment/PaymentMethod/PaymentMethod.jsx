@@ -51,7 +51,7 @@ const PaymentMethod = () => {
         })
         .matches(
           /^(?!0\d)\d{1,3}$/,
-          "Maximum number limit 3 digit and no decimal number"
+          "Maximum number limit 3 digit and no decimal number",
         )
         .required("Channel number required"),
       isCard: yup.string().trim().required("Is Card is required"),
@@ -63,7 +63,7 @@ const PaymentMethod = () => {
         .test(
           "fileDimension",
           "Logo should be width 40px and height 40px",
-          async (value) => await imageDimensionChecker(40, 40, value)
+          async (value) => await imageDimensionChecker(40, 40, value),
         )
         .required("Logo is required"),
     })
@@ -83,7 +83,7 @@ const PaymentMethod = () => {
         })
         .matches(
           /^(?!0\d)\d{1,3}$/,
-          "Maximum number limit 3 digit and no decimal number"
+          "Maximum number limit 3 digit and no decimal number",
         )
         .required("Channel number required"),
       isCard: yup.string().trim().required("Is Card is required"),
@@ -97,7 +97,7 @@ const PaymentMethod = () => {
             .test(
               "fileDimension",
               "Logo should be width 40px and height 40px",
-              async (value) => await imageDimensionChecker(40, 40, value)
+              async (value) => await imageDimensionChecker(40, 40, value),
             )
             .required("Image is required");
         } else {
@@ -120,7 +120,7 @@ const PaymentMethod = () => {
         refetch();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   // payment method update mutation
@@ -138,7 +138,7 @@ const PaymentMethod = () => {
         setPaymentMethodId("");
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   // payment method submit form
@@ -154,7 +154,7 @@ const PaymentMethod = () => {
   } = useForm({
     mode: "all",
     resolver: yupResolver(
-      paymentMethodId ? paymentMethodUpdateSchema : paymentMethodCreateSchema
+      paymentMethodId ? paymentMethodUpdateSchema : paymentMethodCreateSchema,
     ),
     defaultValues: {
       logo: undefined,

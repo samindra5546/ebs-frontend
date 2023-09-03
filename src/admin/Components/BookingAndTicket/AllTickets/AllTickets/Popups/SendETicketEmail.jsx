@@ -71,7 +71,7 @@ const SendETicketEmail = ({
         console.log(response);
       },
       onSettled: () => setIsMailSending(false),
-    }
+    },
   );
 
   const handleEmailSend = async (data) => {
@@ -84,7 +84,7 @@ const SendETicketEmail = ({
     emailEticketMutation(
       toFormData(data, {
         separator: "bracket",
-      })
+      }),
     );
   };
 

@@ -24,7 +24,7 @@ const RefundInvoice = ({
     setGrandTotal(
       isNaN(ticketPrice - penalty - serviceCharge - othersCharge)
         ? 0
-        : ticketPrice - penalty - serviceCharge - othersCharge
+        : ticketPrice - penalty - serviceCharge - othersCharge,
     );
   }, [penalty, serviceCharge, ticketPrice, othersCharge]);
 
@@ -40,7 +40,7 @@ const RefundInvoice = ({
           setModalShow(false);
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   const onSubmit = () => {
@@ -88,7 +88,7 @@ const RefundInvoice = ({
                   setPenalty(
                     isNaN(parseInt(e.target.value))
                       ? 0
-                      : parseInt(e.target.value)
+                      : parseInt(e.target.value),
                   )
                 }
               />
@@ -108,7 +108,7 @@ const RefundInvoice = ({
                   setServiceCharge(
                     isNaN(parseInt(e.target.value))
                       ? 0
-                      : parseInt(e.target.value)
+                      : parseInt(e.target.value),
                   )
                 }
               />
@@ -135,7 +135,7 @@ const RefundInvoice = ({
                   setOthersCharge(
                     isNaN(parseInt(e.target.value))
                       ? 0
-                      : parseInt(e.target.value)
+                      : parseInt(e.target.value),
                   )
                 }
               />

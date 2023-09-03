@@ -68,7 +68,7 @@ const SendInvoiceEmail = ({
         console.log(response);
       },
       onSettled: () => setIsMailSending(false),
-    }
+    },
   );
 
   const handleEmailSend = async (data) => {
@@ -81,7 +81,7 @@ const SendInvoiceEmail = ({
     emailEticketMutation(
       toFormData(data, {
         separator: "bracket",
-      })
+      }),
     );
   };
 

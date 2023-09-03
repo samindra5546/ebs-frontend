@@ -54,7 +54,7 @@ const CHART_DATA_TYPES = ["Flights", "Hotels", "Tours", "Others"];
 const SalesConversion = () => {
   const [selectedOption, setSelectedOption] = useState(0);
   const [filterDateFrom, setFilterDateFrom] = useState(
-    moment().format("YYYY-MM-DD")
+    moment().format("YYYY-MM-DD"),
   );
 
   return (

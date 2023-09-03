@@ -28,7 +28,7 @@ const DownloadETicket = ({
 
     await exportPdfAndSaveAsync(
       printRef,
-      `E-Ticket of Booking ID ${ticketData?.bookingId}`
+      `E-Ticket of Booking ID ${ticketData?.bookingId}`,
     );
 
     setIsDownloading(false);

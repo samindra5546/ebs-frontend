@@ -29,7 +29,7 @@ const FailedPayments = () => {
       onError: ({ response }) => {
         notifyError(response?.data?.message);
       },
-    }
+    },
   );
   return (
     <Fragment>

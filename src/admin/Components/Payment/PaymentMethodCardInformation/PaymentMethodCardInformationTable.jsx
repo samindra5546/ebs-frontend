@@ -28,7 +28,7 @@ const PaymentMethodCardInformationTable = ({
   const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
     () =>
       globalAxiosInstance.delete(
-        `/api/PaymentMethodCardInformation/Delete/${paymentMethodCardInfoId}`
+        `/api/PaymentMethodCardInformation/Delete/${paymentMethodCardInfoId}`,
       ),
     {
       onSuccess: () => {
@@ -37,13 +37,13 @@ const PaymentMethodCardInformationTable = ({
         setPaymentMethodCardInfoId("");
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
   // PaymentMethodCardInformation default mutation
   const { mutate: defaultMutate, isLoading: defaultLoading } = useMutation(
     () =>
       globalAxiosInstance.put(
-        `/api/PaymentMethodCardInformation/updateIsDefaultProperty?id=${paymentMethodCardInfoId}`
+        `/api/PaymentMethodCardInformation/updateIsDefaultProperty?id=${paymentMethodCardInfoId}`,
       ),
     {
       onSuccess: () => {
@@ -52,7 +52,7 @@ const PaymentMethodCardInformationTable = ({
         setPaymentMethodCardInfoId("");
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   const deleteHandler = (id) => {
@@ -161,7 +161,7 @@ const PaymentMethodCardInformationTable = ({
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {Boolean(
-                          deleteLoading && paymentMethodCardInfoId === id
+                          deleteLoading && paymentMethodCardInfoId === id,
                         ) ? (
                           <Loader deleteLoading />
                         ) : (

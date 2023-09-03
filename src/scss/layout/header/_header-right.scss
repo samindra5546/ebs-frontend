@@ -353,7 +353,9 @@
     transform: scale(0.01);
     transform-origin: center top;
     opacity: 0;
-    transition: transform 0.3s ease, opacity 0.3s ease,
+    transition:
+      transform 0.3s ease,
+      opacity 0.3s ease,
       box-shadow 0.3s ease 0.15s;
     a {
       &:hover,

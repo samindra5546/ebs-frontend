@@ -30,7 +30,7 @@ const DefaultSupplierCommissionTable = ({
   } = useMutation(
     () =>
       globalAxiosInstance.delete(
-        `/api/DefaultSupplierCommission/Delete/${supplierCommissionId}`
+        `/api/DefaultSupplierCommission/Delete/${supplierCommissionId}`,
       ),
 
     {
@@ -43,7 +43,7 @@ const DefaultSupplierCommissionTable = ({
         setSupplierCommissionIdFromParent("");
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
   const supplierDeleteHandler = (id) => {
     if (id) {
@@ -106,7 +106,7 @@ const DefaultSupplierCommissionTable = ({
                         </button>
                         {Boolean(
                           supplierDeleteLoading &&
-                            supplierCommissionId === supplier_id
+                            supplierCommissionId === supplier_id,
                         ) ? (
                           <Loader supplierDeleteLoading />
                         ) : (

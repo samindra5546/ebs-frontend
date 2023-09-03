@@ -33,7 +33,7 @@ const Banner = () => {
         refetch();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   //update  Banner
@@ -48,7 +48,7 @@ const Banner = () => {
           reset();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   //banner create schema
@@ -58,7 +58,7 @@ const Banner = () => {
         .string()
         .matches(
           /^[a-zA-Z\s]+$/,
-          "Banner name must contain only letters and spaces"
+          "Banner name must contain only letters and spaces",
         )
         .required("This field is required"),
       action: yup
@@ -73,7 +73,7 @@ const Banner = () => {
         .test(
           "fileDimension",
           "Image should be width 662px and height 200px",
-          async (value) => await imageDimensionChecker(662, 200, value)
+          async (value) => await imageDimensionChecker(662, 200, value),
         )
         .required("Image is required"),
     })
@@ -97,7 +97,7 @@ const Banner = () => {
             .test(
               "fileDimension",
               "Image should be width 662px and height 200px",
-              async (value) => await imageDimensionChecker(662, 200, value)
+              async (value) => await imageDimensionChecker(662, 200, value),
             )
             .required("Image is required");
         } else {

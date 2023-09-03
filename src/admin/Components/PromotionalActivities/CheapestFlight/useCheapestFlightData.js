@@ -1,15 +1,17 @@
-import { useQuery, useMutation } from "@tanstack/react-query"
+import { useQuery, useMutation } from "@tanstack/react-query";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler"; 
+import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 
-export const useGetAllCheapestFlightsData = (pageNumber = 1, pageSize = 10)=> {
-  return useQuery([`/api/CheapestFlight/GetAll?PageNumber=${pageNumber}&PageSize=${pageSize}`,]);
-}
+export const useGetAllCheapestFlightsData = (pageNumber = 1, pageSize = 10) => {
+  return useQuery([
+    `/api/CheapestFlight/GetAll?PageNumber=${pageNumber}&PageSize=${pageSize}`,
+  ]);
+};
 
 export const useSingleCheapestFlightData = (id = 1) => {
-  return useQuery([`/api/CheapestFlight/Get/${id}`,]);
-}
+  return useQuery([`/api/CheapestFlight/Get/${id}`]);
+};
 
 export const useAddCheapestFlightData = () => {
   return useMutation(
@@ -19,9 +21,9 @@ export const useAddCheapestFlightData = () => {
         notifySuccess(response.data.message);
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
-}
+};
 
 export const useDeleteCheapestFlightData = () => {
   return useMutation(
@@ -31,9 +33,9 @@ export const useDeleteCheapestFlightData = () => {
         notifySuccess(response.data.message);
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
-}
+};
 
 export const useUpdateCheapestFlightData = () => {
   return useMutation(
@@ -43,6 +45,6 @@ export const useUpdateCheapestFlightData = () => {
         notifySuccess(response.data.message);
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
-}
+};

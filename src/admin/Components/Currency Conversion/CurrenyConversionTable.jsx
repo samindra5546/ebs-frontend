@@ -31,7 +31,7 @@ const CurrenyConversionTable = ({
   } = useMutation(
     (payload) =>
       globalAxiosInstance.delete(
-        `/api/CurrencyConversion/Delete/${currencyConId}`
+        `/api/CurrencyConversion/Delete/${currencyConId}`,
       ),
     {
       enabled: !!currencyConId,
@@ -43,7 +43,7 @@ const CurrenyConversionTable = ({
         setCurrencyConId("");
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   const currencyConvDeleteHandler = (id) => {
@@ -105,7 +105,7 @@ const CurrenyConversionTable = ({
                             <i className="fas fa-pencil-alt"></i>
                           </button>
                           {Boolean(
-                            currencyConvDeleteLoading && currencyConId === id
+                            currencyConvDeleteLoading && currencyConId === id,
                           ) ? (
                             <Loader />
                           ) : (

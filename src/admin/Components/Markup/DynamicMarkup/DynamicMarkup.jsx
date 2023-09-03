@@ -34,7 +34,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .when("airlineFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Airlines are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   originAirportFlag: yup
     .string()
@@ -45,7 +45,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .when("originAirportFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Origin airports are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   destinationAirportFlag: yup
     .string()
@@ -56,7 +56,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .when("destinationAirportFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Destination airports are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   originCityFlag: yup
     .string()
@@ -67,7 +67,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .when("originCityFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Origin Cities are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   destinationCityFlag: yup
     .string()
@@ -78,7 +78,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .when("destinationCityFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Destination Cities are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   originCountryFlag: yup
     .string()
@@ -89,7 +89,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .when("originCountryFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Origin Countries are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   destinationCountryFlag: yup
     .string()
@@ -100,7 +100,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .when("destinationCountryFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Destination Countries are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   markupType: yup.string().oneOf(["F", "P"], "Markup type is required"),
   // markupValue: yup.number().typeError("Markup Value is required"),
@@ -108,7 +108,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .string()
     .matches(
       /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-      "Enter number in minimum decimal 2 digit and maximum 16 digit"
+      "Enter number in minimum decimal 2 digit and maximum 16 digit",
     ),
   discountType: yup.string().oneOf(["F", "P"], "Discount type is required"),
   // discountValue: yup.number().typeError("Discount Value is required"),
@@ -116,7 +116,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .string()
     .matches(
       /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-      "Enter number in minimum decimal 2 digit and maximum 16 digit"
+      "Enter number in minimum decimal 2 digit and maximum 16 digit",
     ),
   validFrom: yup
     .date()
@@ -129,7 +129,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .when("validFrom", (value, schema) =>
       value[0] instanceof Date && !isNaN(value[0])
         ? schema.min(value[0], "Valid to must be greater than valid from")
-        : schema
+        : schema,
     ),
   isActive: yup.boolean().required("isActive is required"),
   remarks: yup.string(),
@@ -176,14 +176,14 @@ const DynamicMarkup = () => {
           setPage((page) => page - 1);
         }
       },
-    }
+    },
   );
 
   const { data: { data: dynamicMarkupForUpdate = {} } = {} } = useQuery(
     [`/api/DynamicMarkup/Get/${markupForUpdateId}`],
     {
       enabled: !!markupForUpdateId,
-    }
+    },
   );
 
   const setFormValues = () => {
@@ -248,7 +248,7 @@ const DynamicMarkup = () => {
           handleReset();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   const { mutate: markupUpdate, isLoading: markupUpdateLoading } = useMutation(
@@ -260,7 +260,7 @@ const DynamicMarkup = () => {
         handleReset();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   const handleFormSubmit = (data) => {

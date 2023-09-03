@@ -28,7 +28,7 @@ const PaymentMethodTypeTable = ({
     useMutation(
       (payload) =>
         globalAxiosInstance.delete(
-          `/api/PaymentMethodType/Delete?PamentMethodTypeId=${PamentMethodTypeId}`
+          `/api/PaymentMethodType/Delete?PamentMethodTypeId=${PamentMethodTypeId}`,
         ),
 
       {
@@ -42,7 +42,7 @@ const PaymentMethodTypeTable = ({
           }
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
   const paymentDeleteHandler = (id) => {
     // eslint-disable-next-line no-restricted-globals
@@ -103,7 +103,8 @@ const PaymentMethodTypeTable = ({
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {Boolean(
-                          paymentDeleteLoading && PamentMethodTypeId === role_id
+                          paymentDeleteLoading &&
+                            PamentMethodTypeId === role_id,
                         ) ? (
                           <Loader roleDeleteLoading />
                         ) : (
@@ -119,7 +120,7 @@ const PaymentMethodTypeTable = ({
                       </div>
                     </td>
                   </tr>
-                )
+                ),
               )
             )}
           </tbody>

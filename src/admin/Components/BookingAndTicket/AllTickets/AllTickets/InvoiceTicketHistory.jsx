@@ -8,7 +8,7 @@ const InvoiceTicketHistory = ({ bookingId = "" }) => {
   ]);
 
   const orderedTicketHistory = ticketHistory.sort(
-    (a, b) => b.ticketSlNo - a.ticketSlNo
+    (a, b) => b.ticketSlNo - a.ticketSlNo,
   );
 
   return (

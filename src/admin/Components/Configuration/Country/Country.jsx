@@ -38,7 +38,7 @@ const Country = () => {
       onError: ({ response }) => {
         toast.error(response?.data?.message);
       },
-    }
+    },
   );
 
   // Add Mutation
@@ -52,7 +52,7 @@ const Country = () => {
           reset();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // Update Mutation
@@ -67,7 +67,7 @@ const Country = () => {
           reset();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // Country validation schema
@@ -79,7 +79,7 @@ const Country = () => {
         .max(200, "Country Name should not be more than 200 characters")
         .matches(
           /^[a-zA-Z\s]+$/,
-          "Country Name should not contain special characters or numbers"
+          "Country Name should not contain special characters or numbers",
         ),
     })
     .required();

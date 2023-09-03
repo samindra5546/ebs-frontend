@@ -120,7 +120,7 @@ const RefundedTickets = () => {
       onError: (error) => {
         notifyError(error?.response?.data?.message);
       },
-    }
+    },
   );
 
   return (

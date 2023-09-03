@@ -3,7 +3,7 @@ import { Controller } from "react-hook-form";
 
 const TripDetailsRemarksStatus = ({ control }) => {
   const nowDateTime = moment(
-    new Date().toLocaleString([], { timeZone: "Asia/Dhaka" })
+    new Date().toLocaleString([], { timeZone: "Asia/Dhaka" }),
   ).format("YYYY-MM-DDTHH:mm");
   return (
     <div className="row">

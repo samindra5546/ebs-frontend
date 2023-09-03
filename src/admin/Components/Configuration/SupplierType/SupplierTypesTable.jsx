@@ -37,7 +37,7 @@ const SupplierTypeTable = ({
         setSupplierTypeIdFromParent("");
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   const deleteHandler = (id) => {

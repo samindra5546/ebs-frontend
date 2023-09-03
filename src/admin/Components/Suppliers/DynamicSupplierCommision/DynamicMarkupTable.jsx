@@ -55,12 +55,12 @@ const DynamicSupplierCommisionTable = ({
                   <td>{supplierCommission?.name}</td>
                   <td>
                     {moment(supplierCommission?.validFrom).format(
-                      "DD-MM-YYYY - h:mm A"
+                      "DD-MM-YYYY - h:mm A",
                     )}
                   </td>
                   <td>
                     {moment(supplierCommission?.validTo).format(
-                      "DD-MM-YYYY - h:mm A"
+                      "DD-MM-YYYY - h:mm A",
                     )}
                   </td>
                   <td>

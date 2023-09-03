@@ -13,7 +13,7 @@ const TableLoaderSkeleton = ({ rowCount = 10 }) => {
         ))}
       </tbody>
     ),
-    [rowCount]
+    [rowCount],
   );
 
   return tablePlaceholder;

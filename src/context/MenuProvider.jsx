@@ -56,7 +56,7 @@ const MenuProvider = ({ children }) => {
         }
       },
       refetchOnMount: true,
-    }
+    },
   );
 
   // get services data by module id
@@ -73,7 +73,7 @@ const MenuProvider = ({ children }) => {
           handleServiceIdChange(service?.data[0]?.id);
         }
       },
-    }
+    },
   );
 
   const { data: { data: menuData = [] } = {} } = useQuery(
@@ -89,7 +89,7 @@ const MenuProvider = ({ children }) => {
           handleActiveSubmenuChange("");
         }
       },
-    }
+    },
   );
 
   const menuContextValues = {

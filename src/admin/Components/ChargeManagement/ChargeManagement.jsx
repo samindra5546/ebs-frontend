@@ -27,7 +27,7 @@ const ChargeManagement = () => {
         .string()
         .matches(
           /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-          "Enter number in minimum decimal 2 digit and maximum 16 digit"
+          "Enter number in minimum decimal 2 digit and maximum 16 digit",
         )
         .test(
           "isPercentage",
@@ -37,7 +37,7 @@ const ChargeManagement = () => {
               return value > 0 && value <= 100;
             }
             return true;
-          }
+          },
         ),
       cancelledFeesType: yup
         .mixed()
@@ -47,7 +47,7 @@ const ChargeManagement = () => {
         .string()
         .matches(
           /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-          "Enter number in minimum decimal 2 digit and maximum 16 digit"
+          "Enter number in minimum decimal 2 digit and maximum 16 digit",
         )
         .test(
           "isPercentage",
@@ -57,7 +57,7 @@ const ChargeManagement = () => {
               return value > 0 && value <= 100;
             }
             return true;
-          }
+          },
         ),
       reissueFeesType: yup
         .mixed()
@@ -67,7 +67,7 @@ const ChargeManagement = () => {
         .string()
         .matches(
           /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-          "Enter number in minimum decimal 2 digit and maximum 16 digit"
+          "Enter number in minimum decimal 2 digit and maximum 16 digit",
         )
         .test(
           "isPercentage",
@@ -77,7 +77,7 @@ const ChargeManagement = () => {
               return value > 0 && value <= 100;
             }
             return true;
-          }
+          },
         ),
       aitFeesType: yup
         .mixed()
@@ -87,7 +87,7 @@ const ChargeManagement = () => {
         .string()
         .matches(
           /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-          "Enter number in minimum decimal 2 digit and maximum 16 digit"
+          "Enter number in minimum decimal 2 digit and maximum 16 digit",
         )
         .test(
           "isPercentage",
@@ -97,7 +97,7 @@ const ChargeManagement = () => {
               return value > 0 && value <= 100;
             }
             return true;
-          }
+          },
         ),
     })
     .required();
@@ -128,7 +128,7 @@ const ChargeManagement = () => {
         dataRefetch();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
 
   const setFormValues = (data) => {

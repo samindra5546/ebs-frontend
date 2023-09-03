@@ -12,7 +12,7 @@ import TripTypesDonutCharts from "./FlightVerticalInsightsComponents/TripTypesDo
 const FlightVerticalInsights = () => {
   const today = moment().format("YYYY-MM-DD");
   const [filterDateFrom, setFilterDateFrom] = useState(
-    moment().format("YYYY-MM-DD")
+    moment().format("YYYY-MM-DD"),
   );
 
   const { data: { data = {} } = {}, isLoading } = useQuery([

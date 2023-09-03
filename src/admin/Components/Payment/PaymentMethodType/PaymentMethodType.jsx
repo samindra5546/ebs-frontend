@@ -40,7 +40,7 @@ const PaymentMethodType = () => {
         console.log(error);
         // toast.error("Unexpected Error");
       },
-    }
+    },
   );
 
   //payment method type create schema
@@ -67,7 +67,7 @@ const PaymentMethodType = () => {
         }
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
   // payment method type update mutation
   const { mutate: paymentUpdateMutate, isLoading: paymentUpdateLoading } =
@@ -87,7 +87,7 @@ const PaymentMethodType = () => {
           }
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // payment method type submit form
@@ -145,7 +145,7 @@ const PaymentMethodType = () => {
         console.log(error);
         // toast.error("Unexpected Error");
       },
-    }
+    },
   );
 
   return (

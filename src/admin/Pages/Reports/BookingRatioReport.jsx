@@ -16,7 +16,7 @@ const BookingRatioReport = () => {
     topicName,
     page,
     size,
-    getTermNames()
+    getTermNames(),
   );
 
   return (

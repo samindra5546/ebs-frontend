@@ -21,7 +21,7 @@ const airline_schema = yup
       .max(200, "Airline Name should not be more than 200 characters")
       .matches(
         /^[a-zA-Z\s]+$/,
-        "Airline Name should not contain special characters or numbers"
+        "Airline Name should not contain special characters or numbers",
       ),
     code: yup
       .string()
@@ -29,7 +29,7 @@ const airline_schema = yup
       .max(50, "Airline Code should not be more than 50 characters")
       .matches(
         /^[a-zA-Z0-9]+$/,
-        "Airline Code should not contain special characters"
+        "Airline Code should not contain special characters",
       ),
   })
   .required();
@@ -72,7 +72,7 @@ const Airlines = () => {
       onError: ({ response }) => {
         toast.error(response?.data?.message);
       },
-    }
+    },
   );
 
   // Post Mutation
@@ -86,7 +86,7 @@ const Airlines = () => {
           reset();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // Update Mutation
@@ -101,7 +101,7 @@ const Airlines = () => {
           reset();
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // Form submit handler

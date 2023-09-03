@@ -15,7 +15,7 @@ const SupplierWiseReport = () => {
     topicName,
     page,
     size,
-    getTermNames()
+    getTermNames(),
   );
 
   return (

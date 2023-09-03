@@ -41,7 +41,7 @@ const Services = () => {
       onError: (error) => {
         toast.error(error.response.data.message);
       },
-    }
+    },
   );
 
   //getting modules
@@ -57,7 +57,7 @@ const Services = () => {
         onError: (error) => {
           toast.error(error.response.data.message);
         },
-      }
+      },
     );
 
   //service create validation schema
@@ -88,7 +88,7 @@ const Services = () => {
         refetch();
       },
       onError: handleOnErrorValidationMessage,
-    }
+    },
   );
   // service update mutation
   const { mutate: serviceUpdateMutate, isLoading: serviceUpdateLoading } =
@@ -104,7 +104,7 @@ const Services = () => {
           setSingleService(null);
         },
         onError: handleOnErrorValidationMessage,
-      }
+      },
     );
 
   // Module submit form
