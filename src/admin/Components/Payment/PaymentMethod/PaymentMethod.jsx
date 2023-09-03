@@ -9,16 +9,14 @@ import { handleOnErrorValidationMessage } from "../../../../helper/validationMes
 import useUrlPagination from "../../../../hooks/useUrlPagination";
 import { imageDimensionChecker } from "../../../../utils/helperUtils";
 import ImageDropzone from "../../Common/ImageDropzone";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 import PaymentMethodTable from "./PaymentMethodTable";
 
 const PaymentMethod = () => {
   const [paymentMethodId, setPaymentMethodId] = useState("");
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, setPage, setSize } = useUrlPagination();
   const [singlePaymentMethod, setSinglePaymentMethod] = useState({});
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
   const {
@@ -64,8 +62,8 @@ const PaymentMethod = () => {
         })
         .test(
           "fileDimension",
-          "Logo should be width 240px and height 88px",
-          async (value) => await imageDimensionChecker(240, 88, value)
+          "Logo should be width 40px and height 40px",
+          async (value) => await imageDimensionChecker(40, 40, value)
         )
         .required("Logo is required"),
     })
@@ -98,8 +96,8 @@ const PaymentMethod = () => {
             })
             .test(
               "fileDimension",
-              "Image should be width 240px and height 88px",
-              async (value) => await imageDimensionChecker(240, 88, value)
+              "Logo should be width 40px and height 40px",
+              async (value) => await imageDimensionChecker(40, 40, value)
             )
             .required("Image is required");
         } else {
@@ -346,8 +344,8 @@ const PaymentMethod = () => {
                         <div className="col-lg-7">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={"(Width: 240px X Height: 88px)"}
-                            aspectRatioInfo={"350/150"}
+                            lenghtInfo={"(Width: 40px X Height: 40px)"}
+                            aspectRatioInfo={1}
                             registerName={"logo"}
                           />
                           {singlePaymentMethod?.logoUrl && paymentMethodId && (

@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import { Fragment } from "react";
 import Dropzone from "react-dropzone";
 import { Controller } from "react-hook-form";
 import { sizeOfFile } from "../../../utils/helperUtils";
@@ -20,12 +20,10 @@ const ImageDropzone = ({
         <Fragment>
           <Dropzone
             onDrop={(files) => onChange(files[0])}
+            // onDrop={console.log}
             noClick
             accept={{
-              "image/jpeg": [],
-              "image/png": [],
-              "image/svg": [],
-              "image/webp": [],
+              "image/*": [".jpeg", ".jpg", ".png", ".svg", ".webp"],
             }}
           >
             {({ getRootProps, getInputProps, open }) => (
@@ -35,6 +33,7 @@ const ImageDropzone = ({
                   style: {
                     aspectRatio: aspectRatioInfo,
                     width: widthInfo,
+                    maxHeight: 200,
                   },
                 })}
               >
