@@ -4,13 +4,13 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
+import PasswordHideShow from "../../Common/PasswordHideShow";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifyError } from "../../SharedLayouts/Toaster";
 import UserTable from "./UserTable";
-import PasswordHideShow from "../../Common/PasswordHideShow";
 
 const Users = () => {
   const [userId, setUserId] = useState("");
@@ -105,30 +105,26 @@ const Users = () => {
 
   // user create mutation
   const { mutate: userAddMutate, isLoading: userLoading } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/User/Add", payload),
-
+    (payload) =>
+      mutationToaster(globalAxiosInstance.post("/api/User/Add", payload)),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         refetch();
         reset();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
   // user update mutation
   const { mutate: userUpdateMutate, isLoading: userUpdateLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.put("/api/User/Update", payload),
-
+      (payload) =>
+        mutationToaster(globalAxiosInstance.put("/api/User/Update", payload)),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           setUserId("");
           refetch();
           reset();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 

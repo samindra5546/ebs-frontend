@@ -5,11 +5,10 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import CountryTable from "./CountryTable";
 
 const Country = () => {
@@ -44,29 +43,29 @@ const Country = () => {
   // Add Mutation
   const { mutate: addCountryMutation, isLoading: addCountryLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.post("/api/Country/Add", payload),
+      (payload) =>
+        mutationToaster(globalAxiosInstance.post("/api/Country/Add", payload)),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           refetch();
           reset();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 
   // Update Mutation
   const { mutate: updateCountryMutation, isLoading: updateCountryLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.put("/api/Country/Update", payload),
+      (payload) =>
+        mutationToaster(
+          globalAxiosInstance.put("/api/Country/Update", payload),
+        ),
       {
-        onSuccess: ({ data }) => {
-          notifySuccess(data.message);
+        onSuccess: () => {
           setCountryUpdate(null);
           refetch();
           reset();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 

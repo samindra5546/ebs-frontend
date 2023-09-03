@@ -7,10 +7,7 @@ import logo from "../../../images/logo/logo-full.svg";
 
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { removeTokens } from "../../../helper/localStorage";
-import {
-  notifyError,
-  notifySuccess,
-} from "../../Components/SharedLayouts/Toaster";
+import mutationToaster from "../../../utils/mutationToaster";
 import PasswordHideShow from "../../Components/Common/PasswordHideShow";
 
 // change password form schema
@@ -57,17 +54,17 @@ const ChangeDefaultPassword = () => {
   //Default password change mutation
   const { mutate, isLoading } = useMutation(
     (payload) =>
-      globalAxiosInstance.put("/api/User/UpdateUserPassword", {
-        password: payload.newPassword,
-      }),
+      mutationToaster(
+        globalAxiosInstance.put("/api/User/UpdateUserPassword", {
+          password: payload.newPassword,
+        }),
+      ),
     {
-      onSuccess: (response) => {
-        notifySuccess(response?.data?.message);
+      onSuccess: () => {
         queryClient.resetQueries();
       },
-      onError: (errors) => {
+      onError: () => {
         removeTokens();
-        notifyError(errors.response.data.message);
       },
     },
   );

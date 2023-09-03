@@ -5,13 +5,12 @@ import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
 
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import TripDetailsInputs from "../../Common/TripDetailsInputs";
 import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import BookingRestrictionsTable from "./BookingRestrictionsTable";
 
 const FLAG_TYPES = ["None", "All", "Only", "AllExcept"];
@@ -228,28 +227,28 @@ const BookingRestrictions = () => {
     isLoading: restrictionSubmissionLoading,
   } = useMutation(
     (payload) =>
-      globalAxiosInstance.post("/api/BookingRestriction/Add", payload),
+      mutationToaster(
+        globalAxiosInstance.post("/api/BookingRestriction/Add", payload),
+      ),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         refetchAllRestrictions();
         handleReset();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 
   const { mutate: restrictionUpdate, isLoading: restrictionUpdateLoading } =
     useMutation(
       (payload) =>
-        globalAxiosInstance.put("/api/BookingRestriction/Update", payload),
+        mutationToaster(
+          globalAxiosInstance.put("/api/BookingRestriction/Update", payload),
+        ),
       {
-        onSuccess: ({ data }) => {
-          notifySuccess(data?.message);
+        onSuccess: () => {
           refetchAllRestrictions();
           handleReset();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 

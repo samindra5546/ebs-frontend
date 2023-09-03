@@ -5,11 +5,11 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifyError } from "../../SharedLayouts/Toaster";
 import SupplierTable from "./SupplierTable";
 
 const Supplier = () => {
@@ -84,30 +84,29 @@ const Supplier = () => {
   // suppliercreate mutation
   const { mutate: supplierCreateMutate, isLoading: supplierCreateLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.post("/api/Supplier/Add", payload),
-
+      (payload) =>
+        mutationToaster(globalAxiosInstance.post("/api/Supplier/Add", payload)),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           reset();
           refetch();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
+
   // supplier update mutation
   const { mutate: supplierUpdateMutate, isLoading: supplierUpdateLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.put("/api/Supplier/Update", payload),
-
+      (payload) =>
+        mutationToaster(
+          globalAxiosInstance.put("/api/Supplier/Update", payload),
+        ),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           refetch();
           reset();
           setSupplierId("");
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 

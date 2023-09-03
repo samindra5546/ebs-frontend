@@ -5,12 +5,11 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
 import RichTextEditor from "../../Common/RichTextEditor";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import EmailTemplateTable from "./EmailTemplateTable";
 
 const EmailTemplate = () => {
@@ -96,15 +95,16 @@ const EmailTemplate = () => {
     mutate: addEmailTemplateMutation,
     isLoading: addEmailTemplateLoading,
   } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/EmailTemplate/Add", payload),
+    (payload) =>
+      mutationToaster(
+        globalAxiosInstance.post("/api/EmailTemplate/Add", payload),
+      ),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         refetch();
         setEditorData("");
         reset();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 
@@ -113,16 +113,17 @@ const EmailTemplate = () => {
     mutate: updateEmailTemplateMutation,
     isLoading: updateEmailTemplateLoading,
   } = useMutation(
-    (payload) => globalAxiosInstance.put("/api/EmailTemplate/Update", payload),
+    (payload) =>
+      mutationToaster(
+        globalAxiosInstance.put("/api/EmailTemplate/Update", payload),
+      ),
     {
-      onSuccess: ({ data }) => {
-        notifySuccess(data.message);
+      onSuccess: () => {
         setEmailTemplateUpdate(null);
+        setEditorData("");
         refetch();
         reset();
-        setEditorData("");
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 

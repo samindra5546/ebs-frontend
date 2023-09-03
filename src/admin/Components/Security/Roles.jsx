@@ -4,11 +4,11 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../hooks/useUrlPagination";
+import mutationToaster from "../../../utils/mutationToaster";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import { notifyError } from "../SharedLayouts/Toaster";
 import RolesTable from "./RolesTable";
 
 const Roles = () => {
@@ -55,30 +55,28 @@ const Roles = () => {
 
   // role create mutation
   const { mutate: roleAddMutate, isLoading: roleLoading } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/Role/Add", payload),
+    (payload) =>
+      mutationToaster(globalAxiosInstance.post("/api/Role/Add", payload)),
 
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         reset();
         refetch();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
   // role update mutation
   const { mutate: roleUpdateMutate, isLoading: roleUpdateLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.put("/api/Role/Update", payload),
+      (payload) =>
+        mutationToaster(globalAxiosInstance.put("/api/Role/Update", payload)),
 
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           refetch();
           reset();
           setRoleId("");
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 

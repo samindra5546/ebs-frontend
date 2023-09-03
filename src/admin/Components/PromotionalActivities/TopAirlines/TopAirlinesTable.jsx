@@ -10,8 +10,8 @@ import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../../helper/deleteConfirmation";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import mutationToaster from "../../../../utils/mutationToaster";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import TopAirlinesDraggableItem from "./TopAirlinesDraggableItem";
 
 const TopAirlinesTable = ({
@@ -46,13 +46,14 @@ const TopAirlinesTable = ({
   };
 
   const { mutate: reorderMutation, isLoading: reorderLoading } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/TopAirline/Reorder", payload),
+    (payload) =>
+      mutationToaster(
+        globalAxiosInstance.post("/api/TopAirline/Reorder", payload),
+      ),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         refetch();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 

@@ -2,10 +2,10 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useEffect } from "react";
 import { Table } from "react-bootstrap";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import mutationToaster from "../../../../utils/mutationToaster";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifyError } from "../../SharedLayouts/Toaster";
 import useNotificationSetup from "./useNotificationSetup";
 
 const NotificationSetup = () => {
@@ -36,13 +36,13 @@ const NotificationSetup = () => {
   const { mutate: notificationAddMutate, isLoading: notificationAddLoading } =
     useMutation(
       (payload) =>
-        globalAxiosInstance.post("/api/NotificationSetup/Add", payload),
+        mutationToaster(
+          globalAxiosInstance.post("/api/NotificationSetup/Add", payload),
+        ),
       {
-        onSuccess: (response) => {
-          notifySuccess(response?.data?.message);
+        onSuccess: () => {
           refetch();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 

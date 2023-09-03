@@ -5,11 +5,10 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import OrganizationTable from "./OrganizationTable";
 
 const Organization = () => {
@@ -55,31 +54,31 @@ const Organization = () => {
 
   // organization create mutation
   const { mutate: orgAddMutate, isLoading: orgLoading } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/Organization/Add", payload),
-
+    (payload) =>
+      mutationToaster(
+        globalAxiosInstance.post("/api/Organization/Add", payload),
+      ),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         reset();
         refetch();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 
   // organization update mutation
-  const { mutate: orgUpdateMutate, isLoading: orgUpdateLoading } = useMutation(
-    (payload) => globalAxiosInstance.put("/api/Organization/Update", payload),
-
+  const { mutate: orgUpdateMutate } = useMutation(
+    (payload) =>
+      mutationToaster(
+        globalAxiosInstance.put("/api/Organization/Update", payload),
+      ),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         reset();
         refetch();
         setSingleOrganization(null);
         setOrganizationId(null);
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 

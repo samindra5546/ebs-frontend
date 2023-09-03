@@ -2,8 +2,6 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
-import { AiFillEye, AiFillEyeInvisible } from "react-icons/ai";
-import { useNavigate } from "react-router-dom";
 import * as yup from "yup";
 import { basicAxiosInstance } from "../../../helper/axiosInterceptor";
 import {
@@ -12,12 +10,9 @@ import {
   setAccessToken,
   setRefreshToken,
 } from "../../../helper/localStorage";
-import PasswordHideShow from "../../Components/Common/PasswordHideShow";
 import logo from "../../../images/logo/logo-full.svg";
-import {
-  notifyError,
-  notifySuccess,
-} from "../../Components/SharedLayouts/Toaster";
+import mutationToaster from "../../../utils/mutationToaster";
+import PasswordHideShow from "../../Components/Common/PasswordHideShow";
 
 //login schema
 const login_schema = yup
@@ -36,7 +31,6 @@ const login_schema = yup
 const Login = () => {
   const [passwordView, setPasswordView] = useState(false);
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
 
   const {
     register,
@@ -50,32 +44,21 @@ const Login = () => {
   const onSubmit = (data) => {
     mutate(data);
   };
+
   const watchedValue = watch("password");
   const { mutate, isLoading: loginLoading } = useMutation(
-    (payload) => basicAxiosInstance.post("/api/Login/user-login", payload),
+    (payload) =>
+      mutationToaster(
+        basicAxiosInstance.post("/api/Login/user-login", payload),
+      ),
     {
       onSuccess: (response) => {
         setAccessToken(response?.data?.data?.jwtToken);
         setRefreshToken(response?.data?.data?.refreshToken);
-        notifySuccess(response?.data?.message);
         queryClient.resetQueries();
-        //  if(response?.data?.data?.isPasswordUpdatedByUser){
-        //     setAccessToken(response?.data?.data?.jwtToken);
-        //     setRefreshToken(response?.data?.data?.refreshToken);
-        //     notifySuccess(response?.data?.message);
-        //     queryClient.resetQueries();
-        //  }else{
-
-        //   setAccessTokenForChangeDefaultPassword(response?.data?.data);
-
-        //   navigate("/login/change-default-password")
-        //   notifySuccess(response?.data?.message);
-        //   queryClient.resetQueries();
-        //  }
       },
-      onError: (errors) => {
+      onError: () => {
         removeTokens();
-        notifyError(errors.response.data.message);
       },
     },
   );

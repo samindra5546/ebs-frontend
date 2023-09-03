@@ -6,9 +6,9 @@ import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import SMSTemplateTable from "./SMSTemplateTable";
 
 const SMSTemplate = () => {
@@ -94,14 +94,15 @@ const SMSTemplate = () => {
   // Add Mutation
   const { mutate: addSMSTemplateMutation, isLoading: addSMSTemplateLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.post("/api/SMSTemplate/Add", payload),
+      (payload) =>
+        mutationToaster(
+          globalAxiosInstance.post("/api/SMSTemplate/Add", payload),
+        ),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           refetch();
           reset();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 
@@ -110,15 +111,16 @@ const SMSTemplate = () => {
     mutate: updateSMSlTemplateMutation,
     isLoading: updateSMSlTemplateLoading,
   } = useMutation(
-    (payload) => globalAxiosInstance.put("/api/SMSTemplate/Update", payload),
+    (payload) =>
+      mutationToaster(
+        globalAxiosInstance.put("/api/SMSTemplate/Update", payload),
+      ),
     {
-      onSuccess: ({ data }) => {
-        notifySuccess(data.message);
+      onSuccess: () => {
         setSMSTemplateUpdate(null);
         refetch();
         reset();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 

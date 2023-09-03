@@ -4,12 +4,11 @@ import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import { imageDimensionChecker } from "../../../../utils/helperUtils";
+import mutationToaster from "../../../../utils/mutationToaster";
 import ImageDropzone from "../../Common/ImageDropzone";
 import CustomLoader from "../../SharedLayouts/CustomLoader";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import BannersTable from "./BannersTable";
 
 const Banner = () => {
@@ -25,29 +24,27 @@ const Banner = () => {
 
   //POST Add Banner
   const { isLoading: addBannerLoading, mutate: addBannerMutate } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/Banner/Add", payload),
+    (payload) =>
+      mutationToaster(globalAxiosInstance.post("/api/Banner/Add", payload)),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         reset();
         refetch();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 
   //update  Banner
   const { isLoading: bannerUpdateLoading, mutate: bannerUpdateMutate } =
     useMutation(
-      (payload) => globalAxiosInstance.put("/api/Banner/Update", payload),
+      (payload) =>
+        mutationToaster(globalAxiosInstance.put("/api/Banner/Update", payload)),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           setBannerId("");
           refetch();
           reset();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 

@@ -4,13 +4,12 @@ import React, { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import TripDetailsInputs from "../../Common/TripDetailsInputs";
 import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import DynamicMarkupInputExtras from "./DynamicMarkupInputExtras";
 import DynamicMarkupTable from "./DynamicMarkupTable";
 
@@ -240,26 +239,28 @@ const DynamicMarkup = () => {
 
   const { mutate: markupSubmission, isLoading: isMarkupSubmissionLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.post("/api/DynamicMarkup/Add", payload),
+      (payload) =>
+        mutationToaster(
+          globalAxiosInstance.post("/api/DynamicMarkup/Add", payload),
+        ),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           refetchAllDynamicMarkups();
           handleReset();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 
   const { mutate: markupUpdate, isLoading: markupUpdateLoading } = useMutation(
-    (payload) => globalAxiosInstance.put("/api/DynamicMarkup/Update", payload),
+    (payload) =>
+      mutationToaster(
+        globalAxiosInstance.put("/api/DynamicMarkup/Update", payload),
+      ),
     {
-      onSuccess: ({ data }) => {
-        notifySuccess(data?.message);
+      onSuccess: () => {
         refetchAllDynamicMarkups();
         handleReset();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 

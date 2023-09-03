@@ -2,20 +2,17 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import Loader from "../../SharedLayouts/Loader";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import { notifySuccess } from "../../SharedLayouts/Toaster";
 
 const PaymentMethodTypeTable = ({
   allPaymentMethodTypes,
   page,
-  setPage,
   size,
-  setSize,
   paymentUpdateHandler,
   allPaymentMethodTypesLoading,
   refetch,
@@ -26,22 +23,16 @@ const PaymentMethodTypeTable = ({
   // payment Delete mutation
   const { mutate: paymentDeleteMutate, isLoading: paymentDeleteLoading } =
     useMutation(
-      (payload) =>
+      () =>
         globalAxiosInstance.delete(
           `/api/PaymentMethodType/Delete?PamentMethodTypeId=${PamentMethodTypeId}`,
         ),
-
       {
         enabled: !!PamentMethodTypeId,
         onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+          notifySuccess(response.data.message);
+          refetch();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
   const paymentDeleteHandler = (id) => {

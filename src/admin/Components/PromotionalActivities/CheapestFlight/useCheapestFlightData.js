@@ -1,7 +1,6 @@
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import mutationToaster from "../../../../utils/mutationToaster";
 
 export const useGetAllCheapestFlightsData = (pageNumber = 1, pageSize = 10) => {
   return useQuery([
@@ -14,37 +13,25 @@ export const useSingleCheapestFlightData = (id = 1) => {
 };
 
 export const useAddCheapestFlightData = () => {
-  return useMutation(
-    (payload) => globalAxiosInstance.post("/api/CheapestFlight/Add", payload),
-    {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
-      },
-      onError: handleOnErrorValidationMessage,
-    },
+  return useMutation((payload) =>
+    mutationToaster(
+      globalAxiosInstance.post("/api/CheapestFlight/Add", payload),
+    ),
   );
 };
 
 export const useDeleteCheapestFlightData = () => {
-  return useMutation(
-    (id) => globalAxiosInstance.delete(`/api/CheapestFlight/Delete/${id}`),
-    {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
-      },
-      onError: handleOnErrorValidationMessage,
-    },
+  return useMutation((id) =>
+    mutationToaster(
+      globalAxiosInstance.delete(`/api/CheapestFlight/Delete/${id}`),
+    ),
   );
 };
 
 export const useUpdateCheapestFlightData = () => {
-  return useMutation(
-    (payload) => globalAxiosInstance.put(`/api/CheapestFlight/Update`, payload),
-    {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
-      },
-      onError: handleOnErrorValidationMessage,
-    },
+  return useMutation((payload) =>
+    mutationToaster(
+      globalAxiosInstance.put(`/api/CheapestFlight/Update`, payload),
+    ),
   );
 };

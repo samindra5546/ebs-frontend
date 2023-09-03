@@ -5,11 +5,10 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../hooks/useUrlPagination";
+import mutationToaster from "../../../utils/mutationToaster";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
-import { notifySuccess } from "../SharedLayouts/Toaster";
 import ServiceTable from "./ServiceTable";
 
 const Services = () => {
@@ -79,31 +78,29 @@ const Services = () => {
 
   // service create mutation
   const { mutate: serviceAddMutate, isLoading: serviceLoading } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/Service/Add", payload),
-
+    (payload) =>
+      mutationToaster(globalAxiosInstance.post("/api/Service/Add", payload)),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         reset();
         refetch();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
   // service update mutation
   const { mutate: serviceUpdateMutate, isLoading: serviceUpdateLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.put("/api/Service/Update", payload),
-
+      (payload) =>
+        mutationToaster(
+          globalAxiosInstance.put("/api/Service/Update", payload),
+        ),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           refetch();
           reset();
           setServiceId("");
           setSingleService(null);
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 

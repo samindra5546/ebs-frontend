@@ -1,8 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import mutationToaster from "../../../../utils/mutationToaster";
+import { notifyError } from "../../SharedLayouts/Toaster";
 
 const ReIssueInvoice = ({
   data,
@@ -47,14 +47,14 @@ const ReIssueInvoice = ({
   const { mutate: reIssueInvoiceAddMutate, isLoading: refundLoading } =
     useMutation(
       (payload) =>
-        globalAxiosInstance.post("/api/AllTicket/AddReissueInvoice", payload),
+        mutationToaster(
+          globalAxiosInstance.post("/api/AllTicket/AddReissueInvoice", payload),
+        ),
       {
-        onSuccess: (response) => {
+        onSuccess: () => {
           refetchAllInvoices();
-          notifySuccess(response.data.message);
           setModalShow(false);
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 

@@ -19,7 +19,7 @@ const renderErrorMessage = ({ data = {} }) => {
     return responseData.join("\n");
   }
 
-  return responseMessage;
+  return responseMessage ?? "Something went wrong";
 };
 
 export default mutationToaster;

@@ -5,11 +5,10 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import SupplierTypeTable from "./SupplierTypesTable";
 
 // supplier type validation schema
@@ -75,14 +74,15 @@ const SupplierTypes = () => {
   // Add Mutation
   const { mutate: addSupplierTypeMutation, isLoading: addSupplierTypeLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.post("/api/SupplierType/Add", payload),
+      (payload) =>
+        mutationToaster(
+          globalAxiosInstance.post("/api/SupplierType/Add", payload),
+        ),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           refetch();
           reset();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 
@@ -91,15 +91,16 @@ const SupplierTypes = () => {
     mutate: updateSupplierTypeMutation,
     isLoading: updateSupplierTypeLoading,
   } = useMutation(
-    (payload) => globalAxiosInstance.put("/api/SupplierType/Update", payload),
+    (payload) =>
+      mutationToaster(
+        globalAxiosInstance.put("/api/SupplierType/Update", payload),
+      ),
     {
-      onSuccess: ({ data }) => {
-        notifySuccess(data.message);
+      onSuccess: () => {
         setSingleSupplierType(null);
         refetch();
         reset();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 

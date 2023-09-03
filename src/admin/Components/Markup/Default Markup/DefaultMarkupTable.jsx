@@ -15,9 +15,7 @@ const DefaultMarkupTable = ({
   allMarkups,
   allDefaultMarkUpLoading,
   page,
-  setPage,
   size,
-  setSize,
   defaultMarkUpUpdateHandler,
   refetch,
   reset,
@@ -28,8 +26,7 @@ const DefaultMarkupTable = ({
   // user Delete mutation
   const { mutate: markupDeleteMutate, isLoading: userDeleteLoading } =
     useMutation(
-      (payload) =>
-        globalAxiosInstance.delete(`/api/DefaultMarkUp/Delete/${markUpId}`),
+      () => globalAxiosInstance.delete(`/api/DefaultMarkUp/Delete/${markUpId}`),
       {
         enabled: !!markUpId,
         onSuccess: (response) => {

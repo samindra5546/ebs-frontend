@@ -3,11 +3,10 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import NotificationsTable from "./PushNotificationTable";
 
 const Notifications = () => {
@@ -43,14 +42,14 @@ const Notifications = () => {
   // push notifications update mutation
   const { mutate: pushNotificationUpdateMutate } = useMutation(
     (payload) =>
-      globalAxiosInstance.put("/api/PushNotification/Update", payload),
+      mutationToaster(
+        globalAxiosInstance.put("/api/PushNotification/Update", payload),
+      ),
 
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         refetch();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 
