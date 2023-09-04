@@ -78,7 +78,7 @@ export const Filter = ({ title, topicName, terms }) => {
         size,
         getTermNames(),
         selectedDownload,
-        getTerm
+        getTerm,
       );
       setValue("downloadType", 0);
     }
