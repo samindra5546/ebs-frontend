@@ -9,7 +9,8 @@ export const onProduction = import.meta.env.PROD;
  for local development backend URL
  * 
 **/
-const PROD_API = "http://192.168.168.28:8085";
+const PROD_API = "http://192.168.168.28:8085"; //dev
+// const PROD_API = "http://192.168.168.28:8087";//sq
 // const PROD_API = "https://192.168.145.179";
 const PROD_B2C_API = "http://192.168.168.176:7214";
 
