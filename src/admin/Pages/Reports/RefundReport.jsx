@@ -47,4 +47,3 @@ const RefundReport = () => {
 };
 
 export default RefundReport;
-

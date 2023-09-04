@@ -46,4 +46,3 @@ const FlownTicketPnr = () => {
 };
 
 export default FlownTicketPnr;
-
