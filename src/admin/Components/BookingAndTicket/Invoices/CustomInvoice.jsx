@@ -1,8 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
+import mutationToaster from "../../../../utils/mutationToaster";
+import { notifyError } from "../../SharedLayouts/Toaster";
 
 const CustomInvoice = ({
   bookingId,
@@ -16,14 +16,14 @@ const CustomInvoice = ({
   const { mutate: customInvoiceAddMutate, isLoading: refundLoading } =
     useMutation(
       (payload) =>
-        globalAxiosInstance.post("/api/AllTicket/AddCustomInvoice", payload),
+        mutationToaster(
+          globalAxiosInstance.post("/api/AllTicket/AddCustomInvoice", payload),
+        ),
       {
-        onSuccess: (response) => {
+        onSuccess: () => {
           refetchAllInvoices();
-          notifySuccess(response.data.message);
           setModalShow(false);
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 

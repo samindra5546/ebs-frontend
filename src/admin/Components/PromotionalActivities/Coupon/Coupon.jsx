@@ -1,23 +1,23 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import moment from "moment";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import CouponTable from "./CouponTable";
 import PaymentTable from "./PaymentTable";
-import moment from "moment";
 
 const Coupon = () => {
   // coupon id setup
   const [couponForUpdate, setCouponForUpdate] = useState({});
 
   // page and size for pagination
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
 
   const inputFormRef = useRef(null);
 
@@ -32,10 +32,7 @@ const Coupon = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );
@@ -177,29 +174,27 @@ const Coupon = () => {
   // Add Mutation
   const { mutate: couponCreateMutate, isLoading: couponCreateLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.post("/api/Coupon/Add", payload),
+      (payload) =>
+        mutationToaster(globalAxiosInstance.post("/api/Coupon/Add", payload)),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           refetch();
           reset();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 
   // Update Mutation
   const { mutate: updateCouponMutation, isLoading: updateCouponLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.put("/api/Coupon/Update", payload),
+      (payload) =>
+        mutationToaster(globalAxiosInstance.put("/api/Coupon/Update", payload)),
       {
-        onSuccess: ({ data }) => {
-          notifySuccess(data.message);
+        onSuccess: () => {
           setCouponForUpdate({});
           refetch();
           reset();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 
@@ -409,12 +404,15 @@ const Coupon = () => {
                           <input
                             id="val-validFrom"
                             type="datetime-local"
-                            min={moment(
-                              new Date().toLocaleString([], {
-                                timeZone: "Asia/Dhaka",
-                              }),
-                            ).format("YYYY-MM-DDTHH:mm")}
-                            // defaultValue={new Date().toISOString().slice(0, 16)}
+                            min={
+                              !couponForUpdate?.id
+                                ? moment(
+                                    new Date().toLocaleString([], {
+                                      timeZone: "Asia/Dhaka",
+                                    }),
+                                  ).format("YYYY-MM-DDTHH:mm")
+                                : couponForUpdate?.validFrom
+                            }
                             className="form-control"
                             {...register("validFrom")}
                           />

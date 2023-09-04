@@ -1,6 +1,27 @@
 import moment from "moment";
 
 const FlightDetails = ({ flights = [], currentTicket = false }) => {
+  const actionButtons = [
+    {
+      title: (
+        <>
+          MARK AS <b>ISSUED</b>
+        </>
+      ),
+      action: console.log,
+      disabled: false,
+    },
+    {
+      title: (
+        <>
+          MARK AS <b>REFUNDED</b>
+        </>
+      ),
+      action: console.log,
+      disabled: false,
+    },
+  ];
+
   return (
     <div>
       <div className=" table-responsive">
@@ -73,12 +94,15 @@ const FlightDetails = ({ flights = [], currentTicket = false }) => {
       </div>
       {!!currentTicket && (
         <div className="d-flex justify-content-center gap-3 custom-button">
-          <button className="btn">
-            MARK AS <b>ISSUED</b>
-          </button>
-          <button className="btn">
-            MARK AS <b>REFUNDED</b>
-          </button>
+          {actionButtons
+            ?.filter((btn) => !btn.disabled)
+            ?.map((btn, idx) => {
+              return (
+                <button className="btn" key={idx} onClick={btn.action}>
+                  {btn.title}
+                </button>
+              );
+            })}
         </div>
       )}
     </div>

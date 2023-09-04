@@ -5,20 +5,19 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../../SharedLayouts/Toaster";
 import PaymentMethodTypeTable from "./PaymentMethodTypeTable";
 
 const PaymentMethodType = () => {
   const [paymentMethodTypeId, setPaymentMethodTypeId] = useState("");
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
   //getting payment method type data
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
 
   const {
     data: allPaymentMethodTypes,
@@ -31,14 +30,7 @@ const PaymentMethodType = () => {
 
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
-      },
-      onError: (error) => {
-        console.log(error);
-        // toast.error("Unexpected Error");
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );
@@ -54,39 +46,30 @@ const PaymentMethodType = () => {
   // payment method type create mutation
   const { mutate: paymentAddMutate, isLoading: paymentLoading } = useMutation(
     (payload) =>
-      globalAxiosInstance.post("/api/PaymentMethodType/Add", payload),
-
+      mutationToaster(
+        globalAxiosInstance.post("/api/PaymentMethodType/Add", payload),
+      ),
     {
-      onSuccess: (response) => {
-        if (response.data.isSuccess) {
-          notifySuccess(response.data.message);
-          reset();
-          refetch();
-        } else if (!response.data.isSuccess) {
-          notifyError(response.data.message);
-        }
+      onSuccess: () => {
+        reset();
+        refetch();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
+
   // payment method type update mutation
   const { mutate: paymentUpdateMutate, isLoading: paymentUpdateLoading } =
     useMutation(
       (payload) =>
-        globalAxiosInstance.put("/api/PaymentMethodType/Update", payload),
-
+        mutationToaster(
+          globalAxiosInstance.put("/api/PaymentMethodType/Update", payload),
+        ),
       {
-        onSuccess: (response) => {
-          if (response.data.isSuccess) {
-            notifySuccess(response.data.message);
-            refetch();
-            reset();
-            setPaymentMethodTypeId("");
-          } else if (!response.data.isSuccess) {
-            notifyError(response.data.message);
-          }
+        onSuccess: () => {
+          refetch();
+          reset();
+          setPaymentMethodTypeId("");
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 

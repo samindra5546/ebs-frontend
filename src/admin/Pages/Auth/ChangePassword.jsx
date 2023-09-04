@@ -4,9 +4,8 @@ import React, { Fragment } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import mutationToaster from "../../../utils/mutationToaster";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
-import { notifySuccess } from "../../Components/SharedLayouts/Toaster";
 
 // change password form schema
 const passwordChangeSchema = yup
@@ -40,13 +39,13 @@ const ChangePassword = () => {
 
   const { mutate: changePassword, isLoading: isPasswordLoading } = useMutation(
     (payload) =>
-      globalAxiosInstance.post("/api/User/ChangeUserOwnPassword", payload),
+      mutationToaster(
+        globalAxiosInstance.post("/api/User/ChangeUserOwnPassword", payload),
+      ),
     {
-      onSuccess: ({ data = {} }) => {
-        notifySuccess(data?.message);
+      onSuccess: () => {
         reset();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 

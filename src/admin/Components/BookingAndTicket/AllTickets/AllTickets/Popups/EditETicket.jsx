@@ -4,10 +4,9 @@ import { Modal } from "react-bootstrap";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../../../helper/validationMessageHandler";
+import mutationToaster from "../../../../../../utils/mutationToaster";
 import CustomTable from "../../../../Common/TableComponents/CustomTable";
 import CustomLoading from "../../../../SharedLayouts/CustomLoading";
-import { notifySuccess } from "../../../../SharedLayouts/Toaster";
 
 const EditETicket = ({
   open = false,
@@ -48,17 +47,17 @@ const EditETicket = ({
     isLoading: updatePassengerInfoLoading,
   } = useMutation(
     (payload) =>
-      globalAxiosInstance.put(
-        "/api/AllTicket/UpdatePassengerInfoETicket",
-        payload,
+      mutationToaster(
+        globalAxiosInstance.put(
+          "/api/AllTicket/UpdatePassengerInfoETicket",
+          payload,
+        ),
       ),
     {
-      onSuccess: ({ data }) => {
+      onSuccess: () => {
         refetchAllPassengers();
         handleClose();
-        notifySuccess(data?.message);
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 

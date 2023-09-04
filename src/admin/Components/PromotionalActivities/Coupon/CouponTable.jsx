@@ -16,9 +16,7 @@ const CouponTable = ({
   dataLoading,
   updateHandler,
   page,
-  setPage,
   size,
-  setSize,
   refetch,
 }) => {
   const [couponId, setCouponId] = useState("");

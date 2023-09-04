@@ -16,9 +16,7 @@ const CurrencyTable = ({
   dataLoading,
   updateHandler,
   page,
-  setPage,
   size,
-  setSize,
   refetch,
 }) => {
   const [currencyId, setCurrencyId] = useState("");

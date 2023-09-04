@@ -5,17 +5,16 @@ import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import useUrlPagination from "../../../hooks/useUrlPagination";
+import mutationToaster from "../../../utils/mutationToaster";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
-import { notifySuccess } from "../SharedLayouts/Toaster";
 import CurrenyConversionTable from "./CurrenyConversionTable";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 
 const CurrencyConversion = () => {
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [singleCurrencyCon, setSingleCurrencyCon] = useState({});
 
   //getting currency conv data
@@ -32,17 +31,15 @@ const CurrencyConversion = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );
 
   //getting currencies for dropdown
-  const { data: { data: currencies = [] } = {}, isLoading: currenciesLoading } =
-    useQuery(["/api/Currency/DropdownForCurrencies"]);
+  const { data: { data: currencies = [] } = {} } = useQuery([
+    "/api/Currency/DropdownForCurrencies",
+  ]);
 
   //currency conv create validation schema
   let currenciesData = currencies?.map((item = {}) => `${item?.id}`);
@@ -73,14 +70,14 @@ const CurrencyConversion = () => {
   const { mutate: currencyConvAddMutate, isLoading: currencyConvLoading } =
     useMutation(
       (payload) =>
-        globalAxiosInstance.post("/api/CurrencyConversion/Add", payload),
+        mutationToaster(
+          globalAxiosInstance.post("/api/CurrencyConversion/Add", payload),
+        ),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           reset();
           refetch();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 
@@ -90,16 +87,15 @@ const CurrencyConversion = () => {
     isLoading: currencyConversionUpdateLoading,
   } = useMutation(
     (payload) =>
-      globalAxiosInstance.put("/api/CurrencyConversion/Update", payload),
-
+      mutationToaster(
+        globalAxiosInstance.put("/api/CurrencyConversion/Update", payload),
+      ),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         setSingleCurrencyCon({});
         refetch();
         reset();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 

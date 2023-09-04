@@ -1,19 +1,17 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
+import React, { Fragment, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import NotificationsTable from "./PushNotificationTable";
 
 const Notifications = () => {
-  const searchRef = useRef(null);
-
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
 
   const [pushNotificationType, setPushNotificationType] = useState(1);
   const [PushNotificationStatusTypes, setPushNotificationStatusTypes] =
@@ -29,10 +27,7 @@ const Notifications = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
+        rollbackPageByRecords(data?.totalRecords);
       },
       onError: (error) => {
         toast.error(error.response.data.message);
@@ -43,14 +38,14 @@ const Notifications = () => {
   // push notifications update mutation
   const { mutate: pushNotificationUpdateMutate } = useMutation(
     (payload) =>
-      globalAxiosInstance.put("/api/PushNotification/Update", payload),
+      mutationToaster(
+        globalAxiosInstance.put("/api/PushNotification/Update", payload),
+      ),
 
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         refetch();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 

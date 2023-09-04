@@ -10,16 +10,13 @@ import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import { deleteConfirmation } from "../../../../helper/deleteConfirmation";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import mutationToaster from "../../../../utils/mutationToaster";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import PaymentMethodDraggableItem from "./PaymentMethodDraggableItem";
 
 const PaymentMethodTable = ({
   allPaymentMethods,
-  page,
-  setPage,
   size,
-  setSize,
   paymentMethodUpdateHandler,
   allPaymentMethodLoading,
   refetch,
@@ -29,10 +26,7 @@ const PaymentMethodTable = ({
   const [paymentMethodId, setPaymentMethodId] = useState("");
 
   // organization Delete mutation
-  const {
-    mutate: paymentMethodDeleteMutate,
-    isLoading: paymentMethodDeleteLoading,
-  } = useMutation(
+  const { mutate: paymentMethodDeleteMutate } = useMutation(
     () =>
       globalAxiosInstance.delete(
         `/api/PaymentMethod/Delete/${paymentMethodId}`,
@@ -63,13 +57,13 @@ const PaymentMethodTable = ({
 
   const { mutate: reorderMutation, isLoading: reorderLoading } = useMutation(
     (payload) =>
-      globalAxiosInstance.post("/api/PaymentMethod/Reorder", payload),
+      mutationToaster(
+        globalAxiosInstance.post("/api/PaymentMethod/Reorder", payload),
+      ),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         refetch();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 

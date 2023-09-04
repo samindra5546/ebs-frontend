@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import mutationToaster from "../../../../utils/mutationToaster";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 
 //Menu create schema
@@ -67,32 +68,30 @@ const MenuActionModal = ({
 
   // add menu mutation
   const { mutate: addMenuMutation, isLoading: addMenuLoading } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/Menu/Add", payload),
+    (payload) =>
+      mutationToaster(globalAxiosInstance.post("/api/Menu/Add", payload)),
     {
-      onSuccess: ({ data }) => {
-        notifySuccess(data?.message);
+      onSuccess: () => {
         queryClient.refetchQueries([
           `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`,
         ]);
         handleClose();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 
   // update menu mutation
   const { mutate: updateMenuMutation, isLoading: updateMenuLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.put("/api/Menu/Update", payload),
+      (payload) =>
+        mutationToaster(globalAxiosInstance.put("/api/Menu/Update", payload)),
       {
-        onSuccess: ({ data }) => {
-          notifySuccess(data?.message);
+        onSuccess: () => {
           queryClient.refetchQueries([
             `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`,
           ]);
           handleClose();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 

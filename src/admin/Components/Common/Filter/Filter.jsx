@@ -11,12 +11,12 @@ import { useEffect } from "react";
 import { useDownloadFilterData } from "./useFilterData";
 
 import useUrlPagination from "../../../../hooks/useUrlPagination";
-import { AppDateInput, AppInput, AppSelect } from "../FormComponents";
-import { getFilterForm, setFilterForm } from "./filterFormState";
 import {
   dateFormatter,
   getSubtractedDate,
 } from "../../../../utils/dateFormatter";
+import { AppDateInput, AppInput, AppSelect } from "../FormComponents";
+import { getFilterForm, setFilterForm } from "./filterFormState";
 
 // this is to ensure that the supplied term name
 // and the keys of termsLibrary match with each other

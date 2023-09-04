@@ -5,24 +5,17 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import SupplierCommissionTable from "./DefaultSupplierCommissionTable";
 
 const DefaultSupplierCommission = () => {
-  const suppliersType = [
-    { id: 1, name: "GDS" },
-    { id: 2, name: "Direct Connect" },
-    { id: 3, name: "NDC" },
-    { id: 4, name: "Aggrigation" },
-  ];
   const [supplierCommissionId, setSupplierCommissionId] = useState("");
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const { page, size, setPage, setSize } = useUrlPagination();
+  const { page, size, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [singleSupplierCommission, setSingleSupplierCommission] = useState({});
 
   //getting all supplier data
@@ -38,13 +31,7 @@ const DefaultSupplierCommission = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
-      },
-      onError: (error) => {
-        toast.error(error?.response?.data?.message);
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );
@@ -96,32 +83,35 @@ const DefaultSupplierCommission = () => {
   const { mutate: supplierCreateMutate, isLoading: supplierCreateLoading } =
     useMutation(
       (payload) =>
-        globalAxiosInstance.post("/api/DefaultSupplierCommission/Add", payload),
+        mutationToaster(
+          globalAxiosInstance.post(
+            "/api/DefaultSupplierCommission/Add",
+            payload,
+          ),
+        ),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           reset();
           refetch();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
   // supplier commission update mutation
   const { mutate: supplierUpdateMutate, isLoading: supplierUpdateLoading } =
     useMutation(
       (payload) =>
-        globalAxiosInstance.put(
-          "/api/DefaultSupplierCommission/Update",
-          payload,
+        mutationToaster(
+          globalAxiosInstance.put(
+            "/api/DefaultSupplierCommission/Update",
+            payload,
+          ),
         ),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           refetch();
           reset();
           setSupplierCommissionId("");
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 

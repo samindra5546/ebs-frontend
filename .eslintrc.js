@@ -5,8 +5,8 @@ module.exports = {
   },
   extends: [
     "eslint:recommended",
-    "plugin:react/recommended",
     "plugin:react/jsx-runtime",
+    "plugin:react/recommended",
   ],
   overrides: [
     {
@@ -24,14 +24,19 @@ module.exports = {
     sourceType: "module",
   },
   plugins: ["react"],
-  //   plugins: ['react', 'jsx-a11y', 'import', 'react-hooks'],
   rules: {
-    "react/jsx-filename-extension": [1, { extensions: [".js", ".jsx"] }],
+    "react/jsx-filename-extension": [
+      1,
+      {
+        extensions: [".js", ".jsx"],
+      },
+    ],
     "react/prop-types": "off",
-    "react/jsx-props-no-spreading": "off", // Customize based on your project needs
+    "react/react-in-jsx-scope": "off",
+    "react/jsx-props-no-spreading": "off",
     "react-hooks/rules-of-hooks": "off",
     "react-hooks/exhaustive-deps": "off",
-    "no-unused-vars": "warn", // Add this line to enable warning for unused variables
-    "no-extra-boolean-cast": "warn"
+    "no-unused-vars": "warn",
+    "no-extra-boolean-cast": "warn",
   },
 };

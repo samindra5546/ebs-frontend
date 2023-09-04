@@ -14,14 +14,11 @@ const CurrenyConversionTable = ({
   allCurrencyConversionData,
   allCurrencyConversionLoading,
   page,
-  setPage,
   size,
-  setSize,
   currencyConvUpdateHandler,
   refetch,
   reset,
 }) => {
-  const [open, setOpen] = useState(false);
   const [currencyConId, setCurrencyConId] = useState("");
 
   // currency coversrion Delete mutation
@@ -29,7 +26,7 @@ const CurrenyConversionTable = ({
     mutate: currencyConvDeleteMutate,
     isLoading: currencyConvDeleteLoading,
   } = useMutation(
-    (payload) =>
+    () =>
       globalAxiosInstance.delete(
         `/api/CurrencyConversion/Delete/${currencyConId}`,
       ),
@@ -56,6 +53,7 @@ const CurrenyConversionTable = ({
       });
     }
   };
+
   return (
     <div>
       <>

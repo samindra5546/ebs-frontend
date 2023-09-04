@@ -17,9 +17,7 @@ const PaymentMethodCardInformationTable = ({
   dataLoading,
   updateHandler,
   page,
-  setPage,
   size,
-  setSize,
   refetch,
 }) => {
   const [paymentMethodCardInfoId, setPaymentMethodCardInfoId] = useState("");

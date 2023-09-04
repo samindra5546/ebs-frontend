@@ -13,6 +13,14 @@ const useUrlPagination = () => {
     });
   };
 
+  const rollbackPageByRecords = (records) => {
+    if (!records) return;
+
+    if (page > 1 && page * size - size >= records) {
+      setPage(page - 1);
+    }
+  };
+
   const setSize = (size) => {
     setQueryParams((params) => {
       params.set("size", size);
@@ -66,6 +74,7 @@ const useUrlPagination = () => {
     clearTerms,
     getTerm,
     getTermNames,
+    rollbackPageByRecords,
   };
 };
 

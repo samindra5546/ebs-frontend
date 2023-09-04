@@ -4,9 +4,9 @@ import React, { Fragment } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import mutationToaster from "../../../utils/mutationToaster";
 import PageTitle from "../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
+import { notifyError } from "../SharedLayouts/Toaster";
 
 const ChargeManagement = () => {
   //.........getting Type data.........//
@@ -121,13 +121,13 @@ const ChargeManagement = () => {
     isLoading: chargeManagementAddUpdateLoading,
   } = useMutation(
     (payload) =>
-      globalAxiosInstance.post("/api/ChargeManagement/AddUpdate", payload),
+      mutationToaster(
+        globalAxiosInstance.post("/api/ChargeManagement/AddUpdate", payload),
+      ),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         dataRefetch();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 

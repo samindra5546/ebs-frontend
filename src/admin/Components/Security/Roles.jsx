@@ -4,20 +4,19 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../hooks/useUrlPagination";
+import mutationToaster from "../../../utils/mutationToaster";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
-import { notifyError, notifySuccess } from "../SharedLayouts/Toaster";
 import RolesTable from "./RolesTable";
 
 const Roles = () => {
   const [roleId, setRoleId] = useState("");
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
   //getting roles data
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [singleRole, setSingleRole] = useState({});
 
   const {
@@ -31,13 +30,7 @@ const Roles = () => {
 
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
-      },
-      onError: ({ response }) => {
-        notifyError(response?.data?.message);
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );
@@ -55,30 +48,28 @@ const Roles = () => {
 
   // role create mutation
   const { mutate: roleAddMutate, isLoading: roleLoading } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/Role/Add", payload),
+    (payload) =>
+      mutationToaster(globalAxiosInstance.post("/api/Role/Add", payload)),
 
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         reset();
         refetch();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
   // role update mutation
   const { mutate: roleUpdateMutate, isLoading: roleUpdateLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.put("/api/Role/Update", payload),
+      (payload) =>
+        mutationToaster(globalAxiosInstance.put("/api/Role/Update", payload)),
 
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           refetch();
           reset();
           setRoleId("");
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 

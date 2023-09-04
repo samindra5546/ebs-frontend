@@ -4,13 +4,12 @@ import React, { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import TripDetailsInputs from "../../Common/TripDetailsInputs";
 import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import DynamicMarkupInputExtras from "./DynamicMarkupInputExtras";
 import DynamicMarkupTable from "./DynamicMarkupTable";
 
@@ -136,12 +135,12 @@ const dynamicMarkupSchema = yup.object().shape({
 });
 
 const DynamicMarkup = () => {
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
   const [markupForUpdateId, setMarkupForUpdateId] = useState(null);
 
   // page and size for pagination
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
 
   const [activeFields, setActiveFields] = useState({});
 
@@ -171,10 +170,7 @@ const DynamicMarkup = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );
@@ -240,26 +236,28 @@ const DynamicMarkup = () => {
 
   const { mutate: markupSubmission, isLoading: isMarkupSubmissionLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.post("/api/DynamicMarkup/Add", payload),
+      (payload) =>
+        mutationToaster(
+          globalAxiosInstance.post("/api/DynamicMarkup/Add", payload),
+        ),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           refetchAllDynamicMarkups();
           handleReset();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 
   const { mutate: markupUpdate, isLoading: markupUpdateLoading } = useMutation(
-    (payload) => globalAxiosInstance.put("/api/DynamicMarkup/Update", payload),
+    (payload) =>
+      mutationToaster(
+        globalAxiosInstance.put("/api/DynamicMarkup/Update", payload),
+      ),
     {
-      onSuccess: ({ data }) => {
-        notifySuccess(data?.message);
+      onSuccess: () => {
         refetchAllDynamicMarkups();
         handleReset();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
 

@@ -5,11 +5,10 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import mutationToaster from "../../../../utils/mutationToaster";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
 import AirlinesTable from "./AirlinesTable";
 
 //Airline create schema
@@ -38,7 +37,7 @@ const Airlines = () => {
   // airline state
   const [airlineUpdate, setAirlineUpdate] = useState({});
   // pagination state
-  const { page, size, setPage, searchParam } = useUrlPagination();
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   // Airline submit form
   const {
@@ -64,10 +63,7 @@ const Airlines = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
+        rollbackPageByRecords(data?.totalRecords);
       },
       onError: ({ response }) => {
         toast.error(response?.data?.message);
@@ -78,29 +74,29 @@ const Airlines = () => {
   // Post Mutation
   const { mutate: airlinePostMutation, isLoading: airlinePostLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.post("/api/Airline/Add", payload),
+      (payload) =>
+        mutationToaster(globalAxiosInstance.post("/api/Airline/Add", payload)),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           refetch();
           reset();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 
   // Update Mutation
   const { mutate: airlineUpdateMutation, isLoading: airlineUpdateLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.put("/api/Airline/Update", payload),
+      (payload) =>
+        mutationToaster(
+          globalAxiosInstance.put("/api/Airline/Update", payload),
+        ),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           setAirlineUpdate({});
           refetch();
           reset();
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 

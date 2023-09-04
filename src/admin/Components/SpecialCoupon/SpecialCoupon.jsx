@@ -1,24 +1,22 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import moment from "moment";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import useUrlPagination from "../../../hooks/useUrlPagination";
+import mutationToaster from "../../../utils/mutationToaster";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
-import { notifySuccess } from "../SharedLayouts/Toaster";
 import SpecialCouponTable from "./SpecialCouponTable";
-import moment from "moment";
 
 const SpecialCoupon = () => {
   const [specialCouponId, setSpecialCouponId] = useState("");
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
   const [singleSpecialCoupon, setSingleCoupon] = useState({});
 
   //getting all coupons data
@@ -32,13 +30,7 @@ const SpecialCoupon = () => {
     ],
     {
       onSuccess: ({ data = {} }) => {
-        // Go one page back
-        if (page > 1 && page * size - size >= data?.totalRecords) {
-          setPage((page) => page - 1);
-        }
-      },
-      onError: (error) => {
-        toast.error(error?.response?.data?.message);
+        rollbackPageByRecords(data?.totalRecords);
       },
     },
   );
@@ -91,29 +83,30 @@ const SpecialCoupon = () => {
 
   // coupon create mutation
   const { mutate: couponAddMutate, isLoading: couponLoading } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/SpecialCoupon/Add", payload),
+    (payload) =>
+      mutationToaster(
+        globalAxiosInstance.post("/api/SpecialCoupon/Add", payload),
+      ),
     {
-      onSuccess: (response) => {
-        notifySuccess(response.data.message);
+      onSuccess: () => {
         reset();
         refetch();
       },
-      onError: handleOnErrorValidationMessage,
     },
   );
   // coupon update mutation
   const { mutate: couponUpdateMutate, isLoading: couponUpdateLoading } =
     useMutation(
       (payload) =>
-        globalAxiosInstance.put("/api/SpecialCoupon/Update", payload),
+        mutationToaster(
+          globalAxiosInstance.put("/api/SpecialCoupon/Update", payload),
+        ),
       {
-        onSuccess: (response) => {
-          notifySuccess(response.data.message);
+        onSuccess: () => {
           refetch();
           reset();
           setSpecialCouponId("");
         },
-        onError: handleOnErrorValidationMessage,
       },
     );
 
