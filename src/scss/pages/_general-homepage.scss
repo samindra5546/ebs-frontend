@@ -1,0 +1,20 @@
+#general-homepage {
+  &__background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    z-index: -100 !important;
+
+    &__content {
+      background-image: url("@images/background/General_Background.webp");
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: center center;
+      width: 100%;
+      height: 100%;
+    }
+  }
+}
