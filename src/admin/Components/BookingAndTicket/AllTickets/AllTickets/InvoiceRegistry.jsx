@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { convertHyphenatedToTitleCase } from "../../../../../utils/helperUtils";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import InvoiceRegistryTable from "./InvoiceRegistryTable";
 import InvoiceTicketHistory from "./InvoiceTicketHistory";
@@ -16,6 +17,10 @@ const InvoiceRegistry = () => {
   const [eTicketEmailPreview, setETicketEmailPreview] = useState(false);
   const [eTicketEditModal, setETicketEditModal] = useState(false);
   const { bookingId } = useParams();
+  const [searchParams] = useSearchParams();
+  const listReference = searchParams.get("ref") || "";
+
+  const dynamicActiveMenu = convertHyphenatedToTitleCase(listReference);
 
   const {
     data: { data: allInvoices = [] } = {},
@@ -26,7 +31,7 @@ const InvoiceRegistry = () => {
   return (
     <>
       <PageTitle
-        activeMenu="All Tickets"
+        activeMenu={dynamicActiveMenu || "All Tickets"}
         motherMenu="Bookings And Tickets"
         subMenus={["Invoice Registry"]}
         isBack={true}

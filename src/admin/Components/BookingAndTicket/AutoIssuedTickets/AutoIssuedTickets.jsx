@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import moment from "moment";
 import React, { Fragment } from "react";
 import { AiFillEye } from "react-icons/ai";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
@@ -11,7 +11,8 @@ import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError } from "../../SharedLayouts/Toaster";
 
 const AutoIssuedTickets = () => {
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam } = useUrlPagination();
+  const { pathname } = useLocation();
 
   const columns = [
     {
@@ -100,7 +101,10 @@ const AutoIssuedTickets = () => {
       bodyClasses: "text-center sticky-col-right",
       renderCell: ({ row }) => {
         return (
-          <Link to={`/invoice-registry/${row?.id}`} title="View Details">
+          <Link
+            to={`/invoice-registry/${row?.id}?ref=${pathname?.substring(1)}`}
+            title="View Details"
+          >
             <AiFillEye className="text-primary fs-3" />
           </Link>
         );

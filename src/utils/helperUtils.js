@@ -26,3 +26,14 @@ export const convertToTitleCase = (str = "") => {
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .replace(/^./, (s) => s.toUpperCase());
 };
+
+// Use a regular expression to convert "void-tickets" to "Void Tickets"
+export const convertHyphenatedToTitleCase = (inputString = "") => {
+  return inputString
+    .replace(/-([a-z])/g, function (match, letter) {
+      return " " + letter.toUpperCase();
+    })
+    .replace(/^\w/, function (firstLetter) {
+      return firstLetter.toUpperCase();
+    });
+};

@@ -3,7 +3,7 @@ import React, { useEffect, useLayoutEffect, useReducer, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Dropdown } from "react-bootstrap";
 import { FaBell, FaUserAlt } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useMenuContext } from "../../../../context/MenuProvider";
 import useSignalR from "../../../../hooks/useSignalR";
 import useSignalRB2C from "../../../../hooks/useSignalRB2C";
@@ -13,20 +13,22 @@ import UnreadNotification from "./UnreadNotification";
 
 // REDUCER LOGICS
 function pushNotificationReducer(state, action) {
+  let slicedNotifications;
+
   switch (action.type) {
     case "SET_INITIAL_NOTIFICATIONS":
       return {
         unreadNotifications: action.payload?.data,
         unreadCount: action.payload?.totalRecords,
       };
+
     case "ADD_NOTIFICATION":
+      slicedNotifications = state.unreadNotifications?.slice(0, 19);
       return {
-        unreadNotifications: [
-          action.payload,
-          ...state.unreadNotifications?.slice(0, 19),
-        ],
+        unreadNotifications: [action.payload, ...slicedNotifications],
         unreadCount: state.unreadCount + 1,
       };
+
     default:
       return state;
   }
@@ -39,12 +41,19 @@ const initialState = {
 
 const Header = () => {
   const navigate = useNavigate();
-  const [headerFix, setheaderFix] = useState(false);
+  const { pathname } = useLocation();
+  const [headerFix, setHeaderFix] = useState(false);
 
   useEffect(() => {
-    window.addEventListener("scroll", () => {
-      setheaderFix(window.scrollY > 50);
-    });
+    const handleScroll = () => {
+      setHeaderFix(window.scrollY > 50);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
   const {
@@ -107,7 +116,9 @@ const Header = () => {
   }, [b2cNotification]);
 
   return (
-    <div className={`header ${headerFix ? "is-fixed" : ""}`}>
+    <div
+      className={`header ${headerFix || pathname === "/" ? "is-fixed" : ""}`}
+    >
       <div className="header-content">
         <nav className="navbar navbar-expand">
           <div className="collapse navbar-collapse justify-content-between">

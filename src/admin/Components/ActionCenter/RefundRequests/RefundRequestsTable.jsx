@@ -1,6 +1,6 @@
 import moment from "moment";
 import { AiFillEye } from "react-icons/ai";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 
@@ -9,9 +9,9 @@ const RefundRequestsTable = ({
   allRefundRequestLoading,
   page,
   size,
-  setPage,
-  setSize,
 }) => {
+  const { pathname } = useLocation();
+
   const columns = [
     {
       field: "id",
@@ -83,7 +83,10 @@ const RefundRequestsTable = ({
       bodyClasses: "text-center sticky-col-right",
       renderCell: ({ row }) => {
         return (
-          <Link to={`/invoice-registry/${row?.id}`} title="View Details">
+          <Link
+            to={`/invoice-registry/${row?.id}?ref=${pathname?.substring(1)}`}
+            title="View Details"
+          >
             <AiFillEye className="text-primary fs-3" />
           </Link>
         );
