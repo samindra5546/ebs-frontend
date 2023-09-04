@@ -1,24 +1,46 @@
 import moment from "moment";
+import { useSearchParams } from "react-router-dom";
 
 const FlightDetails = ({ flights = [], currentTicket = false }) => {
+  const [searchParams] = useSearchParams();
+  const listReference = searchParams.get("ref") || "";
+
   const actionButtons = [
     {
-      title: (
-        <>
-          MARK AS <b>ISSUED</b>
-        </>
-      ),
+      title: "REISSUED",
       action: console.log,
-      disabled: false,
+      enabled: [
+        "refund-requests",
+        "auto-issued-tickets",
+        "cancelled-tickets",
+      ].includes(listReference),
     },
     {
-      title: (
-        <>
-          MARK AS <b>REFUNDED</b>
-        </>
-      ),
+      title: "ISSUED",
       action: console.log,
-      disabled: false,
+      enabled: ["failed-auto-tickets", "reissue-requests"].includes(
+        listReference,
+      ),
+    },
+    {
+      title: "REFUNDED",
+      action: console.log,
+      enabled: [
+        "failed-auto-tickets",
+        "refund-requests",
+        "reissue-requests",
+        "auto-issued-tickets",
+        "cancelled-tickets",
+      ].includes(listReference),
+    },
+    {
+      title: "CANCELLED",
+      action: console.log,
+      enabled: [
+        "refund-requests",
+        "auto-issued-tickets",
+        "cancelled-tickets",
+      ].includes(listReference),
     },
   ];
 
@@ -95,11 +117,11 @@ const FlightDetails = ({ flights = [], currentTicket = false }) => {
       {!!currentTicket && (
         <div className="d-flex justify-content-center gap-3 custom-button">
           {actionButtons
-            ?.filter((btn) => !btn.disabled)
-            ?.map((btn, idx) => {
+            ?.filter((btn) => !!btn.enabled)
+            ?.map(({ title = "", action }, idx) => {
               return (
-                <button className="btn" key={idx} onClick={btn.action}>
-                  {btn.title}
+                <button className="btn" key={idx} onClick={action}>
+                  MARK AS <b>{title}</b>
                 </button>
               );
             })}

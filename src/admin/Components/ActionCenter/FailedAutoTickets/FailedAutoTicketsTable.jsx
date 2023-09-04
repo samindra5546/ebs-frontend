@@ -1,7 +1,7 @@
 import moment from "moment";
 import React from "react";
 import { AiFillEye } from "react-icons/ai";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 
@@ -11,6 +11,8 @@ const FailedAutoTicketsTable = ({
   page,
   size,
 }) => {
+  const { pathname } = useLocation();
+
   const columns = [
     {
       field: "id",
@@ -84,7 +86,10 @@ const FailedAutoTicketsTable = ({
       bodyClasses: "text-center sticky-col-right",
       renderCell: ({ row }) => {
         return (
-          <Link to={`/invoice-registry/${row?.id}`} title="View Details">
+          <Link
+            to={`/invoice-registry/${row?.id}?ref=${pathname?.substring(1)}`}
+            title="View Details"
+          >
             <AiFillEye className="text-primary fs-3" />
           </Link>
         );
