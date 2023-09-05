@@ -146,11 +146,7 @@ const CurrencyConversion = () => {
   return (
     <Fragment>
       <div ref={inputFormRef} />
-      <PageTitle
-        activeMenu="Currency Conversion"
-        motherMenu="Configuration"
-        pageContent="Currency Conversion"
-      />
+      <PageTitle activeMenu="Currency Conversion" motherMenu="Configuration" />
 
       <div className="row">
         <div className="col-lg-12">
