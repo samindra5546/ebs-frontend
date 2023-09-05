@@ -178,7 +178,7 @@ const Users = () => {
   return (
     <Fragment>
       <div ref={inputFormRef} />
-      <PageTitle activeMenu="User" motherMenu="Security" pageContent="User" />
+      <PageTitle activeMenu="User" motherMenu="User Management" />
 
       <div className="row">
         <div className="col-lg-12">

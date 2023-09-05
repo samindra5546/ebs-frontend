@@ -1,21 +1,21 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import { AppInput, AppSelect, AppSwitch } from "../../Common/FormComponents";
-import {
-  useAddCheapestFlightData,
-  useGetAllCheapestFlightsData,
-  useUpdateCheapestFlightData,
-} from "./useCheapestFlightData";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import {
   getAirportDropdownData,
   getTripTypeDropdownData,
 } from "../../../../utils/getDropdownData";
+import { AppInput, AppSelect, AppSwitch } from "../../Common/FormComponents";
+import PageTitle from "../../SharedLayouts/PageTitle";
 import { CheapestFlightTable } from "./CheapestFlightTable";
 import {
   getCheapestFlightsForm,
   setCheapestFlightsForm,
 } from "./cheapestFlightFormState";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import {
+  useAddCheapestFlightData,
+  useGetAllCheapestFlightsData,
+  useUpdateCheapestFlightData,
+} from "./useCheapestFlightData";
 
 const CheapestFlight = () => {
   const inputFormRef = useRef(null);
@@ -128,10 +128,8 @@ const CheapestFlight = () => {
 
   return (
     <Fragment>
-      <PageTitle
-        activeMenu="Cheapest Flight"
-        motherMenu="Promotional Activities"
-      />
+      <PageTitle activeMenu="Cheapest Flight" motherMenu="Promotion" />
+
       <div className="row">
         <div className="col-lg-12">
           <div ref={inputFormRef} />

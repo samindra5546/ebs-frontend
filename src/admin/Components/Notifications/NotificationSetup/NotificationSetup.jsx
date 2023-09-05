@@ -53,7 +53,7 @@ const NotificationSetup = () => {
     <Fragment>
       <PageTitle
         activeMenu="Notification Setup"
-        motherMenu="General"
+        motherMenu="Configuration"
         pageContent="Notification Setup"
       />
       <div className="row">

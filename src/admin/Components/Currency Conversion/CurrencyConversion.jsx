@@ -148,7 +148,7 @@ const CurrencyConversion = () => {
       <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Currency Conversion"
-        motherMenu="Currency"
+        motherMenu="Configuration"
         pageContent="Currency Conversion"
       />
 

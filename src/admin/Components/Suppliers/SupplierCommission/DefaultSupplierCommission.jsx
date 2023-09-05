@@ -163,7 +163,7 @@ const DefaultSupplierCommission = () => {
       <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Default Supplier Commission"
-        motherMenu="Suppliers"
+        motherMenu="Configuration"
       />
 
       <div className="row">

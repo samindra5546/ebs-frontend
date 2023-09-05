@@ -80,7 +80,7 @@ const RoleWiseMenu = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Menu" motherMenu="Security" pageContent="Menu" />
+      <PageTitle activeMenu="Role Wise Menu" motherMenu="User Management" />
 
       <div className="row">
         <div className="col-lg-12">

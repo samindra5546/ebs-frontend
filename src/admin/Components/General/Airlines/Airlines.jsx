@@ -132,7 +132,7 @@ const Airlines = () => {
     <Fragment>
       <PageTitle
         activeMenu="Airlines"
-        motherMenu="General"
+        motherMenu="Configuration"
         pageContent="Airlines"
       />
       <div className="row">

@@ -209,7 +209,7 @@ const PaymentMethod = () => {
       <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Payment Method"
-        motherMenu="Common"
+        motherMenu="Configuration"
         pageContent="Payment Method"
       />
 

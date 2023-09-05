@@ -103,7 +103,11 @@ const Menus = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Menu" motherMenu="Security" pageContent="Menu" />
+      <PageTitle
+        activeMenu="Menu"
+        motherMenu="Configuration"
+        pageContent="Menu"
+      />
 
       <div className="row">
         <div className="col-lg-12">

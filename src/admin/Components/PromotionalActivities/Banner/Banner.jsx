@@ -172,7 +172,7 @@ const Banner = () => {
       <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Banner"
-        motherMenu="Promotional Activities"
+        motherMenu="Promotion"
         pageContent="Banner"
       />
       <div className="row">
