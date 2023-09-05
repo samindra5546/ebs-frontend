@@ -253,7 +253,7 @@ const Supplier = () => {
       <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Supplier"
-        motherMenu="Suppliers"
+        motherMenu="Configuration"
         pageContent="Supplier"
       />
 

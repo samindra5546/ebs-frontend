@@ -171,11 +171,7 @@ const TopAirlines = () => {
 
   return (
     <div>
-      <PageTitle
-        activeMenu="Top Airlines"
-        motherMenu="Promotional Activities"
-        pageContent="Top Airlines"
-      />
+      <PageTitle activeMenu="Top Airlines" motherMenu="Configuration" />
       <div className="row">
         <div className="col-lg-12">
           <div ref={inputFormRef} />

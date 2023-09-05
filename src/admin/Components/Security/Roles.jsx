@@ -119,7 +119,7 @@ const Roles = () => {
   return (
     <Fragment>
       <div ref={inputFormRef} />
-      <PageTitle activeMenu="Roles" motherMenu="Security" pageContent="Roles" />
+      <PageTitle activeMenu="Roles" motherMenu="User Management" />
 
       <div className="row">
         <div className="col-lg-12">

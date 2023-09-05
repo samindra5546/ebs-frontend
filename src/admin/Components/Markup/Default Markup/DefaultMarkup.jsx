@@ -176,11 +176,7 @@ const DefaultMarkup = () => {
   return (
     <Fragment>
       <div ref={inputFormRef} />
-      <PageTitle
-        activeMenu="Default Markup"
-        motherMenu="Default Markup"
-        pageContent="Default Markup"
-      />
+      <PageTitle activeMenu="Default Markup" motherMenu="Configuration" />
 
       <div className="row">
         <div className="col-lg-12">

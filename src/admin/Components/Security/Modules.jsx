@@ -120,7 +120,7 @@ const Modules = () => {
       <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Module"
-        motherMenu="Security"
+        motherMenu="Configuration"
         pageContent="Module"
       />
 

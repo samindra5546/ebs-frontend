@@ -150,7 +150,7 @@ const Services = () => {
       <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Service"
-        motherMenu="Security"
+        motherMenu="Configuration"
         pageContent="Service"
       />
 

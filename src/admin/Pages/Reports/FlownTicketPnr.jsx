@@ -1,9 +1,9 @@
 import React, { Fragment } from "react";
+import useUrlPagination from "../../../hooks/useUrlPagination";
+import { Filter } from "../../Components/Common/Filter/Filter";
+import { useGetAllFilterData } from "../../Components/Common/Filter/useFilterData";
 import FlownTicketPnrTable from "../../Components/Reports/FlownTicketPnr/FlownTicketPnrTable";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import { useGetAllFilterData } from "../../Components/Common/Filter/useFilterData";
-import { Filter } from "../../Components/Common/Filter/Filter";
 
 const FlownTicketPnr = () => {
   const { page, size, getTermNames } = useUrlPagination();

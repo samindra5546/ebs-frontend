@@ -162,7 +162,7 @@ const ChargeManagement = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Charge Management" motherMenu="Common" />
+      <PageTitle activeMenu="Charge Management" motherMenu="Configuration" />
 
       <div className="row">
         <div className="col-lg-12">

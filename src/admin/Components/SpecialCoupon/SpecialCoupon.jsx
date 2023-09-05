@@ -174,11 +174,7 @@ const SpecialCoupon = () => {
   return (
     <Fragment>
       <div ref={inputFormRef} />
-      <PageTitle
-        activeMenu="Special Coupon"
-        motherMenu="Special Coupon"
-        pageContent="Special Coupon"
-      />
+      <PageTitle activeMenu="Special Coupon" motherMenu="Promotion" />
 
       <div className="row">
         <div className="col-lg-12">

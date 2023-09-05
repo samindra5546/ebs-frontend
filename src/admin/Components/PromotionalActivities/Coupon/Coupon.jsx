@@ -230,7 +230,8 @@ const Coupon = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Coupon" motherMenu="Coupon" pageContent="Coupon" />
+      <PageTitle activeMenu="Coupon" motherMenu="Promotion" />
+
       <div className="row">
         <div className="col-lg-12">
           <div ref={inputFormRef} />
