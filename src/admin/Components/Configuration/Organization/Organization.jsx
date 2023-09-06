@@ -12,7 +12,6 @@ import OrganizationTable from "./OrganizationTable";
 
 const Organization = () => {
   const [organizationId, setOrganizationId] = useState("");
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
   // getting organization data

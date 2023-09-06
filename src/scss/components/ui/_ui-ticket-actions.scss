@@ -1,0 +1,16 @@
+.ticket-action-container {
+  * {
+    font-size: 15px;
+  }
+
+  table {
+    &.table-fit {
+      thead th,
+      tbody td,
+      tfoot th,
+      tfoot td {
+        white-space: pre-wrap;
+      }
+    }
+  }
+}

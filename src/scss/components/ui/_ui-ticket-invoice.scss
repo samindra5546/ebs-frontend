@@ -53,6 +53,23 @@
     }
   }
 
+  .custom-horizontal-line {
+    margin: 10px 0px;
+    height: 1.5px;
+    display: flex;
+    justify-content: center;
+    position: relative;
+
+    background-image: linear-gradient(
+      to right,
+      lighten($accent, 30%) 33%,
+      rgba(255, 255, 255, 0) 0%
+    );
+    background-position: bottom;
+    background-size: 18px 1.5px;
+    background-repeat: repeat-x;
+  }
+
   .ticket-header-container {
     margin: 25px 7px 35px;
     height: 1.5px;
@@ -89,120 +106,120 @@
     }
   }
 
+  .custom-ticket-table {
+    margin: 0;
+    padding: 0;
+
+    .border-right-dashed {
+      background-image: linear-gradient(
+        $gray-400 50%,
+        rgba(255, 255, 255, 0) 0%
+      );
+      background-position: right;
+      background-size: 1.5px 10px;
+      background-repeat: repeat-y;
+    }
+
+    thead {
+      tr {
+        &:first-child {
+          .top-semicircle-border {
+            position: relative;
+
+            &::after {
+              content: "";
+              position: absolute;
+              top: -18.5px;
+              right: -7px;
+              width: 15px;
+              height: 15px;
+              background-color: $white;
+              border-bottom-right-radius: 50%;
+              border-right: 3px solid $gray-400;
+              border-bottom: 3px solid $gray-400;
+              transform: rotate(45deg);
+            }
+          }
+
+          .airplane-link-logo {
+            position: relative;
+
+            &::before {
+              content: "";
+              position: absolute;
+              top: 0px;
+              right: -100px;
+              height: 30px;
+              width: 148px;
+              background-image: url("@images/report/flight_arrow.png");
+              background-size: 100%;
+              background-repeat: no-repeat;
+            }
+          }
+        }
+
+        th {
+          background-color: #efefef;
+          color: $accent;
+          font-size: 14px;
+          padding: 5px 8px;
+
+          &:first-child {
+            border-top-left-radius: 5px;
+          }
+          &:last-child {
+            border-top-right-radius: 5px;
+          }
+        }
+      }
+
+      .table-auxilary-header {
+        td {
+          padding: 5px;
+        }
+      }
+    }
+
+    tbody {
+      tr {
+        &:last-child {
+          .bottom-semicircle-border {
+            position: relative;
+
+            &::after {
+              content: "";
+              position: absolute;
+              bottom: -18.5px;
+              right: -7px;
+              width: 15px;
+              height: 15px;
+              background-color: $white;
+              border-top-left-radius: 50%;
+              border-left: 3px solid $gray-400;
+              border-top: 3px solid $gray-400;
+              transform: rotate(45deg);
+            }
+          }
+        }
+      }
+    }
+
+    tr {
+      th,
+      td {
+        padding: 2px 8px 0px !important;
+        @media print {
+          padding: 0px;
+        }
+      }
+    }
+  }
+
   .ticket-card-container {
     border: 3px solid $gray-400;
     border-radius: 5px;
     padding: 10px;
     margin-bottom: 20px;
-
-    table {
-      margin: 0;
-      padding: 0;
-
-      .border-right-dashed {
-        background-image: linear-gradient(
-          $gray-400 50%,
-          rgba(255, 255, 255, 0) 0%
-        );
-        background-position: right;
-        background-size: 1.5px 10px;
-        background-repeat: repeat-y;
-      }
-
-      thead {
-        tr {
-          &:first-child {
-            .top-semicircle-border {
-              position: relative;
-
-              &::after {
-                content: "";
-                position: absolute;
-                top: -18.5px;
-                right: -7px;
-                width: 15px;
-                height: 15px;
-                background-color: $white;
-                border-bottom-right-radius: 50%;
-                border-right: 3px solid $gray-400;
-                border-bottom: 3px solid $gray-400;
-                transform: rotate(45deg);
-              }
-            }
-
-            .airplane-link-logo {
-              position: relative;
-
-              &::before {
-                content: "";
-                position: absolute;
-                top: 0px;
-                right: -100px;
-                height: 30px;
-                width: 148px;
-                background-image: url("@images/report/flight_arrow.png");
-                background-size: 100%;
-                background-repeat: no-repeat;
-              }
-            }
-          }
-
-          th {
-            background-color: #efefef;
-            color: $accent;
-            font-size: 14px;
-            padding: 5px 8px;
-
-            &:first-child {
-              border-top-left-radius: 5px;
-            }
-            &:last-child {
-              border-top-right-radius: 5px;
-            }
-          }
-        }
-
-        .table-auxilary-header {
-          td {
-            padding: 5px;
-          }
-        }
-      }
-
-      tbody {
-        tr {
-          &:last-child {
-            .bottom-semicircle-border {
-              position: relative;
-
-              &::after {
-                content: "";
-                position: absolute;
-                bottom: -18.5px;
-                right: -7px;
-                width: 15px;
-                height: 15px;
-                background-color: $white;
-                border-top-left-radius: 50%;
-                border-left: 3px solid $gray-400;
-                border-top: 3px solid $gray-400;
-                transform: rotate(45deg);
-              }
-            }
-          }
-        }
-      }
-
-      tr {
-        th,
-        td {
-          padding: 2px 8px 0px !important;
-          @media print {
-            padding: 0px;
-          }
-        }
-      }
-    }
   }
 
   .notice-header {
