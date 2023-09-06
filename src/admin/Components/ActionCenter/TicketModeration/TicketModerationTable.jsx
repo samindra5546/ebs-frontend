@@ -42,7 +42,7 @@ const TicketModerationTable = ({
       field: "bookingDate",
       headerName: "Booking date & time",
       renderCell: ({ value }) => {
-        return moment(value).format("DD MMM, YYYY - hh:mm a");
+        return value ? moment(value).format("DD MMM, YYYY - hh:mm a") : null;
       },
     },
     {
@@ -54,7 +54,7 @@ const TicketModerationTable = ({
     {
       field: "flightDate",
       renderCell: ({ value }) => {
-        return moment(value).format("DD MMM, YYYY - hh:mm a");
+        return value ? moment(value).format("DD MMM, YYYY - hh:mm a") : null;
       },
     },
     {

@@ -78,7 +78,7 @@ const AllTicketsTable = () => {
     {
       field: "flightDate",
       renderCell: ({ value }) => {
-        return moment(value).format("DD MMM, YYYY - hh:mm a");
+        return value ? moment(value).format("DD MMM, YYYY - hh:mm a") : null;
       },
     },
     {

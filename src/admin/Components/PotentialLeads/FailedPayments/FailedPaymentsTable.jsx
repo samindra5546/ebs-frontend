@@ -40,7 +40,7 @@ const FailedPaymentsTable = ({
       field: "bookingDate",
       headerName: "Booking date & time",
       renderCell: ({ value }) => {
-        return moment(value).format("DD MMM, YYYY - hh:mm a");
+        return value ? moment(value).format("DD MMM, YYYY - hh:mm a") : null;
       },
     },
     {
@@ -52,7 +52,7 @@ const FailedPaymentsTable = ({
     {
       field: "flightDate",
       renderCell: ({ value }) => {
-        return moment(value).format("DD MMM, YYYY - hh:mm a");
+        return value ? moment(value).format("DD MMM, YYYY - hh:mm a") : null;
       },
     },
     {

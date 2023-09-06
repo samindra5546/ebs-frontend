@@ -15,7 +15,7 @@ const TicketModeration = () => {
     data: { data: allTicketModerationData = {} } = {},
   } = useQuery(
     [
-      `/api/FailedAutoTicket/GetAll?BookingId=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/TicketModeration/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onSuccess: ({ data = {} }) => {
