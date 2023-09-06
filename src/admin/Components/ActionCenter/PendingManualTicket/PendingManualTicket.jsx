@@ -15,7 +15,7 @@ const PendingManualTicket = () => {
     data: { data: allPendingManualTicketData = {} } = {},
   } = useQuery(
     [
-      `/api/FailedAutoTicket/GetAll?BookingId=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/PendingManualTicket/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onSuccess: ({ data = {} }) => {
