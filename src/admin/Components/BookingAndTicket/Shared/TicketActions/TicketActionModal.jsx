@@ -2,7 +2,7 @@ import React from "react";
 import { Modal } from "react-bootstrap";
 import TicketImportByPNR from "./TicketImportByPNR";
 
-const TicketActionModal = ({ actionType, handleClose }) => {
+const TicketActionModal = ({ actionType, handleClose, bookingId }) => {
   console.log(actionType);
 
   return (
@@ -15,7 +15,7 @@ const TicketActionModal = ({ actionType, handleClose }) => {
     >
       <Modal.Header closeButton></Modal.Header>
       <Modal.Body>
-        <TicketImportByPNR />
+        <TicketImportByPNR bookingId={bookingId} />
       </Modal.Body>
     </Modal>
   );

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import TicketActionModal from "./TicketActions/TicketActionModal";
 
-const FlightDetails = ({ flights = [], currentTicket = false }) => {
+const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
   const [actionType, setActionType] = useState("");
   const [searchParams] = useSearchParams();
   const listReference = searchParams.get("ref") || "";
@@ -135,6 +135,7 @@ const FlightDetails = ({ flights = [], currentTicket = false }) => {
         <TicketActionModal
           actionType={actionType}
           handleClose={() => setActionType("")}
+          bookingId={bookingId}
         />
       )}
     </div>

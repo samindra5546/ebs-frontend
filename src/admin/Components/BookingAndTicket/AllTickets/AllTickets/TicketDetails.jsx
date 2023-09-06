@@ -17,6 +17,7 @@ const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
       <FlightDetails
         flights={ticket?.eTicketHistoryFlightDetails}
         currentTicket={currentTicket}
+        bookingId={ticket?.bookingId}
       />
 
       <TicketDetailsHeader text="Fare Details" />
