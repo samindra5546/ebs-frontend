@@ -26,6 +26,11 @@ import Overview from "./admin/Pages/Overview/Overview";
 import FlownTicketPnr from "./admin/Pages/Reports/FlownTicketPnr";
 import RefundReport from "./admin/Pages/Reports/RefundReport";
 
+const PendingManualRefund = lazy(() =>
+  import(
+    "./admin/Components/ActionCenter/PendingManualRefund/PendingManualRefund"
+  ),
+);
 const ReissueReport = lazy(() => import("./admin/Pages/Reports/ReissueReport"));
 const TicketModeration = lazy(() =>
   import("./admin/Components/ActionCenter/TicketModeration/TicketModeration"),
@@ -502,6 +507,12 @@ const MainApp = () => {
               path: "pending-manual-ticket",
               element: <PendingManualTicket />,
             },
+            {
+              path: "pending-manual-refund",
+              element: <PendingManualRefund />,
+            },
+
+            // not found page
             {
               path: "*",
               element: <ErrorComponent />,
