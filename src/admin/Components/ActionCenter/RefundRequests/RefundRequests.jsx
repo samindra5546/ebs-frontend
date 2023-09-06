@@ -15,7 +15,7 @@ const RefundRequests = () => {
     data: { data: allRefundRequestData = {} } = {},
   } = useQuery(
     [
-      `/api/RefundRequest/GetAll?BookingId=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/RefundRequest/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onSuccess: ({ data = {} }) => {

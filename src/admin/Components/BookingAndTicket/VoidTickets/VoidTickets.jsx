@@ -127,7 +127,7 @@ const VoidTickets = () => {
   // get all tickets data
   const { data: allTickets, isLoading: allTicketsLoading } = useQuery(
     [
-      `/api/VoidTicket/GetAll?BookingId=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/VoidTicket/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onError: (error) => {

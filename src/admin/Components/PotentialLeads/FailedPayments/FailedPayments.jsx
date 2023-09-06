@@ -15,7 +15,7 @@ const FailedPayments = () => {
     data: { data: allFailedPaymentsData = {} } = {},
   } = useQuery(
     [
-      `/api/FailedPayment/GetAll?BookingId=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/FailedPayment/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onSuccess: ({ data = {} }) => {

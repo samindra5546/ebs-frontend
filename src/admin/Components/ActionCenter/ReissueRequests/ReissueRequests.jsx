@@ -15,7 +15,7 @@ const ReissueRequests = () => {
     data: { data: allReissueRequestsData = {} } = {},
   } = useQuery(
     [
-      `/api/ReIssueRequest/GetAll?BookingId=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/ReIssueRequest/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onSuccess: ({ data = {} }) => {

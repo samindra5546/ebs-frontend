@@ -15,7 +15,7 @@ const FailedAutoTickets = () => {
     data: { data: allFailedAutoTicketData = {} } = {},
   } = useQuery(
     [
-      `/api/FailedAutoTicket/GetAll?BookingId=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/FailedAutoTicket/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onSuccess: ({ data = {} }) => {
