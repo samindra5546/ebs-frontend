@@ -1,14 +1,17 @@
 import moment from "moment";
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import TicketActionModal from "./TicketActions/TicketActionModal";
 
 const FlightDetails = ({ flights = [], currentTicket = false }) => {
+  const [actionType, setActionType] = useState("");
   const [searchParams] = useSearchParams();
   const listReference = searchParams.get("ref") || "";
 
   const actionButtons = [
     {
       title: "REISSUED",
-      action: console.log,
+      action: () => setActionType("REISSUED"),
       enabled: [
         "refund-requests",
         "auto-issued-tickets",
@@ -17,14 +20,14 @@ const FlightDetails = ({ flights = [], currentTicket = false }) => {
     },
     {
       title: "ISSUED",
-      action: console.log,
+      action: () => setActionType("ISSUED"),
       enabled: ["failed-auto-tickets", "reissue-requests"].includes(
         listReference,
       ),
     },
     {
       title: "REFUNDED",
-      action: console.log,
+      action: () => setActionType("REFUNDED"),
       enabled: [
         "failed-auto-tickets",
         "refund-requests",
@@ -35,7 +38,7 @@ const FlightDetails = ({ flights = [], currentTicket = false }) => {
     },
     {
       title: "CANCELLED",
-      action: console.log,
+      action: () => setActionType("CANCELLED"),
       enabled: [
         "refund-requests",
         "auto-issued-tickets",
@@ -126,6 +129,13 @@ const FlightDetails = ({ flights = [], currentTicket = false }) => {
               );
             })}
         </div>
+      )}
+
+      {!!actionType && (
+        <TicketActionModal
+          actionType={actionType}
+          handleClose={() => setActionType("")}
+        />
       )}
     </div>
   );
