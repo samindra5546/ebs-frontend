@@ -15,7 +15,7 @@ const PendingManualRefund = () => {
     data: { data: allPendingManualRefundData = {} } = {},
   } = useQuery(
     [
-      `/api/FailedAutoTicket/GetAll?BookingId=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/PendingManualRefund/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onSuccess: ({ data = {} }) => {
