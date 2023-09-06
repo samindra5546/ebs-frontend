@@ -7,6 +7,7 @@ import PageTitle from "../../Components/SharedLayouts/PageTitle";
 import { useGetAllFilterData } from "../../Components/Common/Filter/useFilterData";
 import { Filter } from "../../Components/Common/Filter/Filter";
 import moment from "moment";
+import TableLoaderSkeleton from "../../Components/SharedLayouts/TableLoaderSkeleton";
 
 const SalesFlight = () => {
   const { page, size, getTermNames } = useUrlPagination();
@@ -172,183 +173,195 @@ const SalesFlight = () => {
                     <td>Text</td>
                   </tr>
                 </thead>
-                <tbody>
-                  {mainData?.data.map((booking, i) => (
-                    <React.Fragment key={i}>
-                      <tr>
-                        <td rowSpan={paxLength[i] + 1}>
-                          {(page - 1) * size + (i + 1)}
-                        </td>
-                        <td rowSpan={paxLength[i] + 1}>{booking.userId}</td>
-                        <td
-                          className="frozen-column"
-                          rowSpan={paxLength[i] + 1}
-                        >
-                          {booking.userName}
-                        </td>
-                        <td rowSpan={paxLength[i] + 1}>{booking.userMobile}</td>
-                        <td rowSpan={paxLength[i] + 1}>{booking.tripType}</td>
-                        <td rowSpan={paxLength[i] + 1}>{booking.route}</td>
-                        <td rowSpan={paxLength[i] + 1}>{booking.sector}</td>
-                        <td rowSpan={paxLength[i] + 1}>{booking.stop}</td>
-                        <td rowSpan={paxLength[i] + 1}>{booking.segment}</td>
-                        <td rowSpan={paxLength[i] + 1}>
-                          {new Date(booking.journeyDate).toLocaleDateString()}
-                        </td>
-                        <td rowSpan={paxLength[i] + 1}>
-                          {moment(booking.returnDate).format("hh:mm:ss")}
-                        </td>
-                        <td rowSpan={paxLength[i] + 1}>
-                          {new Date(booking.bookingDate).toLocaleDateString()}
-                        </td>
-                        <td rowSpan={paxLength[i] + 1}>
-                          {new Date(booking.issueDate).toLocaleDateString()}
-                        </td>
-                        <td rowSpan={paxLength[i] + 1}>
-                          {moment(booking.issueDate).format("HH:MM:ss")}
-                        </td>
-                        <td rowSpan={paxLength[i] + 1}>
-                          {new Date(booking.issueDate).toLocaleTimeString()}
-                        </td>
-                        <td rowSpan={paxLength[i] + 1}>{booking.carrier}</td>
-                      </tr>
-                      {booking.paxInfoList.map((passenger, index) => (
-                        <tr key={index}>
-                          {index === 0 ? (
-                            <>
-                              <td>{passenger.paxName}</td>
-                              <td>{passenger.paxMobile}</td>
-                              <td>{passenger.paxEmail}</td>
-                              <td>{passenger.paxType}</td>
-                              <td>{passenger.paxPassport}</td>
-                              <td>{passenger.ticketNumber}</td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.ticketCount}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.supplierPNR}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.airLinePNR}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.cabinClass}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.ticketStatus}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.recievedAmount}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.paymentChannel}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.paymentGateway}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.supplierName}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.supplierType}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {"$" + booking.baseFC}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {"$" + booking.taxFC}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.baseCurrency}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.rateOfExchange}
-                              </td>
-                              <td rowSpan={paxLength[i]}>{booking.baseFare}</td>
-                              <td rowSpan={paxLength[i]}>{booking.tax}</td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.grossFare}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.supplierFee}
-                              </td>
-                              <td rowSpan={paxLength[i]} className="fw-bold">
-                                {booking.markupDiscountPercentage}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.markupDiscountAmount}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.customizedDeals}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.offerValue}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.supplierCommissionPercentage}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.supplierCommissionAmount}
-                              </td>
-                              <td rowSpan={paxLength[i]}>{booking.netFare}</td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.insurance}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.extraBaggage}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.wheelChair}
-                              </td>
-                              <td rowSpan={paxLength[i]}>{booking.meal}</td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.seatSelection}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.totalAddOn}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.platformFees}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.totalReceivableAmount}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.isReceivableReceived}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.supplierPayableAmount}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.settelmentCharge}
-                              </td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.grossRevenue}
-                              </td>
-                              <td rowSpan={paxLength[i]}>{booking.subsidy}</td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.netRevenue}
-                              </td>
-                              <td rowSpan={paxLength[i]}>{booking.ait}</td>
-                              <td rowSpan={paxLength[i]}>
-                                {booking.ssrMessage}
-                              </td>
-                            </>
-                          ) : (
-                            <>
-                              <td>{passenger.name}</td>
-                              <td>{passenger.mobile}</td>
-                              <td>{passenger.email}</td>
-                              <td>{passenger.type}</td>
-                              <td>{passenger.passport}</td>
-                              <td>{passenger.ticketNumber}</td>
-                            </>
-                          )}
+                {isLoading ? (
+                  <TableLoaderSkeleton />
+                ) : (
+                  <tbody>
+                    {mainData?.data.map((booking, i) => (
+                      <React.Fragment key={i}>
+                        <tr>
+                          <td rowSpan={paxLength[i] + 1}>
+                            {(page - 1) * size + (i + 1)}
+                          </td>
+                          <td rowSpan={paxLength[i] + 1}>{booking.userId}</td>
+                          <td
+                            className="frozen-column"
+                            rowSpan={paxLength[i] + 1}
+                          >
+                            {booking.userName}
+                          </td>
+                          <td rowSpan={paxLength[i] + 1}>
+                            {booking.userMobile}
+                          </td>
+                          <td rowSpan={paxLength[i] + 1}>{booking.tripType}</td>
+                          <td rowSpan={paxLength[i] + 1}>{booking.route}</td>
+                          <td rowSpan={paxLength[i] + 1}>{booking.sector}</td>
+                          <td rowSpan={paxLength[i] + 1}>{booking.stop}</td>
+                          <td rowSpan={paxLength[i] + 1}>{booking.segment}</td>
+                          <td rowSpan={paxLength[i] + 1}>
+                            {new Date(booking.journeyDate).toLocaleDateString()}
+                          </td>
+                          <td rowSpan={paxLength[i] + 1}>
+                            {moment(booking.returnDate).format("hh:mm:ss")}
+                          </td>
+                          <td rowSpan={paxLength[i] + 1}>
+                            {new Date(booking.bookingDate).toLocaleDateString()}
+                          </td>
+                          <td rowSpan={paxLength[i] + 1}>
+                            {new Date(booking.issueDate).toLocaleDateString()}
+                          </td>
+                          <td rowSpan={paxLength[i] + 1}>
+                            {moment(booking.issueDate).format("HH:MM:ss")}
+                          </td>
+                          <td rowSpan={paxLength[i] + 1}>
+                            {new Date(booking.issueDate).toLocaleTimeString()}
+                          </td>
+                          <td rowSpan={paxLength[i] + 1}>{booking.carrier}</td>
                         </tr>
-                      ))}
-                    </React.Fragment>
-                  ))}
-                </tbody>
+                        {booking.paxInfoList.map((passenger, index) => (
+                          <tr key={index}>
+                            {index === 0 ? (
+                              <>
+                                <td>{passenger.paxName}</td>
+                                <td>{passenger.paxMobile}</td>
+                                <td>{passenger.paxEmail}</td>
+                                <td>{passenger.paxType}</td>
+                                <td>{passenger.paxPassport}</td>
+                                <td>{passenger.ticketNumber}</td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.ticketCount}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.supplierPNR}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.airLinePNR}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.cabinClass}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.ticketStatus}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.recievedAmount}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.paymentChannel}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.paymentGateway}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.supplierName}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.supplierType}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {"$" + booking.baseFC}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {"$" + booking.taxFC}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.baseCurrency}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.rateOfExchange}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.baseFare}
+                                </td>
+                                <td rowSpan={paxLength[i]}>{booking.tax}</td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.grossFare}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.supplierFee}
+                                </td>
+                                <td rowSpan={paxLength[i]} className="fw-bold">
+                                  {booking.markupDiscountPercentage}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.markupDiscountAmount}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.customizedDeals}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.offerValue}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.supplierCommissionPercentage}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.supplierCommissionAmount}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.netFare}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.insurance}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.extraBaggage}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.wheelChair}
+                                </td>
+                                <td rowSpan={paxLength[i]}>{booking.meal}</td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.seatSelection}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.totalAddOn}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.platformFees}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.totalReceivableAmount}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.isReceivableReceived}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.supplierPayableAmount}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.settelmentCharge}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.grossRevenue}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.subsidy}
+                                </td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.netRevenue}
+                                </td>
+                                <td rowSpan={paxLength[i]}>{booking.ait}</td>
+                                <td rowSpan={paxLength[i]}>
+                                  {booking.ssrMessage}
+                                </td>
+                              </>
+                            ) : (
+                              <>
+                                <td>{passenger.name}</td>
+                                <td>{passenger.mobile}</td>
+                                <td>{passenger.email}</td>
+                                <td>{passenger.type}</td>
+                                <td>{passenger.passport}</td>
+                                <td>{passenger.ticketNumber}</td>
+                              </>
+                            )}
+                          </tr>
+                        ))}
+                      </React.Fragment>
+                    ))}
+                  </tbody>
+                )}
               </Table>
 
               <TablePagination

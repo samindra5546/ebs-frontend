@@ -26,6 +26,7 @@ import Overview from "./admin/Pages/Overview/Overview";
 import FlownTicketPnr from "./admin/Pages/Reports/FlownTicketPnr";
 import RefundReport from "./admin/Pages/Reports/RefundReport";
 import ReissueReport from "./admin/Pages/Reports/ReissueReport";
+import TicketModeration from "./admin/Components/ActionCenter/TicketModeration/TicketModeration";
 
 const RefundReportCustomer = lazy(() =>
   import("./admin/Pages/Reports/RefundReportCustomer"),
@@ -485,6 +486,10 @@ const MainApp = () => {
             {
               path: "refund-report-customer",
               element: <RefundReportCustomer />,
+            },
+            {
+              path: "ticket-moderation",
+              element: <TicketModeration />,
             },
             {
               path: "*",
