@@ -1,12 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import MultiSelectController from "./TripDetailsInputs/MultiSelectController";
 import MultiSelectControllerWithFlag from "./TripDetailsInputs/MultiSelectControllerWithFlag";
 
 const TripDetailsInputs = ({
   control = {},
+  setValue = console.log,
   isFieldActive = () => false,
   toggleActiveField = () => {},
   defaultFlagType = "None",
+  loadTripTypeAndCabinOptions = false,
 }) => {
   const { data: { data: supplierOptions = [] } = {} } = useQuery([
     "/api/Supplier/DropdownForSuppliers",
@@ -20,9 +23,21 @@ const TripDetailsInputs = ({
     "/api/CommonDropdown/DropdownForTripTypes",
   ]);
 
+  useEffect(() => {
+    if (loadTripTypeAndCabinOptions && tripTypeOptions?.length) {
+      setValue("tripTypes", tripTypeOptions);
+    }
+  }, [tripTypeOptions]);
+
   const { data: { data: cabinClassesOptions = [] } = {} } = useQuery([
     "/api/CommonDropdown/DropdownForCabinClasses",
   ]);
+
+  useEffect(() => {
+    if (loadTripTypeAndCabinOptions && cabinClassesOptions?.length) {
+      setValue("cabinClasses", cabinClassesOptions);
+    }
+  }, [cabinClassesOptions]);
 
   const { data: { data: airportOptions = [] } = {} } = useQuery([
     "/api/CommonDropdown/DropdownForAirports",
@@ -89,7 +104,10 @@ const TripDetailsInputs = ({
             type="checkbox"
             name="trip-type-switch"
             id="trip-type-switch"
-            checked={isFieldActive("tripTypes-switch")}
+            disabled={loadTripTypeAndCabinOptions}
+            checked={
+              isFieldActive("tripTypes-switch") || loadTripTypeAndCabinOptions
+            }
             onChange={() => toggleActiveField("tripTypes-switch")}
           />
           <label htmlFor="trip-type-switch" className="mb-1">
@@ -101,7 +119,9 @@ const TripDetailsInputs = ({
             control={control}
             listFieldName="tripTypes"
             listOptions={tripTypeOptions}
-            isActive={isFieldActive("tripTypes-switch")}
+            isActive={
+              isFieldActive("tripTypes-switch") || loadTripTypeAndCabinOptions
+            }
           />
         </div>
       </div>
@@ -114,7 +134,11 @@ const TripDetailsInputs = ({
             type="checkbox"
             name="cabin-class-switch"
             id="cabin-class-switch"
-            checked={isFieldActive("cabinClasses-switch")}
+            disabled={loadTripTypeAndCabinOptions}
+            checked={
+              isFieldActive("cabinClasses-switch") ||
+              loadTripTypeAndCabinOptions
+            }
             onChange={() => toggleActiveField("cabinClasses-switch")}
           />
           <label htmlFor="cabin-class-switch" className="mb-1">
@@ -126,7 +150,10 @@ const TripDetailsInputs = ({
             control={control}
             listFieldName="cabinClasses"
             listOptions={cabinClassesOptions}
-            isActive={isFieldActive("cabinClasses-switch")}
+            isActive={
+              isFieldActive("cabinClasses-switch") ||
+              loadTripTypeAndCabinOptions
+            }
           />
         </div>
       </div>
