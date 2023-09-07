@@ -1,3 +1,6 @@
+.ticket-action-modal-body-container {
+}
+
 .ticket-action-container {
   * {
     font-size: 15px;
@@ -12,5 +15,11 @@
         white-space: pre-wrap;
       }
     }
+  }
+}
+
+.ticket-manual-refund-container {
+  p {
+    margin-bottom: 5px;
   }
 }

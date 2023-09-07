@@ -4,7 +4,7 @@ import moment from "moment";
 import React, { Fragment, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
-import { handleOnErrorValidationMessage } from "../../../../../helper/validationMessageHandler";
+import { handleOnErrorValidationMessage } from "../../../../../../helper/validationMessageHandler";
 
 const TicketImportByPNR = ({ bookingId = "" }) => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -38,6 +38,7 @@ const TicketImportByPNR = ({ bookingId = "" }) => {
     .required();
 
   const { control, handleSubmit, reset } = useForm({
+    mode: "all",
     resolver: yupResolver(ticketInfoQuery_schema),
   });
 

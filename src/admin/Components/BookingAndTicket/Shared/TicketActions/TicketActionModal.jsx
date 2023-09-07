@@ -1,21 +1,37 @@
 import React from "react";
 import { Modal } from "react-bootstrap";
-import TicketImportByPNR from "./TicketImportByPNR";
+import TicketImportByPNR from "./Actions/TicketImportByPNR";
+import TicketManualRefund from "./Actions/TicketManualRefund";
+
+const getModalSize = (actionType) => {
+  switch (actionType) {
+    case "REFUNDEDMANUAL":
+      return "md";
+
+    default:
+      return "xl";
+  }
+};
+
+const getModalActionComponent = (actionType) => {
+  switch (actionType) {
+    case "REFUNDEDMANUAL":
+      return TicketManualRefund;
+
+    default:
+      return TicketImportByPNR;
+  }
+};
 
 const TicketActionModal = ({ actionType, handleClose, bookingId }) => {
-  console.log(actionType);
+  const modalSize = getModalSize(actionType);
+  const ActionComponent = getModalActionComponent(actionType);
 
   return (
-    <Modal
-      show={!!actionType}
-      onHide={handleClose}
-      aria-labelledby="download-eticker-preview-modal"
-      centered
-      size="xl"
-    >
+    <Modal show={!!actionType} onHide={handleClose} centered size={modalSize}>
       <Modal.Header closeButton></Modal.Header>
-      <Modal.Body>
-        <TicketImportByPNR bookingId={bookingId} />
+      <Modal.Body className="ticket-action-modal-body-container">
+        <ActionComponent bookingId={bookingId} />
       </Modal.Body>
     </Modal>
   );

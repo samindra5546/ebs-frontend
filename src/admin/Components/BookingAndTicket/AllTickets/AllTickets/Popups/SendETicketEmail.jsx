@@ -31,6 +31,7 @@ const SendETicketEmail = ({
     .required();
 
   const { control, handleSubmit, reset } = useForm({
+    mode: "all",
     resolver: yupResolver(validationSchema),
   });
 

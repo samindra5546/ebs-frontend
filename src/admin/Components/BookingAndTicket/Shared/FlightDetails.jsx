@@ -5,6 +5,7 @@ import TicketActionModal from "./TicketActions/TicketActionModal";
 
 const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
   const [actionType, setActionType] = useState("");
+
   const [searchParams] = useSearchParams();
   const listReference = searchParams.get("ref") || "";
 
@@ -35,6 +36,11 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
         "auto-issued-tickets",
         "cancelled-tickets",
       ].includes(listReference),
+    },
+    {
+      title: "REFUNDED",
+      action: () => setActionType("REFUNDEDMANUAL"),
+      enabled: ["pending-manual-refund"].includes(listReference),
     },
     {
       title: "CANCELLED",
