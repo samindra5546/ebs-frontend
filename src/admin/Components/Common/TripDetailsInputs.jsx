@@ -6,6 +6,7 @@ const TripDetailsInputs = ({
   control = {},
   isFieldActive = () => false,
   toggleActiveField = () => {},
+  defaultFlagType = "None",
 }) => {
   const { data: { data: supplierOptions = [] } = {} } = useQuery([
     "/api/Supplier/DropdownForSuppliers",
@@ -73,6 +74,7 @@ const TripDetailsInputs = ({
             control={control}
             flagFieldName="airlineFlag"
             listFieldName="airlines"
+            defaultFlagType={defaultFlagType}
             listOptions={airlinesOptions}
             isActive={isFieldActive("airlines-switch")}
           />
@@ -154,6 +156,7 @@ const TripDetailsInputs = ({
                 control={control}
                 flagFieldName="originAirportFlag"
                 listFieldName="originAirports"
+                defaultFlagType={defaultFlagType}
                 listOptions={airportOptions}
                 isActive={isFieldActive("airport-switch")}
               />
@@ -168,6 +171,7 @@ const TripDetailsInputs = ({
                 control={control}
                 flagFieldName="destinationAirportFlag"
                 listFieldName="destinationAirports"
+                defaultFlagType={defaultFlagType}
                 listOptions={airportOptions}
                 isActive={isFieldActive("airport-switch")}
               />
@@ -201,6 +205,7 @@ const TripDetailsInputs = ({
                 control={control}
                 flagFieldName="originCityFlag"
                 listFieldName="originCities"
+                defaultFlagType={defaultFlagType}
                 listOptions={cityOptions}
                 isActive={isFieldActive("city-switch")}
               />
@@ -215,6 +220,7 @@ const TripDetailsInputs = ({
                 control={control}
                 flagFieldName="destinationCityFlag"
                 listFieldName="destinationCities"
+                defaultFlagType={defaultFlagType}
                 listOptions={cityOptions}
                 isActive={isFieldActive("city-switch")}
               />
@@ -248,6 +254,7 @@ const TripDetailsInputs = ({
                 control={control}
                 flagFieldName="originCountryFlag"
                 listFieldName="originCountries"
+                defaultFlagType={defaultFlagType}
                 listOptions={countryOptions}
                 isActive={isFieldActive("country-switch")}
               />
@@ -262,6 +269,7 @@ const TripDetailsInputs = ({
                 control={control}
                 flagFieldName="destinationCountryFlag"
                 listFieldName="destinationCountries"
+                defaultFlagType={defaultFlagType}
                 listOptions={countryOptions}
                 isActive={isFieldActive("country-switch")}
               />

@@ -8,12 +8,13 @@ const MultiSelectControllerWithFlag = ({
   listFieldName = "",
   isActive = false,
   listOptions = [],
+  defaultFlagType = "None",
 }) => {
   return (
     <Controller
       control={control}
       name={flagFieldName}
-      defaultValue={"None"}
+      defaultValue={defaultFlagType}
       render={({ field }) => {
         return (
           <ReactSelectForControllerWithFlag

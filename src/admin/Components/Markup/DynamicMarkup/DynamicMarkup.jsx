@@ -188,11 +188,11 @@ const DynamicMarkup = () => {
       toggleActiveField("airlines-switch", true);
     }
     // check trip type flag
-    if (!!dynamicMarkupForUpdate?.tripTypes?.length) {
+    if (dynamicMarkupForUpdate?.tripTypes?.length) {
       toggleActiveField("tripTypes-switch", true);
     }
     // check cabin class flag
-    if (!!dynamicMarkupForUpdate?.cabinClasses?.length) {
+    if (dynamicMarkupForUpdate?.cabinClasses?.length) {
       toggleActiveField("cabinClasses-switch", true);
     }
     // check airport flag
@@ -320,7 +320,7 @@ const DynamicMarkup = () => {
 
               <TripDetailsInputs
                 control={control}
-                // reset={handleReset}
+                defaultFlagType="All"
                 setValue={setValue}
                 toggleActiveField={toggleActiveField}
                 isFieldActive={isFieldActive}
