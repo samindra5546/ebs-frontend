@@ -1,21 +1,23 @@
 import { Table } from "react-bootstrap";
 import useUrlPagination from "../../../hooks/useUrlPagination";
-import { Filter } from "../../Components/Common/Filter/Filter";
 import { useGetAllFilterData } from "../../Components/Common/Filter/useFilterData";
 import TablePagination from "../../Components/Common/TableComponents/TablePagination";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
 import TableLoaderSkeleton from "../../Components/SharedLayouts/TableLoaderSkeleton";
+import { ReportFilter } from "../../Components/Common/Filter/ReportFilter";
 
 const SupplierWiseReport = () => {
-  const { page, size, setPage, setSize, getTermNames } = useUrlPagination();
+  const { page, size, fromDate, toDate } = useUrlPagination();
 
   const topicName = "SupplierWiseSalesReport";
 
   const { isLoading, mainData } = useGetAllFilterData(
     topicName,
+    fromDate,
+    toDate,
     page,
     size,
-    getTermNames(),
+    // getTermNames(),
   );
 
   return (
@@ -24,7 +26,10 @@ const SupplierWiseReport = () => {
       <div className="col-lg-12">
         <div className="row">
           <div className="col-lg-12">
-            <Filter title={"Supplier Wise Report"} topicName={topicName} />
+            <ReportFilter
+              title={"Supplier Wise Report"}
+              topicName={topicName}
+            />
           </div>
         </div>
 

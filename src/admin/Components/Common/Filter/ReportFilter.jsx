@@ -13,10 +13,13 @@ import { useDownloadFilterData } from "./useFilterData";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
 import {
   dateFormatter,
+  // dateTimeFormatter,
   getSubtractedDate,
 } from "../../../../utils/dateFormatter";
 import { AppDateInput, AppInput, AppSelect } from "../FormComponents";
-import { getFilterForm, setFilterForm } from "./filterFormState";
+import { getFilterForm } from "./filterFormState";
+import moment from "moment";
+import { fromDateTime, toDateTime } from "../../../../utils/dates";
 
 // this is to ensure that the supplied term name
 // and the keys of termsLibrary match with each other
@@ -26,16 +29,14 @@ export const termNames = {
 
 // topicName goes to the url bar terms is an array
 //  of the filter term names that we want to show
-export const Filter = ({ title, topicName, terms }) => {
+export const ReportFilter = ({ title, topicName, terms }) => {
   const {
     register,
-    reset,
     handleSubmit,
     formState: { errors },
     watch,
     setValue,
   } = getFilterForm(terms);
-
   // this library acts as an index for all our filter terms.
   const termsLibrary = {
     bookingCode: {
@@ -54,18 +55,18 @@ export const Filter = ({ title, topicName, terms }) => {
 
   const downloadTypes = [
     {
-      value: "Excel",
+      id: "Excel",
       name: "Excel",
     },
     {
-      value: "CSV",
+      id: "CSV",
       name: "CSV",
     },
   ];
 
   const selectedDownload = watch("downloadType");
 
-  const { page, size, getTermNames, getTerm, setTerms, clearTerms } =
+  const { page, size, fromDate, toDate, setFromDate, setToDate } =
     useUrlPagination();
 
   // Download Report
@@ -74,11 +75,11 @@ export const Filter = ({ title, topicName, terms }) => {
     if (selectedDownload === "Excel" || selectedDownload === "CSV") {
       useDownloadFilterData(
         topicName,
+        fromDate,
+        toDate,
         page,
         size,
-        getTermNames(),
         selectedDownload,
-        getTerm,
       );
       setValue("downloadType", 0);
     }
@@ -88,38 +89,53 @@ export const Filter = ({ title, topicName, terms }) => {
 
   const submitForm = (data) => {
     setValue("downloadType", 0);
-    let payload = {
-      FromDate: dateFormatter(data?.fromDate),
-      ToDate: dateFormatter(data?.toDate),
-    };
-
+    setFromDate(moment(data?.fromDate).format("YYYY-MM-DDTHH:mm:ss"));
+    setToDate(moment(data?.toDate).format("YYYY-MM-DDTHH:mm:ss"));
+    return;
+    // let payload = {
+    //   FromDate: moment(data?.fromDate).format("YYYY-MM-DDTHH:mm:ss"),
+    //   ToDate: moment(data?.toDate).format("YYYY-MM-DDTHH:mm:ss"),
+    // };
     // setting the filter names
     // which also work as url query parameters
-    terms?.forEach((termName) => {
-      payload[termsLibrary?.[termName]?.urlName] = data?.[termName];
-    });
+    // terms?.forEach((termName) => {
+    //   payload[termsLibrary?.[termName]?.urlName] = data?.[termName];
+    // });
 
-    setTerms(payload);
+    // setFromDate(payload);
   };
 
   // Handle Clear
 
   const handleClear = () => {
     setValue("downloadType", 0);
-    reset();
-    clearTerms(getTermNames());
+    // reset();
+    setFromDate(fromDateTime);
+    setToDate(toDateTime);
+    setValue("fromDate", fromDateTime);
+    setValue("toDate", toDateTime);
+    // clearTerms(getTermNames());
   };
 
   // Handle Days
 
   const handleDays = (day) => {
     const data = {
-      fromDate: dateFormatter(getSubtractedDate(day)),
-      toDate: dateFormatter(new Date()),
+      fromDate: dateFormatter(getSubtractedDate(day)) + "T00:00:00",
+      toDate: dateFormatter(new Date()) + "T23:59:59",
     };
-    setFilterForm(data, setValue, terms);
+    // setFilterForm(data, setValue, terms);
+    setFromDate(data.fromDate);
+    setToDate(data.toDate);
+    setValue("fromDate", data.fromDate);
+    setValue("toDate", data.toDate);
     submitForm(data);
   };
+
+  useEffect(() => {
+    setValue("fromDate", fromDateTime);
+    setValue("toDate", toDateTime);
+  }, []);
 
   return (
     <div className="card">
@@ -141,6 +157,7 @@ export const Filter = ({ title, topicName, terms }) => {
                 <div className="row">
                   <div className="col-md-4">
                     <AppDateInput
+                      defaultValue={"2023-09-04T00:00:00"}
                       label="From Date"
                       placeholder="Enter From Date"
                       name="fromDate"
@@ -150,6 +167,7 @@ export const Filter = ({ title, topicName, terms }) => {
                   </div>
                   <div className="col-md-4">
                     <AppDateInput
+                      defaultValue={toDateTime}
                       label="To Date"
                       placeholder="Enter To Date"
                       name="toDate"
@@ -200,7 +218,7 @@ export const Filter = ({ title, topicName, terms }) => {
                     <button
                       type="button"
                       onClick={handleClear}
-                      className="btn btn-warning"
+                      className="btn btn-danger"
                     >
                       Clear
                     </button>

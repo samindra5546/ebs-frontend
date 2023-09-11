@@ -1,37 +1,54 @@
 import { useQuery } from "@tanstack/react-query";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+// import useUrlPagination from "../../../../hooks/useUrlPagination";
 import { BASE_URL } from "../../../../helper/API";
 import axios from "axios";
 import { getAccessToken } from "../../../../helper/localStorage";
 import FileSaver from "file-saver";
 import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
-import { notifyError } from "../../SharedLayouts/Toaster";
 
 const urlConstructor = (
   topic,
   context,
+  FromDate,
+  ToDate,
   pageNumber,
   pageSize,
-  terms,
-  getTerm,
+  // terms,
+  // getTerm,
 ) => {
   let url = `/api/Report/Get${
     topic + context
-  }?PageNumber=${pageNumber}&PageSize=${pageSize}`;
+  }?FromDate=${FromDate}&ToDate=${ToDate}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
 
-  terms?.forEach((term) => {
-    if (term !== "page" && term !== "size") {
-      const termValue = getTerm(term);
-      if (termValue?.length) url += `&${term}=${termValue}`;
-    }
-  });
+  // terms?.forEach((term) => {
+  //   if (term !== "page" && term !== "size") {
+  //     const termValue = getTerm(term);
+  //     if (termValue?.length) url += `&${term}=${termValue}`;
+  //   }
+  // });
 
   return url;
 };
 
-export const useGetAllFilterData = (topic, pageNumber, pageSize, terms) => {
-  const { getTerm } = useUrlPagination();
-  const url = urlConstructor(topic, "", pageNumber, pageSize, terms, getTerm);
+export const useGetAllFilterData = (
+  topic,
+  FromDate,
+  ToDate,
+  pageNumber,
+  pageSize,
+  // terms,
+) => {
+  // const { getTerm } = useUrlPagination();
+  const url = urlConstructor(
+    topic,
+    "",
+    FromDate,
+    ToDate,
+    pageNumber,
+    pageSize,
+    // terms,
+    // getTerm,
+  );
   const response = useQuery([url]);
   const { data: mainData } = response.data || {};
   return { ...response, mainData };
@@ -39,20 +56,25 @@ export const useGetAllFilterData = (topic, pageNumber, pageSize, terms) => {
 
 export const useDownloadFilterData = async (
   topic,
+  FromDate,
+  ToDate,
   pageNumber,
   pageSize,
-  terms,
+  // terms,
   selectedDownload,
-  getTerm,
+  // getTerm,
 ) => {
   let apiEndpoint = urlConstructor(
     topic,
     "Export",
+    FromDate,
+    ToDate,
     pageNumber,
     pageSize,
-    terms,
-    getTerm,
+    // terms,
+    // getTerm,
   );
+  
   apiEndpoint += `&Type=${selectedDownload}`;
   try {
     const response = await axios.get(apiEndpoint, {
@@ -65,10 +87,10 @@ export const useDownloadFilterData = async (
     });
 
     let fileName = "";
-    terms?.forEach((term) => {
-      const termValue = getTerm(term);
-      if (termValue?.length) fileName += `-${term}=${termValue}`;
-    });
+    // terms?.forEach((term) => {
+    //   const termValue = getTerm(term);
+    //   if (termValue?.length) fileName += `-${term}=${termValue}`;
+    // });
     const fullFileName =
       topic + fileName + "." + (selectedDownload === "CSV" ? "csv" : "xlsx");
 

@@ -13,9 +13,9 @@ export const AppDateInput = ({
         {label}
         {isRequired && <span className="text-danger">&nbsp;*</span>}
       </label>
-      <div className="col-lg-6">
+      <div className="col-lg-8">
         <input
-          type="date"
+          type="datetime-local"
           className="form-control"
           id={name}
           placeholder={placeholder}

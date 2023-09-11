@@ -1,10 +1,17 @@
 import { useSearchParams } from "react-router-dom";
+import { fromDateTime, toDateTime } from "../utils/dates";
 
 const useUrlPagination = () => {
   const [queryParams, setQueryParams] = useSearchParams();
   const page = parseInt(queryParams.get("page")) || 1;
   const size = parseInt(queryParams.get("size")) || 10;
   const searchParam = queryParams.get("search") || "";
+  const fromDate = queryParams.get("FromDate")
+    ? queryParams.get("FromDate")
+    : fromDateTime;
+  const toDate = queryParams.get("ToDate")
+    ? queryParams.get("ToDate")
+    : toDateTime;
 
   const setPage = (page) => {
     setQueryParams((params) => {
@@ -37,43 +44,60 @@ const useUrlPagination = () => {
     });
   };
 
-  const setTerms = (terms) => {
+  const setFromDate = (fromDate) => {
     setQueryParams((params) => {
-      Object.keys(terms).forEach((key) => {
-        terms[key] ? params.set(key, terms[key]) : params.delete(key); // : to handle empty input cases
-      });
-
+      params.set("FromDate", fromDate);
       return params;
     });
   };
 
-  const clearTerms = (terms) => {
+  const setToDate = (toDate) => {
     setQueryParams((params) => {
-      Object.keys(terms).forEach((key) => {
-        params.delete(key);
-      });
+      params.set("ToDate", toDate);
+      return params;
     });
   };
 
-  const getTerm = (key) => {
-    return queryParams.get(key);
-  };
+  // const setTerms = (terms) => {
+  //   setQueryParams((params) => {
+  //     Object.keys(terms).forEach((key) => {
+  //       terms[key] ? params.set(key, terms[key]) : params.delete(key); // : to handle empty input cases
+  //     });
+  //     return params;
+  //   });
+  // };
 
-  const getTermNames = () => {
-    return Array.from(queryParams.keys());
-  };
+  // const clearTerms = (terms) => {
+  //   setQueryParams((params) => {
+  //     Object.keys(terms).forEach((key) => {
+  //       params.delete(key);
+  //     });
+  //   });
+  // };
+
+  // const getTerm = (key) => {
+  //   return queryParams.get(key);
+  // };
+
+  // const getTermNames = () => {
+  //   return Array.from(queryParams.keys());
+  // };
 
   return {
     page,
     size,
     searchParam,
+    fromDate,
+    toDate,
+    setFromDate,
+    setToDate,
     setPage,
     setSize,
     setSearch,
-    setTerms,
-    clearTerms,
-    getTerm,
-    getTermNames,
+    // setTerms,
+    // clearTerms,
+    // getTerm,
+    // getTermNames,
     rollbackPageByRecords,
   };
 };

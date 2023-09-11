@@ -1,21 +1,23 @@
 import React, { Fragment } from "react";
 import useUrlPagination from "../../../hooks/useUrlPagination";
-import { Filter } from "../../Components/Common/Filter/Filter";
 import { useGetAllFilterData } from "../../Components/Common/Filter/useFilterData";
 import ReissueReportTable from "../../Components/Reports/Reissue/ReissueReportTable";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
+import { ReportFilter } from "../../Components/Common/Filter/ReportFilter";
 
 const ReissueReport = () => {
-  const { page, size, getTermNames } = useUrlPagination();
+  const { page, size, fromDate, toDate } = useUrlPagination();
 
   const title = "Reissue Report";
   const topicName = "ReissueReport"; // used for url name
 
   const { isLoading, mainData } = useGetAllFilterData(
     topicName,
+    fromDate,
+    toDate,
     page,
     size,
-    getTermNames(),
+    // getTermNames(),
   );
   return (
     <Fragment>
@@ -23,7 +25,7 @@ const ReissueReport = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <Filter title={title} topicName={topicName} />
+          <ReportFilter title={title} topicName={topicName} />
         </div>
         <div className="col-lg-12">
           <div className="card">
