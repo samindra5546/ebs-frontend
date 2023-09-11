@@ -19,7 +19,9 @@ const renderErrorMessage = ({ data = {} }) => {
     return responseData.join("\n");
   }
 
-  return responseMessage ?? "Something went wrong";
+  return (
+    responseMessage ?? "Server connection unavailable. Please check back later."
+  );
 };
 
 export default mutationToaster;
