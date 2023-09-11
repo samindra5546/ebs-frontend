@@ -77,7 +77,11 @@ const SpecialCoupon = () => {
           },
         )
         .required("Valid To is required"),
-      maximumUseLimit: yup.number().typeError("Maximum use limit is required"),
+      maximumUseLimit: yup
+        .number()
+        .typeError("Maximum use limit is required")
+        .min(1, "Maximum use limit must be greater than 0")
+        .required("Maximum use limit is required"),
     })
     .required();
 
