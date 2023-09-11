@@ -55,11 +55,11 @@ export const ReportFilter = ({ title, topicName, terms }) => {
 
   const downloadTypes = [
     {
-      value: "Excel",
+      id: "Excel",
       name: "Excel",
     },
     {
-      value: "CSV",
+      id: "CSV",
       name: "CSV",
     },
   ];

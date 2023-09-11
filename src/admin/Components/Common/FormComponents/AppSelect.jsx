@@ -24,8 +24,8 @@ export const AppSelect = ({
             {placeholder || "Select one"}
           </option>
 
-          {items?.map(({ name, value }) => (
-            <option value={value} key={value}>
+          {items?.map(({ name, id }) => (
+            <option value={id} key={id}>
               {name}
             </option>
           ))}
