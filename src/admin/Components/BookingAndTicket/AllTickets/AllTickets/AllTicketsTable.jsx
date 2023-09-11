@@ -10,7 +10,7 @@ import PageTitle from "../../../SharedLayouts/PageTitle";
 import { notifyError } from "../../../SharedLayouts/Toaster";
 
 const AllTicketsTable = () => {
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam } = useUrlPagination();
 
   // get all tickets data
   const { data: allTickets, isLoading: allTicketsLoading } = useQuery(
