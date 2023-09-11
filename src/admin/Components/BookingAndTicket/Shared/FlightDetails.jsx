@@ -5,7 +5,6 @@ import TicketActionModal from "./TicketActions/TicketActionModal";
 
 const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
   const [actionType, setActionType] = useState("");
-
   const [searchParams] = useSearchParams();
   const listReference = searchParams.get("ref") || "";
 
@@ -23,7 +22,7 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
       title: "ISSUED",
       action: () => setActionType("ISSUED"),
       enabled: ["failed-auto-tickets", "reissue-requests"].includes(
-        listReference,
+        listReference
       ),
     },
     {

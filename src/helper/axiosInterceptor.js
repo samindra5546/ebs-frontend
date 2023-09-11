@@ -20,7 +20,7 @@ globalAxiosInstance.interceptors.request.use(
   function (error) {
     // Do something with request error
     return Promise.reject(error);
-  },
+  }
 );
 
 // stack axios queries before refreshing
@@ -79,7 +79,7 @@ globalAxiosInstance.interceptors.response.use(
       return retryOriginalRequest;
     }
     return Promise.reject(error);
-  },
+  }
 );
 
 export default globalAxiosInstance;
