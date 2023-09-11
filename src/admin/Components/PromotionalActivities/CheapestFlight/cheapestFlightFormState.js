@@ -49,4 +49,3 @@ export function setCheapestFlightsForm(data, setValue, setFocus) {
   setValue("isActive", data.isActive);
   setFocus("tripTypeId");
 }
-
