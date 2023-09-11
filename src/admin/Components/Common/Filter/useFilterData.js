@@ -74,7 +74,7 @@ export const useDownloadFilterData = async (
     // terms,
     // getTerm,
   );
-  
+
   apiEndpoint += `&Type=${selectedDownload}`;
   try {
     const response = await axios.get(apiEndpoint, {
