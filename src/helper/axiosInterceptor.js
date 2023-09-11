@@ -48,10 +48,9 @@ globalAxiosInstance.interceptors.response.use(
   },
   function (error) {
     const originalRequest = error?.config;
-    if (Boolean(error?.response?.status === 401)) {
+    if (error?.response?.status === 401) {
       if (!isRefreshingToken) {
         isRefreshingToken = true;
-        // console.log(getRefreshToken());
 
         basicAxiosInstance
           .post("/api/Login/refresh-token", {

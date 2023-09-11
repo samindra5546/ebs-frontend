@@ -141,14 +141,14 @@ const Header = () => {
                       handleModuleChange(e.target.value);
                     }}
                   >
-                    {!!moduleData?.length ? (
+                    {!moduleData?.length ? (
+                      <option value="">No Modules</option>
+                    ) : (
                       moduleData?.map(({ id, name }) => (
                         <option key={id} value={id}>
                           {name}
                         </option>
                       ))
-                    ) : (
-                      <option value="">No Modules</option>
                     )}
                   </select>
                 </div>
@@ -166,14 +166,14 @@ const Header = () => {
                     onChange={(e) => handleServiceChange(e.target.value)}
                     // style={{ height: "2rem", lineHeight: "1rem" }}
                   >
-                    {!!servicesData?.length ? (
+                    {!servicesData?.length ? (
+                      <option value="">No Services</option>
+                    ) : (
                       servicesData?.map(({ id, name }) => (
                         <option key={id} value={id}>
                           {name}
                         </option>
                       ))
-                    ) : (
-                      <option value="">No Services</option>
                     )}
                   </select>
                 </div>
