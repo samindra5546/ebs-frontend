@@ -50,7 +50,7 @@ const PaymentMethod = () => {
         })
         .matches(
           /^(?!0\d)\d{1,3}$/,
-          "Maximum number limit 3 digit and no decimal number",
+          "Maximum number limit 3 digit and no decimal number"
         )
         .required("Channel number required"),
       isCard: yup.string().trim().required("Is Card is required"),
@@ -62,7 +62,7 @@ const PaymentMethod = () => {
         .test(
           "fileDimension",
           "Logo should be width 40px and height 40px",
-          async (value) => await imageDimensionChecker(40, 40, value),
+          async (value) => await imageDimensionChecker(40, 40, value)
         )
         .required("Logo is required"),
     })
@@ -82,7 +82,7 @@ const PaymentMethod = () => {
         })
         .matches(
           /^(?!0\d)\d{1,3}$/,
-          "Maximum number limit 3 digit and no decimal number",
+          "Maximum number limit 3 digit and no decimal number"
         )
         .required("Channel number required"),
       isCard: yup.string().trim().required("Is Card is required"),
@@ -96,7 +96,7 @@ const PaymentMethod = () => {
             .test(
               "fileDimension",
               "Logo should be width 40px and height 40px",
-              async (value) => await imageDimensionChecker(40, 40, value),
+              async (value) => await imageDimensionChecker(40, 40, value)
             )
             .required("Image is required");
         } else {
@@ -113,14 +113,14 @@ const PaymentMethod = () => {
   } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.post("/api/PaymentMethod/Add", payload),
+        globalAxiosInstance.post("/api/PaymentMethod/Add", payload)
       ),
     {
       onSuccess: () => {
         reset();
         refetch();
       },
-    },
+    }
   );
 
   // payment method update mutation
@@ -130,7 +130,7 @@ const PaymentMethod = () => {
   } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.put("/api/PaymentMethod/Update", payload),
+        globalAxiosInstance.put("/api/PaymentMethod/Update", payload)
       ),
 
     {
@@ -139,7 +139,7 @@ const PaymentMethod = () => {
         reset();
         setPaymentMethodId("");
       },
-    },
+    }
   );
 
   // payment method submit form
@@ -155,7 +155,7 @@ const PaymentMethod = () => {
   } = useForm({
     mode: "all",
     resolver: yupResolver(
-      paymentMethodId ? paymentMethodUpdateSchema : paymentMethodCreateSchema,
+      paymentMethodId ? paymentMethodUpdateSchema : paymentMethodCreateSchema
     ),
     defaultValues: {
       logo: undefined,

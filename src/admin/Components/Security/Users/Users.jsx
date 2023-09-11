@@ -34,7 +34,7 @@ const Users = () => {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       },
-    },
+    }
   );
 
   //getting roles
@@ -45,7 +45,7 @@ const Users = () => {
       onError: ({ response }) => {
         notifyError(response?.data?.message);
       },
-    },
+    }
   );
 
   //user create validation schema
@@ -106,7 +106,7 @@ const Users = () => {
         refetch();
         reset();
       },
-    },
+    }
   );
   // user update mutation
   const { mutate: userUpdateMutate, isLoading: userUpdateLoading } =
@@ -119,7 +119,7 @@ const Users = () => {
           refetch();
           reset();
         },
-      },
+      }
     );
 
   // user submit form

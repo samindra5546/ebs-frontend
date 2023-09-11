@@ -41,7 +41,7 @@ const Supplier = () => {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       },
-    },
+    }
   );
 
   //getting supplier type
@@ -53,7 +53,7 @@ const Supplier = () => {
       onError: (error) => {
         notifyError(error?.response?.data?.message);
       },
-    },
+    }
   );
 
   const isAggreator = supplierType
@@ -69,7 +69,7 @@ const Supplier = () => {
       onError: (error) => {
         toast.error(error.response.data.message);
       },
-    },
+    }
   );
 
   //supplier create validation schema
@@ -86,7 +86,7 @@ const Supplier = () => {
           reset();
           refetch();
         },
-      },
+      }
     );
 
   // supplier update mutation
@@ -94,7 +94,7 @@ const Supplier = () => {
     useMutation(
       (payload) =>
         mutationToaster(
-          globalAxiosInstance.put("/api/Supplier/Update", payload),
+          globalAxiosInstance.put("/api/Supplier/Update", payload)
         ),
       {
         onSuccess: () => {
@@ -102,7 +102,7 @@ const Supplier = () => {
           reset();
           setSupplierId("");
         },
-      },
+      }
     );
 
   const supplierSchema = yup
@@ -147,7 +147,7 @@ const Supplier = () => {
             ? schema
                 .required("Fees Type is required")
                 .oneOf(feesTypeData ?? [], "Choose a type")
-            : schema.notRequired(),
+            : schema.notRequired()
         ),
       feesValue: yup
         .string()
@@ -157,9 +157,9 @@ const Supplier = () => {
                 .required("Fees Value is required")
                 .matches(
                   /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-                  "Enter number in minimum decimal 2 digit and maximum 16 digit",
+                  "Enter number in minimum decimal 2 digit and maximum 16 digit"
                 )
-            : schema.notRequired(),
+            : schema.notRequired()
         ),
     })
     .required();
@@ -195,7 +195,7 @@ const Supplier = () => {
               currencyId: parseInt(data.currencyId),
               feesType: "",
               feesValue: 0,
-            },
+            }
       );
     } else {
       supplierCreateMutate(
@@ -205,7 +205,7 @@ const Supplier = () => {
               ...data,
               feesType: "",
               feesValue: 0,
-            },
+            }
       );
     }
   };

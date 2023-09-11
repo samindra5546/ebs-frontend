@@ -16,7 +16,7 @@ const ReissueReport = () => {
     fromDate,
     toDate,
     page,
-    size,
+    size
     // getTermNames(),
   );
   return (

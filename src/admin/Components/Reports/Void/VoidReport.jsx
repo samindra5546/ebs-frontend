@@ -20,7 +20,7 @@ const VoidReport = () => {
     fromDate,
     toDate,
     page,
-    size,
+    size
     // getTermNames(),
   );
 

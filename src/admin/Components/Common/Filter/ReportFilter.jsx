@@ -79,7 +79,7 @@ export const ReportFilter = ({ title, topicName, terms }) => {
         toDate,
         page,
         size,
-        selectedDownload,
+        selectedDownload
       );
       setValue("downloadType", 0);
     }

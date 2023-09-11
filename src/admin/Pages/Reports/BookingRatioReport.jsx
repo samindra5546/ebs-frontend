@@ -17,7 +17,7 @@ const BookingRatioReport = () => {
     fromDate,
     toDate,
     page,
-    size,
+    size
     // getTermNames(),
   );
 

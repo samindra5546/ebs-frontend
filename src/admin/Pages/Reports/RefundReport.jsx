@@ -16,7 +16,7 @@ const RefundReport = () => {
     fromDate,
     toDate,
     page,
-    size,
+    size
     // getTermNames(),
   );
 

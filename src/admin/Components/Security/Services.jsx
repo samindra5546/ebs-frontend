@@ -34,7 +34,7 @@ const Services = () => {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       },
-    },
+    }
   );
 
   //getting modules
@@ -49,7 +49,7 @@ const Services = () => {
       onError: (error) => {
         toast.error(error.response.data.message);
       },
-    },
+    }
   );
 
   //service create validation schema
@@ -78,14 +78,14 @@ const Services = () => {
         reset();
         refetch();
       },
-    },
+    }
   );
   // service update mutation
   const { mutate: serviceUpdateMutate, isLoading: serviceUpdateLoading } =
     useMutation(
       (payload) =>
         mutationToaster(
-          globalAxiosInstance.put("/api/Service/Update", payload),
+          globalAxiosInstance.put("/api/Service/Update", payload)
         ),
       {
         onSuccess: () => {
@@ -94,7 +94,7 @@ const Services = () => {
           setServiceId("");
           setSingleService(null);
         },
-      },
+      }
     );
 
   // Module submit form

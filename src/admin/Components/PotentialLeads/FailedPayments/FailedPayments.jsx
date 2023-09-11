@@ -21,7 +21,7 @@ const FailedPayments = () => {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       },
-    },
+    }
   );
 
   return (

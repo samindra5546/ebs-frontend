@@ -12,7 +12,7 @@ const urlConstructor = (
   FromDate,
   ToDate,
   pageNumber,
-  pageSize,
+  pageSize
   // terms,
   // getTerm,
 ) => {
@@ -35,7 +35,7 @@ export const useGetAllFilterData = (
   FromDate,
   ToDate,
   pageNumber,
-  pageSize,
+  pageSize
   // terms,
 ) => {
   // const { getTerm } = useUrlPagination();
@@ -45,7 +45,7 @@ export const useGetAllFilterData = (
     FromDate,
     ToDate,
     pageNumber,
-    pageSize,
+    pageSize
     // terms,
     // getTerm,
   );
@@ -61,7 +61,7 @@ export const useDownloadFilterData = async (
   pageNumber,
   pageSize,
   // terms,
-  selectedDownload,
+  selectedDownload
   // getTerm,
 ) => {
   let apiEndpoint = urlConstructor(
@@ -70,7 +70,7 @@ export const useDownloadFilterData = async (
     FromDate,
     ToDate,
     pageNumber,
-    pageSize,
+    pageSize
     // terms,
     // getTerm,
   );

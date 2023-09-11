@@ -20,7 +20,7 @@ const AirTicketingReport = () => {
     fromDate,
     toDate,
     page,
-    size,
+    size
     // getTermNames(),
   );
 

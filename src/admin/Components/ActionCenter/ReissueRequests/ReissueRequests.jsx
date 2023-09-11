@@ -21,7 +21,7 @@ const ReissueRequests = () => {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       },
-    },
+    }
   );
   return (
     <Fragment>

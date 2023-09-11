@@ -21,7 +21,7 @@ const AllTicketsTable = () => {
       onError: (error) => {
         notifyError(error?.response?.data?.message);
       },
-    },
+    }
   );
 
   const columns = [

@@ -32,7 +32,7 @@ const Roles = () => {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       },
-    },
+    }
   );
 
   //role create schema
@@ -56,7 +56,7 @@ const Roles = () => {
         reset();
         refetch();
       },
-    },
+    }
   );
   // role update mutation
   const { mutate: roleUpdateMutate, isLoading: roleUpdateLoading } =
@@ -70,7 +70,7 @@ const Roles = () => {
           reset();
           setRoleId("");
         },
-      },
+      }
     );
 
   // role submit form
