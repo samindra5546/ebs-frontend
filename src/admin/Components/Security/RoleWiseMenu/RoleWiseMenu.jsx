@@ -35,7 +35,7 @@ const RoleWiseMenu = () => {
       onError: (error) => {
         notifyError(error.message);
       },
-    }
+    },
   );
   // console.log(allMenu);
   //getting Roles
@@ -48,7 +48,7 @@ const RoleWiseMenu = () => {
         console.log(error);
         toast.error("Unexpected Error");
       },
-    }
+    },
   );
 
   //getting modules
@@ -61,7 +61,7 @@ const RoleWiseMenu = () => {
         console.log(error);
         toast.error("Unexpected Error");
       },
-    }
+    },
   );
 
   //getting Services
@@ -75,7 +75,7 @@ const RoleWiseMenu = () => {
         console.log(error);
         toast.error("Unexpected Error");
       },
-    }
+    },
   );
 
   return (

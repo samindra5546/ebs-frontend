@@ -31,14 +31,14 @@ const TopAirlines = () => {
     useMutation(
       (payload) =>
         mutationToaster(
-          globalAxiosInstance.post("/api/TopAirline/Add", payload)
+          globalAxiosInstance.post("/api/TopAirline/Add", payload),
         ),
       {
         onSuccess: () => {
           reset();
           refetch();
         },
-      }
+      },
     );
 
   //update top airlines
@@ -46,7 +46,7 @@ const TopAirlines = () => {
     useMutation(
       (payload) =>
         mutationToaster(
-          globalAxiosInstance.put("/api/TopAirline/Update", payload)
+          globalAxiosInstance.put("/api/TopAirline/Update", payload),
         ),
       {
         onSuccess: () => {
@@ -54,7 +54,7 @@ const TopAirlines = () => {
           refetch();
           reset();
         },
-      }
+      },
     );
 
   // airline array data for validation
@@ -75,7 +75,7 @@ const TopAirlines = () => {
         .test(
           "fileDimension",
           "Image should be width 240px and height 88px",
-          async (value) => await imageDimensionChecker(240, 88, value)
+          async (value) => await imageDimensionChecker(240, 88, value),
         )
         .required("Image is required"),
     })
@@ -99,7 +99,7 @@ const TopAirlines = () => {
             .test(
               "fileDimension",
               "Image should be width 240px and height 88px",
-              async (value) => await imageDimensionChecker(240, 88, value)
+              async (value) => await imageDimensionChecker(240, 88, value),
             )
             .required("Image is required");
         } else {
@@ -123,7 +123,7 @@ const TopAirlines = () => {
   } = useForm({
     mode: "all",
     resolver: yupResolver(
-      topAirlineUpdate?.id ? topAirlines_update_schema : topAirlines_schema
+      topAirlineUpdate?.id ? topAirlines_update_schema : topAirlines_schema,
     ),
     defaultValues: {
       image: undefined,

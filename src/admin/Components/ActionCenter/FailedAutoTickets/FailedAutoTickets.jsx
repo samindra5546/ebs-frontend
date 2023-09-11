@@ -21,7 +21,7 @@ const FailedAutoTickets = () => {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       },
-    }
+    },
   );
 
   return (

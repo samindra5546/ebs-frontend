@@ -33,7 +33,7 @@ const DefaultSupplierCommission = () => {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       },
-    }
+    },
   );
 
   //getting suppliers
@@ -44,7 +44,7 @@ const DefaultSupplierCommission = () => {
       onError: (error) => {
         toast.error(error?.response?.data?.message);
       },
-    }
+    },
   );
 
   //supplier commission create validation schema
@@ -74,7 +74,7 @@ const DefaultSupplierCommission = () => {
         })
         .matches(
           /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/,
-          "Enter number in minimum decimal 2 digit and maximum 16 digit"
+          "Enter number in minimum decimal 2 digit and maximum 16 digit",
         ),
     })
     .required();
@@ -86,15 +86,15 @@ const DefaultSupplierCommission = () => {
         mutationToaster(
           globalAxiosInstance.post(
             "/api/DefaultSupplierCommission/Add",
-            payload
-          )
+            payload,
+          ),
         ),
       {
         onSuccess: () => {
           reset();
           refetch();
         },
-      }
+      },
     );
   // supplier commission update mutation
   const { mutate: supplierUpdateMutate, isLoading: supplierUpdateLoading } =
@@ -103,8 +103,8 @@ const DefaultSupplierCommission = () => {
         mutationToaster(
           globalAxiosInstance.put(
             "/api/DefaultSupplierCommission/Update",
-            payload
-          )
+            payload,
+          ),
         ),
       {
         onSuccess: () => {
@@ -112,7 +112,7 @@ const DefaultSupplierCommission = () => {
           reset();
           setSupplierCommissionId("");
         },
-      }
+      },
     );
 
   // supplier commission submit form

@@ -20,7 +20,7 @@ const RouteWiseReport = () => {
     fromDate,
     toDate,
     page,
-    size
+    size,
     // getTermNames(),
   );
 

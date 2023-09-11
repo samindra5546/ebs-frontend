@@ -22,12 +22,12 @@ const SalesFlight = () => {
     fromDate,
     toDate,
     page,
-    size
+    size,
     // getTermNames(),
   );
 
   const paxLength = mainData?.data?.map(
-    (booking) => booking.paxInfoList.length
+    (booking) => booking.paxInfoList.length,
   );
 
   return (

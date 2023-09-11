@@ -60,14 +60,14 @@ const SendInvoiceEmail = ({
           headers: {
             "Content-Type": "multipart/form-data",
           },
-        })
+        }),
       ),
     {
       onSuccess: () => {
         handleClose();
       },
       onSettled: () => setIsMailSending(false),
-    }
+    },
   );
 
   const handleEmailSend = async (data) => {
@@ -80,7 +80,7 @@ const SendInvoiceEmail = ({
     emailEticketMutation(
       toFormData(data, {
         separator: "bracket",
-      })
+      }),
     );
   };
 

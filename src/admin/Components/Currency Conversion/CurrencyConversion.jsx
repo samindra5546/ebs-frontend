@@ -33,7 +33,7 @@ const CurrencyConversion = () => {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       },
-    }
+    },
   );
 
   //getting currencies for dropdown
@@ -53,7 +53,7 @@ const CurrencyConversion = () => {
         })
         .matches(
           /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/,
-          "Enter number in minimum decimal 2 digit and maximum 16 digit"
+          "Enter number in minimum decimal 2 digit and maximum 16 digit",
         ),
       fromCurrencyId: yup
         .mixed()
@@ -71,14 +71,14 @@ const CurrencyConversion = () => {
     useMutation(
       (payload) =>
         mutationToaster(
-          globalAxiosInstance.post("/api/CurrencyConversion/Add", payload)
+          globalAxiosInstance.post("/api/CurrencyConversion/Add", payload),
         ),
       {
         onSuccess: () => {
           reset();
           refetch();
         },
-      }
+      },
     );
 
   // currency conversion update mutation
@@ -88,7 +88,7 @@ const CurrencyConversion = () => {
   } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.put("/api/CurrencyConversion/Update", payload)
+        globalAxiosInstance.put("/api/CurrencyConversion/Update", payload),
       ),
     {
       onSuccess: () => {
@@ -96,7 +96,7 @@ const CurrencyConversion = () => {
         refetch();
         reset();
       },
-    }
+    },
   );
 
   // currency conversion submit form

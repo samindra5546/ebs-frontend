@@ -31,7 +31,7 @@ const Organization = () => {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       },
-    }
+    },
   );
 
   //organization create schema
@@ -49,21 +49,21 @@ const Organization = () => {
   const { mutate: orgAddMutate, isLoading: orgLoading } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.post("/api/Organization/Add", payload)
+        globalAxiosInstance.post("/api/Organization/Add", payload),
       ),
     {
       onSuccess: () => {
         reset();
         refetch();
       },
-    }
+    },
   );
 
   // organization update mutation
   const { mutate: orgUpdateMutate } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.put("/api/Organization/Update", payload)
+        globalAxiosInstance.put("/api/Organization/Update", payload),
       ),
     {
       onSuccess: () => {
@@ -72,7 +72,7 @@ const Organization = () => {
         setSingleOrganization(null);
         setOrganizationId(null);
       },
-    }
+    },
   );
 
   // organization submit form

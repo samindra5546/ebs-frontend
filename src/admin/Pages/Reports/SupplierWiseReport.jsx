@@ -16,7 +16,7 @@ const SupplierWiseReport = () => {
     fromDate,
     toDate,
     page,
-    size
+    size,
     // getTermNames(),
   );
 

@@ -31,7 +31,7 @@ const Modules = () => {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       },
-    }
+    },
   );
 
   //Module create schema
@@ -54,7 +54,7 @@ const Modules = () => {
         reset();
         refetch();
       },
-    }
+    },
   );
 
   // Module update mutation
@@ -69,7 +69,7 @@ const Modules = () => {
           setModuleId("");
           setSingleModule(null);
         },
-      }
+      },
     );
 
   // Module submit form

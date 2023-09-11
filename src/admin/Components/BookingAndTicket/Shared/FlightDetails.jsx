@@ -22,7 +22,7 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
       title: "ISSUED",
       action: () => setActionType("ISSUED"),
       enabled: ["failed-auto-tickets", "reissue-requests"].includes(
-        listReference
+        listReference,
       ),
     },
     {

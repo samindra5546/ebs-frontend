@@ -16,7 +16,7 @@ const FlownTicketPnr = () => {
     fromDate,
     toDate,
     page,
-    size
+    size,
     // getTermNames(),
   );
 

@@ -46,7 +46,7 @@ const Menus = () => {
       onError: ({ response }) => {
         notifyError(response.data.message);
       },
-    }
+    },
   );
 
   //getting Services
@@ -58,7 +58,7 @@ const Menus = () => {
       onError: ({ response }) => {
         notifyError(response.data.message);
       },
-    }
+    },
   );
 
   // service wise menu
