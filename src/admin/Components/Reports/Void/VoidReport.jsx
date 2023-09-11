@@ -5,10 +5,10 @@ import { useGetAllFilterData } from "../../Common/Filter/useFilterData";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
 
 import { VoidReportTable } from "./VoidReportTable";
-import { Filter, termNames } from "../../Common/Filter/Filter";
+import { ReportFilter } from "../../Common/Filter/ReportFilter";
 
 const VoidReport = () => {
-  const { page, size, getTermNames } = useUrlPagination();
+  const { page, size, fromDate, toDate } = useUrlPagination();
 
   const title = "Void Report";
   const topicName = "VoidReport"; // used for url name
@@ -17,9 +17,11 @@ const VoidReport = () => {
 
   const { isLoading, mainData } = useGetAllFilterData(
     topicName,
+    fromDate,
+    toDate,
     page,
     size,
-    getTermNames(),
+    // getTermNames(),
   );
 
   return (
@@ -27,10 +29,10 @@ const VoidReport = () => {
       <PageTitle motherMenu="Reports" activeMenu={title} />
       <div className="row">
         <div className="col-lg-12">
-          <Filter
+          <ReportFilter
             title={title}
             topicName={topicName}
-            terms={[termNames.bookingCode]}
+            // terms={[termNames.bookingCode]}
           />
         </div>
 

@@ -5,12 +5,12 @@ import TablePagination from "../../Components/Common/TableComponents/TablePagina
 import TableSearchBar from "../../Components/Common/TableComponents/TableSearchBar";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
 import { useGetAllFilterData } from "../../Components/Common/Filter/useFilterData";
-import { Filter } from "../../Components/Common/Filter/Filter";
 import moment from "moment";
 import TableLoaderSkeleton from "../../Components/SharedLayouts/TableLoaderSkeleton";
+import { ReportFilter } from "../../Components/Common/Filter/ReportFilter";
 
 const SalesFlight = () => {
-  const { page, size, getTermNames } = useUrlPagination();
+  const { fromDate, toDate, page, size } = useUrlPagination();
 
   const title = "Sales Flght";
   const topicName = "SalesReport"; // used for url name
@@ -19,9 +19,11 @@ const SalesFlight = () => {
 
   const { isLoading, mainData } = useGetAllFilterData(
     topicName,
+    fromDate,
+    toDate,
     page,
     size,
-    getTermNames(),
+    // getTermNames(),
   );
 
   const paxLength = mainData?.data?.map(
@@ -33,7 +35,7 @@ const SalesFlight = () => {
       <PageTitle activeMenu="Sales Flight" motherMenu="Reports" />
       <div className="row">
         <div className="col-lg-12">
-          <Filter
+          <ReportFilter
             title={title}
             topicName={topicName}
             // terms={[termNames.bookingCode]}

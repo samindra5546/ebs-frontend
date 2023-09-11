@@ -1,21 +1,23 @@
 import React, { Fragment } from "react";
 import useUrlPagination from "../../../hooks/useUrlPagination";
-import { Filter } from "../../Components/Common/Filter/Filter";
 import { useGetAllFilterData } from "../../Components/Common/Filter/useFilterData";
 import FlownTicketPnrTable from "../../Components/Reports/FlownTicketPnr/FlownTicketPnrTable";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
+import { ReportFilter } from "../../Components/Common/Filter/ReportFilter";
 
 const FlownTicketPnr = () => {
-  const { page, size, getTermNames } = useUrlPagination();
+  const { page, size, fromDate, toDate } = useUrlPagination();
 
   const title = "Flown Ticket PNR";
   const topicName = "FlownTicketReport";
 
   const { isLoading, mainData } = useGetAllFilterData(
     topicName,
+    fromDate,
+    toDate,
     page,
     size,
-    getTermNames(),
+    // getTermNames(),
   );
 
   return (
@@ -25,7 +27,7 @@ const FlownTicketPnr = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="col-lg-12">
-            <Filter title={title} topicName={topicName} />
+            <ReportFilter title={title} topicName={topicName} />
           </div>
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">

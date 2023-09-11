@@ -1,22 +1,24 @@
 import { Table } from "react-bootstrap";
 import useUrlPagination from "../../../hooks/useUrlPagination";
-import { Filter } from "../../Components/Common/Filter/Filter";
 import { useGetAllFilterData } from "../../Components/Common/Filter/useFilterData";
 import TablePagination from "../../Components/Common/TableComponents/TablePagination";
 import TableSearchBar from "../../Components/Common/TableComponents/TableSearchBar";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
 import TableLoaderSkeleton from "../../Components/SharedLayouts/TableLoaderSkeleton";
+import { ReportFilter } from "../../Components/Common/Filter/ReportFilter";
 
 const BookingRatioReport = () => {
-  const { page, size, setPage, setSize, getTermNames } = useUrlPagination();
+  const { page, size, fromDate, toDate } = useUrlPagination();
 
   const topicName = "BookingRatioReport";
 
   const { isLoading, mainData } = useGetAllFilterData(
     topicName,
+    fromDate,
+    toDate,
     page,
     size,
-    getTermNames(),
+    // getTermNames(),
   );
 
   return (
@@ -25,7 +27,7 @@ const BookingRatioReport = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <Filter
+          <ReportFilter
             title={"Booking Ratio Report"}
             topicName={"BookingRatioReport"}
           />

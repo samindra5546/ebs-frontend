@@ -5,10 +5,10 @@ import { useGetAllFilterData } from "../../Common/Filter/useFilterData";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
 
 import { RouteWiseReportTable } from "./RouteWiseReportTable";
-import { Filter } from "../../Common/Filter/Filter";
+import { ReportFilter } from "../../Common/Filter/ReportFilter";
 
 const RouteWiseReport = () => {
-  const { page, size, getTermNames } = useUrlPagination();
+  const { page, size, fromDate, toDate } = useUrlPagination();
 
   const title = "Route Wise Report";
   const topicName = "RouteWiseReport"; // used for url name
@@ -17,9 +17,11 @@ const RouteWiseReport = () => {
 
   const { isLoading, mainData } = useGetAllFilterData(
     topicName,
+    fromDate,
+    toDate,
     page,
     size,
-    getTermNames(),
+    // getTermNames(),
   );
 
   return (
@@ -27,7 +29,7 @@ const RouteWiseReport = () => {
       <PageTitle motherMenu="Reports" activeMenu={title} />
       <div className="row">
         <div className="col-lg-12">
-          <Filter title={title} topicName={topicName} />
+          <ReportFilter title={title} topicName={topicName} />
         </div>
 
         <div className="col-lg-12">
