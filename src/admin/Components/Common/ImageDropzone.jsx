@@ -91,6 +91,7 @@ const ImageDropzone = ({
               </div>
             )}
           </Dropzone>
+
           {!!value && typeof value !== "string" && (
             <p className="m-0 fs-12">
               {value?.name} ({sizeOfFile(value?.size)})
