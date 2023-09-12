@@ -204,19 +204,23 @@ const SalesFlight = () => {
                             {new Date(booking.journeyDate).toLocaleDateString()}
                           </td>
                           <td rowSpan={paxLength[i] + 1}>
-                            {moment(booking.returnDate).format("hh:mm:ss")}
+                            {booking.journeyDate &&
+                              moment(booking.journeyDate).format("hh:mm:ss")}
                           </td>
                           <td rowSpan={paxLength[i] + 1}>
-                            {new Date(booking.bookingDate).toLocaleDateString()}
+                            {booking.returnDate &&
+                              moment(booking.returnDate).format("DD-MM-YYYY")}
                           </td>
                           <td rowSpan={paxLength[i] + 1}>
-                            {new Date(booking.issueDate).toLocaleDateString()}
+                            {booking.returnTime}
                           </td>
                           <td rowSpan={paxLength[i] + 1}>
-                            {moment(booking.issueDate).format("HH:MM:ss")}
+                            {booking.bookingDate &&
+                              moment(booking.bookingDate).format("DD-MM-YYYY")}
                           </td>
                           <td rowSpan={paxLength[i] + 1}>
-                            {new Date(booking.issueDate).toLocaleTimeString()}
+                            {booking.issueDate &&
+                              moment(booking.issueDate).format("DD-MM-YYYY")}
                           </td>
                           <td rowSpan={paxLength[i] + 1}>{booking.carrier}</td>
                         </tr>
@@ -350,11 +354,11 @@ const SalesFlight = () => {
                               </>
                             ) : (
                               <>
-                                <td>{passenger.name}</td>
-                                <td>{passenger.mobile}</td>
-                                <td>{passenger.email}</td>
-                                <td>{passenger.type}</td>
-                                <td>{passenger.passport}</td>
+                                <td>{passenger.paxName}</td>
+                                <td>{passenger.paxMobile}</td>
+                                <td>{passenger.paxEmail}</td>
+                                <td>{passenger.paxType}</td>
+                                <td>{passenger.paxPassport}</td>
                                 <td>{passenger.ticketNumber}</td>
                               </>
                             )}
