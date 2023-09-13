@@ -34,7 +34,7 @@ const Coupon = () => {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       },
-    },
+    }
   );
 
   //.........getting discount Type data.........//
@@ -64,9 +64,27 @@ const Coupon = () => {
       .required(),
     discountValue: yup
       .string()
-      .matches(
-        /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+      .test(
+        "greaterThanZero",
+        "Enter a number greater than 0 and number less than 100 or equal",
+        (value, context) => {
+          // Check the condition based on type
+          if (context.parent.discountType === "P") {
+            return parseInt(value) > 0 && parseInt(value) <= 100;
+          }
+          return true;
+        }
+      )
+      .test(
+        "2DigitAndMax16Num",
         "Enter number in minimum decimal 2 digit and maximum 16 digit",
+        (value, context) => {
+          // Check the condition based on type
+          if (context.parent.discountType === "F") {
+            return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+          }
+          return true;
+        }
       ),
     validFrom: yup.string().trim().required("Valid From is required"),
     validTo: yup
@@ -82,7 +100,7 @@ const Coupon = () => {
           } else {
             return true;
           }
-        },
+        }
       ),
     couponPaymentMethods: yup
       .array()
@@ -98,23 +116,23 @@ const Coupon = () => {
             .when("isCardType", (isCardType, schema) =>
               isCardType[0] === "true"
                 ? schema.required("Payment Card is required")
-                : schema.notRequired(),
+                : schema.notRequired()
             ),
           brandType: yup
             .string()
             .when("isCardType", (isCardType, schema) =>
               isCardType[0] === "true"
                 ? schema.required("Brand is required")
-                : schema.notRequired(),
+                : schema.notRequired()
             ),
           cardType: yup
             .string()
             .when("isCardType", (isCardType, schema) =>
               isCardType[0] === "true"
                 ? schema.required("Card Type is required")
-                : schema.notRequired(),
+                : schema.notRequired()
             ),
-        }),
+        })
       )
       .required("Payment Method is required")
       .test(
@@ -125,7 +143,7 @@ const Coupon = () => {
             (item) =>
               `${item.paymentMethodId}-${
                 item.paymentMethodCardInformationId ?? ""
-              }-${item.brandType ?? ""}-${item.cardType ?? ""}`,
+              }-${item.brandType ?? ""}-${item.cardType ?? ""}`
           );
 
           const uniquePaymentMethodIds = new Set(paymentMethodIds);
@@ -134,7 +152,7 @@ const Coupon = () => {
           }
 
           return true;
-        },
+        }
       ),
   });
 
@@ -181,7 +199,7 @@ const Coupon = () => {
           refetch();
           reset();
         },
-      },
+      }
     );
 
   // Update Mutation
@@ -195,7 +213,7 @@ const Coupon = () => {
           refetch();
           reset();
         },
-      },
+      }
     );
 
   const setFormValues = (data) => {
@@ -352,7 +370,7 @@ const Coupon = () => {
                                 <option value={id} key={id}>
                                   {name}
                                 </option>
-                              ),
+                              )
                             )}
                           </select>
                           {errors && (
@@ -409,7 +427,7 @@ const Coupon = () => {
                                 ? moment(
                                     new Date().toLocaleString([], {
                                       timeZone: "Asia/Dhaka",
-                                    }),
+                                    })
                                   ).format("YYYY-MM-DDTHH:mm")
                                 : couponForUpdate?.validFrom
                             }

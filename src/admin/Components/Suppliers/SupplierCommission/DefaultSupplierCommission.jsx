@@ -33,7 +33,7 @@ const DefaultSupplierCommission = () => {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       },
-    },
+    }
   );
 
   //getting suppliers
@@ -44,7 +44,7 @@ const DefaultSupplierCommission = () => {
       onError: (error) => {
         toast.error(error?.response?.data?.message);
       },
-    },
+    }
   );
 
   //supplier commission create validation schema
@@ -69,12 +69,27 @@ const DefaultSupplierCommission = () => {
         .required(),
       commissionValue: yup
         .string()
-        .test("greater then 0", "Enter number greater then 0", (value) => {
-          return value > 0;
-        })
-        .matches(
-          /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/,
+        .test(
+          "greaterThanZero",
+          "Enter a number greater than 0 and number less than 100 or equal",
+          (value, context) => {
+            // Check the condition based on commissionType
+            if (context.parent.commissionType === "P") {
+              return parseInt(value) > 0 && parseInt(value) <= 100;
+            }
+            return true;
+          }
+        )
+        .test(
+          "2DigitAndMax16Num",
           "Enter number in minimum decimal 2 digit and maximum 16 digit",
+          (value, context) => {
+            // Check the condition based on commissionType
+            if (context.parent.commissionType === "F") {
+              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+            }
+            return true;
+          }
         ),
     })
     .required();
@@ -86,15 +101,15 @@ const DefaultSupplierCommission = () => {
         mutationToaster(
           globalAxiosInstance.post(
             "/api/DefaultSupplierCommission/Add",
-            payload,
-          ),
+            payload
+          )
         ),
       {
         onSuccess: () => {
           reset();
           refetch();
         },
-      },
+      }
     );
   // supplier commission update mutation
   const { mutate: supplierUpdateMutate, isLoading: supplierUpdateLoading } =
@@ -103,8 +118,8 @@ const DefaultSupplierCommission = () => {
         mutationToaster(
           globalAxiosInstance.put(
             "/api/DefaultSupplierCommission/Update",
-            payload,
-          ),
+            payload
+          )
         ),
       {
         onSuccess: () => {
@@ -112,7 +127,7 @@ const DefaultSupplierCommission = () => {
           reset();
           setSupplierCommissionId("");
         },
-      },
+      }
     );
 
   // supplier commission submit form

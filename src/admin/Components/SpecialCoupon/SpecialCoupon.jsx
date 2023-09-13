@@ -32,7 +32,7 @@ const SpecialCoupon = () => {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       },
-    },
+    }
   );
 
   //.........getting Type data.........//
@@ -56,9 +56,27 @@ const SpecialCoupon = () => {
         .required(),
       discountValue: yup
         .string()
-        .matches(
-          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+        .test(
+          "greaterThanZero",
+          "Enter a number greater than 0 and number less than 100 or equal",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.discountType === "P") {
+              return parseInt(value) > 0 && parseInt(value) <= 100;
+            }
+            return true;
+          }
+        )
+        .test(
+          "2DigitAndMax16Num",
           "Enter number in minimum decimal 2 digit and maximum 16 digit",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.discountType === "F") {
+              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+            }
+            return true;
+          }
         ),
       validFrom: yup.string().trim().required("Valid From is required"),
       validTo: yup
@@ -74,7 +92,7 @@ const SpecialCoupon = () => {
             } else {
               return true;
             }
-          },
+          }
         )
         .required("Valid To is required"),
       maximumUseLimit: yup.number().typeError("Maximum use limit is required"),
@@ -85,21 +103,21 @@ const SpecialCoupon = () => {
   const { mutate: couponAddMutate, isLoading: couponLoading } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.post("/api/SpecialCoupon/Add", payload),
+        globalAxiosInstance.post("/api/SpecialCoupon/Add", payload)
       ),
     {
       onSuccess: () => {
         reset();
         refetch();
       },
-    },
+    }
   );
   // coupon update mutation
   const { mutate: couponUpdateMutate, isLoading: couponUpdateLoading } =
     useMutation(
       (payload) =>
         mutationToaster(
-          globalAxiosInstance.put("/api/SpecialCoupon/Update", payload),
+          globalAxiosInstance.put("/api/SpecialCoupon/Update", payload)
         ),
       {
         onSuccess: () => {
@@ -107,7 +125,7 @@ const SpecialCoupon = () => {
           reset();
           setSpecialCouponId("");
         },
-      },
+      }
     );
 
   // coupon submit form
@@ -166,7 +184,7 @@ const SpecialCoupon = () => {
   };
 
   const nowDateTime = moment(
-    new Date().toLocaleString([], { timeZone: "Asia/Dhaka" }),
+    new Date().toLocaleString([], { timeZone: "Asia/Dhaka" })
   ).format("YYYY-MM-DDTHH:mm");
 
   const validFromDateTime = watch("validFrom");

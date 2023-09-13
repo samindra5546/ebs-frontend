@@ -24,7 +24,7 @@ const DefaultMarkup = () => {
     [`/api/Supplier/DropdownForSuppliers`],
     {
       cacheTime: 0,
-    },
+    }
   );
 
   //getting all dfault mark up data
@@ -45,7 +45,7 @@ const DefaultMarkup = () => {
       onError: (error) => {
         toast.error(error?.response?.data?.message);
       },
-    },
+    }
   );
 
   //.........getting Type data.........//data?.discountType
@@ -67,17 +67,60 @@ const DefaultMarkup = () => {
         .string()
         .matches(
           /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-          "Enter number in maximum 6 digit and maximum decimal 2 digit",
+          "Enter number in maximum 6 digit and maximum decimal 2 digit"
+        ),
+      markupValue: yup
+        .string()
+        .test(
+          "greaterThanZero",
+          "Enter a number greater than 0 and number less than 100 or equal",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.markupType === "P") {
+              return parseInt(value) > 0 && parseInt(value) <= 100;
+            }
+            return true;
+          }
+        )
+        .test(
+          "2DigitAndMax16Num",
+          "Enter number in minimum decimal 2 digit and maximum 16 digit",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.markupType === "F") {
+              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+            }
+            return true;
+          }
         ),
       discountType: yup
         .mixed()
         .oneOf(typeData ?? [], "Please select discount type")
         .required(),
+
       discountValue: yup
         .string()
-        .matches(
-          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+        .test(
+          "greaterThanZero",
+          "Enter a number greater than 0 and number less than 100 or equal",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.discountType === "P") {
+              return parseInt(value) > 0 && parseInt(value) <= 100;
+            }
+            return true;
+          }
+        )
+        .test(
+          "2DigitAndMax16Num",
           "Enter number in minimum decimal 2 digit and maximum 16 digit",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.discountType === "F") {
+              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+            }
+            return true;
+          }
         ),
       supplierId: yup
         .mixed()
@@ -91,7 +134,7 @@ const DefaultMarkup = () => {
     useMutation(
       (payload) =>
         mutationToaster(
-          globalAxiosInstance.post("/api/DefaultMarkUp/Add", payload),
+          globalAxiosInstance.post("/api/DefaultMarkUp/Add", payload)
         ),
       {
         onSuccess: () => {
@@ -100,7 +143,7 @@ const DefaultMarkup = () => {
           refetch();
           setSingleMarkUp(null);
         },
-      },
+      }
     );
 
   // mark up update mutation
@@ -110,7 +153,7 @@ const DefaultMarkup = () => {
   } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.put("/api/DefaultMarkup/Update", payload),
+        globalAxiosInstance.put("/api/DefaultMarkup/Update", payload)
       ),
     {
       onSuccess: () => {
@@ -118,7 +161,7 @@ const DefaultMarkup = () => {
         reset();
         setMarkUpId("");
       },
-    },
+    }
   );
 
   const setFormValues = (data) => {
