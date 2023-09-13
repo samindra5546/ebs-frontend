@@ -66,18 +66,22 @@ const Coupon = () => {
       .string()
       .test(
         "greaterThanZero",
-        "Enter a number greater than 0 and number less than 100 or equal",
+        "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
         (value, context) => {
           // Check the condition based on type
           if (context.parent.discountType === "P") {
-            return parseInt(value) > 0 && parseInt(value) <= 100;
+            return (
+              parseInt(value) > 0 &&
+              parseInt(value) <= 100 &&
+              value.match(/^\d+(?:\.\d{1,2})?$/)
+            );
           }
           return true;
         }
       )
       .test(
         "2DigitAndMax16Num",
-        "Enter number in minimum decimal 2 digit and maximum 16 digit",
+        "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
         (value, context) => {
           // Check the condition based on type
           if (context.parent.discountType === "F") {
