@@ -2,6 +2,7 @@ import React from "react";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
+import { dateTimeFormatter } from "../../../../utils/dateFormatter";
 
 const ReissueReportTable = ({
   allReissueReportData,
@@ -40,21 +41,21 @@ const ReissueReportTable = ({
       field: "bookingDate",
       headerName: "Booking date & time",
       renderCell: ({ value }) => {
-        return new Date(value).toLocaleString();
+        return dateTimeFormatter(value);
       },
     },
     {
       field: "issueDate",
       headerName: "Issue Date ",
       renderCell: ({ value }) => {
-        return new Date(value).toLocaleString();
+        return dateTimeFormatter(value);
       },
     },
     {
       field: "flightDate",
       headerName: "Flight Date",
       renderCell: ({ value }) => {
-        return new Date(value).toLocaleString();
+        return dateTimeFormatter(value);
       },
     },
     {
@@ -122,21 +123,21 @@ const ReissueReportTable = ({
       field: "reissueBookingDate",
       headerName: "Reissue Booking Date",
       renderCell: ({ value }) => {
-        return new Date(value).toLocaleString();
+        return dateTimeFormatter(value);
       },
     },
     {
       field: "reissueDate",
       headerName: "Reissue Date",
       renderCell: ({ value }) => {
-        return new Date(value).toLocaleString();
+        return dateTimeFormatter(value);
       },
     },
     {
       field: "reissueFlightDate",
       headerName: "Reissue Flight Date",
       renderCell: ({ value }) => {
-        return new Date(value).toLocaleString();
+        return dateTimeFormatter(value);
       },
     },
     {

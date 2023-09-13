@@ -5,9 +5,9 @@ import TablePagination from "../../Components/Common/TableComponents/TablePagina
 import TableSearchBar from "../../Components/Common/TableComponents/TableSearchBar";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
 import { useGetAllFilterData } from "../../Components/Common/Filter/useFilterData";
-import moment from "moment";
 import TableLoaderSkeleton from "../../Components/SharedLayouts/TableLoaderSkeleton";
 import { ReportFilter } from "../../Components/Common/Filter/ReportFilter";
+import { dateFormatter, timeFormatter } from "../../../utils/dateFormatter";
 
 const SalesFlight = () => {
   const { fromDate, toDate, page, size } = useUrlPagination();
@@ -201,26 +201,22 @@ const SalesFlight = () => {
                           <td rowSpan={paxLength[i] + 1}>{booking.stop}</td>
                           <td rowSpan={paxLength[i] + 1}>{booking.segment}</td>
                           <td rowSpan={paxLength[i] + 1}>
-                            {new Date(booking.journeyDate).toLocaleDateString()}
+                            {dateFormatter(booking.journeyDate)}
                           </td>
                           <td rowSpan={paxLength[i] + 1}>
-                            {booking.journeyDate &&
-                              moment(booking.journeyDate).format("hh:mm:ss")}
+                            {timeFormatter(booking.journeyDate)}
                           </td>
                           <td rowSpan={paxLength[i] + 1}>
-                            {booking.returnDate &&
-                              moment(booking.returnDate).format("DD-MM-YYYY")}
+                            {dateFormatter(booking.returnDate)}
                           </td>
                           <td rowSpan={paxLength[i] + 1}>
                             {booking.returnTime}
                           </td>
                           <td rowSpan={paxLength[i] + 1}>
-                            {booking.bookingDate &&
-                              moment(booking.bookingDate).format("DD-MM-YYYY")}
+                            {dateFormatter(booking.bookingDate)}
                           </td>
                           <td rowSpan={paxLength[i] + 1}>
-                            {booking.issueDate &&
-                              moment(booking.issueDate).format("DD-MM-YYYY")}
+                            {dateFormatter(booking.issueDate)}
                           </td>
                           <td rowSpan={paxLength[i] + 1}>{booking.carrier}</td>
                         </tr>

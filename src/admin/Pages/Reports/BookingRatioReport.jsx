@@ -6,6 +6,7 @@ import TableSearchBar from "../../Components/Common/TableComponents/TableSearchB
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
 import TableLoaderSkeleton from "../../Components/SharedLayouts/TableLoaderSkeleton";
 import { ReportFilter } from "../../Components/Common/Filter/ReportFilter";
+import TableEmptyMessage from "../../Components/SharedLayouts/TableEmptyMessage";
 
 const BookingRatioReport = () => {
   const { page, size, fromDate, toDate } = useUrlPagination();
@@ -62,6 +63,9 @@ const BookingRatioReport = () => {
                 </tr>
               </thead>
               {isLoading && <TableLoaderSkeleton />}
+              {(mainData?.data?.length === 0 || !mainData?.data) && (
+                <TableEmptyMessage />
+              )}
               <tbody>
                 {mainData?.data.map((item, i) => (
                   <tr key={i}>

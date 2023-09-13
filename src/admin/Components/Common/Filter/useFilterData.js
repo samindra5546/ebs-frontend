@@ -49,7 +49,9 @@ export const useGetAllFilterData = (
     // terms,
     // getTerm,
   );
-  const response = useQuery([url]);
+  const response = useQuery([url], {
+    onError: handleOnErrorValidationMessage,
+  });
   const { data: mainData } = response.data || {};
   return { ...response, mainData };
 };

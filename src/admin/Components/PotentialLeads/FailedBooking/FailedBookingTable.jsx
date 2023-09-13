@@ -55,7 +55,7 @@ const FailedBookingTable = ({
         </span>
       ),
       renderCell: ({ value }) => {
-        return new Date(value).toLocaleString();
+        return dateTimeFormatter(value);
       },
     },
     {
