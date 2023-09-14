@@ -14,9 +14,9 @@ import CancelledBookings from "./admin/Components/BookingAndTicket/CancelledBook
 import ChargeManagement from "./admin/Components/ChargeManagement/ChargeManagement";
 import EmailTemplate from "./admin/Components/Configuration/EmailTemplate/EmailTemplate";
 import SMSTemplate from "./admin/Components/Configuration/SMSTemplate/SMSTemplate";
-import ExpiredBookings from "./admin/Components/PotentialLeads/ExpiredBookings/ExpiredBookings";
-import FailedBooking from "./admin/Components/PotentialLeads/FailedBooking/FailedBooking";
+import EscalatedTickets from "./admin/Components/PotentialLeads/EscalatedTicket/EscalatedTickets";
 import FailedPayments from "./admin/Components/PotentialLeads/FailedPayments/FailedPayments";
+import ManuallyIssuedTickets from "./admin/Components/PotentialLeads/ManuallyIssuedTicket/ManuallyIssuedTickets";
 import DynamicSupplierCommision from "./admin/Components/Suppliers/DynamicSupplierCommision/DynamicSupplierCommision";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
@@ -444,12 +444,12 @@ const MainApp = () => {
               element: <FailedPayments />,
             },
             {
-              path: "failed-bookings",
-              element: <FailedBooking />,
+              path: "escalated-tickets",
+              element: <EscalatedTickets />,
             },
             {
-              path: "expired-bookings",
-              element: <ExpiredBookings />,
+              path: "manually-issued-tickets",
+              element: <ManuallyIssuedTickets />,
             },
             {
               path: "cheapest-flight",

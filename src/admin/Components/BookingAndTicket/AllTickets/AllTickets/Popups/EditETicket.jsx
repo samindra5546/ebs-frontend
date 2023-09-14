@@ -1,5 +1,5 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Modal } from "react-bootstrap";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
@@ -14,6 +14,8 @@ const EditETicket = ({
   refetchAllPassengers = console.log,
   bookingId,
 }) => {
+  const quertClient = useQueryClient();
+
   const {
     data: { data: passengerInfo = [] } = {},
     isLoading: passengerInfoLoading,
@@ -55,6 +57,9 @@ const EditETicket = ({
       ),
     {
       onSuccess: () => {
+        quertClient.invalidateQueries([
+          `/api/AllTicket/GetETicketHistory/${bookingId}`,
+        ]);
         refetchAllPassengers();
         handleClose();
       },

@@ -12,18 +12,14 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
     {
       title: "REISSUED",
       action: () => setActionType("REISSUED"),
-      enabled: [
-        "refund-requests",
-        "auto-issued-tickets",
-        "cancelled-tickets",
-      ].includes(listReference),
+      enabled: ["refund-requests", "reissue-requests", "all-tickets"].includes(
+        listReference,
+      ),
     },
     {
       title: "ISSUED",
       action: () => setActionType("ISSUED"),
-      enabled: ["failed-auto-tickets", "reissue-requests"].includes(
-        listReference,
-      ),
+      enabled: ["failed-auto-tickets"].includes(listReference),
     },
     {
       title: "REFUNDED",
@@ -32,8 +28,9 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
         "failed-auto-tickets",
         "refund-requests",
         "reissue-requests",
-        "auto-issued-tickets",
-        "cancelled-tickets",
+        "escalated-tickets",
+        "reissue-requests",
+        "all-tickets",
       ].includes(listReference),
     },
     {
@@ -44,11 +41,9 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
     {
       title: "CANCELLED",
       action: () => setActionType("CANCELLED"),
-      enabled: [
-        "refund-requests",
-        "auto-issued-tickets",
-        "cancelled-tickets",
-      ].includes(listReference),
+      enabled: ["refund-requests", "reissue-requests", "all-tickets"].includes(
+        listReference,
+      ),
     },
   ];
 

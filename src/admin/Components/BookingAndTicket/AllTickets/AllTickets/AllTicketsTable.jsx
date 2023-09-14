@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import moment from "moment";
 import { AiFillEye } from "react-icons/ai";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import useUrlPagination from "../../../../../hooks/useUrlPagination";
 import CustomTable from "../../../Common/TableComponents/CustomTable";
 import TablePagination from "../../../Common/TableComponents/TablePagination";
@@ -11,6 +11,7 @@ import { notifyError } from "../../../SharedLayouts/Toaster";
 
 const AllTicketsTable = () => {
   const { page, size, searchParam } = useUrlPagination();
+  const { pathname } = useLocation();
 
   // get all tickets data
   const { data: allTickets, isLoading: allTicketsLoading } = useQuery(
@@ -117,7 +118,10 @@ const AllTicketsTable = () => {
       bodyClasses: "text-center sticky-col-right",
       renderCell: ({ row }) => {
         return (
-          <Link to={`/invoice-registry/${row?.id}`} title="View Details">
+          <Link
+            to={`/invoice-registry/${row?.id}?ref=${pathname?.substring(1)}`}
+            title="View Details"
+          >
             <AiFillEye className="text-primary fs-3" />
           </Link>
         );
