@@ -15,6 +15,8 @@ globalAxiosInstance.interceptors.request.use(
   function (config) {
     // sent accesstoken
     config.headers.Authorization = `Bearer ${getAccessToken()}`;
+    // config.headers["referer"] =
+    //   config.headers["referer"] ?? getFirstPathSegment();
     return config;
   },
   function (error) {

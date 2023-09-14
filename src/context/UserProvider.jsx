@@ -12,10 +12,6 @@ const UserProvider = ({ children }) => {
     retry: false,
     refetchOnWindowFocus: false,
     cacheTime: 0,
-    onSuccess: (res) => {},
-    onError: (e) => {
-      // toast.error(e.message);
-    },
   });
 
   const userContextValues = {

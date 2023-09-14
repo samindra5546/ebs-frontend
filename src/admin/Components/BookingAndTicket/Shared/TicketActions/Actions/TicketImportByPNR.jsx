@@ -1,12 +1,13 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useQuery } from "@tanstack/react-query";
 import moment from "moment";
-import React, { Fragment, useState } from "react";
+import React, { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import Swal from "sweetalert2";
 import * as yup from "yup";
 import { handleOnErrorValidationMessage } from "../../../../../../helper/validationMessageHandler";
 
-const TicketImportByPNR = ({ bookingId = "" }) => {
+const TicketImportByPNR = ({ bookingId = "", handleClose = console.log }) => {
   const [searchQuery, setSearchQuery] = useState("");
 
   const { data: { data: ticketInfo = {} } = {}, isLoading: ticketInfoLoading } =
@@ -48,6 +49,19 @@ const TicketImportByPNR = ({ bookingId = "" }) => {
       .join("&");
 
     setSearchQuery(query);
+  };
+
+  const handleMarkReissued = async () => {
+    const { isConfirmed } = await Swal.fire({
+      title: "Are you sure?",
+      text: "Current booking details will be replaced permanently!",
+      showCancelButton: true,
+      confirmButtonColor: "#9568FF",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Confirm",
+    });
+
+    console.log(isConfirmed);
   };
 
   return (
@@ -172,192 +186,196 @@ const TicketImportByPNR = ({ bookingId = "" }) => {
         </div>
       </form>
 
-      {!!ticketInfo?.bookingId && (
-        <Fragment>
-          <hr />
-          <div className="ticket-invoice-container">
-            <div className="row">
-              <div className="col-md-2">
-                <p className="text-accent fw-bold">Booking Details</p>
-              </div>
-              <div className="col-md-10">
-                <table className="custom-ticket-table table table-sm table-borderless">
-                  <thead>
-                    <tr>
-                      <th className="">
-                        <b>Booking ID</b>
-                      </th>
-                      <th className="text-center">
-                        <b>Supplier PNR</b>
-                      </th>
-                      <th className="text-center">
-                        <b>Airline PNR</b>
-                      </th>
-                      <th className="text-center">
-                        <b>Journey Type</b>
-                      </th>
-                      <th className="text-center">
-                        <b>Ticket Status</b>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="border-bottom">
-                      <td>{ticketInfo?.bookingId}</td>
-                      <td className="text-center">{ticketInfo?.supplierPNR}</td>
-                      <td className="text-center">{ticketInfo?.airlinePNR}</td>
-                      <td className="text-center">{ticketInfo?.tripType}</td>
+      <div
+        className={`ticket-details-container ${
+          !!ticketInfo?.bookingId && "visible"
+        }`}
+      >
+        <hr />
+
+        <div className="ticket-invoice-container">
+          <div className="row">
+            <div className="col-md-2">
+              <p className="text-accent fw-bold">Booking Details</p>
+            </div>
+            <div className="col-md-10">
+              <table className="custom-ticket-table table table-sm table-borderless">
+                <thead>
+                  <tr>
+                    <th className="">
+                      <b>Booking ID</b>
+                    </th>
+                    <th className="text-center">
+                      <b>Supplier PNR</b>
+                    </th>
+                    <th className="text-center">
+                      <b>Airline PNR</b>
+                    </th>
+                    <th className="text-center">
+                      <b>Journey Type</b>
+                    </th>
+                    <th className="text-center">
+                      <b>Ticket Status</b>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-bottom">
+                    <td>{ticketInfo?.bookingId}</td>
+                    <td className="text-center">{ticketInfo?.supplierPNR}</td>
+                    <td className="text-center">{ticketInfo?.airlinePNR}</td>
+                    <td className="text-center">{ticketInfo?.tripType}</td>
+                    <td className="text-center">{ticketInfo?.ticketStatus}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div className="custom-horizontal-line"></div>
+        </div>
+
+        <div className="ticket-invoice-container">
+          <div className="row">
+            <div className="col-md-2">
+              <p className="text-accent fw-bold">Passenger Details</p>
+            </div>
+            <div className="col-md-10">
+              <table className="custom-ticket-table table table-sm table-borderless">
+                <thead>
+                  <tr>
+                    <th className="">
+                      <b>Name</b>
+                    </th>
+                    <th className="text-center">
+                      <b>Type</b>
+                    </th>
+                    <th className="text-center">
+                      <b>Contact Number</b>
+                    </th>
+                    <th className="text-center">
+                      <b>Email</b>
+                    </th>
+                    <th className="text-center">
+                      <b>E-Ticket Number</b>
+                    </th>
+                    <th className="text-center">
+                      <b>Ticket Issue Date</b>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ticketInfo?.passengerDetails?.map((passenger) => (
+                    <tr
+                      className="border-bottom"
+                      key={passenger?.bookingPassengerId}
+                    >
+                      <td>{passenger?.name}</td>
+                      <td className="text-center">{passenger?.type}</td>
+                      <td className="text-center">{passenger?.phone}</td>
+                      <td className="text-center">{passenger?.email}</td>
                       <td className="text-center">
-                        {ticketInfo?.ticketStatus}
+                        {passenger?.eTicketNumber}
+                      </td>
+                      <td className="text-center">
+                        {passenger?.ticketIssueDate}
                       </td>
                     </tr>
-                  </tbody>
-                </table>
-              </div>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            <div className="custom-horizontal-line"></div>
           </div>
+          <div className="custom-horizontal-line"></div>
+        </div>
 
-          <div className="ticket-invoice-container">
-            <div className="row">
-              <div className="col-md-2">
-                <p className="text-accent fw-bold">Passenger Details</p>
-              </div>
-              <div className="col-md-10">
-                <table className="custom-ticket-table table table-sm table-borderless">
-                  <thead>
-                    <tr>
-                      <th className="">
-                        <b>Name</b>
-                      </th>
-                      <th className="text-center">
-                        <b>Type</b>
-                      </th>
-                      <th className="text-center">
-                        <b>Contact Number</b>
-                      </th>
-                      <th className="text-center">
-                        <b>Email</b>
-                      </th>
-                      <th className="text-center">
-                        <b>E-Ticket Number</b>
-                      </th>
-                      <th className="text-center">
-                        <b>Ticket Issue Date</b>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {ticketInfo?.passengerDetails?.map((passenger) => (
-                      <tr
-                        className="border-bottom"
-                        key={passenger?.bookingPassengerId}
-                      >
-                        <td>{passenger?.name}</td>
-                        <td className="text-center">{passenger?.type}</td>
-                        <td className="text-center">{passenger?.phone}</td>
-                        <td className="text-center">{passenger?.email}</td>
-                        <td className="text-center">
-                          {passenger?.eTicketNumber}
+        <div className="ticket-invoice-container">
+          <div className="row">
+            <div className="col-md-2">
+              <p className="text-accent fw-bold">Flight Details</p>
+            </div>
+            <div className="col-md-10">
+              <table className="custom-ticket-table table table-borderless table-information table-fit">
+                <tbody className="">
+                  <tr className="title">
+                    <th>Departure</th>
+                    <th>Arrival</th>
+                    <th>Flight Number</th>
+                    <th>Duration</th>
+                    <th>Baggage</th>
+                  </tr>
+                  {ticketInfo?.flightDetails?.map((flight, idx) => {
+                    return (
+                      <tr className="data" key={idx}>
+                        <td>
+                          {flight?.originAirportCode} ({flight?.originCity},
+                          {flight?.originCountry}) <br />{" "}
+                          {flight?.originAirportName} <br />
+                          {moment(flight?.depatureDate).format(
+                            "DD MMM YYYY hh:mm a",
+                          )}
                         </td>
-                        <td className="text-center">
-                          {passenger?.ticketIssueDate}
+                        <td>
+                          {flight?.destinationAirportCode} (
+                          {flight?.destinationCity},{flight?.destinationCountry}
+                          ) <br /> {flight?.destinationAirportName} <br />
+                          {moment(flight?.arivalDate).format(
+                            "DD MMM YYYY hh:mm a",
+                          )}
+                        </td>
+                        <td>
+                          {flight?.flightNumber} <br />
+                          {flight?.cabinClassName} <br />
+                          {flight?.airlineModel}
+                        </td>
+                        <td>
+                          {moment.duration(flight?.travelTime).hours()} hours{" "}
+                          {moment.duration(flight?.travelTime).minutes()}{" "}
+                          minutes
+                        </td>
+                        <td>
+                          {!!flight?.adultBaggageAmount && (
+                            <span>
+                              <b>Adult: </b>
+                              {`${flight?.adultBaggageAmount} ${flight?.adultBaggageUnit}`}
+                            </span>
+                          )}
+                          {!!flight?.childBaggageAmount && (
+                            <span>
+                              <br />
+                              <b>Child: </b>
+                              {`${flight?.childBaggageAmount} ${flight?.childBaggageUnit}`}
+                            </span>
+                          )}
+                          {!!flight?.infantBaggageAmount && (
+                            <span>
+                              <br />
+                              <b>Infant: </b>
+                              {`${flight?.infantBaggageAmount} ${flight?.infantBaggageUnit}`}
+                            </span>
+                          )}
                         </td>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <div className="custom-horizontal-line"></div>
-          </div>
-
-          <div className="ticket-invoice-container">
-            <div className="row">
-              <div className="col-md-2">
-                <p className="text-accent fw-bold">Flight Details</p>
-              </div>
-              <div className="col-md-10">
-                <table className="custom-ticket-table table table-borderless table-information table-fit">
-                  <tbody className="">
-                    <tr className="title">
-                      <th>Departure</th>
-                      <th>Arrival</th>
-                      <th>Flight Number</th>
-                      <th>Duration</th>
-                      <th>Baggage</th>
-                    </tr>
-                    {ticketInfo?.flightDetails?.map((flight, idx) => {
-                      return (
-                        <tr className="data" key={idx}>
-                          <td>
-                            {flight?.originAirportCode} ({flight?.originCity},
-                            {flight?.originCountry}) <br />{" "}
-                            {flight?.originAirportName} <br />
-                            {moment(flight?.depatureDate).format(
-                              "DD MMM YYYY hh:mm a",
-                            )}
-                          </td>
-                          <td>
-                            {flight?.destinationAirportCode} (
-                            {flight?.destinationCity},
-                            {flight?.destinationCountry}) <br />{" "}
-                            {flight?.destinationAirportName} <br />
-                            {moment(flight?.arivalDate).format(
-                              "DD MMM YYYY hh:mm a",
-                            )}
-                          </td>
-                          <td>
-                            {flight?.flightNumber} <br />
-                            {flight?.cabinClassName} <br />
-                            {flight?.airlineModel}
-                          </td>
-                          <td>
-                            {moment.duration(flight?.travelTime).hours()} hours{" "}
-                            {moment.duration(flight?.travelTime).minutes()}{" "}
-                            minutes
-                          </td>
-                          <td>
-                            {!!flight?.adultBaggageAmount && (
-                              <span>
-                                <b>Adult: </b>
-                                {`${flight?.adultBaggageAmount} ${flight?.adultBaggageUnit}`}
-                              </span>
-                            )}
-                            {!!flight?.childBaggageAmount && (
-                              <span>
-                                <br />
-                                <b>Child: </b>
-                                {`${flight?.childBaggageAmount} ${flight?.childBaggageUnit}`}
-                              </span>
-                            )}
-                            {!!flight?.infantBaggageAmount && (
-                              <span>
-                                <br />
-                                <b>Infant: </b>
-                                {`${flight?.infantBaggageAmount} ${flight?.infantBaggageUnit}`}
-                              </span>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </div>
+        </div>
 
-          <div className="d-flex gap-2 justify-content-center mt-4">
-            <button type="button" className="btn btn-primary">
-              Save
-            </button>
-            <button type="button" className="btn btn-info">
-              Back
-            </button>
-          </div>
-        </Fragment>
-      )}
+        <div className="d-flex gap-2 justify-content-center mt-4">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleMarkReissued}
+          >
+            Save
+          </button>
+          <button type="button" className="btn btn-info" onClick={handleClose}>
+            Back
+          </button>
+        </div>
+      </div>
     </div>
   );
 };

@@ -1,3 +1,10 @@
+// export const getMenuActionPath = () => {
+//   const pathname = window?.location?.pathname || "";
+//   const cleanedPathname = pathname?.replace(/^\/|\/$/g, "");
+//   const pathSegments = cleanedPathname?.split("/");
+//   return pathSegments[0] || "";
+// };
+
 export const sizeOfFile = (bytes) => {
   if (typeof bytes !== "number") {
     return "";

@@ -18,6 +18,19 @@
   }
 }
 
+.ticket-details-container {
+  transition:
+    opacity 0.2s ease-in-out,
+    visibility 0.2s ease-in-out;
+  opacity: 0;
+  visibility: hidden;
+
+  &.visible {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
 .ticket-manual-refund-container {
   p {
     margin-bottom: 5px;

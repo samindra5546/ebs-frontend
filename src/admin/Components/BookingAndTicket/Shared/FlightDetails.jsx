@@ -1,6 +1,7 @@
 import moment from "moment";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import Swal from "sweetalert2";
 import TicketActionModal from "./TicketActions/TicketActionModal";
 
 const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
@@ -8,7 +9,42 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
   const [searchParams] = useSearchParams();
   const listReference = searchParams.get("ref") || "";
 
+  const handleMarkRefunded = async () => {
+    const { value: accept } = await Swal.fire({
+      title: "Are you sure?",
+      text: "You will not be able to revive this ticket!",
+      input: "checkbox",
+      inputValue: false,
+      inputPlaceholder: "Mark this refund as VOID",
+      showCancelButton: true,
+      confirmButtonColor: "#9568FF",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Confirm",
+      inputValidator: (result) => {
+        return !result && "You need to mark this as VOID";
+      },
+    });
+  };
+
+  const handleMarkCancelled = async () => {
+    const { isConfirmed } = await Swal.fire({
+      title: "Are you sure?",
+      text: "You can only refund or re-issue this ticket after this!",
+      showCancelButton: true,
+      confirmButtonColor: "#9568FF",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Confirm",
+    });
+
+    console.log(isConfirmed);
+  };
+
   const actionButtons = [
+    {
+      title: "ISSUED",
+      action: () => setActionType("ISSUED"),
+      enabled: ["failed-auto-tickets"].includes(listReference),
+    },
     {
       title: "REISSUED",
       action: () => setActionType("REISSUED"),
@@ -17,13 +53,8 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
       ),
     },
     {
-      title: "ISSUED",
-      action: () => setActionType("ISSUED"),
-      enabled: ["failed-auto-tickets"].includes(listReference),
-    },
-    {
       title: "REFUNDED",
-      action: () => setActionType("REFUNDED"),
+      action: handleMarkRefunded,
       enabled: [
         "failed-auto-tickets",
         "refund-requests",
@@ -35,17 +66,19 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
     },
     {
       title: "REFUNDED",
-      action: () => setActionType("REFUNDEDMANUAL"),
+      action: () => setActionType("REFUNDED_MANUAL"),
       enabled: ["pending-manual-refund"].includes(listReference),
     },
     {
       title: "CANCELLED",
-      action: () => setActionType("CANCELLED"),
+      action: handleMarkCancelled,
       enabled: ["refund-requests", "reissue-requests", "all-tickets"].includes(
         listReference,
       ),
     },
   ];
+
+  const activatedActionButtons = actionButtons?.filter((btn) => !!btn.enabled);
 
   return (
     <div>
@@ -119,15 +152,13 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
       </div>
       {!!currentTicket && (
         <div className="d-flex justify-content-center gap-3 custom-button">
-          {actionButtons
-            ?.filter((btn) => !!btn.enabled)
-            ?.map(({ title = "", action }, idx) => {
-              return (
-                <button className="btn" key={idx} onClick={action}>
-                  MARK AS <b>{title}</b>
-                </button>
-              );
-            })}
+          {activatedActionButtons?.map(({ title = "", action }, idx) => {
+            return (
+              <button className="btn" key={idx} onClick={action}>
+                MARK AS <b>{title}</b>
+              </button>
+            );
+          })}
         </div>
       )}
 
