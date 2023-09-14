@@ -104,9 +104,8 @@ const ManuallyIssuedTicketsTable = ({
 
     {
       field: "actions",
-      headerName: "Action",
-      headerClasses: "text-center",
-      bodyClasses: "text-center",
+      headerClasses: "text-center sticky-col-right",
+      bodyClasses: "text-center sticky-col-right",
       renderCell: ({ row }) => (
         <Link
           to={`/invoice-registry/${row?.id}?ref=${pathname?.substring(1)}`}
@@ -119,11 +118,13 @@ const ManuallyIssuedTicketsTable = ({
   ];
   return (
     <div>
-      <CustomTable
-        columns={columns}
-        data={allExpiredBookingData?.data}
-        tableLoading={allExpiredBookingLoading}
-      />
+      <div className="table-container">
+        <CustomTable
+          columns={columns}
+          data={allExpiredBookingData?.data}
+          tableLoading={allExpiredBookingLoading}
+        />
+      </div>
       {!!allExpiredBookingData?.totalRecords && (
         <div className="d-flex gap-2 justify-content-between align-items-center">
           <div>
