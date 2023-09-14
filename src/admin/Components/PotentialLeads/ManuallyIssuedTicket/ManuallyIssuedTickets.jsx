@@ -15,7 +15,7 @@ const ManuallyIssuedTickets = () => {
     data: { data: allExpiredBookingData = {} } = {},
   } = useQuery(
     [
-      `/api/ExpiredBooking/GetAll?BookingId=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/ManuallyIssuedTicket/GetAll?BookingId=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onSuccess: ({ data = {} }) => {

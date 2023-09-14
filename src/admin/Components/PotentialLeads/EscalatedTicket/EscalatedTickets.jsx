@@ -15,7 +15,7 @@ const EscalatedTickets = () => {
     data: { data: allFailedBookingData = {} } = {},
   } = useQuery(
     [
-      `/api/FailedBooking/GetAll?BookingId=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/EscalatedTicket/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -23,6 +23,7 @@ const EscalatedTickets = () => {
       },
     },
   );
+
   return (
     <Fragment>
       <PageTitle activeMenu="Escalated Tickets" motherMenu="Action Center" />
