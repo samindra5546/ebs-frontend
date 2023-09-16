@@ -10,6 +10,7 @@ import TableSearchBar from "../../../utils/mutationToaster";
 import PageTitle from "../../../admin/Components/SharedLayouts/PageTitle";
 import ImageDropzone from "../../../admin/Components/Common/ImageDropzone";
 import MultiSelectController from "../../../admin/Components/Common/TripDetailsInputs/MultiSelectController";
+import ImageTable from "../dynamic-image-table/imageTable.component";
 
 const LocationSetup = () => {
   const [locationSetupId, setLocationSetupId] = useState("");
@@ -17,7 +18,7 @@ const LocationSetup = () => {
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
- 
+
   //   isLoading: allRefundPoliciesLoading,
   //   refetch,
   //   data: allRefundPolicies,
@@ -43,21 +44,18 @@ const LocationSetup = () => {
       name: "Outbound",
     },
   ];
-  
 
-  //company create schema
+  //location create schema
   const locationSetupScheme = yup
     .object({
-      title: yup.string().trim().required("Policy Title is required.").nullable,
-      name: yup.string().trim().required("Policy Name is required"),
-      description: yup
-        .string()
+      locationName: yup
+        .string("Please enter a valid location name").strict()
         .trim()
-        .required("Policy Description is required"),
-      policyType: yup.string().required("Policy Type is required"),
-      percentage: yup.number().required("Refund percentage is required"),
-      priorDays: yup.number().required(),
-      adjustmentDays: yup.number().required(),
+        .required("Location name is required."),
+      locationType: yup.string().trim().required("Policy Type is required"),
+      latitude: yup.string("Put a valid latitude").trim(),
+      longitude: yup.string("Put a valid longitude"),
+      mapLink: yup.string("please put a valid link"),
     })
     .required();
 
@@ -97,38 +95,24 @@ const LocationSetup = () => {
     reset,
     clearErrors,
     control,
+    watch,
     formState: { errors },
   } = useForm({
     mode: "all",
     resolver: yupResolver(locationSetupScheme),
+    defaultValues : {
+      locationName : "",
+      locationType : "11"
+    }
   });
 
   const onSubmit = (data) => {
-    // if (refundPolicyId) {
-    //   refundPolicyUpdateMutate({
-    //     id: refundPolicyId,
-    //     title: data.title,
-    //     description: data.description,
-    //     policyType: data.policyType,
-    //     percentage: data.percentage,
-    //     priorDays: data.priorDays,
-    //     adjustmentDays: data.adjustmentDays
-    //   });
-    // } else {
-    //   refundPolicyAddMutate({
-    //     title: data.title,
-    //     description: data.description,
-    //     policyType: data.policyType,
-    //     percentage: data.percentage,
-    //     priorDays: data.priorDays,
-    //     adjustmentDays: data.adjustmentDays
-    //   });
-    // }
     console.log(data);
   };
+  console.log({ errors });
 
+  const firstEmptyRow = [{}];
 
- 
   return (
     <Fragment>
       <div ref={inputFormRef} />
@@ -151,7 +135,7 @@ const LocationSetup = () => {
                   <div className="row">
                     <div className="col-md-12">
                       <div className="form-group mb-3 row">
-                        <div className="col-lg-4">
+                        <div className="col-lg-6">
                           <label htmlFor="locationName">
                             Location Name
                             <span className="text-danger ps-1">*</span>
@@ -159,27 +143,22 @@ const LocationSetup = () => {
                           <input
                             type="text"
                             className="form-control"
-                            id="val-policy-name"
-                            name="val-policy-name"
                             placeholder="Enter policy name"
                             {...register("locationName")}
                           />
-                          {/* {errors && (
+                          {errors && (
                             <p className="text-danger m-0">
-                              {`No type found for policy.`}
+                              {errors?.locationName?.message}
                             </p>
-                          )} */}
+                          )}
                         </div>
-                        <div className="col-lg-4">
+                        <div className="col-lg-6">
                           <label htmlFor="loctionType">
                             Location Type
                             <span className="text-danger ps-1">*</span>
                           </label>
                           <select
                             className="form-select"
-                            id="val-title"
-                            name="val-title"
-                         
                             {...register("loctionType")}
                           >
                             <option value={""} hidden>
@@ -193,115 +172,74 @@ const LocationSetup = () => {
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
-                              {`error setting policy name`}
+                              {errors?.locationName?.message}
                             </p>
                           )}
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <div className="col-lg-4 ">
+                        <div className="col-lg-6">
                           <label
                             className="col-lg-4 col-form-label"
                             htmlFor="latitude"
                           >
                             Latitude
-                            <span className="text-danger">&nbsp;*</span>
                           </label>
                           <input
                             type="text"
                             className="form-control"
-                            id="val-policy-name"
-                            name="val-policy-name"
-                            placeholder="Enter policy name"
+                            placeholder="Enter Latitude"
                             {...register("latitude")}
                           />
-                          {/* {errors && (
+                          {errors && (
                             <p className="text-danger m-0">
-                              {errors.description?.message}
+                              {errors?.latitude?.message}
                             </p>
-                          )} */}
+                          )}
                         </div>
-                        <div className="col-lg-4 ">
+                        <div className="col-lg-6">
                           <label
                             className="col-lg-4 col-form-label"
                             htmlFor="longitude"
                           >
                             Longitude
-                            <span className="text-danger">&nbsp;*</span>
                           </label>
                           <input
                             type="text"
                             className="form-control"
-                            id="val-policy-name"
-                            name="val-policy-name"
-                            placeholder="Enter policy name"
-                            {...register("latitude")}
+                            placeholder="Enter Longitude"
+                            {...register("longitude")}
                           />
-                          {/* {errors && (
+                          {errors && (
                             <p className="text-danger m-0">
-                              {errors.description?.message}
+                              {errors?.longitude?.message}
                             </p>
-                          )} */}
+                          )}
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <div className="col-lg-4">
+                        <div className="col-lg-6">
                           <label
                             className="col-lg-4 col-form-label"
                             htmlFor="mapLink"
                           >
                             Location Map Link
-                            <span className="text-danger ps-1">*</span>
                           </label>
                           <textarea
                             className="form-txtarea form-control"
-                            id="val-refundPolicy-description"
-                            name="val-refundPolicy-description"
                             rows="3"
                             placeholder="Enter Your Google Map Link"
                             {...register("mapLink")}
                           ></textarea>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {`No type found for policy.`}
-                            </p>
-                          )}
+                          {errors && <p className="text-danger m-0">{}</p>}
                         </div>
-                        <div className="col-lg-4">
-                          <label className="col-lg-4 col-form-label">
-                            Airlines Image
-                            <span className="text-danger">&nbsp;*</span>
+                        <div className="col-lg-6">
+                          <label
+                            htmlFor="pointOfInterest"
+                            className="col-lg-4 col-form-label"
+                          >
+                            Point Of Interest
                           </label>
-                          <div className="col-lg-16">
-                            <ImageDropzone
-                              control={control}
-                              lenghtInfo={"(Width: 240px X Height: 88px)"}
-                              aspectRatioInfo={"350/150"}
-                              // widthInfo={"350px"}
-                              registerName={"image"}
-                            />
-                            {/* {topAirlineUpdate?.imageUrl && (
-                            <a
-                              href={topAirlineUpdate?.imageUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              Click to view
-                            </a>
-                          )} */}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          htmlFor="pointOfInterest"
-                          className="mb-1 ms-4 ps-1"
-                        >
-                          Point Of Interest
-                        </label>
-
-                        <div className="col-lg-4">
                           <MultiSelectController
                             control={control}
                             listFieldName="suppliers"
@@ -309,8 +247,30 @@ const LocationSetup = () => {
                             //   listOptions={supplierOptions}
                           />
                         </div>
+                      </div>
 
-                        <div className="col-lg-4">
+                      <div className="form-group mb-3 row">
+                        <div className="col-lg-6">
+                          <label htmlFor="loctionType">
+                            Local Currency
+                            <span className="text-danger ps-1">*</span>
+                          </label>
+                          <select
+                            className="form-select"
+                            {...register("localCurrency")}
+                          >
+                            <option value={""} hidden>
+                              Select currency
+                            </option>
+                            {titles.map(({ id, name }) => (
+                              <option value={id} key={id}>
+                                {name}
+                              </option>
+                            ))}
+                          </select>
+                          {errors && <p className="text-danger m-0"></p>}
+                        </div>
+                        <div className="col-lg-6">
                           <label
                             className="col-lg-4 col-form-label"
                             htmlFor="weatherInformation"
@@ -320,10 +280,8 @@ const LocationSetup = () => {
                           </label>
                           <textarea
                             className="form-txtarea form-control"
-                            id="val-refundPolicy-description"
-                            name="val-refundPolicy-description"
                             rows="3"
-                            placeholder="Enter Your Google Map Link"
+                            placeholder="Enter weather information about that area"
                             {...register("weatherInformation")}
                           ></textarea>
                           {/* {errors && (
@@ -332,35 +290,19 @@ const LocationSetup = () => {
                             </p>
                           )} */}
                         </div>
-
-                        <div className="col-lg-4">
-                          <label htmlFor="loctionType">
-                            Location Currency
-                            <span className="text-danger ps-1">*</span>
-                          </label>
-                          <select
-                            className="form-select"
-                            id="val-title"
-                            name="val-title"
-                          //default value
-                            {...register("loctioCurrency")}
-                          >
-                            <option value={""} hidden>
-                              Please select title
-                            </option>
-                            {titles.map(({ id, name }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {`error setting policy name`}
-                            </p>
-                          )}
-                        </div>
                       </div>
+
+                      <hr />
+
+                      <div className="form-group mb-3 row">
+                        <ImageTable
+                          setValue={setValue}
+                          watch={watch}
+                          control={control}
+                          image={firstEmptyRow}
+                        />
+                      </div>
+
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
                           {!locationSetupId ? (
@@ -373,11 +315,7 @@ const LocationSetup = () => {
                             </button>
                           )}
                           {locationSetupId && (
-                            <button
-                              type="button"
-                              
-                              className="btn btn-info"
-                            >
+                            <button type="button" className="btn btn-info">
                               Reset
                             </button>
                           )}
@@ -400,7 +338,6 @@ const LocationSetup = () => {
             </div>
           </div>
         </div>
-   
       </div>
     </Fragment>
   );
