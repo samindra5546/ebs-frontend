@@ -2,7 +2,7 @@ import React from "react";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
-import { dateTimeFormatter } from "../../../../utils/dateFormatter";
+import { dateTimeFormatter } from "../../../../utilities/dateFormatter";
 
 const ReissueReportTable = ({
   allReissueReportData,

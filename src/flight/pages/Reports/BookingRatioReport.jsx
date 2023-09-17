@@ -1,5 +1,5 @@
 import { Table } from "react-bootstrap";
-import useUrlPagination from "../../../hooks/useUrlPagination";
+import useUrlPagination from "../../hooks/useUrlPagination";
 import { ReportFilter } from "../../components/Common/Filter/ReportFilter";
 import { useGetAllFilterData } from "../../components/Common/Filter/useFilterData";
 import TablePagination from "../../components/Common/TableComponents/TablePagination";
