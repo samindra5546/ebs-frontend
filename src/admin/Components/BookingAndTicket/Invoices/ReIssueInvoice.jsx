@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import mutationToaster from "../../../../utils/mutationToaster";
+import mutationToaster from "../../../Helpers/mutationToaster";
 import { notifyError } from "../../SharedLayouts/Toaster";
 
 const ReIssueInvoice = ({

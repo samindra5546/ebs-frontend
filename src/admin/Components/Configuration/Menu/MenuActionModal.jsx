@@ -5,8 +5,8 @@ import { Modal } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
-import mutationToaster from "../../../../utils/mutationToaster";
+import mutationToaster from "../../../Helpers/mutationToaster";
+import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
 
 //Menu create schema
@@ -116,7 +116,7 @@ const MenuActionModal = ({
 
     switch (menuAction?.action) {
       case "add":
-        if (!!nodeId) {
+        if (nodeId) {
           data["parentId"] = nodeId === "0" ? null : nodeId;
         }
         addMenuMutation(data);
@@ -164,7 +164,7 @@ const MenuActionModal = ({
             </div>
           );
         })}
-        {!Boolean(editMenuNode?.data?.id && menuAction?.children?.length) && (
+        {!(editMenuNode?.data?.id && !!menuAction?.children?.length) && (
           <div className="form-group mb-3 row align-items-center">
             <label className="col-lg-5 col-form-label" htmlFor="val-isLeaf">
               Leaf Status

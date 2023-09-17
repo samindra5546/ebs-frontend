@@ -6,11 +6,11 @@ import { Modal, Nav, Tab } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../../../helper/axiosInterceptor";
-import { exportPdfToBase64Async } from "../../../../../../utils/exportPdfUtils";
-import mutationToaster from "../../../../../../utils/mutationToaster";
+import mutationToaster from "../../../../../Helpers/mutationToaster";
 import TicketCopy from "../../../../Common/ReportTemplates/Tickets/TicketCopy";
 import CustomLoading from "../../../../SharedLayouts/CustomLoading";
 import EmailConfigurations from "./EmailConfigurations";
+import { exportPdfToBase64Async } from "../../../../../../helper/exportPdfUtils";
 
 const SendETicketEmail = ({
   open = false,

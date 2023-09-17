@@ -4,8 +4,8 @@ import { Table } from "react-bootstrap";
 import { useMutation } from "@tanstack/react-query";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { deleteConfirmation } from "../../../../helper/deleteConfirmation";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
+import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
@@ -16,9 +16,7 @@ const EmailTemplateTable = ({
   dataLoading,
   updateHandler,
   page,
-  setPage,
   size,
-  setSize,
   refetch,
 }) => {
   const [emailTemplateId, setEmailTemplateId] = useState("");
@@ -79,7 +77,6 @@ const EmailTemplateTable = ({
                   id = "",
                   notificationAreaName = "",
                   subject = "",
-                  body = "",
                   notificationReceiverName = "",
                 } = item;
                 return (
@@ -89,7 +86,6 @@ const EmailTemplateTable = ({
                     </th>
                     <td>{notificationAreaName}</td>
                     <td>{subject}</td>
-                    {/* <td>{body}</td> */}
                     <td>{notificationReceiverName}</td>
 
                     <td>
@@ -100,7 +96,7 @@ const EmailTemplateTable = ({
                         >
                           <i className="fas fa-pencil-alt"></i>
                         </button>
-                        {Boolean(deleteLoading && emailTemplateId === id) ? (
+                        {deleteLoading && emailTemplateId === id ? (
                           <Loader deleteLoading />
                         ) : (
                           <button

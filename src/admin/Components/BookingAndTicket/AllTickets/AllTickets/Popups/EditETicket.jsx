@@ -4,7 +4,7 @@ import { Modal } from "react-bootstrap";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../../../helper/axiosInterceptor";
-import mutationToaster from "../../../../../../utils/mutationToaster";
+import mutationToaster from "../../../../../Helpers/mutationToaster";
 import CustomTable from "../../../../Common/TableComponents/CustomTable";
 import CustomLoading from "../../../../SharedLayouts/CustomLoading";
 

@@ -6,11 +6,11 @@ import { toast } from "react-toastify";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
-import { imageDimensionChecker } from "../../../../utils/helperUtils";
-import mutationToaster from "../../../../utils/mutationToaster";
+import mutationToaster from "../../../Helpers/mutationToaster";
 import ImageDropzone from "../../Common/ImageDropzone";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import PaymentMethodTable from "./PaymentMethodTable";
+import { imageDimensionChecker } from "../../../Helpers/utilities";
 
 const PaymentMethod = () => {
   const [paymentMethodId, setPaymentMethodId] = useState("");

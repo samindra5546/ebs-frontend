@@ -3,8 +3,8 @@ import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { deleteConfirmation } from "../../../helper/deleteConfirmation";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import { deleteConfirmation } from "../../Helpers/swalConfirmations";
+import { handleOnErrorValidationMessage } from "../../Helpers/validationMessageHandler";
 import TablePagination from "../Common/TableComponents/TablePagination";
 import Loader from "../SharedLayouts/Loader";
 import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
@@ -13,9 +13,7 @@ import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
 const ModuleTable = ({
   allModules,
   page,
-  setPage,
   size,
-  setSize,
   moduleUpdateHandler,
   allModulesLoading,
   refetch,
@@ -27,7 +25,7 @@ const ModuleTable = ({
   // Module Delete mutation
   const { mutate: moduleDeleteMutate, isLoading: moduleDeleteLoading } =
     useMutation(
-      (payload) => globalAxiosInstance.delete(`/api/Module/Delete/${moduleId}`),
+      () => globalAxiosInstance.delete(`/api/Module/Delete/${moduleId}`),
       {
         enabled: !!moduleId,
         onSuccess: (response) => {

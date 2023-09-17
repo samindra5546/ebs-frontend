@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import mutationToaster from "../../../../utils/mutationToaster";
+import mutationToaster from "../../../Helpers/mutationToaster";
 
 export const useGetAllCheapestFlightsData = (pageNumber = 1, pageSize = 10) => {
   return useQuery([

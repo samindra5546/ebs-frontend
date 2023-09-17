@@ -1,10 +1,10 @@
 import { HubConnectionBuilder, LogLevel } from "@microsoft/signalr";
 import { useEffect, useState } from "react";
-import { BASE_URL } from "../helper/API";
+import { B2C_ADMIN_BASE_URL } from "../helper/API";
 import { getAccessToken } from "../helper/localStorage";
 
 const useSignalR = ({
-  host = BASE_URL,
+  host = B2C_ADMIN_BASE_URL,
   endpoint = "/signalr/push-notification",
 } = {}) => {
   const [connectionRef, setConnection] = useState();

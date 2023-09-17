@@ -1,14 +1,14 @@
 import {
-  getAccessToken,
-  getRefreshToken,
-  setAccessToken,
+    getAccessToken,
+    getRefreshToken,
+    setAccessToken,
 } from "./localStorage";
 
 import axios from "axios";
-import { BASE_URL } from "./API";
+import { B2C_ADMIN_BASE_URL } from "./API";
 
-const globalAxiosInstance = axios.create({ baseURL: BASE_URL });
-export const basicAxiosInstance = axios.create({ baseURL: BASE_URL });
+const globalAxiosInstance = axios.create({ baseURL: B2C_ADMIN_BASE_URL });
+export const basicAxiosInstance = axios.create({ baseURL: B2C_ADMIN_BASE_URL });
 
 // request interceptor
 globalAxiosInstance.interceptors.request.use(

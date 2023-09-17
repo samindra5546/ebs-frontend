@@ -2,8 +2,8 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { deleteConfirmation } from "../../../../helper/deleteConfirmation";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
+import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
@@ -11,9 +11,7 @@ import Loader from "../../SharedLayouts/Loader";
 const UserTable = ({
   allUsers,
   page,
-  setPage,
   size,
-  setSize,
   userUpdateHandler,
   allUserLoading,
   refetch,
@@ -39,18 +37,17 @@ const UserTable = ({
     );
 
   // password reset mutation
-  const { mutate: passwordResetMutate, isLoading: passwordResetLoading } =
-    useMutation(
-      (payload) =>
-        globalAxiosInstance.post("/api/User/ResetUserPasswordByAdmin", payload),
-      {
-        onSuccess: () => {
-          Swal.fire("Reset Password!", "Password has been reset.", "success");
-          refetch();
-        },
-        onError: handleOnErrorValidationMessage,
+  const { mutate: passwordResetMutate } = useMutation(
+    (payload) =>
+      globalAxiosInstance.post("/api/User/ResetUserPasswordByAdmin", payload),
+    {
+      onSuccess: () => {
+        Swal.fire("Reset Password!", "Password has been reset.", "success");
+        refetch();
       },
-    );
+      onError: handleOnErrorValidationMessage,
+    },
+  );
 
   const userDeleteHandler = (id) => {
     if (id) {
@@ -64,7 +61,7 @@ const UserTable = ({
   };
 
   const passwordResetHandler = async (id, userName = "") => {
-    if (!!id) {
+    if (id) {
       const { isConfirmed } = await Swal.fire({
         title: `Reset Password ${!!userName && "for " + userName}?`,
         text: "You won't be able to revert this!",

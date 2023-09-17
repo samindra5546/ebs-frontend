@@ -5,7 +5,7 @@ import React, { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import Swal from "sweetalert2";
 import * as yup from "yup";
-import { handleOnErrorValidationMessage } from "../../../../../../helper/validationMessageHandler";
+import { handleOnErrorValidationMessage } from "../../../../../Helpers/validationMessageHandler";
 
 const TicketImportByPNR = ({ bookingId = "", handleClose = console.log }) => {
   const [searchQuery, setSearchQuery] = useState("");

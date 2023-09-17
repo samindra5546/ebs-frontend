@@ -4,7 +4,7 @@ import React, { Fragment } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import mutationToaster from "../../../utils/mutationToaster";
+import mutationToaster from "../../Helpers/mutationToaster";
 import PageTitle from "../SharedLayouts/PageTitle";
 import { notifyError } from "../SharedLayouts/Toaster";
 

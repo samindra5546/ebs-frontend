@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../../helper/axiosInterceptor";
-import mutationToaster from "../../../../../utils/mutationToaster";
+import mutationToaster from "../../../../Helpers/mutationToaster";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import SplitTicketItem from "./SplitTicketItem";
 import splitTicketHelper from "./splitTicketHelper";

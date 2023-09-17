@@ -3,8 +3,8 @@ import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { deleteConfirmation } from "../../../../helper/deleteConfirmation";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
+import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
@@ -13,9 +13,7 @@ import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 const OrganizationTable = ({
   allOrganizations,
   page,
-  setPage,
   size,
-  setSize,
   organizationUpdateHandler,
   allOrganizationsLoading,
   refetch,
@@ -93,7 +91,7 @@ const OrganizationTable = ({
                         >
                           <i className="fas fa-pencil-alt"></i>
                         </button>
-                        {Boolean(orgDeleteLoading && orgId === id) ? (
+                        {orgDeleteLoading && orgId === id ? (
                           <Loader orgDeleteLoading />
                         ) : (
                           <button

@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router-dom";
-import { fromDateTime, toDateTime } from "../utils/dates";
+import { fromDateTime, toDateTime } from "../helpers/dateFormatter";
 
 const useUrlPagination = () => {
   const [queryParams, setQueryParams] = useSearchParams();

@@ -4,8 +4,8 @@ import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { deleteConfirmation } from "../../../helper/deleteConfirmation";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import { deleteConfirmation } from "../../Helpers/swalConfirmations";
+import { handleOnErrorValidationMessage } from "../../Helpers/validationMessageHandler";
 import TablePagination from "../Common/TableComponents/TablePagination";
 import Loader from "../SharedLayouts/Loader";
 import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
@@ -15,9 +15,7 @@ const SpecialCouponTable = ({
   allCoupons,
   allCouponsLoading,
   page,
-  setPage,
   size,
-  setSize,
   couponUpdateHandler,
   refetch,
   reset,
@@ -28,8 +26,7 @@ const SpecialCouponTable = ({
   // coupon Delete mutation
   const { mutate: couponDeleteMutate, isLoading: couponDeleteLoading } =
     useMutation(
-      (payload) =>
-        globalAxiosInstance.delete(`/api/SpecialCoupon/Delete/${couponId}`),
+      () => globalAxiosInstance.delete(`/api/SpecialCoupon/Delete/${couponId}`),
       {
         enabled: !!couponId,
         onSuccess: (response) => {
@@ -43,6 +40,7 @@ const SpecialCouponTable = ({
         onError: handleOnErrorValidationMessage,
       },
     );
+
   const couponDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {

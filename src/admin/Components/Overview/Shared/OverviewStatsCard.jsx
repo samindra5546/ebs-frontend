@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import moment from "moment";
 import React, { Fragment } from "react";
 import { Card } from "react-bootstrap";
-import { convertToTitleCase } from "../../../../utils/helperUtils";
+import { convertToTitleCase } from "../../../../helper/helperUtils";
 
 const OverviewStatsCard = ({
   title = "Stats",

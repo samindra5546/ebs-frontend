@@ -7,8 +7,8 @@ import logo from "../../../images/logo/logo-full.svg";
 
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { removeTokens } from "../../../helper/localStorage";
-import mutationToaster from "../../../utils/mutationToaster";
 import PasswordHideShow from "../../Components/Common/PasswordHideShow";
+import mutationToaster from "../../Helpers/mutationToaster";
 
 // change password form schema
 const defaultPasswordChangeSchema = yup

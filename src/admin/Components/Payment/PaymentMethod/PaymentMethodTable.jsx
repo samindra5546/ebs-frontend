@@ -8,9 +8,9 @@ import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { deleteConfirmation } from "../../../../helper/deleteConfirmation";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
-import mutationToaster from "../../../../utils/mutationToaster";
+import mutationToaster from "../../../Helpers/mutationToaster";
+import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
+import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import PaymentMethodDraggableItem from "./PaymentMethodDraggableItem";
 

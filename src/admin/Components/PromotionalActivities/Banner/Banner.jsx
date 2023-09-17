@@ -4,12 +4,12 @@ import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { imageDimensionChecker } from "../../../../utils/helperUtils";
-import mutationToaster from "../../../../utils/mutationToaster";
+import mutationToaster from "../../../Helpers/mutationToaster";
 import ImageDropzone from "../../Common/ImageDropzone";
 import CustomLoader from "../../SharedLayouts/CustomLoader";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import BannersTable from "./BannersTable";
+import { imageDimensionChecker } from "../../../Helpers/utilities";
 
 const Banner = () => {
   const inputFormRef = useRef(null);

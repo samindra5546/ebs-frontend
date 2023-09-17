@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../../../helper/axiosInterceptor";
-import mutationToaster from "../../../../../utils/mutationToaster";
+import mutationToaster from "../../../../Helpers/mutationToaster";
 import DownloadETicket from "./Popups/DownloadETicket";
 import EditETicket from "./Popups/EditETicket";
 import SendETicketEmail from "./Popups/SendETicketEmail";
@@ -164,3 +164,4 @@ const InvoiceRegistryActions = ({ bookingId }) => {
 };
 
 export default InvoiceRegistryActions;
+

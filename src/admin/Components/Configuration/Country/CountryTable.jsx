@@ -4,8 +4,8 @@ import { Table } from "react-bootstrap";
 import { useMutation } from "@tanstack/react-query";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { deleteConfirmation } from "../../../../helper/deleteConfirmation";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
+import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
@@ -16,9 +16,7 @@ const CountryTable = ({
   dataLoading,
   updateHandler,
   page,
-  setPage,
   size,
-  setSize,
   refetch,
 }) => {
   const [countryId, setCountryId] = useState("");

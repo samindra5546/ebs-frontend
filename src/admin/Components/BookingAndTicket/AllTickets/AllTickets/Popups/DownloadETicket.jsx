@@ -2,9 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { Modal } from "react-bootstrap";
 import { useReactToPrint } from "react-to-print";
-import { exportPdfAndSaveAsync } from "../../../../../../utils/exportPdfUtils";
 import TicketCopy from "../../../../Common/ReportTemplates/Tickets/TicketCopy";
 import CustomLoading from "../../../../SharedLayouts/CustomLoading";
+import { exportPdfAndSaveAsync } from "../../../../../../helper/exportPdfUtils";
 
 const DownloadETicket = ({
   open = false,

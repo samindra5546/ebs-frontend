@@ -4,8 +4,8 @@ import React, { Fragment } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import mutationToaster from "../../../utils/mutationToaster";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
+import mutationToaster from "../../Helpers/mutationToaster";
 
 // change password form schema
 const passwordChangeSchema = yup

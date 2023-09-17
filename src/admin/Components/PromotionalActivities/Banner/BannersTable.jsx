@@ -4,15 +4,15 @@ import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { deleteConfirmation } from "../../../../helper/deleteConfirmation";
 import Loader from "../../SharedLayouts/Loader";
 
 import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
-import mutationToaster from "../../../../utils/mutationToaster";
+import mutationToaster from "../../../Helpers/mutationToaster";
+import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
+import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
 import CustomLoader from "../../SharedLayouts/CustomLoader";
 import BannerDraggableItem from "./BannerDraggableItem";
 

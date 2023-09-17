@@ -3,8 +3,8 @@ import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import { deleteConfirmation } from "../../../../helper/deleteConfirmation";
-import { handleOnErrorValidationMessage } from "../../../../helper/validationMessageHandler";
+import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
+import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
@@ -104,10 +104,8 @@ const DefaultSupplierCommissionTable = ({
                         >
                           <i className="fas fa-pencil-alt"></i>
                         </button>
-                        {Boolean(
-                          supplierDeleteLoading &&
-                            supplierCommissionId === supplier_id,
-                        ) ? (
+                        {supplierDeleteLoading &&
+                        supplierCommissionId === supplier_id ? (
                           <Loader supplierDeleteLoading />
                         ) : (
                           <button

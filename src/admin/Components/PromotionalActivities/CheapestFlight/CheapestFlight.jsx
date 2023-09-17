@@ -1,9 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
 import { Fragment, useEffect, useRef, useState } from "react";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
-import {
-  getAirportDropdownData,
-  getTripTypeDropdownData,
-} from "../../../../utils/getDropdownData";
 import { AppInput, AppSelect, AppSwitch } from "../../Common/FormComponents";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { CheapestFlightTable } from "./CheapestFlightTable";
@@ -44,9 +41,13 @@ const CheapestFlight = () => {
   } = useGetAllCheapestFlightsData(page, size, setPage);
 
   // Dropdowns
+  const { data: { data: tripTypes = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForTripTypes",
+  ]);
 
-  const tripTypes = getTripTypeDropdownData();
-  const airports = getAirportDropdownData();
+  const { data: { data: airports = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForAirports",
+  ]);
 
   // Add Mutation
 

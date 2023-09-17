@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import React from "react";
 import { Table } from "react-bootstrap";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import mutationToaster from "../../../../utils/mutationToaster";
+import mutationToaster from "../../../Helpers/mutationToaster";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 
 const RoleWiseMenuTable = ({

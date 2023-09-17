@@ -10,16 +10,16 @@
 import { useEffect } from "react";
 import { useDownloadFilterData } from "./useFilterData";
 
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import moment from "moment";
 import {
   dateFormatter,
-  // dateTimeFormatter,
+  fromDateTime,
   getSubtractedDate,
-} from "../../../../utils/dateFormatter";
+  toDateTime,
+} from "../../../../helpers/dateFormatter";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import { AppDateInput, AppInput, AppSelect } from "../FormComponents";
 import { getFilterForm } from "./filterFormState";
-import moment from "moment";
-import { fromDateTime, toDateTime } from "../../../../utils/dates";
 
 // this is to ensure that the supplied term name
 // and the keys of termsLibrary match with each other
@@ -118,7 +118,6 @@ export const ReportFilter = ({ title, topicName, terms }) => {
   };
 
   // Handle Days
-
   const handleDays = (day) => {
     const data = {
       fromDate: dateFormatter(getSubtractedDate(day)) + "T00:00:00",

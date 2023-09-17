@@ -8,7 +8,7 @@ import { TbBrandBooking, TbTicketOff } from "react-icons/tb";
 import PerfectScrollbar from "react-perfect-scrollbar";
 import { Link } from "react-router-dom";
 import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import mutationToaster from "../../../../utils/mutationToaster";
+import mutationToaster from "../../../Helpers/mutationToaster";
 import Loader from "../Loader";
 
 const statusIcons = {

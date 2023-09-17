@@ -40,7 +40,7 @@ const useSignalRB2C = ({ endpoint = "/signalr/push-notification" } = {}) => {
   );
 
   useEffect(() => {
-    if (!!b2cTokens?.data?.accessToken) {
+    if (b2cTokens?.data?.accessToken) {
       setB2CAccessToken(b2cTokens?.data?.accessToken);
       createHubConnection();
     }

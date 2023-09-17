@@ -1,4 +1,4 @@
-import { notifyError } from "../admin/Components/SharedLayouts/Toaster";
+import { notifyError } from "../Components/SharedLayouts/Toaster";
 
 export const handleOnErrorValidationMessage = ({
   response: { data: { data, message = "" } = {} } = {},
