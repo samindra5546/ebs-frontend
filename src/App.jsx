@@ -1,9 +1,6 @@
 import { lazy } from "@loadable/component";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import AppOutlets from "./admin/Outlets/AppOutlets";
-import MainOutlets from "./admin/Outlets/MainOutlets";
-import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
-import { onProduction } from "./helper/API";
 import "./scss/main.scss";
 
 //#region Lazy imports
@@ -177,9 +174,11 @@ const SupplierCommission = lazy(() =>
 );
 
 //outlets
+const MainOutlets = lazy(() => import("./admin/Outlets/MainOutlets"));
+const RequiredPassOutlets = lazy(() =>
+  import("./admin/Outlets/RequiredPassOutlets"),
+);
 const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
-// const MainOutlets = lazy(() => import("./admin/Outlets/MainOutlets"));
-// const PrivateOutlets = lazy(() => import("./admin/Outlets/AppOutlets"));
 
 // auth
 const Login = lazy(() => import("./admin/Pages/Auth/Login"));
@@ -187,9 +186,6 @@ const Login = lazy(() => import("./admin/Pages/Auth/Login"));
 //not found page
 const Error404 = lazy(() => import("./admin/Pages/Error/Error404"));
 const ErrorComponent = lazy(() => import("./admin/Pages/Error/ErrorComponent"));
-
-//initialize page
-// const GetStart = lazy(() => import("./admin/Pages/Auth/GetStart"));
 
 // dashboard
 const HomePage = lazy(() => import("./admin/Pages/Home/HomePage"));
@@ -559,12 +555,12 @@ const MainApp = () => {
             // not found page
             {
               path: "*",
-              element: <ErrorComponent />,
+              element: <Error404 />,
             },
           ],
         },
       ],
-      errorElement: onProduction && <Error404 />,
+      errorElement: <ErrorComponent />,
     },
   ]);
 

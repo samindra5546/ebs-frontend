@@ -7,9 +7,9 @@ const Error404 = () => {
   return (
     <div className="authincation ">
       <div className="container">
-        <div className="row justify-content-center h-100 align-items-center ">
+        <div className="row justify-content-center align-items-center error-page">
           <div className="col-md-7">
-            <div className="form-input-content text-center error-page">
+            <div className="form-input-content text-center">
               <h1 className="error-text fw-bold">404</h1>
               <h4>
                 <i className="fa fa-exclamation-triangle text-warning" /> The

@@ -1,21 +1,23 @@
 import React from "react";
+import { useRouteError } from "react-router-dom";
+import { onProduction } from "../../../helper/API";
 
 const ErrorComponent = () => {
+  const { stack = "", message = "" } = useRouteError();
+
   return (
     <div className="container">
-      <div className="row justify-content-center align-items-center ">
-        <div className="col-md-7">
-          <div className="form-input-content text-center error-page">
-            <h1 className="error-text fw-bold">404</h1>
-            <h4>
-              <i className="fa fa-exclamation-triangle text-warning" /> The page
-              you were looking for is not found!
-            </h4>
-            <p>You may have mistyped the address or the page may have moved.</p>
-          </div>
+      <div className="d-flex justify-content-center align-items-center ">
+        <div className="form-input-content error-page">
+          <h4 className="fw-bold py-4">
+            <i className="fa fa-exclamation-triangle text-warning" />{" "}
+            {onProduction ? "Something went wrong!" : message}
+          </h4>
+          {!onProduction && !!stack && <p className="text-danger">{stack}</p>}
         </div>
       </div>
     </div>
   );
 };
+
 export default ErrorComponent;
