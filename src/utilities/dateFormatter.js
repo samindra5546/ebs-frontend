@@ -3,6 +3,13 @@ import moment from "moment";
 export const dateFormatter = (date) => {
   return date && moment(date).format("YYYY-MM-DD");
 };
+export const dateTimeFormatter = (date) => {
+  return date && moment(date).format("YYYY-MM-DD, h:mm A");
+};
+
+export const timeFormatter = (date) => {
+  return date && moment(date).format("hh:mm:ss");
+};
 
 export const prettyDateTime = (date, formatName = "short") => {
   // expects incoming date in this format: 2023-08-31 15:30:00

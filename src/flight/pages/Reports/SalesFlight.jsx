@@ -1,6 +1,6 @@
-import moment from "moment";
 import React from "react";
 import { Table } from "react-bootstrap";
+import { dateFormatter, timeFormatter } from "../../../utilities/dateFormatter";
 import { ReportFilter } from "../../components/Common/Filter/ReportFilter";
 import { useGetAllFilterData } from "../../components/Common/Filter/useFilterData";
 import TablePagination from "../../components/Common/TableComponents/TablePagination";
@@ -201,22 +201,22 @@ const SalesFlight = () => {
                           <td rowSpan={paxLength[i] + 1}>{booking.stop}</td>
                           <td rowSpan={paxLength[i] + 1}>{booking.segment}</td>
                           <td rowSpan={paxLength[i] + 1}>
-                            {new Date(booking.journeyDate).toLocaleDateString()}
+                            {dateFormatter(booking.journeyDate)}
                           </td>
                           <td rowSpan={paxLength[i] + 1}>
-                            {moment(booking.returnDate).format("hh:mm:ss")}
+                            {timeFormatter(booking.journeyDate)}
                           </td>
                           <td rowSpan={paxLength[i] + 1}>
-                            {new Date(booking.bookingDate).toLocaleDateString()}
+                            {dateFormatter(booking.returnDate)}
                           </td>
                           <td rowSpan={paxLength[i] + 1}>
-                            {new Date(booking.issueDate).toLocaleDateString()}
+                            {booking.returnTime}
                           </td>
                           <td rowSpan={paxLength[i] + 1}>
-                            {moment(booking.issueDate).format("HH:MM:ss")}
+                            {dateFormatter(booking.bookingDate)}
                           </td>
                           <td rowSpan={paxLength[i] + 1}>
-                            {new Date(booking.issueDate).toLocaleTimeString()}
+                            {dateFormatter(booking.issueDate)}
                           </td>
                           <td rowSpan={paxLength[i] + 1}>{booking.carrier}</td>
                         </tr>
@@ -350,11 +350,11 @@ const SalesFlight = () => {
                               </>
                             ) : (
                               <>
-                                <td>{passenger.name}</td>
-                                <td>{passenger.mobile}</td>
-                                <td>{passenger.email}</td>
-                                <td>{passenger.type}</td>
-                                <td>{passenger.passport}</td>
+                                <td>{passenger.paxName}</td>
+                                <td>{passenger.paxMobile}</td>
+                                <td>{passenger.paxEmail}</td>
+                                <td>{passenger.paxType}</td>
+                                <td>{passenger.paxPassport}</td>
                                 <td>{passenger.ticketNumber}</td>
                               </>
                             )}

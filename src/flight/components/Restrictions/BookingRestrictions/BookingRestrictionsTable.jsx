@@ -9,11 +9,8 @@ const BookingRestrictionsTable = ({
   data,
   dataLoading,
   page,
-  setPage,
   size,
-  setSize,
   updateHandler,
-  refetch,
 }) => {
   return (
     <Fragment>

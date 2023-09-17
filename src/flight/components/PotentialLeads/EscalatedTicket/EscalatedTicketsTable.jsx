@@ -1,6 +1,7 @@
 import React from "react";
 import { AiFillEye } from "react-icons/ai";
 import { Link, useLocation } from "react-router-dom";
+import { dateTimeFormatter } from "../../../../utilities/dateFormatter";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
 
@@ -57,7 +58,7 @@ const EscalatedTicketsTable = ({
         </span>
       ),
       renderCell: ({ value }) => {
-        return new Date(value).toLocaleString();
+        return dateTimeFormatter(value);
       },
     },
     {
@@ -154,3 +155,4 @@ const EscalatedTicketsTable = ({
 };
 
 export default EscalatedTicketsTable;
+

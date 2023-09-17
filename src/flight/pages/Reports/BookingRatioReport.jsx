@@ -1,11 +1,12 @@
 import { Table } from "react-bootstrap";
+import useUrlPagination from "../../../hooks/useUrlPagination";
 import { ReportFilter } from "../../components/Common/Filter/ReportFilter";
 import { useGetAllFilterData } from "../../components/Common/Filter/useFilterData";
 import TablePagination from "../../components/Common/TableComponents/TablePagination";
 import TableSearchBar from "../../components/Common/TableComponents/TableSearchBar";
 import PageTitle from "../../components/SharedLayouts/PageTitle";
+import TableEmptyMessage from "../../components/SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../components/SharedLayouts/TableLoaderSkeleton";
-import useUrlPagination from "../../hooks/useUrlPagination";
 
 const BookingRatioReport = () => {
   const { page, size, fromDate, toDate } = useUrlPagination();
@@ -62,6 +63,9 @@ const BookingRatioReport = () => {
                 </tr>
               </thead>
               {isLoading && <TableLoaderSkeleton />}
+              {(mainData?.data?.length === 0 || !mainData?.data) && (
+                <TableEmptyMessage />
+              )}
               <tbody>
                 {mainData?.data.map((item, i) => (
                   <tr key={i}>
