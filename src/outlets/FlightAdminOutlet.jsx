@@ -1,6 +1,6 @@
 import React, { Suspense } from "react";
 import { Outlet } from "react-router-dom";
-import CustomLoading from "../admin/Components/SharedLayouts/CustomLoading";
+import CustomLoading from "../flight/components/SharedLayouts/CustomLoading";
 
 const FlightAdminOutlet = () => {
   return (

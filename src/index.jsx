@@ -4,9 +4,9 @@ import "react-bootstrap/dist/react-bootstrap";
 import ReactDOM from "react-dom/client";
 import { HelmetProvider } from "react-helmet-async";
 import App from "./App";
-import flightQueryClient from "./admin/Helpers/flightQueryClient";
 import ThemeContext from "./context/ThemeContext";
 import UserProvider from "./context/UserProvider";
+import flightQueryClient from "./flight/helpers/flightQueryClient";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 

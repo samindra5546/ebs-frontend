@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import CustomLoading from "../admin/Components/SharedLayouts/CustomLoading";
 import { useUserContext } from "../context/UserProvider";
+import CustomLoading from "../flight/components/SharedLayouts/CustomLoading";
 
 const AppOutlets = () => {
   const { userLoading } = useUserContext();
@@ -24,3 +24,4 @@ const AppOutlets = () => {
 };
 
 export default AppOutlets;
+

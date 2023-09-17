@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { createContext, useContext } from "react";
-import flightAPI from "../admin/Helpers/flightAPI";
+import flightAPI from "../flight/helpers/flightAPI";
 
 const UserContext = createContext();
 
