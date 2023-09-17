@@ -1,30 +1,75 @@
 import { lazy } from "@loadable/component";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import { onProduction } from "./helper/API";
-import "./scss/main.scss";
-
-// Page Components
-import FailedAutoTickets from "./admin/Components/ActionCenter/FailedAutoTickets/FailedAutoTickets";
-import RefundRequests from "./admin/Components/ActionCenter/RefundRequests/RefundRequests";
-import ReissueRequests from "./admin/Components/ActionCenter/ReissueRequests/ReissueRequests";
-import AllTicketsTable from "./admin/Components/BookingAndTicket/AllTickets/AllTickets/AllTicketsTable";
-import InvoiceRegistry from "./admin/Components/BookingAndTicket/AllTickets/AllTickets/InvoiceRegistry";
-import SplitTicket from "./admin/Components/BookingAndTicket/AllTickets/SplitTicket/SplitTicket";
-import CancelledBookings from "./admin/Components/BookingAndTicket/CancelledBookings/CancelledBookings";
-import ChargeManagement from "./admin/Components/ChargeManagement/ChargeManagement";
-import EmailTemplate from "./admin/Components/Configuration/EmailTemplate/EmailTemplate";
-import SMSTemplate from "./admin/Components/Configuration/SMSTemplate/SMSTemplate";
-import EscalatedTickets from "./admin/Components/PotentialLeads/EscalatedTicket/EscalatedTickets";
-import FailedPayments from "./admin/Components/PotentialLeads/FailedPayments/FailedPayments";
-import ManuallyIssuedTickets from "./admin/Components/PotentialLeads/ManuallyIssuedTicket/ManuallyIssuedTickets";
-import DynamicSupplierCommision from "./admin/Components/Suppliers/DynamicSupplierCommision/DynamicSupplierCommision";
 import AppOutlets from "./admin/Outlets/AppOutlets";
 import MainOutlets from "./admin/Outlets/MainOutlets";
 import RequiredPassOutlets from "./admin/Outlets/RequiredPassOutlets";
-import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
-import Overview from "./admin/Pages/Overview/Overview";
-import FlownTicketPnr from "./admin/Pages/Reports/FlownTicketPnr";
-import RefundReport from "./admin/Pages/Reports/RefundReport";
+import { onProduction } from "./helper/API";
+import "./scss/main.scss";
+
+//#region Lazy imports
+// Page Components
+const FailedAutoTickets = lazy(() =>
+  import("./admin/Components/ActionCenter/FailedAutoTickets/FailedAutoTickets"),
+);
+const RefundRequests = lazy(() =>
+  import("./admin/Components/ActionCenter/RefundRequests/RefundRequests"),
+);
+const ReissueRequests = lazy(() =>
+  import("./admin/Components/ActionCenter/ReissueRequests/ReissueRequests"),
+);
+const AllTicketsTable = lazy(() =>
+  import(
+    "./admin/Components/BookingAndTicket/AllTickets/AllTickets/AllTicketsTable"
+  ),
+);
+const InvoiceRegistry = lazy(() =>
+  import(
+    "./admin/Components/BookingAndTicket/AllTickets/AllTickets/InvoiceRegistry"
+  ),
+);
+const SplitTicket = lazy(() =>
+  import(
+    "./admin/Components/BookingAndTicket/AllTickets/SplitTicket/SplitTicket"
+  ),
+);
+const CancelledBookings = lazy(() =>
+  import(
+    "./admin/Components/BookingAndTicket/CancelledBookings/CancelledBookings"
+  ),
+);
+const ChargeManagement = lazy(() =>
+  import("./admin/Components/ChargeManagement/ChargeManagement"),
+);
+const EmailTemplate = lazy(() =>
+  import("./admin/Components/Configuration/EmailTemplate/EmailTemplate"),
+);
+const SMSTemplate = lazy(() =>
+  import("./admin/Components/Configuration/SMSTemplate/SMSTemplate"),
+);
+const EscalatedTickets = lazy(() =>
+  import("./admin/Components/PotentialLeads/EscalatedTicket/EscalatedTickets"),
+);
+const FailedPayments = lazy(() =>
+  import("./admin/Components/PotentialLeads/FailedPayments/FailedPayments"),
+);
+const ManuallyIssuedTickets = lazy(() =>
+  import(
+    "./admin/Components/PotentialLeads/ManuallyIssuedTicket/ManuallyIssuedTickets"
+  ),
+);
+const DynamicSupplierCommision = lazy(() =>
+  import(
+    "./admin/Components/Suppliers/DynamicSupplierCommision/DynamicSupplierCommision"
+  ),
+);
+const ChangeDefaultPassword = lazy(() =>
+  import("./admin/Pages/Auth/ChangeDefaultPassword"),
+);
+const Overview = lazy(() => import("./admin/Pages/Overview/Overview"));
+const FlownTicketPnr = lazy(() =>
+  import("./admin/Pages/Reports/FlownTicketPnr"),
+);
+const RefundReport = lazy(() => import("./admin/Pages/Reports/RefundReport"));
 
 const PendingManualRefund = lazy(() =>
   import(
@@ -203,10 +248,9 @@ const AirTicketingReport = lazy(() =>
 const RouteWiseReport = lazy(() =>
   import("./admin/Components/Reports/RouteWise/RouteWiseReport"),
 );
+//#endregion
 
 const MainApp = () => {
-  // const { user_loading } = useUser();
-
   const router = createBrowserRouter([
     {
       path: "/",
