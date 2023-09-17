@@ -1,13 +1,12 @@
 import moment from "moment";
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import Swal from "sweetalert2";
 import TicketActionModal from "./TicketActions/TicketActionModal";
 
 const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
   const [actionType, setActionType] = useState("");
-  const [searchParams] = useSearchParams();
-  const listReference = searchParams.get("ref") || "";
+  const { parentMenu = "" } = useParams();
 
   const handleMarkRefunded = async () => {
     const { value: accept } = await Swal.fire({
@@ -24,6 +23,8 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
         return !result && "You need to mark this as VOID";
       },
     });
+
+    console.log(accept);
   };
 
   const handleMarkCancelled = async () => {
@@ -43,13 +44,13 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
     {
       title: "ISSUED",
       action: () => setActionType("ISSUED"),
-      enabled: ["failed-auto-tickets"].includes(listReference),
+      enabled: ["failed-auto-tickets"].includes(parentMenu),
     },
     {
       title: "REISSUED",
       action: () => setActionType("REISSUED"),
       enabled: ["refund-requests", "reissue-requests", "all-tickets"].includes(
-        listReference,
+        parentMenu,
       ),
     },
     {
@@ -62,18 +63,18 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
         "escalated-tickets",
         "reissue-requests",
         "all-tickets",
-      ].includes(listReference),
+      ].includes(parentMenu),
     },
     {
       title: "REFUNDED",
       action: () => setActionType("REFUNDED_MANUAL"),
-      enabled: ["pending-manual-refund"].includes(listReference),
+      enabled: ["pending-manual-refund"].includes(parentMenu),
     },
     {
       title: "CANCELLED",
       action: handleMarkCancelled,
       enabled: ["refund-requests", "reissue-requests", "all-tickets"].includes(
-        listReference,
+        parentMenu,
       ),
     },
   ];

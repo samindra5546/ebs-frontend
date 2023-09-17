@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { convertHyphenatedToTitleCase } from "../../../../../utilities/helperUtils";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import InvoiceRegistryActions from "./InvoiceRegistryActions";
@@ -8,11 +8,9 @@ import InvoiceRegistryTable from "./InvoiceRegistryTable";
 import InvoiceTicketHistory from "./InvoiceTicketHistory";
 
 const InvoiceRegistry = () => {
-  const { bookingId } = useParams();
-  const [searchParams] = useSearchParams();
-  const listReference = searchParams.get("ref") || "";
+  const { bookingId = "", parentMenu = "" } = useParams();
 
-  const dynamicActiveMenu = convertHyphenatedToTitleCase(listReference);
+  const dynamicActiveMenu = convertHyphenatedToTitleCase(parentMenu);
 
   const {
     data: { data: allInvoices = [] } = {},
@@ -35,7 +33,6 @@ const InvoiceRegistry = () => {
           <div className="card-header">
             <h4 className="card-title">Invoice Registry</h4>
             <InvoiceRegistryGenerateAction
-              listReference={listReference}
               refetchAllInvoices={refetchAllInvoices}
             />
           </div>

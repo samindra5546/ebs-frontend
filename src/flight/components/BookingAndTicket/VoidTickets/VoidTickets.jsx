@@ -114,7 +114,7 @@ const VoidTickets = () => {
       renderCell: ({ row }) => {
         return (
           <Link
-            to={`/invoice-registry/${row?.id}?ref=${pathname?.substring(1)}`}
+            to={`/${pathname?.substring(1)}/invoice-registry/${row?.id}`}
             title="View Details"
           >
             <AiFillEye className="text-primary fs-3" />

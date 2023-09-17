@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import Swal from "sweetalert2";
 import flightAPI from "../../../../helpers/flightAPI";
 import mutationToaster from "../../../../helpers/mutationToaster";
@@ -13,8 +13,7 @@ const InvoiceRegistryActions = ({ bookingId }) => {
   const [eTicketDownloadPreview, setETicketDownloadPreview] = useState(false);
   const [eTicketEmailPreview, setETicketEmailPreview] = useState(false);
   const [eTicketEditModal, setETicketEditModal] = useState(false);
-  const [searchParams] = useSearchParams();
-  const listReference = searchParams.get("ref") || "";
+  const { parentMenu = "" } = useParams();
 
   const { mutate: ticketApproveMutation } = useMutation(
     () =>
@@ -78,35 +77,33 @@ const InvoiceRegistryActions = ({ bookingId }) => {
     {
       title: "EDIT",
       action: () => setETicketEditModal(true),
-      enabled: ["reissue-requests", "all-tickets"].includes(listReference),
+      enabled: ["reissue-requests", "all-tickets"].includes(parentMenu),
     },
     {
       title: "DOWNLOAD",
       action: () => setETicketDownloadPreview(true),
-      enabled: ["reissue-requests", "all-tickets"].includes(listReference),
+      enabled: ["reissue-requests", "all-tickets"].includes(parentMenu),
     },
     {
       title: "MAIL",
       action: () => setETicketEmailPreview(true),
-      enabled: ["reissue-requests", "all-tickets"].includes(listReference),
+      enabled: ["reissue-requests", "all-tickets"].includes(parentMenu),
     },
     {
       title: "APPROVE",
       action: () => handleTicketApprove(),
-      enabled: ["ticket-moderation", "escalated-tickets"].includes(
-        listReference,
-      ),
+      enabled: ["ticket-moderation", "escalated-tickets"].includes(parentMenu),
     },
     {
       title: "ESCALATE",
       action: () => handleTicketEscalate(),
-      enabled: ["ticket-moderation"].includes(listReference),
+      enabled: ["ticket-moderation"].includes(parentMenu),
     },
     {
       title: "SPLIT",
-      action: () => navigate(`/invoice-registry/${bookingId}/split-ticket`),
+      action: () => navigate(`split-ticket`),
       enabled: ["refund-requests", "reissue-requests", "all-tickets"].includes(
-        listReference,
+        parentMenu,
       ),
     },
   ];
@@ -164,4 +161,3 @@ const InvoiceRegistryActions = ({ bookingId }) => {
 };
 
 export default InvoiceRegistryActions;
-

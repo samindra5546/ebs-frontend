@@ -1,11 +1,12 @@
 import React, { useState } from "react";
+import { useParams } from "react-router-dom";
 import GenerateInvoice from "./Popups/GenerateInvoice";
 
 const InvoiceRegistryGenerateAction = ({
   refetchAllInvoices = console.log,
-  listReference = "",
 }) => {
   const [modalShow, setModalShow] = useState(false);
+  const { parentMenu = "" } = useParams();
 
   const actionEnabled = [
     "escalated-tickets",
@@ -13,7 +14,7 @@ const InvoiceRegistryGenerateAction = ({
     "refund-requests",
     "reissue-requests",
     "all-tickets",
-  ].includes(listReference);
+  ].includes(parentMenu);
 
   return (
     <div className="custom-button">

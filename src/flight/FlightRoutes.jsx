@@ -332,11 +332,11 @@ const FlightRoutes = [
     element: <AllTicketsTable />,
   },
   {
-    path: "invoice-registry/:bookingId",
+    path: ":parentMenu/invoice-registry/:bookingId",
     element: <InvoiceRegistry />,
   },
   {
-    path: "invoice-registry/:bookingId/split-ticket",
+    path: ":parentMenu/invoice-registry/:bookingId/split-ticket",
     element: <SplitTicket />,
   },
   {
