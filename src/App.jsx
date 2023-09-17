@@ -25,7 +25,7 @@ import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
 import FlownTicketPnr from "./admin/Pages/Reports/FlownTicketPnr";
 import RefundReport from "./admin/Pages/Reports/RefundReport";
-import RefundPolicy from "./tour/components/refund-policy/RefundPolicy";
+import {RefundPolicy} from "./tour/components/refund-policy/RefundPolicy";
 
 const PendingManualRefund = lazy(() =>
   import(

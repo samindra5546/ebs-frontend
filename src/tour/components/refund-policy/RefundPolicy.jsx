@@ -12,9 +12,9 @@ import { titles } from "./titles";
 import { policyTypes } from "./policyTypes";
 import { refundPolicies } from "./refundPolicies";
 
-import RefundPolicyTable from "./RefundPolicyTable";
+import {RefundPolicyTable} from "./RefundPolicyTable";
 
-const RefundPolicy = () => {
+export const RefundPolicy = () => {
   const [refundPolicyId, setRefundPolicyId] = useState("");
   const inputFormRef = useRef(null);
 
@@ -487,4 +487,4 @@ const RefundPolicy = () => {
   );
 };
 
-export default RefundPolicy;
+

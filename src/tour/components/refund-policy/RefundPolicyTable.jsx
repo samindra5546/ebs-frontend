@@ -12,7 +12,7 @@ import TableLoaderSkeleton from "../../../admin/Components/SharedLayouts/TableLo
 import { titles } from "./titles";
 import { policyTypes } from "./policyTypes";
 
-const RefundPolicyTable = ({
+export const RefundPolicyTable = ({
   allRefundPolicies,
   page,
   size,
@@ -173,4 +173,3 @@ const RefundPolicyTable = ({
   );
 };
 
-export default RefundPolicyTable;
