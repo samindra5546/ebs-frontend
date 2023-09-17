@@ -284,7 +284,7 @@ const MainApp = () => {
               element: <Company />,
             },
             {
-              path: "refund-policies",
+              path: "refund-policy",
               element: <RefundPolicy/>,
             },
             {

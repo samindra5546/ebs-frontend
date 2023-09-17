@@ -9,42 +9,55 @@ import TablePagination from "../../../admin/Components/Common/TableComponents/Ta
 import Loader from "../../../admin/Components/SharedLayouts/Loader";
 import TableEmptyMessage from "../../../admin/Components/SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../../admin/Components/SharedLayouts/TableLoaderSkeleton";
+import { titles } from "./titles";
+import { policyTypes } from "./policyTypes";
 
 const RefundPolicyTable = ({
-                        allRefundPolicies: allRefundPolicies,
-                        page,
-                        size,
-                        refundPolicyUpdateHandler,
-                        allRefundPoliciesLoading,
-                        refetch,
-                        reset,
-                        setRefundPolicyId: setRefundPolicyIdFromParent,
-                      }) => {
-  const [refundPolicyId, setRefundPolicyId] = useState("");
+  allRefundPolicies,
+  page,
+  size,
+  refundPolicyUpdateHandler,
+  refundPolicyDeleteHandler,
+  allRefundPoliciesLoading,
+  // refetch,
+  reset,
+  setRefundPolicyId: setRefundPolicyIdFromParent,
+}) => {
+  const [refundPolicyId, setRefundPolicyId] = useState(0);
+  const [refundPolicyDeleteLoading, setRefundPolicyDeleteLoading] =
+    useState(false);
 
-  // compnay Delete mutation
-  // const { mutate: refundPolicyDeleteMutate, isLoading: refundPolicyDeleteLoading } =
-  //   useMutation(
-  //     () => globalAxiosInstance.delete(`/api/Company/Delete/${refundPolicyId}`),
-  //     {
-  //       enabled: !!refundPolicyId,
-  //       onSuccess: (response) => {
-  //         Swal.fire("Deleted!", `${response.data.message}`, "success");
-  //         refetch();
-  //         reset();
-  //         setRefundPolicyIdFromParent("");
-  //       },
-  //       onError: handleOnErrorValidationMessage,
+  // Refund Policy Delete mutation
+  // const {
+  //   mutate: refundPolicyDeleteMutate,
+  //   isLoading: refundPolicyDeleteLoading,
+  // } = useMutation(
+  //   () =>
+  //     globalAxiosInstance.delete(`/api/RefundPolicy/Delete/${refundPolicyId}`),
+  //   {
+  //     enabled: !!refundPolicyId,
+  //     onSuccess: (response) => {
+  //       Swal.fire("Deleted!", `${response.data.message}`, "success");
+  //       refetch();
+  //       reset();
+  //       setRefundPolicyIdFromParent("");
   //     },
-  //   );
+  //     onError: handleOnErrorValidationMessage,
+  //   },
+  // );
+
   // const refundPolicyDeleteHandler = (id) => {
   //   if (id) {
-  //     deleteConfirmation().then((result) => {
-  //       if (result.isConfirmed) {
-  //         setRefundPolicyId(id);
-  //         refundPolicyDeleteMutate();
-  //       }
-  //     });
+  //     // deleteConfirmation().then((result) => {
+  //     //   if (result.isConfirmed) {
+  //     //     setRefundPolicyId(id);
+  //     //     refundPolicyDeleteMutate();
+  //     //   }
+  //     // });
+  //     setRefundPolicyId(id);
+  //     console.log(allRefundPolicies[id]);
+  //     delete allRefundPolicies[refundPolicyId];
+  //     setRefundPolicies(allRefundPolicies);
   //   }
   // };
 
@@ -52,38 +65,103 @@ const RefundPolicyTable = ({
     <>
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
-        <tr>
-          <th scope="col" className="text-center" style={{ width: "3%" }}>
-            SL
-          </th>
-          <th scope="col" className="w-25">
-            Refund Policy Title
-          </th>
-          <th scope="col" className="w-25">
-            Refund Policy Description
-          </th>
-          <th scope="col" className="w-25">
-            Refund Policy Type
-          </th>
-          <th scope="col" className="w-25">
-            Refund Percentage
-          </th>
-          <th scope="col" className="w-25">
-            Prior Days
-          </th>
-          <th scope="col" className="w-25">
-            Max. Refund Adjustment Days
-          </th>
-          {/* <th scope="col" className="">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "3%" }}>
+              SL
+            </th>
+            <th scope="col" className="w-25">
+              Refund Policy Title
+            </th>
+            <th scope="col" className="w-25">
+              Refund Policy Name
+            </th>
+            <th scope="col" className="w-25">
+              Refund Policy Description
+            </th>
+            <th scope="col" className="w-25">
+              Refund Policy Type
+            </th>
+            <th scope="col" className="w-25">
+              Refund Percentage
+            </th>
+            <th scope="col" className="w-25">
+              Prior Days
+            </th>
+            <th scope="col" className="w-25">
+              Max. Refund Adjustment Days
+            </th>
+            {/* <th scope="col" className="">
                 Status
               </th> */}
-          <th scope="col" className="text-center" style={{ width: "5%" }}>
-            Action
-          </th>
-        </tr>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              Action
+            </th>
+          </tr>
         </thead>
         <tbody>
-
+          {!allRefundPolicies?.length ? (
+            <TableEmptyMessage />
+          ) : (
+            allRefundPolicies?.map((item, index) => {
+              const {
+                id,
+                title,
+                name,
+                description,
+                policyType,
+                percentage,
+                priorDays,
+                adjustmentDays,
+              } = item;
+              // console.log(item);
+              return (
+                <tr key={index}>
+                  <th className="text-center">
+                    {(page - 1) * size + (index + 1)}
+                  </th>
+                  <td>{titles[title].name}</td>
+                  <td>{name}</td>
+                  <td>{description}</td>
+                  <td>{policyTypes[policyType].name}</td>
+                  <td>{percentage}</td>
+                  <td>{priorDays}</td>
+                  <td>{adjustmentDays}</td>
+                  <td>
+                    <div className="d-flex gap-1 justify-content-center">
+                      <button
+                        onClick={() => refundPolicyUpdateHandler(item)}
+                        className="btn btn-primary shadow btn-xs sharp me-1"
+                      >
+                        <i className="fas fa-pencil-alt"></i>
+                      </button>
+                      <button
+                        className="btn btn-danger shadow btn-xs sharp"
+                        onClick={() => {
+                          refundPolicyDeleteHandler(id);
+                        }}
+                      >
+                        <i className="fa fa-trash"></i>
+                      </button>
+                      {/*{Boolean(*/}
+                      {/*  refundPolicyDeleteLoading && refundPolicyId === id,*/}
+                      {/*) ? (*/}
+                      {/*  <Loader roleDeleteLoading />*/}
+                      {/*) : (*/}
+                      {/*  <button*/}
+                      {/*    className="btn btn-danger shadow btn-xs sharp"*/}
+                      {/*    onClick={() => {*/}
+                      {/*      refundPolicyDeleteHandler(id);*/}
+                      {/*    }}*/}
+                      {/*  >*/}
+                      {/*    <i className="fa fa-trash"></i>*/}
+                      {/*  </button>*/}
+                      {/*)}*/}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })
+          )}
         </tbody>
       </Table>
 
