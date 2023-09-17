@@ -1,8 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import mutationToaster from "../../../Helpers/mutationToaster";
 import { notifyError } from "../../SharedLayouts/Toaster";
+import flightAPI from "../../../Helpers/flightAPI";
 
 const CustomInvoice = ({
   bookingId,
@@ -17,7 +17,7 @@ const CustomInvoice = ({
     useMutation(
       (payload) =>
         mutationToaster(
-          globalAxiosInstance.post("/api/AllTicket/AddCustomInvoice", payload),
+          flightAPI.post("/api/AllTicket/AddCustomInvoice", payload),
         ),
       {
         onSuccess: () => {

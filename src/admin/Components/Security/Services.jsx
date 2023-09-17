@@ -4,9 +4,9 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import useUrlPagination from "../../../hooks/useUrlPagination";
+import flightAPI from "../../Helpers/flightAPI";
 import mutationToaster from "../../Helpers/mutationToaster";
+import useUrlPagination from "../../Hooks/useUrlPagination";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
 import ServiceTable from "./ServiceTable";
@@ -71,8 +71,7 @@ const Services = () => {
 
   // service create mutation
   const { mutate: serviceAddMutate, isLoading: serviceLoading } = useMutation(
-    (payload) =>
-      mutationToaster(globalAxiosInstance.post("/api/Service/Add", payload)),
+    (payload) => mutationToaster(flightAPI.post("/api/Service/Add", payload)),
     {
       onSuccess: () => {
         reset();
@@ -84,9 +83,7 @@ const Services = () => {
   const { mutate: serviceUpdateMutate, isLoading: serviceUpdateLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(
-          globalAxiosInstance.put("/api/Service/Update", payload),
-        ),
+        mutationToaster(flightAPI.put("/api/Service/Update", payload)),
       {
         onSuccess: () => {
           refetch();

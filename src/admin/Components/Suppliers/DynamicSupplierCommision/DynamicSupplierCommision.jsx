@@ -3,9 +3,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import TripDetailsInputs from "../../Common/TripDetailsInputs";
 import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
@@ -255,7 +255,7 @@ const DynamicSupplierCommision = () => {
   } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.post("/api/DynamicSupplierCommission/Add", payload),
+        flightAPI.post("/api/DynamicSupplierCommission/Add", payload),
       ),
     {
       onSuccess: () => {
@@ -271,10 +271,7 @@ const DynamicSupplierCommision = () => {
   } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.put(
-          "/api/DynamicSupplierCommission/Update",
-          payload,
-        ),
+        flightAPI.put("/api/DynamicSupplierCommission/Update", payload),
       ),
     {
       onSuccess: () => {

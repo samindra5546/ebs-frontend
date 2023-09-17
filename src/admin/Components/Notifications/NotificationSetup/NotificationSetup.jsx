@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useEffect } from "react";
 import { Table } from "react-bootstrap";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
@@ -36,9 +36,7 @@ const NotificationSetup = () => {
   const { mutate: notificationAddMutate, isLoading: notificationAddLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(
-          globalAxiosInstance.post("/api/NotificationSetup/Add", payload),
-        ),
+        mutationToaster(flightAPI.post("/api/NotificationSetup/Add", payload)),
       {
         onSuccess: () => {
           refetch();

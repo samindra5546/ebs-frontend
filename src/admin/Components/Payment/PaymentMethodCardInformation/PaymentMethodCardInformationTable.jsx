@@ -3,7 +3,7 @@ import { Table } from "react-bootstrap";
 
 import { useMutation } from "@tanstack/react-query";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
 import {
   defaultConfirmation,
   deleteConfirmation,
@@ -27,7 +27,7 @@ const PaymentMethodCardInformationTable = ({
   // PaymentMethodCardInformation Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
     () =>
-      globalAxiosInstance.delete(
+      flightAPI.delete(
         `/api/PaymentMethodCardInformation/Delete/${paymentMethodCardInfoId}`,
       ),
     {
@@ -42,7 +42,7 @@ const PaymentMethodCardInformationTable = ({
   // PaymentMethodCardInformation default mutation
   const { mutate: defaultMutate } = useMutation(
     () =>
-      globalAxiosInstance.put(
+      flightAPI.put(
         `/api/PaymentMethodCardInformation/updateIsDefaultProperty?id=${paymentMethodCardInfoId}`,
       ),
     {

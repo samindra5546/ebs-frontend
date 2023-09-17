@@ -3,9 +3,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import CountryTable from "./CountryTable";
@@ -37,8 +37,7 @@ const Country = () => {
   // Add Mutation
   const { mutate: addCountryMutation, isLoading: addCountryLoading } =
     useMutation(
-      (payload) =>
-        mutationToaster(globalAxiosInstance.post("/api/Country/Add", payload)),
+      (payload) => mutationToaster(flightAPI.post("/api/Country/Add", payload)),
       {
         onSuccess: () => {
           refetch();
@@ -51,9 +50,7 @@ const Country = () => {
   const { mutate: updateCountryMutation, isLoading: updateCountryLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(
-          globalAxiosInstance.put("/api/Country/Update", payload),
-        ),
+        mutationToaster(flightAPI.put("/api/Country/Update", payload)),
       {
         onSuccess: () => {
           setCountryUpdate(null);

@@ -3,9 +3,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import PaymentMethodCardInformationTable from "./PaymentMethodCardInformationTable";
@@ -46,10 +46,7 @@ const PaymentMethodCardInformation = () => {
   } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.post(
-          "/api/PaymentMethodCardInformation/Add",
-          payload,
-        ),
+        flightAPI.post("/api/PaymentMethodCardInformation/Add", payload),
       ),
     {
       onSuccess: () => {
@@ -66,10 +63,7 @@ const PaymentMethodCardInformation = () => {
   } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.put(
-          "/api/PaymentMethodCardInformation/Update",
-          payload,
-        ),
+        flightAPI.put("/api/PaymentMethodCardInformation/Update", payload),
       ),
     {
       onSuccess: () => {

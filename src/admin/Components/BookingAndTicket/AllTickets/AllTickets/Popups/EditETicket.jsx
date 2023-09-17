@@ -3,10 +3,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Modal } from "react-bootstrap";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../../../../helper/axiosInterceptor";
 import mutationToaster from "../../../../../Helpers/mutationToaster";
 import CustomTable from "../../../../Common/TableComponents/CustomTable";
 import CustomLoading from "../../../../SharedLayouts/CustomLoading";
+import flightAPI from "../../../../../Helpers/flightAPI";
 
 const EditETicket = ({
   open = false,
@@ -50,10 +50,7 @@ const EditETicket = ({
   } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.put(
-          "/api/AllTicket/UpdatePassengerInfoETicket",
-          payload,
-        ),
+        flightAPI.put("/api/AllTicket/UpdatePassengerInfoETicket", payload),
       ),
     {
       onSuccess: () => {

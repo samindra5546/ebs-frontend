@@ -1,9 +1,9 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import { basicAxiosInstance } from "../../../helper/axiosInterceptor";
 import {
   // getStartedState,
   removeTokens,
@@ -12,6 +12,7 @@ import {
 } from "../../../helper/localStorage";
 import logo from "../../../images/logo/logo-full.svg";
 import PasswordHideShow from "../../Components/Common/PasswordHideShow";
+import { FLIGHT_ADMIN_BASE_URL } from "../../Helpers/flightAPI";
 import mutationToaster from "../../Helpers/mutationToaster";
 
 //login schema
@@ -49,7 +50,7 @@ const Login = () => {
   const { mutate, isLoading: loginLoading } = useMutation(
     (payload) =>
       mutationToaster(
-        basicAxiosInstance.post("/api/Login/user-login", payload),
+        axios.post(`${FLIGHT_ADMIN_BASE_URL}/api/Login/user-login`, payload),
       ),
     {
       onSuccess: (response) => {

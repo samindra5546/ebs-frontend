@@ -1,11 +1,11 @@
 import { Fragment } from "react";
-import PageTitle from "../../SharedLayouts/PageTitle";
 import { useGetAllFilterData } from "../../Common/Filter/useFilterData";
+import PageTitle from "../../SharedLayouts/PageTitle";
 
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 
-import { RouteWiseReportTable } from "./RouteWiseReportTable";
 import { ReportFilter } from "../../Common/Filter/ReportFilter";
+import { RouteWiseReportTable } from "./RouteWiseReportTable";
 
 const RouteWiseReport = () => {
   const { page, size, fromDate, toDate } = useUrlPagination();

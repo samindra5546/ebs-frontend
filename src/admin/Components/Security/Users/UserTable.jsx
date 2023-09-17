@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
 import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
 import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
 import CustomTable from "../../Common/TableComponents/CustomTable";
@@ -23,7 +23,7 @@ const UserTable = ({
   // user Delete mutation
   const { mutate: userDeleteMutate, isLoading: userDeleteLoading } =
     useMutation(
-      () => globalAxiosInstance.delete(`/api/User/Delete/${userId}`),
+      () => flightAPI.delete(`/api/User/Delete/${userId}`),
 
       {
         onSuccess: () => {
@@ -38,8 +38,7 @@ const UserTable = ({
 
   // password reset mutation
   const { mutate: passwordResetMutate } = useMutation(
-    (payload) =>
-      globalAxiosInstance.post("/api/User/ResetUserPasswordByAdmin", payload),
+    (payload) => flightAPI.post("/api/User/ResetUserPasswordByAdmin", payload),
     {
       onSuccess: () => {
         Swal.fire("Reset Password!", "Password has been reset.", "success");

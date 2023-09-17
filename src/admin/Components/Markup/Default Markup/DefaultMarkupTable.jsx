@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
 import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
 import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
 import TablePagination from "../../Common/TableComponents/TablePagination";
@@ -26,7 +26,7 @@ const DefaultMarkupTable = ({
   // user Delete mutation
   const { mutate: markupDeleteMutate, isLoading: userDeleteLoading } =
     useMutation(
-      () => globalAxiosInstance.delete(`/api/DefaultMarkUp/Delete/${markUpId}`),
+      () => flightAPI.delete(`/api/DefaultMarkUp/Delete/${markUpId}`),
       {
         enabled: !!markUpId,
         onSuccess: (response) => {

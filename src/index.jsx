@@ -4,15 +4,15 @@ import "react-bootstrap/dist/react-bootstrap";
 import ReactDOM from "react-dom/client";
 import { HelmetProvider } from "react-helmet-async";
 import App from "./App";
+import flightQueryClient from "./admin/Helpers/flightQueryClient";
 import ThemeContext from "./context/ThemeContext";
 import UserProvider from "./context/UserProvider";
-import queryClient from "./helper/queryClient";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 
 root.render(
   <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={flightQueryClient}>
       <HelmetProvider>
         <ThemeContext>
           <UserProvider>

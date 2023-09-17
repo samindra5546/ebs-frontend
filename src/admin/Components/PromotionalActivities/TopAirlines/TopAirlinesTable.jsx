@@ -7,7 +7,7 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
 import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
 import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
@@ -24,7 +24,7 @@ const TopAirlinesTable = ({
 
   // Delete mutation
   const { mutate: airlineDeleteMutation } = useMutation(
-    () => globalAxiosInstance.delete(`/api/TopAirline/Delete/${topAirlineId}`),
+    () => flightAPI.delete(`/api/TopAirline/Delete/${topAirlineId}`),
     {
       onSuccess: (response) => {
         Swal.fire("Deleted!", `${response.data.message}`, "success");
@@ -47,9 +47,7 @@ const TopAirlinesTable = ({
 
   const { mutate: reorderMutation, isLoading: reorderLoading } = useMutation(
     (payload) =>
-      mutationToaster(
-        globalAxiosInstance.post("/api/TopAirline/Reorder", payload),
-      ),
+      mutationToaster(flightAPI.post("/api/TopAirline/Reorder", payload)),
     {
       onSuccess: () => {
         refetch();

@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
 import { notifyError } from "../../SharedLayouts/Toaster";
 
@@ -48,7 +48,7 @@ const ReIssueInvoice = ({
     useMutation(
       (payload) =>
         mutationToaster(
-          globalAxiosInstance.post("/api/AllTicket/AddReissueInvoice", payload),
+          flightAPI.post("/api/AllTicket/AddReissueInvoice", payload),
         ),
       {
         onSuccess: () => {

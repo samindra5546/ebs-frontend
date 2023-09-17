@@ -4,11 +4,11 @@ import { Fragment, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../../../helper/axiosInterceptor";
 import mutationToaster from "../../../../Helpers/mutationToaster";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import SplitTicketItem from "./SplitTicketItem";
 import splitTicketHelper from "./splitTicketHelper";
+import flightAPI from "../../../../Helpers/flightAPI";
 
 const SplitTicket = () => {
   const { bookingId } = useParams();
@@ -122,7 +122,7 @@ const SplitTicket = () => {
     useMutation(
       (payload) =>
         mutationToaster(
-          globalAxiosInstance.post("/api/AllTicket/AddSplitTicket", payload),
+          flightAPI.post("/api/AllTicket/AddSplitTicket", payload),
         ),
       {
         onSuccess: () => {

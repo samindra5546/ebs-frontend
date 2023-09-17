@@ -5,9 +5,9 @@ import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import logo from "../../../images/logo/logo-full.svg";
 
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { removeTokens } from "../../../helper/localStorage";
 import PasswordHideShow from "../../Components/Common/PasswordHideShow";
+import flightAPI from "../../Helpers/flightAPI";
 import mutationToaster from "../../Helpers/mutationToaster";
 
 // change password form schema
@@ -55,7 +55,7 @@ const ChangeDefaultPassword = () => {
   const { mutate, isLoading } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.put("/api/User/UpdateUserPassword", {
+        flightAPI.put("/api/User/UpdateUserPassword", {
           password: payload.newPassword,
         }),
       ),

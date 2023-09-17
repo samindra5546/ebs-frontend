@@ -3,9 +3,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import useUrlPagination from "../../../hooks/useUrlPagination";
+import flightAPI from "../../Helpers/flightAPI";
 import mutationToaster from "../../Helpers/mutationToaster";
+import useUrlPagination from "../../Hooks/useUrlPagination";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
 import ModuleTable from "./ModuleTable";
@@ -47,8 +47,7 @@ const Modules = () => {
 
   // Module create mutation
   const { mutate: moduleAddMutate, isLoading: moduleLoading } = useMutation(
-    (payload) =>
-      mutationToaster(globalAxiosInstance.post("/api/Module/Add", payload)),
+    (payload) => mutationToaster(flightAPI.post("/api/Module/Add", payload)),
     {
       onSuccess: () => {
         reset();
@@ -61,7 +60,7 @@ const Modules = () => {
   const { mutate: moduleUpdateMutate, isLoading: moduleUpdateLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(globalAxiosInstance.put("/api/Module/Update", payload)),
+        mutationToaster(flightAPI.put("/api/Module/Update", payload)),
       {
         onSuccess: () => {
           refetch();

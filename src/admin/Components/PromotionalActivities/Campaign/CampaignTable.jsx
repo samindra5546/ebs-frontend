@@ -19,7 +19,7 @@ const CampaignTable = ({
   //   const { mutate: airlineDeleteMutation, isLoading: airlineDeleteLoading } =
   //     useMutation(
   //       () =>
-  //         globalAxiosInstance.delete(
+  //         flightAPI.delete(
   //           `/api/Campaign/Delete?AirlineId=${airlineId}`
   //         ),
   //       {

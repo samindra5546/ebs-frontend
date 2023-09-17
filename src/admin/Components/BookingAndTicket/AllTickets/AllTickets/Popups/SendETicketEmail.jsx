@@ -5,12 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import { Modal, Nav, Tab } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../../../../helper/axiosInterceptor";
+import { exportPdfToBase64Async } from "../../../../../../helper/exportPdfUtils";
 import mutationToaster from "../../../../../Helpers/mutationToaster";
 import TicketCopy from "../../../../Common/ReportTemplates/Tickets/TicketCopy";
 import CustomLoading from "../../../../SharedLayouts/CustomLoading";
 import EmailConfigurations from "./EmailConfigurations";
-import { exportPdfToBase64Async } from "../../../../../../helper/exportPdfUtils";
+import flightAPI from "../../../../../Helpers/flightAPI";
 
 const SendETicketEmail = ({
   open = false,
@@ -59,7 +59,7 @@ const SendETicketEmail = ({
   const { mutate: emailEticketMutation } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.post("/api/Email/SendEmail", payload, {
+        flightAPI.post("/api/Email/SendEmail", payload, {
           headers: {
             "Content-Type": "multipart/form-data",
           },

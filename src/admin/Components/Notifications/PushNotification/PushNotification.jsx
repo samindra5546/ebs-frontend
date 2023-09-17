@@ -2,9 +2,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import NotificationsTable from "./PushNotificationTable";
@@ -38,9 +38,7 @@ const Notifications = () => {
   // push notifications update mutation
   const { mutate: pushNotificationUpdateMutate } = useMutation(
     (payload) =>
-      mutationToaster(
-        globalAxiosInstance.put("/api/PushNotification/Update", payload),
-      ),
+      mutationToaster(flightAPI.put("/api/PushNotification/Update", payload)),
 
     {
       onSuccess: () => {

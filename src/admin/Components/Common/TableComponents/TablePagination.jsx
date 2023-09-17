@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { MdNavigateBefore, MdNavigateNext } from "react-icons/md";
 import ReactPaginate from "react-paginate";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 
 const TablePagination = ({ totalPages = null, totalRecords = null }) => {
   const { page, size, setPage, setSize } = useUrlPagination();

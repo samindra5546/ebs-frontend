@@ -4,9 +4,9 @@ import { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError } from "../../SharedLayouts/Toaster";
@@ -80,7 +80,7 @@ const Supplier = () => {
   const { mutate: supplierCreateMutate, isLoading: supplierCreateLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(globalAxiosInstance.post("/api/Supplier/Add", payload)),
+        mutationToaster(flightAPI.post("/api/Supplier/Add", payload)),
       {
         onSuccess: () => {
           reset();
@@ -93,9 +93,7 @@ const Supplier = () => {
   const { mutate: supplierUpdateMutate, isLoading: supplierUpdateLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(
-          globalAxiosInstance.put("/api/Supplier/Update", payload),
-        ),
+        mutationToaster(flightAPI.put("/api/Supplier/Update", payload)),
       {
         onSuccess: () => {
           refetch();

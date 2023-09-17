@@ -4,7 +4,7 @@ import React, { Fragment, useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../../../../helper/axiosInterceptor";
+import flightAPI from "../../../../../Helpers/flightAPI";
 import mutationToaster from "../../../../../Helpers/mutationToaster";
 import CustomLoading from "../../../../SharedLayouts/CustomLoading";
 
@@ -72,7 +72,7 @@ const TicketManualRefund = ({ bookingId = "" }) => {
     useMutation(
       (payload) =>
         mutationToaster(
-          globalAxiosInstance.post(
+          flightAPI.post(
             "/api/PendingManualRefund/AddInvoiceInfoForManualRefund",
             payload,
             {

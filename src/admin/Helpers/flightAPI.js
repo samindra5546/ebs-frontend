@@ -1,17 +1,33 @@
-import {
-    getAccessToken,
-    getRefreshToken,
-    setAccessToken,
-} from "./localStorage";
-
 import axios from "axios";
-import { B2C_ADMIN_BASE_URL } from "./API";
+import {
+  getAccessToken,
+  getRefreshToken,
+  setAccessToken,
+} from "../../helper/localStorage";
 
-const globalAxiosInstance = axios.create({ baseURL: B2C_ADMIN_BASE_URL });
-export const basicAxiosInstance = axios.create({ baseURL: B2C_ADMIN_BASE_URL });
+// BACKEND URLs
+/**
+ * 
+ DO NOT CHANGE THIS FILE !!
+ * 
+ Update VITE_* in .env file 
+ for local development backend URL
+ * 
+**/
 
-// request interceptor
-globalAxiosInstance.interceptors.request.use(
+const PROD_FLIGHT_BASE_URL = "http://192.168.168.28:7081";
+const PROD_FLIGHT_ADMIN_BASE_URL = "http://192.168.168.28:8085";
+
+export const FLIGHT_BASE_URL =
+  import.meta.env.VITE_FLIGHT_BASE_URL ?? PROD_FLIGHT_BASE_URL;
+
+export const FLIGHT_ADMIN_BASE_URL =
+  import.meta.env.VITE_FLIGHT_ADMIN_BASE_URL ?? PROD_FLIGHT_ADMIN_BASE_URL;
+
+const flightAPI = axios.create({ baseURL: FLIGHT_ADMIN_BASE_URL });
+
+//#region  request interceptor
+flightAPI.interceptors.request.use(
   function (config) {
     // sent accesstoken
     config.headers.Authorization = `Bearer ${getAccessToken()}`;
@@ -24,8 +40,9 @@ globalAxiosInstance.interceptors.request.use(
     return Promise.reject(error);
   },
 );
+//#endregion
 
-// stack axios queries before refreshing
+//#region  stack axios queries before refreshing
 let isRefreshingToken = false;
 let requestQueue = [];
 
@@ -44,7 +61,7 @@ const rejectQueueRequests = () => {
 };
 
 // Add a response interceptor
-globalAxiosInstance.interceptors.response.use(
+flightAPI.interceptors.response.use(
   function (response) {
     return response;
   },
@@ -54,8 +71,8 @@ globalAxiosInstance.interceptors.response.use(
       if (!isRefreshingToken) {
         isRefreshingToken = true;
 
-        basicAxiosInstance
-          .post("/api/Login/refresh-token", {
+        axios
+          .post(`${FLIGHT_ADMIN_BASE_URL}/api/Login/refresh-token"`, {
             refreshToken: getRefreshToken(),
           })
           .then(({ data = {} }) => {
@@ -73,7 +90,7 @@ globalAxiosInstance.interceptors.response.use(
       const retryOriginalRequest = new Promise((resolve, reject) => {
         addRequestToQueue((refreshed = true) => {
           if (refreshed) {
-            resolve(globalAxiosInstance(originalRequest));
+            resolve(flightAPI(originalRequest));
           }
           reject(originalRequest);
         });
@@ -83,5 +100,6 @@ globalAxiosInstance.interceptors.response.use(
     return Promise.reject(error);
   },
 );
+//#endregion
 
-export default globalAxiosInstance;
+export default flightAPI;

@@ -1,9 +1,9 @@
 import React from "react";
 import { Table } from "react-bootstrap";
-import useUrlPagination from "../../../hooks/useUrlPagination";
 import TablePagination from "../../Components/Common/TableComponents/TablePagination";
 import TableSearchBar from "../../Components/Common/TableComponents/TableSearchBar";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
+import useUrlPagination from "../../Hooks/useUrlPagination";
 
 const data = [
   {

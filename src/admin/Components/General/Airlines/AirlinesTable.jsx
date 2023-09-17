@@ -1,10 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import flightAPI from "../../../Helpers/flightAPI";
 import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
 import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
@@ -20,19 +20,16 @@ const AirlinesTable = ({
 
   // Delete mutation
   const { mutate: airlineDeleteMutation, isLoading: airlineDeleteLoading } =
-    useMutation(
-      () => globalAxiosInstance.delete(`/api/Airline/Delete/${airlineId}`),
-      {
-        onSuccess: () => {
-          Swal.fire("Deleted!", "Entry has been deleted.", "success");
+    useMutation(() => flightAPI.delete(`/api/Airline/Delete/${airlineId}`), {
+      onSuccess: () => {
+        Swal.fire("Deleted!", "Entry has been deleted.", "success");
 
-          setAirlineId("");
-          // notifySuccess(response.data.message);
-          refetch();
-        },
-        onError: handleOnErrorValidationMessage,
+        setAirlineId("");
+        // notifySuccess(response.data.message);
+        refetch();
       },
-    );
+      onError: handleOnErrorValidationMessage,
+    });
 
   const airlineDeleteHandler = (id) => {
     // setOpen(true);

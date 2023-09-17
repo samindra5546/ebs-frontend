@@ -1,4 +1,4 @@
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 

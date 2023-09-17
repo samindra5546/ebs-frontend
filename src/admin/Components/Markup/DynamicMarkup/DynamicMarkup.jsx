@@ -3,9 +3,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import TripDetailsInputs from "../../Common/TripDetailsInputs";
 import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
@@ -237,9 +237,7 @@ const DynamicMarkup = () => {
   const { mutate: markupSubmission, isLoading: isMarkupSubmissionLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(
-          globalAxiosInstance.post("/api/DynamicMarkup/Add", payload),
-        ),
+        mutationToaster(flightAPI.post("/api/DynamicMarkup/Add", payload)),
       {
         onSuccess: () => {
           refetchAllDynamicMarkups();
@@ -250,9 +248,7 @@ const DynamicMarkup = () => {
 
   const { mutate: markupUpdate, isLoading: markupUpdateLoading } = useMutation(
     (payload) =>
-      mutationToaster(
-        globalAxiosInstance.put("/api/DynamicMarkup/Update", payload),
-      ),
+      mutationToaster(flightAPI.put("/api/DynamicMarkup/Update", payload)),
     {
       onSuccess: () => {
         refetchAllDynamicMarkups();

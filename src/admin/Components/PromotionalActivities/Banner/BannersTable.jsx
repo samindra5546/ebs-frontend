@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
 import Loader from "../../SharedLayouts/Loader";
 
 import {
@@ -28,18 +28,15 @@ const BannersTable = ({
 
   // Delete mutation
   const { mutate: bannerDeleteMutation, isLoading: bannerDeleteLoading } =
-    useMutation(
-      () => globalAxiosInstance.delete(`/api/Banner/Delete/${bannerId}`),
-      {
-        onSuccess: (response) => {
-          Swal.fire("Deleted!", `${response.data.message}`, "success");
-          refetch();
-          reset();
-          setBannerIdFromParent("");
-        },
-        onError: handleOnErrorValidationMessage,
+    useMutation(() => flightAPI.delete(`/api/Banner/Delete/${bannerId}`), {
+      onSuccess: (response) => {
+        Swal.fire("Deleted!", `${response.data.message}`, "success");
+        refetch();
+        reset();
+        setBannerIdFromParent("");
       },
-    );
+      onError: handleOnErrorValidationMessage,
+    });
 
   const bannerDeleteHandler = (id) => {
     if (id) {
@@ -54,7 +51,7 @@ const BannersTable = ({
 
   const { mutate: reorderMutation, isLoading: reorderLoading } = useMutation(
     (payload) =>
-      mutationToaster(globalAxiosInstance.post("/api/Banner/Reorder", payload)),
+      mutationToaster(flightAPI.post("/api/Banner/Reorder", payload)),
     {
       onSuccess: () => {
         refetch();

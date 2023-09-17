@@ -1,11 +1,11 @@
 import { Fragment } from "react";
-import PageTitle from "../../SharedLayouts/PageTitle";
 import { useGetAllFilterData } from "../../Common/Filter/useFilterData";
+import PageTitle from "../../SharedLayouts/PageTitle";
 
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 
-import { AirTicketingReportTable } from "./AirTicketingReportTable";
 import { ReportFilter } from "../../Common/Filter/ReportFilter";
+import { AirTicketingReportTable } from "./AirTicketingReportTable";
 
 const AirTicketingReport = () => {
   const { page, size, fromDate, toDate } = useUrlPagination();

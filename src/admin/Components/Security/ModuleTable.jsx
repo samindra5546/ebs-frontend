@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import flightAPI from "../../Helpers/flightAPI";
 import { deleteConfirmation } from "../../Helpers/swalConfirmations";
 import { handleOnErrorValidationMessage } from "../../Helpers/validationMessageHandler";
 import TablePagination from "../Common/TableComponents/TablePagination";
@@ -24,19 +24,16 @@ const ModuleTable = ({
 
   // Module Delete mutation
   const { mutate: moduleDeleteMutate, isLoading: moduleDeleteLoading } =
-    useMutation(
-      () => globalAxiosInstance.delete(`/api/Module/Delete/${moduleId}`),
-      {
-        enabled: !!moduleId,
-        onSuccess: (response) => {
-          Swal.fire("Deleted!", `${response.data.message}`, "success");
-          refetch();
-          reset();
-          setModuleIdFromParent("");
-        },
-        onError: handleOnErrorValidationMessage,
+    useMutation(() => flightAPI.delete(`/api/Module/Delete/${moduleId}`), {
+      enabled: !!moduleId,
+      onSuccess: (response) => {
+        Swal.fire("Deleted!", `${response.data.message}`, "success");
+        refetch();
+        reset();
+        setModuleIdFromParent("");
       },
-    );
+      onError: handleOnErrorValidationMessage,
+    });
   const moduleDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {

@@ -3,12 +3,12 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
+import { imageDimensionChecker } from "../../../Helpers/utilities";
 import ImageDropzone from "../../Common/ImageDropzone";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import TopAirlinesTable from "./TopAirlinesTable";
-import { imageDimensionChecker } from "../../../Helpers/utilities";
 
 const TopAirlines = () => {
   const inputFormRef = useRef(null);
@@ -30,9 +30,7 @@ const TopAirlines = () => {
   const { isLoading: addTopAirlinesLoading, mutate: addTopAirlines } =
     useMutation(
       (payload) =>
-        mutationToaster(
-          globalAxiosInstance.post("/api/TopAirline/Add", payload),
-        ),
+        mutationToaster(flightAPI.post("/api/TopAirline/Add", payload)),
       {
         onSuccess: () => {
           reset();
@@ -45,9 +43,7 @@ const TopAirlines = () => {
   const { isLoading: updateTopAirlinesLoading, mutate: updateTopAirlines } =
     useMutation(
       (payload) =>
-        mutationToaster(
-          globalAxiosInstance.put("/api/TopAirline/Update", payload),
-        ),
+        mutationToaster(flightAPI.put("/api/TopAirline/Update", payload)),
       {
         onSuccess: () => {
           setTopAirlineUpdate({});

@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
 import { useDeleteCheapestFlightData } from "./useCheapestFlightData";
-import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
 
 export const CheapestFlightTable = ({
   allCheapestFlights,

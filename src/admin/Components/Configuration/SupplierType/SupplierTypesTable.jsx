@@ -3,7 +3,7 @@ import { Table } from "react-bootstrap";
 
 import { useMutation } from "@tanstack/react-query";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
 import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
 import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
 import TablePagination from "../../Common/TableComponents/TablePagination";
@@ -25,8 +25,7 @@ const SupplierTypeTable = ({
 
   // service Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
-    () =>
-      globalAxiosInstance.delete(`/api/SupplierType/Delete/${supplierTypeId}`),
+    () => flightAPI.delete(`/api/SupplierType/Delete/${supplierTypeId}`),
     {
       onSuccess: (response) => {
         Swal.fire("Deleted!", `${response.data.message}`, "success");

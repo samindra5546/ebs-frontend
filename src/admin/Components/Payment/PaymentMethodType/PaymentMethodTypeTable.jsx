@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import ConfirmModal from "../../SharedLayouts/ConfirmModal";
 import Loader from "../../SharedLayouts/Loader";
@@ -24,7 +24,7 @@ const PaymentMethodTypeTable = ({
   const { mutate: paymentDeleteMutate, isLoading: paymentDeleteLoading } =
     useMutation(
       () =>
-        globalAxiosInstance.delete(
+        flightAPI.delete(
           `/api/PaymentMethodType/Delete?PamentMethodTypeId=${PamentMethodTypeId}`,
         ),
       {

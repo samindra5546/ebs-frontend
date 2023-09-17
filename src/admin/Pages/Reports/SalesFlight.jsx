@@ -1,13 +1,13 @@
+import moment from "moment";
 import React from "react";
 import { Table } from "react-bootstrap";
-import useUrlPagination from "../../../hooks/useUrlPagination";
+import { ReportFilter } from "../../Components/Common/Filter/ReportFilter";
+import { useGetAllFilterData } from "../../Components/Common/Filter/useFilterData";
 import TablePagination from "../../Components/Common/TableComponents/TablePagination";
 import TableSearchBar from "../../Components/Common/TableComponents/TableSearchBar";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
-import { useGetAllFilterData } from "../../Components/Common/Filter/useFilterData";
-import moment from "moment";
 import TableLoaderSkeleton from "../../Components/SharedLayouts/TableLoaderSkeleton";
-import { ReportFilter } from "../../Components/Common/Filter/ReportFilter";
+import useUrlPagination from "../../Hooks/useUrlPagination";
 
 const SalesFlight = () => {
   const { fromDate, toDate, page, size } = useUrlPagination();

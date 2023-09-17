@@ -8,7 +8,7 @@ import NavigationPanels from "../admin/Components/SharedLayouts/nav/index";
 import { ThemeContext } from "../context/ThemeContext";
 import { useUserContext } from "../context/UserProvider";
 
-const MainOutlet = () => {
+const AuthorizedOutlet = () => {
   const { menuToggle } = useContext(ThemeContext);
   const { userFound, isPasswordUpdatedByUser } = useUserContext();
   const { pathname } = useLocation();
@@ -66,4 +66,5 @@ const MainOutlet = () => {
   );
 };
 
-export default MainOutlet;
+export default AuthorizedOutlet;
+

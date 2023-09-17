@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../../../helper/axiosInterceptor";
+import flightAPI from "../../../../Helpers/flightAPI";
 import mutationToaster from "../../../../Helpers/mutationToaster";
 import DownloadETicket from "./Popups/DownloadETicket";
 import EditETicket from "./Popups/EditETicket";
@@ -19,7 +19,7 @@ const InvoiceRegistryActions = ({ bookingId }) => {
   const { mutate: ticketApproveMutation } = useMutation(
     () =>
       mutationToaster(
-        globalAxiosInstance.put(
+        flightAPI.put(
           `/api/TicketModeration/TicketStatusUpdateForApprove/${bookingId}`,
         ),
       ),
@@ -33,7 +33,7 @@ const InvoiceRegistryActions = ({ bookingId }) => {
   const { mutate: ticketMutationEscalate } = useMutation(
     () =>
       mutationToaster(
-        globalAxiosInstance.put(
+        flightAPI.put(
           `/api/TicketModeration/TicketStatusUpdateForEscalate/${bookingId}`,
         ),
       ),

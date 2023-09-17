@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
 import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
 import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
 import TablePagination from "../../Common/TableComponents/TablePagination";
@@ -29,7 +29,7 @@ const DefaultSupplierCommissionTable = ({
     isLoading: supplierDeleteLoading,
   } = useMutation(
     () =>
-      globalAxiosInstance.delete(
+      flightAPI.delete(
         `/api/DefaultSupplierCommission/Delete/${supplierCommissionId}`,
       ),
 

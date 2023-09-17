@@ -4,9 +4,9 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import PaymentMethodTypeTable from "./PaymentMethodTypeTable";
@@ -46,9 +46,7 @@ const PaymentMethodType = () => {
   // payment method type create mutation
   const { mutate: paymentAddMutate, isLoading: paymentLoading } = useMutation(
     (payload) =>
-      mutationToaster(
-        globalAxiosInstance.post("/api/PaymentMethodType/Add", payload),
-      ),
+      mutationToaster(flightAPI.post("/api/PaymentMethodType/Add", payload)),
     {
       onSuccess: () => {
         reset();
@@ -62,7 +60,7 @@ const PaymentMethodType = () => {
     useMutation(
       (payload) =>
         mutationToaster(
-          globalAxiosInstance.put("/api/PaymentMethodType/Update", payload),
+          flightAPI.put("/api/PaymentMethodType/Update", payload),
         ),
       {
         onSuccess: () => {

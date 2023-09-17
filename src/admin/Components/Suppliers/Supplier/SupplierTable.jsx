@@ -2,13 +2,13 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
+import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
+import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
 
 const SupplierTable = ({
   allSupplier,
@@ -24,19 +24,16 @@ const SupplierTable = ({
 
   // Supplier Delete mutation
   const { mutate: supplierDeleteMutate, isLoading: supplierDeleteLoading } =
-    useMutation(
-      () => globalAxiosInstance.delete(`/api/Supplier/Delete/${supplierId}`),
-      {
-        enabled: !!supplierId,
-        onSuccess: (response) => {
-          Swal.fire("Deleted!", `${response.data.message}`, "success");
-          refetch();
-          reset();
-          setSupplierIdFromParent("");
-        },
-        onError: handleOnErrorValidationMessage,
+    useMutation(() => flightAPI.delete(`/api/Supplier/Delete/${supplierId}`), {
+      enabled: !!supplierId,
+      onSuccess: (response) => {
+        Swal.fire("Deleted!", `${response.data.message}`, "success");
+        refetch();
+        reset();
+        setSupplierIdFromParent("");
       },
-    );
+      onError: handleOnErrorValidationMessage,
+    });
   const supplierDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {

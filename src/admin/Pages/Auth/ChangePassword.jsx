@@ -3,8 +3,8 @@ import { useMutation } from "@tanstack/react-query";
 import React, { Fragment } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
+import flightAPI from "../../Helpers/flightAPI";
 import mutationToaster from "../../Helpers/mutationToaster";
 
 // change password form schema
@@ -40,7 +40,7 @@ const ChangePassword = () => {
   const { mutate: changePassword, isLoading: isPasswordLoading } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.post("/api/User/ChangeUserOwnPassword", payload),
+        flightAPI.post("/api/User/ChangeUserOwnPassword", payload),
       ),
     {
       onSuccess: () => {

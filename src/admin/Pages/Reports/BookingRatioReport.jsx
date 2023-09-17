@@ -1,11 +1,11 @@
 import { Table } from "react-bootstrap";
-import useUrlPagination from "../../../hooks/useUrlPagination";
+import { ReportFilter } from "../../Components/Common/Filter/ReportFilter";
 import { useGetAllFilterData } from "../../Components/Common/Filter/useFilterData";
 import TablePagination from "../../Components/Common/TableComponents/TablePagination";
 import TableSearchBar from "../../Components/Common/TableComponents/TableSearchBar";
 import PageTitle from "../../Components/SharedLayouts/PageTitle";
 import TableLoaderSkeleton from "../../Components/SharedLayouts/TableLoaderSkeleton";
-import { ReportFilter } from "../../Components/Common/Filter/ReportFilter";
+import useUrlPagination from "../../Hooks/useUrlPagination";
 
 const BookingRatioReport = () => {
   const { page, size, fromDate, toDate } = useUrlPagination();

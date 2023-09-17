@@ -2,19 +2,19 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import React from "react";
 import { Dropdown } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
 import {
   getRefreshToken,
   removeModSrvcState,
   removeStartedState,
   removeTokens,
 } from "../../../../helper/localStorage";
+import flightAPI from "../../../Helpers/flightAPI";
 
 const ProfileMenu = () => {
   const queryClient = useQueryClient();
 
   const { mutateAsync: logoutMutation } = useMutation(
-    (payload) => globalAxiosInstance.post("/api/Login/user-logout", payload),
+    (payload) => flightAPI.post("/api/Login/user-logout", payload),
     {
       onSuccess: () => {
         removeTokens();

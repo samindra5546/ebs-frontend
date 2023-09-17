@@ -1,5 +1,5 @@
-import useUrlPagination from "../../../../hooks/useUrlPagination";
-import { prettyDateTime } from "../../../../helpers/dateFormatter";
+import { prettyDateTime } from "../../../../helper/dateFormatter";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 

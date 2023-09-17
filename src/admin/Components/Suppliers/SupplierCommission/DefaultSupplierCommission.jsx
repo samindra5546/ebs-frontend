@@ -4,9 +4,9 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import SupplierCommissionTable from "./DefaultSupplierCommissionTable";
 
@@ -84,10 +84,7 @@ const DefaultSupplierCommission = () => {
     useMutation(
       (payload) =>
         mutationToaster(
-          globalAxiosInstance.post(
-            "/api/DefaultSupplierCommission/Add",
-            payload,
-          ),
+          flightAPI.post("/api/DefaultSupplierCommission/Add", payload),
         ),
       {
         onSuccess: () => {
@@ -101,10 +98,7 @@ const DefaultSupplierCommission = () => {
     useMutation(
       (payload) =>
         mutationToaster(
-          globalAxiosInstance.put(
-            "/api/DefaultSupplierCommission/Update",
-            payload,
-          ),
+          flightAPI.put("/api/DefaultSupplierCommission/Update", payload),
         ),
       {
         onSuccess: () => {

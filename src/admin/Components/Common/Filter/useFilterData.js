@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-// import useUrlPagination from "../../../../hooks/useUrlPagination";
+// import useUrlPagination from "../../../Hooks/useUrlPagination";
 import axios from "axios";
 import FileSaver from "file-saver";
-import { B2C_ADMIN_BASE_URL } from "../../../../helper/API";
 import { getAccessToken } from "../../../../helper/localStorage";
+import { FLIGHT_ADMIN_BASE_URL } from "../../../Helpers/flightAPI";
 import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
 
 const urlConstructor = (
@@ -78,7 +78,7 @@ export const useDownloadFilterData = async (
   apiEndpoint += `&Type=${selectedDownload}`;
   try {
     const response = await axios.get(apiEndpoint, {
-      baseURL: B2C_ADMIN_BASE_URL,
+      baseURL: FLIGHT_ADMIN_BASE_URL,
       headers: {
         Authorization: `Bearer ${getAccessToken()}`,
       },

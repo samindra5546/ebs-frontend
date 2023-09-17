@@ -4,7 +4,7 @@ import React, { useMemo } from "react";
 import { Modal } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
 import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
 import { notifySuccess } from "../../SharedLayouts/Toaster";
@@ -68,8 +68,7 @@ const MenuActionModal = ({
 
   // add menu mutation
   const { mutate: addMenuMutation, isLoading: addMenuLoading } = useMutation(
-    (payload) =>
-      mutationToaster(globalAxiosInstance.post("/api/Menu/Add", payload)),
+    (payload) => mutationToaster(flightAPI.post("/api/Menu/Add", payload)),
     {
       onSuccess: () => {
         queryClient.refetchQueries([
@@ -83,8 +82,7 @@ const MenuActionModal = ({
   // update menu mutation
   const { mutate: updateMenuMutation, isLoading: updateMenuLoading } =
     useMutation(
-      (payload) =>
-        mutationToaster(globalAxiosInstance.put("/api/Menu/Update", payload)),
+      (payload) => mutationToaster(flightAPI.put("/api/Menu/Update", payload)),
       {
         onSuccess: () => {
           queryClient.refetchQueries([
@@ -97,19 +95,16 @@ const MenuActionModal = ({
 
   // menu delete mutation
   const { mutate: deleteMenuMutation, isLoading: deleteMenuLoading } =
-    useMutation(
-      () => globalAxiosInstance.delete(`/api/Menu/Delete/${nodeId}`),
-      {
-        onSuccess: ({ data }) => {
-          notifySuccess(data?.message);
-          queryClient.refetchQueries([
-            `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`,
-          ]);
-          handleClose();
-        },
-        onError: handleOnErrorValidationMessage,
+    useMutation(() => flightAPI.delete(`/api/Menu/Delete/${nodeId}`), {
+      onSuccess: ({ data }) => {
+        notifySuccess(data?.message);
+        queryClient.refetchQueries([
+          `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`,
+        ]);
+        handleClose();
       },
-    );
+      onError: handleOnErrorValidationMessage,
+    });
 
   const handleFormSubmit = (data) => {
     data["serviceId"] = serviceId;

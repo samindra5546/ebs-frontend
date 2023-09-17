@@ -3,9 +3,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 import PasswordHideShow from "../../Common/PasswordHideShow";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
@@ -99,8 +99,7 @@ const Users = () => {
 
   // user create mutation
   const { mutate: userAddMutate, isLoading: userLoading } = useMutation(
-    (payload) =>
-      mutationToaster(globalAxiosInstance.post("/api/User/Add", payload)),
+    (payload) => mutationToaster(flightAPI.post("/api/User/Add", payload)),
     {
       onSuccess: () => {
         refetch();
@@ -111,8 +110,7 @@ const Users = () => {
   // user update mutation
   const { mutate: userUpdateMutate, isLoading: userUpdateLoading } =
     useMutation(
-      (payload) =>
-        mutationToaster(globalAxiosInstance.put("/api/User/Update", payload)),
+      (payload) => mutationToaster(flightAPI.put("/api/User/Update", payload)),
       {
         onSuccess: () => {
           setUserId("");

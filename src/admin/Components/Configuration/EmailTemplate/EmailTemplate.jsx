@@ -3,9 +3,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 import RichTextEditor from "../../Common/RichTextEditor";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
@@ -90,9 +90,7 @@ const EmailTemplate = () => {
     isLoading: addEmailTemplateLoading,
   } = useMutation(
     (payload) =>
-      mutationToaster(
-        globalAxiosInstance.post("/api/EmailTemplate/Add", payload),
-      ),
+      mutationToaster(flightAPI.post("/api/EmailTemplate/Add", payload)),
     {
       onSuccess: () => {
         refetch();
@@ -108,9 +106,7 @@ const EmailTemplate = () => {
     isLoading: updateEmailTemplateLoading,
   } = useMutation(
     (payload) =>
-      mutationToaster(
-        globalAxiosInstance.put("/api/EmailTemplate/Update", payload),
-      ),
+      mutationToaster(flightAPI.put("/api/EmailTemplate/Update", payload)),
     {
       onSuccess: () => {
         setEmailTemplateUpdate(null);

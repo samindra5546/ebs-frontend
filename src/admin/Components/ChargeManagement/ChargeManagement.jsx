@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import flightAPI from "../../Helpers/flightAPI";
 import mutationToaster from "../../Helpers/mutationToaster";
 import PageTitle from "../SharedLayouts/PageTitle";
 import { notifyError } from "../SharedLayouts/Toaster";
@@ -122,7 +122,7 @@ const ChargeManagement = () => {
   } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.post("/api/ChargeManagement/AddUpdate", payload),
+        flightAPI.post("/api/ChargeManagement/AddUpdate", payload),
       ),
     {
       onSuccess: () => {

@@ -7,7 +7,7 @@ import { LuFileWarning } from "react-icons/lu";
 import { TbBrandBooking, TbTicketOff } from "react-icons/tb";
 import PerfectScrollbar from "react-perfect-scrollbar";
 import { Link } from "react-router-dom";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
 import Loader from "../Loader";
 
@@ -38,7 +38,7 @@ const UnreadNotification = ({
     useMutation(
       () =>
         mutationToaster(
-          globalAxiosInstance.put("/api/PushNotification/Update", {
+          flightAPI.put("/api/PushNotification/Update", {
             id: updateId,
           }),
         ),

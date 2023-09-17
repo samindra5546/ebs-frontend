@@ -3,7 +3,7 @@ import moment from "moment";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import flightAPI from "../../Helpers/flightAPI";
 import { deleteConfirmation } from "../../Helpers/swalConfirmations";
 import { handleOnErrorValidationMessage } from "../../Helpers/validationMessageHandler";
 import TablePagination from "../Common/TableComponents/TablePagination";
@@ -26,7 +26,7 @@ const SpecialCouponTable = ({
   // coupon Delete mutation
   const { mutate: couponDeleteMutate, isLoading: couponDeleteLoading } =
     useMutation(
-      () => globalAxiosInstance.delete(`/api/SpecialCoupon/Delete/${couponId}`),
+      () => flightAPI.delete(`/api/SpecialCoupon/Delete/${couponId}`),
       {
         enabled: !!couponId,
         onSuccess: (response) => {

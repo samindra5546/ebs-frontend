@@ -4,9 +4,9 @@ import React, { Fragment, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import Select from "react-select";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import CurrencyTable from "./CurrencyTable";
@@ -49,7 +49,7 @@ const Currency = () => {
   const { mutate: addCurrencyMutation, isLoading: addCurrencyLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(globalAxiosInstance.post("/api/Currency/Add", payload)),
+        mutationToaster(flightAPI.post("/api/Currency/Add", payload)),
       {
         onSuccess: () => {
           refetch();
@@ -62,9 +62,7 @@ const Currency = () => {
   const { mutate: updateCurrencyMutation, isLoading: updateCurrencyLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(
-          globalAxiosInstance.put("/api/Currency/Update", payload),
-        ),
+        mutationToaster(flightAPI.put("/api/Currency/Update", payload)),
       {
         onSuccess: () => {
           setCurrencyUpdate(null);

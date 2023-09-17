@@ -3,7 +3,7 @@ import { Table } from "react-bootstrap";
 
 import { useMutation } from "@tanstack/react-query";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
 import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
 import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
 import TablePagination from "../../Common/TableComponents/TablePagination";
@@ -23,8 +23,7 @@ const SMSTemplateTable = ({
 
   // Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
-    () =>
-      globalAxiosInstance.delete(`/api/SMSTemplate/Delete/${smsTemplateId}`),
+    () => flightAPI.delete(`/api/SMSTemplate/Delete/${smsTemplateId}`),
     {
       onSuccess: () => {
         Swal.fire("Deleted!", "Entry has been deleted.", "success");

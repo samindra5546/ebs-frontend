@@ -2,7 +2,7 @@ import React from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { useUserContext } from "../context/UserProvider";
 
-const AuthOutlets = () => {
+const UnauthorizedOutlet = () => {
   const { userFound, isPasswordUpdatedByUser } = useUserContext();
 
   if (userFound && !isPasswordUpdatedByUser) {
@@ -16,4 +16,5 @@ const AuthOutlets = () => {
   return <Outlet />;
 };
 
-export default AuthOutlets;
+export default UnauthorizedOutlet;
+

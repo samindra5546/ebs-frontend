@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import flightAPI from "../../Helpers/flightAPI";
 import { deleteConfirmation } from "../../Helpers/swalConfirmations";
 import { handleOnErrorValidationMessage } from "../../Helpers/validationMessageHandler";
 import TablePagination from "../Common/TableComponents/TablePagination";
@@ -24,19 +24,16 @@ const ServiceTable = ({
 
   // service Delete mutation
   const { mutate: serviceDeleteMutate, isLoading: serviceDeleteLoading } =
-    useMutation(
-      () => globalAxiosInstance.delete(`/api/Service/Delete/${serviceId}`),
-      {
-        enabled: !!serviceId,
-        onSuccess: (response) => {
-          Swal.fire("Deleted!", `${response.data.message}`, "success");
-          refetch();
-          reset();
-          setServiceIdFromParent("");
-        },
-        onError: handleOnErrorValidationMessage,
+    useMutation(() => flightAPI.delete(`/api/Service/Delete/${serviceId}`), {
+      enabled: !!serviceId,
+      onSuccess: (response) => {
+        Swal.fire("Deleted!", `${response.data.message}`, "success");
+        refetch();
+        reset();
+        setServiceIdFromParent("");
       },
-    );
+      onError: handleOnErrorValidationMessage,
+    });
   const serviceDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {

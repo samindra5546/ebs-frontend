@@ -4,9 +4,9 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import BranchTable from "./BranchTable";
@@ -105,8 +105,7 @@ const Branch = () => {
 
   // branch create mutation
   const { mutate: branchAddMutate, isLoading: branchLoading } = useMutation(
-    (payload) =>
-      mutationToaster(globalAxiosInstance.post("/api/Branch/Add", payload)),
+    (payload) => mutationToaster(flightAPI.post("/api/Branch/Add", payload)),
     {
       onSuccess: () => {
         reset();
@@ -119,7 +118,7 @@ const Branch = () => {
   const { mutate: branchUpdateMutate, isLoading: branchUpdateLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(globalAxiosInstance.put("/api/Branch/Update", payload)),
+        mutationToaster(flightAPI.put("/api/Branch/Update", payload)),
       {
         onSuccess: () => {
           refetch();

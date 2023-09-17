@@ -3,9 +3,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import SupplierTypeTable from "./SupplierTypesTable";
@@ -68,9 +68,7 @@ const SupplierTypes = () => {
   const { mutate: addSupplierTypeMutation, isLoading: addSupplierTypeLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(
-          globalAxiosInstance.post("/api/SupplierType/Add", payload),
-        ),
+        mutationToaster(flightAPI.post("/api/SupplierType/Add", payload)),
       {
         onSuccess: () => {
           refetch();
@@ -85,9 +83,7 @@ const SupplierTypes = () => {
     isLoading: updateSupplierTypeLoading,
   } = useMutation(
     (payload) =>
-      mutationToaster(
-        globalAxiosInstance.put("/api/SupplierType/Update", payload),
-      ),
+      mutationToaster(flightAPI.put("/api/SupplierType/Update", payload)),
     {
       onSuccess: () => {
         setSingleSupplierType(null);

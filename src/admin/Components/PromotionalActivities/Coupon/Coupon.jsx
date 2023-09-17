@@ -4,9 +4,9 @@ import moment from "moment";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
+import useUrlPagination from "../../../Hooks/useUrlPagination";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import CouponTable from "./CouponTable";
 import PaymentTable from "./PaymentTable";
@@ -174,8 +174,7 @@ const Coupon = () => {
   // Add Mutation
   const { mutate: couponCreateMutate, isLoading: couponCreateLoading } =
     useMutation(
-      (payload) =>
-        mutationToaster(globalAxiosInstance.post("/api/Coupon/Add", payload)),
+      (payload) => mutationToaster(flightAPI.post("/api/Coupon/Add", payload)),
       {
         onSuccess: () => {
           refetch();
@@ -188,7 +187,7 @@ const Coupon = () => {
   const { mutate: updateCouponMutation, isLoading: updateCouponLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(globalAxiosInstance.put("/api/Coupon/Update", payload)),
+        mutationToaster(flightAPI.put("/api/Coupon/Update", payload)),
       {
         onSuccess: () => {
           setCouponForUpdate({});

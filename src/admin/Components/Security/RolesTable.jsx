@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import flightAPI from "../../Helpers/flightAPI";
 import { deleteConfirmation } from "../../Helpers/swalConfirmations";
 import { handleOnErrorValidationMessage } from "../../Helpers/validationMessageHandler";
 import TablePagination from "../Common/TableComponents/TablePagination";
@@ -25,7 +25,7 @@ const RolesTable = ({
   // role Delete mutation
   const { mutate: roleDeleteMutate, isLoading: roleDeleteLoading } =
     useMutation(
-      () => globalAxiosInstance.delete(`/api/Role/Delete/${roleId}`),
+      () => flightAPI.delete(`/api/Role/Delete/${roleId}`),
 
       {
         enabled: !!roleId,

@@ -3,9 +3,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import useUrlPagination from "../../../hooks/useUrlPagination";
+import flightAPI from "../../Helpers/flightAPI";
 import mutationToaster from "../../Helpers/mutationToaster";
+import useUrlPagination from "../../Hooks/useUrlPagination";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
 import RolesTable from "./RolesTable";
@@ -48,8 +48,7 @@ const Roles = () => {
 
   // role create mutation
   const { mutate: roleAddMutate, isLoading: roleLoading } = useMutation(
-    (payload) =>
-      mutationToaster(globalAxiosInstance.post("/api/Role/Add", payload)),
+    (payload) => mutationToaster(flightAPI.post("/api/Role/Add", payload)),
 
     {
       onSuccess: () => {
@@ -61,8 +60,7 @@ const Roles = () => {
   // role update mutation
   const { mutate: roleUpdateMutate, isLoading: roleUpdateLoading } =
     useMutation(
-      (payload) =>
-        mutationToaster(globalAxiosInstance.put("/api/Role/Update", payload)),
+      (payload) => mutationToaster(flightAPI.put("/api/Role/Update", payload)),
 
       {
         onSuccess: () => {

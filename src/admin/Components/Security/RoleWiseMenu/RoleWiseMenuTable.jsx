@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import React from "react";
 import { Table } from "react-bootstrap";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 
@@ -20,9 +20,7 @@ const RoleWiseMenuTable = ({
   // menu permission create mutation
   const { mutate: menuAddMutate, isLoading: menuAddLoading } = useMutation(
     (payload) =>
-      mutationToaster(
-        globalAxiosInstance.put("/api/RoleWiseMenu/Save", payload),
-      ),
+      mutationToaster(flightAPI.put("/api/RoleWiseMenu/Save", payload)),
     {
       onSuccess: () => {
         queryClient.refetchQueries([

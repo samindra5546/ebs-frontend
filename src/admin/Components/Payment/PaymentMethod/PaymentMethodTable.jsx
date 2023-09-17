@@ -7,7 +7,7 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
 import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
 import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
@@ -27,10 +27,7 @@ const PaymentMethodTable = ({
 
   // organization Delete mutation
   const { mutate: paymentMethodDeleteMutate } = useMutation(
-    () =>
-      globalAxiosInstance.delete(
-        `/api/PaymentMethod/Delete/${paymentMethodId}`,
-      ),
+    () => flightAPI.delete(`/api/PaymentMethod/Delete/${paymentMethodId}`),
 
     {
       enabled: !!paymentMethodId,
@@ -57,9 +54,7 @@ const PaymentMethodTable = ({
 
   const { mutate: reorderMutation, isLoading: reorderLoading } = useMutation(
     (payload) =>
-      mutationToaster(
-        globalAxiosInstance.post("/api/PaymentMethod/Reorder", payload),
-      ),
+      mutationToaster(flightAPI.post("/api/PaymentMethod/Reorder", payload)),
     {
       onSuccess: () => {
         refetch();

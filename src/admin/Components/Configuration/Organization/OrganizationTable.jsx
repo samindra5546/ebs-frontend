@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
 import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
 import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
 import TablePagination from "../../Common/TableComponents/TablePagination";
@@ -24,7 +24,7 @@ const OrganizationTable = ({
 
   // organization Delete mutation
   const { mutate: orgDeleteMutate, isLoading: orgDeleteLoading } = useMutation(
-    () => globalAxiosInstance.delete(`/api/Organization/Delete/${orgId}`),
+    () => flightAPI.delete(`/api/Organization/Delete/${orgId}`),
 
     {
       enabled: !!orgId,

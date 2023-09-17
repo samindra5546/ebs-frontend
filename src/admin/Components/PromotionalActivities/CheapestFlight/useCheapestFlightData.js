@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
 import mutationToaster from "../../../Helpers/mutationToaster";
 
 export const useGetAllCheapestFlightsData = (pageNumber = 1, pageSize = 10) => {
@@ -14,24 +14,18 @@ export const useSingleCheapestFlightData = (id = 1) => {
 
 export const useAddCheapestFlightData = () => {
   return useMutation((payload) =>
-    mutationToaster(
-      globalAxiosInstance.post("/api/CheapestFlight/Add", payload),
-    ),
+    mutationToaster(flightAPI.post("/api/CheapestFlight/Add", payload)),
   );
 };
 
 export const useDeleteCheapestFlightData = () => {
   return useMutation((id) =>
-    mutationToaster(
-      globalAxiosInstance.delete(`/api/CheapestFlight/Delete/${id}`),
-    ),
+    mutationToaster(flightAPI.delete(`/api/CheapestFlight/Delete/${id}`)),
   );
 };
 
 export const useUpdateCheapestFlightData = () => {
   return useMutation((payload) =>
-    mutationToaster(
-      globalAxiosInstance.put(`/api/CheapestFlight/Update`, payload),
-    ),
+    mutationToaster(flightAPI.put(`/api/CheapestFlight/Update`, payload)),
   );
 };

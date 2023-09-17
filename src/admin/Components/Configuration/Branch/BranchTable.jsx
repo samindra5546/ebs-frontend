@@ -3,7 +3,7 @@ import { Table } from "react-bootstrap";
 
 import { useMutation } from "@tanstack/react-query";
 import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../../helper/axiosInterceptor";
+import flightAPI from "../../../Helpers/flightAPI";
 import { deleteConfirmation } from "../../../Helpers/swalConfirmations";
 import { handleOnErrorValidationMessage } from "../../../Helpers/validationMessageHandler";
 import TablePagination from "../../Common/TableComponents/TablePagination";
@@ -25,19 +25,16 @@ const BranchTable = ({
 
   // service Delete mutation
   const { mutate: branchDeleteMutate, isLoading: branchDeleteLoading } =
-    useMutation(
-      () => globalAxiosInstance.delete(`/api/Branch/Delete/${branchId}`),
-      {
-        enabled: !!branchId,
-        onSuccess: (response) => {
-          Swal.fire("Deleted!", `${response.data.message}`, "success");
-          refetch();
-          reset();
-          setBranchIdFromParent("");
-        },
-        onError: handleOnErrorValidationMessage,
+    useMutation(() => flightAPI.delete(`/api/Branch/Delete/${branchId}`), {
+      enabled: !!branchId,
+      onSuccess: (response) => {
+        Swal.fire("Deleted!", `${response.data.message}`, "success");
+        refetch();
+        reset();
+        setBranchIdFromParent("");
       },
-    );
+      onError: handleOnErrorValidationMessage,
+    });
   const branchDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
