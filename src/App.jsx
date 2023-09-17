@@ -1,6 +1,6 @@
 import { lazy } from "@loadable/component";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import AppOutlets from "./admin/Outlets/AppOutlets";
+import AppOutlets from "./outlets/AppOutlet";
 import "./scss/main.scss";
 
 //#region Lazy imports
@@ -174,11 +174,9 @@ const SupplierCommission = lazy(() =>
 );
 
 //outlets
-const MainOutlets = lazy(() => import("./admin/Outlets/MainOutlets"));
-const RequiredPassOutlets = lazy(() =>
-  import("./admin/Outlets/RequiredPassOutlets"),
-);
-const AuthOutlets = lazy(() => import("./admin/Outlets/AuthOutlets"));
+const MainOutlets = lazy(() => import("./outlets/MainOutlet"));
+const RequiredPassOutlets = lazy(() => import("./outlets/RequiredPassOutlet"));
+const AuthOutlets = lazy(() => import("./outlets/AuthOutlet"));
 
 // auth
 const Login = lazy(() => import("./admin/Pages/Auth/Login"));

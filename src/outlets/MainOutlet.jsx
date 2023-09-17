@@ -1,0 +1,69 @@
+import { motion } from "framer-motion";
+import React, { Suspense, useContext } from "react";
+import { Helmet } from "react-helmet-async";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import CustomLoading from "../admin/Components/SharedLayouts/CustomLoading";
+import Footer from "../admin/Components/SharedLayouts/Footer";
+import NavigationPanels from "../admin/Components/SharedLayouts/nav/index";
+import { ThemeContext } from "../context/ThemeContext";
+import { useUserContext } from "../context/UserProvider";
+
+const MainOutlet = () => {
+  const { menuToggle } = useContext(ThemeContext);
+  const { userFound, isPasswordUpdatedByUser } = useUserContext();
+  const { pathname } = useLocation();
+
+  if (userFound && !isPasswordUpdatedByUser) {
+    return <Navigate to={"/change-default-password"} replace={true} />;
+  }
+
+  if (!userFound) {
+    return <Navigate to={"/login"} replace={true} />;
+  }
+
+  return (
+    <div
+      id="main-wrapper"
+      className={`show ${menuToggle ? "menu-toggle" : ""} `}
+    >
+      <Helmet>
+        <title>FirstTrip - Admin</title>
+      </Helmet>
+      <NavigationPanels />
+      <div className="content-body">
+        <div className="container-fluid">
+          <div className="outlet-container">
+            <motion.div
+              key={pathname}
+              initial="initial"
+              animate="in"
+              variants={{
+                initial: {
+                  opacity: 0,
+                },
+                in: {
+                  opacity: 1,
+                },
+                out: {
+                  opacity: 0,
+                },
+              }}
+              transition={{
+                type: "tween",
+                ease: "easeInOut",
+                duration: 0.8,
+              }}
+            >
+              <Suspense fallback={<CustomLoading />}>
+                <Outlet />
+              </Suspense>
+            </motion.div>
+          </div>
+          <Footer />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default MainOutlet;

@@ -3,12 +3,15 @@ import { useEffect, useState } from "react";
 import { BASE_URL } from "../helper/API";
 import { getAccessToken } from "../helper/localStorage";
 
-const useSignalR = ({ endpoint = "/signalr/push-notification" } = {}) => {
+const useSignalR = ({
+  host = BASE_URL,
+  endpoint = "/signalr/push-notification",
+} = {}) => {
   const [connectionRef, setConnection] = useState();
 
   function createHubConnection() {
     const con = new HubConnectionBuilder()
-      .withUrl(`${BASE_URL}${endpoint}`, {
+      .withUrl(`${host}${endpoint}`, {
         accessTokenFactory: () => getAccessToken(),
         withCredentials: false,
       })
