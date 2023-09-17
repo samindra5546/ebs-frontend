@@ -3,7 +3,7 @@ import {
   getAccessToken,
   getRefreshToken,
   setAccessToken,
-} from "../../helper/localStorage";
+} from "../../utilities/localStorage";
 
 // BACKEND URLs
 /**

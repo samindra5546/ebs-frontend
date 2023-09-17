@@ -6,7 +6,7 @@ import {
   getAccessToken,
   getB2CAccessToken,
   setB2CAccessToken,
-} from "../../helper/localStorage";
+} from "../../utilities/localStorage";
 import { FLIGHT_BASE_URL } from "../Helpers/flightAPI";
 
 const useSignalRB2C = ({ endpoint = "/signalr/push-notification" } = {}) => {

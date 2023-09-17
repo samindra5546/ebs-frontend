@@ -5,12 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import { Modal, Nav, Tab } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import { exportPdfToBase64Async } from "../../../../../../helper/exportPdfUtils";
+import { exportPdfToBase64Async } from "../../../../../../utilities/exportPdfUtils";
+import flightAPI from "../../../../../Helpers/flightAPI";
 import mutationToaster from "../../../../../Helpers/mutationToaster";
 import DynamicInvoiceByType from "../../../../Common/ReportTemplates/DynamicInvoiceByType";
 import CustomLoading from "../../../../SharedLayouts/CustomLoading";
 import EmailConfigurations from "./EmailConfigurations";
-import flightAPI from "../../../../../Helpers/flightAPI";
 
 const SendInvoiceEmail = ({
   open = false,

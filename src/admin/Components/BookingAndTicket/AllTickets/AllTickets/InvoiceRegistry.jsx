@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useSearchParams } from "react-router-dom";
+import { convertHyphenatedToTitleCase } from "../../../../../utilities/helperUtils";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import InvoiceRegistryActions from "./InvoiceRegistryActions";
 import InvoiceRegistryGenerateAction from "./InvoiceRegistryGenerateAction";
 import InvoiceRegistryTable from "./InvoiceRegistryTable";
 import InvoiceTicketHistory from "./InvoiceTicketHistory";
-import { convertHyphenatedToTitleCase } from "../../../../../helper/helperUtils";
 
 const InvoiceRegistry = () => {
   const { bookingId } = useParams();

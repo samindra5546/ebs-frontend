@@ -1,6 +1,6 @@
 import { HubConnectionBuilder, LogLevel } from "@microsoft/signalr";
 import { useEffect, useState } from "react";
-import { getAccessToken } from "../../helper/localStorage";
+import { getAccessToken } from "../../utilities/localStorage";
 import { FLIGHT_ADMIN_BASE_URL } from "../Helpers/flightAPI";
 
 const useSignalR = ({

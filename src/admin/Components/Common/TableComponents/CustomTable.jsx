@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useMemo } from "react";
 import { Table } from "react-bootstrap";
-import { convertToTitleCase } from "../../../../helper/helperUtils";
+import { convertToTitleCase } from "../../../../utilities/helperUtils";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 

@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import logo from "../../../images/logo/logo-full.svg";
 
-import { removeTokens } from "../../../helper/localStorage";
+import { removeTokens } from "../../../utilities/localStorage";
 import PasswordHideShow from "../../Components/Common/PasswordHideShow";
 import flightAPI from "../../Helpers/flightAPI";
 import mutationToaster from "../../Helpers/mutationToaster";

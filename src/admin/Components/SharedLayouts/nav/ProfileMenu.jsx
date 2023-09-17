@@ -7,7 +7,7 @@ import {
   removeModSrvcState,
   removeStartedState,
   removeTokens,
-} from "../../../../helper/localStorage";
+} from "../../../../utilities/localStorage";
 import flightAPI from "../../../Helpers/flightAPI";
 
 const ProfileMenu = () => {
