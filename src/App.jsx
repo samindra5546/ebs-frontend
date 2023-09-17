@@ -25,6 +25,7 @@ import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
 import FlownTicketPnr from "./admin/Pages/Reports/FlownTicketPnr";
 import RefundReport from "./admin/Pages/Reports/RefundReport";
+import Package from "./tour/pages/package/Package";
 
 const PendingManualRefund = lazy(() =>
   import(
@@ -510,6 +511,10 @@ const MainApp = () => {
             {
               path: "pending-manual-refund",
               element: <PendingManualRefund />,
+            },
+            {
+              path: "package",
+              element: <Package />,
             },
 
             // not found page
