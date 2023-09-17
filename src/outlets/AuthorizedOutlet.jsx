@@ -2,11 +2,11 @@ import { motion } from "framer-motion";
 import React, { Suspense, useContext } from "react";
 import { Helmet } from "react-helmet-async";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
+import Footer from "../common/components/NavigationPanels/Footer";
+import NavigationPanels from "../common/components/NavigationPanels";
 import { ThemeContext } from "../context/ThemeContext";
 import { useUserContext } from "../context/UserProvider";
 import CustomLoading from "../flight/components/SharedLayouts/CustomLoading";
-import Footer from "../flight/components/SharedLayouts/Footer";
-import NavigationPanels from "../flight/components/SharedLayouts/nav/index";
 
 const AuthorizedOutlet = () => {
   const { menuToggle } = useContext(ThemeContext);
@@ -67,4 +67,3 @@ const AuthorizedOutlet = () => {
 };
 
 export default AuthorizedOutlet;
-
