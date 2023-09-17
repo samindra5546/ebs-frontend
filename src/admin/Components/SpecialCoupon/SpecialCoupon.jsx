@@ -32,7 +32,7 @@ const SpecialCoupon = () => {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       },
-    }
+    },
   );
 
   //.........getting Type data.........//
@@ -69,7 +69,7 @@ const SpecialCoupon = () => {
               );
             }
             return true;
-          }
+          },
         )
         .test(
           "2DigitAndMax16Num",
@@ -80,7 +80,7 @@ const SpecialCoupon = () => {
               return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
             }
             return true;
-          }
+          },
         ),
       validFrom: yup.string().trim().required("Valid From is required"),
       validTo: yup
@@ -96,7 +96,7 @@ const SpecialCoupon = () => {
             } else {
               return true;
             }
-          }
+          },
         )
         .required("Valid To is required"),
       maximumUseLimit: yup.number().typeError("Maximum use limit is required"),
@@ -107,21 +107,21 @@ const SpecialCoupon = () => {
   const { mutate: couponAddMutate, isLoading: couponLoading } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.post("/api/SpecialCoupon/Add", payload)
+        globalAxiosInstance.post("/api/SpecialCoupon/Add", payload),
       ),
     {
       onSuccess: () => {
         reset();
         refetch();
       },
-    }
+    },
   );
   // coupon update mutation
   const { mutate: couponUpdateMutate, isLoading: couponUpdateLoading } =
     useMutation(
       (payload) =>
         mutationToaster(
-          globalAxiosInstance.put("/api/SpecialCoupon/Update", payload)
+          globalAxiosInstance.put("/api/SpecialCoupon/Update", payload),
         ),
       {
         onSuccess: () => {
@@ -129,7 +129,7 @@ const SpecialCoupon = () => {
           reset();
           setSpecialCouponId("");
         },
-      }
+      },
     );
 
   // coupon submit form
@@ -188,7 +188,7 @@ const SpecialCoupon = () => {
   };
 
   const nowDateTime = moment(
-    new Date().toLocaleString([], { timeZone: "Asia/Dhaka" })
+    new Date().toLocaleString([], { timeZone: "Asia/Dhaka" }),
   ).format("YYYY-MM-DDTHH:mm");
 
   const validFromDateTime = watch("validFrom");

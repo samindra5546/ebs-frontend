@@ -33,7 +33,7 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
     .when("airlineFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Airlines are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   originAirportFlag: yup
     .string()
@@ -44,7 +44,7 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
     .when("originAirportFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Origin airports are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   destinationAirportFlag: yup
     .string()
@@ -55,7 +55,7 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
     .when("destinationAirportFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Destination airports are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   originCityFlag: yup
     .string()
@@ -66,7 +66,7 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
     .when("originCityFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Origin Cities are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   destinationCityFlag: yup
     .string()
@@ -77,7 +77,7 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
     .when("destinationCityFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Destination Cities are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   originCountryFlag: yup
     .string()
@@ -88,7 +88,7 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
     .when("originCountryFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Origin Countries are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   destinationCountryFlag: yup
     .string()
@@ -99,7 +99,7 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
     .when("destinationCountryFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Destination Countries are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   commissionType: yup.string().oneOf(["F", "P"], "Commission type is required"),
   commissionValue: yup
@@ -117,7 +117,7 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
           );
         }
         return true;
-      }
+      },
     )
     .test(
       "2DigitAndMax16Num",
@@ -128,7 +128,7 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
           return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
         }
         return true;
-      }
+      },
     ),
 
   validFrom: yup
@@ -142,7 +142,7 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
     .when("validFrom", (value, schema) =>
       value[0] instanceof Date && !isNaN(value[0])
         ? schema.min(value[0], "Valid to must be greater than valid from")
-        : schema
+        : schema,
     ),
   isActive: yup.boolean().required("isActive is required"),
   remarks: yup.string(),
@@ -194,7 +194,7 @@ const DynamicSupplierCommision = () => {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       },
-    }
+    },
   );
 
   const { data: { data: dynamicSupplierCommissionForUpdate = {} } = {} } =
@@ -202,7 +202,7 @@ const DynamicSupplierCommision = () => {
       [`/api/DynamicSupplierCommission/Get/${supplierCommissionForUpdateId}`],
       {
         enabled: !!supplierCommissionForUpdateId,
-      }
+      },
     );
 
   const setFormValues = () => {
@@ -243,7 +243,7 @@ const DynamicSupplierCommision = () => {
     Object.entries(dynamicSupplierCommissionForUpdate).forEach(
       ([key, value]) => {
         setValue(key, value);
-      }
+      },
     );
 
     setFocus("name");
@@ -265,14 +265,14 @@ const DynamicSupplierCommision = () => {
   } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.post("/api/DynamicSupplierCommission/Add", payload)
+        globalAxiosInstance.post("/api/DynamicSupplierCommission/Add", payload),
       ),
     {
       onSuccess: () => {
         refetchAllDynamicSupplierCommissions();
         handleReset();
       },
-    }
+    },
   );
 
   const {
@@ -283,15 +283,15 @@ const DynamicSupplierCommision = () => {
       mutationToaster(
         globalAxiosInstance.put(
           "/api/DynamicSupplierCommission/Update",
-          payload
-        )
+          payload,
+        ),
       ),
     {
       onSuccess: () => {
         refetchAllDynamicSupplierCommissions();
         handleReset();
       },
-    }
+    },
   );
 
   const handleFormSubmit = (data) => {
@@ -391,7 +391,7 @@ const DynamicSupplierCommision = () => {
                       className="btn btn-info"
                       onClick={() =>
                         handleReset(
-                          supplierCommissionForUpdateId ? false : true
+                          supplierCommissionForUpdateId ? false : true,
                         )
                       }
                     >

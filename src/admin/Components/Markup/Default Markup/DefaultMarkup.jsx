@@ -24,7 +24,7 @@ const DefaultMarkup = () => {
     [`/api/Supplier/DropdownForSuppliers`],
     {
       cacheTime: 0,
-    }
+    },
   );
 
   //getting all dfault mark up data
@@ -45,7 +45,7 @@ const DefaultMarkup = () => {
       onError: (error) => {
         toast.error(error?.response?.data?.message);
       },
-    }
+    },
   );
 
   //.........getting Type data.........//data?.discountType
@@ -67,7 +67,7 @@ const DefaultMarkup = () => {
         .string()
         .matches(
           /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-          "Enter number in maximum 6 digit and maximum decimal 2 digit"
+          "Enter number in maximum 6 digit and maximum decimal 2 digit",
         ),
       markupValue: yup
         .string()
@@ -84,7 +84,7 @@ const DefaultMarkup = () => {
               );
             }
             return true;
-          }
+          },
         )
         .test(
           "2DigitAndMax16Num",
@@ -95,7 +95,7 @@ const DefaultMarkup = () => {
               return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
             }
             return true;
-          }
+          },
         ),
       discountType: yup
         .mixed()
@@ -117,7 +117,7 @@ const DefaultMarkup = () => {
               );
             }
             return true;
-          }
+          },
         )
         .test(
           "2DigitAndMax16Num",
@@ -128,7 +128,7 @@ const DefaultMarkup = () => {
               return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
             }
             return true;
-          }
+          },
         ),
       supplierId: yup
         .mixed()
@@ -142,7 +142,7 @@ const DefaultMarkup = () => {
     useMutation(
       (payload) =>
         mutationToaster(
-          globalAxiosInstance.post("/api/DefaultMarkUp/Add", payload)
+          globalAxiosInstance.post("/api/DefaultMarkUp/Add", payload),
         ),
       {
         onSuccess: () => {
@@ -151,7 +151,7 @@ const DefaultMarkup = () => {
           refetch();
           setSingleMarkUp(null);
         },
-      }
+      },
     );
 
   // mark up update mutation
@@ -161,7 +161,7 @@ const DefaultMarkup = () => {
   } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.put("/api/DefaultMarkup/Update", payload)
+        globalAxiosInstance.put("/api/DefaultMarkup/Update", payload),
       ),
     {
       onSuccess: () => {
@@ -169,7 +169,7 @@ const DefaultMarkup = () => {
         reset();
         setMarkUpId("");
       },
-    }
+    },
   );
 
   const setFormValues = (data) => {

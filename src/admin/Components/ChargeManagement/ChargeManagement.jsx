@@ -38,7 +38,7 @@ const ChargeManagement = () => {
               );
             }
             return true;
-          }
+          },
         )
         .test(
           "2DigitAndMax16Num",
@@ -49,7 +49,7 @@ const ChargeManagement = () => {
               return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
             }
             return true;
-          }
+          },
         ),
 
       cancelledFeesType: yup
@@ -72,7 +72,7 @@ const ChargeManagement = () => {
               );
             }
             return true;
-          }
+          },
         )
         .test(
           "2DigitAndMax16Num",
@@ -83,7 +83,7 @@ const ChargeManagement = () => {
               return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
             }
             return true;
-          }
+          },
         ),
 
       reissueFeesType: yup
@@ -106,7 +106,7 @@ const ChargeManagement = () => {
               );
             }
             return true;
-          }
+          },
         )
         .test(
           "2DigitAndMax16Num",
@@ -117,7 +117,7 @@ const ChargeManagement = () => {
               return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
             }
             return true;
-          }
+          },
         ),
 
       aitFeesType: yup
@@ -139,7 +139,7 @@ const ChargeManagement = () => {
               );
             }
             return true;
-          }
+          },
         )
         .test(
           "2DigitAndMax16Num",
@@ -150,7 +150,7 @@ const ChargeManagement = () => {
               return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
             }
             return true;
-          }
+          },
         ),
     })
     .required();
@@ -175,13 +175,13 @@ const ChargeManagement = () => {
   } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.post("/api/ChargeManagement/AddUpdate", payload)
+        globalAxiosInstance.post("/api/ChargeManagement/AddUpdate", payload),
       ),
     {
       onSuccess: () => {
         dataRefetch();
       },
-    }
+    },
   );
 
   const setFormValues = (data) => {

@@ -33,7 +33,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .when("airlineFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Airlines are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   originAirportFlag: yup
     .string()
@@ -44,7 +44,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .when("originAirportFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Origin airports are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   destinationAirportFlag: yup
     .string()
@@ -55,7 +55,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .when("destinationAirportFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Destination airports are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   originCityFlag: yup
     .string()
@@ -66,7 +66,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .when("originCityFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Origin Cities are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   destinationCityFlag: yup
     .string()
@@ -77,7 +77,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .when("destinationCityFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Destination Cities are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   originCountryFlag: yup
     .string()
@@ -88,7 +88,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .when("originCountryFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Origin Countries are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   destinationCountryFlag: yup
     .string()
@@ -99,7 +99,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .when("destinationCountryFlag", (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
         ? schema.min(1, "Destination Countries are required")
-        : schema.notRequired()
+        : schema.notRequired(),
     ),
   markupType: yup.string().oneOf(["F", "P"], "Markup type is required"),
   // markupValue: yup.number().typeError("Markup Value is required"),
@@ -107,7 +107,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .string()
     .matches(
       /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-      "Min 1 digit, Max 16 digits, after Decimal point 2 digits."
+      "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
     ),
   discountType: yup.string().oneOf(["F", "P"], "Discount type is required"),
   // discountValue: yup.number().typeError("Discount Value is required"),
@@ -115,7 +115,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .string()
     .matches(
       /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-      "Min 1 digit, Max 16 digits, after Decimal point 2 digits."
+      "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
     ),
   validFrom: yup
     .date()
@@ -128,7 +128,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .when("validFrom", (value, schema) =>
       value[0] instanceof Date && !isNaN(value[0])
         ? schema.min(value[0], "Valid to must be greater than valid from")
-        : schema
+        : schema,
     ),
   isActive: yup.boolean().required("isActive is required"),
   remarks: yup.string(),
@@ -172,14 +172,14 @@ const DynamicMarkup = () => {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       },
-    }
+    },
   );
 
   const { data: { data: dynamicMarkupForUpdate = {} } = {} } = useQuery(
     [`/api/DynamicMarkup/Get/${markupForUpdateId}`],
     {
       enabled: !!markupForUpdateId,
-    }
+    },
   );
 
   const setFormValues = () => {
@@ -238,27 +238,27 @@ const DynamicMarkup = () => {
     useMutation(
       (payload) =>
         mutationToaster(
-          globalAxiosInstance.post("/api/DynamicMarkup/Add", payload)
+          globalAxiosInstance.post("/api/DynamicMarkup/Add", payload),
         ),
       {
         onSuccess: () => {
           refetchAllDynamicMarkups();
           handleReset();
         },
-      }
+      },
     );
 
   const { mutate: markupUpdate, isLoading: markupUpdateLoading } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.put("/api/DynamicMarkup/Update", payload)
+        globalAxiosInstance.put("/api/DynamicMarkup/Update", payload),
       ),
     {
       onSuccess: () => {
         refetchAllDynamicMarkups();
         handleReset();
       },
-    }
+    },
   );
 
   const handleFormSubmit = (data) => {
