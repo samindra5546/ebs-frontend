@@ -1,10 +1,7 @@
-import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
-import Swal from "sweetalert2";
-import flightAPI from "../../../helpers/flightAPI";
 import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
+import useFlightDelete from "../../../hooks/useFlightDelete";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
@@ -23,29 +20,24 @@ const OrganizationTable = ({
   const [orgId, setOrgId] = useState("");
 
   // organization Delete mutation
-  const { mutate: orgDeleteMutate, isLoading: orgDeleteLoading } = useMutation(
-    () => flightAPI.delete(`/api/Organization/Delete/${orgId}`),
-
-    {
-      enabled: !!orgId,
-      onSuccess: (response) => {
-        Swal.fire("Deleted!", `${response.data.message}`, "success");
+  const { mutate: orgDeleteMutate, isLoading: orgDeleteLoading } =
+    useFlightDelete({
+      endpoint: "/api/Organization/Delete",
+      onSuccess: () => {
         refetch();
         reset();
         setOrganizationId("");
       },
-      onError: handleOnErrorValidationMessage,
-    },
-  );
-  const orgDeleteHandler = (id) => {
-    if (id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          setOrgId(id);
-          orgDeleteMutate();
-        }
-      });
-    }
+    });
+
+  const orgDeleteHandler = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await deleteConfirmation();
+    if (!isConfirmed) return;
+
+    setOrgId(id);
+    orgDeleteMutate(id);
   };
 
   return (

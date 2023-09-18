@@ -9,7 +9,10 @@ const useFlightDelete = ({
   onSettled = () => {},
 }) => {
   const mutation = useMutation(
-    (deleteId) => mutationToaster(flightAPI.delete(`${endpoint}/${deleteId}`)),
+    (deleteId) =>
+      mutationToaster(flightAPI.delete(`${endpoint}/${deleteId}`), {
+        pending: "Deleting entry...",
+      }),
     {
       onSuccess,
       onError,

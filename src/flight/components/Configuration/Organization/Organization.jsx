@@ -1,10 +1,10 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
+import useFlightCreate from "../../../hooks/useFlightCreate";
+import useFlightUpdate from "../../../hooks/useFlightUpdate";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
@@ -46,30 +46,24 @@ const Organization = () => {
     .required();
 
   // organization create mutation
-  const { mutate: orgAddMutate, isLoading: orgLoading } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.post("/api/Organization/Add", payload)),
-    {
-      onSuccess: () => {
-        reset();
-        refetch();
-      },
+  const { mutate: orgAddMutate, isLoading: orgLoading } = useFlightCreate({
+    endpoint: "/api/Organization/Add",
+    onSuccess: () => {
+      reset();
+      refetch();
     },
-  );
+  });
 
   // organization update mutation
-  const { mutate: orgUpdateMutate } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.put("/api/Organization/Update", payload)),
-    {
-      onSuccess: () => {
-        reset();
-        refetch();
-        setSingleOrganization(null);
-        setOrganizationId(null);
-      },
+  const { mutate: orgUpdateMutate } = useFlightUpdate({
+    endpoint: "/api/Organization/Update",
+    onSuccess: () => {
+      reset();
+      refetch();
+      setSingleOrganization(null);
+      setOrganizationId(null);
     },
-  );
+  });
 
   // organization submit form
   const {
