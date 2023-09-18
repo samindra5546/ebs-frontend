@@ -11,6 +11,7 @@ import PageTitle from "../../../admin/Components/SharedLayouts/PageTitle";
 import ImageDropzone from "../../../admin/Components/Common/ImageDropzone";
 import MultiSelectController from "../../../admin/Components/Common/TripDetailsInputs/MultiSelectController";
 import ImageTable from "../dynamic-image-table/imageTable.component";
+import LocationListsTable from "./LocationListsTable";
 
 const LocationSetup = () => {
   const [locationSetupId, setLocationSetupId] = useState("");
@@ -44,8 +45,18 @@ const LocationSetup = () => {
       name: "Outbound",
     },
   ];
+  const testing = [
+    {
+      id: 1,
+      name: "Inbound",
+    },
+    {
+      id: 2,
+      name: "Outbound",
+    },
+  ];
 
-  const titlesId = titles.map((tit) => `${tit.name}`);
+  const titlesId = titles.map((tit) => `${tit.id}`);
 
   //location create schema
   const locationSetupScheme = yup
@@ -117,9 +128,17 @@ const LocationSetup = () => {
   });
 
   const onSubmit = (data) => {
-    console.log(data);
+    console.log({data});
   };
-  console.log({ errors });
+
+  const testData = [{
+
+    locationNameTest : "sAINT MARTIN"
+
+
+
+  }]
+  // console.log({ errors });
 
   const firstEmptyRow = [{}];
 
@@ -170,7 +189,7 @@ const LocationSetup = () => {
                             </label>
                             <select
                               className="form-select"
-                              {...register("loctionType")}
+                              {...register("locationType")}
                             >
                               <option value={""} hidden>
                                 Please select title
@@ -253,9 +272,9 @@ const LocationSetup = () => {
                             </label>
                             <MultiSelectController
                               control={control}
-                              listFieldName="suppliers"
+                              listFieldName="pointOfInterest"
                               {...register("pointOfInterest")}
-                              //   listOptions={supplierOptions}
+                              listOptions={testing}
                             />
                           </div>
                         </div>
@@ -369,6 +388,13 @@ const LocationSetup = () => {
             </div>
           </div>
         </Fragment>
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-body">
+              <LocationListsTable data={testData} />
+            </div>
+          </div>
+        </div>
       </form>
     </>
   );
