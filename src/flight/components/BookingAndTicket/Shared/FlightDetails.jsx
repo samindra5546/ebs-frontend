@@ -1,15 +1,31 @@
 import moment from "moment";
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import Swal from "sweetalert2";
+import useFlightUpdate from "../../../hooks/useFlightUpdate";
 import TicketActionModal from "./TicketActions/TicketActionModal";
 
 const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
   const [actionType, setActionType] = useState("");
   const { parentMenu = "" } = useParams();
+  const navigate = useNavigate();
+
+  const { mutate: ticketRefundMutation } = useFlightUpdate({
+    endpoint: "/api/Booking/TicketStatusUpdateForRefund",
+    onSuccess: () => {
+      navigate(-1);
+    },
+  });
+
+  const { mutate: ticketCancelMutation } = useFlightUpdate({
+    endpoint: `/api/Booking/TicketStatusUpdateForCancel/${bookingId}`,
+    onSuccess: () => {
+      navigate(-1);
+    },
+  });
 
   const handleMarkRefunded = async () => {
-    const { value: accept } = await Swal.fire({
+    const { value, isConfirmed } = await Swal.fire({
       title: "Are you sure?",
       text: "You will not be able to revive this ticket!",
       input: "checkbox",
@@ -19,12 +35,14 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
       confirmButtonColor: "#9568FF",
       cancelButtonColor: "#d33",
       confirmButtonText: "Confirm",
-      inputValidator: (result) => {
-        return !result && "You need to mark this as VOID";
-      },
     });
 
-    console.log(accept);
+    if (isConfirmed) {
+      ticketRefundMutation({
+        bookingId,
+        isVoid: !!value,
+      });
+    }
   };
 
   const handleMarkCancelled = async () => {
@@ -37,7 +55,9 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
       confirmButtonText: "Confirm",
     });
 
-    console.log(isConfirmed);
+    if (isConfirmed) {
+      ticketCancelMutation();
+    }
   };
 
   const actionButtons = [
