@@ -107,7 +107,6 @@ const Banner = lazy(() =>
 const SpecialCoupon = lazy(() =>
   import("./components/SpecialCoupon/SpecialCoupon"),
 );
-const ChangePassword = lazy(() => import("./pages/Auth/ChangePassword"));
 const Menus = lazy(() => import("./components/Configuration/Menu/Menus"));
 const Coupon = lazy(() =>
   import("./components/PromotionalActivities/Coupon/Coupon"),
@@ -190,10 +189,6 @@ const RouteWiseReport = lazy(() =>
 //#endregion
 
 const FlightRoutes = [
-  {
-    path: "change-password",
-    element: <ChangePassword />,
-  },
   {
     path: "overview",
     element: <Overview />,

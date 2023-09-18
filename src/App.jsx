@@ -14,20 +14,21 @@ import FlightRoutes from "./flight/FlightRoutes";
 
 //#region Lazy imports
 const ChangeDefaultPassword = lazy(() =>
-  import("./flight/pages/Auth/ChangeDefaultPassword"),
+  import("./common/pages/Auth/ChangeDefaultPassword"),
 );
 
 // auth
-const Login = lazy(() => import("./flight/pages/Auth/Login"));
+const Login = lazy(() => import("./common/pages/Auth/Login"));
+const ChangePassword = lazy(() => import("./common/pages/Auth/ChangePassword"));
 
 //not found page
-const Error404 = lazy(() => import("./flight/pages/Error/Error404"));
+const Error404 = lazy(() => import("./common/pages/Error/Error404"));
 const ErrorComponent = lazy(() =>
-  import("./flight/pages/Error/ErrorComponent"),
+  import("./common/pages/Error/ErrorComponent"),
 );
 
 // dashboard
-const HomePage = lazy(() => import("./flight/pages/Home/HomePage"));
+const HomePage = lazy(() => import("./common/pages/Home/HomePage"));
 //#endregion
 
 const MainApp = () => {
@@ -69,6 +70,10 @@ const MainApp = () => {
             {
               path: "",
               element: <HomePage />,
+            },
+            {
+              path: "change-password",
+              element: <ChangePassword />,
             },
             {
               path: "",
