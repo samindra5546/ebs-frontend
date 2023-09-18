@@ -463,4 +463,3 @@ const DefaultMarkup = () => {
 };
 
 export default DefaultMarkup;
-

@@ -18,4 +18,3 @@ const FlightAdminOutlet = () => {
 };
 
 export default FlightAdminOutlet;
-

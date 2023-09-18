@@ -155,4 +155,3 @@ const EscalatedTicketsTable = ({
 };
 
 export default EscalatedTicketsTable;
-

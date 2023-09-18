@@ -392,4 +392,3 @@ const DefaultSupplierCommission = () => {
 };
 
 export default DefaultSupplierCommission;
-

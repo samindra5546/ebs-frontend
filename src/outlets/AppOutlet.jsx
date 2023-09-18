@@ -24,4 +24,3 @@ const AppOutlets = () => {
 };
 
 export default AppOutlets;
-

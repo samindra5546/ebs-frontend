@@ -436,4 +436,3 @@ const DynamicSupplierCommision = () => {
 };
 
 export default DynamicSupplierCommision;
-

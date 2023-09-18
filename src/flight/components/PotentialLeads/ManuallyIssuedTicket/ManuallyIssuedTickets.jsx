@@ -54,4 +54,3 @@ const ManuallyIssuedTickets = () => {
 };
 
 export default ManuallyIssuedTickets;
-

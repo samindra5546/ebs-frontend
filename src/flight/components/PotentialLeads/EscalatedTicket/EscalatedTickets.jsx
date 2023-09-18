@@ -53,4 +53,3 @@ const EscalatedTickets = () => {
 };
 
 export default EscalatedTickets;
-

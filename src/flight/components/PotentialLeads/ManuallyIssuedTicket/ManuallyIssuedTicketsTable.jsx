@@ -154,4 +154,3 @@ const ManuallyIssuedTicketsTable = ({
 };
 
 export default ManuallyIssuedTicketsTable;
-

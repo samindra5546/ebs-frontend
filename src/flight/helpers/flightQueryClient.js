@@ -20,4 +20,3 @@ const flightQueryClient = new QueryClient({
 });
 
 export default flightQueryClient;
-

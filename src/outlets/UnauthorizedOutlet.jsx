@@ -17,4 +17,3 @@ const UnauthorizedOutlet = () => {
 };
 
 export default UnauthorizedOutlet;
-
