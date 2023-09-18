@@ -16,16 +16,16 @@ const StepTwo = ({
   //organization create schema
   const org_schema = yup
     .object({
-      age: yup
-        .number()
-        .nullable()
-        .transform((_, val) => (val !== "" ? Number(val) : null)),
-      email: yup
+      inclusion: yup
         .string()
         .trim()
-        .email("Must enter valid email")
-        .required("Email is required")
-        .max(200, "Email should be less than 200 characters"),
+        .required("Inclusion required")
+        .max(200, "Inclusion should be less than 200 characters"),
+      exclusion: yup
+        .string()
+        .trim()
+        .required("Exclusion required")
+        .max(200, "Exclusion should be less than 200 characters"),
     })
     .required();
 
@@ -53,10 +53,77 @@ const StepTwo = ({
     <>
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <div className="row">
+          <div className="col-xl-12">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-2 col-form-label">
+                Booking Steps
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-9">
+                <textarea
+                  placeholder="Booking Steps"
+                  class="form-txtarea form-control"
+                  rows="3"
+                  name="overview"
+                ></textarea>
+                {errors && (
+                  <p className="text-danger m-0">{errors.overview?.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
           <div className="col-xl-6">
             <div className="form-group mb-3 row">
-              <label className="col-lg-4 col-form-label" htmlFor="val-orgname">
-                Age
+              <label className="col-lg-4 col-form-label">
+                Inclusion
+                <span className="text-danger ps-1"></span>
+              </label>
+              <div className="col-lg-6">
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Write inclusion list here"
+                  defaultValue={formData.inclusion}
+                  {...register("inclusion")}
+                />
+                {errors && (
+                  <p className="text-danger m-0">{errors.inclusion?.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="col-xl-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Exclusion
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-6">
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Write exclusion list here"
+                  defaultValue={formData.exclusion}
+                  {...register("exclusion")}
+                />
+                {errors && (
+                  <p className="text-danger m-0">{errors.exclusion?.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h4>Option Details</h4>
+        <div className="row">
+          <div className="col-xl-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Option Title 01
                 <span className="text-danger ps-1"></span>
               </label>
               <div className="col-lg-6">
@@ -74,11 +141,11 @@ const StepTwo = ({
             </div>
           </div>
 
-          <div className="col-xl-6">
+          <div className="col-xl-3">
             <div className="form-group mb-3 row">
-              <label className="col-lg-4 col-form-label" htmlFor="val-orgname">
-                Email
-                <span className="text-danger ps-1">*</span>
+              <label className="col-lg-4 col-form-label">
+                Person
+                <span className="text-danger ps-1"></span>
               </label>
               <div className="col-lg-6">
                 <input
@@ -95,6 +162,54 @@ const StepTwo = ({
             </div>
           </div>
 
+          <div className="col-xl-3">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Package Price
+                <span className="text-danger ps-1"></span>
+              </label>
+              <div className="col-lg-6">
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Enter email"
+                  defaultValue={formData.email}
+                  {...register("email")}
+                />
+                {errors && (
+                  <p className="text-danger m-0">{errors.email?.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-xl-12">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-2 col-form-label">
+                Option Description
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-9">
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Enter Package Name"
+                  defaultValue={formData.optionDescription}
+                  {...register("optionDescription")}
+                />
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.optionDescription?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
           <div className="col-xl-6">
             <div className="form-group mb-3 row gap-2">
               <div className="col-lg-8 ms-auto d-flex gap-1">

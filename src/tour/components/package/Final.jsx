@@ -1,14 +1,14 @@
 import React from "react";
 
 const Final = ({ formData }) => {
-  const { firstName, lastName, age, email } = formData;
+  const { packageName, tourCode, age, email } = formData;
   return (
     <>
       <p>
-        <strong>First Name :</strong> {firstName}{" "}
+        <strong>Package Name :</strong> {packageName}{" "}
       </p>
       <p>
-        <strong>Last Name :</strong> {lastName}{" "}
+        <strong>Tour Code :</strong> {tourCode}{" "}
       </p>
       <p>
         <strong>Age :</strong> {age}{" "}

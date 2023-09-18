@@ -10,16 +10,37 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
   //organization create schema
   const org_schema = yup
     .object({
-      firstName: yup
+      packageName: yup
         .string()
         .trim()
-        .required("firstName required")
-        .max(200, "firstName should be less than 200 characters"),
-      lastName: yup
+        .required("Package Name required")
+        .max(200, "Package Name should be less than 200 characters"),
+      tourCode: yup
         .string()
         .trim()
-        .required("lastName required")
-        .max(200, "lastName should be less than 200 characters"),
+        .required("Tour Code required")
+        .max(5, "Package Code should not more than 5 characters"),
+      locationTourFor: yup
+        .string()
+        .trim()
+        .required("Location Tour For required"),
+      tourDirection: yup.string().trim().required("Tour Direction required"),
+      // packageCategory: yup.string().trim().required("packageCategory required"),
+      // packageMode: yup.string().trim().required("packageMode required"),
+      // packageTag: yup.string().trim().required("packageTag required"),
+      // suitableFor: yup.string().trim().required("suitableFor required"),
+      // travelMode: yup.string().trim().required("Travel Mode required"),
+      // noOfDaysAndNights: yup
+      //   .string()
+      //   .trim()
+      //   .required("No Of Days And Nights required"),
+      // startFrom: yup.string().trim().required("From required"),
+      // startTo: yup.string().trim().required("To required"),
+      // selectionOfDays: yup
+      //   .string()
+      //   .trim()
+      //   .required("Selection Of Days required"),
+      // Overview: yup.string().trim().required("Overview required"),
     })
     .required();
 
@@ -60,22 +81,47 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     <div>
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <div className="row">
+          <div className="col-xl-12">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-2 col-form-label">
+                Package Name
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-9">
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Enter Package Name"
+                  defaultValue={formData.packageName}
+                  {...register("packageName")}
+                />
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.packageName?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
           <div className="col-xl-6">
             <div className="form-group mb-3 row">
-              <label className="col-lg-4 col-form-label" htmlFor="val-orgname">
-                First Name
+              <label className="col-lg-4 col-form-label">
+                Tour Code
                 <span className="text-danger ps-1">*</span>
               </label>
               <div className="col-lg-6">
                 <input
                   type="text"
                   className="form-control"
-                  placeholder="Enter first name"
-                  defaultValue={formData.firstName}
-                  {...register("firstName")}
+                  placeholder="Enter Tour Code"
+                  defaultValue={formData.tourCode}
+                  {...register("tourCode")}
                 />
                 {errors && (
-                  <p className="text-danger m-0">{errors.firstName?.message}</p>
+                  <p className="text-danger m-0">{errors.tourCode?.message}</p>
                 )}
               </div>
             </div>
@@ -83,25 +129,308 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 
           <div className="col-xl-6">
             <div className="form-group mb-3 row">
-              <label className="col-lg-4 col-form-label" htmlFor="val-orgname">
-                Last Name
+              <label className="col-lg-4 col-form-label">
+                Location/Tour for
                 <span className="text-danger ps-1">*</span>
               </label>
               <div className="col-lg-6">
                 <input
                   type="text"
                   className="form-control"
-                  placeholder="Enter last name"
-                  defaultValue={formData.lastName}
-                  {...register("lastName")}
+                  placeholder="Enter Location/Tour for"
+                  defaultValue={formData.locationTourFor}
+                  {...register("locationTourFor")}
                 />
                 {errors && (
-                  <p className="text-danger m-0">{errors.lastName?.message}</p>
+                  <p className="text-danger m-0">
+                    {errors.locationTourFor?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-xl-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Tour Direction
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-6">
+                <select
+                  name="tourDirection"
+                  className="form-control"
+                  {...register("tourDirection")}
+                >
+                  <option value="Inbound">Inbound</option>
+                  <option value="Outbound">Inbound</option>
+                </select>
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.tourDirection?.message}
+                  </p>
                 )}
               </div>
             </div>
           </div>
 
+          <div className="col-xl-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Package Category
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-6">
+                <select
+                  name="packageCategory"
+                  className="form-control"
+                  {...register("packageCategory")}
+                >
+                  <option value="Package Category 1">Package Category 1</option>
+                  <option value="Package Category 2">Package Category 2</option>
+                </select>
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.packageCategory?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-xl-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Package Mode
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-6">
+                <select name="packageMode" className="form-control">
+                  <option value="packageMode 1">packageMode 1</option>
+                  <option value="packageMode 2">packageMode 2</option>
+                </select>
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.packageMode?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="col-xl-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Package Tag
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-6">
+                <select name="packageTag" className="form-control">
+                  <option value="Package Category 1">Package Tag 1</option>
+                  <option value="Package Category 2">Package Tag 2</option>
+                </select>
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.packageTag?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-xl-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Suitable For
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-6">
+                <select name="suitableFor" className="form-control">
+                  <option value="suitableFor 1">suitableFor 1</option>
+                  <option value="suitableFor 2">suitableFor 2</option>
+                </select>
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.suitableFor?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="col-xl-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Travel Mode
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-6">
+                <select name="travelMode" className="form-control">
+                  <option value="travelMode 1">travelMode 1</option>
+                  <option value="travelMode 2">travelMode 2</option>
+                </select>
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.travelMode?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-xl-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                No of Days & Nights
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-6">
+                <select name="suitableFor" className="form-control">
+                  <option value="suitableFor 1">suitableFor 1</option>
+                  <option value="suitableFor 2">suitableFor 2</option>
+                </select>
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.suitableFor?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="col-xl-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Start
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-3">
+                <select name="travelMode" className="form-control">
+                  <option value="travelMode 1">travelMode 1</option>
+                  <option value="travelMode 2">travelMode 2</option>
+                </select>
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.travelMode?.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="col-lg-3">
+                <select name="travelMode" className="form-control">
+                  <option value="travelMode 1">travelMode 1</option>
+                  <option value="travelMode 2">travelMode 2</option>
+                </select>
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.travelMode?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-xl-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Selection of Days
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-6">
+                <select name="suitableFor" className="form-control">
+                  <option value="suitableFor 1">suitableFor 1</option>
+                  <option value="suitableFor 2">suitableFor 2</option>
+                </select>
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.suitableFor?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="col-xl-6">
+            <div className="form-group mb-3 row">
+              <div className="col-lg-6">
+                <label className="col-lg-6 col-form-label">
+                  Status
+                  <span className="text-danger ps-1"></span>
+                </label>{" "}
+                <br />
+                <input type="radio" name="status" value="Active" />
+                <label>Active</label> &nbsp;&nbsp;&nbsp;
+                <input type="radio" name="status" value="Inactive" />
+                <label>Inactive</label>
+                {errors && (
+                  <p className="text-danger m-0">{errors.status?.message}</p>
+                )}
+              </div>
+
+              <div className="col-lg-6">
+                <label className="col-lg-6 col-form-label">
+                  Sales Channel
+                  <span className="text-danger ps-1"></span>
+                </label>{" "}
+                <br />
+                <input
+                  type="checkbox"
+                  name="Front-office"
+                  value="Front Office"
+                />
+                <label>Front Office</label> &nbsp;&nbsp;&nbsp;
+                <input type="checkbox" name="back_office" value="Back Office" />
+                <label>Back Office</label>
+                {errors && (
+                  <p className="text-danger m-0">{errors.status?.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="row">
+            <div className="col-xl-12">
+              <div className="form-group mb-3 row">
+                <label className="col-lg-2 col-form-label">
+                  Overview
+                  <span className="text-danger ps-1">*</span>
+                </label>
+                <div className="col-lg-9">
+                  {/* <textarea
+                    type="text"
+                    className="form-control"
+                    placeholder="Enter Package Name"
+                    defaultValue={formData.packageName}
+                    {...register("packageName")}
+                  /> */}
+                  <textarea
+                    placeholder="Overview"
+                    class="form-txtarea form-control"
+                    rows="3"
+                    name="overview"
+                  ></textarea>
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.overview?.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
           <div className="col-xl-6">
             <div className="form-group mb-3 row gap-2">
               <div className="col-lg-8 ms-auto d-flex gap-1">

@@ -127,8 +127,8 @@ const Package = () => {
   const [step, setstep] = useState(1);
 
   const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
+    packageName: "",
+    tourCode: "",
     age: "",
     email: "",
   });
