@@ -113,13 +113,13 @@ const Coupon = lazy(() =>
   import("./components/PromotionalActivities/Coupon/Coupon"),
 );
 const CurrencyConversion = lazy(() =>
-  import("./components/Currency Conversion/CurrencyConversion"),
+  import("./components/CurrencyConversion/CurrencyConversion"),
 );
 const BookingRestrictions = lazy(() =>
   import("./components/Restrictions/BookingRestrictions/BookingRestrictions"),
 );
 const DefaultMarkup = lazy(() =>
-  import("./components/Markup/Default Markup/DefaultMarkup"),
+  import("./components/Markup/DefaultMarkup/DefaultMarkup"),
 );
 const PaymentMethod = lazy(() =>
   import("./components/Payment/PaymentMethod/PaymentMethod"),
