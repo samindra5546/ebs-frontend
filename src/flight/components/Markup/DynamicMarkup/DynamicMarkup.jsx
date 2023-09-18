@@ -3,9 +3,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
-import useUrlPagination from "../../../hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import TripDetailsInputs from "../../Common/TripDetailsInputs";
 import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
@@ -22,8 +22,8 @@ const dynamicMarkupSchema = yup.object().shape({
     .required("Name is required")
     .max(200, "Name can not be more than 200 characters"),
   suppliers: yup.array().min(1, "Suppliers are required"),
-  tripTypes: yup.array().min(1, "Trip types are required"),
-  cabinClasses: yup.array().min(1, "Cabin classes are required"),
+  tripTypes: yup.array().notRequired(),
+  cabinClasses: yup.array().notRequired(),
   airlineFlag: yup
     .string()
     .oneOf(FLAG_TYPES)
@@ -107,7 +107,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .string()
     .matches(
       /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-      "Enter number in minimum decimal 2 digit and maximum 16 digit",
+      "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
     ),
   discountType: yup.string().oneOf(["F", "P"], "Discount type is required"),
   // discountValue: yup.number().typeError("Discount Value is required"),
@@ -115,7 +115,7 @@ const dynamicMarkupSchema = yup.object().shape({
     .string()
     .matches(
       /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-      "Enter number in minimum decimal 2 digit and maximum 16 digit",
+      "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
     ),
   validFrom: yup
     .date()
@@ -391,3 +391,4 @@ const DynamicMarkup = () => {
 };
 
 export default DynamicMarkup;
+

@@ -3,9 +3,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
-import useUrlPagination from "../../../hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import TripDetailsInputs from "../../Common/TripDetailsInputs";
 import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
@@ -104,23 +104,33 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
   commissionType: yup.string().oneOf(["F", "P"], "Commission type is required"),
   commissionValue: yup
     .string()
-    .matches(
-      /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-      "Enter number in minimum decimal 2 digit and maximum 16 digit",
+    .test(
+      "greaterThanZero",
+      "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+      (value, context) => {
+        // Check the condition based on type
+        if (context.parent.commissionType === "P") {
+          return (
+            parseInt(value) > 0 &&
+            parseInt(value) <= 100 &&
+            value.match(/^\d+(?:\.\d{1,2})?$/)
+          );
+        }
+        return true;
+      },
+    )
+    .test(
+      "2DigitAndMax16Num",
+      "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+      (value, context) => {
+        // Check the condition based on type
+        if (context.parent.commissionType === "F") {
+          return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+        }
+        return true;
+      },
     ),
-  // commissionValue: yup
-  //   .number()
-  //   .typeError("Commission Value is required")
-  //   .test(
-  //     "isPercentage",
-  //     "Commission value must be between 1 and 100",
-  //     (value, testContext) => {
-  //       if (testContext.parent.commissionType === "P") {
-  //         return value > 0 && value <= 100;
-  //       }
-  //       return true;
-  //     }
-  //   ),
+
   validFrom: yup
     .date()
     .typeError("Valid from date must be a valid date")
@@ -139,7 +149,6 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
 });
 
 const DynamicSupplierCommision = () => {
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
   const [supplierCommissionForUpdateId, setSupplierCommissionForUpdateId] =
     useState(null);
@@ -201,11 +210,11 @@ const DynamicSupplierCommision = () => {
       toggleActiveField("airline-switch", true);
     }
     // check trip type flag
-    if (!!dynamicSupplierCommissionForUpdate?.tripTypes?.length) {
+    if (dynamicSupplierCommissionForUpdate?.tripTypes?.length) {
       toggleActiveField("tripTypes-switch", true);
     }
     // check cabin class flag
-    if (!!dynamicSupplierCommissionForUpdate?.cabinClasses?.length) {
+    if (dynamicSupplierCommissionForUpdate?.cabinClasses?.length) {
       toggleActiveField("cabinClasses-switch", true);
     }
     // check airport flag
@@ -427,3 +436,4 @@ const DynamicSupplierCommision = () => {
 };
 
 export default DynamicSupplierCommision;
+

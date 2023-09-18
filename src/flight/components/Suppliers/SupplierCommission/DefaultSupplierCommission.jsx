@@ -4,9 +4,9 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
-import useUrlPagination from "../../../hooks/useUrlPagination";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import SupplierCommissionTable from "./DefaultSupplierCommissionTable";
 
@@ -69,12 +69,31 @@ const DefaultSupplierCommission = () => {
         .required(),
       commissionValue: yup
         .string()
-        .test("greater then 0", "Enter number greater then 0", (value) => {
-          return value > 0;
-        })
-        .matches(
-          /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/,
-          "Enter number in minimum decimal 2 digit and maximum 16 digit",
+        .test(
+          "greaterThanZero",
+          "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+          (value, context) => {
+            // Check the condition based on commissionType
+            if (context.parent.commissionType === "P") {
+              return (
+                parseInt(value) > 0 &&
+                parseInt(value) <= 100 &&
+                value.match(/^\d+(?:\.\d{1,2})?$/)
+              );
+            }
+            return true;
+          },
+        )
+        .test(
+          "2DigitAndMax16Num",
+          "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+          (value, context) => {
+            // Check the condition based on commissionType
+            if (context.parent.commissionType === "F") {
+              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+            }
+            return true;
+          },
         ),
     })
     .required();
@@ -373,3 +392,4 @@ const DefaultSupplierCommission = () => {
 };
 
 export default DefaultSupplierCommission;
+

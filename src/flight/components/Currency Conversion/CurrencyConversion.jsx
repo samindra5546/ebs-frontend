@@ -3,9 +3,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import useUrlPagination from "../../../hooks/useUrlPagination";
 import flightAPI from "../../helpers/flightAPI";
 import mutationToaster from "../../helpers/mutationToaster";
-import useUrlPagination from "../../hooks/useUrlPagination";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
 import CurrenyConversionTable from "./CurrenyConversionTable";
@@ -53,7 +53,7 @@ const CurrencyConversion = () => {
         })
         .matches(
           /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/,
-          "Enter number in minimum decimal 2 digit and maximum 16 digit",
+          "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
         ),
       fromCurrencyId: yup
         .mixed()
@@ -326,3 +326,4 @@ const CurrencyConversion = () => {
 };
 
 export default CurrencyConversion;
+

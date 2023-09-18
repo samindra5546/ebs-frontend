@@ -25,76 +25,129 @@ const ChargeManagement = () => {
         .required(),
       platformFees: yup
         .string()
-        .matches(
-          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-          "Enter number in minimum decimal 2 digit and maximum 16 digit",
+        .test(
+          "greaterThanZero",
+          "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.platformFeesType === "P") {
+              return (
+                parseInt(value) > 0 &&
+                parseInt(value) <= 100 &&
+                value.match(/^\d+(?:\.\d{1,2})?$/)
+              );
+            }
+            return true;
+          },
         )
         .test(
-          "isPercentage",
-          "Platform fee must be between 1 and 100",
-          (value, testContext) => {
-            if (testContext.parent.platformFeesType === "P") {
-              return value > 0 && value <= 100;
+          "2DigitAndMax16Num",
+          "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.platformFeesType === "F") {
+              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
             }
             return true;
           },
         ),
+
       cancelledFeesType: yup
         .mixed()
         .oneOf(feesTypeData ?? [], "Fee Type is required")
         .required(),
+
       cancelledFees: yup
         .string()
-        .matches(
-          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-          "Enter number in minimum decimal 2 digit and maximum 16 digit",
+        .test(
+          "greaterThanZero",
+          "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.cancelledFeesType === "P") {
+              return (
+                parseInt(value) > 0 &&
+                parseInt(value) <= 100 &&
+                value.match(/^\d+(?:\.\d{1,2})?$/)
+              );
+            }
+            return true;
+          },
         )
         .test(
-          "isPercentage",
-          "Cancelled fee must be between 1 and 100",
-          (value, testContext) => {
-            if (testContext.parent.cancelledFeesType === "P") {
-              return value > 0 && value <= 100;
+          "2DigitAndMax16Num",
+          "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.cancelledFeesType === "F") {
+              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
             }
             return true;
           },
         ),
+
       reissueFeesType: yup
         .mixed()
         .oneOf(feesTypeData ?? [], "Fee Type is required")
         .required(),
+
       reissueFees: yup
         .string()
-        .matches(
-          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-          "Enter number in minimum decimal 2 digit and maximum 16 digit",
+        .test(
+          "greaterThanZero",
+          "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.reissueFeesType === "P") {
+              return (
+                parseInt(value) > 0 &&
+                parseInt(value) <= 100 &&
+                value.match(/^\d+(?:\.\d{1,2})?$/)
+              );
+            }
+            return true;
+          },
         )
         .test(
-          "isPercentage",
-          "Re-issue fee must be between 1 and 100",
-          (value, testContext) => {
-            if (testContext.parent.reissueFeesType === "P") {
-              return value > 0 && value <= 100;
+          "2DigitAndMax16Num",
+          "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.reissueFeesType === "F") {
+              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
             }
             return true;
           },
         ),
+
       aitFeesType: yup
         .mixed()
         .oneOf(feesTypeData ?? [], "Fee Type is required")
         .required(),
       aitFees: yup
         .string()
-        .matches(
-          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-          "Enter number in minimum decimal 2 digit and maximum 16 digit",
+        .test(
+          "greaterThanZero",
+          "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.aitFeesType === "P") {
+              return (
+                parseInt(value) > 0 &&
+                parseInt(value) <= 100 &&
+                value.match(/^\d+(?:\.\d{1,2})?$/)
+              );
+            }
+            return true;
+          },
         )
         .test(
-          "isPercentage",
-          "AIT fee must be between 1 and 100",
-          (value, testContext) => {
-            if (testContext.parent.aitFeesType === "P") {
-              return value > 0 && value <= 100;
+          "2DigitAndMax16Num",
+          "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.aitFeesType === "F") {
+              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
             }
             return true;
           },
@@ -432,3 +485,4 @@ const ChargeManagement = () => {
 };
 
 export default ChargeManagement;
+

@@ -4,9 +4,9 @@ import moment from "moment";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import useUrlPagination from "../../../hooks/useUrlPagination";
 import flightAPI from "../../helpers/flightAPI";
 import mutationToaster from "../../helpers/mutationToaster";
-import useUrlPagination from "../../hooks/useUrlPagination";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
 import SpecialCouponTable from "./SpecialCouponTable";
@@ -56,9 +56,31 @@ const SpecialCoupon = () => {
         .required(),
       discountValue: yup
         .string()
-        .matches(
-          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-          "Enter number in minimum decimal 2 digit and maximum 16 digit",
+        .test(
+          "greaterThanZero",
+          "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.discountType === "P") {
+              return (
+                parseInt(value) > 0 &&
+                parseInt(value) <= 100 &&
+                value.match(/^\d+(?:\.\d{1,2})?$/)
+              );
+            }
+            return true;
+          },
+        )
+        .test(
+          "2DigitAndMax16Num",
+          "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.discountType === "F") {
+              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+            }
+            return true;
+          },
         ),
       validFrom: yup.string().trim().required("Valid From is required"),
       validTo: yup
@@ -77,11 +99,7 @@ const SpecialCoupon = () => {
           },
         )
         .required("Valid To is required"),
-      maximumUseLimit: yup
-        .number()
-        .typeError("Maximum use limit is required")
-        .min(1, "Maximum use limit must be greater than 0")
-        .required("Maximum use limit is required"),
+      maximumUseLimit: yup.number().typeError("Maximum use limit is required"),
     })
     .required();
 
@@ -451,3 +469,4 @@ const SpecialCoupon = () => {
 };
 
 export default SpecialCoupon;
+

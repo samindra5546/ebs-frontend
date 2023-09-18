@@ -4,9 +4,9 @@ import moment from "moment";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
-import useUrlPagination from "../../../hooks/useUrlPagination";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import CouponTable from "./CouponTable";
 import PaymentTable from "./PaymentTable";
@@ -64,9 +64,31 @@ const Coupon = () => {
       .required(),
     discountValue: yup
       .string()
-      .matches(
-        /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-        "Enter number in minimum decimal 2 digit and maximum 16 digit",
+      .test(
+        "greaterThanZero",
+        "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+        (value, context) => {
+          // Check the condition based on type
+          if (context.parent.discountType === "P") {
+            return (
+              parseInt(value) > 0 &&
+              parseInt(value) <= 100 &&
+              value.match(/^\d+(?:\.\d{1,2})?$/)
+            );
+          }
+          return true;
+        },
+      )
+      .test(
+        "2DigitAndMax16Num",
+        "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+        (value, context) => {
+          // Check the condition based on type
+          if (context.parent.discountType === "F") {
+            return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+          }
+          return true;
+        },
       ),
     validFrom: yup.string().trim().required("Valid From is required"),
     validTo: yup
@@ -567,3 +589,4 @@ const Coupon = () => {
 };
 
 export default Coupon;
+

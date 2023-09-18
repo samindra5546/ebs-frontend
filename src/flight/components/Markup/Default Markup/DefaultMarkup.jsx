@@ -4,9 +4,9 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
-import useUrlPagination from "../../../hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import DefaultMarkupTable from "./DefaultMarkupTable";
@@ -65,19 +65,64 @@ const DefaultMarkup = () => {
         .required(),
       markupValue: yup
         .string()
-        .matches(
-          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-          "Enter number in maximum 6 digit and maximum decimal 2 digit",
+        .test(
+          "greaterThanZero",
+          "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.markupType === "P") {
+              return (
+                parseInt(value) > 0 &&
+                parseInt(value) <= 100 &&
+                value.match(/^\d+(?:\.\d{1,2})?$/)
+              );
+            }
+            return true;
+          },
+        )
+        .test(
+          "2DigitAndMax16Num",
+          "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.markupType === "F") {
+              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+            }
+            return true;
+          },
         ),
       discountType: yup
         .mixed()
         .oneOf(typeData ?? [], "Please select discount type")
         .required(),
+
       discountValue: yup
         .string()
-        .matches(
-          /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-          "Enter number in minimum decimal 2 digit and maximum 16 digit",
+        .test(
+          "greaterThanZero",
+          "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.discountType === "P") {
+              return (
+                parseInt(value) > 0 &&
+                parseInt(value) <= 100 &&
+                value.match(/^\d+(?:\.\d{1,2})?$/)
+              );
+            }
+            return true;
+          },
+        )
+        .test(
+          "2DigitAndMax16Num",
+          "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+          (value, context) => {
+            // Check the condition based on type
+            if (context.parent.discountType === "F") {
+              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+            }
+            return true;
+          },
         ),
       supplierId: yup
         .mixed()
@@ -418,3 +463,4 @@ const DefaultMarkup = () => {
 };
 
 export default DefaultMarkup;
+

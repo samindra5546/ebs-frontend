@@ -4,9 +4,9 @@ import { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
-import useUrlPagination from "../../../hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError } from "../../SharedLayouts/Toaster";
@@ -155,7 +155,7 @@ const Supplier = () => {
                 .required("Fees Value is required")
                 .matches(
                   /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-                  "Enter number in minimum decimal 2 digit and maximum 16 digit",
+                  "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
                 )
             : schema.notRequired(),
         ),
@@ -249,11 +249,7 @@ const Supplier = () => {
   return (
     <Fragment>
       <div ref={inputFormRef} />
-      <PageTitle
-        activeMenu="Supplier"
-        motherMenu="Configuration"
-        pageContent="Supplier"
-      />
+      <PageTitle activeMenu="Supplier" motherMenu="Configuration" />
 
       <div className="row">
         <div className="col-lg-12">
@@ -668,3 +664,4 @@ const Supplier = () => {
 };
 
 export default Supplier;
+
