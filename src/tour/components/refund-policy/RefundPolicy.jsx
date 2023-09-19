@@ -8,7 +8,6 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import mutationToaster from "../../../utils/mutationToaster";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { titles } from "./titles";
 import { policyTypes } from "./policyTypes";
 import { refundPolicies } from "./refundPolicies";
 
@@ -239,33 +238,6 @@ export const RefundPolicy = () => {
                     <div className="col-md-12">
                       <div className="form-group mb-3 row">
                         <div className="col-lg-5">
-                          <label htmlFor="val-refundPolicy-title">
-                            Refund Policy Title
-                            <span className="text-danger ps-1">*</span>
-                          </label>
-                          <select
-                            className="form-select"
-                            id="val-title"
-                            name="val-title"
-                            defaultValue={refundPolicyTitle}
-                            {...register("title")}
-                          >
-                            <option value={""} hidden>
-                              Please select title
-                            </option>
-                            {titles.map(({ id, name }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.title?.message}
-                            </p>
-                          )}
-                        </div>
-                        <div className="col-lg-5">
                           <label htmlFor="val-policy-name">
                             Refund Policy Name
                             <span className="text-danger ps-1">*</span>
@@ -281,30 +253,6 @@ export const RefundPolicy = () => {
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.name?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <div className="col-lg-10 ">
-                          <label
-                            className="col-lg-5 col-form-label"
-                            htmlFor="val-refundPolicy-description"
-                          >
-                            Refund Policy Description
-                            <span className="text-danger">&nbsp;*</span>
-                          </label>
-                          <textarea
-                            className="form-txtarea form-control"
-                            id="val-refundPolicy-description"
-                            name="val-refundPolicy-description"
-                            rows="3"
-                            placeholder="Message"
-                            {...register("description")}
-                          ></textarea>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.description?.message}
                             </p>
                           )}
                         </div>
