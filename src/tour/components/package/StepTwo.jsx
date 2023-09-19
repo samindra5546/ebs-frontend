@@ -1,7 +1,8 @@
 import { yupResolver } from "@hookform/resolvers/yup";
+import JoditEditor from "jodit-react";
 import React, { useState } from "react";
 import { Form, Card, Button } from "react-bootstrap";
-import { useForm } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 import * as yup from "yup";
 
 const StepTwo = ({
@@ -12,6 +13,8 @@ const StepTwo = ({
   setFormData,
 }) => {
   const [error, setError] = useState(false);
+
+  console.log("s2 formData", formData);
 
   //organization create schema
   const org_schema = yup
@@ -38,16 +41,22 @@ const StepTwo = ({
     clearErrors,
     watch,
     formState: { errors },
+    control,
   } = useForm({
     mode: "all",
     resolver: yupResolver(org_schema),
-    // defaultValues: values,
+    defaultValues: { formData },
   });
 
   const onSubmit = (data) => {
     setFormData({ ...formData, ...data });
     nextStep();
   };
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "formData.list",
+  });
 
   return (
     <>
@@ -56,18 +65,29 @@ const StepTwo = ({
           <div className="col-xl-12">
             <div className="form-group mb-3 row">
               <label className="col-lg-2 col-form-label">
-                Booking Steps
+                facility
                 <span className="text-danger ps-1">*</span>
               </label>
               <div className="col-lg-9">
-                <textarea
+                {/* <textarea
                   placeholder="Booking Steps"
-                  class="form-txtarea form-control"
+                  className="form-txtarea form-control"
                   rows="3"
                   name="overview"
-                ></textarea>
+                ></textarea> */}
+                <JoditEditor
+                  // ref={editor}
+                  config={{
+                    minHeight: 250,
+                    uploader: {
+                      insertImageAsBase64URI: true,
+                    },
+                  }}
+                  value=""
+                  // onBlur={(newContent) => handleEditorChange(newContent)}
+                />
                 {errors && (
-                  <p className="text-danger m-0">{errors.overview?.message}</p>
+                  <p className="text-danger m-0">{errors.facility?.message}</p>
                 )}
               </div>
             </div>
@@ -75,6 +95,60 @@ const StepTwo = ({
         </div>
 
         <div className="row">
+          <div className="col-xl-12">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-2 col-form-label">
+                Inclusion
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-9">
+                <JoditEditor
+                  // ref={editor}
+                  config={{
+                    minHeight: 250,
+                    uploader: {
+                      insertImageAsBase64URI: true,
+                    },
+                  }}
+                  value=""
+                  // onBlur={(newContent) => handleEditorChange(newContent)}
+                />
+                {errors && (
+                  <p className="text-danger m-0">{errors.inclusion?.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-xl-12">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-2 col-form-label">
+                Exclusion
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-9">
+                <JoditEditor
+                  // ref={editor}
+                  config={{
+                    minHeight: 250,
+                    uploader: {
+                      insertImageAsBase64URI: true,
+                    },
+                  }}
+                  value=""
+                  // onBlur={(newContent) => handleEditorChange(newContent)}
+                />
+                {errors && (
+                  <p className="text-danger m-0">{errors.exclusion?.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* <div className="row">
           <div className="col-xl-6">
             <div className="form-group mb-3 row">
               <label className="col-lg-4 col-form-label">
@@ -116,7 +190,7 @@ const StepTwo = ({
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
 
         <h4>Option Details</h4>
         <div className="row">
@@ -207,6 +281,43 @@ const StepTwo = ({
               </div>
             </div>
           </div>
+        </div>
+
+        <div className="row">
+          hello
+          {fields.map((field, index) => (
+            <div className="box" key={field.id}>
+              <div>
+                <input
+                  placeholder="Enter First Name"
+                  {...register(`formData.list.${index}.firstName`)}
+                  // defaultValue={formData.list[index].firstName}
+                />
+              </div>
+              <div>
+                <input
+                  className="ml10"
+                  placeholder="Enter Last Name"
+                  {...register(`formData.list.${index}.lastName`)}
+                  // defaultValue={formData.list[index].lastName}
+                />
+              </div>
+              <div className="btn-box">
+                {fields.length !== 1 && (
+                  <button className="mr10" onClick={() => remove(index)}>
+                    Remove
+                  </button>
+                )}
+                {fields.length - 1 === index && (
+                  <button
+                    onClick={() => append({ firstName: "", lastName: "" })}
+                  >
+                    Add
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
 
         <div className="row">

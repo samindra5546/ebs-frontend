@@ -3,6 +3,8 @@ import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import Select from "react-select";
+import JoditEditor from "jodit-react";
 
 const StepOne = ({ nextStep, formData, setFormData }) => {
   const [organizationId, setOrganizationId] = useState("");
@@ -56,7 +58,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
   } = useForm({
     mode: "all",
     resolver: yupResolver(org_schema),
-    // defaultValues: values,
+    defaultValues: { formData },
   });
 
   const { mutate: orgAddMutate, isLoading: orgLoading } = useMutation(
@@ -161,7 +163,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
               <div className="col-lg-6">
                 <select
                   name="tourDirection"
-                  className="form-control"
+                  className="form-select"
                   {...register("tourDirection")}
                 >
                   <option value="Inbound">Inbound</option>
@@ -185,7 +187,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
               <div className="col-lg-6">
                 <select
                   name="packageCategory"
-                  className="form-control"
+                  className="form-select"
                   {...register("packageCategory")}
                 >
                   <option value="Package Category 1">Package Category 1</option>
@@ -209,7 +211,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                 <span className="text-danger ps-1">*</span>
               </label>
               <div className="col-lg-6">
-                <select name="packageMode" className="form-control">
+                <select name="packageMode" className="form-select">
                   <option value="packageMode 1">packageMode 1</option>
                   <option value="packageMode 2">packageMode 2</option>
                 </select>
@@ -225,17 +227,17 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
           <div className="col-xl-6">
             <div className="form-group mb-3 row">
               <label className="col-lg-4 col-form-label">
-                Package Tag
+                Sales Channel
                 <span className="text-danger ps-1">*</span>
               </label>
               <div className="col-lg-6">
-                <select name="packageTag" className="form-control">
-                  <option value="Package Category 1">Package Tag 1</option>
-                  <option value="Package Category 2">Package Tag 2</option>
+                <select name="salesChannel" className="form-select">
+                  <option value="Sales Channel 1">Sales Channel 1</option>
+                  <option value="Sales Channel 2">Sales Channel 2</option>
                 </select>
                 {errors && (
                   <p className="text-danger m-0">
-                    {errors.packageTag?.message}
+                    {errors.salesChannel?.message}
                   </p>
                 )}
               </div>
@@ -251,7 +253,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                 <span className="text-danger ps-1">*</span>
               </label>
               <div className="col-lg-6">
-                <select name="suitableFor" className="form-control">
+                <select name="suitableFor" className="form-select">
                   <option value="suitableFor 1">suitableFor 1</option>
                   <option value="suitableFor 2">suitableFor 2</option>
                 </select>
@@ -271,7 +273,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                 <span className="text-danger ps-1">*</span>
               </label>
               <div className="col-lg-6">
-                <select name="travelMode" className="form-control">
+                <select name="travelMode" className="form-select">
                   <option value="travelMode 1">travelMode 1</option>
                   <option value="travelMode 2">travelMode 2</option>
                 </select>
@@ -293,7 +295,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                 <span className="text-danger ps-1">*</span>
               </label>
               <div className="col-lg-6">
-                <select name="suitableFor" className="form-control">
+                <select name="suitableFor" className="form-select">
                   <option value="suitableFor 1">suitableFor 1</option>
                   <option value="suitableFor 2">suitableFor 2</option>
                 </select>
@@ -309,30 +311,18 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
           <div className="col-xl-6">
             <div className="form-group mb-3 row">
               <label className="col-lg-4 col-form-label">
-                Start
+                Start From
                 <span className="text-danger ps-1">*</span>
               </label>
-              <div className="col-lg-3">
-                <select name="travelMode" className="form-control">
-                  <option value="travelMode 1">travelMode 1</option>
-                  <option value="travelMode 2">travelMode 2</option>
-                </select>
+              <div className="col-lg-6">
+                <input
+                  type="date"
+                  className="form-control"
+                  defaultValue={formData.startFrom}
+                  {...register("startFrom")}
+                />
                 {errors && (
-                  <p className="text-danger m-0">
-                    {errors.travelMode?.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="col-lg-3">
-                <select name="travelMode" className="form-control">
-                  <option value="travelMode 1">travelMode 1</option>
-                  <option value="travelMode 2">travelMode 2</option>
-                </select>
-                {errors && (
-                  <p className="text-danger m-0">
-                    {errors.travelMode?.message}
-                  </p>
+                  <p className="text-danger m-0">{errors.startFrom?.message}</p>
                 )}
               </div>
             </div>
@@ -347,7 +337,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                 <span className="text-danger ps-1">*</span>
               </label>
               <div className="col-lg-6">
-                <select name="suitableFor" className="form-control">
+                <select name="suitableFor" className="form-select">
                   <option value="suitableFor 1">suitableFor 1</option>
                   <option value="suitableFor 2">suitableFor 2</option>
                 </select>
@@ -362,69 +352,112 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 
           <div className="col-xl-6">
             <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Start To
+                <span className="text-danger ps-1">*</span>
+              </label>
               <div className="col-lg-6">
-                <label className="col-lg-6 col-form-label">
-                  Status
-                  <span className="text-danger ps-1"></span>
-                </label>{" "}
-                <br />
-                <input type="radio" name="status" value="Active" />
-                <label>Active</label> &nbsp;&nbsp;&nbsp;
-                <input type="radio" name="status" value="Inactive" />
-                <label>Inactive</label>
+                <input
+                  type="date"
+                  className="form-control"
+                  defaultValue={formData.startTo}
+                  {...register("startTo")}
+                />
                 {errors && (
-                  <p className="text-danger m-0">{errors.status?.message}</p>
+                  <p className="text-danger m-0">{errors.startTo?.message}</p>
                 )}
               </div>
+            </div>
+          </div>
+        </div>
 
-              <div className="col-lg-6">
-                <label className="col-lg-6 col-form-label">
-                  Sales Channel
-                  <span className="text-danger ps-1"></span>
-                </label>{" "}
-                <br />
+        <div className="row">
+          <div className="col-xl-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Status
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-6 form-check form-switch">
                 <input
+                  className="form-check-input"
                   type="checkbox"
-                  name="Front-office"
-                  value="Front Office"
+                  role="switch"
+                  id="isActive"
+                  // checked={field.value}
+                  // {...field}
                 />
-                <label>Front Office</label> &nbsp;&nbsp;&nbsp;
-                <input type="checkbox" name="back_office" value="Back Office" />
-                <label>Back Office</label>
                 {errors && (
                   <p className="text-danger m-0">{errors.status?.message}</p>
                 )}
               </div>
             </div>
           </div>
+        </div>
 
-          <div className="row">
-            <div className="col-xl-12">
-              <div className="form-group mb-3 row">
-                <label className="col-lg-2 col-form-label">
-                  Overview
-                  <span className="text-danger ps-1">*</span>
-                </label>
-                <div className="col-lg-9">
-                  {/* <textarea
+        <div className="row">
+          <div className="col-xl-12">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-2 col-form-label">
+                Package Tag
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-9">
+                <Select
+                  isMulti
+                  options={[
+                    { value: "chocolate", label: "Chocolate" },
+                    { value: "strawberry", label: "Strawberry" },
+                    { value: "vanilla", label: "Vanilla" },
+                  ]}
+                  className="basic-multi-select"
+                />
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.packageTag?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-xl-12">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-2 col-form-label">
+                Overview
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-9">
+                {/* <textarea
                     type="text"
                     className="form-control"
                     placeholder="Enter Package Name"
                     defaultValue={formData.packageName}
                     {...register("packageName")}
                   /> */}
-                  <textarea
-                    placeholder="Overview"
-                    class="form-txtarea form-control"
-                    rows="3"
-                    name="overview"
-                  ></textarea>
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.overview?.message}
-                    </p>
-                  )}
-                </div>
+                {/* <textarea
+                  placeholder="Overview"
+                  className="form-txtarea form-control"
+                  rows="3"
+                  name="overview"
+                ></textarea>
+                {errors && (
+                  <p className="text-danger m-0">{errors.overview?.message}</p>
+                )} */}
+
+                <JoditEditor
+                  // ref={editor}
+                  config={{
+                    minHeight: 350,
+                    uploader: {
+                      insertImageAsBase64URI: true,
+                    },
+                  }}
+                  value=""
+                  // onBlur={(newContent) => handleEditorChange(newContent)}
+                />
               </div>
             </div>
           </div>

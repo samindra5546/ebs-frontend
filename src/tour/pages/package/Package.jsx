@@ -131,6 +131,10 @@ const Package = () => {
     tourCode: "",
     age: "",
     email: "",
+    list: [
+      { firstName: "", lastName: "q" },
+      { firstName: "w", lastName: "" },
+    ],
   });
 
   console.log("firstformData", formData);
@@ -166,7 +170,7 @@ const Package = () => {
                 backgroundColor: "black",
                 color: "white",
                 borderRadius: "50%",
-                padding: "16px",
+                padding: "5px 10px",
               }}
             >
               1
@@ -183,7 +187,7 @@ const Package = () => {
                 backgroundColor: "gray",
                 color: "white",
                 borderRadius: "50%",
-                padding: "16px",
+                padding: "5px 10px",
               }}
             >
               2
@@ -198,7 +202,7 @@ const Package = () => {
                 backgroundColor: "gray",
                 color: "white",
                 borderRadius: "50%",
-                padding: "16px",
+                padding: "5px 10px",
               }}
             >
               3
@@ -229,7 +233,7 @@ const Package = () => {
                 backgroundColor: "black",
                 color: "white",
                 borderRadius: "50%",
-                padding: "16px",
+                padding: "5px 10px",
               }}
             >
               1
@@ -246,7 +250,7 @@ const Package = () => {
                 backgroundColor: "black",
                 color: "white",
                 borderRadius: "50%",
-                padding: "16px",
+                padding: "5px 10px",
               }}
             >
               2
@@ -263,13 +267,13 @@ const Package = () => {
                 backgroundColor: "gray",
                 color: "white",
                 borderRadius: "50%",
-                padding: "16px",
+                padding: "5px 10px",
               }}
             >
               3
             </span>
 
-            <span style={{ marginLeft: "10px" }}>Step 03 &gt;</span>
+            <span style={{ marginLeft: "10px" }}>Step 03</span>
           </div>
         </div>
       );
@@ -288,7 +292,7 @@ const Package = () => {
                 backgroundColor: "black",
                 color: "white",
                 borderRadius: "50%",
-                padding: "16px",
+                padding: "5px 10px",
               }}
             >
               1
@@ -305,7 +309,7 @@ const Package = () => {
                 backgroundColor: "black",
                 color: "white",
                 borderRadius: "50%",
-                padding: "16px",
+                padding: "5px 10px",
               }}
             >
               2
@@ -322,14 +326,14 @@ const Package = () => {
                 backgroundColor: "black",
                 color: "white",
                 borderRadius: "50%",
-                padding: "16px",
+                padding: "5px 10px",
               }}
             >
               3
             </span>
 
             <span style={{ marginLeft: "10px", fontWeight: "bold" }}>
-              Step 03 &gt;
+              Step 03
             </span>
           </div>
         </div>
