@@ -12,9 +12,75 @@ import ImageDropzone from "../../../admin/Components/Common/ImageDropzone";
 import MultiSelectController from "../../../admin/Components/Common/TripDetailsInputs/MultiSelectController";
 import ImageTable from "../dynamic-image-table/imageTable.component";
 import LocationListsTable from "./LocationListsTable";
+import PointsOfInterest from "../dynamic-point-of-interest-form/pointOfInterestForm.component";
 
 const LocationSetup = () => {
   const [locationSetupId, setLocationSetupId] = useState("");
+  const [testData, setTestData] = useState([
+    {
+      locationName: "Saint martin",
+      locationType: {
+        id: 1,
+        name: "inbound",
+      },
+
+      latitude: 12,
+      longitude: 12,
+      mapLink: "jdncjsn",
+      pointOfInterest: [
+        {
+          id: 1,
+          name: "Inbound",
+        },
+        {
+          id: 2,
+          name: "Outbound",
+        },
+      ],
+      localCurrency: [
+        {
+          id: 1,
+          name: "Inbound",
+        },
+        {
+          id: 2,
+          name: "Outbound",
+        },
+      ],
+      weatherInformation: "good",
+    },
+    {
+      locationName: "Bandarban",
+      locationType: {
+        id: 2,
+        name: "Outbound",
+      },
+      latitude: 123,
+      longitude: 123,
+      mapLink: "jdncjdffvsn",
+      pointOfInterest: [
+        {
+          id: 1,
+          name: "Inbound",
+        },
+        {
+          id: 2,
+          name: "Outbound",
+        },
+      ],
+      localCurrency: [
+        {
+          id: 1,
+          name: "Inbound",
+        },
+        {
+          id: 2,
+          name: "Outbound",
+        },
+      ],
+      weatherInformation: "good good",
+    },
+  ]);
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -36,16 +102,6 @@ const LocationSetup = () => {
   // );
 
   const titles = [
-    {
-      id: 1,
-      name: "Inbound",
-    },
-    {
-      id: 2,
-      name: "Outbound",
-    },
-  ];
-  const testing = [
     {
       id: 1,
       name: "Inbound",
@@ -121,23 +177,32 @@ const LocationSetup = () => {
   } = useForm({
     mode: "all",
     resolver: yupResolver(locationSetupScheme),
-    defaultValues: {
-      locationName: "",
-      locationType: "11",
-    },
+    // defaultValues: {
+    //   locationName: "",
+    //   locationType: "11",
+    // },
   });
 
   const onSubmit = (data) => {
-    console.log({data});
+    console.log({ data });
   };
 
-  const testData = [{
+  const updateHandler = (data) => {
+    setValue("locationName", data.locationNameTest);
+    setValue("locationType", data.locationType[0].name);
+  };
 
-    locationNameTest : "sAINT MARTIN"
-
-
-
-  }]
+  // const testData = [
+  //   {
+  //     locationNameTest: "sAINT MARTIN",
+  //     locationType: [
+  //       {
+  //         id: 1,
+  //         name: "Inbound",
+  //       },
+  //     ],
+  //   },
+  // ];
   // console.log({ errors });
 
   const firstEmptyRow = [{}];
@@ -163,13 +228,16 @@ const LocationSetup = () => {
                 <div className="card-body">
                   <div className="form-validation">
                     <div className="row">
-                      <div className="col-md-12">
+                      <div className="col-xl-6">
                         <div className="form-group mb-3 row">
+                          <label
+                            htmlFor="locationName"
+                            className="col-lg-4 col-form-label"
+                          >
+                            Location Name
+                            <span className="text-danger ps-1">*</span>
+                          </label>
                           <div className="col-lg-6">
-                            <label htmlFor="locationName">
-                              Location Name
-                              <span className="text-danger ps-1">*</span>
-                            </label>
                             <input
                               type="text"
                               className="form-control"
@@ -182,11 +250,16 @@ const LocationSetup = () => {
                               </p>
                             )}
                           </div>
+                        </div>
+                        <div className="form-group mb-3 row">
+                          <label
+                            htmlFor="loctionType"
+                            className="col-lg-4 col-form-label"
+                          >
+                            Location Type
+                            <span className="text-danger ps-1">*</span>
+                          </label>
                           <div className="col-lg-6">
-                            <label htmlFor="loctionType">
-                              Location Type
-                              <span className="text-danger ps-1">*</span>
-                            </label>
                             <select
                               className="form-select"
                               {...register("locationType")}
@@ -208,13 +281,13 @@ const LocationSetup = () => {
                           </div>
                         </div>
                         <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-4 col-form-label"
+                            htmlFor="latitude"
+                          >
+                            Latitude
+                          </label>
                           <div className="col-lg-6">
-                            <label
-                              className="col-lg-4 col-form-label"
-                              htmlFor="latitude"
-                            >
-                              Latitude
-                            </label>
                             <input
                               type="text"
                               className="form-control"
@@ -227,13 +300,15 @@ const LocationSetup = () => {
                               </p>
                             )}
                           </div>
+                        </div>
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-4 col-form-label"
+                            htmlFor="longitude"
+                          >
+                            Longitude
+                          </label>
                           <div className="col-lg-6">
-                            <label
-                              className="col-lg-4 col-form-label"
-                              htmlFor="longitude"
-                            >
-                              Longitude
-                            </label>
                             <input
                               type="text"
                               className="form-control"
@@ -247,44 +322,36 @@ const LocationSetup = () => {
                             )}
                           </div>
                         </div>
+                      </div>
+
+                      <div className="col-xl-6">
                         <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-4 col-form-label"
+                            htmlFor="mapLink"
+                          >
+                            Location Map Link
+                          </label>
                           <div className="col-lg-6">
-                            <label
-                              className="col-lg-4 col-form-label"
-                              htmlFor="mapLink"
-                            >
-                              Location Map Link
-                            </label>
                             <textarea
                               className="form-txtarea form-control"
-                              rows="3"
+                              rows="2"
                               placeholder="Enter Your Google Map Link"
                               {...register("mapLink")}
                             ></textarea>
                             {errors && <p className="text-danger m-0">{}</p>}
                           </div>
-                          <div className="col-lg-6">
-                            <label
-                              htmlFor="pointOfInterest"
-                              className="col-lg-4 col-form-label"
-                            >
-                              Point Of Interest
-                            </label>
-                            <MultiSelectController
-                              control={control}
-                              listFieldName="pointOfInterest"
-                              {...register("pointOfInterest")}
-                              listOptions={testing}
-                            />
-                          </div>
                         </div>
 
                         <div className="form-group mb-3 row">
+                          <label
+                            htmlFor="loctionType"
+                            className="col-lg-4 col-form-label"
+                          >
+                            Local Currency
+                            <span className="text-danger ps-1">*</span>
+                          </label>
                           <div className="col-lg-6">
-                            <label htmlFor="loctionType">
-                              Local Currency
-                              <span className="text-danger ps-1">*</span>
-                            </label>
                             <select
                               className="form-select"
                               {...register("localCurrency")}
@@ -304,14 +371,16 @@ const LocationSetup = () => {
                               </p>
                             )}
                           </div>
+                        </div>
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-4 col-form-label"
+                            htmlFor="weatherInformation"
+                          >
+                            Weather Information
+                            <span className="text-danger ps-1">*</span>
+                          </label>
                           <div className="col-lg-6">
-                            <label
-                              className="col-lg-4 col-form-label"
-                              htmlFor="weatherInformation"
-                            >
-                              Weather Information
-                              <span className="text-danger ps-1">*</span>
-                            </label>
                             <input
                               type="text"
                               className="form-control"
@@ -323,17 +392,18 @@ const LocationSetup = () => {
                                 {errors?.weatherInformation?.message}
                               </p>
                             )}
-                            {/* {errors && (
+                          </div>
+
+                          {/* {errors && (
                             <p className="text-danger m-0">
                               {`No type found for policy.`}
                             </p>
                           )} */}
-                          </div>
                         </div>
-
-                        <hr />
                       </div>
                     </div>
+
+                    <hr />
                   </div>
                 </div>
               </div>
@@ -346,11 +416,15 @@ const LocationSetup = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {locationSetupId ? "Update" : "Add"} Image
+                {locationSetupId ? "Update" : "Add"} Point of Interest
               </h4>
             </div>
-            <div className="form-group mb-3 row">
-              <ImageTable
+
+            {/* fragment for points of interest */}
+            <div className="form-group mb-3 row mt-2">
+              <PointsOfInterest
+                errors={errors}
+                register={register}
                 setValue={setValue}
                 watch={watch}
                 control={control}
@@ -388,14 +462,14 @@ const LocationSetup = () => {
             </div>
           </div>
         </Fragment>
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-body">
-              <LocationListsTable data={testData} />
-            </div>
+      </form>
+      <div className="col-lg-12">
+        <div className="card">
+          <div className="card-body">
+            <LocationListsTable updateHandler={updateHandler} data={testData} />
           </div>
         </div>
-      </form>
+      </div>
     </>
   );
 };

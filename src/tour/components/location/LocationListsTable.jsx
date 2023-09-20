@@ -46,21 +46,19 @@ const LocationListsTable = ({
               <th scope="col" className="w-25">
                 Longitude
               </th>
-              <th scope="col" className="w-25">
+              {/* <th scope="col" className="w-25">
                 Point Of Interests
-              </th>
+              </th> */}
               <th scope="col" className="w-25">
                 Weather Information
               </th>
               <th scope="col" className="w-25">
                 Local Currecy
               </th>
-              <th scope="col" className="w-25">
-                Language
-              </th>
-              <th scope="col" className="w-25">
+             
+              {/* <th scope="col" className="w-25">
                 Status
-              </th>
+              </th> */}
               <th scope="col" className="text-center" style={{ width: "5%" }}>
                 Action
               </th>
@@ -74,18 +72,25 @@ const LocationListsTable = ({
                 <TableEmptyMessage />
               ) : (
                 data?.map((item, idx) => {
-                  const {
-                    locationNameTest = "",
-                    description = "",
-                    id = "",
-                  } = item;
+                  console.log({item})
+                  // const {
+                  //   locationNameTest = "",
+                  //   description = "",
+                  //   locationType="",
+                  //   id = "",
+                  // } = item;
                   return (
                     <tr key={idx}>
                       <th className="text-center">
-                        {(page - 1) * size + (idx + 1)}
+                        {(2 - 1) * 10 + (idx + 1)}
                       </th>
-                      <td>{locationNameTest}</td>
-                      <td>{description}</td>
+                      <td>{item?.locationName}</td>
+                      <td>{item.locationType.name}</td>
+                      <td>{item?.latitude}</td>
+                      <td>{item?.longitude}</td>
+                      <td>{"description"}</td>
+                      <td>{item?.localCurrency[0].name}</td>
+                      {/* <td>{"description"}</td> */}
 
                       <td>
                         <div className="d-flex gap-1 justify-content-center">
