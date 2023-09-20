@@ -1,5 +1,5 @@
 import React from "react";
-import { useForm, Controller } from "react-hook-form";
+import { Controller } from "react-hook-form";
 
 import SplitTicketSingleTable from "./SplitTicketSingleTable";
 
@@ -19,7 +19,7 @@ const SplitTicketItem = ({
           </h4>
           <div className="d-flex justify-content-between align-items-center flex-wrap gap-4">
             <div className="d-flex justify-content-between align-items-center flex-wrap gap-1">
-              <h4 className="card-title">Supplier PNR​​:</h4>
+              <h4 className="card-title">Supplier PNR:</h4>
               <div>
                 <Controller
                   name={`table_data.${table_index}.supplierPnr`} // The name you want to give to this field
@@ -35,7 +35,6 @@ const SplitTicketItem = ({
                           className="form-control"
                           placeholder="Enter Supplier PNR"
                           value={value}
-                          disabled={table_index === 0}
                           onChange={(e) => {
                             onChange(e.target.value);
                           }}
@@ -59,7 +58,7 @@ const SplitTicketItem = ({
               </div>
             </div>
             <div className="d-flex justify-content-between align-items-center flex-wrap gap-1">
-              <h4 className="card-title">Airline PNR​:</h4>
+              <h4 className="card-title">Airline PNR:</h4>
               <div>
                 <Controller
                   name={`table_data.${table_index}.airlinePnr`} // The name you want to give to this field
@@ -75,7 +74,6 @@ const SplitTicketItem = ({
                           className="form-control"
                           placeholder="Enter Airline PNR"
                           value={value}
-                          disabled={table_index === 0}
                           onChange={(e) => {
                             onChange(e.target.value);
                           }}
@@ -102,9 +100,9 @@ const SplitTicketItem = ({
               <h4 className="card-title">Next Action:</h4>
               <div>
                 <Controller
-                  name={`table_data.${table_index}.nextAction`} // The name you want to give to this field
+                  name={`table_data.${table_index}.nextAction`}
                   control={splitTicketControl}
-                  defaultValue={null} // Initial selected value
+                  defaultValue={null}
                   render={({
                     field: { value, onChange },
                     fieldState: { error },
