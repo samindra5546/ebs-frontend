@@ -95,14 +95,26 @@ const EscalatedTicketsTable = ({
       ),
     },
     {
-      field: "status",
-      headerName: "Status",
+      field: "tripType",
     },
     {
-      field: "tripType",
-      headerName: "Trip Type",
+      field: "customerStatus",
     },
-
+    {
+      field: "bookingStatus",
+    },
+    {
+      field: "paymentStatus",
+    },
+    {
+      field: "ticketStatus",
+    },
+    {
+      field: "refundStatus",
+    },
+    {
+      field: "reissueStatus",
+    },
     {
       field: "actions",
       headerName: "Action",

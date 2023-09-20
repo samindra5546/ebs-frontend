@@ -1,10 +1,3 @@
-// export const getMenuActionPath = () => {
-//   const pathname = window?.location?.pathname || "";
-//   const cleanedPathname = pathname?.replace(/^\/|\/$/g, "");
-//   const pathSegments = cleanedPathname?.split("/");
-//   return pathSegments[0] || "";
-// };
-
 // result example: "testResults" -> "Test Results"
 export const convertToTitleCase = (str = "") => {
   return str

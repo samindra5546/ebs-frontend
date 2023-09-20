@@ -57,9 +57,6 @@ const ReissueRequestsTable = ({
       },
     },
     {
-      field: "tripType",
-    },
-    {
       field: "pax",
       headerName: "Pax",
       renderCell: ({ value }) => {
@@ -77,6 +74,27 @@ const ReissueRequestsTable = ({
     },
     {
       field: "primaryTravelerPhone",
+    },
+    {
+      field: "tripType",
+    },
+    {
+      field: "customerStatus",
+    },
+    {
+      field: "bookingStatus",
+    },
+    {
+      field: "paymentStatus",
+    },
+    {
+      field: "ticketStatus",
+    },
+    {
+      field: "refundStatus",
+    },
+    {
+      field: "reissueStatus",
     },
     {
       field: "action",

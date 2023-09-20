@@ -69,9 +69,6 @@ const CancelledTickets = () => {
       field: "flightDate",
     },
     {
-      field: "tripType",
-    },
-    {
       field: "pax",
       renderCell: ({ value }) => {
         return value?.split(",")?.map((r, i) => {
@@ -90,10 +87,25 @@ const CancelledTickets = () => {
       field: "primaryTravelerPhone",
     },
     {
+      field: "tripType",
+    },
+    {
       field: "customerStatus",
     },
     {
-      field: "status",
+      field: "bookingStatus",
+    },
+    {
+      field: "paymentStatus",
+    },
+    {
+      field: "ticketStatus",
+    },
+    {
+      field: "refundStatus",
+    },
+    {
+      field: "reissueStatus",
     },
     {
       field: "cancelledBy",

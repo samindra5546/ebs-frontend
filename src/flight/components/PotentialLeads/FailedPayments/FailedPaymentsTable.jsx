@@ -75,13 +75,25 @@ const FailedPaymentsTable = ({
       field: "primaryTravelerPhone",
     },
     {
+      field: "tripType",
+    },
+    {
       field: "customerStatus",
     },
     {
-      field: "status",
+      field: "bookingStatus",
     },
     {
-      field: "tripType",
+      field: "paymentStatus",
+    },
+    {
+      field: "ticketStatus",
+    },
+    {
+      field: "refundStatus",
+    },
+    {
+      field: "reissueStatus",
     },
     {
       field: "action",

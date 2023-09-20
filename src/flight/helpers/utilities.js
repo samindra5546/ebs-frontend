@@ -20,3 +20,10 @@ export const imageDimensionChecker = async (w = 0, h = 0, image = "") => {
     return img.width === w && img.height === h;
   }
 };
+
+export const getMenuActionPath = () => {
+  const pathname = window?.location?.pathname || "";
+  const cleanedPathname = pathname?.replace(/^\/|\/$/g, "");
+  const pathSegments = cleanedPathname?.split("/");
+  return pathSegments[0] || "";
+};

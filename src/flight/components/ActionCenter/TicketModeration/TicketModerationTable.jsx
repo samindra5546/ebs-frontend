@@ -58,9 +58,6 @@ const TicketModerationTable = ({
       },
     },
     {
-      field: "tripType",
-    },
-    {
       field: "pax",
       headerName: "Pax",
       renderCell: ({ value }) => {
@@ -78,6 +75,27 @@ const TicketModerationTable = ({
     },
     {
       field: "primaryTravelerPhone",
+    },
+    {
+      field: "tripType",
+    },
+    {
+      field: "customerStatus",
+    },
+    {
+      field: "bookingStatus",
+    },
+    {
+      field: "paymentStatus",
+    },
+    {
+      field: "ticketStatus",
+    },
+    {
+      field: "refundStatus",
+    },
+    {
+      field: "reissueStatus",
     },
     {
       field: "action",

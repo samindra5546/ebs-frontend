@@ -78,9 +78,6 @@ const VoidTickets = () => {
       },
     },
     {
-      field: "tripType",
-    },
-    {
       field: "pax",
       renderCell: ({ value }) => {
         return value?.split(",")?.map((r, i) => {
@@ -99,10 +96,25 @@ const VoidTickets = () => {
       field: "primaryTravelerPhone",
     },
     {
+      field: "tripType",
+    },
+    {
       field: "customerStatus",
     },
     {
-      field: "status",
+      field: "bookingStatus",
+    },
+    {
+      field: "paymentStatus",
+    },
+    {
+      field: "ticketStatus",
+    },
+    {
+      field: "refundStatus",
+    },
+    {
+      field: "reissueStatus",
     },
     {
       field: "voidedBy",

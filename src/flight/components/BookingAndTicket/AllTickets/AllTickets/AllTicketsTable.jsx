@@ -83,9 +83,6 @@ const AllTicketsTable = () => {
       },
     },
     {
-      field: "tripType",
-    },
-    {
       field: "pax",
       headerName: "Pax",
       renderCell: ({ value }) => {
@@ -106,11 +103,29 @@ const AllTicketsTable = () => {
       field: "primaryTravelerPhone",
     },
     {
-      field: "status",
-    },
-    {
       field: "ticketType",
       headerClasses: "text-center",
+    },
+    {
+      field: "tripType",
+    },
+    {
+      field: "customerStatus",
+    },
+    {
+      field: "bookingStatus",
+    },
+    {
+      field: "paymentStatus",
+    },
+    {
+      field: "ticketStatus",
+    },
+    {
+      field: "refundStatus",
+    },
+    {
+      field: "reissueStatus",
     },
     {
       field: "action",

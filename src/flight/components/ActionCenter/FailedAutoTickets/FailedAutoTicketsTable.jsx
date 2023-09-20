@@ -58,9 +58,6 @@ const FailedAutoTicketsTable = ({
       },
     },
     {
-      field: "tripType",
-    },
-    {
       field: "pax",
       headerName: "Pax",
       renderCell: ({ value }) => {
@@ -78,6 +75,27 @@ const FailedAutoTicketsTable = ({
     },
     {
       field: "primaryTravelerPhone",
+    },
+    {
+      field: "tripType",
+    },
+    {
+      field: "customerStatus",
+    },
+    {
+      field: "bookingStatus",
+    },
+    {
+      field: "paymentStatus",
+    },
+    {
+      field: "ticketStatus",
+    },
+    {
+      field: "refundStatus",
+    },
+    {
+      field: "reissueStatus",
     },
     {
       field: "action",

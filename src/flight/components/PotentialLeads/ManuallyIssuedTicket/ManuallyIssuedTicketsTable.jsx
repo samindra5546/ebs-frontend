@@ -33,76 +33,56 @@ const ManuallyIssuedTicketsTable = ({
     },
     {
       field: "supplierPNR",
-      headerName: (
-        <span>
-          Supplier <br />
-          PNR
-        </span>
-      ),
     },
     {
       field: "airlinePNR",
-      headerName: (
-        <span>
-          Airline <br />
-          PNR
-        </span>
-      ),
     },
     {
       field: "bookingDate",
-      headerName: (
-        <span>
-          Booking <br /> date &<br />
-          time
-        </span>
-      ),
       renderCell: ({ value }) => {
         return dateTimeFormatter(value);
       },
     },
     {
       field: "airline",
-      headerName: "Airline",
     },
     {
       field: "route",
-      headerName: "Route",
     },
     {
       field: "flightDate",
-      headerName: "Flight Date",
     },
 
     {
       field: "pax",
-      headerName: "Pax",
     },
     {
       field: "primaryTravelerName",
-      headerName: (
-        <span>
-          Primary <br /> Traveler <br /> Name
-        </span>
-      ),
     },
     {
       field: "primaryTravelerPhone",
-      headerName: (
-        <span>
-          Primary <br /> Traveler <br /> Phone
-        </span>
-      ),
-    },
-    {
-      field: "status",
-      headerName: "Status",
     },
     {
       field: "tripType",
-      headerName: "Trip Type",
     },
-
+    {
+      field: "customerStatus",
+    },
+    {
+      field: "bookingStatus",
+    },
+    {
+      field: "paymentStatus",
+    },
+    {
+      field: "ticketStatus",
+    },
+    {
+      field: "refundStatus",
+    },
+    {
+      field: "reissueStatus",
+    },
     {
       field: "actions",
       headerClasses: "text-center sticky-col-right",
