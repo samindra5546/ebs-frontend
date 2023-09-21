@@ -141,7 +141,7 @@ const BookingRestrictions = () => {
     }));
   };
 
-  const { control, handleSubmit, reset, setValue, setFocus } = useForm({
+  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
     mode: "all",
     resolver: yupResolver(bookingRestrictionSchema),
   });
@@ -317,7 +317,11 @@ const BookingRestrictions = () => {
 
               <hr />
 
-              <TripDetailsRemarksStatus control={control} />
+              <TripDetailsRemarksStatus
+                control={control}
+                watch={watch}
+                bookingRestrictionForUpdate={bookingRestrictionForUpdate}
+              />
 
               {/* actions */}
               <div className="form-group mb-3 row gap-2">
