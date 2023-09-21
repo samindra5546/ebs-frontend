@@ -443,7 +443,10 @@ const DynamicMarkup = () => {
               setPage={setPage}
               size={size}
               setSize={setSize}
-              updateHandler={(id) => setMarkupForUpdateId(id)}
+              updateHandler={(id) => {
+                setMarkupForUpdateId(id);
+                reset();
+              }}
               refetch={refetchAllDynamicMarkups}
             />
           </div>
