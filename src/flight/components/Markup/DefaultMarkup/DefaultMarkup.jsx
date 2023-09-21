@@ -65,6 +65,9 @@ const DefaultMarkup = () => {
         .required(),
       markupValue: yup
         .string()
+        .test("isValue", "Value type is not selected", (value, context) => {
+          return !!context.parent.markupType;
+        })
         .test(
           "greaterThanZero",
           "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
@@ -98,6 +101,9 @@ const DefaultMarkup = () => {
 
       discountValue: yup
         .string()
+        .test("isValue", "Value type is not selected", (value, context) => {
+          return !!context.parent.discountType;
+        })
         .test(
           "greaterThanZero",
           "Min 1 digit, Max input value 100, after Decimal point 2 digits.",

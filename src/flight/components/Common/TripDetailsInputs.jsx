@@ -23,21 +23,9 @@ const TripDetailsInputs = ({
     "/api/CommonDropdown/DropdownForTripTypes",
   ]);
 
-  useEffect(() => {
-    if (loadTripTypeAndCabinOptions && tripTypeOptions?.length) {
-      setValue("tripTypes", tripTypeOptions);
-    }
-  }, [tripTypeOptions]);
-
   const { data: { data: cabinClassesOptions = [] } = {} } = useQuery([
     "/api/CommonDropdown/DropdownForCabinClasses",
   ]);
-
-  useEffect(() => {
-    if (loadTripTypeAndCabinOptions && cabinClassesOptions?.length) {
-      setValue("cabinClasses", cabinClassesOptions);
-    }
-  }, [cabinClassesOptions]);
 
   const { data: { data: airportOptions = [] } = {} } = useQuery([
     "/api/CommonDropdown/DropdownForAirports",
@@ -58,6 +46,7 @@ const TripDetailsInputs = ({
         <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
           <label htmlFor="val-supplier" className="mb-1 ms-4 ps-1">
             Supplier
+            <span className="text-danger">&nbsp;*</span>
           </label>
         </div>
         <div className="col-lg-8">
@@ -65,6 +54,83 @@ const TripDetailsInputs = ({
             control={control}
             listFieldName="suppliers"
             listOptions={supplierOptions}
+          />
+        </div>
+      </div>
+
+      {/* trip types */}
+      <div className="form-group mb-3 row">
+        <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
+          {!loadTripTypeAndCabinOptions && (
+            <input
+              className="form-check-input mb-2"
+              type="checkbox"
+              name="trip-type-switch"
+              id="trip-type-switch"
+              disabled={loadTripTypeAndCabinOptions}
+              checked={
+                isFieldActive("tripTypes-switch") || loadTripTypeAndCabinOptions
+              }
+              onChange={() => toggleActiveField("tripTypes-switch")}
+            />
+          )}
+          <label
+            htmlFor="trip-type-switch"
+            className={`mb-1 ${loadTripTypeAndCabinOptions ? "ms-4 ps-1" : ""}`}
+          >
+            Trip Type
+            {loadTripTypeAndCabinOptions && (
+              <span className="text-danger">&nbsp;*</span>
+            )}
+          </label>
+        </div>
+        <div className="col-lg-8">
+          <MultiSelectController
+            control={control}
+            listFieldName="tripTypes"
+            listOptions={tripTypeOptions}
+            isActive={
+              isFieldActive("tripTypes-switch") || loadTripTypeAndCabinOptions
+            }
+          />
+        </div>
+      </div>
+
+      {/* cabin class */}
+      <div className="form-group mb-3 row">
+        <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
+          {!loadTripTypeAndCabinOptions && (
+            <input
+              className="form-check-input mb-2"
+              type="checkbox"
+              name="cabin-class-switch"
+              id="cabin-class-switch"
+              checked={
+                isFieldActive("cabinClasses-switch") ||
+                loadTripTypeAndCabinOptions
+              }
+              onChange={() => toggleActiveField("cabinClasses-switch")}
+            />
+          )}
+          <label
+            htmlFor="cabin-class-switch"
+            className={`mb-1 ${loadTripTypeAndCabinOptions ? "ms-4 ps-1" : ""}`}
+          >
+            Cabin Class
+            {loadTripTypeAndCabinOptions && (
+              <span className="text-danger">&nbsp;*</span>
+            )}
+          </label>
+        </div>
+        <div className="col-lg-8">
+          <MultiSelectController
+            control={control}
+            listFieldName="cabinClasses"
+            listOptions={cabinClassesOptions}
+            isActive={
+              isFieldActive("cabinClasses-switch") ||
+              loadTripTypeAndCabinOptions
+            }
           />
         </div>
       </div>
@@ -92,68 +158,6 @@ const TripDetailsInputs = ({
             defaultFlagType={defaultFlagType}
             listOptions={airlinesOptions}
             isActive={isFieldActive("airlines-switch")}
-          />
-        </div>
-      </div>
-
-      {/* trip types */}
-      <div className="form-group mb-3 row">
-        <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          <input
-            className="form-check-input mb-2"
-            type="checkbox"
-            name="trip-type-switch"
-            id="trip-type-switch"
-            disabled={loadTripTypeAndCabinOptions}
-            checked={
-              isFieldActive("tripTypes-switch") || loadTripTypeAndCabinOptions
-            }
-            onChange={() => toggleActiveField("tripTypes-switch")}
-          />
-          <label htmlFor="trip-type-switch" className="mb-1">
-            Trip Type
-          </label>
-        </div>
-        <div className="col-lg-8">
-          <MultiSelectController
-            control={control}
-            listFieldName="tripTypes"
-            listOptions={tripTypeOptions}
-            isActive={
-              isFieldActive("tripTypes-switch") || loadTripTypeAndCabinOptions
-            }
-          />
-        </div>
-      </div>
-
-      {/* cabin class */}
-      <div className="form-group mb-3 row">
-        <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          <input
-            className="form-check-input mb-2"
-            type="checkbox"
-            name="cabin-class-switch"
-            id="cabin-class-switch"
-            disabled={loadTripTypeAndCabinOptions}
-            checked={
-              isFieldActive("cabinClasses-switch") ||
-              loadTripTypeAndCabinOptions
-            }
-            onChange={() => toggleActiveField("cabinClasses-switch")}
-          />
-          <label htmlFor="cabin-class-switch" className="mb-1">
-            Cabin Class
-          </label>
-        </div>
-        <div className="col-lg-8">
-          <MultiSelectController
-            control={control}
-            listFieldName="cabinClasses"
-            listOptions={cabinClassesOptions}
-            isActive={
-              isFieldActive("cabinClasses-switch") ||
-              loadTripTypeAndCabinOptions
-            }
           />
         </div>
       </div>

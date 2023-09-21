@@ -105,6 +105,9 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
   commissionType: yup.string().oneOf(["F", "P"], "Commission type is required"),
   commissionValue: yup
     .string()
+    .test("isValue", "Value type is not selected", (value, context) => {
+      return !!context.parent.commissionType;
+    })
     .test(
       "greaterThanZero",
       "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
@@ -330,6 +333,7 @@ const DynamicSupplierCommision = () => {
                 <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                   <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
                     Dynamic Supplier Commission Name
+                    <span className="text-danger">&nbsp;*</span>
                   </label>
                 </div>
                 <Controller

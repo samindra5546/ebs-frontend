@@ -23,8 +23,8 @@ const dynamicMarkupSchema = yup.object().shape({
     .required("Name is required")
     .max(200, "Name can not be more than 200 characters"),
   suppliers: yup.array().min(1, "Suppliers are required"),
-  tripTypes: yup.array().notRequired(),
-  cabinClasses: yup.array().notRequired(),
+  tripTypes: yup.array().min(1, "Trip types are required"),
+  cabinClasses: yup.array().min(1, "Cabin classes are required"),
   airlineFlag: yup
     .string()
     .oneOf(FLAG_TYPES)
@@ -106,17 +106,66 @@ const dynamicMarkupSchema = yup.object().shape({
   // markupValue: yup.number().typeError("Markup Value is required"),
   markupValue: yup
     .string()
-    .matches(
-      /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+    .test("isValue", "Value type is not selected", (value, context) => {
+      return !!context.parent.markupValue;
+    })
+    .test(
+      "greaterThanZero",
+      "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+      (value, context) => {
+        // Check the condition based on type
+        if (context.parent.markupType === "P") {
+          return (
+            parseInt(value) > 0 &&
+            parseInt(value) <= 100 &&
+            value.match(/^\d+(?:\.\d{1,2})?$/)
+          );
+        }
+        return true;
+      },
+    )
+    .test(
+      "2DigitAndMax16Num",
       "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+      (value, context) => {
+        // Check the condition based on type
+        if (context.parent.markupType === "F") {
+          return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+        }
+        return true;
+      },
     ),
   discountType: yup.string().oneOf(["F", "P"], "Discount type is required"),
-  // discountValue: yup.number().typeError("Discount Value is required"),
   discountValue: yup
     .string()
-    .matches(
-      /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+    .test("isValue", "Value type is not selected", (value, context) => {
+      return !!context.parent.discountType;
+    })
+    .test(
+      "greaterThanZero",
+      "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+      (value, context) => {
+        // Check the condition based on type
+        if (context.parent.discountType === "P") {
+          return (
+            parseInt(value) > 0 &&
+            parseInt(value) <= 100 &&
+            value.match(/^\d+(?:\.\d{1,2})?$/)
+          );
+        }
+        return true;
+      },
+    )
+    .test(
+      "2DigitAndMax16Num",
       "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+      (value, context) => {
+        // Check the condition based on type
+        if (context.parent.discountType === "F") {
+          return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+        }
+        return true;
+      },
     ),
   validFrom: yup
     .date()
@@ -300,6 +349,7 @@ const DynamicMarkup = () => {
                 <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                   <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
                     Dynamic Markup Name
+                    <span className="text-danger">&nbsp;*</span>
                   </label>
                 </div>
                 <Controller
