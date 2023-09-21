@@ -12,6 +12,7 @@ import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import DynamicMarkupInputExtras from "./DynamicMarkupInputExtras";
 import DynamicMarkupTable from "./DynamicMarkupTable";
+import moment from "moment";
 
 const FLAG_TYPES = ["None", "All", "Only", "AllExcept"];
 const REQUIRED_FLAG_TYPES = ["Only", "AllExcept"];
@@ -259,9 +260,17 @@ const DynamicMarkup = () => {
 
   const handleFormSubmit = (data) => {
     if (markupForUpdateId) {
-      markupUpdate(data);
+      markupUpdate({
+        ...data,
+        validFrom: moment(data.validFrom).format("YYYY-MM-DDTHH:mm"),
+        validTo: moment(data.validTo).format("YYYY-MM-DDTHH:mm"),
+      });
     } else {
-      markupSubmission(data);
+      markupSubmission({
+        ...data,
+        validFrom: moment(data.validFrom).format("YYYY-MM-DDTHH:mm"),
+        validTo: moment(data.validTo).format("YYYY-MM-DDTHH:mm"),
+      });
     }
   };
 

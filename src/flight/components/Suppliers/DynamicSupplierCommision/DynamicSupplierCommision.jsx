@@ -12,6 +12,7 @@ import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import DynamicSupplierCommisionInputExtras from "./DynamicMarkupInputExtras";
 import DynamicSupplierCommisionTable from "./DynamicMarkupTable";
+import moment from "moment";
 
 const FLAG_TYPES = ["None", "All", "Only", "AllExcept"];
 const REQUIRED_FLAG_TYPES = ["Only", "AllExcept"];
@@ -286,9 +287,17 @@ const DynamicSupplierCommision = () => {
 
   const handleFormSubmit = (data) => {
     if (supplierCommissionForUpdateId) {
-      supplierCommissionUpdate(data);
+      supplierCommissionUpdate({
+        ...data,
+        validFrom: moment(data.validFrom).format("YYYY-MM-DDTHH:mm"),
+        validTo: moment(data.validTo).format("YYYY-MM-DDTHH:mm"),
+      });
     } else {
-      supplierCommissionSubmission(data);
+      supplierCommissionSubmission({
+        ...data,
+        validFrom: moment(data.validFrom).format("YYYY-MM-DDTHH:mm"),
+        validTo: moment(data.validTo).format("YYYY-MM-DDTHH:mm"),
+      });
     }
   };
 

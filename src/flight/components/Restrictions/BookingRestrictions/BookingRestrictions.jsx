@@ -12,6 +12,7 @@ import TripDetailsInputs from "../../Common/TripDetailsInputs";
 import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import BookingRestrictionsTable from "./BookingRestrictionsTable";
+import moment from "moment";
 
 const FLAG_TYPES = ["None", "All", "Only", "AllExcept"];
 const REQUIRED_FLAG_TYPES = ["Only", "AllExcept"];
@@ -250,9 +251,17 @@ const BookingRestrictions = () => {
 
   const handleFormSubmit = (data) => {
     if (bookingRestrictionForUpdate?.id) {
-      restrictionUpdate(data);
+      restrictionUpdate({
+        ...data,
+        validFrom: moment(data.validFrom).format("YYYY-MM-DDTHH:mm"),
+        validTo: moment(data.validTo).format("YYYY-MM-DDTHH:mm"),
+      });
     } else {
-      restrictionSubmission(data);
+      restrictionSubmission({
+        ...data,
+        validFrom: moment(data.validFrom).format("YYYY-MM-DDTHH:mm"),
+        validTo: moment(data.validTo).format("YYYY-MM-DDTHH:mm"),
+      });
     }
   };
 
