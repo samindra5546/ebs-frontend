@@ -10,8 +10,9 @@ import mutationToaster from "../../../utils/mutationToaster";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import { policyTypes } from "./policyTypes";
 import { refundPolicies } from "./refundPolicies";
+import { PolicyTypeTable } from "./PolicyTypeTable";
 
-import {RefundPolicyTable} from "./RefundPolicyTable";
+import { RefundPolicyTable } from "./RefundPolicyTable";
 
 export const RefundPolicy = () => {
   const [refundPolicyId, setRefundPolicyId] = useState("");
@@ -20,64 +21,60 @@ export const RefundPolicy = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
   const [singleRefundPolicy, setSingleRefundPolicy] = useState({});
-  const [refundPolicyTitle, setRefundPolicyTitle] = useState(
-    "Please Select Refund Policy Title",
-  );
-  const [refundPolicyType, setRefundPolicyType] = useState(
-    "Please Select Refund Policy Type",
-  );
 
   const [policies, setPolicies] = useState(refundPolicies);
   /*const {
-    data: allRefundPolicies,
-    isLoading: allRefundPoliciesLoading,
-    refetch: refetch,
-  } = useQuery(
-    [
-      `/api/RefundPolicy/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
-    ],
-
-    {
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
+      data: allRefundPolicies,
+      isLoading: allRefundPoliciesLoading,
+      refetch: refetch,
+    } = useQuery(
+      [
+        `/api/RefundPolicy/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      ],
+  
+      {
+        onSuccess: ({ data = {} }) => {
+          rollbackPageByRecords(data?.totalRecords);
+        },
       },
-    },
-  );*/
+    );*/
 
   //company create schema
   const refundPolicy_scheme = yup
     .object({
-      title: yup.string().trim().required("Policy Title is required."),
       name: yup.string().trim().required("Policy Name is required"),
-      description: yup
-        .string()
-        .trim()
-        .required("Policy Description is required"),
-      policyType: yup.string().trim().required("Policy Type is required"),
-      percentage: yup
-        .number()
-        .default(10)
-        .min(1, "Min percentage is 1")
-        .max(100, "Max Percentage is 100")
-        .typeError("Please enter a numeric value.")
-        .required("Required")
-        .nullable(),
-      priorDays: yup
-        .number()
-        .default(7)
-        .min(1, "Minimum 1")
-        .max(365, "Max Value 365")
-        .typeError("Please enter a numeric value.")
-        .required("Required")
-        .nullable(),
-      adjustmentDays: yup
-        .number()
-        .default(7)
-        .min(1, "Minimum 1")
-        .max(365, "Max Value 365")
-        .typeError("Please enter a numeric value.")
-        .required("Required")
-        .nullable(),
+      policyTypes: yup
+        .array()
+        .of(
+          yup.object().shape({
+            policyType: yup.string().trim().required("Policy Type is required"),
+            percentage: yup
+              .number()
+              .default(10)
+              .min(1, "Min percentage is 1")
+              .max(100, "Max Percentage is 100")
+              .typeError("Please enter a numeric value.")
+              .required("Required")
+              .nullable(),
+            priorDays: yup
+              .number()
+              .default(7)
+              .min(1, "Minimum 1")
+              .max(365, "Max Value 365")
+              .typeError("Please enter a numeric value.")
+              .required("Required")
+              .nullable(),
+            adjustmentDays: yup
+              .number()
+              .default(7)
+              .min(1, "Minimum 1")
+              .max(365, "Max Value 365")
+              .typeError("Please enter a numeric value.")
+              .required("Required")
+              .nullable(),
+          }),
+        )
+        .required("One or more Policy Type is required"),
     })
     .required();
 
@@ -123,11 +120,15 @@ export const RefundPolicy = () => {
     setFocus,
     reset,
     clearErrors,
+    watch,
+    control,
     formState: { errors },
   } = useForm({
     mode: "all",
     resolver: yupResolver(refundPolicy_scheme),
-    defaultValues: {},
+    defaultValues: {
+      policyTypes: [],
+    },
   });
 
   const onSubmit = (data) => {
@@ -135,17 +136,16 @@ export const RefundPolicy = () => {
     // console.log(data);
     if (!data?.id) {
       // console.log(data);
-      setRefundPolicyId(refundPolicies.length + 1);
-      refundPolicies.push({
-        id: refundPolicies.length + 1,
-        title: data.title,
-        name: data.name,
-        description: data.description,
-        policyType: data.policyType,
-        percentage: data.percentage,
-        priorDays: data.priorDays,
-        adjustmentDays: data.adjustmentDays,
-      });
+      // setRefundPolicyId(refundPolicies.length + 1);
+      // refundPolicies.push({
+      //   id: refundPolicies.length + 1,
+      //   name: data.name,
+      //   policyType: data.policyType,
+      //   percentage: data.percentage,
+      //   priorDays: data.priorDays,
+      //   adjustmentDays: data.adjustmentDays,
+      // });
+      console.log(data);
     } else {
       const indexToUpdate = refundPolicies.findIndex(
         (policy) => data.id === policy.id,
@@ -161,16 +161,7 @@ export const RefundPolicy = () => {
   };
 
   const setValueToAttributes = (data) => {
-    clearErrors();
-    setValue("id", data?.id);
-    setValue("title", data?.title);
-    setValue("name", data?.name);
-    setValue("description", data?.description);
-    setValue("policyType", data.policyType);
-    setValue("percentage", data?.percentage);
-    setValue("priorDays", data?.priorDays);
-    setValue("adjustmentDays", data?.adjustmentDays);
-    setFocus("name");
+    console.log(data);
   };
   // company update handler
   const refundPolicyUpdateHandler = (data) => {
@@ -257,105 +248,13 @@ export const RefundPolicy = () => {
                           )}
                         </div>
                       </div>
-                      <div className="form-group mb-3 row">
-                        <div className="col-lg-5">
-                          <label
-                            className="col-lg-5 col-form-label"
-                            htmlFor="val-policyTypes"
-                          >
-                            Refund Policy Type
-                            <span className="text-danger ps-1">*</span>
-                          </label>
-                          <select
-                            className="form-select"
-                            id="val-policyTypes"
-                            name="val-policyTypes"
-                            defaultValue={refundPolicyType}
-                            {...register("policyType")}
-                          >
-                            <option value={""} hidden>
-                              Please select policy type
-                            </option>
-                            {policyTypes.map(({ id, name }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.policyType?.message}
-                            </p>
-                          )}
-                        </div>
-                        <div className="col-lg-5">
-                          <label
-                            className="col-lg-5 col-form-label"
-                            htmlFor="val-percentage"
-                          >
-                            Refund Percentage
-                            <span className="text-danger ps-1">*</span>
-                          </label>
-                          <input
-                            type="number"
-                            className="form-control"
-                            id="val-percentage"
-                            name="val-percentage"
-                            placeholder="Enter policy percentage"
-                            {...register("percentage")}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.percentage?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <div className="col-lg-5">
-                          <label
-                            className="col-lg-5 col-form-label"
-                            htmlFor="val-priorDays"
-                          >
-                            Prior Days
-                            <span className="text-danger ps-1">*</span>
-                          </label>
-                          <input
-                            type="number"
-                            className="form-control"
-                            id="val-priorDays"
-                            name="val-priorDays"
-                            placeholder="Enter policy prior days"
-                            {...register("priorDays")}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.priorDays?.message}
-                            </p>
-                          )}
-                        </div>
-                        <div className="col-lg-5">
-                          <label
-                            className="col-lg-5 col-form-label"
-                            htmlFor="val-adjustmentDays"
-                          >
-                            Max. Adjust. Days
-                            <span className="text-danger ps-1">*</span>
-                          </label>
-                          <input
-                            type="number"
-                            className="form-control"
-                            id="val-adjustmentDays"
-                            name="val-adjustmentDays"
-                            placeholder="Enter policy adjustment days"
-                            {...register("adjustmentDays")}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.adjustmentDays?.message}
-                            </p>
-                          )}
-                        </div>
+                      <div>
+                        <PolicyTypeTable
+                          control={control}
+                          policyTypes={policyTypes}
+                          watch={watch}
+                          setValue={setValue}
+                        />
                       </div>
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
@@ -434,5 +333,3 @@ export const RefundPolicy = () => {
     </Fragment>
   );
 };
-
-

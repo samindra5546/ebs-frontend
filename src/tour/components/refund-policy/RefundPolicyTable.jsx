@@ -9,8 +9,6 @@ import TablePagination from "../../../admin/Components/Common/TableComponents/Ta
 import Loader from "../../../admin/Components/SharedLayouts/Loader";
 import TableEmptyMessage from "../../../admin/Components/SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../../admin/Components/SharedLayouts/TableLoaderSkeleton";
-import { titles } from "./titles";
-import { policyTypes } from "./policyTypes";
 
 export const RefundPolicyTable = ({
   allRefundPolicies,
@@ -23,7 +21,7 @@ export const RefundPolicyTable = ({
   reset,
   setRefundPolicyId: setRefundPolicyIdFromParent,
 }) => {
-  const [refundPolicyId, setRefundPolicyId] = useState(0);
+  // const [refundPolicyId, setRefundPolicyId] = useState(0);
   const [refundPolicyDeleteLoading, setRefundPolicyDeleteLoading] =
     useState(false);
 
@@ -70,13 +68,7 @@ export const RefundPolicyTable = ({
               SL
             </th>
             <th scope="col" className="w-25">
-              Refund Policy Title
-            </th>
-            <th scope="col" className="w-25">
               Refund Policy Name
-            </th>
-            <th scope="col" className="w-25">
-              Refund Policy Description
             </th>
             <th scope="col" className="w-25">
               Refund Policy Type
@@ -103,29 +95,54 @@ export const RefundPolicyTable = ({
             <TableEmptyMessage />
           ) : (
             allRefundPolicies?.map((item, index) => {
-              const {
-                id,
-                title,
-                name,
-                description,
-                policyType,
-                percentage,
-                priorDays,
-                adjustmentDays,
-              } = item;
+              const { id, name, policyTypes } = item;
               // console.log(item);
               return (
                 <tr key={index}>
                   <th className="text-center">
                     {(page - 1) * size + (index + 1)}
                   </th>
-                  <td>{titles[title].name}</td>
                   <td>{name}</td>
-                  <td>{description}</td>
-                  <td>{policyTypes[policyType].name}</td>
-                  <td>{percentage}</td>
-                  <td>{priorDays}</td>
-                  <td>{adjustmentDays}</td>
+                  <td>
+                    {policyTypes.map((policyType, idx) => (
+                      <span
+                        className="badge badge-pill badge-primary m-1"
+                        key={idx + 1}
+                      >
+                        {policyType?.policyType}
+                      </span>
+                    ))}
+                  </td>
+                  <td>
+                    {policyTypes.map((policyType, idx) => (
+                      <span
+                        className="badge badge-pill badge-primary m-1"
+                        key={idx + 1}
+                      >
+                        {policyType?.percentage}
+                      </span>
+                    ))}
+                  </td>
+                  <td>
+                    {policyTypes.map((policyType, idx) => (
+                      <span
+                        className="badge badge-pill badge-primary m-1"
+                        key={idx + 1}
+                      >
+                        {policyType?.priorDays}
+                      </span>
+                    ))}
+                  </td>
+                  <td>
+                    {policyTypes.map((policyType, idx) => (
+                      <span
+                        className="badge badge-pill badge-primary m-1"
+                        key={idx + 1}
+                      >
+                        {policyType?.adjustmentDays}
+                      </span>
+                    ))}
+                  </td>
                   <td>
                     <div className="d-flex gap-1 justify-content-center">
                       <button
@@ -172,4 +189,3 @@ export const RefundPolicyTable = ({
     </>
   );
 };
-
