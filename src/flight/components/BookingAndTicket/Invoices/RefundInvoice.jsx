@@ -72,7 +72,9 @@ const RefundInvoice = ({
             <td>Original Ticket Price</td>
             <td className="text-center">Booking ID - FST3323</td>
             <td></td>
-            <td className="text-center">{data?.totalSellingPrice}</td>
+            <td className="text-center">
+              {data?.totalSellingPrice.toLocaleString("en-IN") ?? 0}
+            </td>
           </tr>
           <tr>
             <td>Refund Penalty</td>
@@ -145,7 +147,9 @@ const RefundInvoice = ({
             <td></td>
             <td></td>
             <td className="text-center">Grand Total</td>
-            <td className="text-center">{grandTotal < 0 ? 0 : grandTotal}</td>
+            <td className="text-center">
+              {grandTotal < 0 ? 0 : grandTotal.toLocaleString("en-IN") ?? 0}
+            </td>
           </tr>
         </tbody>
       </table>

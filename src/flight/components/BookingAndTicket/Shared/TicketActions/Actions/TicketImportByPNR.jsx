@@ -327,11 +327,7 @@ const TicketImportByPNR = ({ bookingId = "", handleClose = console.log }) => {
                           {flight?.cabinClassName} <br />
                           {flight?.airlineModel}
                         </td>
-                        <td>
-                          {moment.duration(flight?.travelTime).hours()} hours{" "}
-                          {moment.duration(flight?.travelTime).minutes()}{" "}
-                          minutes
-                        </td>
+                        <td>{flight?.travelTime}</td>
                         <td>
                           {!!flight?.adultBaggageAmount && (
                             <span>

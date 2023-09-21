@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Modal } from "react-bootstrap";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
+import { dateTimeFormatter } from "../../../../../../utilities/dateFormatter";
 import flightAPI from "../../../../../helpers/flightAPI";
 import mutationToaster from "../../../../../helpers/mutationToaster";
 import CustomTable from "../../../../Common/TableComponents/CustomTable";
@@ -95,6 +96,7 @@ const EditETicket = ({
     },
     {
       field: "ticketIssueDate",
+      renderCell: ({ value }) => dateTimeFormatter(value),
     },
     {
       field: "email",
