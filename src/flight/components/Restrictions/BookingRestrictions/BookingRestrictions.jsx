@@ -320,7 +320,7 @@ const BookingRestrictions = () => {
               <TripDetailsRemarksStatus
                 control={control}
                 watch={watch}
-                bookingRestrictionForUpdate={bookingRestrictionForUpdate}
+                updateHanderData={bookingRestrictionForUpdate}
               />
 
               {/* actions */}

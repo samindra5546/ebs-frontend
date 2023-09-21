@@ -170,7 +170,7 @@ const DynamicSupplierCommision = () => {
     }));
   };
 
-  const { control, handleSubmit, reset, setValue, setFocus } = useForm({
+  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
     mode: "all",
     resolver: yupResolver(dynamicSupplierCommissionSchema),
   });
@@ -355,7 +355,11 @@ const DynamicSupplierCommision = () => {
               <hr />
               <DynamicSupplierCommisionInputExtras control={control} />
 
-              <TripDetailsRemarksStatus control={control} />
+              <TripDetailsRemarksStatus
+                control={control}
+                watch={watch}
+                updateHanderData={dynamicSupplierCommissionForUpdate}
+              />
 
               {/* actions */}
               <div className="form-group mb-3 row gap-2">

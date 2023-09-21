@@ -155,7 +155,7 @@ const DynamicMarkup = () => {
     }));
   };
 
-  const { control, handleSubmit, reset, setValue, setFocus } = useForm({
+  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
     mode: "all",
     resolver: yupResolver(dynamicMarkupSchema),
   });
@@ -326,7 +326,11 @@ const DynamicMarkup = () => {
               <hr />
               <DynamicMarkupInputExtras control={control} />
 
-              <TripDetailsRemarksStatus control={control} />
+              <TripDetailsRemarksStatus
+                control={control}
+                watch={watch}
+                updateHanderData={dynamicMarkupForUpdate}
+              />
 
               {/* actions */}
               <div className="form-group mb-3 row gap-2">
