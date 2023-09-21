@@ -100,16 +100,16 @@ const ReIssueInvoice = ({
             <td>Previous Ticket Price</td>
             <td className="text-center">Booking ID - FST3323</td>
             <td className="text-center">
-              {data?.basePurchasePrice.toLocaleString("en-IN") ?? 0}
+              {data?.basePurchasePrice?.toLocaleString("en-IN") ?? 0}
             </td>
             <td className="text-center">
-              {data?.taxPurchasePrice.toLocaleString("en-IN") ?? 0}
+              {data?.taxPurchasePrice?.toLocaleString("en-IN") ?? 0}
             </td>
             <td className="text-center">
-              {data?.supplierPrice.toLocaleString("en-IN") ?? 0}
+              {data?.supplierPrice?.toLocaleString("en-IN") ?? 0}
             </td>
             <td className="text-center">
-              {data?.websitePrice.toLocaleString("en-IN") ?? 0}
+              {data?.websitePrice?.toLocaleString("en-IN") ?? 0}
             </td>
             <td></td>
           </tr>
@@ -149,12 +149,12 @@ const ReIssueInvoice = ({
             <td className="text-center">
               {newTicketPrice < 0
                 ? 0
-                : newTicketPrice.toLocaleString("en-IN") ?? 0}
+                : newTicketPrice?.toLocaleString("en-IN") ?? 0}
             </td>
             <td className="text-center">
               {newWebsitePrice() < 0
                 ? 0
-                : newWebsitePrice().toLocaleString("en-IN") ?? 0}
+                : newWebsitePrice()?.toLocaleString("en-IN") ?? 0}
             </td>
             <td></td>
           </tr>
@@ -164,7 +164,7 @@ const ReIssueInvoice = ({
             <td className="text-center">
               {adjustmentFee < 0
                 ? 0
-                : adjustmentFee.toLocaleString("en-IN") ?? 0}
+                : adjustmentFee?.toLocaleString("en-IN") ?? 0}
             </td>
           </tr>
           <tr>
@@ -236,7 +236,7 @@ const ReIssueInvoice = ({
             <td colSpan={5}></td>
             <td className="text-center">Grand Total</td>
             <td className="text-center">
-              {grandTotal < 0 ? 0 : grandTotal.toLocaleString("en-IN") ?? 0}
+              {grandTotal < 0 ? 0 : grandTotal?.toLocaleString("en-IN") ?? 0}
             </td>
           </tr>
         </tbody>
