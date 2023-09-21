@@ -18,7 +18,7 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
             <Controller
               control={control}
               name="validFrom"
-              defaultValue={nowDateTime}
+              defaultValue={null}
               render={({ field, fieldState: { error } }) => (
                 <>
                   <input
@@ -51,7 +51,7 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
             <Controller
               control={control}
               name="validTo"
-              defaultValue={nowDateTime}
+              defaultValue={null}
               render={({ field, fieldState: { error } }) => (
                 <>
                   <input
