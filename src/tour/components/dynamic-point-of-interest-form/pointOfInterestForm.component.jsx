@@ -11,27 +11,23 @@ function PointsOfInterest({
   control,
   watch,
   setValue,
-  image = [],
+  pointsOfInterests,
 }) {
   const { fields, append, remove } = useFieldArray({
     control,
-    name: "image",
+    name: "pointsOfInterests",
   });
+
+  //  imageList: [
+  //    {
+  //      image: {},
+  //      imageTitle: "",
+  //      imagePosition: "",
+  //    },
+  //  ];
 
   return (
     <>
-      <div className="flex">
-        <button
-          type="button"
-          className="btn btn-success "
-          onClick={() => {
-            append({});
-          }}
-        >
-          + Add
-        </button>
-      </div>
-
       {fields?.map((item, index, arr) => {
         return (
           <SinglePointOfInterest
@@ -44,11 +40,23 @@ function PointsOfInterest({
             remove={remove}
             watch={watch}
             setValue={setValue}
-            image={image}
-            // paymentMethodTypeData={paymentMethodTypeData}
+            imageList={pointsOfInterests[index]?.imageList}
           />
         );
       })}
+
+      <div className="d-flex justify-content-end">
+        <button
+          type="button"
+          style={{ backgroundColor: "#362465", marginRight: "5px" }}
+          className="btn btn-success "
+          onClick={() => {
+            append({});
+          }}
+        >
+          + Add Points Of Interest
+        </button>
+      </div>
     </>
   );
 }

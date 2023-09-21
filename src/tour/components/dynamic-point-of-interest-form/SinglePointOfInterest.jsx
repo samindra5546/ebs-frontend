@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import React, { useEffect } from "react";
 import { Controller } from "react-hook-form";
 import ImageDropzone from "../../../admin/Components/Common/ImageDropzone";
+import ImageTable from "../dynamic-image-table/imageTable.component";
 
 function SinglePointOfInterest({
   register,
@@ -12,7 +13,7 @@ function SinglePointOfInterest({
   remove,
   watch,
   setValue,
-  image = [],
+  imageList,
 }) {
   //
 
@@ -97,88 +98,69 @@ function SinglePointOfInterest({
     //     </button>
     //   </td>
     // </tr>
-    <div className="card-body">
-      <div className="row">
-        <div className="col-xl-4">
-          <div className="form-group mb-3 row">
-            <label htmlFor="locationName" className="col-lg-4 col-form-label">
-              Point of Interest Title
-              <span className="text-danger ps-1">*</span>
-            </label>
-            <div className="col-lg-6">
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Enter POI name"
-                {...register("poiTitle")}
-              />
-              {/* {errors && (
-              <p className="text-danger m-0">{errors?.locationName?.message}</p>
-            )} */}
-            </div>
-          </div>
-        </div>
-        <div className="col-xl-4">
-          <div className="form-group mb-3 row">
-            <label className="col-lg-4 col-form-label" htmlFor="latitude">
-              Point Of Interest Name
-            </label>
-            <div className="col-lg-6">
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Enter Name"
-                {...register("poiName")}
-              />
-              {/* {errors && (
+    <div className="container px-5">
+      <div className="card shadow-lg">
+        <div className="card-body">
+          <div className="row">
+            <div className="col-xl-5">
+              <div className="form-group mb-5 row">
+                <label className="col-lg-5 col-form-label" htmlFor="latitude">
+                  Point Of Interest Name
+                </label>
+                <div className="col-lg-6">
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Enter Name"
+                    {...register(`pointsOfInterests.${index}.name`)}
+                  />
+                  {/* {errors && (
               <p className="text-danger m-0">{errors?.latitude?.message}</p>
             )} */}
+                </div>
+              </div>
+            </div>
+            <div className="col-xl-5">
+              <div className="form-group mb-3 row">
+                <label className="col-lg-6 col-form-label" htmlFor="latitude">
+                  Point Of Interest Description
+                </label>
+                <div className="col-lg-6">
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Enter Name"
+                    {...register(`pointsOfInterests.${index}.description`)}
+                  />
+                  {/* {errors && (
+              <p className="text-danger m-0">{errors?.latitude?.message}</p>
+            )} */}
+                </div>
+              </div>
+            </div>
+
+            <div className="col-xl-1 offset-xl-1">
+              <button
+                className="btn btn-danger"
+                disabled={disableDelete}
+                onClick={() => remove(index)}
+              >
+                <i className="fa fa-trash"></i>
+              </button>
+            </div>
+            <div className="col-xl-12">
+              <div className="form-group mb-3 row">
+                <ImageTable
+                  index={index}
+                  errors={errors}
+                  setValue={setValue}
+                  watch={watch}
+                  control={control}
+                  imageList={imageList}
+                />
+              </div>
             </div>
           </div>
-        </div>
-
-        <div className="col-xl-4">
-          <div className="form-group mb-3 row">
-            <label className="col-lg-4 col-form-label" htmlFor="mapLink">
-              Location Map Link
-            </label>
-            <div className="col-lg-6">
-              <textarea
-                className="form-txtarea form-control"
-                rows="2"
-                placeholder="Enter Your Google Map Link"
-                {...register("mapLink")}
-              ></textarea>
-              {errors && <p className="text-danger m-0">{}</p>}
-            </div>
-          </div>
-        </div>
-
-        <div className="col-xl-4">
-          <div className="form-group mb-3 row">
-            <label className="col-lg-4 col-form-label" htmlFor="mapLink">
-              Point Of Interest Description
-            </label>
-            <div className="col-lg-6">
-              <textarea
-                className="form-txtarea form-control"
-                rows="2"
-                placeholder="Enter Your Description"
-                {...register("mapLink")}
-              ></textarea>
-              {errors && <p className="text-danger m-0">{}</p>}
-            </div>
-          </div>
-        </div>
-
-        <div className="col-xl-2">
-          <button
-            className="btn btn-danger"
-            disabled={disableDelete}
-            onClick={() => remove(index)}
-          >
-            <i className="fa fa-trash"></i>
-          </button>
         </div>
       </div>
     </div>

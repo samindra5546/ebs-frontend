@@ -10,6 +10,7 @@ function ImageTableRows({
   remove,
   watch,
   setValue,
+  parentIndex,
   image = [],
 }) {
   //
@@ -34,68 +35,67 @@ function ImageTableRows({
 
   //
   return (
-      <tr key={index}>
-        <td>
-          <ImageDropzone
-            control={control}
-            lenghtInfo={"(Width: 240px X Height: 88px)"}
-            aspectRatioInfo={"350/150"}
-            // widthInfo={"350px"}
-            registerName={`image.${index}.image`}
-          />
-        </td>
-        <td>
-          <Controller
-            control={control}
-            name={`image.${index}.title`}
-            render={({ field, fieldState: { error } }) => (
-              <input
+    <tr key={index}>
+      <td>
+        <ImageDropzone
+          control={control}
+          lenghtInfo={"(Width: 240px X Height: 88px)"}
+          aspectRatioInfo={"350/150"}
+          // widthInfo={"350px"}
+          registerName={`pointsOfInterests.${parentIndex}.imageList.${index}.image`}
+        />
+      </td>
+      <td>
+        <Controller
+          control={control}
+          name={`pointsOfInterests.${parentIndex}.imageList.${index}.title`}
+          render={({ field, fieldState: { error } }) => (
+            <input
+              {...field}
+              type="text"
+              className="form-control"
+              placeholder="Enter Title"
+            />
+          )}
+        />
+      </td>
+      <td>
+        <Controller
+          control={control}
+          name={`pointsOfInterests.${parentIndex}.imageList.${index}.imagePosition`}
+          render={({ field, fieldState: { error } }) => (
+            <>
+              <select
+                className={`form-select ${
+                  error?.message ? "border-danger" : ""
+                }`}
+                id="imagePosition-id"
+                name="imagePosition"
                 {...field}
-                type="text"
-                className="form-control"
-                placeholder="Enter Title"
-              />
-            )}
-          />
-        </td>
-        <td>
-          <Controller
-            control={control}
-            name={`image.${index}.imagePosition`}
-            render={({ field, fieldState: { error } }) => (
-              <>
-                <select
-                  className={`form-select ${
-                    error?.message ? "border-danger" : ""
-                  }`}
-                  id="imagePosition-id"
-                  name="imagePosition"
-                  {...field}
-                >
-                  <option value={""} hidden>
-                    Select one
+              >
+                <option value={""} hidden>
+                  Select one
+                </option>
+                {dummyPosition?.map(({ name = "", id = "" }) => (
+                  <option value={id} key={id}>
+                    {name}
                   </option>
-                  {dummyPosition?.map(({ name = "", id = "" }) => (
-                    <option value={id} key={id}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </>
-            )}
-          />
-        </td>
-        <td className="text-center">
-          <button
-            className="btn btn-danger"
-            disabled={disableDelete}
-            onClick={() => remove(index)}
-          >
-            <i className="fa fa-trash"></i>
-          </button>
-        </td>
-      </tr>
-    
+                ))}
+              </select>
+            </>
+          )}
+        />
+      </td>
+      <td className="text-center">
+        <button
+          className="btn btn-danger"
+          disabled={disableDelete}
+          onClick={() => remove(index)}
+        >
+          <i className="fa fa-trash"></i>
+        </button>
+      </td>
+    </tr>
 
     // <h1>fcvdfvdf</h1>
   );

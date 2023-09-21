@@ -55,7 +55,7 @@ const LocationListsTable = ({
               <th scope="col" className="w-25">
                 Local Currecy
               </th>
-             
+
               {/* <th scope="col" className="w-25">
                 Status
               </th> */}
@@ -72,7 +72,7 @@ const LocationListsTable = ({
                 <TableEmptyMessage />
               ) : (
                 data?.map((item, idx) => {
-                  console.log({item})
+                  // console.log({item})
                   // const {
                   //   locationNameTest = "",
                   //   description = "",

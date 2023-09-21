@@ -27,58 +27,20 @@ const LocationSetup = () => {
       latitude: 12,
       longitude: 12,
       mapLink: "jdncjsn",
-      pointOfInterest: [
+      pointsOfInterest: [
         {
-          id: 1,
+          imageList: [
+            {
+              image: "",
+              imageTitle: "",
+              imagePosition: "",
+            },
+          ],
           name: "Inbound",
         },
-        {
-          id: 2,
-          name: "Outbound",
-        },
       ],
-      localCurrency: [
-        {
-          id: 1,
-          name: "Inbound",
-        },
-        {
-          id: 2,
-          name: "Outbound",
-        },
-      ],
+      localCurrency: "bdt",
       weatherInformation: "good",
-    },
-    {
-      locationName: "Bandarban",
-      locationType: {
-        id: 2,
-        name: "Outbound",
-      },
-      latitude: 123,
-      longitude: 123,
-      mapLink: "jdncjdffvsn",
-      pointOfInterest: [
-        {
-          id: 1,
-          name: "Inbound",
-        },
-        {
-          id: 2,
-          name: "Outbound",
-        },
-      ],
-      localCurrency: [
-        {
-          id: 1,
-          name: "Inbound",
-        },
-        {
-          id: 2,
-          name: "Outbound",
-        },
-      ],
-      weatherInformation: "good good",
     },
   ]);
   const inputFormRef = useRef(null);
@@ -126,9 +88,9 @@ const LocationSetup = () => {
         .oneOf(titlesId ?? [], "Select at least one type")
         .required("Policy Type is required"),
       localCurrency: yup
-        .mixed()
-        .oneOf(titlesId ?? [], "Select at least one type")
-        .required("Local currency is required"),
+        .string("Please enter Valid Local Currency")
+        .trim()
+        .nullable(),
       latitude: yup.string("Put a valid latitude").trim(),
       longitude: yup.string("Put a valid longitude"),
       mapLink: yup.string("please put a valid link"),
@@ -205,7 +167,18 @@ const LocationSetup = () => {
   // ];
   // console.log({ errors });
 
-  const firstEmptyRow = [{}];
+  const firstEmptyRow = [
+    {
+      name: "",
+      imageList: [
+        {
+          image: {},
+          imageTitle: "",
+          imagePosition: "",
+        },
+      ],
+    },
+  ];
 
   return (
     <>
@@ -352,19 +325,12 @@ const LocationSetup = () => {
                             <span className="text-danger ps-1">*</span>
                           </label>
                           <div className="col-lg-6">
-                            <select
-                              className="form-select"
+                            <input
+                              type="text"
+                              className="form-control"
+                              placeholder="Enter Local Currency"
                               {...register("localCurrency")}
-                            >
-                              <option value={""} hidden>
-                                Select currency
-                              </option>
-                              {titles.map(({ id, name }) => (
-                                <option value={id} key={id}>
-                                  {name}
-                                </option>
-                              ))}
-                            </select>
+                            />
                             {errors && (
                               <p className="text-danger m-0">
                                 {errors?.localCurrency?.message}
@@ -428,7 +394,7 @@ const LocationSetup = () => {
                 setValue={setValue}
                 watch={watch}
                 control={control}
-                image={firstEmptyRow}
+                pointsOfInterests={firstEmptyRow}
               />
             </div>
 

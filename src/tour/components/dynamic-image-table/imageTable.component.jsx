@@ -3,55 +3,66 @@ import ImageTableRows from "./image-table-rows.component";
 import { Table } from "react-bootstrap";
 import { useFieldArray } from "react-hook-form";
 
-function ImageTable({ control, watch, setValue, image = [] }) {
+function ImageTable({
+  control,
+  watch,
+  setValue,
+  imageList = [],
+  index: parentIndex,
+}) {
   const { fields, append, remove } = useFieldArray({
     control,
-    name: "image",
+    name: `pointsOfInterests.${parentIndex}.imageList`,
   });
   return (
-    <Table responsive className="form-table">
-      <thead>
-        <tr>
-          <th>Select Image</th>
-          <th>Title </th>
-          <th>Position</th>
-          <th
-            style={{
-              width: "5%",
-            }}
-          >
-            <div>
-              <button
-                type="button"
-                className="btn btn-success"
-                onClick={() => {
-                  append({});
-                }}
-              >
-                + Add
-              </button>
-            </div>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {fields?.map((item, index, arr) => {
-          return (
-            <ImageTableRows
-              disableDelete={arr?.length <= 1}
-              key={item?.id}
-              index={index}
-              control={control}
-              remove={remove}
-              watch={watch}
-              setValue={setValue}
-              image={image}
-              // paymentMethodTypeData={paymentMethodTypeData}
-            />
-          );
-        })}
-      </tbody>
-    </Table>
+    <div>
+      <div className="card-header">
+        <h4 className="card-title">Add Images</h4>
+      </div>
+      <Table responsive className="form-table">
+        <thead>
+          <tr>
+            <th>Select Image</th>
+            <th>Title </th>
+            <th>Position</th>
+            <th
+              style={{
+                width: "5%",
+              }}
+            >
+              <div>
+                <button
+                  type="button"
+                  className="btn btn-success"
+                  onClick={() => {
+                    append({});
+                  }}
+                >
+                  + Add Image
+                </button>
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {fields?.map((item, index, arr) => {
+            return (
+              <ImageTableRows
+                disableDelete={false}
+                parentIndex={parentIndex}
+                key={item?.id}
+                index={index}
+                control={control}
+                remove={remove}
+                watch={watch}
+                setValue={setValue}
+                image={imageList}
+              />
+            );
+          })}
+        </tbody>
+      </Table>
+    </div>
   );
 }
 
