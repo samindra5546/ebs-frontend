@@ -154,7 +154,8 @@ const DynamicSupplierCommision = () => {
     useState(null);
 
   // page and size for pagination
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
 
   const [activeFields, setActiveFields] = useState({});
 
@@ -169,14 +170,7 @@ const DynamicSupplierCommision = () => {
     }));
   };
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    setValue,
-    setFocus,
-    rollbackPageByRecords,
-  } = useForm({
+  const { control, handleSubmit, reset, setValue, setFocus } = useForm({
     mode: "all",
     resolver: yupResolver(dynamicSupplierCommissionSchema),
   });
