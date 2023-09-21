@@ -248,9 +248,7 @@ const SpecialCoupon = () => {
                             defaultValue={""}
                             {...register("discountType")}
                           >
-                            <option value={""}>
-                              Please Select Discount Type
-                            </option>
+                            <option value={""}>Select Discount Type</option>
 
                             {type?.map(({ id, name }) => (
                               <option key={id} value={id}>
@@ -327,7 +325,11 @@ const SpecialCoupon = () => {
                             id="val-validTo"
                             type="datetime-local"
                             className="form-control"
-                            min={validFromDateTime}
+                            min={
+                              validFromDateTime
+                                ? validFromDateTime
+                                : nowDateTime
+                            }
                             {...register("validTo")}
                           />
                           {errors && (
