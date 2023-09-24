@@ -1,5 +1,5 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -8,6 +8,37 @@ import JoditEditor from "jodit-react";
 
 const StepOne = ({ nextStep, formData, setFormData }) => {
   const [organizationId, setOrganizationId] = useState("");
+  const [overviewEditorData, setOverviewEditorData] = useState("");
+  // const [checked, setChecked] = useState(false);
+
+  const handleChange = () => {
+    // console.log("checked before", checked);
+    // setChecked(!checked);
+    // console.log("checked after", checked);
+    // if (checked == false) {
+    //   setFormData({ ...formData, locationTourFor: "S.A." });
+    // } else {
+    //   setFormData({ ...formData, locationTourFor: "" });
+    // }
+
+    console.log("formData.hajjOrUmrah", formData.hajjOrUmrah);
+
+    if (formData.hajjOrUmrah == false) {
+      setFormData({
+        ...formData,
+        hajjOrUmrah: !formData.hajjOrUmrah,
+        locationTourFor: "S.A.",
+        tourDirection: "Outbound",
+      });
+    } else {
+      setFormData({
+        ...formData,
+        hajjOrUmrah: !formData.hajjOrUmrah,
+        locationTourFor: "",
+        tourDirection: "",
+      });
+    }
+  };
 
   //organization create schema
   const org_schema = yup
@@ -75,21 +106,32 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
   );
 
   const onSubmit = (data) => {
-    setFormData({ ...formData, ...data });
+    setFormData({ ...formData, ...data, overview: overviewEditorData });
+
+    console.log("formData.overview", formData.overview);
+    console.log("formData", formData);
+    console.log("overviewEditorData", overviewEditorData);
     nextStep();
+  };
+
+  const editor = useRef(null);
+  const handleEditorChange = (data) => {
+    setOverviewEditorData(data);
   };
 
   return (
     <div>
+      {/* <p>{checked.toString()}</p> */}
+      <p>{formData.hajjOrUmrah.toString()}</p>
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <div className="row">
-          <div className="col-xl-12">
+          <div className="col-xl-6">
             <div className="form-group mb-3 row">
-              <label className="col-lg-2 col-form-label">
+              <label className="col-lg-4 col-form-label">
                 Package Name
                 <span className="text-danger ps-1">*</span>
               </label>
-              <div className="col-lg-9">
+              <div className="col-lg-6">
                 <input
                   type="text"
                   className="form-control"
@@ -102,6 +144,33 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                     {errors.packageName?.message}
                   </p>
                 )}
+              </div>
+            </div>
+          </div>
+
+          <div className="col-xl-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Hajj/Umrah
+                <span className="text-danger ps-1"></span>
+              </label>
+              <div className="col-lg-6 form-check form-switch">
+                <input
+                  style={{ marginLeft: "-20px" }}
+                  className="form-check-input"
+                  type="checkbox"
+                  role="switch"
+                  id="isActive"
+                  checked={formData.hajjOrUmrah}
+                  onChange={handleChange}
+                  // checked={field.value}
+                  // {...field}
+                />
+                {/* {errors && (
+                  <p className="text-danger m-0">
+                    {errors.hajjOrUmrah?.message}
+                  </p>
+                )} */}
               </div>
             </div>
           </div>
@@ -165,9 +234,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                   name="tourDirection"
                   className="form-select"
                   {...register("tourDirection")}
+                  defaultValue={formData.tourDirection}
                 >
+                  <option value="">--select--</option>
                   <option value="Inbound">Inbound</option>
-                  <option value="Outbound">Inbound</option>
+                  <option value="Outbound">Outbound</option>
                 </select>
                 {errors && (
                   <p className="text-danger m-0">
@@ -380,6 +451,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
               </label>
               <div className="col-lg-6 form-check form-switch">
                 <input
+                  style={{ marginLeft: "-20px" }}
                   className="form-check-input"
                   type="checkbox"
                   role="switch"
@@ -430,33 +502,16 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                 <span className="text-danger ps-1">*</span>
               </label>
               <div className="col-lg-9">
-                {/* <textarea
-                    type="text"
-                    className="form-control"
-                    placeholder="Enter Package Name"
-                    defaultValue={formData.packageName}
-                    {...register("packageName")}
-                  /> */}
-                {/* <textarea
-                  placeholder="Overview"
-                  className="form-txtarea form-control"
-                  rows="3"
-                  name="overview"
-                ></textarea>
-                {errors && (
-                  <p className="text-danger m-0">{errors.overview?.message}</p>
-                )} */}
-
                 <JoditEditor
-                  // ref={editor}
+                  ref={editor}
                   config={{
                     minHeight: 350,
                     uploader: {
                       insertImageAsBase64URI: true,
                     },
                   }}
-                  value=""
-                  // onBlur={(newContent) => handleEditorChange(newContent)}
+                  value={overviewEditorData}
+                  onBlur={(newContent) => handleEditorChange(newContent)}
                 />
               </div>
             </div>

@@ -129,8 +129,10 @@ const Package = () => {
   const [formData, setFormData] = useState({
     packageName: "",
     tourCode: "",
-    age: "",
-    email: "",
+    hajjOrUmrah: false,
+    locationTourFor: "",
+    tourDirection: "",
+    overview: "",
     list: [
       { firstName: "", lastName: "q" },
       { firstName: "w", lastName: "" },
@@ -208,7 +210,7 @@ const Package = () => {
               3
             </span>
 
-            <span style={{ marginLeft: "10px" }}>Step 03 &gt;</span>
+            <span style={{ marginLeft: "10px" }}>Step 03</span>
           </div>
         </div>
       );

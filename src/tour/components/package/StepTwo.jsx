@@ -19,16 +19,16 @@ const StepTwo = ({
   //organization create schema
   const org_schema = yup
     .object({
-      inclusion: yup
-        .string()
-        .trim()
-        .required("Inclusion required")
-        .max(200, "Inclusion should be less than 200 characters"),
-      exclusion: yup
-        .string()
-        .trim()
-        .required("Exclusion required")
-        .max(200, "Exclusion should be less than 200 characters"),
+      // inclusion: yup
+      //   .string()
+      //   .trim()
+      //   .required("Inclusion required")
+      //   .max(200, "Inclusion should be less than 200 characters"),
+      // exclusion: yup
+      //   .string()
+      //   .trim()
+      //   .required("Exclusion required")
+      //   .max(200, "Exclusion should be less than 200 characters"),
     })
     .required();
 
@@ -50,6 +50,9 @@ const StepTwo = ({
 
   const onSubmit = (data) => {
     setFormData({ ...formData, ...data });
+
+    console.log("data", data);
+    console.log("formData", formData);
     nextStep();
   };
 
@@ -69,12 +72,6 @@ const StepTwo = ({
                 <span className="text-danger ps-1">*</span>
               </label>
               <div className="col-lg-9">
-                {/* <textarea
-                  placeholder="Booking Steps"
-                  className="form-txtarea form-control"
-                  rows="3"
-                  name="overview"
-                ></textarea> */}
                 <JoditEditor
                   // ref={editor}
                   config={{
@@ -137,7 +134,7 @@ const StepTwo = ({
                       insertImageAsBase64URI: true,
                     },
                   }}
-                  value=""
+                  value="test exclusion"
                   // onBlur={(newContent) => handleEditorChange(newContent)}
                 />
                 {errors && (
@@ -147,50 +144,6 @@ const StepTwo = ({
             </div>
           </div>
         </div>
-
-        {/* <div className="row">
-          <div className="col-xl-6">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-4 col-form-label">
-                Inclusion
-                <span className="text-danger ps-1"></span>
-              </label>
-              <div className="col-lg-6">
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Write inclusion list here"
-                  defaultValue={formData.inclusion}
-                  {...register("inclusion")}
-                />
-                {errors && (
-                  <p className="text-danger m-0">{errors.inclusion?.message}</p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="col-xl-6">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-4 col-form-label">
-                Exclusion
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <div className="col-lg-6">
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Write exclusion list here"
-                  defaultValue={formData.exclusion}
-                  {...register("exclusion")}
-                />
-                {errors && (
-                  <p className="text-danger m-0">{errors.exclusion?.message}</p>
-                )}
-              </div>
-            </div>
-          </div>
-        </div> */}
 
         <h4>Option Details</h4>
         <div className="row">
@@ -269,7 +222,7 @@ const StepTwo = ({
                 <input
                   type="text"
                   className="form-control"
-                  placeholder="Enter Package Name"
+                  placeholder="Enter Option Description"
                   defaultValue={formData.optionDescription}
                   {...register("optionDescription")}
                 />
@@ -291,7 +244,6 @@ const StepTwo = ({
                 <input
                   placeholder="Enter First Name"
                   {...register(`formData.list.${index}.firstName`)}
-                  // defaultValue={formData.list[index].firstName}
                 />
               </div>
               <div>
@@ -299,7 +251,6 @@ const StepTwo = ({
                   className="ml10"
                   placeholder="Enter Last Name"
                   {...register(`formData.list.${index}.lastName`)}
-                  // defaultValue={formData.list[index].lastName}
                 />
               </div>
               <div className="btn-box">
