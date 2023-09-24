@@ -234,6 +234,7 @@ const LocationSetup = () => {
                           </label>
                           <div className="col-lg-6">
                             <select
+                            o
                               className="form-select"
                               {...register("locationType")}
                             >

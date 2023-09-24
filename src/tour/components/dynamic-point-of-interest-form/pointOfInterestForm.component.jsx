@@ -1,8 +1,6 @@
 import React from "react";
 // import ImageTableRows from "./image-table-rows.component";
-import { Table } from "react-bootstrap";
 import { useFieldArray } from "react-hook-form";
-import ImageTableRows from "../dynamic-image-table/image-table-rows.component";
 import SinglePointOfInterest from "./SinglePointOfInterest";
 
 function PointsOfInterest({

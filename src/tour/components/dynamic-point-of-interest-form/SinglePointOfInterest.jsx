@@ -101,7 +101,16 @@ function SinglePointOfInterest({
     <div className="container px-5">
       <div className="card shadow-lg">
         <div className="card-body">
-          <div className="row">
+          <div className="row px-2">
+            <div className="col-xl-12 offset-xl-11 offset-sm-11">
+              <button
+                className="btn btn-danger"
+                disabled={disableDelete}
+                onClick={() => remove(index)}
+              >
+                <i className="fa fa-trash"></i>
+              </button>
+            </div>
             <div className="col-xl-5">
               <div className="form-group mb-5 row">
                 <label className="col-lg-5 col-form-label" htmlFor="latitude">
@@ -139,15 +148,36 @@ function SinglePointOfInterest({
               </div>
             </div>
 
-            <div className="col-xl-1 offset-xl-1">
-              <button
-                className="btn btn-danger"
-                disabled={disableDelete}
-                onClick={() => remove(index)}
-              >
-                <i className="fa fa-trash"></i>
-              </button>
+            <div className="col-xl-6">
+              <div className="form-group mb-3 row">
+                <label
+                  className="col-lg-4 col-form-label"
+                  htmlFor="val-isActive"
+                >
+                  Status
+                </label>
+                <div className="col-lg-6">
+                  <div className="form-check form-switch">
+                    <input
+                      id="isActive"
+                      className="form-check-input"
+                      role="switch"
+                      type="checkbox"
+                      {...register("isActive")}
+                    />
+                    <label htmlFor="isActive" className="form-check-label">
+                      Active
+                    </label>
+                  </div>
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.isActive?.message}
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
+
             <div className="col-xl-12">
               <div className="form-group mb-3 row">
                 <ImageTable
