@@ -12,6 +12,7 @@ import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import DynamicSupplierCommisionInputExtras from "./DynamicMarkupInputExtras";
 import DynamicSupplierCommisionTable from "./DynamicMarkupTable";
+import moment from "moment";
 
 const FLAG_TYPES = ["None", "All", "Only", "AllExcept"];
 const REQUIRED_FLAG_TYPES = ["Only", "AllExcept"];
@@ -104,6 +105,9 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
   commissionType: yup.string().oneOf(["F", "P"], "Commission type is required"),
   commissionValue: yup
     .string()
+    .test("isValue", "Value type is not selected", (value, context) => {
+      return !!context.parent.commissionType;
+    })
     .test(
       "greaterThanZero",
       "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
@@ -154,7 +158,8 @@ const DynamicSupplierCommision = () => {
     useState(null);
 
   // page and size for pagination
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
 
   const [activeFields, setActiveFields] = useState({});
 
@@ -169,14 +174,7 @@ const DynamicSupplierCommision = () => {
     }));
   };
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    setValue,
-    setFocus,
-    rollbackPageByRecords,
-  } = useForm({
+  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
     mode: "all",
     resolver: yupResolver(dynamicSupplierCommissionSchema),
   });
@@ -292,9 +290,17 @@ const DynamicSupplierCommision = () => {
 
   const handleFormSubmit = (data) => {
     if (supplierCommissionForUpdateId) {
-      supplierCommissionUpdate(data);
+      supplierCommissionUpdate({
+        ...data,
+        validFrom: moment(data.validFrom).format("YYYY-MM-DDTHH:mm"),
+        validTo: moment(data.validTo).format("YYYY-MM-DDTHH:mm"),
+      });
     } else {
-      supplierCommissionSubmission(data);
+      supplierCommissionSubmission({
+        ...data,
+        validFrom: moment(data.validFrom).format("YYYY-MM-DDTHH:mm"),
+        validTo: moment(data.validTo).format("YYYY-MM-DDTHH:mm"),
+      });
     }
   };
 
@@ -327,6 +333,7 @@ const DynamicSupplierCommision = () => {
                 <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                   <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
                     Dynamic Supplier Commission Name
+                    <span className="text-danger">&nbsp;*</span>
                   </label>
                 </div>
                 <Controller
@@ -361,7 +368,11 @@ const DynamicSupplierCommision = () => {
               <hr />
               <DynamicSupplierCommisionInputExtras control={control} />
 
-              <TripDetailsRemarksStatus control={control} />
+              <TripDetailsRemarksStatus
+                control={control}
+                watch={watch}
+                updateHanderData={dynamicSupplierCommissionForUpdate}
+              />
 
               {/* actions */}
               <div className="form-group mb-3 row gap-2">

@@ -25,6 +25,9 @@ const ChargeManagement = () => {
         .required(),
       platformFees: yup
         .string()
+        .test("isValue", "Value type is not selected", (value, context) => {
+          return !!context.parent.platformFeesType;
+        })
         .test(
           "greaterThanZero",
           "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
@@ -59,6 +62,9 @@ const ChargeManagement = () => {
 
       cancelledFees: yup
         .string()
+        .test("isValue", "Value type is not selected", (value, context) => {
+          return !!context.parent.cancelledFeesType;
+        })
         .test(
           "greaterThanZero",
           "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
@@ -93,6 +99,9 @@ const ChargeManagement = () => {
 
       reissueFees: yup
         .string()
+        .test("isValue", "Value type is not selected", (value, context) => {
+          return !!context.parent.reissueFeesType;
+        })
         .test(
           "greaterThanZero",
           "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
@@ -126,6 +135,9 @@ const ChargeManagement = () => {
         .required(),
       aitFees: yup
         .string()
+        .test("isValue", "Value type is not selected", (value, context) => {
+          return !!context.parent.aitFeesType;
+        })
         .test(
           "greaterThanZero",
           "Min 1 digit, Max input value 100, after Decimal point 2 digits.",

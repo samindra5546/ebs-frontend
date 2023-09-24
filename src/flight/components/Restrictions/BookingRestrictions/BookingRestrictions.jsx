@@ -12,6 +12,7 @@ import TripDetailsInputs from "../../Common/TripDetailsInputs";
 import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import BookingRestrictionsTable from "./BookingRestrictionsTable";
+import moment from "moment";
 
 const FLAG_TYPES = ["None", "All", "Only", "AllExcept"];
 const REQUIRED_FLAG_TYPES = ["Only", "AllExcept"];
@@ -141,7 +142,7 @@ const BookingRestrictions = () => {
     }));
   };
 
-  const { control, handleSubmit, reset, setValue, setFocus } = useForm({
+  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
     mode: "all",
     resolver: yupResolver(bookingRestrictionSchema),
   });
@@ -250,9 +251,17 @@ const BookingRestrictions = () => {
 
   const handleFormSubmit = (data) => {
     if (bookingRestrictionForUpdate?.id) {
-      restrictionUpdate(data);
+      restrictionUpdate({
+        ...data,
+        validFrom: moment(data.validFrom).format("YYYY-MM-DDTHH:mm"),
+        validTo: moment(data.validTo).format("YYYY-MM-DDTHH:mm"),
+      });
     } else {
-      restrictionSubmission(data);
+      restrictionSubmission({
+        ...data,
+        validFrom: moment(data.validFrom).format("YYYY-MM-DDTHH:mm"),
+        validTo: moment(data.validTo).format("YYYY-MM-DDTHH:mm"),
+      });
     }
   };
 
@@ -285,6 +294,7 @@ const BookingRestrictions = () => {
                 <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                   <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
                     Restriction Name
+                    <span className="text-danger">&nbsp;*</span>
                   </label>
                 </div>
                 <Controller
@@ -317,7 +327,11 @@ const BookingRestrictions = () => {
 
               <hr />
 
-              <TripDetailsRemarksStatus control={control} />
+              <TripDetailsRemarksStatus
+                control={control}
+                watch={watch}
+                updateHanderData={bookingRestrictionForUpdate}
+              />
 
               {/* actions */}
               <div className="form-group mb-3 row gap-2">

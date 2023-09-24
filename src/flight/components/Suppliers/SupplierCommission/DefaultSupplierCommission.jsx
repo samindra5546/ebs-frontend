@@ -69,6 +69,9 @@ const DefaultSupplierCommission = () => {
         .required(),
       commissionValue: yup
         .string()
+        .test("isValue", "Value type is not selected", (value, context) => {
+          return !!context.parent.commissionType;
+        })
         .test(
           "greaterThanZero",
           "Min 1 digit, Max input value 100, after Decimal point 2 digits.",

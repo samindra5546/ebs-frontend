@@ -56,6 +56,9 @@ const SpecialCoupon = () => {
         .required(),
       discountValue: yup
         .string()
+        .test("isValue", "Value type is not selected", (value, context) => {
+          return !!context.parent.discountType;
+        })
         .test(
           "greaterThanZero",
           "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
@@ -248,9 +251,7 @@ const SpecialCoupon = () => {
                             defaultValue={""}
                             {...register("discountType")}
                           >
-                            <option value={""}>
-                              Please Select Discount Type
-                            </option>
+                            <option value={""}>Select Discount Type</option>
 
                             {type?.map(({ id, name }) => (
                               <option key={id} value={id}>
@@ -327,7 +328,11 @@ const SpecialCoupon = () => {
                             id="val-validTo"
                             type="datetime-local"
                             className="form-control"
-                            min={validFromDateTime}
+                            min={
+                              validFromDateTime
+                                ? validFromDateTime
+                                : nowDateTime
+                            }
                             {...register("validTo")}
                           />
                           {errors && (

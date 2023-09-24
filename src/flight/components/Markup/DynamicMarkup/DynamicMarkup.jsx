@@ -12,6 +12,7 @@ import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import DynamicMarkupInputExtras from "./DynamicMarkupInputExtras";
 import DynamicMarkupTable from "./DynamicMarkupTable";
+import moment from "moment";
 
 const FLAG_TYPES = ["None", "All", "Only", "AllExcept"];
 const REQUIRED_FLAG_TYPES = ["Only", "AllExcept"];
@@ -22,8 +23,8 @@ const dynamicMarkupSchema = yup.object().shape({
     .required("Name is required")
     .max(200, "Name can not be more than 200 characters"),
   suppliers: yup.array().min(1, "Suppliers are required"),
-  tripTypes: yup.array().notRequired(),
-  cabinClasses: yup.array().notRequired(),
+  tripTypes: yup.array().min(1, "Trip types are required"),
+  cabinClasses: yup.array().min(1, "Cabin classes are required"),
   airlineFlag: yup
     .string()
     .oneOf(FLAG_TYPES)
@@ -105,17 +106,66 @@ const dynamicMarkupSchema = yup.object().shape({
   // markupValue: yup.number().typeError("Markup Value is required"),
   markupValue: yup
     .string()
-    .matches(
-      /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+    .test("isValue", "Value type is not selected", (value, context) => {
+      return !!context.parent.markupValue;
+    })
+    .test(
+      "greaterThanZero",
+      "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+      (value, context) => {
+        // Check the condition based on type
+        if (context.parent.markupType === "P") {
+          return (
+            parseInt(value) > 0 &&
+            parseInt(value) <= 100 &&
+            value.match(/^\d+(?:\.\d{1,2})?$/)
+          );
+        }
+        return true;
+      },
+    )
+    .test(
+      "2DigitAndMax16Num",
       "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+      (value, context) => {
+        // Check the condition based on type
+        if (context.parent.markupType === "F") {
+          return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+        }
+        return true;
+      },
     ),
   discountType: yup.string().oneOf(["F", "P"], "Discount type is required"),
-  // discountValue: yup.number().typeError("Discount Value is required"),
   discountValue: yup
     .string()
-    .matches(
-      /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
+    .test("isValue", "Value type is not selected", (value, context) => {
+      return !!context.parent.discountType;
+    })
+    .test(
+      "greaterThanZero",
+      "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+      (value, context) => {
+        // Check the condition based on type
+        if (context.parent.discountType === "P") {
+          return (
+            parseInt(value) > 0 &&
+            parseInt(value) <= 100 &&
+            value.match(/^\d+(?:\.\d{1,2})?$/)
+          );
+        }
+        return true;
+      },
+    )
+    .test(
+      "2DigitAndMax16Num",
       "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+      (value, context) => {
+        // Check the condition based on type
+        if (context.parent.discountType === "F") {
+          return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+        }
+        return true;
+      },
     ),
   validFrom: yup
     .date()
@@ -155,7 +205,7 @@ const DynamicMarkup = () => {
     }));
   };
 
-  const { control, handleSubmit, reset, setValue, setFocus } = useForm({
+  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
     mode: "all",
     resolver: yupResolver(dynamicMarkupSchema),
   });
@@ -259,9 +309,17 @@ const DynamicMarkup = () => {
 
   const handleFormSubmit = (data) => {
     if (markupForUpdateId) {
-      markupUpdate(data);
+      markupUpdate({
+        ...data,
+        validFrom: moment(data.validFrom).format("YYYY-MM-DDTHH:mm"),
+        validTo: moment(data.validTo).format("YYYY-MM-DDTHH:mm"),
+      });
     } else {
-      markupSubmission(data);
+      markupSubmission({
+        ...data,
+        validFrom: moment(data.validFrom).format("YYYY-MM-DDTHH:mm"),
+        validTo: moment(data.validTo).format("YYYY-MM-DDTHH:mm"),
+      });
     }
   };
 
@@ -291,6 +349,7 @@ const DynamicMarkup = () => {
                 <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                   <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
                     Dynamic Markup Name
+                    <span className="text-danger">&nbsp;*</span>
                   </label>
                 </div>
                 <Controller
@@ -326,7 +385,11 @@ const DynamicMarkup = () => {
               <hr />
               <DynamicMarkupInputExtras control={control} />
 
-              <TripDetailsRemarksStatus control={control} />
+              <TripDetailsRemarksStatus
+                control={control}
+                watch={watch}
+                updateHanderData={dynamicMarkupForUpdate}
+              />
 
               {/* actions */}
               <div className="form-group mb-3 row gap-2">
@@ -380,7 +443,10 @@ const DynamicMarkup = () => {
               setPage={setPage}
               size={size}
               setSize={setSize}
-              updateHandler={(id) => setMarkupForUpdateId(id)}
+              updateHandler={(id) => {
+                setMarkupForUpdateId(id);
+                reset();
+              }}
               refetch={refetchAllDynamicMarkups}
             />
           </div>
