@@ -45,6 +45,7 @@ export const PolicyTypeTable = ({ control, watch, setValue, policyTypes }) => {
               remove={remove}
               watch={watch}
               setValue={setValue}
+
               policyTypes={policyTypes}
             />
           );

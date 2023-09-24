@@ -8,44 +8,50 @@ export const PolicyTypeTableRows = ({
   remove,
   watch,
   setValue,
+
   policyTypes = [],
 }) => {
   const [percentage, setPercentage] = useState(0);
   const [percentageFieldDisabled, setPercentageFieldDisabled] = useState(true);
   const [daysFieldDisabled, setDaysFieldDisabled] = useState(true);
-  const [policySelected, setPolicySelected] = useState(-1);
+  const [policySelected, setPolicySelected] = useState();
 
-  const handlePolicyTypeChange = (event) => {
-    console.log(event.target.value);
-    setPolicySelected(event.target.value);
-  };
-  useEffect(() => {
-    if (policySelected === 0) {
-      setPercentage(100);
-      setPercentageFieldDisabled(true);
-      setDaysFieldDisabled(false);
-    } else if (policySelected === 1) {
-      setPercentage(50);
+  const handlePolicyTypeChange = (event, index) => {
+    let indexInteger = Number(index);
+    console.log("event: " + event.target.value);
+
+    if (event.target.value == 1) {
       setPercentageFieldDisabled(false);
       setDaysFieldDisabled(false);
+      setPercentage(50);
     }
-  }, [policySelected]);
+    if (event.target.value == 0) {
+      setPercentageFieldDisabled(true);
+      setDaysFieldDisabled(false);
+      setPercentage(100);
+    }
+    setPolicySelected(event.target.value);
+  };
+
+  const percentageChangeHandler = (event) => {
+    setPercentage(Number(event.target.value));
+  };
   return (
     <tr key={index}>
       <td>
         <Controller
           control={control}
-          name={"Refund Policy Type"}
+          name={`policyTypes.${index}.id`}
           render={({ field, fieldState: { error } }) => (
             <>
               <select
+                {...field}
                 className={`form-select ${
                   error?.message ? "border-danger" : ""
                 }`}
                 id="val-policy-type-id"
-                name="policyTypeId"
-                onChange={(event) => handlePolicyTypeChange(event)}
-                {...field}
+                name={`policyTypes.${index}.id`}
+                onChange={(event) => handlePolicyTypeChange(event, index)}
               >
                 <option value={""} hidden>
                   Select one
@@ -63,13 +69,42 @@ export const PolicyTypeTableRows = ({
       <td>
         <Controller
           control={control}
-          name={"Percentage"}
-          defaultValue={percentage}
+          name={`policyTypes.${index}.percentage`}
+          // defaultValue={percentage}
+          render={({
+            field: { onChange, onBlur, value },
+            fieldState: { error },
+          }) => (
+            <>
+              <input
+                type="number"
+                name={`policyTypes.${index}.percentage`}
+                className="form-control"
+                /*value={percentage}
+                disabled={percentageFieldDisabled}
+                onChange={percentageChangeHandler}*/
+                onBlur={onBlur}
+              />
+              {!!error && (
+                <p className="text-danger m-0 error-message">
+                  {error?.message}
+                </p>
+              )}
+            </>
+          )}
+        />
+      </td>
+      <td>
+        <Controller
+          control={control}
+          name={`policyTypes.${index}.priorDays`}
+          defaultValue={0}
           render={({ field, fieldState: { error } }) => (
             <>
               <input
                 type="number"
-                disabled={false}
+                /*disabled={daysFieldDisabled}*/
+                name={`policyTypes.${index}.priorDays`}
                 className="form-control"
                 {...field}
               />
@@ -85,35 +120,14 @@ export const PolicyTypeTableRows = ({
       <td>
         <Controller
           control={control}
-          name={"Prior Days"}
+          name={`policyTypes.${index}.adjustDays`}
           defaultValue={0}
           render={({ field, fieldState: { error } }) => (
             <>
               <input
+                name={`policyTypes.${index}.adjustDays`}
                 type="number"
-                disabled={false}
-                className="form-control"
-                {...field}
-              />
-              {!!error && (
-                <p className="text-danger m-0 error-message">
-                  {error?.message}
-                </p>
-              )}
-            </>
-          )}
-        />
-      </td>
-      <td>
-        <Controller
-          control={control}
-          name={"Max. Adjustment Days"}
-          defaultValue={0}
-          render={({ field, fieldState: { error } }) => (
-            <>
-              <input
-                type="number"
-                disabled={false}
+                /*disabled={daysFieldDisabled}*/
                 className="form-control"
                 {...field}
               />
