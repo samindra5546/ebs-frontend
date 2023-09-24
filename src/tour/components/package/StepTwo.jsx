@@ -236,7 +236,7 @@ const StepTwo = ({
           </div>
         </div>
 
-        <div className="row">
+        {/* <div className="row">
           hello
           {fields.map((field, index) => (
             <div className="box" key={field.id}>
@@ -269,7 +269,7 @@ const StepTwo = ({
               </div>
             </div>
           ))}
-        </div>
+        </div> */}
 
         <div className="row">
           <div className="col-xl-6">

@@ -498,6 +498,33 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
           <div className="col-xl-12">
             <div className="form-group mb-3 row">
               <label className="col-lg-2 col-form-label">
+                Selection of Days
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-9">
+                <Select
+                  isMulti
+                  options={[
+                    { value: "Sat", label: "Sat" },
+                    { value: "Sun", label: "Sun" },
+                    { value: "Mon", label: "Mon" },
+                  ]}
+                  className="basic-multi-select"
+                />
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.packageTag?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-xl-12">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-2 col-form-label">
                 Overview
                 <span className="text-danger ps-1">*</span>
               </label>
