@@ -152,7 +152,7 @@ const EmailTemplate = () => {
   const handleCopy = async (text) => {
     try {
       const textToCopy = text;
-      await navigator.clipboard.writeText(textToCopy);
+      // await navigator.clipboard.writeText(textToCopy);
       setMailFormatVal(textToCopy);
       let insertIndex = editorData.length - 4;
       let modifiedString =
