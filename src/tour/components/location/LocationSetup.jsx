@@ -15,6 +15,7 @@ import LocationListsTable from "./LocationListsTable";
 import PointsOfInterest from "../dynamic-point-of-interest-form/pointOfInterestForm.component";
 
 const LocationSetup = () => {
+  const [addPoi, setAddPoi] = useState(false);
   const [locationSetupId, setLocationSetupId] = useState("");
   const [testData, setTestData] = useState([
     {
@@ -91,9 +92,13 @@ const LocationSetup = () => {
         .string("Please enter Valid Local Currency")
         .trim()
         .nullable(),
+      localLanguage: yup
+        .string("Please enter Valid Local Language")
+        .trim()
+        .nullable(),
       latitude: yup.string("Put a valid latitude").trim(),
       longitude: yup.string("Put a valid longitude"),
-      mapLink: yup.string("please put a valid link"),
+      locationMapLink: yup.string("please put a valid link"),
       weatherInformation: yup.string("please put a valid weather inofrmation"),
     })
     .required();
@@ -150,9 +155,15 @@ const LocationSetup = () => {
   };
 
   const updateHandler = (data) => {
-    setValue("locationName", data.locationNameTest);
+    setValue("locationName", data.locationName);
     setValue("locationType", data.locationType[0].name);
   };
+
+  const poiHandler = () => {
+    setAddPoi(!addPoi);
+    append();
+  };
+  console.log(addPoi);
 
   // const testData = [
   //   {
@@ -169,7 +180,9 @@ const LocationSetup = () => {
 
   const firstEmptyRow = [
     {
-      name: "",
+      poiName: "",
+      description : "",
+      isActive : true, 
       imageList: [
         {
           image: {},
@@ -198,6 +211,7 @@ const LocationSetup = () => {
                     {locationSetupId ? "Update" : "Add"} Location
                   </h4>
                 </div>
+
                 <div className="card-body">
                   <div className="form-validation">
                     <div className="row">
@@ -224,36 +238,7 @@ const LocationSetup = () => {
                             )}
                           </div>
                         </div>
-                        <div className="form-group mb-3 row">
-                          <label
-                            htmlFor="loctionType"
-                            className="col-lg-4 col-form-label"
-                          >
-                            Location Type
-                            <span className="text-danger ps-1">*</span>
-                          </label>
-                          <div className="col-lg-6">
-                            <select
-                            o
-                              className="form-select"
-                              {...register("locationType")}
-                            >
-                              <option value={""} hidden>
-                                Please select title
-                              </option>
-                              {titles.map(({ id, name }) => (
-                                <option value={id} key={id}>
-                                  {name}
-                                </option>
-                              ))}
-                            </select>
-                            {errors && (
-                              <p className="text-danger m-0">
-                                {errors?.locationType?.message}
-                              </p>
-                            )}
-                          </div>
-                        </div>
+
                         <div className="form-group mb-3 row">
                           <label
                             className="col-lg-4 col-form-label"
@@ -302,7 +287,7 @@ const LocationSetup = () => {
                         <div className="form-group mb-3 row">
                           <label
                             className="col-lg-4 col-form-label"
-                            htmlFor="mapLink"
+                            htmlFor="locationMapLink"
                           >
                             Location Map Link
                           </label>
@@ -311,7 +296,7 @@ const LocationSetup = () => {
                               className="form-txtarea form-control"
                               rows="2"
                               placeholder="Enter Your Google Map Link"
-                              {...register("mapLink")}
+                              {...register("locationMapLink")}
                             ></textarea>
                             {errors && <p className="text-danger m-0">{}</p>}
                           </div>
@@ -319,7 +304,7 @@ const LocationSetup = () => {
 
                         <div className="form-group mb-3 row">
                           <label
-                            htmlFor="loctionType"
+                            htmlFor="localCurrency"
                             className="col-lg-4 col-form-label"
                           >
                             Local Currency
@@ -331,6 +316,28 @@ const LocationSetup = () => {
                               className="form-control"
                               placeholder="Enter Local Currency"
                               {...register("localCurrency")}
+                            />
+                            {errors && (
+                              <p className="text-danger m-0">
+                                {errors?.localCurrency?.message}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <div className="form-group mb-3 row">
+                          <label
+                            htmlFor="localLanguage"
+                            className="col-lg-4 col-form-label"
+                          >
+                            Local Language
+                            <span className="text-danger ps-1">*</span>
+                          </label>
+                          <div className="col-lg-6">
+                            <input
+                              type="text"
+                              className="form-control"
+                              placeholder="Enter Local Currency"
+                              {...register("localLanguage")}
                             />
                             {errors && (
                               <p className="text-danger m-0">
@@ -385,50 +392,63 @@ const LocationSetup = () => {
               <h4 className="card-title">
                 {locationSetupId ? "Update" : "Add"} Point of Interest
               </h4>
+
+              <div className="form-check form-switch">
+                <input
+                  onChange={poiHandler}
+                  value={true}
+                  id="isActive"
+                  className="form-check-input"
+                  role="switch"
+                  type="checkbox"
+                />
+              </div>
             </div>
 
             {/* fragment for points of interest */}
-            <div className="form-group mb-3 row mt-2">
-              <PointsOfInterest
-                errors={errors}
-                register={register}
-                setValue={setValue}
-                watch={watch}
-                control={control}
-                pointsOfInterests={firstEmptyRow}
-              />
-            </div>
 
-            <div className="form-group mb-3 row gap-2">
-              <div className="col-lg-8 ms-auto d-flex gap-1">
-                {!locationSetupId ? (
-                  <button type="submit" className="btn btn-primary">
-                    Save
-                  </button>
-                ) : (
-                  <button type="submit" className="btn btn-primary">
-                    Update
-                  </button>
-                )}
-                {locationSetupId && (
-                  <button type="button" className="btn btn-info">
-                    Reset
-                  </button>
-                )}
-                <button
-                  type="button"
-                  // onClick={() => {
-                  //   reset();
-                  //   setRefundPolicyId("");
-                  // }}
-                  className="btn btn-danger"
-                >
-                  {locationSetupId ? "Cancel" : "Reset"}
-                </button>
+            {addPoi && (
+              <div className="form-group mb-3 row mt-2">
+                <PointsOfInterest
+                  errors={errors}
+                  register={register}
+                  setValue={setValue}
+                  watch={watch}
+                  control={control}
+                  pointsOfInterests={firstEmptyRow}
+                />
               </div>
-            </div>
+            )}
           </div>
         </Fragment>
+        <div className="form-group mb-3 row gap-2">
+          <div className="col-lg-8 ms-auto d-flex gap-1">
+            {!locationSetupId ? (
+              <button type="submit" className="btn btn-primary">
+                Save
+              </button>
+            ) : (
+              <button type="submit" className="btn btn-primary">
+                Update
+              </button>
+            )}
+            {locationSetupId && (
+              <button type="button" className="btn btn-info">
+                Reset
+              </button>
+            )}
+            <button
+              type="button"
+              // onClick={() => {
+              //   reset();
+              //   setRefundPolicyId("");
+              // }}
+              className="btn btn-danger"
+            >
+              {locationSetupId ? "Cancel" : "Reset"}
+            </button>
+          </div>
+        </div>
       </form>
       <div className="col-lg-12">
         <div className="card">

@@ -3,8 +3,10 @@ import React, { useEffect } from "react";
 import { Controller } from "react-hook-form";
 import ImageDropzone from "../../../admin/Components/Common/ImageDropzone";
 import ImageTable from "../dynamic-image-table/imageTable.component";
+import { FaTrashAlt } from "react-icons/fa";
 
 function SinglePointOfInterest({
+  addPoi,
   register,
   errors,
   index,
@@ -37,80 +39,20 @@ function SinglePointOfInterest({
 
   //
   return (
-    // <tr key={index}>
-    //   <td>
-    //     <ImageDropzone
-    //       control={control}
-    //       lenghtInfo={"(Width: 240px X Height: 88px)"}
-    //       aspectRatioInfo={"350/150"}
-    //       // widthInfo={"350px"}
-    //       registerName={`image.${index}.image`}
-    //     />
-    //   </td>
-    //   <td>
-    //     <Controller
-    //       control={control}
-    //       name={`image.${index}.title`}
-    //       render={({ field, fieldState: { error } }) => (
-    //         <input
-    //           {...field}
-    //           type="text"
-    //           className="form-control"
-    //           placeholder="Enter Title"
-    //         />
-    //       )}
-    //     />
-    //   </td>
-    //   <td>
-    //     <Controller
-    //       control={control}
-    //       name={`image.${index}.imagePosition`}
-    //       render={({ field, fieldState: { error } }) => (
-    //         <>
-    //           <select
-    //             className={`form-select ${
-    //               error?.message ? "border-danger" : ""
-    //             }`}
-    //             id="imagePosition-id"
-    //             name="imagePosition"
-    //             {...field}
-    //           >
-    //             <option value={""} hidden>
-    //               Select one
-    //             </option>
-    //             {dummyPosition?.map(({ name = "", id = "" }) => (
-    //               <option value={id} key={id}>
-    //                 {name}
-    //               </option>
-    //             ))}
-    //           </select>
-    //         </>
-    //       )}
-    //     />
-    //   </td>
-    //   <td className="text-center">
-    //     <button
-    //       className="btn btn-danger"
-    //       disabled={disableDelete}
-    //       onClick={() => remove(index)}
-    //     >
-    //       <i className="fa fa-trash"></i>
-    //     </button>
-    //   </td>
-    // </tr>
-    <div className="container px-5">
-      <div className="card shadow-lg">
+    <div className="container px-5" style={{ position: "relative" }}>
+      <div style={{ position: "absolute", zIndex: 100, right: 30, top: -10 }}>
+        <div>
+          <button
+            className="btn btn-danger-rounded shadow"
+            onClick={() => remove(index)}
+          >
+            <FaTrashAlt />
+          </button>
+        </div>
+      </div>
+      <div className="card shadow-md border border-[#eb5757]">
         <div className="card-body">
           <div className="row px-2">
-            <div className="col-xl-12 offset-xl-11 offset-sm-11">
-              <button
-                className="btn btn-danger"
-                disabled={disableDelete}
-                onClick={() => remove(index)}
-              >
-                <i className="fa fa-trash"></i>
-              </button>
-            </div>
             <div className="col-xl-5">
               <div className="form-group mb-5 row">
                 <label className="col-lg-5 col-form-label" htmlFor="latitude">
@@ -121,7 +63,7 @@ function SinglePointOfInterest({
                     type="text"
                     className="form-control"
                     placeholder="Enter Name"
-                    {...register(`pointsOfInterests.${index}.name`)}
+                    {...register(`pointsOfInterests.${index}.poiName`)}
                   />
                   {/* {errors && (
               <p className="text-danger m-0">{errors?.latitude?.message}</p>
@@ -156,14 +98,14 @@ function SinglePointOfInterest({
                 >
                   Status
                 </label>
-                <div className="col-lg-6">
+                <div className="col-lg-6 ">
                   <div className="form-check form-switch">
                     <input
                       id="isActive"
                       className="form-check-input"
                       role="switch"
                       type="checkbox"
-                      {...register("isActive")}
+                      {...register(`pointsOfInterests.${index}.isActive`)}
                     />
                     <label htmlFor="isActive" className="form-check-label">
                       Active

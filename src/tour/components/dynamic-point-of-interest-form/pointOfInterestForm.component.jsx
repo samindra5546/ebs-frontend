@@ -9,20 +9,12 @@ function PointsOfInterest({
   control,
   watch,
   setValue,
-  pointsOfInterests,
+  pointsOfInterests = [],
 }) {
   const { fields, append, remove } = useFieldArray({
     control,
     name: "pointsOfInterests",
   });
-
-  //  imageList: [
-  //    {
-  //      image: {},
-  //      imageTitle: "",
-  //      imagePosition: "",
-  //    },
-  //  ];
 
   return (
     <>
