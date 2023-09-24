@@ -36,8 +36,8 @@ const tokenInterceptorInjection = (axiosInstance) => {
     const refreshToken = getRefreshToken();
 
     if (
-      error.response.status === 401 &&
-      !originalRequest._retry &&
+      error?.response?.status === 401 &&
+      !originalRequest?._retry &&
       !!refreshToken
     ) {
       originalRequest._retry = true;
