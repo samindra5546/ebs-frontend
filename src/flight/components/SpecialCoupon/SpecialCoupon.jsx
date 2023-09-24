@@ -277,6 +277,7 @@ const SpecialCoupon = () => {
                         <div className="col-lg-6">
                           <input
                             type="number"
+                            step="any"
                             className="form-control"
                             id="val-discountAmount"
                             name="val-discountAmount"
