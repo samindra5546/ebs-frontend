@@ -36,6 +36,7 @@ module.exports = {
     "react/jsx-props-no-spreading": "off",
     "react-hooks/rules-of-hooks": "off",
     "react-hooks/exhaustive-deps": "off",
+    "no-case-declarations": "off",
     "no-unused-vars": "warn",
     "no-extra-boolean-cast": "warn",
   },

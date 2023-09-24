@@ -86,9 +86,15 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
                   </td>
                   <td className="text-center">{passenger?.type}</td>
                   <td className="text-center">{passenger?.phone}</td>
-                  <td className="text-center">{passenger?.eTicketNumber}</td>
                   <td className="text-center">
-                    {moment(passenger?.ticketIssueDate).format("DD-MM-YY, ddd")}
+                    {passenger?.eTicketNumber ?? "N/A"}
+                  </td>
+                  <td className="text-center">
+                    {passenger?.ticketIssueDate
+                      ? moment(passenger?.ticketIssueDate).format(
+                          "DD-MM-YY, ddd",
+                        )
+                      : "N/A"}
                   </td>
                 </tr>
               );
@@ -152,10 +158,7 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
                     <span className="text-accent">Departs:</span>{" "}
                     {flight?.originCity} ({flight?.originAirportCode})
                   </td>
-                  <td>
-                    {moment.duration(flight?.travelTime).hours()} hours{" "}
-                    {moment.duration(flight?.travelTime).minutes()} minutes
-                  </td>
+                  <td>{flight?.travelTime}</td>
                   <td>
                     <b>{flight?.flightNumber}</b>
                   </td>

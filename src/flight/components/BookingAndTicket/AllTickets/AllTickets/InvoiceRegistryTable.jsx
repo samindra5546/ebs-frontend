@@ -80,12 +80,13 @@ const InvoiceRegistryTable = ({
           Paid <br /> on
         </>
       ),
-      renderCell: ({ value }) => (
-        <>
-          {moment(value).format("YYYY-MM-DD")} <br />
-          {moment(value).format("HH:mm")}
-        </>
-      ),
+      renderCell: ({ value }) =>
+        !!value && (
+          <>
+            {moment(value).format("YYYY-MM-DD")} <br />
+            {moment(value).format("HH:mm")}
+          </>
+        ),
     },
     {
       field: "trxId",

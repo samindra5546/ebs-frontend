@@ -10,7 +10,6 @@ const SplitTicketSingleTable = ({
   table_index,
   dispatch,
   state,
-  splitTicketControl,
 }) => {
   return (
     <Table responsive className="primary-table-bordered table-bordered">
@@ -34,37 +33,19 @@ const SplitTicketSingleTable = ({
           <th scope="col">
             Lead <br /> Pax
           </th>
-          <th scope="col" className="w-50">
-            Contact Number
-          </th>
-          <th scope="col" className="w-50" style={{ width: "70%" }}>
-            Email Address{" "}
-          </th>
-          <th scope="col" className="w-50">
-            Base
-            <br /> Fare(BDT)
-          </th>
-          <th scope="col">Tax(BDT)</th>
-          <th scope="col">
-            Add-Ons
-            <br />
-            (BDT)
-          </th>
-          <th scope="col">
-            Total <br />
-            Fare (BDT)
-          </th>
-          <th scope="col" className="text-center w-50">
+          <th scope="col">Contact Number</th>
+          <th scope="col">Email Address </th>
+          <th scope="col" className="text-center">
             Action
           </th>
         </tr>
       </thead>
 
-      {Boolean(dataLoading) ? (
+      {dataLoading ? (
         <TableLoaderSkeleton rowCount={5} />
       ) : (
         <tbody>
-          {Boolean(data == {}) ? (
+          {!data?.passengers?.length ? (
             <TableEmptyMessage />
           ) : (
             data?.passengers?.map((item, idx) => {
@@ -77,10 +58,6 @@ const SplitTicketSingleTable = ({
                 passportExpiry = "",
                 phone = "",
                 email = "",
-                baseFare = "",
-                tax = "",
-                insuranceAmount = "",
-                totalFare = "",
                 isLeadPax = false,
               } = item;
               return (
@@ -93,7 +70,10 @@ const SplitTicketSingleTable = ({
                   <td>{name}</td>
                   <td>{type}</td>
                   <td>{passportNumber}</td>
-                  <td>{moment(passportExpiry).format("DD-MM-YYYY")}</td>
+                  <td>
+                    {!!passportExpiry &&
+                      moment(passportExpiry).format("DD-MM-YYYY")}
+                  </td>
                   <td className="text-center">
                     <input
                       className="form-check-input"
@@ -117,42 +97,6 @@ const SplitTicketSingleTable = ({
                     />
                   </td>
                   <td>
-                    {/* <Controller
-                      name={`table_data.${table_index}.passengers.${idx}.phone`} // The name you want to give to this field
-                      control={splitTicketControl}
-                      render={({
-                        field: { value, onChange },
-                        fieldState: { error },
-                      }) => {
-                        return (
-                          <>
-                            <input
-                              type="number"
-                              className="form-control"
-                              placeholder="contact"
-                              defaultValue={phone}
-                              title={phone}
-                              onBlur={(e) => {
-                                dispatch({
-                                  type: "UPDATE_TABLE_ELEMENT",
-                                  payload: {
-                                    bookingPassengerId: bookingPassengerId,
-                                    table_index: table_index,
-                                    target_field: "phone",
-                                    value: e.target.value,
-                                  },
-                                });
-                              }}
-                            />
-                            {!!error && (
-                              <p className="text-danger m-0">
-                                {error?.message}
-                              </p>
-                            )}
-                          </>
-                        );
-                      }}
-                    /> */}
                     <input
                       type="number"
                       className="form-control"
@@ -193,10 +137,6 @@ const SplitTicketSingleTable = ({
                     />
                   </td>
 
-                  <td>{baseFare}</td>
-                  <td>{tax}</td>
-                  <td>{insuranceAmount}</td>
-                  <td>{totalFare}</td>
                   <td>
                     {Array(state?.split_size)
                       .fill(null)
@@ -236,52 +176,6 @@ const SplitTicketSingleTable = ({
                 </tr>
               );
             })
-          )}
-          <tr>
-            <td colSpan={12} className="text-end fw-bold">
-              Sub-Total
-            </td>
-            <td>{data?.subTotal}</td>
-          </tr>
-          {table_index === 0 && (
-            <tr>
-              <td colSpan={12} className="text-end fw-bold">
-                Coupon
-              </td>
-              <td>{data?.coupon}</td>
-            </tr>
-          )}
-          {table_index === 0 && (
-            <tr>
-              <td colSpan={12} className="text-end fw-bold">
-                Special Coupon
-              </td>
-              <td>{data?.specialCoupon}</td>
-            </tr>
-          )}
-          {table_index === 0 && (
-            <tr>
-              <td colSpan={12} className="text-end fw-bold">
-                AIT
-              </td>
-              <td>{data?.ait}</td>
-            </tr>
-          )}
-          {table_index === 0 && (
-            <tr>
-              <td colSpan={12} className="text-end fw-bold">
-                PlatForm Fee
-              </td>
-              <td>{data?.platformFee}</td>
-            </tr>
-          )}
-          {table_index === 0 && (
-            <tr>
-              <td colSpan={12} className="text-end fw-bold">
-                Grand Total
-              </td>
-              <td>{data?.grandTotal}</td>
-            </tr>
           )}
         </tbody>
       )}
