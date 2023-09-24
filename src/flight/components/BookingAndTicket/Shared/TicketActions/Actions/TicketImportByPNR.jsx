@@ -3,12 +3,22 @@ import { useQuery } from "@tanstack/react-query";
 import moment from "moment";
 import React, { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import * as yup from "yup";
 import { handleOnErrorValidationMessage } from "../../../../../helpers/validationMessageHandler";
+import useFlightCreate from "../../../../../hooks/useFlightCreate";
 
-const TicketImportByPNR = ({ bookingId = "", handleClose = console.log }) => {
+const TicketImportByPNR = ({
+  actionType = "",
+  bookingId = "",
+  handleClose = console.log,
+}) => {
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchBody, setSearchBody] = useState({});
+  const navigate = useNavigate();
+
+  console.log(actionType);
 
   const { data: { data: ticketInfo = {} } = {}, isLoading: ticketInfoLoading } =
     useQuery(
@@ -29,7 +39,7 @@ const TicketImportByPNR = ({ bookingId = "", handleClose = console.log }) => {
   let supplierIds = suppliers?.map(({ id = 0 }) => id);
   const ticketInfoQuery_schema = yup
     .object({
-      AirlinePNR: yup.string().trim().required(),
+      SupplierPnr: yup.string().trim().required(),
       AirlineCode: yup.string().trim().required(),
       SupplierId: yup
         .number()
@@ -44,12 +54,25 @@ const TicketImportByPNR = ({ bookingId = "", handleClose = console.log }) => {
   });
 
   const handleSearchSubmit = (data) => {
+    setSearchBody(data);
     const query = Object.entries(data)
       .map(([key, value]) => `${key}=${value}`)
       .join("&");
 
     setSearchQuery(query);
   };
+
+  const { mutate: ticketIssueMutation, isLoading: ticketIssueMutationLoading } =
+    useFlightCreate({
+      endpoint: `/api/AllTicket/${
+        actionType === "REISSUED"
+          ? "TicketStatusUpdateForReIssue"
+          : "TicketStatusUpdateForIssue"
+      }`,
+      onSuccess: () => {
+        navigate(-1);
+      },
+    });
 
   const handleMarkReissued = async () => {
     const { isConfirmed } = await Swal.fire({
@@ -61,7 +84,9 @@ const TicketImportByPNR = ({ bookingId = "", handleClose = console.log }) => {
       confirmButtonText: "Confirm",
     });
 
-    console.log(isConfirmed);
+    if (isConfirmed) {
+      ticketIssueMutation({ ...searchBody, bookingId });
+    }
   };
 
   return (
@@ -74,19 +99,19 @@ const TicketImportByPNR = ({ bookingId = "", handleClose = console.log }) => {
         <div className="col-md-3">
           <Controller
             control={control}
-            name="AirlinePNR"
+            name="SupplierPnr"
             defaultValue=""
             render={({ field, fieldState: { error } }) => (
               <div className="form-group row">
                 <label
-                  className={`col-lg-5 col-form-label ${
+                  className={`col-lg-6 col-form-label ${
                     error ? "text-danger" : ""
                   }`}
                   htmlFor="val-Supplier"
                 >
-                  Airline PNR
+                  Supplier PNR
                 </label>
-                <div className="col-lg-7">
+                <div className="col-lg-6">
                   <input
                     type="text"
                     className={`form-control  ${error ? "border-danger" : ""}`}
@@ -363,9 +388,14 @@ const TicketImportByPNR = ({ bookingId = "", handleClose = console.log }) => {
           <button
             type="button"
             className="btn btn-primary"
+            disabled={ticketIssueMutationLoading}
             onClick={handleMarkReissued}
           >
-            Save
+            {ticketIssueMutationLoading
+              ? "Saving.."
+              : actionType === "REISSUED"
+              ? "Mark Re-Issued"
+              : "Mark Issued"}
           </button>
           <button type="button" className="btn btn-info" onClick={handleClose}>
             Back
