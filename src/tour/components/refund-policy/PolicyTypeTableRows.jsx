@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Controller } from "react-hook-form";
 
 export const PolicyTypeTableRows = ({
+  register,
+  errors,
   index,
   disableDelete = true,
   control,
@@ -9,7 +11,7 @@ export const PolicyTypeTableRows = ({
   watch,
   setValue,
 
-  policyTypes = [],
+  policyTypes ,
 }) => {
   const [percentage, setPercentage] = useState(0);
   const [percentageFieldDisabled, setPercentageFieldDisabled] = useState(true);
@@ -20,7 +22,7 @@ export const PolicyTypeTableRows = ({
     let indexInteger = Number(index);
     console.log("event: " + event.target.value);
 
-    if (event.target.value == 1) {
+    /*if (event.target.value == 1) {
       setPercentageFieldDisabled(false);
       setDaysFieldDisabled(false);
       setPercentage(50);
@@ -30,7 +32,7 @@ export const PolicyTypeTableRows = ({
       setDaysFieldDisabled(false);
       setPercentage(100);
     }
-    setPolicySelected(event.target.value);
+    setPolicySelected(event.target.value);*/
   };
 
   const percentageChangeHandler = (event) => {
@@ -41,23 +43,24 @@ export const PolicyTypeTableRows = ({
       <td>
         <Controller
           control={control}
-          name={`policyTypes.${index}.id`}
+          name={`policyMethods.${index}.policyType`}
           render={({ field, fieldState: { error } }) => (
             <>
               <select
                 {...field}
                 className={`form-select ${
-                  error?.message ? "border-danger" : ""
+                  error?.policyMethods?.message ? "border-danger" : ""
                 }`}
                 id="val-policy-type-id"
-                name={`policyTypes.${index}.id`}
+                name={`policyMethods.${index}.id`}
                 onChange={(event) => handlePolicyTypeChange(event, index)}
+                {...register(`policyMethods.${index}.policyType`)}
               >
                 <option value={""} hidden>
                   Select one
                 </option>
                 {policyTypes?.map(({ id, name }) => (
-                  <option value={id} key={id}>
+                  <option value={name} key={id}>
                     {name}
                   </option>
                 ))}
@@ -69,21 +72,23 @@ export const PolicyTypeTableRows = ({
       <td>
         <Controller
           control={control}
-          name={`policyTypes.${index}.percentage`}
+          name={`policyMethods.${index}.percentage`}
           // defaultValue={percentage}
           render={({
-            field: { onChange, onBlur, value },
+            field,
             fieldState: { error },
           }) => (
             <>
               <input
                 type="number"
-                name={`policyTypes.${index}.percentage`}
+                name={`policyMethods.${index}.percentage`}
                 className="form-control"
+                {...field}
                 /*value={percentage}
                 disabled={percentageFieldDisabled}
-                onChange={percentageChangeHandler}*/
-                onBlur={onBlur}
+                onChange={percentageChangeHandler}
+                onBlur={onBlur}*/
+                {...register(`policyMethods.${index}.percentage`)}
               />
               {!!error && (
                 <p className="text-danger m-0 error-message">
@@ -97,16 +102,17 @@ export const PolicyTypeTableRows = ({
       <td>
         <Controller
           control={control}
-          name={`policyTypes.${index}.priorDays`}
+          name={`policyMethods.${index}.priorDays`}
           defaultValue={0}
           render={({ field, fieldState: { error } }) => (
             <>
               <input
                 type="number"
                 /*disabled={daysFieldDisabled}*/
-                name={`policyTypes.${index}.priorDays`}
+                name={`policyMethods.${index}.priorDays`}
                 className="form-control"
                 {...field}
+                {...register(`policyMethods.${index}.priorDays`)}
               />
               {!!error && (
                 <p className="text-danger m-0 error-message">
@@ -120,16 +126,18 @@ export const PolicyTypeTableRows = ({
       <td>
         <Controller
           control={control}
-          name={`policyTypes.${index}.adjustDays`}
+          name={`policyMethods.${index}.adjustmentDays`}
           defaultValue={0}
           render={({ field, fieldState: { error } }) => (
             <>
               <input
-                name={`policyTypes.${index}.adjustDays`}
+                name={`policyMethods.${index}.adjustmentDays`}
                 type="number"
                 /*disabled={daysFieldDisabled}*/
                 className="form-control"
                 {...field}
+                {...register(`policyMethods.${index}.adjustmentDays`)}
+                {...register(`policyMethods.${index}.adjustmentDays`)}
               />
               {!!error && (
                 <p className="text-danger m-0 error-message">

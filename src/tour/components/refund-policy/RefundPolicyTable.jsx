@@ -95,7 +95,7 @@ export const RefundPolicyTable = ({
             <TableEmptyMessage />
           ) : (
             allRefundPolicies?.map((item, index) => {
-              const { id, name, policyTypes } = item;
+              const { id, name, policyMethods } = item;
               // console.log(item);
               return (
                 <tr key={index}>
@@ -104,7 +104,7 @@ export const RefundPolicyTable = ({
                   </th>
                   <td>{name}</td>
                   <td>
-                    {policyTypes.map((policyType, idx) => (
+                    {policyMethods.map((policyType, idx) => (
                       <span
                         className="badge badge-pill badge-primary m-1"
                         key={idx + 1}
@@ -114,7 +114,7 @@ export const RefundPolicyTable = ({
                     ))}
                   </td>
                   <td>
-                    {policyTypes.map((policyType, idx) => (
+                    {policyMethods.map((policyType, idx) => (
                       <span
                         className="badge badge-pill badge-primary m-1"
                         key={idx + 1}
@@ -124,7 +124,7 @@ export const RefundPolicyTable = ({
                     ))}
                   </td>
                   <td>
-                    {policyTypes.map((policyType, idx) => (
+                    {policyMethods.map((policyType, idx) => (
                       <span
                         className="badge badge-pill badge-primary m-1"
                         key={idx + 1}
@@ -134,7 +134,7 @@ export const RefundPolicyTable = ({
                     ))}
                   </td>
                   <td>
-                    {policyTypes.map((policyType, idx) => (
+                    {policyMethods.map((policyType, idx) => (
                       <span
                         className="badge badge-pill badge-primary m-1"
                         key={idx + 1}

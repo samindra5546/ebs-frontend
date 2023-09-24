@@ -8,11 +8,11 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import mutationToaster from "../../../utils/mutationToaster";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { policyTypes } from "./policyTypes";
-import { refundPolicies } from "./refundPolicies";
+import { policyMethods, refundPolicies } from "./refundPolicies";
 import { PolicyTypeTable } from "./PolicyTypeTable";
 
 import { RefundPolicyTable } from "./RefundPolicyTable";
+import { policyTypes } from "./policyTypes";
 
 export const RefundPolicy = () => {
   const [refundPolicyId, setRefundPolicyId] = useState("");
@@ -23,6 +23,7 @@ export const RefundPolicy = () => {
   const [singleRefundPolicy, setSingleRefundPolicy] = useState({});
 
   const [policies, setPolicies] = useState(refundPolicies);
+  const [refundPolicyMethods, setRefundPolicyMethods] = useState(policyMethods);
   /*const {
       data: allRefundPolicies,
       isLoading: allRefundPoliciesLoading,
@@ -43,7 +44,7 @@ export const RefundPolicy = () => {
   const refundPolicy_scheme = yup
     .object({
       name: yup.string().trim().required("Policy Name is required"),
-      policyTypes: yup
+      policyMethods: yup
         .array()
         .of(
           yup.object().shape({
@@ -51,7 +52,7 @@ export const RefundPolicy = () => {
             percentage: yup
               .number()
               .default(10)
-              .min(1, "Min percentage is 1")
+              .min(0)
               .max(100, "Max Percentage is 100")
               .typeError("Please enter a numeric value.")
               .required("Required")
@@ -78,6 +79,11 @@ export const RefundPolicy = () => {
     })
     .required();
 
+  const setFormValues = (data) => {
+    setFocus("name");
+    setValue("name", data?.name);
+    setValue("policyMethods", data?.policyMethods);
+  };
   // // company create mutation
   const { mutate: refundPolicyAddMutate, isLoading: refundPolicyLoading } =
     useMutation(
@@ -127,48 +133,53 @@ export const RefundPolicy = () => {
     mode: "all",
     resolver: yupResolver(refundPolicy_scheme),
     defaultValues: {
-      policyTypes: [],
+      policyMethods: [],
     },
   });
 
   const onSubmit = (data) => {
     clearErrors();
     // console.log(data);
-    if (!data?.id) {
-      // console.log(data);
-      // setRefundPolicyId(refundPolicies.length + 1);
-      // refundPolicies.push({
-      //   id: refundPolicies.length + 1,
-      //   name: data.name,
-      //   policyType: data.policyType,
-      //   percentage: data.percentage,
-      //   priorDays: data.priorDays,
-      //   adjustmentDays: data.adjustmentDays,
-      // });
+    // console.log(data);
+    if (!refundPolicyId) {
       console.log(data);
+      const updatedPolicyMethods = [
+        ...refundPolicyMethods,
+        data?.policyMethods,
+      ];
+      setRefundPolicyMethods(updatedPolicyMethods);
+      let size = data?.policyMethods.length;
+      const updatedPolicies = [
+        ...policies,
+        {
+          id: policies.length + 1,
+          name: data?.name,
+          policyMethods: data?.policyMethods,
+        },
+      ];
+      console.log(updatedPolicies);
+      setPolicies(updatedPolicies);
     } else {
-      const indexToUpdate = refundPolicies.findIndex(
-        (policy) => data.id === policy.id,
+      const indexToUpdate = policies.findIndex(
+        (policy) => refundPolicyId === policy.id,
       );
-      refundPolicies[indexToUpdate] = {
+      console.log(indexToUpdate);
+      policies[indexToUpdate] = {
         ...refundPolicies[indexToUpdate],
         ...data,
       };
+      setPolicies(policies);
     }
-    setPolicies(refundPolicies);
     setRefundPolicyId("");
     reset();
   };
 
-  const setValueToAttributes = (data) => {
-    console.log(data);
-  };
   // company update handler
   const refundPolicyUpdateHandler = (data) => {
-    // console.log(data?.id);
+    console.log(data?.id);
     setRefundPolicyId(data?.id);
     setSingleRefundPolicy(data);
-    setValueToAttributes(data);
+    setFormValues(data);
     // window.scrollTo({
     //   behavior: "smooth",
     //   top: inputFormRef.current?.offsetTop,
@@ -185,14 +196,14 @@ export const RefundPolicy = () => {
       //     refundPolicyDeleteMutate();
       //   }
       // });
-      const indexToDelete = refundPolicies.findIndex(
+      /*const indexToDelete = refundPolicies.findIndex(
         (policy) => policy.id === id,
       );
       if (indexToDelete !== -1) {
         refundPolicies.splice(indexToDelete, 1);
       }
       const updatedData = refundPolicies.filter((policy) => policy.id !== id);
-      setPolicies(updatedData);
+      setPolicies(updatedData);*/
     }
   };
 
@@ -250,6 +261,8 @@ export const RefundPolicy = () => {
                       </div>
                       <div>
                         <PolicyTypeTable
+                          register={register}
+                          errors={errors}
                           control={control}
                           policyTypes={policyTypes}
                           watch={watch}

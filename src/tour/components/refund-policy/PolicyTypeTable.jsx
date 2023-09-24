@@ -3,20 +3,27 @@ import { Table } from "react-bootstrap";
 import { useFieldArray } from "react-hook-form";
 import { PolicyTypeTableRows } from "./PolicyTypeTableRows";
 
-export const PolicyTypeTable = ({ control, watch, setValue, policyTypes }) => {
+export const PolicyTypeTable = ({
+  register,
+  errors,
+  control,
+  watch,
+  setValue,
+  policyTypes,
+}) => {
   const { fields, append, remove } = useFieldArray({
     control,
-    name: "policyTypes",
+    name: "policyMethods",
   });
 
   return (
     <Table responsive className="form-table">
       <thead>
         <tr>
-          <th>Refund Policy Method </th>
-          <th>Refund Percentage </th>
-          <th>Prior Days </th>
-          <th>Max. Adjustment Days </th>
+          <th>Refund Policy Method</th>
+          <th>Refund Percentage</th>
+          <th>Prior Days</th>
+          <th>Max. Adjustment Days</th>
           <th
             style={{
               width: "5%",
@@ -38,6 +45,8 @@ export const PolicyTypeTable = ({ control, watch, setValue, policyTypes }) => {
         {fields?.map((item, index, arr) => {
           return (
             <PolicyTypeTableRows
+              register={register}
+              errors={errors}
               disableDelete={arr?.length <= 1}
               key={item?.id}
               index={index}
@@ -45,7 +54,6 @@ export const PolicyTypeTable = ({ control, watch, setValue, policyTypes }) => {
               remove={remove}
               watch={watch}
               setValue={setValue}
-
               policyTypes={policyTypes}
             />
           );
