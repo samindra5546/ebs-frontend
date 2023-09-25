@@ -352,7 +352,7 @@ const DynamicMarkup = () => {
               {/* Name */}
               <div className="form-group mb-3 row">
                 <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                  <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
+                  <label htmlFor="val-name" className="mb-1">
                     Dynamic Markup Name
                     <span className="text-danger">&nbsp;*</span>
                   </label>

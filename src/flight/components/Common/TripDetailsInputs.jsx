@@ -42,7 +42,12 @@ const TripDetailsInputs = ({
       {/* suppliers */}
       <div className="form-group mb-3 row">
         <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          <label htmlFor="val-supplier" className="mb-1 ms-4 ps-1">
+          <label
+            htmlFor="val-supplier"
+            className={`mb-1 ${
+              !loadTripTypeAndCabinOptions ? "ms-4 ps-1" : ""
+            }`}
+          >
             Supplier
             <span className="text-danger">&nbsp;*</span>
           </label>
@@ -72,10 +77,7 @@ const TripDetailsInputs = ({
               onChange={() => toggleActiveField("tripTypes-switch")}
             />
           )}
-          <label
-            htmlFor="trip-type-switch"
-            className={`mb-1 ${loadTripTypeAndCabinOptions ? "ms-4 ps-1" : ""}`}
-          >
+          <label htmlFor="trip-type-switch" className={`mb-1`}>
             Trip Type
             {loadTripTypeAndCabinOptions && (
               <span className="text-danger">&nbsp;*</span>
@@ -110,10 +112,7 @@ const TripDetailsInputs = ({
               onChange={() => toggleActiveField("cabinClasses-switch")}
             />
           )}
-          <label
-            htmlFor="cabin-class-switch"
-            className={`mb-1 ${loadTripTypeAndCabinOptions ? "ms-4 ps-1" : ""}`}
-          >
+          <label htmlFor="cabin-class-switch" className={`mb-1`}>
             Cabin Class
             {loadTripTypeAndCabinOptions && (
               <span className="text-danger">&nbsp;*</span>
@@ -136,14 +135,16 @@ const TripDetailsInputs = ({
       {/* airlines */}
       <div className="form-group mb-3 row">
         <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          <input
-            className="form-check-input mb-2"
-            type="checkbox"
-            name="airlines-switch"
-            id="airlines-switch"
-            checked={isFieldActive("airlines-switch")}
-            onChange={() => toggleActiveField("airlines-switch")}
-          />
+          {!loadTripTypeAndCabinOptions && (
+            <input
+              className="form-check-input mb-2"
+              type="checkbox"
+              name="airlines-switch"
+              id="airlines-switch"
+              checked={isFieldActive("airlines-switch")}
+              onChange={() => toggleActiveField("airlines-switch")}
+            />
+          )}
           <label htmlFor="airlines-switch" className="mb-1">
             Airlines
           </label>
@@ -164,14 +165,16 @@ const TripDetailsInputs = ({
       {/* Origin Airport - Destination Airport  */}
       <div className="form-group mb-3 row">
         <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          <input
-            className="form-check-input mb-2"
-            type="checkbox"
-            name="airport-origin-destination-switch"
-            id="airport-origin-destination-switch"
-            checked={isFieldActive("airport-switch")}
-            onChange={() => toggleActiveField("airport-switch")}
-          />
+          {!loadTripTypeAndCabinOptions && (
+            <input
+              className="form-check-input mb-2"
+              type="checkbox"
+              name="airport-origin-destination-switch"
+              id="airport-origin-destination-switch"
+              checked={isFieldActive("airport-switch")}
+              onChange={() => toggleActiveField("airport-switch")}
+            />
+          )}
           <label htmlFor="airport-origin-destination-switch" className="mb-1">
             Origin Airport - Destination Airport
           </label>
@@ -213,14 +216,16 @@ const TripDetailsInputs = ({
       {/* Origin City - Destination City  */}
       <div className="form-group mb-3 row">
         <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          <input
-            className="form-check-input mb-2"
-            type="checkbox"
-            name="city-origin-destination-switch"
-            id="city-origin-destination-switch"
-            checked={isFieldActive("city-switch")}
-            onChange={() => toggleActiveField("city-switch")}
-          />
+          {!loadTripTypeAndCabinOptions && (
+            <input
+              className="form-check-input mb-2"
+              type="checkbox"
+              name="city-origin-destination-switch"
+              id="city-origin-destination-switch"
+              checked={isFieldActive("city-switch")}
+              onChange={() => toggleActiveField("city-switch")}
+            />
+          )}
           <label htmlFor="city-origin-destination-switch" className="mb-1">
             Origin City - Destination City
           </label>
@@ -262,14 +267,16 @@ const TripDetailsInputs = ({
       {/* Origin Country - Destination Country  */}
       <div className="form-group mb-3 row">
         <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          <input
-            className="form-check-input mb-2"
-            type="checkbox"
-            name="country-origin-destination-switch"
-            id="country-origin-destination-switch"
-            checked={isFieldActive("country-switch")}
-            onChange={() => toggleActiveField("country-switch")}
-          />
+          {!loadTripTypeAndCabinOptions && (
+            <input
+              className="form-check-input mb-2"
+              type="checkbox"
+              name="country-origin-destination-switch"
+              id="country-origin-destination-switch"
+              checked={isFieldActive("country-switch")}
+              onChange={() => toggleActiveField("country-switch")}
+            />
+          )}
           <label htmlFor="country-origin-destination-switch" className="mb-1">
             Origin Country - Destination Country
           </label>
