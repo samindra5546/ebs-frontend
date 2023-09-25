@@ -124,7 +124,7 @@ const ChildPolicy = () => {
 	});
 
 	const onSubmit = (data) => {
-		if (singleChildPolicy?.id) {
+		if (childPolicyId) {
 			cpUpdateMutate({
 				...singleChildPolicy,
 				...data,
@@ -139,14 +139,14 @@ const ChildPolicy = () => {
 	const cpUpdateHandler = (data) => {
 		setChildPolicyId(data?.id);
 		setSingleChildPolicy(data);
-		singleUpdate(data);
+		setFormValues(data);
 		window.scrollTo({
 			behavior: "smooth",
 			top: inputFormRef.current?.offsetTop,
 		});
 	};
 
-	const singleUpdate = (data) => {
+	const setFormValues = (data) => {
 		clearErrors();
 		setValue("policyTitle", data.policyTitle);
 		setValue("policyDescription", data.policyDescription);
@@ -373,7 +373,7 @@ const ChildPolicy = () => {
 															type="button"
 															className="btn btn-info"
 															onClick={() => {
-																singleUpdate(singleChildPolicy);
+																setFormValues(singleChildPolicy);
 															}}
 														>
 															Reset
