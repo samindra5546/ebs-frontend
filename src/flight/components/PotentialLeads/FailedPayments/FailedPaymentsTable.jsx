@@ -1,9 +1,9 @@
 import moment from "moment";
 import { AiFillEye } from "react-icons/ai";
 import { Link, useLocation } from "react-router-dom";
+import { convertToTitleCase } from "../../../../utilities/helperUtils";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
-import { convertToTitleCase } from "../../../../utilities/helperUtils";
 
 const FailedPaymentsTable = ({
   allFailedPaymentsData,
@@ -118,6 +118,7 @@ const FailedPaymentsTable = ({
       },
     },
   ];
+
   return (
     <div className="table-container">
       <CustomTable
