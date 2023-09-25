@@ -2,7 +2,7 @@ import React, { Fragment, useRef, useState } from "react";
 import PageTitle from "../../../admin/Components/SharedLayouts/PageTitle";
 import TableSearchBar from "../../../admin/Components/Common/TableComponents/TableSearchBar";
 import * as yup from "yup";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import useUrlPagination from "../../../hooks/useUrlPagination";
@@ -12,10 +12,9 @@ import { policyMethods, refundPolicies } from "./refundPolicies";
 import { PolicyTypeTable } from "./PolicyTypeTable";
 
 import { RefundPolicyTable } from "./RefundPolicyTable";
-import { policyTypes } from "./policyTypes";
 
 export const RefundPolicy = () => {
-  const [refundPolicyId, setRefundPolicyId] = useState("");
+  const [refundPolicy, setRefundPolicy] = useState({});
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -24,31 +23,37 @@ export const RefundPolicy = () => {
 
   const [policies, setPolicies] = useState(refundPolicies);
   const [refundPolicyMethods, setRefundPolicyMethods] = useState(policyMethods);
-  /*const {
-      data: allRefundPolicies,
-      isLoading: allRefundPoliciesLoading,
-      refetch: refetch,
-    } = useQuery(
-      [
-        `/api/RefundPolicy/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
-      ],
-  
-      {
-        onSuccess: ({ data = {} }) => {
-          rollbackPageByRecords(data?.totalRecords);
-        },
+  const {
+    data: allRefundPolicies,
+    isLoading: allRefundPoliciesLoading,
+    refetch: refetch,
+  } = useQuery(
+    [`http://localhost:8081/api/v1/refundPolicies?page=${page}&size=${size}`],
+
+    {
+      onSuccess: ({ data = {} }) => {
+        console.log(data);
+        rollbackPageByRecords(data?.totalRecords);
       },
-    );*/
+    },
+  );
+  console.log(allRefundPolicies);
+
+  const { data: policyTypes } = useQuery([
+    "http://localhost:8081/api/v1/refundPolicies/policyTypes",
+  ]);
 
   //company create schema
   const refundPolicy_scheme = yup
     .object({
       name: yup.string().trim().required("Policy Name is required"),
+      description: yup.string().trim(),
       policyMethods: yup
         .array()
         .of(
           yup.object().shape({
-            policyType: yup.string().trim().required("Policy Type is required"),
+            policyDetailsId: yup.number(),
+            policyTypeId: yup.number().required("Policy Type is required"),
             percentage: yup
               .number()
               .default(10)
@@ -81,20 +86,25 @@ export const RefundPolicy = () => {
 
   const setFormValues = (data) => {
     setFocus("name");
+    setValue("id", data?.id);
     setValue("name", data?.name);
+    setValue("description", data?.description);
     setValue("policyMethods", data?.policyMethods);
   };
   // // company create mutation
-  const { mutate: refundPolicyAddMutate, isLoading: refundPolicyLoading } =
+  const { mutate: refundPolicyCreate, isLoading: refundPolicyCreateLoading } =
     useMutation(
       (payload) =>
         mutationToaster(
-          globalAxiosInstance.post("/api/RefundPolicy/Add", payload),
+          globalAxiosInstance.post(
+            "http://localhost:8081/api/v1/refundPolicies",
+            payload,
+          ),
         ),
       {
         onSuccess: () => {
           reset();
-          // refetch();
+          refetch();
         },
       },
     );
@@ -106,14 +116,15 @@ export const RefundPolicy = () => {
   } = useMutation(
     (payload) =>
       mutationToaster(
-        globalAxiosInstance.put("/api/RefundPolicy/Update", payload),
+        globalAxiosInstance.put(
+          "http://localhost:8081/api/v1/refundPolicies",
+          payload,
+        ),
       ),
     {
       onSuccess: () => {
-        // refetch();
+        refetch();
         reset();
-        setRefundPolicyId("");
-        setSingleRefundPolicy("");
       },
     },
   );
@@ -139,77 +150,31 @@ export const RefundPolicy = () => {
 
   const onSubmit = (data) => {
     clearErrors();
+    console.log(data);
     // console.log(data);
     // console.log(data);
-    if (!refundPolicyId) {
-      console.log(data);
-      const updatedPolicyMethods = [
-        ...refundPolicyMethods,
-        data?.policyMethods,
-      ];
-      setRefundPolicyMethods(updatedPolicyMethods);
-      let size = data?.policyMethods.length;
-      const updatedPolicies = [
-        ...policies,
-        {
-          id: policies.length + 1,
-          name: data?.name,
-          policyMethods: data?.policyMethods,
-        },
-      ];
-      console.log(updatedPolicies);
-      setPolicies(updatedPolicies);
+    if (!data?.id) {
+      if (data.policyMethods.length > 0) {
+        refundPolicyCreate(data);
+      }
     } else {
-      const indexToUpdate = policies.findIndex(
-        (policy) => refundPolicyId === policy.id,
-      );
-      console.log(indexToUpdate);
-      policies[indexToUpdate] = {
-        ...refundPolicies[indexToUpdate],
-        ...data,
-      };
-      setPolicies(policies);
+      console.log(data);
+      refundPolicyUpdateMutate(data);
     }
-    setRefundPolicyId("");
-    reset();
   };
 
   // company update handler
   const refundPolicyUpdateHandler = (data) => {
     console.log(data?.id);
-    setRefundPolicyId(data?.id);
-    setSingleRefundPolicy(data);
+    setRefundPolicy(data);
     setFormValues(data);
-    // window.scrollTo({
-    //   behavior: "smooth",
-    //   top: inputFormRef.current?.offsetTop,
-    // });
+
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
 
     // console.log(data);
-  };
-
-  const refundPolicyDeleteHandler = (id) => {
-    if (id) {
-      // deleteConfirmation().then((result) => {
-      //   if (result.isConfirmed) {
-      //     setRefundPolicyId(id);
-      //     refundPolicyDeleteMutate();
-      //   }
-      // });
-      /*const indexToDelete = refundPolicies.findIndex(
-        (policy) => policy.id === id,
-      );
-      if (indexToDelete !== -1) {
-        refundPolicies.splice(indexToDelete, 1);
-      }
-      const updatedData = refundPolicies.filter((policy) => policy.id !== id);
-      setPolicies(updatedData);*/
-    }
-  };
-
-  const singleUpdate = (data) => {
-    clearErrors();
-    refundPolicyUpdateHandler(data);
   };
 
   return (
@@ -225,7 +190,7 @@ export const RefundPolicy = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {refundPolicyId ? "Update" : "Add"} Refund Policy
+                {refundPolicy ? "Update" : "Add"} Refund Policy
               </h4>
             </div>
             <div className="card-body">
@@ -259,6 +224,30 @@ export const RefundPolicy = () => {
                           )}
                         </div>
                       </div>
+                      <div className="form-group mb-3 row">
+                        <div className="col-lg-6">
+                          <label
+                            className="col-lg-4 col-form-label"
+                            htmlFor="val-description"
+                          >
+                            Description
+                            <span className="text-danger">&nbsp;*</span>
+                          </label>
+                          <textarea
+                            className="form-txtarea form-control"
+                            id="val-description"
+                            name="val-description"
+                            rows="6"
+                            placeholder="Enter description"
+                            {...register("description")}
+                          ></textarea>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.description?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
                       <div>
                         <PolicyTypeTable
                           register={register}
@@ -267,17 +256,18 @@ export const RefundPolicy = () => {
                           policyTypes={policyTypes}
                           watch={watch}
                           setValue={setValue}
+                          reset={reset}
                         />
                       </div>
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!refundPolicyId ? (
+                          {!refundPolicy.id ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={refundPolicyLoading}
+                              disabled={refundPolicyCreateLoading}
                             >
-                              {refundPolicyLoading ? `Saving...` : "Save"}
+                              {refundPolicyCreateLoading ? `Saving...` : "Save"}
                             </button>
                           ) : (
                             <button
@@ -290,11 +280,11 @@ export const RefundPolicy = () => {
                                 : "Update"}
                             </button>
                           )}
-                          {refundPolicyId && (
+                          {refundPolicy.id && (
                             <button
                               type="button"
                               onClick={() => {
-                                singleUpdate(singleRefundPolicy);
+                                setFormValues(refundPolicy);
                               }}
                               className="btn btn-info"
                             >
@@ -305,11 +295,11 @@ export const RefundPolicy = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setRefundPolicyId("");
+                              setRefundPolicy({});
                             }}
                             className="btn btn-danger"
                           >
-                            {refundPolicyId ? "Cancel" : "Reset"}
+                            {refundPolicy ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
@@ -323,21 +313,19 @@ export const RefundPolicy = () => {
         <div className="col-md-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Companies List</h4>
+              <h4 className="card-title">Refund Policies List</h4>
               <TableSearchBar />
             </div>
             <div className="card-body">
               <RefundPolicyTable
-                allRefundPolicies={policies}
-                allRefundPoliciesLoading={true}
-                page={1}
-                setPage={page}
-                size={10}
-                setSize={size}
+                allRefundPolicies={allRefundPolicies}
+                page={page}
+                setPage={setPage}
+                size={size}
+                setSize={setSize}
                 refundPolicyUpdateHandler={refundPolicyUpdateHandler}
-                refundPolicyDeleteHandler={refundPolicyDeleteHandler}
                 reset={reset}
-                setRefundPolicyId={refundPolicyId}
+                refetch={refetch}
               />
             </div>
           </div>

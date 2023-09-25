@@ -10,6 +10,7 @@ export const PolicyTypeTable = ({
   watch,
   setValue,
   policyTypes,
+  reset
 }) => {
   const { fields, append, remove } = useFieldArray({
     control,

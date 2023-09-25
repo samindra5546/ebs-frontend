@@ -18,6 +18,7 @@ export const PolicyTypeTableRows = ({
   const [daysFieldDisabled, setDaysFieldDisabled] = useState(true);
   const [policySelected, setPolicySelected] = useState();
 
+
   const handlePolicyTypeChange = (event, index) => {
     let indexInteger = Number(index);
     console.log("event: " + event.target.value);
@@ -43,7 +44,7 @@ export const PolicyTypeTableRows = ({
       <td>
         <Controller
           control={control}
-          name={`policyMethods.${index}.policyType`}
+          name={`policyMethods.${index}.policyTypeId`}
           render={({ field, fieldState: { error } }) => (
             <>
               <select
@@ -52,15 +53,15 @@ export const PolicyTypeTableRows = ({
                   error?.policyMethods?.message ? "border-danger" : ""
                 }`}
                 id="val-policy-type-id"
-                name={`policyMethods.${index}.id`}
+                name={`policyMethods.${index}.policyTypeId`}
                 onChange={(event) => handlePolicyTypeChange(event, index)}
-                {...register(`policyMethods.${index}.policyType`)}
+                {...register(`policyMethods.${index}.policyTypeId`)}
               >
-                <option value={""} hidden>
+                <option value={0} hidden>
                   Select one
                 </option>
                 {policyTypes?.map(({ id, name }) => (
-                  <option value={name} key={id}>
+                  <option value={id} key={id}>
                     {name}
                   </option>
                 ))}

@@ -15,49 +15,43 @@ export const RefundPolicyTable = ({
   page,
   size,
   refundPolicyUpdateHandler,
-  refundPolicyDeleteHandler,
-  allRefundPoliciesLoading,
-  // refetch,
-  reset,
-  setRefundPolicyId: setRefundPolicyIdFromParent,
+  refetch,
+  reset
 }) => {
-  // const [refundPolicyId, setRefundPolicyId] = useState(0);
-  const [refundPolicyDeleteLoading, setRefundPolicyDeleteLoading] =
-    useState(false);
+  const [refundPolicyId, setRefundPolicyId] = useState("");
+
 
   // Refund Policy Delete mutation
-  // const {
-  //   mutate: refundPolicyDeleteMutate,
-  //   isLoading: refundPolicyDeleteLoading,
-  // } = useMutation(
-  //   () =>
-  //     globalAxiosInstance.delete(`/api/RefundPolicy/Delete/${refundPolicyId}`),
-  //   {
-  //     enabled: !!refundPolicyId,
-  //     onSuccess: (response) => {
-  //       Swal.fire("Deleted!", `${response.data.message}`, "success");
-  //       refetch();
-  //       reset();
-  //       setRefundPolicyIdFromParent("");
-  //     },
-  //     onError: handleOnErrorValidationMessage,
-  //   },
-  // );
+  const {
+    mutate: refundPolicyDeleteMutate,
+    isLoading: refundPolicyDeleteLoading,
+  } = useMutation(
+    () =>
+      globalAxiosInstance.delete(`http://localhost:8081/api/v1/refundPolicies/delete/${refundPolicyId}`),
+    {
+      enabled: !!refundPolicyId,
+      onSuccess: (response) => {
+        Swal.fire("Deleted!", `${response.data.message}`, "success");
+        refetch();
+        reset();
+        setRefundPolicyIdFromParent("");
+      },
+      onError: handleOnErrorValidationMessage,
+    },
+  );
 
-  // const refundPolicyDeleteHandler = (id) => {
-  //   if (id) {
-  //     // deleteConfirmation().then((result) => {
-  //     //   if (result.isConfirmed) {
-  //     //     setRefundPolicyId(id);
-  //     //     refundPolicyDeleteMutate();
-  //     //   }
-  //     // });
-  //     setRefundPolicyId(id);
-  //     console.log(allRefundPolicies[id]);
-  //     delete allRefundPolicies[refundPolicyId];
-  //     setRefundPolicies(allRefundPolicies);
-  //   }
-  // };
+  console.log(allRefundPolicies);
+  const refundPolicyDeleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setRefundPolicyId(id);
+          refundPolicyDeleteMutate();
+        }
+      });
+
+    }
+  };
 
   return (
     <>
@@ -71,10 +65,10 @@ export const RefundPolicyTable = ({
               Refund Policy Name
             </th>
             <th scope="col" className="w-25">
-              Refund Policy Type
+              Description
             </th>
             <th scope="col" className="w-25">
-              Refund Percentage
+              Refund Policy Type & Percentage
             </th>
             <th scope="col" className="w-25">
               Prior Days
@@ -91,11 +85,11 @@ export const RefundPolicyTable = ({
           </tr>
         </thead>
         <tbody>
-          {!allRefundPolicies?.length ? (
+          {!allRefundPolicies?.content ? (
             <TableEmptyMessage />
           ) : (
-            allRefundPolicies?.map((item, index) => {
-              const { id, name, policyMethods } = item;
+            allRefundPolicies?.content?.map((item, index) => {
+              const { id, name, description, policyMethods } = item;
               // console.log(item);
               return (
                 <tr key={index}>
@@ -103,33 +97,24 @@ export const RefundPolicyTable = ({
                     {(page - 1) * size + (index + 1)}
                   </th>
                   <td>{name}</td>
+                  <td>{description}</td>
                   <td>
-                    {policyMethods.map((policyType, idx) => (
+                    {policyMethods.map((policyMethod, idx) => (
                       <span
                         className="badge badge-pill badge-primary m-1"
                         key={idx + 1}
                       >
-                        {policyType?.policyType}
+                        {policyMethod?.policyTypeName}: {policyMethod?.percentage}%
                       </span>
                     ))}
                   </td>
                   <td>
-                    {policyMethods.map((policyType, idx) => (
+                    {policyMethods.map((policyMethod, idx) => (
                       <span
                         className="badge badge-pill badge-primary m-1"
                         key={idx + 1}
                       >
-                        {policyType?.percentage}
-                      </span>
-                    ))}
-                  </td>
-                  <td>
-                    {policyMethods.map((policyType, idx) => (
-                      <span
-                        className="badge badge-pill badge-primary m-1"
-                        key={idx + 1}
-                      >
-                        {policyType?.priorDays}
+                        {policyMethod?.priorDays}
                       </span>
                     ))}
                   </td>
@@ -151,28 +136,21 @@ export const RefundPolicyTable = ({
                       >
                         <i className="fas fa-pencil-alt"></i>
                       </button>
-                      <button
-                        className="btn btn-danger shadow btn-xs sharp"
-                        onClick={() => {
-                          refundPolicyDeleteHandler(id);
-                        }}
-                      >
-                        <i className="fa fa-trash"></i>
-                      </button>
-                      {/*{Boolean(*/}
-                      {/*  refundPolicyDeleteLoading && refundPolicyId === id,*/}
-                      {/*) ? (*/}
-                      {/*  <Loader roleDeleteLoading />*/}
-                      {/*) : (*/}
-                      {/*  <button*/}
-                      {/*    className="btn btn-danger shadow btn-xs sharp"*/}
-                      {/*    onClick={() => {*/}
-                      {/*      refundPolicyDeleteHandler(id);*/}
-                      {/*    }}*/}
-                      {/*  >*/}
-                      {/*    <i className="fa fa-trash"></i>*/}
-                      {/*  </button>*/}
-                      {/*)}*/}
+
+                      {Boolean(
+                        refundPolicyDeleteLoading && refundPolicyId === id,
+                      ) ? (
+                        <Loader roleDeleteLoading />
+                      ) : (
+                        <button
+                          className="btn btn-danger shadow btn-xs sharp"
+                          onClick={() => {
+                            refundPolicyDeleteHandler(id);
+                          }}
+                        >
+                          <i className="fa fa-trash"></i>
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -182,10 +160,10 @@ export const RefundPolicyTable = ({
         </tbody>
       </Table>
 
-      {/*<TablePagination*/}
-      {/*  totalPages={allRefundPolicies?.data?.totalPages}*/}
-      {/*  totalRecords={allRefundPolicies?.data?.totalRecords}*/}
-      {/*/>*/}
+      <TablePagination
+        totalPages={allRefundPolicies?.totalPages}
+        totalRecords={allRefundPolicies?.totalElements}
+      />
     </>
   );
 };
