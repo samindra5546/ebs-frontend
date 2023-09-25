@@ -25,7 +25,7 @@ const ChildPolicyTable = ({
 	// service Delete mutation
 	const { mutate: cpDeleteMutate, isLoading: cpDeleteLoading } =
 		useMutation(
-			() => tourAxiosInstance.delete(`http://localhost:8081/api/v1/childPolicy/delete/${childPolicyId}`),
+			() => tourAxiosInstance.delete(`http://localhost:8081/api/v1/childPolicies/delete/${childPolicyId}`),
 			{
 				enabled: !!childPolicyId,
 				onSuccess: (response) => {

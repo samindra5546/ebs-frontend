@@ -24,7 +24,7 @@ const ChildPolicy = () => {
 		refetch,
 	} = useQuery(
 		[
-			`http://localhost:8081/api/v1/childPolicy?page=${page}&size=${size}&search=${searchParam}`,
+			`http://localhost:8081/api/v1/childPolicies?page=${page}&size=${size}&search=${searchParam}`,
 		],
 
 		{
@@ -35,7 +35,7 @@ const ChildPolicy = () => {
 	);
 
 	const { data: { data: policyTypes = [] } = {} } = useQuery(
-		[`http://localhost:8081/api/v1/childPolicy/policyTypes`],
+		[`http://localhost:8081/api/v1/childPolicies/policyTypes`],
 
 		{
 			cacheTime: 0,
@@ -79,16 +79,13 @@ const ChildPolicy = () => {
 				.min(0, "Fee percentage cannot be negative")
 				.max(100, "Fee percentage cannot exceed 100%"),
 			isActive: yup
-				.boolean(),
-			isDeleted: yup
 				.boolean()
-				.default(false)
 		})
 		.required();
 
 	const { mutate: cpAddMutate, isLoading: cpLoading } = useMutation(
 		(payload) =>
-			mutationToaster(tourAxiosInstance.post("http://localhost:8081/api/v1/childPolicy/create", payload)),
+			mutationToaster(tourAxiosInstance.post("http://localhost:8081/api/v1/childPolicies/create", payload)),
 		{
 			onSuccess: () => {
 				reset();
@@ -101,7 +98,7 @@ const ChildPolicy = () => {
 		useMutation(
 			(payload) =>
 				mutationToaster(
-					tourAxiosInstance.put(`http://localhost:8081/api/v1/childPolicy/update/${childPolicyId}`, payload),
+					tourAxiosInstance.put(`http://localhost:8081/api/v1/childPolicies/update/${childPolicyId}`, payload),
 				),
 			{
 				onSuccess: () => {
@@ -330,6 +327,7 @@ const ChildPolicy = () => {
 												<div className="col-lg-6">
 													<div className="form-check form-switch">
 														<input
+															defaultChecked
 															id="isActive"
 															className="form-check-input"
 															role="switch"
@@ -375,7 +373,7 @@ const ChildPolicy = () => {
 															type="button"
 															className="btn btn-info"
 															onClick={() => {
-																singleUpdate({});
+																singleUpdate(singleChildPolicy);
 															}}
 														>
 															Reset
