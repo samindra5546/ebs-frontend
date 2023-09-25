@@ -1,11 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
 import MultiSelectController from "./TripDetailsInputs/MultiSelectController";
 import MultiSelectControllerWithFlag from "./TripDetailsInputs/MultiSelectControllerWithFlag";
 
 const TripDetailsInputs = ({
   control = {},
-  setValue = console.log,
   isFieldActive = () => false,
   toggleActiveField = () => {},
   defaultFlagType = "None",
@@ -154,6 +152,7 @@ const TripDetailsInputs = ({
           <MultiSelectControllerWithFlag
             control={control}
             flagFieldName="airlineFlag"
+            defaultFlagFieldValue="None"
             listFieldName="airlines"
             defaultFlagType={defaultFlagType}
             listOptions={airlinesOptions}
