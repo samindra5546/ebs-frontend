@@ -18,8 +18,6 @@ const TicketImportByPNR = ({
   const [searchBody, setSearchBody] = useState({});
   const navigate = useNavigate();
 
-  console.log(actionType);
-
   const { data: { data: ticketInfo = {} } = {}, isLoading: ticketInfoLoading } =
     useQuery(
       [
@@ -294,15 +292,17 @@ const TicketImportByPNR = ({
                       className="border-bottom"
                       key={passenger?.bookingPassengerId}
                     >
-                      <td>{passenger?.name}</td>
-                      <td className="text-center">{passenger?.type}</td>
+                      <td>{passenger?.passengerName}</td>
+                      <td className="text-center">
+                        {passenger?.passengerType}
+                      </td>
                       <td className="text-center">{passenger?.phone}</td>
                       <td className="text-center">{passenger?.email}</td>
                       <td className="text-center">
-                        {passenger?.eTicketNumber}
+                        {passenger?.eTicketNumber || "N/A"}
                       </td>
                       <td className="text-center">
-                        {passenger?.ticketIssueDate}
+                        {passenger?.ticketIssueDate || "N/A"}
                       </td>
                     </tr>
                   ))}
