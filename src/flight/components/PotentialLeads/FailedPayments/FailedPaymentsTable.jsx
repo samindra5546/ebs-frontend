@@ -1,8 +1,10 @@
 import moment from "moment";
 import { AiFillEye } from "react-icons/ai";
 import { Link, useLocation } from "react-router-dom";
+import { convertToTitleCase } from "../../../../utilities/helperUtils";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
 
 const FailedPaymentsTable = ({
   allFailedPaymentsData,
@@ -48,11 +50,26 @@ const FailedPaymentsTable = ({
     },
     {
       field: "route",
+      renderCell: ({ value }) => {
+        return value?.split(",")?.map((route, idx) => {
+          return (
+            <p key={idx} className="m-0">
+              {route}
+            </p>
+          );
+        });
+      },
     },
     {
       field: "flightDate",
       renderCell: ({ value }) => {
-        return value ? moment(value).format("DD MMM, YYYY - hh:mm a") : null;
+        return value?.split(",")?.map((date, idx) => {
+          return (
+            <p key={idx} className="m-0">
+              {prettyDateTime(date, true)}
+            </p>
+          );
+        });
       },
     },
     {
@@ -79,21 +96,27 @@ const FailedPaymentsTable = ({
     },
     {
       field: "customerStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "bookingStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "paymentStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "ticketStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "refundStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "reissueStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "action",
@@ -111,6 +134,7 @@ const FailedPaymentsTable = ({
       },
     },
   ];
+
   return (
     <div className="table-container">
       <CustomTable

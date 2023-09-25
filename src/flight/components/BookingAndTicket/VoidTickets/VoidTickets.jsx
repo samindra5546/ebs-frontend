@@ -9,6 +9,8 @@ import TablePagination from "../../Common/TableComponents/TablePagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError } from "../../SharedLayouts/Toaster";
+import { convertToTitleCase } from "../../../../utilities/helperUtils";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
 
 const VoidTickets = () => {
   const { page, size, searchParam } = useUrlPagination();
@@ -56,10 +58,10 @@ const VoidTickets = () => {
     {
       field: "route",
       renderCell: ({ value }) => {
-        return value?.split(",")?.map((r, i) => {
+        return value?.split(",")?.map((route, idx) => {
           return (
-            <p key={i} className="m-0">
-              {r}
+            <p key={idx} className="m-0">
+              {route}
             </p>
           );
         });
@@ -68,10 +70,10 @@ const VoidTickets = () => {
     {
       field: "flightDate",
       renderCell: ({ value }) => {
-        return value?.split(",")?.map((r, i) => {
+        return value?.split(",")?.map((date, idx) => {
           return (
-            <p key={i} className="m-0">
-              {r}
+            <p key={idx} className="m-0">
+              {prettyDateTime(date, true)}
             </p>
           );
         });
@@ -100,21 +102,27 @@ const VoidTickets = () => {
     },
     {
       field: "customerStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "bookingStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "paymentStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "ticketStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "refundStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "reissueStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "voidedBy",

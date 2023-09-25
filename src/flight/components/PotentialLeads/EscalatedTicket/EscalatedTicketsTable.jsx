@@ -1,9 +1,13 @@
 import React from "react";
 import { AiFillEye } from "react-icons/ai";
 import { Link, useLocation } from "react-router-dom";
-import { dateTimeFormatter } from "../../../../utilities/dateFormatter";
+import {
+  dateTimeFormatter,
+  prettyDateTime,
+} from "../../../../utilities/dateFormatter";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
+import { convertToTitleCase } from "../../../../utilities/helperUtils";
 
 const EscalatedTicketsTable = ({
   allFailedBookingData,
@@ -67,13 +71,28 @@ const EscalatedTicketsTable = ({
     },
     {
       field: "route",
-      headerName: "Route",
+      renderCell: ({ value }) => {
+        return value?.split(",")?.map((route, idx) => {
+          return (
+            <p key={idx} className="m-0">
+              {route}
+            </p>
+          );
+        });
+      },
     },
     {
       field: "flightDate",
-      headerName: "Flight Date",
+      renderCell: ({ value }) => {
+        return value?.split(",")?.map((date, idx) => {
+          return (
+            <p key={idx} className="m-0">
+              {prettyDateTime(date, true)}
+            </p>
+          );
+        });
+      },
     },
-
     {
       field: "pax",
       headerName: "Pax",
@@ -99,21 +118,27 @@ const EscalatedTicketsTable = ({
     },
     {
       field: "customerStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "bookingStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "paymentStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "ticketStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "refundStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "reissueStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "actions",

@@ -1,7 +1,11 @@
 import React from "react";
 import { AiFillEye } from "react-icons/ai";
 import { Link, useLocation } from "react-router-dom";
-import { dateTimeFormatter } from "../../../../utilities/dateFormatter";
+import {
+  dateTimeFormatter,
+  prettyDateTime,
+} from "../../../../utilities/dateFormatter";
+import { convertToTitleCase } from "../../../../utilities/helperUtils";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
 
@@ -48,11 +52,28 @@ const ManuallyIssuedTicketsTable = ({
     },
     {
       field: "route",
+      renderCell: ({ value }) => {
+        return value?.split(",")?.map((route, idx) => {
+          return (
+            <p key={idx} className="m-0">
+              {route}
+            </p>
+          );
+        });
+      },
     },
     {
       field: "flightDate",
+      renderCell: ({ value }) => {
+        return value?.split(",")?.map((date, idx) => {
+          return (
+            <p key={idx} className="m-0">
+              {prettyDateTime(date, true)}
+            </p>
+          );
+        });
+      },
     },
-
     {
       field: "pax",
     },
@@ -67,21 +88,27 @@ const ManuallyIssuedTicketsTable = ({
     },
     {
       field: "customerStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "bookingStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "paymentStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "ticketStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "refundStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "reissueStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "actions",
