@@ -1,0 +1,136 @@
+const ApiPrefix = 'api'
+
+export const API = {
+  // Financial Year
+  GetAllFiscalYear: `${ApiPrefix}/FinancialYear/GetAll?`, // get
+  AddFiscalYear: `${ApiPrefix}/FinancialYear/Add`, // post
+  UpdateFiscalYear: `${ApiPrefix}/FinancialYear/Update`, // update
+  GetSingleFiscalYear: `${ApiPrefix}/FinancialYear/Get/`, // get single
+  fiscaldropdownyear: `${ApiPrefix}/FinancialYear/DropdownForFinancialYears`, // get
+  DeleteFiscalYear: `${ApiPrefix}/FinancialYear/Delete`, // delete
+  IsActive: `${ApiPrefix}/FinancialYear/CanActiveFinancialYear`, // get
+  GlCode: `${ApiPrefix}/ChartofAccount/GetByGLCode`, //get
+  GetLastYear: `${ApiPrefix}/FinancialYear/GetLastFinancialYear`, // get
+
+  //weekend api
+  AddWeekend: `${ApiPrefix}/WeekEnd/Add`, //add
+  getallWeekend: `${ApiPrefix}/WeekEnd/GetAll?`, //getall
+  getupdateWeekend: `${ApiPrefix}/WeekEnd/Update`, //update
+  getupDeleteWeekend: `${ApiPrefix}/WeekEnd/Delete`, //delete
+  getByIdeWeekend: `${ApiPrefix}/WeekEnd/Get`, //Get By Id
+
+  //branch api
+  getupDeleteWeekend: `${ApiPrefix}/Branch/Delete`, //delete
+  getDeleteBranch: `${ApiPrefix}/Branch/Delete`, //delete
+
+  //GL setup API
+  GetDropdownForAccTypes: `${ApiPrefix}/ChartOfParentAccount/DropdownForAccTypes`, // get
+  GetSetupDateOfParentGL: `${ApiPrefix}/ValidTransactionDate/GetValidTransactionDate`, // get
+  GetAllChartOfParentAccount: `${ApiPrefix}/ChartOfParentAccount/GetAll`, // get
+  GetChartOfParentAccountTree: `${ApiPrefix}/ChartOfParentAccount/GetChartOfParentAccountTree`, // get
+  GetParentGlById: `${ApiPrefix}/ChartOfParentAccount/Get`, // get
+  ChartOfParentAccountGetByGLCodeAndTypeId: `${ApiPrefix}/ChartOfParentAccount/GetByGLCodeAndTypeId`, // get
+  AddChartOfParentAccount: `${ApiPrefix}/ChartOfParentAccount/Add`,
+  DeleteChartOfParentAccount: `${ApiPrefix}/ChartOfParentAccount/Delete`,
+  UpdateChartOfParentAccount: `${ApiPrefix}/ChartOfParentAccount/Update`,
+
+  //Sub GL API
+  GetDropdownForCFSParentDetails: `${ApiPrefix}/CFSParentDetails/GetDropdownForCFSParentDetails`,
+  GetActualSubGLCode: `${ApiPrefix}/ChartofAccount/GetActualSubGLCode/`,
+  AddChartofAccount: `${ApiPrefix}/ChartofAccount/Add`,
+  GetAllChartofAccount: `${ApiPrefix}/ChartofAccount/GetAll`, // get
+  DeleteChartofAccount: `${ApiPrefix}/ChartofAccount/Delete`,
+  GetChartOfAccountById: `${ApiPrefix}/ChartofAccount/Get`, // get
+  UpdateChartOfAccount: `${ApiPrefix}/ChartofAccount/Update`,
+
+  getDeleteBranch: `${ApiPrefix}/Branch/Delete`, //delete
+
+  // Holiday Setup API
+  GetAllHolidayYear: `${ApiPrefix}/YearlyHoliday/GetAll?`, // get
+  GetSingleHolidayYear: `${ApiPrefix}/YearlyHoliday/Get/`, // get by id
+  UpdateHolidayYear: `${ApiPrefix}/YearlyHoliday/Update`, // put
+  AddHolidayYear: `${ApiPrefix}/YearlyHoliday/Add`, // put
+  DeleteHolidayYear: `${ApiPrefix}/YearlyHoliday/Delete`, // delete
+  getupdateWeekend: `${ApiPrefix}/WeekEnd/Update`, // put
+  getupDeleteWeekend: `${ApiPrefix}/WeekEnd/Delete`, // delete
+  GetHolidayYearById: `${ApiPrefix}/YearlyHoliday/GetByFinancialYearId/`, // get by id
+
+  //Currency setup Api
+  AddCurrency: `${ApiPrefix}/CurrencyInformation/Add`,
+  getallCurrency: `${ApiPrefix}/CurrencyInformation/GetAll?`,
+  getupdateCurrency: `${ApiPrefix}/CurrencyInformation/Update`, //update
+  getDeleteCurrency: `${ApiPrefix}/CurrencyInformation/Delete`, //delete
+  basecurrency: `${ApiPrefix}/CurrencyInformation/CanCovertToBaseCurrency`,
+
+  //Currency Rate Api
+  AddCurrencyRate: `${ApiPrefix}/CurrencyRateRateInformation/Add`,
+  currencydropdownyear: `${ApiPrefix}/CurrencyInformation/GetDropdownForCurrency`, // get  dropdown
+  getallCurrencyRate: `${ApiPrefix}/CurrencyRateRateInformation/GetAll?`, //get all
+  validDateCurrencyRate: `${ApiPrefix}/ValidTransactionDate/GetValidTransactionDate`,
+  // getupdateCurrencyRate: `${ApiPrefix}/CurrencyRateRateInformation/Update`, //update
+
+  //GL setup API
+  GetBranchesByCompanyId: `${ApiPrefix}/Branch/DropdownForBranchesByCompanyId`,
+  GetValidTransactionDate: `${ApiPrefix}/ValidTransactionDate/GetValidTransactionDate`,
+  GetByGLCodeForGLMapping: `${ApiPrefix}/ChartofAccount/GetByGLCodeForGLMapping`, // get
+  GetDropdownForAccTypes: `${ApiPrefix}/ChartOfParentAccount/DropdownForAccTypes`, // get
+  ChartOfParentAccountGetByGLCodeAndTypeId: `${ApiPrefix}/ChartOfParentAccount/GetByGLCodeAndTypeId`, // get
+  AddChartOfParentAccount: `${ApiPrefix}/ChartOfParentAccount/Add`,
+  AddGlCodeMapping: `${ApiPrefix}/ChartofAccount/GLCodeMappingAdd`,
+  getDeleteBranch: `${ApiPrefix}/Branch/Delete`, //delete
+
+  //policy add api
+  AddPolicy: `${ApiPrefix}/PolicyRule/Add`,
+  getallbarnchwisePolicy: `${ApiPrefix}/PolicyRule/GetAll?`,
+  getPolicyId: `${ApiPrefix}/PolicyRule/Get`, //update
+  getDeletePolicy: `${ApiPrefix}/PolicyRule/Delete`, //delete
+  Branchdropdownyear: `${ApiPrefix}/Branch/DropdownForBranchesByCompanyId`, // get
+  getupdatePolicy: `${ApiPrefix}/PolicyRule/Update`, //update
+  policyDropdown: `${ApiPrefix}/PolicyRule/DropdownForPolicyRule`,
+
+  //chart of accounting tree list
+  GetChartOfAccountTree: `${ApiPrefix}/ChartofAccount/GetChartOfAccountTree`,
+  GetChartOfAccountForSearching: `${ApiPrefix}/ChartofAccount/ChartOfAccountForSearching`,
+
+  //ADD CashFlow Parent Details
+  AddCashFlowParentDetails: `${ApiPrefix}/CFSParentDetails/Add`,
+  UpdateCashFlowParentDetails: `${ApiPrefix}/CFSParentDetails/Update`,
+  GetAllCSFParentDetails: `${ApiPrefix}/CFSParentDetails/GetAll?`,
+  GetOneCFSParentDetail: `${ApiPrefix}/CFSParentDetails/Get`,
+  DeleteOneCFSParentDetail: `${ApiPrefix}/CFSParentDetails/Delete`,
+
+  // Transaction
+  AddTransaction: `${ApiPrefix}/Transaction/Add`,
+  GetAllTransaction: `${ApiPrefix}/Transaction/GetAll?`,
+  GetAllReviewTransaction: `${ApiPrefix}/Transaction/GetAllReviewList?`,
+  PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,
+  FinancialDateTransection: `${ApiPrefix}/FinancialYear/GetFinancialYearInfo`,
+  GetPostedList: `${ApiPrefix}/Transaction/GetAllPostedVoucher?`,
+
+  //template of transaction
+  DropDownListAccountingTemplate: `${ApiPrefix}/AccountingTemplate/DropdownForAccTemplate`,
+  GetAccountingTemplateById: `${ApiPrefix}/AccountingTemplate/GetByAccTemplateId?`,
+  GetPrePostingTransactionById: `${ApiPrefix}/PrePostingTransaction/Get`, //update
+  AddAccountingTemplate: `${ApiPrefix}/AccountingTemplate/Add`,
+  UpdateAccountingTemplate: `${ApiPrefix}/AccountingTemplate/Update`,
+
+  // All Export API - POST 
+
+  //branch Export
+  BranchExport: `${ApiPrefix}/Branch/ExportExcel`,
+  //currency Export
+  CurrencyExport: `${ApiPrefix}/CurrencyInformation/ExportExcel`,
+  //CurrencyRate Export
+  CurrencyRateExport: `${ApiPrefix}/CurrencyRateRateInformation/ExportExcel`,
+  //Financial Export
+  FinancialExport: `${ApiPrefix}/FinancialYear/ExportExcel`,
+
+  //Transaction Export
+  AllTransactionExport: `${ApiPrefix}/Transaction/GetAllTransactionExportExcel`,
+  AllReviewExport: `${ApiPrefix}/Transaction/GetAllReviewExportExcel`,
+  PostedVoucherExport: `${ApiPrefix}/Transaction/PostedVoucherExportExcel`,
+  // WeekEnd Export
+  WeekendExport: `${ApiPrefix}/WeekEnd/ExportExcel`,
+  //YearlyHoliday Export 
+  YearlyHolidayExport : `${ApiPrefix}/YearlyHoliday/ExportExcel`,
+}

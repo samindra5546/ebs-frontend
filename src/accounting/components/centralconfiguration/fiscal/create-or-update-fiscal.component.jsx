@@ -1,0 +1,461 @@
+// External Import
+import React, { useState, useEffect, useCallback } from 'react'
+import 'react-datepicker/dist/react-datepicker.css'
+import 'react-date-range/dist/styles.css' // Main style file
+import 'react-date-range/dist/theme/default.css' // Theme CSS file
+import { useForm, Controller } from 'react-hook-form'
+import { yupResolver } from '@hookform/resolvers/yup'
+import DatePicker from 'react-datepicker'
+
+// Internal Import
+import FiscalValidationSchema from '../validation/fiscal-validation-schema'
+import { API } from '../../../api/endpoints'
+import {
+  notifyError,
+  notifySuccess,
+} from '../../../../admin/Components/SharedLayouts/Toaster'
+import usePost from '../../../hooks/use-post.hook'
+import useGET from '../../../hooks/use-get.hook'
+import usePut from '../../../hooks/use-put.hook'
+import { AutoComplete } from '../../common/CommonInputFields'
+import useLazyGet from '../../../hooks/use-lazy-get.hook'
+import formatDate from '../../../utils/formatDate'
+import { BiSearch } from 'react-icons/bi'
+import SearchModal from '../../common/SearchModal'
+
+export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
+  // All Use State ...
+  const [showModal, setShowModal] = useState(false)
+
+  const [isEffective, setIsEffective] = useState(
+    data?.isEffective
+  )
+  console.log("ISEffective ", data?.isEffective); 
+  useEffect(()=>{
+    if(data?.isEffective){
+      setIsEffective(data?.isEffective);
+    }
+  },[data?.isEffective,setIsEffective]);
+
+  // For Date Changes ..
+  const handleFromDateChange = useCallback((date) => {
+    if (date) {
+      const toDateWithOneYear = new Date(date)
+      toDateWithOneYear.setFullYear(date.getFullYear() + 1)
+      toDateWithOneYear.setDate(date.getDate()) // Set the same day
+      toDateWithOneYear.setDate(toDateWithOneYear.getDate() - 1) // Subtract 1 day
+      setValue('toDate', toDateWithOneYear)
+      const StartDate = new Date(date)
+      const formattedFromDate = formatDate(StartDate)
+      const formattedToDate = formatDate(toDateWithOneYear)
+      setValue('name', `${formattedFromDate} to ${formattedToDate}`)
+    } else {
+      setValue('toDate', null)
+      setValue('name', null)
+    }
+  }, [])
+
+  // Get Status
+  const { data: isStatus, isLoading, isError } = useGET(API.IsActive)
+
+  // For Status Checkbox Selection
+  const handleCheckboxChange = useCallback(
+    (e) => {
+      const isChecked = e.target.checked
+      if (isError) {
+        console.error('Error calling API:', isError)
+        return
+      }
+
+      if (isStatus === false && isChecked) {
+        notifyError('Active Status limit exceeded')
+        return // Stop further processing if error notification is shown.
+      }
+
+      setIsEffective(isChecked)
+    },
+    [isError, isStatus]
+  )
+
+  // Close Modal ...
+  const handleCloseModal = () => {
+    setShowModal(false)
+  }
+
+  // Initial form values
+  const formInitialValues = {
+    retainedEarningGlcode: data?.retainedEarningGlcode || '',
+    isEffective: data?.isEffective || false,
+    name: data?.name || '',
+    fromDate: data ? new Date(data.fromDate) : null,
+    toDate: data ? new Date(data.toDate) : null,
+    retainedEarningGlcodeName: data ? data?.retainedEarningGlcodeName : null,
+  }
+
+  // here use React.Hook.UseForm  *************
+  const {
+    handleSubmit,
+    reset,
+    control,
+    setValue,
+    watch,
+    setFocus,
+    formState: { errors },
+  } = useForm({
+    resolver: id ? null : yupResolver(FiscalValidationSchema),
+    values: formInitialValues,
+  })
+  // API.GetLastYear
+  const {
+    data: lastYearData,
+    isLoading: lastYearLoading,
+    isError: lastYearError,
+    refetch: GetLastYearRefetch,
+  } = useGET(API.GetLastYear)
+  
+  useEffect(() => {
+    if (lastYearData) {
+      const lastYearToDate = new Date(lastYearData?.data?.toDate)
+      lastYearToDate.setDate(lastYearToDate.getDate() + 1)
+
+      // Calculate the new toDate based on lastYearToDate + 1 year
+      const newToDate = new Date(lastYearToDate)
+      newToDate.setFullYear(newToDate.getFullYear() + 1)
+      newToDate.setDate(newToDate.getDate())
+      newToDate.setDate(newToDate.getDate() - 1)
+
+      setValue('fromDate', lastYearToDate)
+      setValue('toDate', newToDate)
+      const formattedFromDate = formatDate(lastYearToDate)
+      const formattedToDate = formatDate(newToDate)
+      setValue('name', `${formattedFromDate} to ${formattedToDate}`)
+      setValue(
+        'retainedEarningGlcode',
+        lastYearData?.data?.retainedEarningGlcode
+      )
+      setValue(
+        'retainedEarningGlcodeName',
+        lastYearData?.data?.retainedEarningGlcodeName
+      )
+      if(!data){
+        setIsEffective(lastYearData?.data?.isEffective)
+      }
+       
+    }
+  }, [lastYearData, setValue, handleFromDateChange])
+
+  const handleAutoCompleteChange = (selectedOption, selectedValue) => {
+    const selectedGLName = selectedOption ? selectedOption['accName'] : ''
+    setValue('retainedEarningGlcodeName', selectedGLName) // Set the value of the input field
+  }
+
+  // Set Form Values Effect
+  useEffect(() => {
+    if (id === true) {
+      Object.keys(formInitialValues).forEach((key) => {
+        setValue(key, data[key])
+      })
+    }
+    setFocus('name')
+    window.scrollTo({
+      behavior: 'smooth',
+      top: 75,
+    })
+  }, [id])
+
+  const getItemFromParentGlTable = (item) => {
+    setValue('retainedEarningGlcode', item?.accountNo)
+    setValue('retainedEarningGlcodeName', item?.accName)
+  }
+
+  const handleClear = () => {
+    if (data) {
+      setFormValues(data)
+    } else {
+      setValue('name', '')
+      setIsEffective(false)
+      setValue('retainedEarningGlcodeName', '')
+      setValue('retainedEarningGlcode', '')
+      setFocus('name')
+      setValue('fromDate', '')
+      setValue('toDate', '')
+    }
+  }
+
+  // financial create and update mutation ***************
+  const onSuccess = (message) => {
+    notifySuccess(message)
+    GetLastYearRefetch()
+    refetch()
+    reset()
+    closebtn()
+  }
+
+  // API Endpoints
+  const apiEndpoint = id ? API.UpdateFiscalYear : API.AddFiscalYear
+  const { mutate: submitOrEditFiscalYear, isLoading: financialLoading } = id
+    ? usePut(apiEndpoint, onSuccess)
+    : usePost(apiEndpoint, onSuccess)
+
+  // Handle Form Submit
+  const _handleSubmit = (formData) => {
+    const payload = {
+      fromDate: formatDate(formData.fromDate),
+      toDate: formatDate(formData.toDate),
+      name: formData.name,
+      isEffective: isEffective,
+      retainedEarningGlcode: formData.retainedEarningGlcode,
+      retainedEarningGlcodeName: formData.retainedEarningGlcodeName,
+    }
+
+    if (id === true) {
+      submitOrEditFiscalYear({ id: data?.id, ...payload })
+    } else {
+      submitOrEditFiscalYear(payload)
+    }
+  }
+
+  return (
+    <div className="card-body">
+      <div className="form-validation">
+        <form onSubmit={handleSubmit(_handleSubmit)}>
+          <div className="row ">
+            {/* For Date Range ..... */}
+            <div className="col-xl-6">
+              <div className="form-group mb-3 row">
+                <label className="col-lg-4 col-form-label" htmlFor="fromDate">
+                  Select Start Date
+                  <span className="text-danger">&nbsp;*</span>
+                </label>
+
+                <div className="col-lg-6">
+                  <Controller
+                    control={control}
+                    name="fromDate"
+                    render={({ field: { value, onChange } }) => {
+                      return (
+                        <DatePicker
+                          selected={value && new Date(value)}
+                          onChange={(date) => {
+                            onChange(date)
+                            handleFromDateChange(date)
+                          }}
+                          dateFormat="yyyy-MM-dd"
+                          className="form-control"
+                          placeholderText="yyyy-MM-dd"
+                          disabled={
+                            data?.hasDependency ||
+                            (lastYearData?.data?.fromDate ? true : false)
+                          }
+                        />
+                      )
+                    }}
+                  />
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.fromDate?.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="col-xl-6">
+              <div className="form-group mb-3 row">
+                <label className="col-lg-4 col-form-label" htmlFor="toDate">
+                  Select End Date
+                  <span className="text-danger">&nbsp;*</span>
+                </label>
+                <div className="col-lg-6">
+                  <Controller
+                    control={control}
+                    name="toDate"
+                    render={({ field: { value, ...rest } }) => (
+                      <DatePicker
+                        selected={value && new Date(value)}
+                        onChange={(date) => rest.onChange(date)}
+                        dateFormat="yyyy-MM-dd"
+                        className="form-control"
+                        placeholderText="yyyy-MM-dd"
+                        readOnly
+                      />
+                    )}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="col-xl-6">
+              <div className="form-group mb-3 row">
+                <label className="col-lg-4 col-form-label" htmlFor="name">
+                  Financial Year Name
+                  <span className="text-danger">&nbsp;*</span>
+                </label>
+                <div className="col-lg-6">
+                  <Controller
+                    name="name"
+                    control={control}
+                    render={({ field }) => (
+                      <input
+                        type="text"
+                        className="form-control"
+                        id="name"
+                        placeholder="name"
+                        disabled={true}
+                        {...field}
+                      />
+                    )}
+                  />
+                  {errors && (
+                    <p className="text-danger m-0">{errors.name?.message}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+            <div className="col-xl-6">
+              <div className="form-group mb-3 row">
+                <label className="col-lg-4 col-form-label" htmlFor="fiscalyear">
+                  Status
+                </label>
+                <div className="col-lg-6 d-flex ">
+                  <input
+                    className="form-check-input "
+                    type="checkbox"
+                    id="isEffective"
+                    name="isEffective"
+                    checked={isEffective}
+                    onChange={handleCheckboxChange}
+                  />
+                  <span className="px-2">{'Active'}</span>
+                </div>
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.isEffective?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="border p-3 mt-4">
+            <h6 className="mb-0">GL Code Mapping For Retail Earning</h6>
+            <hr className="my-4" />
+            <div className="row ">
+              <div className="col-xl-6">
+                <div className="form-group  row">
+                  <label
+                    className="col-lg-4 col-form-label"
+                    htmlFor="fiscalyear"
+                  >
+                    GL Code
+                  </label>
+                  <div className="col-lg-6">
+                    {/* Pass updated queryParams based on user input */}
+                    <div className="d-flex ">
+                      <AutoComplete
+                        name="retainedEarningGlcode"
+                        type="autocomplete"
+                        label="GL Code"
+                        placeholder="Enter GL Code"
+                        control={control}
+                        asyncOptionsUrl={API.GlCode + '?glCode='}
+                        dataLabel="accountNo"
+                        dataValue="accountNo"
+                        required={true}
+                        getSelectedValue={handleAutoCompleteChange}
+                        disabled={true}
+                      />
+                      <div
+                        style={{
+                          border: '0px',
+                          backgroundColor: 'transparent',
+                          cursor: 'pointer', // Change cursor based on the condition
+                          opacity: 1,
+                          visibility:
+                            data?.totalRows > 1 || lastYearData?.data?.totalRows > 1
+                              ? 'hidden'
+                              : 'visible',
+                        }}
+                        onClick={() => {
+                          if (
+                            data?.hasDependency === false &&
+                            data?.totalRows <= 1
+                          ) {
+                            setShowModal(true)
+                          } else {
+                            setShowModal(false)
+                          }
+                        }}
+                      >
+                        <BiSearch
+                          size={28}
+                          style={{
+                            marginLeft: '10px',
+                            marginTop: '5px',
+                            color: '#7135FF',
+                            fontWeight: 'bold',
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {errors && (
+                      <p className="text-danger m-0">
+                        {errors.retainedEarningGlcode?.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className="col-xl-6">
+                <div className="form-group mb-3 row">
+                  <label
+                    className="col-lg-4 col-form-label"
+                    htmlFor="retainedEarningGlcodeName"
+                  >
+                    GL Name
+                  </label>
+                  <div className="col-lg-6">
+                    <Controller
+                      name="retainedEarningGlcodeName" // Make sure this matches the name attribute
+                      control={control}
+                      render={({ field }) => (
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="retainedEarningGlcodeName"
+                          placeholder="text"
+                          disabled={true}
+                          {...field}
+                        />
+                      )}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
+            <button type="submit" className="btn btn-primary mt-2">
+              {id ? 'Update' : 'Submit'}
+            </button>
+            <div
+              className="btn btn-danger mt-2 align-items-center d-flex"
+              onClick={() => handleClear()}
+            >
+              Clear
+            </div>
+          </div>
+        </form>
+
+        <SearchModal
+          show={showModal}
+          onClose={handleCloseModal}
+          size={'lg'}
+          criteria={'c'}
+          getItemFromParentGlTable={getItemFromParentGlTable}
+        />
+      </div>
+    </div>
+  )
+}
