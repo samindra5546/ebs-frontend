@@ -8,7 +8,6 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import mutationToaster from "../../../utils/mutationToaster";
 import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { policyMethods, refundPolicies } from "./refundPolicies";
 import { PolicyTypeTable } from "./PolicyTypeTable";
 
 import { RefundPolicyTable } from "./RefundPolicyTable";
@@ -19,10 +18,7 @@ export const RefundPolicy = () => {
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [singleRefundPolicy, setSingleRefundPolicy] = useState({});
 
-  const [policies, setPolicies] = useState(refundPolicies);
-  const [refundPolicyMethods, setRefundPolicyMethods] = useState(policyMethods);
   const {
     data: allRefundPolicies,
     isLoading: allRefundPoliciesLoading,
@@ -123,6 +119,7 @@ export const RefundPolicy = () => {
       ),
     {
       onSuccess: () => {
+        setRefundPolicy({});
         refetch();
         reset();
       },
@@ -284,7 +281,7 @@ export const RefundPolicy = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                setFormValues(refundPolicy);
+                                setFormValues();
                               }}
                               className="btn btn-info"
                             >
@@ -295,7 +292,7 @@ export const RefundPolicy = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setRefundPolicy({});
+                              setFormValues();
                             }}
                             className="btn btn-danger"
                           >
@@ -319,6 +316,7 @@ export const RefundPolicy = () => {
             <div className="card-body">
               <RefundPolicyTable
                 allRefundPolicies={allRefundPolicies}
+                refundPoliciesLoading={allRefundPoliciesLoading}
                 page={page}
                 setPage={setPage}
                 size={size}
