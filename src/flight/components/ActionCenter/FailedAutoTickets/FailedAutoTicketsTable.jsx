@@ -2,6 +2,7 @@ import moment from "moment";
 import React from "react";
 import { AiFillEye } from "react-icons/ai";
 import { Link, useLocation } from "react-router-dom";
+import { convertToTitleCase } from "../../../../utilities/helperUtils";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 
@@ -81,21 +82,27 @@ const FailedAutoTicketsTable = ({
     },
     {
       field: "customerStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "bookingStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "paymentStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "ticketStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "refundStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "reissueStatus",
+      renderCell: ({ value }) => convertToTitleCase(value),
     },
     {
       field: "action",
