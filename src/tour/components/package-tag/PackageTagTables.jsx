@@ -6,7 +6,6 @@ import TableEmptyMessage from "../../../admin/Components/SharedLayouts/TableEmpt
 import Loader from "../../../admin/Components/SharedLayouts/Loader";
 import TablePagination from "../../../admin/Components/Common/TableComponents/TablePagination";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
 import Swal from "sweetalert2";
 import tourBackEnd from "../../tour-api/tourAxiosInstance";
 
@@ -100,7 +99,6 @@ const PackageTagTables = ({
                       className=""
                       disabled
                       value={colorCode}
-                      // defaultValue={colorCode ?? ""}
                     />
                   </td>
                   <td>

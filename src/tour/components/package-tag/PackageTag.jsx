@@ -2,7 +2,6 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
 import * as yup from "yup";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import PageTitle from "../../../admin/Components/SharedLayouts/PageTitle";
@@ -18,7 +17,6 @@ const PackageTag = () => {
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  // const [singlePackageTag, setSinglePackageTag] = useState({});
 
 
   //getting all package tag data
@@ -115,7 +113,6 @@ const PackageTag = () => {
   const packageTagUpdateHandler = (data) => {
     clearErrors();
     setPackageTagId(data?.id);
-    // setSinglePackageTag(data);
     setFormValues(data);
   };
 
@@ -125,7 +122,6 @@ const PackageTag = () => {
     setValue("colorCode", data?.colorCode);
     setValue("isNextTripTag", data?.isNextTripTag);
     setValue("isApplicableForHajjUmrah", data?.isApplicableForHajjUmrah);
-    // setValue("isActive", data?.isActive);
     setIsActive(data?.isActive);
     window.scrollTo({
       behavior: "smooth",
@@ -306,7 +302,7 @@ const PackageTag = () => {
                               role="switch"
                               type="checkbox"
                               checked={isActive}
-                              onChange={() => setIsActive((isActive) => !isActive)}
+                              onClick={() => setIsActive(isActive => !isActive)}
                               {...register("isActive")}
                             />
                             <label
