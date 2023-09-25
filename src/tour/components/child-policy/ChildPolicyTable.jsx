@@ -3,10 +3,12 @@ import {Table} from "react-bootstrap";
 import TableEmptyMessage from "../../../admin/Components/SharedLayouts/TableEmptyMessage";
 import Loader from "../../../admin/Components/SharedLayouts/Loader";
 import {useMutation} from "@tanstack/react-query";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
+import tourAxiosInstance from "../../tour-api/tourAxiosInstance";
 import Swal from "sweetalert2";
 import {handleOnErrorValidationMessage} from "../../../helper/validationMessageHandler";
 import {deleteConfirmation} from "../../../helper/deleteConfirmation";
+import TableLoaderSkeleton from "../../../admin/Components/SharedLayouts/TableLoaderSkeleton";
+import TablePagination from "../../../admin/Components/Common/TableComponents/TablePagination";
 
 const ChildPolicyTable = ({
 	allChildPolicy,
@@ -23,11 +25,11 @@ const ChildPolicyTable = ({
 	// service Delete mutation
 	const { mutate: cpDeleteMutate, isLoading: cpDeleteLoading } =
 		useMutation(
-			() => globalAxiosInstance.delete(`/api/Service/Delete/${childPolicyId}`),
+			() => tourAxiosInstance.delete(`http://localhost:8081/api/v1/childPolicy/delete/${childPolicyId}`),
 			{
 				enabled: !!childPolicyId,
 				onSuccess: (response) => {
-					Swal.fire("Deleted!", `${response.data.message}`, "success");
+					Swal.fire("Deleted!", `${response.data}`, "success");
 					refetch();
 					reset();
 					setChildPolicyIdFromParent("");
@@ -78,56 +80,71 @@ const ChildPolicyTable = ({
 					</tr>
 				</thead>
 
-				<tbody>
-				{!allChildPolicy?.length ? (
-					<TableEmptyMessage />
-				) : (
-					allChildPolicy?.map((item, idx) => {
-						const { id, title, description, typeName, maxAge, feePercentage, isActive } = item;
-						return (
-							<tr key={idx}>
-								<th className="text-center">
-									{(page - 1) * size + (idx + 1)}
-								</th>
-								<td>{title}</td>
-								<td>{description}</td>
-								<td>{typeName}</td>
-								<td>{maxAge}</td>
-								<td>{feePercentage}%</td>
-								<td>
-									<i className={isActive ? 'fa fa-circle me-1 text-success' : `fa fa-circle me-1 text-danger`}></i>
-									{isActive ? 'Active' : 'Inactive'}
-								</td>
-								<td>
-									<div className="d-flex gap-1 justify-content-center">
-										<button
-											onClick={() => cpUpdateHandler(item)}
-											className="btn btn-primary shadow btn-xs sharp me-1"
-										>
-											<i className="fas fa-pencil-alt"></i>
-										</button>
-										{Boolean(
-											cpDeleteLoading && childPolicyId === id,
-										) ? (
-											<Loader cpDeleteLoading />
-										) : (
-											<button
-												className="btn btn-danger shadow btn-xs sharp"
-												onClick={() => {
-													cpDeleteHandler(id);
-												}}
-											>
-												<i className="fa fa-trash"></i>
-											</button>
-										)}
-									</div>
-								</td>
-							</tr>
-						);
-					})
-				)}
-				</tbody>
+				{allChildPolicyLoading ? (
+						<TableLoaderSkeleton rowCount={size} />
+					) : (
+						<tbody>
+							{!allChildPolicy?.content?.length ? (
+								<TableEmptyMessage />
+							) : (
+								allChildPolicy?.content?.map((item, idx) => {
+									const { id,
+										policyTitle,
+										policyDescription,
+										policyTypeValue,
+										maxAge,
+										feePercentage,
+										isActive } = item;
+									return (
+										<tr key={idx}>
+											<th className="text-center">
+												{(page - 1) * size + (idx + 1)}
+											</th>
+											<td>{policyTitle}</td>
+											<td>{policyDescription}</td>
+											<td>{policyTypeValue}</td>
+											<td>{maxAge}</td>
+											<td>{feePercentage}%</td>
+											<td>
+												<i className={isActive ? 'fa fa-circle me-1 text-success' : `fa fa-circle me-1 text-danger`}></i>
+												{isActive ? 'Active' : 'Inactive'}
+											</td>
+											<td>
+												<div className="d-flex gap-1 justify-content-center">
+													<button
+														onClick={() => cpUpdateHandler(item)}
+														className="btn btn-primary shadow btn-xs sharp me-1"
+													>
+														<i className="fas fa-pencil-alt"></i>
+													</button>
+													{Boolean(
+														cpDeleteLoading && childPolicyId === id,
+													) ? (
+														<Loader cpDeleteLoading />
+													) : (
+														<button
+															className="btn btn-danger shadow btn-xs sharp"
+															onClick={() => {
+																cpDeleteHandler(id);
+															}}
+														>
+															<i className="fa fa-trash"></i>
+														</button>
+													)}
+												</div>
+											</td>
+										</tr>
+									);
+								})
+							)}
+						</tbody>
+					)}
 			</Table>
+
+			<TablePagination
+				totalPages={allChildPolicy?.totalPages}
+				totalRecords={allChildPolicy?.totalElements}
+			/>
 		</>
 	);
 }

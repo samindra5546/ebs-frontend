@@ -8,45 +8,14 @@ import {useForm} from "react-hook-form";
 import {yupResolver} from "@hookform/resolvers/yup";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import mutationToaster from "../../../utils/mutationToaster";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-
-const allChildPolicyTemp = [
-	{
-		id: 1,
-		title: 'Child Policy 1',
-		description: 'Child Policy Description 1',
-		typeId: 1,
-		typeName: 'policy-1',
-		maxAge: 12,
-		feePercentage: 30,
-		isActive: true
-	},
-	{
-		id: 2,
-		title: 'Child Policy 2',
-		description: 'Child Policy Description 2',
-		typeId: 2,
-		typeName: 'policy-2',
-		maxAge: 12,
-		feePercentage: 30,
-		isActive: true
-	},
-	{
-		id: 3,
-		title: 'Child Policy 3',
-		description: 'Child Policy Description 3',
-		typeId: 3,
-		typeName: 'policy-3',
-		maxAge: 12,
-		feePercentage: 30,
-		isActive: false
-	}
-];
+import tourAxiosInstance from "../../tour-api/tourAxiosInstance";
+import {toast} from "react-toastify";
 
 const ChildPolicy = () => {
 	const inputFormRef = useRef(null);
 	const {page, size, searchParam, setPage, setSize, rollbackPageByRecords} = useUrlPagination();
 	const [childPolicyId, setChildPolicyId] = useState("");
+	const [allChildPolicyType, setAllChildPolicyType] = useState([]);
 	const [singleChildPolicy, setSingleChildPolicy] = useState({});
 
 	const {
@@ -55,36 +24,45 @@ const ChildPolicy = () => {
 		refetch,
 	} = useQuery(
 		[
-			`/api/ChildPolicy/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+			`http://localhost:8081/api/v1/childPolicy?page=${page}&size=${size}&search=${searchParam}`,
 		],
 
 		{
-			onSuccess: ({ data = {} }) => {
-				rollbackPageByRecords(data?.totalRecords);
+			onSuccess: (data) => {
+				rollbackPageByRecords(data?.totalElements);
 			},
 		},
 	);
 
-	const typeDataTemp = [
-		{id: 1, name: 'policy-1'},
-		{id: 2, name: 'policy-2'},
-		{id: 3, name: 'policy-3'}
-	];
-	const typeData = typeDataTemp?.map((item = {}) => `${item?.id}`);
+	const { data: { data: policyTypes = [] } = {} } = useQuery(
+		[`http://localhost:8081/api/v1/childPolicy/policyTypes`],
+
+		{
+			cacheTime: 0,
+			onSuccess: (data = []) => {
+				setAllChildPolicyType(data);
+			},
+			onError: (error) => {
+				toast.error(error.response.data.message);
+			},
+		},
+	);
+
+	const typeData = allChildPolicyType?.map((item = {}) => item?.policyTypeField);
 
 	const cpSchema = yup
 		.object({
-			title: yup
+			policyTitle: yup
 				.string()
 				.trim()
 				.required("Policy name is required")
 				.max(100, "Policy name should be less than 100 characters"),
-			description: yup
+			policyDescription: yup
 				.string()
 				.trim()
 				.required("Policy description is required")
 				.max(1000, "Policy description should be less than 1000 characters"),
-			typeId: yup
+			policyTypeField: yup
 				.mixed()
 				.oneOf(typeData ?? [], "Choose a Type")
 				.required("Policy name is required"),
@@ -93,19 +71,24 @@ const ChildPolicy = () => {
 				.required("Max age is required")
 				.typeError("Must be a number")
 				.min(0, "Age must be negative")
-				.max(12, "Max age cannot exceed 12 years"),
+				.max(100, "Max age cannot exceed 100 years"),
 			feePercentage: yup
 				.number()
 				.required("Fee percentage is required")
 				.typeError("Must be a number")
 				.min(0, "Fee percentage cannot be negative")
 				.max(100, "Fee percentage cannot exceed 100%"),
+			isActive: yup
+				.boolean(),
+			isDeleted: yup
+				.boolean()
+				.default(false)
 		})
 		.required();
 
 	const { mutate: cpAddMutate, isLoading: cpLoading } = useMutation(
 		(payload) =>
-			mutationToaster(globalAxiosInstance.post("/api/ChildPolicy/Add", payload)),
+			mutationToaster(tourAxiosInstance.post("http://localhost:8081/api/v1/childPolicy/create", payload)),
 		{
 			onSuccess: () => {
 				reset();
@@ -118,7 +101,7 @@ const ChildPolicy = () => {
 		useMutation(
 			(payload) =>
 				mutationToaster(
-					globalAxiosInstance.put("/api/ChildPolicy/Update", payload),
+					tourAxiosInstance.put(`http://localhost:8081/api/v1/childPolicy/update/${childPolicyId}`, payload),
 				),
 			{
 				onSuccess: () => {
@@ -144,17 +127,16 @@ const ChildPolicy = () => {
 	});
 
 	const onSubmit = (data) => {
-		console.log(data)
-		// if (singleChildPolicy?.id) {
-		// 	cpUpdateMutate({
-		// 		...singleChildPolicy,
-		// 		...data,
-		// 	});
-		// } else {
-		// 	cpAddMutate({
-		// 		...data
-		// 	});
-		// }
+		if (singleChildPolicy?.id) {
+			cpUpdateMutate({
+				...singleChildPolicy,
+				...data,
+			});
+		} else {
+			cpAddMutate({
+				...data
+			});
+		}
 	};
 
 	const cpUpdateHandler = (data) => {
@@ -169,12 +151,13 @@ const ChildPolicy = () => {
 
 	const singleUpdate = (data) => {
 		clearErrors();
-		setValue("title", data.title);
-		setValue("description", data.description);
-		setValue("typeId", `${data.typeId}`);
+		setValue("policyTitle", data.policyTitle);
+		setValue("policyDescription", data.policyDescription);
+		setValue("policyTypeField", data.policyTypeField);
 		setValue("maxAge", data.maxAge);
 		setValue("feePercentage", data.feePercentage);
-		setFocus("title");
+		setValue("isActive", data.isActive);
+		setFocus("policyTitle");
 	};
 
 	return (
@@ -208,7 +191,7 @@ const ChildPolicy = () => {
 											<div className="form-group mb-3 row">
 												<label
 													className="col-lg-4 col-form-label"
-													htmlFor="val-title"
+													htmlFor="val-policyTitle"
 												>
 													Policy Title
 													<span className="text-danger">&nbsp;*</span>
@@ -217,14 +200,14 @@ const ChildPolicy = () => {
 													<input
 														type="text"
 														className="form-control"
-														id="val-title"
-														name="val-title"
+														id="val-policyTitle"
+														name="val-policyTitle"
 														placeholder="Enter Child Policy Title"
-														{...register("title")}
+														{...register("policyTitle")}
 													/>
 													{errors && (
 														<p className="text-danger m-0">
-															{errors.title?.message}
+															{errors.policyTitle?.message}
 														</p>
 													)}
 												</div>
@@ -232,7 +215,7 @@ const ChildPolicy = () => {
 											<div className="form-group mb-3 row">
 												<label
 													className="col-lg-4 col-form-label"
-													htmlFor="val-description"
+													htmlFor="val-policyDescription"
 												>
 													Policy Description
 													<span className="text-danger">&nbsp;*</span>
@@ -241,15 +224,15 @@ const ChildPolicy = () => {
 													<textarea
 														type="text"
 														className="form-txtarea form-control"
-														id="val-description"
-														name="val-description"
+														id="val-policyDescription"
+														name="val-policyDescription"
 														rows="4"
 														placeholder="Enter Child Policy Description"
-														{...register("description")}
+														{...register("policyDescription")}
 													></textarea>
 													{errors && (
 														<p className="text-danger m-0">
-															{errors.description?.message}
+															{errors.policyDescription?.message}
 														</p>
 													)}
 												</div>
@@ -257,7 +240,7 @@ const ChildPolicy = () => {
 											<div className="form-group mb-3 row">
 												<label
 													className="col-lg-4 col-form-label"
-													htmlFor="val-typeId"
+													htmlFor="val-policyTypeField"
 												>
 													Policy Type
 													<span className="text-danger">&nbsp;*</span>
@@ -265,23 +248,23 @@ const ChildPolicy = () => {
 												<div className="col-lg-6">
 													<select
 														className="form-select"
-														id="val-typeId"
-														name="val-typeId"
+														id="val-policyTypeField"
+														name="val-policyTypeField"
 														defaultValue={""}
-														{...register("typeId")}
+														{...register("policyTypeField")}
 													>
 														<option value={""} hidden>
 															Please select Type
 														</option>
-														{typeDataTemp.map(item => (
-															<option key={item.id} value={item.id}>
-																{item.name}
+														{allChildPolicyType.map(item => (
+															<option key={item.policyTypeField} value={item.policyTypeField}>
+																{item.policyTypeValue}
 															</option>
 														))}
 													</select>
 													{errors && (
 														<p className="text-danger m-0">
-															{errors.typeId?.message}
+															{errors.policyTypeField?.message}
 														</p>
 													)}
 												</div>
@@ -332,6 +315,37 @@ const ChildPolicy = () => {
 													{errors && (
 														<p className="text-danger m-0">
 															{errors.feePercentage?.message}
+														</p>
+													)}
+												</div>
+											</div>
+
+											<div className="form-group mb-3 row align-items-center">
+												<label
+													className="col-lg-4 col-form-label"
+													htmlFor="val-isActive"
+												>
+													Status
+												</label>
+												<div className="col-lg-6">
+													<div className="form-check form-switch">
+														<input
+															id="isActive"
+															className="form-check-input"
+															role="switch"
+															type="checkbox"
+															{...register("isActive")}
+														/>
+														<label
+															htmlFor="isActive"
+															className="form-check-label"
+														>
+															Active
+														</label>
+													</div>
+													{errors && (
+														<p className="text-danger m-0">
+															{errors.isActive?.message}
 														</p>
 													)}
 												</div>
@@ -394,11 +408,11 @@ const ChildPolicy = () => {
 						</div>
 						<div className="card-body">
 							<ChildPolicyTable
-								allChildPolicy={allChildPolicyTemp}
-								allChildPolicyLoading={false}
-								page={1}
+								allChildPolicy={allChildPolicy}
+								allChildPolicyLoading={allChildPolicyLoading}
+								page={page}
 								setPage={setPage}
-								size={10}
+								size={size}
 								setSize={setSize}
 								cpUpdateHandler={cpUpdateHandler}
 								refetch={refetch}
