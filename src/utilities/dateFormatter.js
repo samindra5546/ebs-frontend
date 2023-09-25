@@ -11,18 +11,19 @@ export const timeFormatter = (date) => {
   return date && moment(date).format("hh:mm:ss");
 };
 
-export const prettyDateTime = (date, formatName = "short") => {
+export const prettyDateTime = (date, descriptive = false) => {
   // expects incoming date in this format: 2023-08-31 15:30:00
-  let prettyFormat = "";
-  switch (formatName) {
-    case "short":
-      prettyFormat = "DD-MM-YYYY - h:mm A";
-      break;
-    case "descriptive":
-      prettyFormat = "DD MMM, YYYY - hh:mm a";
-      break;
+  const momentDate = moment(date);
+
+  if (!momentDate.isValid()) {
+    return "";
   }
-  return date ? moment(date).format(prettyFormat) : null;
+
+  if (descriptive) {
+    return momentDate.format("DD MMM, YYYY - hh:mm a");
+  }
+
+  return momentDate.format("DD-MM-YYYY - h:mm A");
 };
 
 export const getCurrentDateTime = () => {

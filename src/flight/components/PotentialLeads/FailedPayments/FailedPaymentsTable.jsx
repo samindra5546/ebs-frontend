@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { convertToTitleCase } from "../../../../utilities/helperUtils";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
 
 const FailedPaymentsTable = ({
   allFailedPaymentsData,
@@ -49,11 +50,26 @@ const FailedPaymentsTable = ({
     },
     {
       field: "route",
+      renderCell: ({ value }) => {
+        return value?.split(",")?.map((route, idx) => {
+          return (
+            <p key={idx} className="m-0">
+              {route}
+            </p>
+          );
+        });
+      },
     },
     {
       field: "flightDate",
       renderCell: ({ value }) => {
-        return value ? moment(value).format("DD MMM, YYYY - hh:mm a") : null;
+        return value?.split(",")?.map((date, idx) => {
+          return (
+            <p key={idx} className="m-0">
+              {prettyDateTime(date, true)}
+            </p>
+          );
+        });
       },
     },
     {

@@ -10,6 +10,7 @@ import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError } from "../../SharedLayouts/Toaster";
 import { convertToTitleCase } from "../../../../utilities/helperUtils";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
 
 const VoidTickets = () => {
   const { page, size, searchParam } = useUrlPagination();
@@ -57,10 +58,10 @@ const VoidTickets = () => {
     {
       field: "route",
       renderCell: ({ value }) => {
-        return value?.split(",")?.map((r, i) => {
+        return value?.split(",")?.map((route, idx) => {
           return (
-            <p key={i} className="m-0">
-              {r}
+            <p key={idx} className="m-0">
+              {route}
             </p>
           );
         });
@@ -69,10 +70,10 @@ const VoidTickets = () => {
     {
       field: "flightDate",
       renderCell: ({ value }) => {
-        return value?.split(",")?.map((r, i) => {
+        return value?.split(",")?.map((date, idx) => {
           return (
-            <p key={i} className="m-0">
-              {r}
+            <p key={idx} className="m-0">
+              {prettyDateTime(date, true)}
             </p>
           );
         });

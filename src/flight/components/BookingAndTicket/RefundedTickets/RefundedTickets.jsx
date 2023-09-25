@@ -3,13 +3,14 @@ import moment from "moment";
 import React, { Fragment } from "react";
 import { AiFillEye } from "react-icons/ai";
 import { Link, useLocation } from "react-router-dom";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
+import { convertToTitleCase } from "../../../../utilities/helperUtils";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError } from "../../SharedLayouts/Toaster";
-import { convertToTitleCase } from "../../../../utilities/helperUtils";
 
 const RefundedTickets = () => {
   const { page, size, searchParam } = useUrlPagination();
@@ -57,10 +58,10 @@ const RefundedTickets = () => {
     {
       field: "route",
       renderCell: ({ value }) => {
-        return value?.split(",")?.map((r, i) => {
+        return value?.split(",")?.map((route, idx) => {
           return (
-            <p key={i} className="m-0">
-              {r}
+            <p key={idx} className="m-0">
+              {route}
             </p>
           );
         });
@@ -68,6 +69,15 @@ const RefundedTickets = () => {
     },
     {
       field: "flightDate",
+      renderCell: ({ value }) => {
+        return value?.split(",")?.map((date, idx) => {
+          return (
+            <p key={idx} className="m-0">
+              {prettyDateTime(date, true)}
+            </p>
+          );
+        });
+      },
     },
     {
       field: "pax",
