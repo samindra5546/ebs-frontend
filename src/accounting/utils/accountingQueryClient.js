@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
-import accountingAxiosInstance from "../../accounting/utils/accountingAxiosInstance";
 import { ON_PRODUCTION } from "../../constants/envVariables";
+import accountingAxiosInstance from "./accountingAxiosInstance";
 
 const defaultQueryFn = async ({ queryKey, signal }) => {
   const { data } = await accountingAxiosInstance(`${queryKey[0]}`, { signal });

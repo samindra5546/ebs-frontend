@@ -1,8 +1,8 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import React, { Suspense } from "react";
 import { Outlet } from "react-router-dom";
+import accountingQueryClient from "../accounting/utils/accountingQueryClient";
 import CustomLoading from "../flight/components/SharedLayouts/CustomLoading";
-import accountingQueryClient from "../flight/helpers/AccountingQueryClient";
 
 const AccountingAdminOutlet = () => {
   return (
