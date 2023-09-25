@@ -22,10 +22,10 @@ import { BiSearch } from 'react-icons/bi'
 //notification toast
 import { format } from 'date-fns'
 import { useEffect } from 'react'
-import { notifySuccess } from '../../../../admin/Components/SharedLayouts/Toaster'
-import globalAxiosInstance from '../../../../helper/axiosInterceptor'
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster'
 import useGET from '../../../hooks/use-get.hook'
 import usePut from '../../../hooks/use-put.hook'
+import accountingAxiosInstance from '../../../utils/accountingAxiosInstance'
 import formatDate from '../../../utils/formatDate'
 import SubParentGlValidationSchema from '../validation/sub-parent-gl-validation-schema'
 
@@ -135,13 +135,13 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
       setValue('actualAccountNo', '')
       return
     }
-    const res = await globalAxiosInstance.get(
+    const res = await accountingAxiosInstance.get(
       API.GetActualSubGLCode +
-        '000' +
+        "000" +
         accTypeIdWatch +
         accParentWatch +
-        accNoWatch
-    )
+        accNoWatch,
+    );
     if (res?.data) {
       setValue('accountNo', '000' + accParentWatch + accNoWatch)
       setValue('actualAccountNo', res?.data)

@@ -1,59 +1,102 @@
 import { lazy } from "@loadable/component";
 
-
 /**
 Always convert imports to lazy imports
 **/
 //#region Components Lazy Imports
 const VoucherEntry = lazy(() => import("./pages/voucher/VoucherEntry"));
 const VoucherReview = lazy(() => import("./pages/voucher/VoucherReview"));
+const FiscalYearSetup = lazy(() =>
+  import("./pages/centralconfiguration/FiscalYearSetup"),
+);
+const Weekend = lazy(() => import("./pages/centralconfiguration/Weekend"));
+const HolidaySetup = lazy(() =>
+  import("./pages/centralconfiguration/HolidaySetup"),
+);
+
+const BranchSetup = lazy(() =>
+  import("./pages/centralconfiguration/BranchSetup"),
+);
+const ParentGL = lazy(() => import("./pages/centralconfiguration/ParentGL"));
+const SubsidiaryGL = lazy(() =>
+  import("./pages/centralconfiguration/SubsidiaryGL"),
+);
+const ChartOfAccounting = lazy(() =>
+  import("./pages/centralconfiguration/ChartOfAccounting"),
+);
+const CurrencySetup = lazy(() =>
+  import("./pages/centralconfiguration/CurrencySetup"),
+);
+const CurrencyRate = lazy(() =>
+  import("./pages/centralconfiguration/CurrencyRate"),
+);
+const PolicySetup = lazy(() =>
+  import("./pages/centralconfiguration/PolicySetup"),
+);
+const FiscalYearClosing = lazy(() =>
+  import("./pages/centralconfiguration/FiscalYearClosing"),
+);
+
+const GlCodeMapping = lazy(() =>
+  import("./pages/centralconfiguration/GlCodeMapping"),
+);
+const CashFlowStatement = lazy(() =>
+  import("./pages/centralconfiguration/CashFlowStatement"),
+);
+const TransactionReport = lazy(() =>
+  import("./pages/reports/TransactionReport"),
+);
+const LedgerReport = lazy(() =>
+  import("./pages/reports/LedgerReport"),
+);
+
 //#endregion
 
 const AccountingRoutes = [
-  // {
-  //   path: "fiscal-year-setup",
-  //   element: <FiscalYearSetup />,
-  // },
-  // {
-  //   path: "weekend",
-  //   element: <Weekend />,
-  // },
-  // {
-  //   path: "holiday-setup",
-  //   element: <HolidaySetup />,
-  // },
-  // {
-  //   path: "branch-setup",
-  //   element: <BranchSetupp />,
-  // },
-  // {
-  //   path: "parent-gl",
-  //   element: <ParentGL />,
-  // },
-  // {
-  //   path: "subsidiary-gl",
-  //   element: <SubsidiaryGL />,
-  // },
-  // {
-  //   path: "chart-of-account",
-  //   element: <ChartOfAccounting />,
-  // },
-  // {
-  //   path: "currencysetup",
-  //   element: <CurrencySetup />,
-  // },
-  // {
-  //   path: "currency-rate",
-  //   element: <CurrencyRate />,
-  // },
-  // {
-  //   path: "policysetup",
-  //   element: <PolicySetup />,
-  // },
-  // {
-  //   path: "fiscal-year-closing",
-  //   element: <FiscalYearClosing />,
-  // },
+  {
+    path: "fiscal-year-setup",
+    element: <FiscalYearSetup />,
+  },
+  {
+    path: "weekend",
+    element: <Weekend />,
+  },
+  {
+    path: "holiday-setup",
+    element: <HolidaySetup />,
+  },
+  {
+    path: "branch-setup",
+    element: <BranchSetup />,
+  },
+  {
+    path: "parent-gl",
+    element: <ParentGL />,
+  },
+  {
+    path: "subsidiary-gl",
+    element: <SubsidiaryGL />,
+  },
+  {
+    path: "chart-of-account",
+    element: <ChartOfAccounting />,
+  },
+  {
+    path: "currencysetup",
+    element: <CurrencySetup />,
+  },
+  {
+    path: "currency-rate",
+    element: <CurrencyRate />,
+  },
+  {
+    path: "policysetup",
+    element: <PolicySetup />,
+  },
+  {
+    path: "fiscal-year-closing",
+    element: <FiscalYearClosing />,
+  },
   {
     path: "voucher-entry",
     element: <VoucherEntry />,
@@ -62,23 +105,23 @@ const AccountingRoutes = [
     path: "voucher-review-and-posting",
     element: <VoucherReview />,
   },
-  // {
-  //   path: "gl-code-mapping",
-  //   element: <GlCodeMapping />,
-  // },
-  // {
-  //   path: "cash-flow-statement",
-  //   element: <CashFlowStatement />,
-  // },
+  {
+    path: "gl-code-mapping",
+    element: <GlCodeMapping />,
+  },
+  {
+    path: "cash-flow-statement",
+    element: <CashFlowStatement />,
+  },
 
-  // {
-  //   path: "transaction-report",
-  //   element: <TransactionReport />,
-  // },
-  // {
-  //   path: "ledger-report",
-  //   element: <LedgerReport />,
-  // },
+  {
+    path: "transaction-report",
+    element: <TransactionReport />,
+  },
+  {
+    path: "ledger-report",
+    element: <LedgerReport />,
+  },
 ];
 
 export default AccountingRoutes;

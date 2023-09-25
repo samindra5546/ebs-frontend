@@ -1,21 +1,18 @@
 // External Import
-import { yupResolver } from '@hookform/resolvers/yup'
-import React, { useEffect, useState } from 'react'
-import 'react-date-range/dist/styles.css' // Main style file
-import 'react-date-range/dist/theme/default.css' // Theme CSS file
-import 'react-datepicker/dist/react-datepicker.css'
-import { useForm } from 'react-hook-form'
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useEffect, useState } from 'react';
+
+import { useForm } from 'react-hook-form';
 
 // Internal Import
-import {
-  notifyError,
-  notifySuccess,
-} from '../../../../admin/Components/SharedLayouts/Toaster'
-import globalAxiosInstance from '../../../../helper/axiosInterceptor'
-import { API } from '../../../api/endpoints'
-import usePost from '../../../hooks/use-post.hook'
-import usePut from '../../../hooks/use-put.hook'
-import CurrencyValidationSchema from '../validation/currency-validation-schema'
+
+
+import { notifyError, notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { API } from '../../../api/endpoints';
+import usePost from '../../../hooks/use-post.hook';
+import usePut from '../../../hooks/use-put.hook';
+import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
+import CurrencyValidationSchema from '../validation/currency-validation-schema';
 
 export const CreateorUpdateCurrency = ({
   closebtn,
@@ -52,7 +49,7 @@ export const CreateorUpdateCurrency = ({
   const fetchApiData = async () => {
     const basecurrency = API.basecurrency
     try {
-      const response = await globalAxiosInstance.get(basecurrency)
+      const response = await accountingAxiosInstance.get(basecurrency)
       setData(response?.data)
     } catch (error) {
       throw new Error('Error fetching data from API')

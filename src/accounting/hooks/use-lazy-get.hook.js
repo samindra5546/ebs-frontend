@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import globalAxiosInstance from "../../helper/axiosInterceptor";
+import accountingAxiosInstance from "../utils/accountingAxiosInstance";
 
 const useLazyGet = (apiEndpoint,id) => {
   // Define a unique query key based on the endpoint and ID
@@ -8,7 +8,7 @@ const useLazyGet = (apiEndpoint,id) => {
   // Define your API fetching function
   const fetchApiData = async () => {
     try {
-      const response = await globalAxiosInstance.get(apiEndpoint);
+      const response = await accountingAxiosInstance.get(apiEndpoint);
       return response.data;
     } catch (error) {
       throw new Error("Error fetching data from API");

@@ -1,6 +1,5 @@
 // Internal Imports ....
-import { notifySuccess } from '../../../../admin/Components/SharedLayouts/Toaster'
-import globalAxiosInstance from '../../../../helper/axiosInterceptor'
+
 import { API } from '../../../api/endpoints'
 import useGET from '../../../hooks/use-get.hook'
 import usePost from '../../../hooks/use-post.hook'
@@ -19,6 +18,8 @@ import Select from 'react-select'
 
 // Icon Imports ....
 import { MdRemoveCircle } from 'react-icons/md'
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster'
+import accountingAxiosInstance from '../../../utils/accountingAxiosInstance'
 
 export const CreateHoliday = ({ closebtn, refetch }) => {
   const [fiscalYearId, setFiscalId] = useState('') // for fiscal year Id
@@ -34,9 +35,9 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
   // Holiday Data Calling FUnction
   const fetchExistingHolidayData = async (fid) => {
     try {
-      const response = await globalAxiosInstance.get(
-        API.GetHolidayYearById + fid
-      )
+      const response = await accountingAxiosInstance.get(
+        API.GetHolidayYearById + fid,
+      );
 
       const data = await response?.data?.data
       const newData = data?.map((item) => {
@@ -140,7 +141,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
   // For Handle Remove Row
   const handleRemoveRow = (index, itemId) => {
     setFormData((prevFormData) => {
-      if (!!itemId) {
+      if (itemId) {
         const updatedFormData = prevFormData.map((item) => {
           if (item.id === itemId) {
             item.isDeleted = true

@@ -3,7 +3,8 @@ import { useCallback } from 'react'
 import { Badge } from 'react-bootstrap'
 import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
-import { notifySuccess } from '../../../../admin/Components/SharedLayouts/Toaster'
+
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster'
 import { API } from '../../../api/endpoints'
 import CommonTable from '../../../components/common/CommonTable'
 import usePost from '../../../hooks/use-post.hook'
@@ -138,7 +139,7 @@ function CreateVoucherReviewPost({
                 // refetch={Rfetech}
               >
                 <tr>
-                  <td colspan="2"></td>
+                  <td colSpan="2"></td>
                   <td className="text-end">Total Amount</td>
                   <td className="text-end">
                     {totalDrCrAmount()?.totalDrAmount}

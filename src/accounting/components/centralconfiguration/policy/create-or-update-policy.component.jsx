@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import Select from 'react-select'
-import { notifySuccess } from '../../../../admin/Components/SharedLayouts/Toaster'
-import globalAxiosInstance from '../../../../helper/axiosInterceptor'
+
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster'
 import { API } from '../../../api/endpoints'
 import useGET from '../../../hooks/use-get.hook'
 import usePut from '../../../hooks/use-put.hook'
+import accountingAxiosInstance from '../../../utils/accountingAxiosInstance'
 
 export const CreateOrUpdatePolicy = ({
   closebtn,
@@ -27,7 +28,7 @@ export const CreateOrUpdatePolicy = ({
   const fetchApiData = async (id) => {
     const PolicyByIdEndpoint = `${API.getPolicyId}/${id}`
     try {
-      const response = await globalAxiosInstance.get(PolicyByIdEndpoint)
+      const response = await accountingAxiosInstance.get(PolicyByIdEndpoint);
 
       setValue(
         'branchId',

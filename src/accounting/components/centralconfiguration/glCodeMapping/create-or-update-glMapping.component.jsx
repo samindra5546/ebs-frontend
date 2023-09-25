@@ -1,9 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import React, { useState } from 'react'
 import DatePicker from 'react-datepicker'
-import 'react-datepicker/dist/react-datepicker.css'
 import { Controller, useForm } from 'react-hook-form'
-import { notifySuccess } from '../../../../admin/Components/SharedLayouts/Toaster'
 import { API } from '../../../api/endpoints'
 import useGET from '../../../hooks/use-get.hook'
 import usePost from '../../../hooks/use-post.hook'
@@ -12,8 +10,8 @@ import { MdRemoveCircle } from 'react-icons/md'
 
 import { format } from 'date-fns'
 import { Button, Table } from 'react-bootstrap'
-import { Typeahead } from 'react-bootstrap-typeahead'
 import { BiSearch } from 'react-icons/bi'
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster'
 import { AutoComplete } from '../../common/CommonInputFields'
 import SearchModal from '../../common/SearchModal'
 import BranchWiseGlValidationSchema from '../validation/branchWise-Gl-validation-schema'
@@ -337,7 +335,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                       render={({ field }) => {
                         return (
                           <div>
-                            <Typeahead
+                            {/* <Typeahead
                               id={Math.random()}
                               labelKey={'label'}
                               options={
@@ -350,7 +348,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                               onChange={(val) => {
                                 setValue('branchValue', val[0]?.value)
                               }}
-                            />
+                            /> */}
                           </div>
                         )
                       }}

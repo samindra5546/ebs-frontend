@@ -6,7 +6,6 @@
 // import { toast } from 'react-toastify'
 // import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 // import { notifySuccess } from '../../../admin/Components/SharedLayouts/Toaster'
-// import globalAxiosInstance from '../../../helper/axiosInterceptor'
 // import { API } from '../../api/endpoints'
 // import CommonTable from '../../components/common/CommonTable'
 // import useGET from '../../hooks/use-get.hook'
@@ -167,7 +166,7 @@
 //   const fetchEditData = async (id) => {
 //     const path = `${API.GetPrePostingTransactionById}/${id}`
 //     try {
-//       const response = await globalAxiosInstance.get(path)
+//       const response = await accountingAxiosInstance.get(path)
 //       setVoucherDetails(
 //         response?.data?.data?.transactionDetailsGlobals?.map((item) => ({
 //           ...item,

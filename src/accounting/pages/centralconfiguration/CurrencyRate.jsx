@@ -1,0 +1,146 @@
+import React, { Fragment, useState } from 'react'
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle'
+import { API } from '../../api/endpoints'
+import { CreateorUpdateCurrencyRate } from '../../components/centralconfiguration'
+import CommonCardHeader from '../../components/common/CommonCardHeader'
+import CommonFilterFields from '../../components/common/CommonFilterFields'
+import CommonTable from '../../components/common/CommonTable'
+import useGET from '../../hooks/use-get.hook'
+import formatDate from '../../utils/formatDate'
+
+const searchFields = [
+  {
+    label: 'Currency code',
+    name: 'CurrencyInformationId',
+    type: 'dropdown',
+    asyncOptionsUrl: API.currencydropdownyear,
+    dataLabel: 'name',
+    dataValue: 'id',
+    placeholder: 'Enter Currency code',
+  },
+  {
+    label: 'Rate For Date',
+    name: 'RateForDate',
+    type: 'date',
+    placeholder: 'Select Rate Date',
+  },
+  {
+    label: 'Rate At Buy',
+    name: 'RateAtBuy',
+    type: 'text',
+    placeholder: 'Select Buy Rate',
+  },
+  {
+    label: 'Rate At Sale',
+    name: 'RateAtSale',
+    type: 'text',
+    placeholder: 'Select Sale Rate',
+  },
+]
+
+const CurrencyRate = () => {
+  const [searchlayout, setSearchLayout] = useState(false)
+  const [addbtn, setAddBtn] = useState(false)
+  const [page, setPage] = useState(1)
+  const [size, setSize] = useState(20)
+  const [edititem, setEdititem] = useState()
+  const [title, setTitle] = useState()
+  const [searchValues, setSearchValues] = useState({})
+
+  //heding table
+  const headings = [
+    { label: 'Currency Code', className: 'w-25', key: 'currencyCode' },
+    {
+      label: 'Date',
+      className: 'w-25',
+      key: 'rateForDate',
+      render: (value) => {
+        if (value) {
+          return formatDate(value)
+        }
+      },
+    },
+    { label: 'Buy Rate', className: 'w-25', key: 'rateAtBuy' },
+    { label: 'Sale Rate', className: 'w-25', key: 'rateAtSale' },
+  ]
+
+  // All Functionality
+  const handleAddBtn = () => {
+    setAddBtn(true)
+  }
+  const handleCloseBtn = () => {
+    setAddBtn(false)
+    setEdititem('')
+    setTitle('')
+  }
+
+  const handleCloseForm = () => {
+    setAddBtn(false)
+  }
+  // Get fetch all Currency RATE
+  const { data, isLoading, isError, error, refetch } = useGET(
+    API.getallCurrencyRate + `PageNumber=${page}&PageSize=${size}`, 
+    {...searchValues, 
+     RateForDate: formatDate(searchValues?.RateForDate)
+    }
+  )
+
+  return (
+    <Fragment>
+      <PageTitle
+        activeMenu="Currency Rate "
+        motherMenu="Central Configuration"
+        pageContent="Currency List"
+      />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <CommonCardHeader
+              title={'Currency List'}
+              handleAdd={handleAddBtn}
+              handleClose={handleCloseBtn}
+              setSearchLayout={setSearchLayout}
+              searchlayout={searchlayout}
+              showfilter
+              addbtn={addbtn}
+            />
+            {addbtn && (
+              <CreateorUpdateCurrencyRate
+                closebtn={handleCloseForm}
+                edititem={edititem}
+                title={title}
+                refetch={refetch}
+              />
+            )}
+
+            {/* Searching Component  ......................*/}
+            {searchlayout && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={setSearchValues}
+                refetch={refetch}
+              />
+            )}
+
+            <div className="card-body">
+              <CommonTable
+                headings={headings}
+                data={data?.data}
+                isLoading={isLoading}
+                // actionIcons={actionIcons}
+                page={page}
+                setPage={setPage}
+                size={size}
+                setSize={setSize}
+                refetch={refetch}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </Fragment>
+  )
+}
+
+export default CurrencyRate

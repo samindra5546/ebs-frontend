@@ -1,15 +1,14 @@
 // External Import
 import React from 'react'
-import 'react-date-range/dist/styles.css' // Main style file
-import 'react-date-range/dist/theme/default.css' // Theme CSS file
-import 'react-datepicker/dist/react-datepicker.css'
+
 import { useForm } from 'react-hook-form'
 // import { yupResolver } from "@hookform/resolvers/yup";
 
 // Internal Import
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
-import { notifySuccess } from '../../../../admin/Components/SharedLayouts/Toaster'
+
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster'
 import { API } from '../../../api/endpoints'
 import usePost from '../../../hooks/use-post.hook'
 import usePut from '../../../hooks/use-put.hook'
@@ -131,7 +130,7 @@ export const CreateorUpdateWeekend = ({
 
               <div className="d-inline-flex gap-4 col-lg-10 mt-2">
                 {dayList.map((item, i) => (
-                  <div className="border-0 ">
+                  <div className="border-0 " key={i}>
                     <input
                       key={i}
                       type="checkbox"

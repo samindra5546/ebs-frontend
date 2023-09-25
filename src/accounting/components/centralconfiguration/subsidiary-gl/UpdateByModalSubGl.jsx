@@ -1,18 +1,18 @@
-import { yupResolver } from '@hookform/resolvers/yup'
-import { useState } from 'react'
-import { Button, Col, Row } from 'react-bootstrap'
-import { useForm } from 'react-hook-form'
-import { BiSearch } from 'react-icons/bi'
-import { notifySuccess } from '../../../../admin/Components/SharedLayouts/Toaster'
-import { API } from '../../../api/endpoints'
-import usePut from '../../../hooks/use-put.hook'
-import CommonFormLayout from '../../common/CommonFormLayout'
-import CommonInputFields from '../../common/CommonInputFields'
-import SearchModal from '../../common/SearchModal'
-import { SubParentGlValidationSchemaForUpdate } from '../validation/sub-parent-gl-validation-schema'
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useState } from "react";
+import { Button, Col, Row } from "react-bootstrap";
+import { useForm } from "react-hook-form";
+import { BiSearch } from "react-icons/bi";
+import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
+import { API } from "../../../api/endpoints";
+import usePut from "../../../hooks/use-put.hook";
+import CommonFormLayout from "../../common/CommonFormLayout";
+import CommonInputFields from "../../common/CommonInputFields";
+import SearchModal from "../../common/SearchModal";
+import { SubParentGlValidationSchemaForUpdate } from "../validation/sub-parent-gl-validation-schema";
 
 function UpdateByModalSubGl({ editData, onClose, refetch }) {
-  const [showModal, setShowModal] = useState(false)
+  const [showModal, setShowModal] = useState(false);
 
   const {
     handleSubmit,
@@ -32,38 +32,38 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       accLevel: editData?.accLevel,
       accParentName: editData?.accParentName,
     },
-  })
+  });
 
   // Close Modal ...
   const handleCloseModal = () => {
-    setShowModal(false)
-  }
+    setShowModal(false);
+  };
 
   const onSuccess = (message) => {
-    notifySuccess(message)
-    reset()
-    refetch()
-    onClose()
-  }
+    notifySuccess(message);
+    reset();
+    refetch();
+    onClose();
+  };
 
-  const { mutate, isLoading } = usePut(API.UpdateChartOfAccount, onSuccess)
+  const { mutate, isLoading } = usePut(API.UpdateChartOfAccount, onSuccess);
 
   const _handleSubmit = (data) => {
-    mutate(data)
-  }
+    mutate(data);
+  };
   const getSelectedValueParentGlName = (obj) => {
-    console.log({ obj })
-    setValue('chartOfParentAccountId', obj?.id)
-    setValue('accParentName', obj?.accName)
-    obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1)
-  }
+    console.log({ obj });
+    setValue("chartOfParentAccountId", obj?.id);
+    setValue("accParentName", obj?.accName);
+    obj?.accLevel && setValue("accLevel", parseInt(obj?.accLevel) + 1);
+  };
 
   const getItemFromParentGlTable = (obj) => {
-    console.log(obj)
-    setValue('accParent', obj?.accountNo)
-  }
+    console.log(obj);
+    setValue("accParent", obj?.accountNo);
+  };
   return (
-    <CommonFormLayout closebtn={onClose} title={'Update Subsidiary GL'}>
+    <CommonFormLayout closebtn={onClose} title={"Update Subsidiary GL"}>
       <div className="card-body">
         <div className="form-validation">
           <form onSubmit={handleSubmit(_handleSubmit)}>
@@ -78,29 +78,25 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
                       name={field?.name}
                       control={control}
                       {...field}
-                      {...(field?.name === 'accountNo'
-                        ? { getSelectedValue: getSelectedValueAutoCom }
-                        : field?.name === 'accCurrCode'
-                        ? { getSelectedValue: getSelectedValueCurrency }
-                        : field?.name === 'accParent' && {
-                            asyncOptionsUrl:
-                              API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                              `?currencyInformationId=${
-                                editData?.currencyInformationId ?? ''
-                              }&typeId=${editData?.accTypeId ?? ''}&glCode=`,
-                            getSelectedValue: getSelectedValueParentGlName,
-                          })}
+                      {...(field?.name === "accParent" && {
+                        asyncOptionsUrl:
+                          API.ChartOfParentAccountGetByGLCodeAndTypeId +
+                          `?currencyInformationId=${
+                            editData?.currencyInformationId ?? ""
+                          }&typeId=${editData?.accTypeId ?? ""}&glCode=`,
+                        getSelectedValue: getSelectedValueParentGlName,
+                      })}
                     />
-                    {field?.name === 'accParent' && (
+                    {field?.name === "accParent" && (
                       <Button
                         className="position-absolute top-0 "
                         variant="outline-primary"
-                        style={{ padding: 0, left: '73%' }}
+                        style={{ padding: 0, left: "73%" }}
                       >
                         <BiSearch
                           size={25}
                           onClick={() => {
-                            setShowModal(true)
+                            setShowModal(true);
                           }}
                         />
                       </Button>
@@ -112,7 +108,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
               <Button type="submit" variant="primary" className="mt-2">
-                {'Update'}
+                {"Update"}
               </Button>
               <button
                 type="button"
@@ -120,14 +116,14 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
                 className="btn btn-danger mt-2"
                 onClick={() =>
                   reset({
-                    accountNo: '',
+                    accountNo: "",
                     accLevel: 1,
-                    accName: '',
+                    accName: "",
                     accStatus: true,
-                    accParent: '',
-                    accParentId: '',
-                    accTypeId: '',
-                    accCurrCode: '',
+                    accParent: "",
+                    accParentId: "",
+                    accTypeId: "",
+                    accCurrCode: "",
                   })
                 }
               >
@@ -138,62 +134,62 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
           <SearchModal
             show={showModal}
             onClose={handleCloseModal}
-            size={'lg'}
-            criteria={'p'}
+            size={"lg"}
+            criteria={"p"}
             getItemFromParentGlTable={getItemFromParentGlTable}
           />
         </div>
       </div>
     </CommonFormLayout>
-  )
+  );
 }
 
-export default UpdateByModalSubGl
+export default UpdateByModalSubGl;
 
 const fields = [
   {
-    label: 'Allow Manual Transaction',
-    name: 'allowManualTransaction',
-    type: 'booleanRadio',
+    label: "Allow Manual Transaction",
+    name: "allowManualTransaction",
+    type: "booleanRadio",
   },
   {
-    label: 'Allow Auto Transaction',
-    name: 'allowAutoTransaction',
-    type: 'booleanRadio',
+    label: "Allow Auto Transaction",
+    name: "allowAutoTransaction",
+    type: "booleanRadio",
   },
   {
-    label: 'Parent GL Code',
-    name: 'accParent',
-    type: 'autocomplete',
+    label: "Parent GL Code",
+    name: "accParent",
+    type: "autocomplete",
     inputDisable: true,
-    dataLabel: 'accountNo',
-    dataValue: 'accountNo',
-    placeholder: 'Parent GL',
+    dataLabel: "accountNo",
+    dataValue: "accountNo",
+    placeholder: "Parent GL",
     required: true,
   },
   {
-    label: 'Parent GL Name',
-    name: 'accParentName',
-    type: 'text',
-    placeholder: 'Enter Parent GL Name',
+    label: "Parent GL Name",
+    name: "accParentName",
+    type: "text",
+    placeholder: "Enter Parent GL Name",
     required: false,
     disabled: true,
   },
 
   {
-    label: 'GL Level',
-    name: 'accLevel',
-    type: 'text',
+    label: "GL Level",
+    name: "accLevel",
+    type: "text",
     disabled: true,
-    placeholder: 'Enter GL level',
+    placeholder: "Enter GL level",
     required: false,
   },
 
   {
-    label: 'Status',
-    name: 'accStatus',
-    placeholder: 'Check Status',
-    type: 'status',
+    label: "Status",
+    name: "accStatus",
+    placeholder: "Check Status",
+    type: "status",
   },
   // Add more field objects for other types (daterange, select, radio, checkbox) here
-]
+];

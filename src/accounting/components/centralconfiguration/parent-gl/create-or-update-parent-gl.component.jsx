@@ -24,7 +24,7 @@ import { API } from '../../../api/endpoints'
 //notification toast
 import { format } from 'date-fns'
 import { BiSearch } from 'react-icons/bi'
-import { notifySuccess } from '../../../../admin/Components/SharedLayouts/Toaster'
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster'
 import formatDate from '../../../utils/formatDate'
 import SearchModal from '../../common/SearchModal'
 

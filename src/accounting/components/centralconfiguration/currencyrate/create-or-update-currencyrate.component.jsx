@@ -3,7 +3,8 @@ import moment from 'moment/moment'
 import React, { useState } from 'react'
 import 'react-datepicker/dist/react-datepicker.css'
 import { useForm } from 'react-hook-form'
-import { notifySuccess } from '../../../../admin/Components/SharedLayouts/Toaster'
+
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster'
 import { API } from '../../../api/endpoints'
 import useGET from '../../../hooks/use-get.hook'
 import usePost from '../../../hooks/use-post.hook'
@@ -149,7 +150,7 @@ export const CreateorUpdateCurrencyRate = ({
                       }}
                     >
                       {data?.data?.map((item, index) => (
-                        <option value={item.id}>{item?.name}</option>
+                        <option key={index} value={item.id}>{item?.name}</option>
                       ))}
                     </select>
                     {errors.currencyInformationId && (
@@ -217,7 +218,7 @@ export const CreateorUpdateCurrencyRate = ({
                   className="btn btn-danger mt-2"
                   onClick={() => {
                     reset()
-                    setStartDate(today)
+                    // setStartDate(today)
                   }}
                 >
                   Clear

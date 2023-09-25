@@ -4,17 +4,16 @@ import Tab from 'react-bootstrap/Tab'
 import Tabs from 'react-bootstrap/Tabs'
 import { BsEye } from 'react-icons/bs'
 import { toast } from 'react-toastify'
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
-import globalAxiosInstance from '../../../helper/axiosInterceptor'
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle'
 import { API } from '../../api/endpoints'
 import CommonCardHeader from '../../components/common/CommonCardHeader'
 import CommonFilterFields from '../../components/common/CommonFilterFields'
 import CommonTable from '../../components/common/CommonTable'
 import CreateVoucherReviewPost from '../../components/voucher/voucherReview/CreateVoucherReviewPost'
-import useGET from '../../hooks/use-get.hook'
-import formatDate from '../../utils/formatDate'
-import usePost from '../../hooks/use-post.hook'
 import useExcelDownload from '../../hooks/use-download-excel'
+import useGET from '../../hooks/use-get.hook'
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance'
+import formatDate from '../../utils/formatDate'
 
 const searchFields = [
   {
@@ -192,7 +191,7 @@ function VoucherReview() {
   const fetchEditData = async (id) => {
     const path = `${API.GetPrePostingTransactionById}/${id}`
     try {
-      const response = await globalAxiosInstance.get(path)
+      const response = await accountingAxiosInstance.get(path);
       setVoucherDetails(
         response?.data?.data?.transactionDetailsGlobals?.map((item) => ({
           ...item,
@@ -229,10 +228,10 @@ function VoucherReview() {
       return
     }
     try {
-      const response = await globalAxiosInstance.post(
+      const response = await accountingAxiosInstance.post(
         API.PostTransaction,
-        postData
-      )
+        postData,
+      );
       toast.error(response?.data?.message)
     } catch (error) {
       console.error(error?.response?.data?.message)

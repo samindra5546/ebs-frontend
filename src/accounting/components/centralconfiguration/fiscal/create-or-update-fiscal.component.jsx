@@ -1,27 +1,22 @@
 // External Import
-import React, { useState, useEffect, useCallback } from 'react'
-import 'react-datepicker/dist/react-datepicker.css'
-import 'react-date-range/dist/styles.css' // Main style file
-import 'react-date-range/dist/theme/default.css' // Theme CSS file
-import { useForm, Controller } from 'react-hook-form'
-import { yupResolver } from '@hookform/resolvers/yup'
-import DatePicker from 'react-datepicker'
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useCallback, useEffect, useState } from 'react';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import { Controller, useForm } from 'react-hook-form';
 
 // Internal Import
-import FiscalValidationSchema from '../validation/fiscal-validation-schema'
-import { API } from '../../../api/endpoints'
-import {
-  notifyError,
-  notifySuccess,
-} from '../../../../admin/Components/SharedLayouts/Toaster'
-import usePost from '../../../hooks/use-post.hook'
-import useGET from '../../../hooks/use-get.hook'
-import usePut from '../../../hooks/use-put.hook'
-import { AutoComplete } from '../../common/CommonInputFields'
-import useLazyGet from '../../../hooks/use-lazy-get.hook'
-import formatDate from '../../../utils/formatDate'
-import { BiSearch } from 'react-icons/bi'
-import SearchModal from '../../common/SearchModal'
+import { API } from '../../../api/endpoints';
+import FiscalValidationSchema from '../validation/fiscal-validation-schema';
+
+import { BiSearch } from 'react-icons/bi';
+import { notifyError, notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import useGET from '../../../hooks/use-get.hook';
+import usePost from '../../../hooks/use-post.hook';
+import usePut from '../../../hooks/use-put.hook';
+import formatDate from '../../../utils/formatDate';
+import { AutoComplete } from '../../common/CommonInputFields';
+import SearchModal from '../../common/SearchModal';
 
 export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   // All Use State ...
@@ -169,17 +164,13 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   }
 
   const handleClear = () => {
-    if (data) {
-      setFormValues(data)
-    } else {
-      setValue('name', '')
-      setIsEffective(false)
-      setValue('retainedEarningGlcodeName', '')
-      setValue('retainedEarningGlcode', '')
-      setFocus('name')
-      setValue('fromDate', '')
-      setValue('toDate', '')
-    }
+    setValue("name", "");
+    setIsEffective(false);
+    setValue("retainedEarningGlcodeName", "");
+    setValue("retainedEarningGlcode", "");
+    setFocus("name");
+    setValue("fromDate", "");
+    setValue("toDate", "");
   }
 
   // financial create and update mutation ***************
