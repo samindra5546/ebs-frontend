@@ -1,7 +1,7 @@
 import React, {Fragment, useRef, useState} from "react";
 import PageTitle from "../../../admin/Components/SharedLayouts/PageTitle";
 import TableSearchBar from "../../../admin/Components/Common/TableComponents/TableSearchBar";
-import ChildPolicyTable from "./ChildPolicyTable";
+import {ChildPolicyTable} from "./ChildPolicyTable";
 import * as yup from "yup";
 import {useMutation, useQuery} from "@tanstack/react-query";
 import {useForm} from "react-hook-form";
@@ -11,7 +11,7 @@ import mutationToaster from "../../../utils/mutationToaster";
 import tourAxiosInstance from "../../tour-api/tourAxiosInstance";
 import {toast} from "react-toastify";
 
-const ChildPolicy = () => {
+export const ChildPolicyComponent = () => {
 	const inputFormRef = useRef(null);
 	const {page, size, searchParam, setPage, setSize, rollbackPageByRecords} = useUrlPagination();
 	const [childPolicyId, setChildPolicyId] = useState("");
@@ -424,5 +424,3 @@ const ChildPolicy = () => {
 		</Fragment>
 	);
 }
-
-export default ChildPolicy;

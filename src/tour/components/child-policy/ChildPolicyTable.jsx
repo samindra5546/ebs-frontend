@@ -10,7 +10,7 @@ import {deleteConfirmation} from "../../../helper/deleteConfirmation";
 import TableLoaderSkeleton from "../../../admin/Components/SharedLayouts/TableLoaderSkeleton";
 import TablePagination from "../../../admin/Components/Common/TableComponents/TablePagination";
 
-const ChildPolicyTable = ({
+export const ChildPolicyTable = ({
 	allChildPolicy,
 	page,
 	size,
@@ -149,4 +149,3 @@ const ChildPolicyTable = ({
 	);
 }
 
-export default ChildPolicyTable;
