@@ -24,7 +24,7 @@ export const RefundPolicy = () => {
     isLoading: allRefundPoliciesLoading,
     refetch: refetch,
   } = useQuery(
-    [`http://localhost:8081/api/v1/refundPolicies?page=${page}&size=${size}`],
+    [`http://localhost:8081/api/v1/refundPolicies?page=${page}&size=${size}&search=${searchParam}`],
 
     {
       onSuccess: ({ data = {} }) => {
@@ -99,6 +99,7 @@ export const RefundPolicy = () => {
         ),
       {
         onSuccess: () => {
+          setRefundPolicy({});
           reset();
           refetch();
         },
@@ -155,7 +156,6 @@ export const RefundPolicy = () => {
         refundPolicyCreate(data);
       }
     } else {
-      console.log(data);
       refundPolicyUpdateMutate(data);
     }
   };

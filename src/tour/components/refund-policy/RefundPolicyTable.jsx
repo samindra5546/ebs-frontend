@@ -11,24 +11,25 @@ import TableEmptyMessage from "../../../admin/Components/SharedLayouts/TableEmpt
 import TableLoaderSkeleton from "../../../admin/Components/SharedLayouts/TableLoaderSkeleton";
 
 export const RefundPolicyTable = ({
-                                    allRefundPolicies,
-                                    refundPoliciesLoading,
-                                    page,
-                                    size,
-                                    refundPolicyUpdateHandler,
-                                    refetch,
-                                    reset
-                                  }) => {
+  allRefundPolicies,
+  refundPoliciesLoading,
+  page,
+  size,
+  refundPolicyUpdateHandler,
+  refetch,
+  reset,
+}) => {
   const [refundPolicyId, setRefundPolicyId] = useState("");
-
 
   // Refund Policy Delete mutation
   const {
     mutate: refundPolicyDeleteMutate,
-    isLoading: refundPolicyDeleteLoading
+    isLoading: refundPolicyDeleteLoading,
   } = useMutation(
     () =>
-      globalAxiosInstance.delete(`http://localhost:8081/api/v1/refundPolicies/delete/${refundPolicyId}`),
+      globalAxiosInstance.delete(
+        `http://localhost:8081/api/v1/refundPolicies/delete/${refundPolicyId}`,
+      ),
     {
       enabled: !!refundPolicyId,
       onSuccess: (response) => {
@@ -37,8 +38,8 @@ export const RefundPolicyTable = ({
         reset();
         setRefundPolicyIdFromParent("");
       },
-      onError: handleOnErrorValidationMessage
-    }
+      onError: handleOnErrorValidationMessage,
+    },
   );
 
   console.log(allRefundPolicies);
@@ -50,7 +51,6 @@ export const RefundPolicyTable = ({
           refundPolicyDeleteMutate();
         }
       });
-
     }
   };
 
@@ -58,37 +58,37 @@ export const RefundPolicyTable = ({
     <>
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
-        <tr>
-          <th scope="col" className="text-center" style={{ width: "3%" }}>
-            SL
-          </th>
-          <th scope="col" className="w-25">
-            Refund Policy Name
-          </th>
-          <th scope="col" className="w-25">
-            Description
-          </th>
-          <th scope="col" className="w-25">
-            Refund Policy Type & Percentage
-          </th>
-          <th scope="col" className="w-25">
-            Prior Days
-          </th>
-          <th scope="col" className="w-25">
-            Max. Refund Adjustment Days
-          </th>
-          {/* <th scope="col" className="">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "3%" }}>
+              SL
+            </th>
+            <th scope="col" className="w-25">
+              Refund Policy Name
+            </th>
+            <th scope="col" className="w-25">
+              Description
+            </th>
+            <th scope="col" className="w-25">
+              Refund Policy Type & Percentage
+            </th>
+            <th scope="col" className="w-25">
+              Prior Days
+            </th>
+            <th scope="col" className="w-25">
+              Max. Refund Adjustment Days
+            </th>
+            {/* <th scope="col" className="">
                 Status
               </th> */}
-          <th scope="col" className="text-center" style={{ width: "5%" }}>
-            Action
-          </th>
-        </tr>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              Action
+            </th>
+          </tr>
         </thead>
         {refundPoliciesLoading ? (
           <TableLoaderSkeleton rowCount={size} />
         ) : (
-            <tbody>
+          <tbody>
             {!allRefundPolicies?.content ? (
               <TableEmptyMessage />
             ) : (
@@ -100,38 +100,40 @@ export const RefundPolicyTable = ({
                     <th className="text-center">
                       {(page - 1) * size + (index + 1)}
                     </th>
-                    <td>{name}</td>
-                    <td>{description}</td>
-                    <td>
+                    <td className="text-center">{name}</td>
+                    <td className="text-center">{description}</td>
+                    <td className="text-center">
                       {policyMethods.map((policyMethod, idx) => (
-                        <span
-                          className="badge badge-pill badge-primary m-1"
+                        <b
+                          className="m-1 d-block align-items-center border-bottom"
                           key={idx + 1}
                         >
-                        {policyMethod?.policyTypeName}: {policyMethod?.percentage}%
-                      </span>
+                          {policyMethod?.policyTypeName}:{" "}
+                          {policyMethod?.percentage}% <br />
+                        </b>
                       ))}
                     </td>
-                    <td>
+                    <td className="text-center">
                       {policyMethods.map((policyMethod, idx) => (
-                        <span
-                          className="badge badge-pill badge-primary m-1"
+                        <b
+                          className="m-1 d-block align-items-center border-bottom"
                           key={idx + 1}
                         >
-                        {policyMethod?.priorDays}
-                      </span>
+                          {policyMethod?.priorDays}
+                        </b>
                       ))}
                     </td>
-                    <td>
+                    <td className="text-center">
                       {policyMethods.map((policyType, idx) => (
-                        <span
-                          className="badge badge-pill badge-primary m-1"
+                        <b
+                          className="m-1 d-block align-items-center border-bottom"
                           key={idx + 1}
                         >
-                        {policyType?.adjustmentDays}
-                      </span>
+                          {policyType?.adjustmentDays}
+                        </b>
                       ))}
                     </td>
+
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
@@ -142,7 +144,7 @@ export const RefundPolicyTable = ({
                         </button>
 
                         {Boolean(
-                          refundPolicyDeleteLoading && refundPolicyId === id
+                          refundPolicyDeleteLoading && refundPolicyId === id,
                         ) ? (
                           <Loader roleDeleteLoading />
                         ) : (
@@ -161,13 +163,13 @@ export const RefundPolicyTable = ({
                 );
               })
             )}
-            </tbody>
-          )}
-          < /Table>
+          </tbody>
+        )}
+      </Table>
 
-          <TablePagination
-          totalPages={allRefundPolicies?.totalPages}
-             totalRecords={allRefundPolicies?.totalElements}
+      <TablePagination
+        totalPages={allRefundPolicies?.totalPages}
+        totalRecords={allRefundPolicies?.totalElements}
       />
     </>
   );
