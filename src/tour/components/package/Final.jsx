@@ -1,6 +1,7 @@
 import React from "react";
+import { Button } from "react-bootstrap";
 
-const Final = ({ formData }) => {
+const Final = ({ formData, prevStep }) => {
   const { packageName, tourCode } = formData;
   return (
     <>
@@ -10,6 +11,10 @@ const Final = ({ formData }) => {
       <p>
         <strong>Tour Code :</strong> {tourCode}
       </p>
+
+      <Button variant="secondary" onClick={prevStep}>
+        Previous
+      </Button>
     </>
   );
 };

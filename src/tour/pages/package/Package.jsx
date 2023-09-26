@@ -14,6 +14,7 @@ import Final from "../../components/package/Final";
 import StepOne from "../../components/package/StepOne";
 import { Container, Row, Col } from "react-bootstrap";
 import StepThree from "../../components/package/StepThree";
+import StepFour from "../../components/package/StepFour";
 
 const Package = () => {
   const [organizationId, setOrganizationId] = useState("");
@@ -392,8 +393,96 @@ const Package = () => {
         </div>
       );
       break;
+    case 4:
+      jsxStep = (
+        <div>
+          <StepFour
+            nextStep={nextStep}
+            prevStep={prevStep}
+            formData={formData}
+            setFormData={setFormData}
+          />
+        </div>
+      );
+      countStep = (
+        <div className="d-flex gap-3 text-center offset-md-4">
+          <div>
+            <span
+              style={{
+                backgroundColor: "black",
+                color: "white",
+                borderRadius: "50%",
+                padding: "5px 10px",
+              }}
+            >
+              1
+            </span>
+
+            <span style={{ marginLeft: "10px", fontWeight: "bold" }}>
+              Step 01 &gt;
+            </span>
+          </div>
+
+          <div>
+            <span
+              style={{
+                backgroundColor: "black",
+                color: "white",
+                borderRadius: "50%",
+                padding: "5px 10px",
+              }}
+            >
+              2
+            </span>
+
+            <span style={{ marginLeft: "10px", fontWeight: "bold" }}>
+              Step 02 &gt;
+            </span>
+          </div>
+
+          <div>
+            <span
+              style={{
+                backgroundColor: "black",
+                color: "white",
+                borderRadius: "50%",
+                padding: "5px 10px",
+              }}
+            >
+              3
+            </span>
+
+            <span style={{ marginLeft: "10px", fontWeight: "bold" }}>
+              Step 03 &gt;
+            </span>
+          </div>
+
+          <div>
+            <span
+              style={{
+                backgroundColor: "black",
+                color: "white",
+                borderRadius: "50%",
+                padding: "5px 10px",
+              }}
+            >
+              4
+            </span>
+
+            <span style={{ marginLeft: "10px", fontWeight: "bold" }}>
+              Step 04
+            </span>
+          </div>
+        </div>
+      );
+      break;
     default:
-      jsxStep = <div>No Step</div>;
+      // jsxStep = <div>No Step</div>;
+      jsxStep = (
+        <div>
+          <Final formData={formData} prevStep={prevStep} />
+        </div>
+      );
       break;
   }
 

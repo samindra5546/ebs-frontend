@@ -5,11 +5,75 @@ import * as yup from "yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Select from "react-select";
 import JoditEditor from "jodit-react";
+import axios from "axios";
 
 const StepOne = ({ nextStep, formData, setFormData }) => {
   const [organizationId, setOrganizationId] = useState("");
   const [overviewEditorData, setOverviewEditorData] = useState("");
   // const [checked, setChecked] = useState(false);
+
+  const {
+    isSuccess: isSuccessTourDirectionList,
+    isLoading: isLoadingTourDirectionList,
+    isError: isErrorTourDirectionList,
+    error: errorTourDirectionList,
+    data: dataTourDirectionList,
+  } = useQuery(["tour_direction_list"], async () => {
+    const { data } = await axios.get(
+      "http://192.168.168.60:8089/api/v1/tourPackages/tourDirections",
+    );
+    return data;
+  });
+
+  const {
+    isSuccess: isSuccessCountryList,
+    isLoading: isLoadingCountryList,
+    isError: isErrorCountryList,
+    error: errorCountryList,
+    data: dataCountryList,
+  } = useQuery(["country_list"], async () => {
+    const { data } = await axios.get(
+      "http://192.168.168.60:8089/api/v1/tourCountries",
+    );
+    return data;
+  });
+
+  const {
+    isSuccess: isSuccessPackageCategoryList,
+    isLoading: isLoadingPackageCategoryList,
+    isError: isErrorPackageCategoryList,
+    error: errorPackageCategoryList,
+    data: dataPackageCategoryList,
+  } = useQuery(["package_category_list"], async () => {
+    const { data } = await axios.get(
+      "http://192.168.168.60:8089/api/v1/packageCategories",
+    );
+    return data;
+  });
+
+  const {
+    isSuccess: isSuccessPackageTagList,
+    isLoading: isLoadingPackageTagList,
+    isError: isErrorPackageTagList,
+    error: errorPackageTagList,
+    data: dataPackageTagList,
+  } = useQuery(["package_tag_list"], async () => {
+    const { data } = await axios.get(
+      "http://192.168.168.60:8089/api/v1/packageTags?PageNumber=1&PageSize=500",
+    );
+    return data.content;
+  });
+
+  console.log("dataPackageTagList", dataPackageTagList);
+
+  const optionsPackageTag = [];
+
+  for (let i = 0; i < dataPackageTagList.length; i++) {
+    optionsPackageTag.push({
+      value: dataPackageTagList[i].id,
+      label: dataPackageTagList[i].tagName,
+    });
+  }
 
   const handleChange = () => {
     // console.log("checked before", checked);
@@ -207,9 +271,14 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                   {...register("tourDirection")}
                   defaultValue={formData.tourDirection}
                 >
-                  <option value="">--select--</option>
-                  <option value="Inbound">Inbound</option>
-                  <option value="Outbound">Outbound</option>
+                  <option value="">--Select--</option>
+                  {dataTourDirectionList?.map((tourDirection, index) => {
+                    return (
+                      <option key={index} value={tourDirection.name}>
+                        {tourDirection.value}
+                      </option>
+                    );
+                  })}
                 </select>
                 {errors && (
                   <p className="text-danger m-0">
@@ -230,8 +299,14 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
               </label>
               <div className="col-lg-8">
                 <select name="country" className="form-select">
-                  <option value="Country 1">Country 1</option>
-                  <option value="Country 2">Country 2</option>
+                  <option value="">--Select--</option>
+                  {dataCountryList?.map((country, index) => {
+                    return (
+                      <option key={index} value={country.id}>
+                        {country.name}
+                      </option>
+                    );
+                  })}
                 </select>
                 {errors && (
                   <p className="text-danger m-0">{errors.country?.message}</p>
@@ -272,8 +347,14 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                   className="form-select"
                   {...register("packageCategory")}
                 >
-                  <option value="Package Category 1">Package Category 1</option>
-                  <option value="Package Category 2">Package Category 2</option>
+                  <option value="">--Select--</option>
+                  {dataPackageCategoryList?.map((packageCategory, index) => {
+                    return (
+                      <option key={index} value={packageCategory.id}>
+                        {packageCategory.categoryName}
+                      </option>
+                    );
+                  })}
                 </select>
                 {errors && (
                   <p className="text-danger m-0">
@@ -318,13 +399,19 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                 <span className="text-danger ps-1">*</span>
               </label>
               <div className="col-lg-10">
-                <Select
+                {/* <Select
                   isMulti
                   options={[
                     { value: "chocolate", label: "Chocolate" },
                     { value: "strawberry", label: "Strawberry" },
                     { value: "vanilla", label: "Vanilla" },
                   ]}
+                  className="basic-multi-select"
+                /> */}
+
+                <Select
+                  isMulti
+                  options={optionsPackageTag}
                   className="basic-multi-select"
                 />
                 {errors && (
@@ -561,7 +648,6 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                   type="radio"
                   name="packageBookingMethod"
                   value="Send Inquiry"
-                  checked
                 />
                 <label className="ms-2 me-3">Send Inquiry</label>
 
@@ -618,7 +704,6 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                   className="form-check-input"
                   type="checkbox"
                   role="switch"
-                  checked
                 />
                 {errors && (
                   <p className="text-danger m-0">{errors.status?.message}</p>

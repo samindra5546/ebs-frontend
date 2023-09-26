@@ -230,6 +230,35 @@ const StepTwo = ({
           </div>
         </div>
 
+        <div className="row">
+          <div className="col-lg-12">
+            <div className="form-group mb-3">
+              <label className="col-form-label">
+                Disclaimer
+                <span className="text-danger ps-1"></span>
+              </label>
+              <div className="">
+                <JoditEditor
+                  // ref={editor}
+                  config={{
+                    minHeight: 200,
+                    uploader: {
+                      insertImageAsBase64URI: true,
+                    },
+                  }}
+                  value=""
+                  // onBlur={(newContent) => handleEditorChange(newContent)}
+                />
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.disclaimer?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
         <h4 className="mt-3">More Information</h4>
 
         <div className="row">
@@ -463,7 +492,7 @@ const StepTwo = ({
                 </Button>
 
                 <Button variant="primary" type="submit">
-                  Submit
+                  Continue
                 </Button>
               </div>
             </div>

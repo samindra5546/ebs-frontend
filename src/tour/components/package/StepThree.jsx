@@ -216,7 +216,7 @@ const StepThree = ({
                 </Button>
 
                 <Button variant="primary" type="submit">
-                  Submit
+                  Continue
                 </Button>
               </div>
             </div>
