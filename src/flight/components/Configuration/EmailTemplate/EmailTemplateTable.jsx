@@ -1,0 +1,126 @@
+import React, { Fragment, useState } from "react";
+import { Table } from "react-bootstrap";
+
+import { useMutation } from "@tanstack/react-query";
+import Swal from "sweetalert2";
+import flightAPI from "../../../helpers/flightAPI";
+import { deleteConfirmation } from "../../../helpers/swalConfirmations";
+import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
+import TablePagination from "../../Common/TableComponents/TablePagination";
+import Loader from "../../SharedLayouts/Loader";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+
+const EmailTemplateTable = ({
+  data,
+  dataLoading,
+  updateHandler,
+  page,
+  size,
+  refetch,
+}) => {
+  const [emailTemplateId, setEmailTemplateId] = useState("");
+
+  // Delete mutation
+  const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
+    () => flightAPI.delete(`/api/EmailTemplate/Delete/${emailTemplateId}`),
+    {
+      onSuccess: () => {
+        Swal.fire("Deleted!", "Entry has been deleted.", "success");
+        refetch();
+      },
+      onError: handleOnErrorValidationMessage,
+    },
+  );
+
+  const deleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setEmailTemplateId(id);
+          deleteMutate();
+        }
+      });
+    }
+  };
+
+  return (
+    <Fragment>
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "3%" }}>
+              SL
+            </th>
+            <th scope="col">Notification Area</th>
+            <th scope="col">Subject</th>
+            {/* <th scope="col">Body</th> */}
+            <th scope="col">Receiver</th>
+
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              Action
+            </th>
+          </tr>
+        </thead>
+        {dataLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
+          <tbody>
+            {!data?.data?.length ? (
+              <TableEmptyMessage />
+            ) : (
+              data?.data?.map((item, idx) => {
+                const {
+                  id = "",
+                  notificationAreaName = "",
+                  subject = "",
+                  notificationReceiverName = "",
+                } = item;
+                return (
+                  <tr key={idx}>
+                    <th className="text-center">
+                      {(page - 1) * size + (idx + 1)}
+                    </th>
+                    <td>{notificationAreaName}</td>
+                    <td>{subject}</td>
+                    <td>{notificationReceiverName}</td>
+
+                    <td>
+                      <div className="d-flex gap-1 justify-content-center">
+                        <button
+                          onClick={() => updateHandler(item)}
+                          className="btn btn-primary shadow btn-xs sharp me-1"
+                        >
+                          <i className="fas fa-pencil-alt"></i>
+                        </button>
+                        {deleteLoading && emailTemplateId === id ? (
+                          <Loader deleteLoading />
+                        ) : (
+                          <button
+                            className="btn btn-danger shadow btn-xs sharp"
+                            onClick={() => {
+                              deleteHandler(id);
+                            }}
+                          >
+                            <i className="fa fa-trash"></i>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        )}
+      </Table>
+
+      <TablePagination
+        totalPages={data?.totalPages}
+        totalRecords={data?.totalRecords}
+      />
+    </Fragment>
+  );
+};
+
+export default EmailTemplateTable;
