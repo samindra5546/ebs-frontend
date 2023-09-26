@@ -3,6 +3,7 @@ import ImageTableRows from "./image-table-rows.component";
 import { Table } from "react-bootstrap";
 import { useFieldArray } from "react-hook-form";
 import { useQuery } from "@tanstack/react-query";
+import useUrlPagination from "../../../hooks/useUrlPagination";
 
 function ImageTable({
   control,
@@ -15,6 +16,8 @@ function ImageTable({
     control,
     name: `pointsOfInterests.${parentIndex}.pointsOfInterestContents`,
   });
+
+  const {rollbackPageByRecords} = useUrlPagination()
 
   //getting all image positions
   const {

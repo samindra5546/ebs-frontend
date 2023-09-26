@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import React, { useEffect } from "react";
 import { Controller } from "react-hook-form";
 import ImageDropzone from "../../../admin/Components/Common/ImageDropzone";
+import TourImageDropzone from "./TourImageDropzone";
 
 function ImageTableRows({
   allImagePosition,
@@ -38,14 +39,21 @@ function ImageTableRows({
   return (
     <tr key={index}>
       <td>
-        <ImageDropzone
+        <TourImageDropzone
           control={control}
           lenghtInfo={"(Width: 240px X Height: 88px)"}
           aspectRatioInfo={"350/150"}
           // widthInfo={"350px"}
-          registerName={`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.image`}
+          registerName={`imageList.${parentIndex}.${index}`}
+          registerpath={(v) =>
+            setValue(
+              `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.path`,
+              v?.path,
+            )
+          }
         />
       </td>
+
       <td>
         <Controller
           control={control}

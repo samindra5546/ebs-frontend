@@ -162,7 +162,7 @@ const LocationSetup = () => {
     formState: { errors },
   } = useForm({
     mode: "all",
-    resolver: yupResolver(locationSetupScheme),
+    // resolver: yupResolver(locationSetupScheme),
     // defaultValues: {
     //   locationName: "",
     //   locationType: "11",
@@ -176,27 +176,32 @@ const LocationSetup = () => {
     for (let propertyName in model) {
       if (!model.hasOwnProperty(propertyName) || !model[propertyName]) continue;
       let formKey = namespace ? `${namespace}[${propertyName}]` : propertyName;
-      if (model[propertyName] instanceof Date)
-        formData.append(formKey, model[propertyName].toISOString());
-      else if (model[propertyName] instanceof Array) {
+
+      if (model[propertyName] instanceof Array) {
         model[propertyName].forEach((element, index) => {
           const tempFormKey = `${formKey}[${index}]`;
           convertModelToFormData(element, formData, tempFormKey);
         });
       } else if (
         typeof model[propertyName] === "object" &&
-        !(model[propertyName] instanceof File)
+        !model[propertyName] instanceof File
       )
         convertModelToFormData(model[propertyName], formData, formKey);
-      else formData.append(formKey, model[propertyName].toString());
+      else {
+        formData.append(formKey, model[propertyName].toString());
+      }
     }
     return formData;
   };
 
   const onSubmit = (data) => {
     console.log({ data });
+    //
+
     const convertedData = convertModelToFormData(data);
-    console.log({ convertedData });
+
+    // // const tempArray = data?.imageList?.flatMap((v) => v);
+
     locationCreateMutate(convertedData);
   };
 
