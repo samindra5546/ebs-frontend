@@ -6,13 +6,13 @@ import { HelmetProvider } from "react-helmet-async";
 import App from "./App";
 import ThemeContext from "./context/ThemeContext";
 import UserProvider from "./context/UserProvider";
-import queryClient from "./helper/queryClient";
+import flightQueryClient from "./flight/helpers/flightQueryClient";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 
 root.render(
   <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={flightQueryClient}>
       <HelmetProvider>
         <ThemeContext>
           <UserProvider>

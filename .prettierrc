@@ -1,5 +1,3 @@
 {
-  "endOfLine": "crlf",
-  "trailingComma": "all",
-  "printWidth": 80
+  "endOfLine": "crlf"
 }

@@ -9,7 +9,7 @@ import {
   setLocalActiveSubMenu,
   setLocalModuleId,
   setLocalServiceId,
-} from "../helper/localStorage";
+} from "../utilities/localStorage";
 
 const MenuContext = createContext();
 
