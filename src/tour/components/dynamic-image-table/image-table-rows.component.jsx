@@ -4,6 +4,7 @@ import { Controller } from "react-hook-form";
 import ImageDropzone from "../../../admin/Components/Common/ImageDropzone";
 
 function ImageTableRows({
+  allImagePosition,
   index,
   disableDelete = true,
   control,
@@ -15,23 +16,23 @@ function ImageTableRows({
 }) {
   //
 
-  const dummyPosition = [
-    {
-      id: 1,
-      code: "position_1",
-      name: "gallery",
-    },
-    {
-      id: 2,
-      code: "position_2",
-      name: "package banner",
-    },
-    {
-      id: 3,
-      code: "position_3",
-      name: "search cover",
-    },
-  ];
+  // const dummyPosition = [
+  //   {
+  //     id: 1,
+  //     code: "position_1",
+  //     name: "gallery",
+  //   },
+  //   {
+  //     id: 2,
+  //     code: "position_2",
+  //     name: "package banner",
+  //   },
+  //   {
+  //     id: 3,
+  //     code: "position_3",
+  //     name: "search cover",
+  //   },
+  // ];
 
   //
   return (
@@ -42,27 +43,13 @@ function ImageTableRows({
           lenghtInfo={"(Width: 240px X Height: 88px)"}
           aspectRatioInfo={"350/150"}
           // widthInfo={"350px"}
-          registerName={`pointsOfInterests.${parentIndex}.imageList.${index}.image`}
+          registerName={`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.image`}
         />
       </td>
       <td>
         <Controller
           control={control}
-          name={`pointsOfInterests.${parentIndex}.imageList.${index}.title`}
-          render={({ field, fieldState: { error } }) => (
-            <input
-              {...field}
-              type="text"
-              className="form-control"
-              placeholder="Enter Title"
-            />
-          )}
-        />
-      </td>
-      <td>
-        <Controller
-          control={control}
-          name={`pointsOfInterests.${parentIndex}.imageList.${index}.imagePosition`}
+          name={`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`}
           render={({ field, fieldState: { error } }) => (
             <>
               <select
@@ -76,7 +63,7 @@ function ImageTableRows({
                 <option value={""} hidden>
                   Select one
                 </option>
-                {dummyPosition?.map(({ name = "", id = "" }) => (
+                {allImagePosition?.map(({ name = "", id = "" }) => (
                   <option value={id} key={id}>
                     {name}
                   </option>

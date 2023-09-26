@@ -30,7 +30,10 @@ function PointsOfInterest({
             remove={remove}
             watch={watch}
             setValue={setValue}
-            imageList={pointsOfInterests[index]?.imageList}
+            pointsOfInterests={pointsOfInterests}
+            pointsOfInterestContents={
+              pointsOfInterests[index]?.pointsOfInterestContents
+            }
           />
         );
       })}

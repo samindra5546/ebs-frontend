@@ -12,6 +12,33 @@ const ImageDropzone = ({
   imageWidth,
   imageHeight,
 }) => {
+  async function convertLegacy(source, type) {
+    let image = await createImageBitmap(source);
+
+    let canvas = document.createElement("canvas");
+    canvas.width = image.width;
+    canvas.height = image.height;
+
+    let context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0);
+
+    let result = await new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (blob) => {
+          if (blob != null) {
+            resolve(blob);
+          } else {
+            reject(new Error("Failed to convert file"));
+          }
+        },
+        type,
+        1,
+      );
+    });
+
+    image.close();
+    return result;
+  }
   return (
     <Controller
       control={control}
@@ -19,7 +46,12 @@ const ImageDropzone = ({
       render={({ field: { onChange, value }, formState: { errors } }) => (
         <Fragment>
           <Dropzone
-            onDrop={(files) => onChange(files[0])}
+            onDrop={(files) => {
+              const data = convertLegacy(files[0], "image/webp");
+              console.log({ data });
+
+              onChange(files[0]);
+            }}
             // onDrop={console.log}
             noClick
             accept={{

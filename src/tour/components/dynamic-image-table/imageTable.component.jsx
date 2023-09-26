@@ -2,18 +2,35 @@ import React from "react";
 import ImageTableRows from "./image-table-rows.component";
 import { Table } from "react-bootstrap";
 import { useFieldArray } from "react-hook-form";
+import { useQuery } from "@tanstack/react-query";
 
 function ImageTable({
   control,
   watch,
   setValue,
-  imageList = [],
+  pointsOfInterestContents = [],
   index: parentIndex,
 }) {
   const { fields, append, remove } = useFieldArray({
     control,
-    name: `pointsOfInterests.${parentIndex}.imageList`,
+    name: `pointsOfInterests.${parentIndex}.pointsOfInterestContents`,
   });
+
+  //getting all image positions
+  const {
+    isLoading: allImagePositionsLoading,
+    data: allImagePosition = [],
+    refetch,
+  } = useQuery(
+    [`http://localhost:8089/api/v1/locations/position/dropDown`],
+
+    {
+      onSuccess: (data) => {
+        rollbackPageByRecords(data?.totalRecords);
+      },
+    },
+  );
+
   return (
     <div>
       <div className="card-header">
@@ -23,7 +40,7 @@ function ImageTable({
         <thead>
           <tr>
             <th>Select Image</th>
-            <th>Title </th>
+            {/* <th>Title </th> */}
             <th>Position</th>
             <th
               style={{
@@ -48,6 +65,7 @@ function ImageTable({
           {fields?.map((item, index, arr) => {
             return (
               <ImageTableRows
+                allImagePosition={allImagePosition}
                 disableDelete={false}
                 parentIndex={parentIndex}
                 key={item?.id}
@@ -56,7 +74,7 @@ function ImageTable({
                 remove={remove}
                 watch={watch}
                 setValue={setValue}
-                image={imageList}
+                image={pointsOfInterestContents}
               />
             );
           })}

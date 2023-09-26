@@ -15,27 +15,11 @@ function SinglePointOfInterest({
   remove,
   watch,
   setValue,
-  imageList,
+  pointsOfInterests = [],
+  pointsOfInterestContents,
 }) {
   //
 
-  const dummyPosition = [
-    {
-      id: 1,
-      code: "position_1",
-      name: "gallery",
-    },
-    {
-      id: 2,
-      code: "position_2",
-      name: "package banner",
-    },
-    {
-      id: 3,
-      code: "position_3",
-      name: "search cover",
-    },
-  ];
 
   //
   return (
@@ -98,13 +82,14 @@ function SinglePointOfInterest({
                 >
                   Status
                 </label>
-                <div className="col-lg-6 ">
+                <div className="col-lg-6">
                   <div className="form-check form-switch">
                     <input
-                      id="isActive"
+                      defaultChecked
                       className="form-check-input"
-                      role="switch"
                       type="checkbox"
+                      role="switch"
+                      id="isActive"
                       {...register(`pointsOfInterests.${index}.isActive`)}
                     />
                     <label htmlFor="isActive" className="form-check-label">
@@ -128,7 +113,7 @@ function SinglePointOfInterest({
                   setValue={setValue}
                   watch={watch}
                   control={control}
-                  imageList={imageList}
+                  pointsOfInterestContents={pointsOfInterestContents}
                 />
               </div>
             </div>
