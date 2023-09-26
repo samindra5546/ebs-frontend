@@ -65,17 +65,17 @@ const StepTwo = ({
     <>
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <div className="row">
-          <div className="col-xl-12">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-2 col-form-label">
-                facility
+          <div className="col-lg-12">
+            <div className="form-group mb-3">
+              <label className="col-form-label">
+                Overview
                 <span className="text-danger ps-1">*</span>
               </label>
-              <div className="col-lg-9">
+              <div className="">
                 <JoditEditor
                   // ref={editor}
                   config={{
-                    minHeight: 250,
+                    minHeight: 200,
                     uploader: {
                       insertImageAsBase64URI: true,
                     },
@@ -84,14 +84,14 @@ const StepTwo = ({
                   // onBlur={(newContent) => handleEditorChange(newContent)}
                 />
                 {errors && (
-                  <p className="text-danger m-0">{errors.facility?.message}</p>
+                  <p className="text-danger m-0">{errors.overview?.message}</p>
                 )}
               </div>
             </div>
           </div>
         </div>
 
-        <div className="row">
+        {/* <div className="row">
           <div className="col-xl-12">
             <div className="form-group mb-3 row">
               <label className="col-lg-2 col-form-label">
@@ -116,25 +116,52 @@ const StepTwo = ({
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
 
         <div className="row">
-          <div className="col-xl-12">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-2 col-form-label">
-                Exclusion
+          <div className="col-lg-12">
+            <div className="form-group mb-3">
+              <label className="col-form-label">
+                Inclusion
                 <span className="text-danger ps-1">*</span>
               </label>
-              <div className="col-lg-9">
+              <div className="">
                 <JoditEditor
                   // ref={editor}
                   config={{
-                    minHeight: 250,
+                    minHeight: 200,
                     uploader: {
                       insertImageAsBase64URI: true,
                     },
                   }}
-                  value="test exclusion"
+                  value=""
+                  // onBlur={(newContent) => handleEditorChange(newContent)}
+                />
+                {errors && (
+                  <p className="text-danger m-0">{errors.inclusion?.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-lg-12">
+            <div className="form-group mb-3">
+              <label className="col-form-label">
+                Exclusion
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="">
+                <JoditEditor
+                  // ref={editor}
+                  config={{
+                    minHeight: 200,
+                    uploader: {
+                      insertImageAsBase64URI: true,
+                    },
+                  }}
+                  value=""
                   // onBlur={(newContent) => handleEditorChange(newContent)}
                 />
                 {errors && (
@@ -145,66 +172,29 @@ const StepTwo = ({
           </div>
         </div>
 
-        <h4>Option Details</h4>
         <div className="row">
-          <div className="col-xl-6">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-4 col-form-label">
-                Option Title 01
-                <span className="text-danger ps-1"></span>
+          <div className="col-lg-12">
+            <div className="form-group mb-3">
+              <label className="col-form-label">
+                Travel Tips
+                <span className="text-danger ps-1">*</span>
               </label>
-              <div className="col-lg-6">
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Enter first name"
-                  defaultValue={formData.age}
-                  {...register("age")}
+              <div className="">
+                <JoditEditor
+                  // ref={editor}
+                  config={{
+                    minHeight: 200,
+                    uploader: {
+                      insertImageAsBase64URI: true,
+                    },
+                  }}
+                  value=""
+                  // onBlur={(newContent) => handleEditorChange(newContent)}
                 />
                 {errors && (
-                  <p className="text-danger m-0">{errors.age?.message}</p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="col-xl-3">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-4 col-form-label">
-                Person
-                <span className="text-danger ps-1"></span>
-              </label>
-              <div className="col-lg-6">
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Enter email"
-                  defaultValue={formData.email}
-                  {...register("email")}
-                />
-                {errors && (
-                  <p className="text-danger m-0">{errors.email?.message}</p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="col-xl-3">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-4 col-form-label">
-                Package Price
-                <span className="text-danger ps-1"></span>
-              </label>
-              <div className="col-lg-6">
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Enter email"
-                  defaultValue={formData.email}
-                  {...register("email")}
-                />
-                {errors && (
-                  <p className="text-danger m-0">{errors.email?.message}</p>
+                  <p className="text-danger m-0">
+                    {errors.travelTips?.message}
+                  </p>
                 )}
               </div>
             </div>
@@ -212,25 +202,218 @@ const StepTwo = ({
         </div>
 
         <div className="row">
-          <div className="col-xl-12">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-2 col-form-label">
-                Option Description
-                <span className="text-danger ps-1">*</span>
+          <div className="col-lg-12">
+            <div className="form-group mb-3">
+              <label className="col-form-label">
+                Additional Note
+                <span className="text-danger ps-1"></span>
               </label>
-              <div className="col-lg-9">
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Enter Option Description"
-                  defaultValue={formData.optionDescription}
-                  {...register("optionDescription")}
+              <div className="">
+                <JoditEditor
+                  // ref={editor}
+                  config={{
+                    minHeight: 200,
+                    uploader: {
+                      insertImageAsBase64URI: true,
+                    },
+                  }}
+                  value=""
+                  // onBlur={(newContent) => handleEditorChange(newContent)}
                 />
                 {errors && (
                   <p className="text-danger m-0">
-                    {errors.optionDescription?.message}
+                    {errors.additionalNote?.message}
                   </p>
                 )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h4 className="mt-3">More Information</h4>
+
+        <div className="row">
+          <div className="col-lg-4">
+            <div className="form-group mb-3">
+              <label className="col-lg-12 col-form-label">
+                Number of Customer (Adult)
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="row">
+                <div className="col-lg-6">
+                  <select name="adultMin" className="form-select">
+                    <option value="">Min</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                  </select>
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.adultMin?.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="col-lg-6">
+                  <select name="adultMax" className="form-select">
+                    <option value="">Max</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                  </select>
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.adultMax?.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="col-lg-4">
+            <div className="form-group mb-3">
+              <label className="col-lg-12 col-form-label">
+                Number of Customer (Child)
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="row">
+                <div className="col-lg-6">
+                  <select name="childMin" className="form-select">
+                    <option value="">Min</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                  </select>
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.childMin?.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="col-lg-6">
+                  <select name="childMax" className="form-select">
+                    <option value="">Max</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                  </select>
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.childMax?.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="col-lg-4">
+            <div className="form-group mb-3">
+              <label className="col-lg-12 col-form-label">
+                Number of Customer (Infant)
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="row">
+                <div className="col-lg-6">
+                  <select name="infantMin" className="form-select">
+                    <option value="">Min</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                  </select>
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.infantMin?.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="col-lg-6">
+                  <select name="infantMax" className="form-select">
+                    <option value="">Max</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                  </select>
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.infantMax?.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-lg-6">
+            <div className="form-group mb-3">
+              <label className="col-lg-12 col-form-label">
+                Suitable Customer Number
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="row">
+                <div className="col-lg-12">
+                  <select name="suitableCustomerNumber" className="form-select">
+                    <option value="">Suitable Customer Number</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                  </select>
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.adultMin?.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="col-lg-6">
+            <div className="form-group mb-3">
+              <label className="col-lg-12 col-form-label">
+                Attach Brochure
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="row">
+                <div className="col-lg-12">
+                  <select name="childMin" className="form-select">
+                    <option value="">Min</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                  </select>
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.childMin?.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-lg-12">
+            <div className="form-group mb-3">
+              <label className="col-lg-12 col-form-label">
+                You Might Like Package List
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="row">
+                <div className="col-lg-12">
+                  <select name="mightLikePackage" className="form-select">
+                    <option value="">Select</option>
+                    <option value="mightLikePackage 1">
+                      mightLikePackage 1
+                    </option>
+                    <option value="mightLikePackage 2">
+                      mightLikePackage 2
+                    </option>
+                  </select>
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.mightLikePackage?.message}
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
           </div>

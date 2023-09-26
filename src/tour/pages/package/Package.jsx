@@ -13,6 +13,7 @@ import StepTwo from "../../components/package/StepTwo";
 import Final from "../../components/package/Final";
 import StepOne from "../../components/package/StepOne";
 import { Container, Row, Col } from "react-bootstrap";
+import StepThree from "../../components/package/StepThree";
 
 const Package = () => {
   const [organizationId, setOrganizationId] = useState("");
@@ -165,7 +166,7 @@ const Package = () => {
       );
 
       countStep = (
-        <div className="d-flex gap-5 text-center offset-md-4">
+        <div className="d-flex gap-3 text-center offset-md-4">
           <div>
             <span
               style={{
@@ -207,10 +208,25 @@ const Package = () => {
                 padding: "5px 10px",
               }}
             >
+              2
+            </span>
+
+            <span style={{ marginLeft: "10px" }}>Step 03 &gt;</span>
+          </div>
+
+          <div>
+            <span
+              style={{
+                backgroundColor: "gray",
+                color: "white",
+                borderRadius: "50%",
+                padding: "5px 10px",
+              }}
+            >
               3
             </span>
 
-            <span style={{ marginLeft: "10px" }}>Step 03</span>
+            <span style={{ marginLeft: "10px" }}>Step 04</span>
           </div>
         </div>
       );
@@ -228,7 +244,7 @@ const Package = () => {
       );
 
       countStep = (
-        <div className="d-flex gap-5 text-center offset-md-4">
+        <div className="d-flex gap-3 text-center offset-md-4">
           <div>
             <span
               style={{
@@ -275,7 +291,22 @@ const Package = () => {
               3
             </span>
 
-            <span style={{ marginLeft: "10px" }}>Step 03</span>
+            <span style={{ marginLeft: "10px" }}>Step 03 &gt;</span>
+          </div>
+
+          <div>
+            <span
+              style={{
+                backgroundColor: "gray",
+                color: "white",
+                borderRadius: "50%",
+                padding: "5px 10px",
+              }}
+            >
+              4
+            </span>
+
+            <span style={{ marginLeft: "10px" }}>Step 04</span>
           </div>
         </div>
       );
@@ -283,11 +314,16 @@ const Package = () => {
     case 3:
       jsxStep = (
         <div>
-          <Final formData={formData} />
+          <StepThree
+            nextStep={nextStep}
+            prevStep={prevStep}
+            formData={formData}
+            setFormData={setFormData}
+          />
         </div>
       );
       countStep = (
-        <div className="d-flex gap-5 text-center offset-md-4">
+        <div className="d-flex gap-3 text-center offset-md-4">
           <div>
             <span
               style={{
@@ -335,8 +371,23 @@ const Package = () => {
             </span>
 
             <span style={{ marginLeft: "10px", fontWeight: "bold" }}>
-              Step 03
+              Step 03 &gt;
             </span>
+          </div>
+
+          <div>
+            <span
+              style={{
+                backgroundColor: "gray",
+                color: "white",
+                borderRadius: "50%",
+                padding: "5px 10px",
+              }}
+            >
+              4
+            </span>
+
+            <span style={{ marginLeft: "10px" }}>Step 04</span>
           </div>
         </div>
       );
@@ -356,35 +407,13 @@ const Package = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {organizationId ? "Update" : "Add"} Package
+                Package {organizationId ? "Update" : "Creation"}
               </h4>
 
               {countStep}
             </div>
             <div className="card-body">
               <div className="form-validation">{jsxStep}</div>
-            </div>
-          </div>
-        </div>
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Package List</h4>
-              <TableSearchBar />
-            </div>
-            <div className="card-body">
-              <OrganizationTable
-                allOrganizations={allOrganizations}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                organizationUpdateHandler={organizationUpdateHandler}
-                allOrganizationsLoading={allOrganizationsLoading}
-                refetch={refetch}
-                reset={reset}
-                setOrganizationId={setOrganizationId}
-              />
             </div>
           </div>
         </div>

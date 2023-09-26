@@ -122,16 +122,37 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
   return (
     <div>
       {/* <p>{checked.toString()}</p> */}
-      <p>{formData.hajjOrUmrah.toString()}</p>
+      {/* <p>{formData.hajjOrUmrah.toString()}</p> */}
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <div className="row">
-          <div className="col-xl-6">
+          <div className="col-lg-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Tour Code
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-8">
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Enter Tour Code"
+                  defaultValue={formData.tourCode}
+                  {...register("tourCode")}
+                />
+                {errors && (
+                  <p className="text-danger m-0">{errors.tourCode?.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="col-lg-6">
             <div className="form-group mb-3 row">
               <label className="col-lg-4 col-form-label">
                 Package Name
                 <span className="text-danger ps-1">*</span>
               </label>
-              <div className="col-lg-6">
+              <div className="col-lg-8">
                 <input
                   type="text"
                   className="form-control"
@@ -147,64 +168,16 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
               </div>
             </div>
           </div>
-
-          <div className="col-xl-6">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-4 col-form-label">
-                Hajj/Umrah
-                <span className="text-danger ps-1"></span>
-              </label>
-              <div className="col-lg-6 form-check form-switch">
-                <input
-                  style={{ marginLeft: "-20px" }}
-                  className="form-check-input"
-                  type="checkbox"
-                  role="switch"
-                  id="isActive"
-                  checked={formData.hajjOrUmrah}
-                  onChange={handleChange}
-                  // checked={field.value}
-                  // {...field}
-                />
-                {/* {errors && (
-                  <p className="text-danger m-0">
-                    {errors.hajjOrUmrah?.message}
-                  </p>
-                )} */}
-              </div>
-            </div>
-          </div>
         </div>
 
         <div className="row">
-          <div className="col-xl-6">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-4 col-form-label">
-                Tour Code
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <div className="col-lg-6">
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Enter Tour Code"
-                  defaultValue={formData.tourCode}
-                  {...register("tourCode")}
-                />
-                {errors && (
-                  <p className="text-danger m-0">{errors.tourCode?.message}</p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="col-xl-6">
+          <div className="col-lg-6">
             <div className="form-group mb-3 row">
               <label className="col-lg-4 col-form-label">
                 Location/Tour for
                 <span className="text-danger ps-1">*</span>
               </label>
-              <div className="col-lg-6">
+              <div className="col-lg-8">
                 <input
                   type="text"
                   className="form-control"
@@ -220,16 +193,14 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
               </div>
             </div>
           </div>
-        </div>
 
-        <div className="row">
-          <div className="col-xl-6">
+          <div className="col-lg-6">
             <div className="form-group mb-3 row">
               <label className="col-lg-4 col-form-label">
                 Tour Direction
                 <span className="text-danger ps-1">*</span>
               </label>
-              <div className="col-lg-6">
+              <div className="col-lg-8">
                 <select
                   name="tourDirection"
                   className="form-select"
@@ -248,14 +219,54 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
               </div>
             </div>
           </div>
+        </div>
 
-          <div className="col-xl-6">
+        <div className="row">
+          <div className="col-lg-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Country
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-8">
+                <select name="country" className="form-select">
+                  <option value="Country 1">Country 1</option>
+                  <option value="Country 2">Country 2</option>
+                </select>
+                {errors && (
+                  <p className="text-danger m-0">{errors.country?.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="col-lg-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                City
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-8">
+                <select name="city" className="form-select">
+                  <option value="City 1">City 1</option>
+                  <option value="City 2">City 2</option>
+                </select>
+                {errors && (
+                  <p className="text-danger m-0">{errors.city?.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-lg-6">
             <div className="form-group mb-3 row">
               <label className="col-lg-4 col-form-label">
                 Package Category
                 <span className="text-danger ps-1">*</span>
               </label>
-              <div className="col-lg-6">
+              <div className="col-lg-8">
                 <select
                   name="packageCategory"
                   className="form-select"
@@ -272,209 +283,14 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
               </div>
             </div>
           </div>
-        </div>
 
-        <div className="row">
-          <div className="col-xl-6">
+          <div className="col-lg-6">
             <div className="form-group mb-3 row">
               <label className="col-lg-4 col-form-label">
-                Package Mode
+                Next Trip Tag
                 <span className="text-danger ps-1">*</span>
               </label>
-              <div className="col-lg-6">
-                <select name="packageMode" className="form-select">
-                  <option value="packageMode 1">packageMode 1</option>
-                  <option value="packageMode 2">packageMode 2</option>
-                </select>
-                {errors && (
-                  <p className="text-danger m-0">
-                    {errors.packageMode?.message}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="col-xl-6">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-4 col-form-label">
-                Sales Channel
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <div className="col-lg-6">
-                <select name="salesChannel" className="form-select">
-                  <option value="Sales Channel 1">Sales Channel 1</option>
-                  <option value="Sales Channel 2">Sales Channel 2</option>
-                </select>
-                {errors && (
-                  <p className="text-danger m-0">
-                    {errors.salesChannel?.message}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="row">
-          <div className="col-xl-6">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-4 col-form-label">
-                Suitable For
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <div className="col-lg-6">
-                <select name="suitableFor" className="form-select">
-                  <option value="suitableFor 1">suitableFor 1</option>
-                  <option value="suitableFor 2">suitableFor 2</option>
-                </select>
-                {errors && (
-                  <p className="text-danger m-0">
-                    {errors.suitableFor?.message}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="col-xl-6">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-4 col-form-label">
-                Travel Mode
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <div className="col-lg-6">
-                <select name="travelMode" className="form-select">
-                  <option value="travelMode 1">travelMode 1</option>
-                  <option value="travelMode 2">travelMode 2</option>
-                </select>
-                {errors && (
-                  <p className="text-danger m-0">
-                    {errors.travelMode?.message}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="row">
-          <div className="col-xl-6">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-4 col-form-label">
-                No of Days & Nights
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <div className="col-lg-6">
-                <select name="suitableFor" className="form-select">
-                  <option value="suitableFor 1">suitableFor 1</option>
-                  <option value="suitableFor 2">suitableFor 2</option>
-                </select>
-                {errors && (
-                  <p className="text-danger m-0">
-                    {errors.suitableFor?.message}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="col-xl-6">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-4 col-form-label">
-                Start From
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <div className="col-lg-6">
-                <input
-                  type="date"
-                  className="form-control"
-                  defaultValue={formData.startFrom}
-                  {...register("startFrom")}
-                />
-                {errors && (
-                  <p className="text-danger m-0">{errors.startFrom?.message}</p>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="row">
-          <div className="col-xl-6">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-4 col-form-label">
-                Selection of Days
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <div className="col-lg-6">
-                <select name="suitableFor" className="form-select">
-                  <option value="suitableFor 1">suitableFor 1</option>
-                  <option value="suitableFor 2">suitableFor 2</option>
-                </select>
-                {errors && (
-                  <p className="text-danger m-0">
-                    {errors.suitableFor?.message}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="col-xl-6">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-4 col-form-label">
-                Start To
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <div className="col-lg-6">
-                <input
-                  type="date"
-                  className="form-control"
-                  defaultValue={formData.startTo}
-                  {...register("startTo")}
-                />
-                {errors && (
-                  <p className="text-danger m-0">{errors.startTo?.message}</p>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="row">
-          <div className="col-xl-6">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-4 col-form-label">
-                Status
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <div className="col-lg-6 form-check form-switch">
-                <input
-                  style={{ marginLeft: "-20px" }}
-                  className="form-check-input"
-                  type="checkbox"
-                  role="switch"
-                  id="isActive"
-                  // checked={field.value}
-                  // {...field}
-                />
-                {errors && (
-                  <p className="text-danger m-0">{errors.status?.message}</p>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="row">
-          <div className="col-xl-12">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-2 col-form-label">
-                Package Tag
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <div className="col-lg-9">
+              <div className="col-lg-8">
                 <Select
                   isMulti
                   options={[
@@ -498,10 +314,178 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
           <div className="col-xl-12">
             <div className="form-group mb-3 row">
               <label className="col-lg-2 col-form-label">
+                Package Tag
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-10">
+                <Select
+                  isMulti
+                  options={[
+                    { value: "chocolate", label: "Chocolate" },
+                    { value: "strawberry", label: "Strawberry" },
+                    { value: "vanilla", label: "Vanilla" },
+                  ]}
+                  className="basic-multi-select"
+                />
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.packageTag?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-lg-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Suitable For
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-8">
+                <select name="suitableFor" className="form-select">
+                  <option value="suitableFor 1">suitableFor 1</option>
+                  <option value="suitableFor 2">suitableFor 2</option>
+                </select>
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.suitableFor?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="col-lg-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Travel Mode
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-8">
+                <select name="travelMode" className="form-select">
+                  <option value="travelMode 1">travelMode 1</option>
+                  <option value="travelMode 2">travelMode 2</option>
+                </select>
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.travelMode?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h4 className="mt-5">Package Duration</h4>
+        <hr />
+
+        <div className="row">
+          <div className="col-lg-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Package Mode
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-8">
+                <select name="packageMode" className="form-select">
+                  <option value="packageMode 1">packageMode 1</option>
+                  <option value="packageMode 2">packageMode 2</option>
+                </select>
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.packageMode?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="col-lg-3">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                No. of Nights
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-6">
+                <input
+                  type="number"
+                  className="form-control"
+                  defaultValue={formData.noOfNights}
+                  {...register("noOfNights")}
+                />
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.noOfNights?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="col-lg-3">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                No. of Days
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-6">
+                <input
+                  type="number"
+                  className="form-control"
+                  defaultValue={formData.noOfDays}
+                  {...register("noOfDays")}
+                />
+                {errors && (
+                  <p className="text-danger m-0">{errors.noOfDays?.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-lg-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Start from & to
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-4">
+                <input
+                  type="date"
+                  className="form-control"
+                  defaultValue={formData.startFrom}
+                  {...register("startFrom")}
+                />
+                {errors && (
+                  <p className="text-danger m-0">{errors.startFrom?.message}</p>
+                )}
+              </div>
+
+              <div className="col-lg-4">
+                <input
+                  type="date"
+                  className="form-control"
+                  defaultValue={formData.startTo}
+                  {...register("startTo")}
+                />
+                {errors && (
+                  <p className="text-danger m-0">{errors.startTo?.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="col-lg-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
                 Selection of Days
                 <span className="text-danger ps-1">*</span>
               </label>
-              <div className="col-lg-9">
+              <div className="col-lg-8">
                 <Select
                   isMulti
                   options={[
@@ -521,7 +505,130 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
           </div>
         </div>
 
+        {/* <div className="row">
+          <div className="col-xl-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Status
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-6 form-check form-switch">
+                <input
+                  style={{ marginLeft: "-20px" }}
+                  className="form-check-input"
+                  type="checkbox"
+                  role="switch"
+                  id="isActive"
+                />
+                {errors && (
+                  <p className="text-danger m-0">{errors.status?.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div> */}
+
         <div className="row">
+          <div className="col-lg-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Sales Channel
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-8">
+                <select name="salesChannel" className="form-select">
+                  <option value="salesChannel 1">salesChannel 1</option>
+                  <option value="salesChannel 2">salesChannel 2</option>
+                </select>
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.suitableFor?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="col-lg-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Package Booking Method
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-8">
+                <input
+                  className="mt-2"
+                  type="radio"
+                  name="packageBookingMethod"
+                  value="Send Inquiry"
+                  checked
+                />
+                <label className="ms-2 me-3">Send Inquiry</label>
+
+                <input
+                  className="mt-2"
+                  type="radio"
+                  name="packageBookingMethod"
+                  value="Booking"
+                />
+                <label className="ms-2">Booking</label>
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.travelMode?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-xl-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Is Hajj/Umrah
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-6 form-check form-switch">
+                <input
+                  style={{ marginLeft: "-20px" }}
+                  className="form-check-input"
+                  type="checkbox"
+                  role="switch"
+                  id="isActive"
+                />
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.hajjOrUmrah?.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="col-xl-6">
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label">
+                Status
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="col-lg-8 form-check form-switch">
+                <input
+                  style={{ marginLeft: "-20px" }}
+                  className="form-check-input"
+                  type="checkbox"
+                  role="switch"
+                  checked
+                />
+                {errors && (
+                  <p className="text-danger m-0">{errors.status?.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* <div className="row">
           <div className="col-xl-12">
             <div className="form-group mb-3 row">
               <label className="col-lg-2 col-form-label">
@@ -543,46 +650,18 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
 
         <div className="row">
           <div className="col-xl-6">
             <div className="form-group mb-3 row gap-2">
               <div className="col-lg-8 ms-auto d-flex gap-1">
-                {!organizationId ? (
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                    disabled={orgLoading}
-                  >
-                    {orgLoading ? `Saving...` : "Continue"}
-                  </button>
-                ) : (
-                  <button type="submit" className="btn btn-primary">
-                    Update
-                  </button>
-                )}
-                {organizationId && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      singleUpdate(singleOrganization);
-                    }}
-                    className="btn btn-info"
-                  >
-                    Reset
-                  </button>
-                )}
                 <button
-                  type="button"
-                  onClick={() => {
-                    reset();
-                    setSingleOrganization(null);
-                    setOrganizationId(null);
-                  }}
-                  className="btn btn-danger"
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={orgLoading}
                 >
-                  {organizationId ? "Cancel" : "Reset"}
+                  {orgLoading ? `Saving...` : "Continue"}
                 </button>
               </div>
             </div>
