@@ -1,5 +1,6 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import moment from "moment";
 import React, { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
@@ -12,7 +13,6 @@ import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import DynamicMarkupInputExtras from "./DynamicMarkupInputExtras";
 import DynamicMarkupTable from "./DynamicMarkupTable";
-import moment from "moment";
 
 const FLAG_TYPES = ["None", "All", "Only", "AllExcept"];
 const REQUIRED_FLAG_TYPES = ["Only", "AllExcept"];
@@ -192,7 +192,12 @@ const DynamicMarkup = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
 
-  const [activeFields, setActiveFields] = useState({});
+  const [activeFields, setActiveFields] = useState({
+    "airlines-switch": true,
+    "airport-switch": true,
+    "city-switch": true,
+    "country-switch": true,
+  });
 
   const isFieldActive = (fieldName) => {
     return !!activeFields[fieldName];
@@ -347,7 +352,7 @@ const DynamicMarkup = () => {
               {/* Name */}
               <div className="form-group mb-3 row">
                 <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                  <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
+                  <label htmlFor="val-name" className="mb-1">
                     Dynamic Markup Name
                     <span className="text-danger">&nbsp;*</span>
                   </label>
@@ -376,7 +381,6 @@ const DynamicMarkup = () => {
               <TripDetailsInputs
                 control={control}
                 defaultFlagType="All"
-                setValue={setValue}
                 toggleActiveField={toggleActiveField}
                 isFieldActive={isFieldActive}
                 loadTripTypeAndCabinOptions={true}
