@@ -26,7 +26,7 @@ const PackageTagTables = ({
   // Package Tag Delete mutation
   const { mutate: packageTagDeleteMutate, isLoading: packageTagDeleteLoading } =
     useMutation(
-      () => tourBackEnd.delete(`http://localhost:8081/api/v1/packageTag/deleteTag/${packageTagId}`),
+      () => tourBackEnd.delete(`http://localhost:8089/api/v1/packageTags/deleteTag/${packageTagId}`),
       {
         enabled: !!packageTagId,
         onSuccess: (response) => {
@@ -73,10 +73,10 @@ const PackageTagTables = ({
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-          {allPackageTag?.totalRecords === 0 ? (
+          {!allPackageTag?.content?.length ? (
             <TableEmptyMessage />
           ) : (
-            allPackageTag?.contents.map((item, idx) => {
+            allPackageTag?.content?.map((item, idx) => {
               const {
                 id,
                 tagName,
@@ -172,7 +172,7 @@ const PackageTagTables = ({
 
       <TablePagination
         totalPages={allPackageTag?.totalPages}
-        totalRecords={allPackageTag?.totalRecords}
+        totalRecords={allPackageTag?.totalElements}
       />
     </>
   );
