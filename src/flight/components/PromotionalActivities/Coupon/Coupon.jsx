@@ -227,7 +227,7 @@ const Coupon = () => {
     setValue("id", data?.id);
     setValue("code", data.code);
     setValue("discountType", `${data.discountType}`);
-    setValue("discountValue", parseInt(data.discountValue));
+    setValue("discountValue", parseFloat(data.discountValue));
     setValue("isActive", data.isActive);
     setValue("defaultPaymentMethodId", `${data.defaultPaymentMethodId}`);
     // setValue("isApplyWithSpecialCoupon", data.isApplyWithSpecialCoupon);
@@ -339,7 +339,8 @@ const Coupon = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="text"
+                            type="number"
+                            step="any"
                             className="form-control"
                             id="val-discountValue"
                             name="discountValue"
