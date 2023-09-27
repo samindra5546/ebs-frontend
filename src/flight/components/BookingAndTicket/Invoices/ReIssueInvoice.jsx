@@ -90,7 +90,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   return isLoadingReIssueInvoice ? (
     <CustomLoader />
   ) : (
-    <div className="table-responsive my-5 ticket-reissue-container">
+    <div className="table-responsive my-5">
       <table className="table table-information table-borderless">
         <tbody className="title">
           <tr className="text-center">
