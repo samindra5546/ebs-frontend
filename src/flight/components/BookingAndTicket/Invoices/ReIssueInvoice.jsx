@@ -37,7 +37,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
 
   useEffect(() => {
     const supplierWebsitePriceRatio =
-      reIssueInvoice?.supplierPrice / reIssueInvoice?.websitePrice;
+      reIssueInvoice?.websitePrice / reIssueInvoice?.supplierPrice;
     const newSupplierPrice = baseFare + tax;
 
     setWebsitePrice(Math.ceil(newSupplierPrice * supplierWebsitePriceRatio));
