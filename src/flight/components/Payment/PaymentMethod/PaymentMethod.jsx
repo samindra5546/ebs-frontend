@@ -1,16 +1,16 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
 import { imageDimensionChecker } from "../../../helpers/utilities";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import ImageDropzone from "../../Common/ImageDropzone";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import PaymentMethodTable from "./PaymentMethodTable";
+import useFlightCreate from "../../../hooks/useFlightCreate";
+import useFlightUpdate from "../../../hooks/useFlightUpdate";
 
 const PaymentMethod = () => {
   const [paymentMethodId, setPaymentMethodId] = useState("");
@@ -110,33 +110,28 @@ const PaymentMethod = () => {
   const {
     mutate: paymentMethodAddMutate,
     isLoading: paymentMethodCreationLoading,
-  } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.post("/api/PaymentMethod/Add", payload)),
-    {
-      onSuccess: () => {
-        reset();
-        refetch();
-      },
+  } = useFlightCreate({
+    endpoint: "/api/PaymentMethod/Add",
+    isMultiPart: true,
+    onSuccess: () => {
+      reset();
+      refetch();
     },
-  );
+  });
 
   // payment method update mutation
   const {
     mutate: paymentMethodUpdateMutate,
     isLoading: paymentMethodUpdateLoading,
-  } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.put("/api/PaymentMethod/Update", payload)),
-
-    {
-      onSuccess: () => {
-        refetch();
-        reset();
-        setPaymentMethodId("");
-      },
+  } = useFlightUpdate({
+    isMultiPart: true,
+    endpoint: "/api/PaymentMethod/Update",
+    onSuccess: () => {
+      refetch();
+      reset();
+      setPaymentMethodId("");
     },
-  );
+  });
 
   // payment method submit form
   const {
