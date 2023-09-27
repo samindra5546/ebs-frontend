@@ -1,48 +1,58 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
+import CustomLoader from "../../SharedLayouts/CustomLoader";
 import { notifyError } from "../../SharedLayouts/Toaster";
 
-const ReIssueInvoice = ({
-  data,
-  setModalShow,
-  refetchAllInvoices = console.log,
-}) => {
+const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   const [baseFare, setBaseFare] = useState(0);
   const [tax, setTax] = useState(0);
   const [penalty, setPenalty] = useState(0);
   const [serviceCharge, setServiceCharge] = useState(0);
-  const [newTicketPrice, setNewTicketPrice] = useState(0);
-  const [grandTotal, setGrandTotal] = useState(0);
   const [othersCharge, setOthersCharge] = useState(0);
   const [remarks, setRemarks] = useState("");
-  const [adjustmentFee, setAdjustmentFee] = useState(0);
+  const { bookingId } = useParams();
+
+  const {
+    data: { data: reIssueInvoice = {} } = {},
+    isLoading: isLoadingReIssueInvoice,
+  } = useQuery([`/api/AllTicket/GetInvoiceInfoForReissue/${bookingId}`], {
+    onError: (err) => {
+      notifyError(err?.response?.reIssueInvoice?.message);
+    },
+  });
 
   useEffect(() => {
-    setNewTicketPrice(baseFare + tax);
-  }, [baseFare, tax]);
+    if (reIssueInvoice?.basePurchasePrice) {
+      setBaseFare(reIssueInvoice?.basePurchasePrice);
+    }
+    if (reIssueInvoice?.taxPurchasePrice) {
+      setTax(reIssueInvoice?.taxPurchasePrice);
+    }
+  }, [reIssueInvoice]);
 
-  useEffect(() => {
-    setAdjustmentFee(
-      isNaN(newWebsitePrice() - data?.websitePrice)
-        ? 0
-        : newWebsitePrice() - data?.websitePrice,
-    );
-  }, [newTicketPrice, data?.websitePrice]);
+  const calculateNewWebsitePrice = () => {
+    const supplierWebsitePriceRatio =
+      reIssueInvoice?.supplierPrice / reIssueInvoice?.websitePrice;
+    const newSupplierPrice = baseFare + tax;
 
-  useEffect(() => {
-    setGrandTotal(
-      isNaN(penalty + serviceCharge + adjustmentFee + othersCharge)
-        ? 0
-        : penalty + serviceCharge + adjustmentFee + othersCharge,
-    );
-  }, [penalty, serviceCharge, adjustmentFee, othersCharge]);
+    return Math.ceil(newSupplierPrice * supplierWebsitePriceRatio);
+  };
 
-  const newWebsitePrice = () => {
-    return Math.ceil(
-      (newTicketPrice * data?.websitePrice) / data?.supplierPrice,
-    );
+  const calculatePriceAdjustment = () => {
+    const baseFareAdjustment = reIssueInvoice?.basePurchasePrice - baseFare;
+    const taxAdjustment = reIssueInvoice?.taxPurchasePrice - tax;
+    const priceAdjustment = baseFareAdjustment + taxAdjustment;
+
+    return priceAdjustment < 1 ? 0 : priceAdjustment;
+  };
+
+  const calculateGrandPrice = () => {
+    const priceAdjustment = calculatePriceAdjustment();
+
+    return priceAdjustment + penalty + serviceCharge + othersCharge;
   };
 
   // refundinvoice create mutation
@@ -60,28 +70,9 @@ const ReIssueInvoice = ({
       },
     );
 
-  const onSubmit = () => {
-    if (
-      baseFare < 0 ||
-      tax < 0 ||
-      serviceCharge < 0 ||
-      othersCharge < 0 ||
-      penalty < 0
-    ) {
-      return notifyError("Charge amount can't be negative");
-    }
-    reIssueInvoiceAddMutate({
-      bookingId: parseInt(data?.bookingId),
-      newBasePurchasePrice: baseFare,
-      newTaxPurchasePrice: tax,
-      airlineCharge: penalty,
-      serviceCharge: serviceCharge,
-      otherCharge: othersCharge,
-      remarks: remarks,
-    });
-  };
-
-  return (
+  return isLoadingReIssueInvoice ? (
+    <CustomLoader />
+  ) : (
     <div className="table-responsive my-5">
       <table className="table table-information table-borderless">
         <tbody className="title">
@@ -100,16 +91,16 @@ const ReIssueInvoice = ({
             <td>Previous Ticket Price</td>
             <td className="text-center">Booking ID - FST3323</td>
             <td className="text-center">
-              {data?.basePurchasePrice?.toLocaleString("en-IN") ?? 0}
+              {reIssueInvoice?.basePurchasePrice?.toLocaleString("en-IN") ?? 0}
             </td>
             <td className="text-center">
-              {data?.taxPurchasePrice?.toLocaleString("en-IN") ?? 0}
+              {reIssueInvoice?.taxPurchasePrice?.toLocaleString("en-IN") ?? 0}
             </td>
             <td className="text-center">
-              {data?.supplierPrice?.toLocaleString("en-IN") ?? 0}
+              {reIssueInvoice?.supplierPrice?.toLocaleString("en-IN") ?? 0}
             </td>
             <td className="text-center">
-              {data?.websitePrice?.toLocaleString("en-IN") ?? 0}
+              {reIssueInvoice?.websitePrice?.toLocaleString("en-IN") ?? 0}
             </td>
             <td></td>
           </tr>
@@ -147,14 +138,10 @@ const ReIssueInvoice = ({
               />
             </td>
             <td className="text-center">
-              {newTicketPrice < 0
-                ? 0
-                : newTicketPrice?.toLocaleString("en-IN") ?? 0}
+              {(baseFare + tax)?.toLocaleString("en-IN")}
             </td>
             <td className="text-center">
-              {newWebsitePrice() < 0
-                ? 0
-                : newWebsitePrice()?.toLocaleString("en-IN") ?? 0}
+              {calculateNewWebsitePrice()?.toLocaleString("en-IN")}
             </td>
             <td></td>
           </tr>
@@ -162,9 +149,7 @@ const ReIssueInvoice = ({
             <td>Price Adjustment For Re-issue</td>
             <td colSpan={5}></td>
             <td className="text-center">
-              {adjustmentFee < 0
-                ? 0
-                : adjustmentFee?.toLocaleString("en-IN") ?? 0}
+              {calculatePriceAdjustment()?.toLocaleString("en-IN") ?? 0}
             </td>
           </tr>
           <tr>
@@ -211,8 +196,9 @@ const ReIssueInvoice = ({
               <input
                 className="form-control rounded-0 table-input"
                 type="text"
-                onChange={(e) => setRemarks(e.target.value)}
                 placeholder="Provide charge information"
+                value={remarks}
+                onChange={(e) => setRemarks(e.target.value)}
               />
             </td>
             <td></td>
@@ -236,13 +222,13 @@ const ReIssueInvoice = ({
             <td colSpan={5}></td>
             <td className="text-center">Grand Total</td>
             <td className="text-center">
-              {grandTotal < 0 ? 0 : grandTotal?.toLocaleString("en-IN") ?? 0}
+              {calculateGrandPrice()?.toLocaleString("en-IN") ?? 0}
             </td>
           </tr>
         </tbody>
       </table>
       <div className="text-end me-4">
-        <button className="btn btn-primary" onClick={() => onSubmit()}>
+        <button className="btn btn-primary">
           {refundLoading ? "Saving..." : "Save"}
         </button>
       </div>
