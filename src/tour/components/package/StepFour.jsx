@@ -3,6 +3,8 @@ import { Button } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
+import axios from "axios";
+import { useMutation, useQuery } from "@tanstack/react-query";
 
 const StepFour = ({
   nextStep,
@@ -49,8 +51,151 @@ const StepFour = ({
 
     console.log("data", data);
     console.log("formData", formData);
+
+    let obj = {};
+    obj.packageName = formData.packageName;
+    obj.packageCode = formData.packageCode;
+    obj.locationId = parseInt(formData.locationId);
+    obj.tourDirection = formData.tourDirection;
+    obj.packageMode = "NIGHT_STAY";
+    // obj.packageMode = formData.packageMode;
+    obj.suitableFor = "FRIENDS";
+    // obj.suitableFor = formData.suitableFor;
+    obj.cancellationText = "formData.cancellationText";
+    // obj.cancellationText = formData.cancellationText;
+    obj.travelMode = "WITH_FLIGHT";
+    // obj.travelMode = formData.travelMode;
+    obj.activityDuration = 0;
+    // obj.activityDuration = formData.activityDuration;
+    obj.noOfNights = 0;
+    // obj.noOfNights = formData.noOfNights;
+    obj.noOfDays = 0;
+    // obj.noOfDays = formData.noOfDays;
+    obj.salesChannel = 0;
+    // obj.salesChannel = formData.salesChannel;
+    obj.netPrice = 0;
+    // obj.netPrice = formData.netPrice;
+    obj.currentMarkUp = 0;
+    // obj.currentMarkUp = formData.currentMarkUp;
+    obj.isGeneralDiscountApplicable = true;
+    // obj.isGeneralDiscountApplicable = formData.isGeneralDiscountApplicable;
+    obj.isHajjUmrahPackage = true;
+    // obj.isHajjUmrahPackage = formData.isHajjUmrahPackage;
+    obj.generalDiscountPercentage = 0;
+    // obj.generalDiscountPercentage = formData.generalDiscountPercentage;
+    obj.packageOverview = "formData.packageOverview";
+    // obj.packageOverview = formData.packageOverview;
+    obj.packageBookingSteps = "formData.packageBookingSteps";
+    // obj.packageBookingSteps = formData.packageBookingSteps;
+    obj.facilityAtOnce = "formData.facilityAtOnce";
+    // obj.facilityAtOnce = formData.facilityAtOnce;
+    obj.additionalInformation = "formData.additionalInformation";
+    // obj.additionalInformation = formData.additionalInformation;
+    obj.inclusion = "formData.inclusion";
+    // obj.inclusion = formData.inclusion;
+    obj.exclusion = "formData.exclusion";
+    // obj.exclusion = formData.exclusion;
+    obj.brochurePath = "formData.brochurePath";
+    // obj.brochurePath = formData.brochurePath;
+    obj.refundPolicyId = 2;
+    // obj.refundPolicyId = formData.refundPolicyId;
+    obj.otherPolicy = "formData.otherPolicy";
+    // obj.otherPolicy = formData.otherPolicy;
+    obj.adultMin = 0;
+    // obj.adultMin = formData.adultMin;
+    obj.adultMax = 0;
+    // obj.adultMax = formData.adultMax;
+    obj.childMin = 0;
+    // obj.childMin = formData.childMin;
+    obj.childMax = 0;
+    // obj.childMax = formData.childMax;
+    obj.infantMin = 0;
+    // obj.infantMin = formData.infantMin;
+    obj.infantMax = 0;
+    // obj.infantMax = formData.infantMax;
+    obj.noOfPeopleForDisplay = "formData.noOfPeopleForDisplay";
+    // obj.noOfPeopleForDisplay = formData.noOfPeopleForDisplay;
+    obj.disclaimer = "formData.disclaimer";
+    // obj.disclaimer = formData.disclaimer;
+    obj.travelTips = "formData.travelTips";
+    // obj.travelTips = formData.travelTips;
+    obj.packageStartDate = "2023-09-27";
+    // obj.packageStartDate = formData.packageStartDate;
+    obj.packageEndDate = "2023-09-27";
+    // obj.packageEndDate = formData.packageEndDate;
+    obj.countryId = formData.countryId;
+    obj.cityId = formData.cityId;
+
+    console.log("-------obj------", obj);
+
+    let str = `{
+      "packageName": "stringPPPPPPP",
+      "packageCode": "string",
+      "locationId": 10,
+      "tourDirection": "IN_BOUND",
+      "packageMode": "NIGHT_STAY",
+      "suitableFor": "FRIENDS",
+      "cancellationText": "string",
+      "travelMode": "WITH_FLIGHT",
+      "activityDuration": 0,
+      "noOfNights": 0,
+      "noOfDays": 0,
+      "salesChannel": 0,
+      "netPrice": 0,
+      "currentMarkUp": 0,
+      "isGeneralDiscountApplicable": true,
+      "isHajjUmrahPackage": true,
+      "generalDiscountPercentage": 0,
+      "packageOverview": "string",
+      "packageBookingSteps": "string",
+      "facilityAtOnce": "string",
+      "additionalInformation": "string",
+      "inclusion": "string",
+      "exclusion": "string",
+      "brochurePath": "string",
+      "refundPolicyId": 2,
+      "otherPolicy": "string",
+      "adultMin": 0,
+      "adultMax": 0,
+      "childMin": 0,
+      "childMax": 0,
+      "infantMin": 0,
+      "infantMax": 0,
+      "noOfPeopleForDisplay": "string",
+      "disclaimer": "string",
+      "travelTips": "string",
+      "packageStartDate": "2023-09-27",
+      "packageEndDate": "2023-09-27",
+      "countryId": 1,
+      "cityId": 1
+    }`;
+
+    axios
+      .post("http://192.168.168.60:8089/api/v1/tourPackages", obj)
+      .then(function (response) {
+        console.log(response);
+      })
+      .catch(function (error) {
+        console.log(error);
+      });
+
     nextStep();
   };
+
+  const {
+    isSuccess: isSuccessRefundPolicyList,
+    isLoading: isLoadingRefundPolicyList,
+    isError: isErrorRefundPolicyList,
+    error: errorRefundPolicyList,
+    data: dataRefundPolicyList,
+  } = useQuery(["refund_policies"], async () => {
+    const { data } = await axios.get(
+      "http://192.168.168.60:8089/api/v1/refundPolicies?page=1&size=500",
+    );
+    return data.content;
+  });
+
+  console.log("dataRefundPolicyList", dataRefundPolicyList);
 
   return (
     <>
@@ -65,9 +210,14 @@ const StepFour = ({
               <div className="row">
                 <div className="col-lg-12">
                   <select name="refundPolicy" className="form-select">
-                    <option value="">Select</option>
-                    <option value="refundPolicy 1">refundPolicy 1</option>
-                    <option value="refundPolicy 2">refundPolicy 2</option>
+                    <option value="">--Select--</option>
+                    {dataRefundPolicyList?.map((refundPolicy, index) => {
+                      return (
+                        <option key={index} value={refundPolicy.id}>
+                          {refundPolicy.name}
+                        </option>
+                      );
+                    })}
                   </select>
                   {errors && (
                     <p className="text-danger m-0">

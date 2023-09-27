@@ -68,12 +68,86 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 
   const optionsPackageTag = [];
 
-  for (let i = 0; i < dataPackageTagList.length; i++) {
+  for (let i = 0; i < dataPackageTagList?.length; i++) {
     optionsPackageTag.push({
       value: dataPackageTagList[i].id,
       label: dataPackageTagList[i].tagName,
     });
   }
+
+  const {
+    isSuccess: isSuccessTourDayList,
+    isLoading: isLoadingTourDayList,
+    isError: isErrorTourDayList,
+    error: errorTourDayList,
+    data: dataTourDayList,
+  } = useQuery(["tour_days_list"], async () => {
+    const { data } = await axios.get(
+      "http://192.168.168.60:8089/api/v1/tourPackages/tourDays",
+    );
+    return data;
+  });
+
+  const optionsTourDay = [];
+
+  for (let i = 0; i < dataTourDayList?.length; i++) {
+    optionsTourDay.push({
+      value: dataTourDayList[i].value,
+      label: dataTourDayList[i].name,
+    });
+  }
+
+  const {
+    isSuccess: isSuccessSuitableForList,
+    isLoading: isLoadingSuitableForList,
+    isError: isErrorSuitableForList,
+    error: errorSuitableForList,
+    data: dataSuitableForList,
+  } = useQuery(["suitable_for_list"], async () => {
+    const { data } = await axios.get(
+      "http://192.168.168.60:8089/api/v1/tourPackages/suitableFor",
+    );
+    return data;
+  });
+
+  const {
+    isSuccess: isSuccessTravelModeList,
+    isLoading: isLoadingTravelModeList,
+    isError: isErrorTravelModeList,
+    error: errorTravelModeList,
+    data: dataTravelModeList,
+  } = useQuery(["travel_mode_list"], async () => {
+    const { data } = await axios.get(
+      "http://192.168.168.60:8089/api/v1/tourPackages/travelModes",
+    );
+    return data;
+  });
+
+  const {
+    isSuccess: isSuccessPackageModeList,
+    isLoading: isLoadingPackageModeList,
+    isError: isErrorPackageModeList,
+    error: errorPackageModeList,
+    data: dataPackageModeList,
+  } = useQuery(["package_mode_list"], async () => {
+    const { data } = await axios.get(
+      "http://192.168.168.60:8089/api/v1/tourPackages/packageModes",
+    );
+    return data;
+  });
+
+  const {
+    isSuccess: isSuccessSalesChannelList,
+    isLoading: isLoadingSalesChannelList,
+    isError: isErrorSalesChannelList,
+    error: errorSalesChannelList,
+    data: dataSalesChannelList,
+  } = useQuery(["sales_channel_list"], async () => {
+    const { data } = await axios.get(
+      "http://192.168.168.60:8089/api/v1/tourPackages/salesChannels",
+    );
+    return data;
+  });
 
   const handleChange = () => {
     // console.log("checked before", checked);
@@ -112,16 +186,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
         .trim()
         .required("Package Name required")
         .max(200, "Package Name should be less than 200 characters"),
-      tourCode: yup
-        .string()
-        .trim()
-        .required("Tour Code required")
-        .max(5, "Package Code should not more than 5 characters"),
-      locationTourFor: yup
-        .string()
-        .trim()
-        .required("Location Tour For required"),
+      packageCode: yup.string().trim().required("Package Code required"),
+      locationId: yup.string().trim().required("Location Tour For required"),
       tourDirection: yup.string().trim().required("Tour Direction required"),
+      countryId: yup.string().trim().required("Country required"),
+      cityId: yup.string().trim().required("City required"),
       // packageCategory: yup.string().trim().required("packageCategory required"),
       // packageMode: yup.string().trim().required("packageMode required"),
       // packageTag: yup.string().trim().required("packageTag required"),
@@ -175,6 +244,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     console.log("formData.overview", formData.overview);
     console.log("formData", formData);
     console.log("overviewEditorData", overviewEditorData);
+    // console.log("data", data);
     nextStep();
   };
 
@@ -192,7 +262,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
           <div className="col-lg-6">
             <div className="form-group mb-3 row">
               <label className="col-lg-4 col-form-label">
-                Tour Code
+                Package Code
                 <span className="text-danger ps-1">*</span>
               </label>
               <div className="col-lg-8">
@@ -200,11 +270,13 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                   type="text"
                   className="form-control"
                   placeholder="Enter Tour Code"
-                  defaultValue={formData.tourCode}
-                  {...register("tourCode")}
+                  defaultValue={formData.packageCode}
+                  {...register("packageCode")}
                 />
                 {errors && (
-                  <p className="text-danger m-0">{errors.tourCode?.message}</p>
+                  <p className="text-danger m-0">
+                    {errors.packageCode?.message}
+                  </p>
                 )}
               </div>
             </div>
@@ -242,16 +314,19 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                 <span className="text-danger ps-1">*</span>
               </label>
               <div className="col-lg-8">
-                <input
+                {/* <input
                   type="text"
                   className="form-control"
                   placeholder="Enter Location/Tour for"
-                  defaultValue={formData.locationTourFor}
-                  {...register("locationTourFor")}
-                />
+                  defaultValue={formData.locationId}
+                  {...register("locationId")}
+                /> */}
+                <select {...register("locationId")} className="form-select">
+                  <option value="10">Cox</option>
+                </select>
                 {errors && (
                   <p className="text-danger m-0">
-                    {errors.locationTourFor?.message}
+                    {errors.locationId?.message}
                   </p>
                 )}
               </div>
@@ -298,7 +373,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                 <span className="text-danger ps-1">*</span>
               </label>
               <div className="col-lg-8">
-                <select name="country" className="form-select">
+                <select {...register("countryId")} className="form-select">
                   <option value="">--Select--</option>
                   {dataCountryList?.map((country, index) => {
                     return (
@@ -309,7 +384,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                   })}
                 </select>
                 {errors && (
-                  <p className="text-danger m-0">{errors.country?.message}</p>
+                  <p className="text-danger m-0">{errors.countryId?.message}</p>
                 )}
               </div>
             </div>
@@ -322,12 +397,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                 <span className="text-danger ps-1">*</span>
               </label>
               <div className="col-lg-8">
-                <select name="city" className="form-select">
-                  <option value="City 1">City 1</option>
-                  <option value="City 2">City 2</option>
+                <select {...register("cityId")} className="form-select">
+                  <option value="1">City 1</option>
                 </select>
                 {errors && (
-                  <p className="text-danger m-0">{errors.city?.message}</p>
+                  <p className="text-danger m-0">{errors.cityId?.message}</p>
                 )}
               </div>
             </div>
@@ -399,16 +473,6 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                 <span className="text-danger ps-1">*</span>
               </label>
               <div className="col-lg-10">
-                {/* <Select
-                  isMulti
-                  options={[
-                    { value: "chocolate", label: "Chocolate" },
-                    { value: "strawberry", label: "Strawberry" },
-                    { value: "vanilla", label: "Vanilla" },
-                  ]}
-                  className="basic-multi-select"
-                /> */}
-
                 <Select
                   isMulti
                   options={optionsPackageTag}
@@ -433,8 +497,14 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
               </label>
               <div className="col-lg-8">
                 <select name="suitableFor" className="form-select">
-                  <option value="suitableFor 1">suitableFor 1</option>
-                  <option value="suitableFor 2">suitableFor 2</option>
+                  <option value="">--Select--</option>
+                  {dataSuitableForList?.map((suitableFor, index) => {
+                    return (
+                      <option key={index} value={suitableFor.name}>
+                        {suitableFor.value}
+                      </option>
+                    );
+                  })}
                 </select>
                 {errors && (
                   <p className="text-danger m-0">
@@ -453,8 +523,14 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
               </label>
               <div className="col-lg-8">
                 <select name="travelMode" className="form-select">
-                  <option value="travelMode 1">travelMode 1</option>
-                  <option value="travelMode 2">travelMode 2</option>
+                  <option value="">--Select--</option>
+                  {dataTravelModeList?.map((travelMode, index) => {
+                    return (
+                      <option key={index} value={travelMode.name}>
+                        {travelMode.value}
+                      </option>
+                    );
+                  })}
                 </select>
                 {errors && (
                   <p className="text-danger m-0">
@@ -478,8 +554,14 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
               </label>
               <div className="col-lg-8">
                 <select name="packageMode" className="form-select">
-                  <option value="packageMode 1">packageMode 1</option>
-                  <option value="packageMode 2">packageMode 2</option>
+                  <option value="">--Select--</option>
+                  {dataPackageModeList?.map((packageMode, index) => {
+                    return (
+                      <option key={index} value={packageMode.name}>
+                        {packageMode.value}
+                      </option>
+                    );
+                  })}
                 </select>
                 {errors && (
                   <p className="text-danger m-0">
@@ -575,11 +657,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
               <div className="col-lg-8">
                 <Select
                   isMulti
-                  options={[
-                    { value: "Sat", label: "Sat" },
-                    { value: "Sun", label: "Sun" },
-                    { value: "Mon", label: "Mon" },
-                  ]}
+                  options={optionsTourDay}
                   className="basic-multi-select"
                 />
                 {errors && (
@@ -624,8 +702,14 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
               </label>
               <div className="col-lg-8">
                 <select name="salesChannel" className="form-select">
-                  <option value="salesChannel 1">salesChannel 1</option>
-                  <option value="salesChannel 2">salesChannel 2</option>
+                  <option value="">--Select--</option>
+                  {dataSalesChannelList?.map((salesChannel, index) => {
+                    return (
+                      <option key={index} value={salesChannel.name}>
+                        {salesChannel.value}
+                      </option>
+                    );
+                  })}
                 </select>
                 {errors && (
                   <p className="text-danger m-0">
