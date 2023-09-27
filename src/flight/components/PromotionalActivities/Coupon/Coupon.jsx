@@ -463,7 +463,6 @@ const Coupon = () => {
                             id="val-validTo"
                             type="datetime-local"
                             min={validFrom}
-                            // defaultValue={new Date().toISOString().slice(0, 16)}
                             className="form-control"
                             {...register("validTo")}
                           />
