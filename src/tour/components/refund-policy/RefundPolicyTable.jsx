@@ -18,6 +18,7 @@ export const RefundPolicyTable = ({
   refundPolicyUpdateHandler,
   refetch,
   reset,
+  showTableHandler,
 }) => {
   const [refundPolicyId, setRefundPolicyId] = useState("");
 
@@ -28,21 +29,19 @@ export const RefundPolicyTable = ({
   } = useMutation(
     () =>
       globalAxiosInstance.delete(
-        `http://localhost:8081/api/v1/refundPolicies/delete/${refundPolicyId}`,
+        `http://localhost:8089/api/v1/refundPolicies/delete/${refundPolicyId}`,
       ),
     {
       enabled: !!refundPolicyId,
-      onSuccess: (response) => {
-        Swal.fire("Deleted!", `${response.data.message}`, "success");
+      onSuccess: () => {
+        Swal.fire("Deleted!", `Entry has been deleted`, "success");
         refetch();
         reset();
-        setRefundPolicyIdFromParent("");
       },
       onError: handleOnErrorValidationMessage,
     },
   );
 
-  console.log(allRefundPolicies);
   const refundPolicyDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
@@ -62,19 +61,22 @@ export const RefundPolicyTable = ({
             <th scope="col" className="text-center" style={{ width: "3%" }}>
               SL
             </th>
-            <th scope="col" className="w-25">
+            <th scope="col" className="w-25 text-center">
               Refund Policy Name
             </th>
-            <th scope="col" className="w-25">
+            <th scope="col" className="w-25 text-center">
               Description
             </th>
-            <th scope="col" className="w-25">
-              Refund Policy Type & Percentage
+            <th scope="col" className="w-25 text-center">
+              Refund Policy Type
             </th>
-            <th scope="col" className="w-25">
+            <th scope="col" className="w-25 text-center">
+              Percentage
+            </th>
+            <th scope="col" className="w-25 text-center">
               Prior Days
             </th>
-            <th scope="col" className="w-25">
+            <th scope="col" className="w-25 text-center">
               Max. Refund Adjustment Days
             </th>
             {/* <th scope="col" className="">
@@ -94,7 +96,6 @@ export const RefundPolicyTable = ({
             ) : (
               allRefundPolicies?.content?.map((item, index) => {
                 const { id, name, description, policyMethods } = item;
-                // console.log(item);
                 return (
                   <tr key={index}>
                     <th className="text-center">
@@ -108,8 +109,17 @@ export const RefundPolicyTable = ({
                           className="m-1 d-block align-items-center border-bottom"
                           key={idx + 1}
                         >
-                          {policyMethod?.policyTypeName}:{" "}
-                          {policyMethod?.percentage}% <br />
+                          {policyMethod?.policyTypeName}
+                        </b>
+                      ))}
+                    </td>
+                    <td className="text-center">
+                      {policyMethods.map((policyMethod, idx) => (
+                        <b
+                          className="m-1 d-block align-items-center border-bottom"
+                          key={idx + 1}
+                        >
+                          {policyMethod?.percentage}%
                         </b>
                       ))}
                     </td>
@@ -137,7 +147,10 @@ export const RefundPolicyTable = ({
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
-                          onClick={() => refundPolicyUpdateHandler(item)}
+                          onClick={() => {
+                            refundPolicyUpdateHandler(item);
+                            showTableHandler();
+                          }}
                           className="btn btn-primary shadow btn-xs sharp me-1"
                         >
                           <i className="fas fa-pencil-alt"></i>

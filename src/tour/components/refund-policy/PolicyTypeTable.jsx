@@ -4,19 +4,12 @@ import { useFieldArray } from "react-hook-form";
 import { PolicyTypeTableRows } from "./PolicyTypeTableRows";
 
 export const PolicyTypeTable = ({
-  register,
-  errors,
-  control,
-  watch,
-  setValue,
-  policyTypes,
-  reset
+  control
 }) => {
   const { fields, append, remove } = useFieldArray({
     control,
     name: "policyMethods",
   });
-
   return (
     <Table responsive className="form-table">
       <thead>
@@ -46,16 +39,11 @@ export const PolicyTypeTable = ({
         {fields?.map((item, index, arr) => {
           return (
             <PolicyTypeTableRows
-              register={register}
-              errors={errors}
               disableDelete={arr?.length <= 1}
               key={item?.id}
               index={index}
               control={control}
               remove={remove}
-              watch={watch}
-              setValue={setValue}
-              policyTypes={policyTypes}
             />
           );
         })}

@@ -15,29 +15,38 @@ import { RefundPolicyTable } from "./RefundPolicyTable";
 export const RefundPolicy = () => {
   const [refundPolicy, setRefundPolicy] = useState({});
   const inputFormRef = useRef(null);
+  const [showTable, setShowTable] = useState(true);
+  const initialFormData = {
+    name: "",
+    description: "",
+    policyMethods: [
+      {
+        policyDetailsId: 0,
+        policyTypeId: 0,
+        percentage: 0,
+        priorDays: 0,
+        adjustmentDays: 0,
+      },
+    ],
+  };
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-
   const {
     data: allRefundPolicies,
     isLoading: allRefundPoliciesLoading,
     refetch: refetch,
   } = useQuery(
-    [`http://localhost:8081/api/v1/refundPolicies?page=${page}&size=${size}&search=${searchParam}`],
+    [
+      `http://localhost:8089/api/v1/refundPolicies?page=${page}&size=${size}&search=${searchParam}`,
+    ],
 
     {
       onSuccess: ({ data = {} }) => {
-        console.log(data);
         rollbackPageByRecords(data?.totalRecords);
       },
     },
   );
-  console.log(allRefundPolicies);
-
-  const { data: policyTypes } = useQuery([
-    "http://localhost:8081/api/v1/refundPolicies/policyTypes",
-  ]);
 
   //company create schema
   const refundPolicy_scheme = yup
@@ -93,13 +102,15 @@ export const RefundPolicy = () => {
       (payload) =>
         mutationToaster(
           globalAxiosInstance.post(
-            "http://localhost:8081/api/v1/refundPolicies",
+            "http://localhost:8089/api/v1/refundPolicies",
             payload,
           ),
         ),
       {
         onSuccess: () => {
           setRefundPolicy({});
+          setFormValues(initialFormData);
+          setShowTable(true);
           reset();
           refetch();
         },
@@ -114,15 +125,17 @@ export const RefundPolicy = () => {
     (payload) =>
       mutationToaster(
         globalAxiosInstance.put(
-          "http://localhost:8081/api/v1/refundPolicies",
+          "http://localhost:8089/api/v1/refundPolicies",
           payload,
         ),
       ),
     {
       onSuccess: () => {
+        setShowTable(true);
         setRefundPolicy({});
-        refetch();
-        reset();
+        setFormValues(initialFormData);
+        reset(initialFormData);
+        refetch()
       },
     },
   );
@@ -135,22 +148,16 @@ export const RefundPolicy = () => {
     setFocus,
     reset,
     clearErrors,
-    watch,
     control,
     formState: { errors },
   } = useForm({
     mode: "all",
     resolver: yupResolver(refundPolicy_scheme),
-    defaultValues: {
-      policyMethods: [],
-    },
+    defaultValues: initialFormData,
   });
 
   const onSubmit = (data) => {
     clearErrors();
-    console.log(data);
-    // console.log(data);
-    // console.log(data);
     if (!data?.id) {
       if (data.policyMethods.length > 0) {
         refundPolicyCreate(data);
@@ -160,9 +167,12 @@ export const RefundPolicy = () => {
     }
   };
 
+  const showTableHandler = () => {
+    setShowTable(false);
+  };
+
   // company update handler
   const refundPolicyUpdateHandler = (data) => {
-    console.log(data?.id);
     setRefundPolicy(data);
     setFormValues(data);
 
@@ -170,8 +180,6 @@ export const RefundPolicy = () => {
       behavior: "smooth",
       top: inputFormRef.current?.offsetTop,
     });
-
-    // console.log(data);
   };
 
   return (
@@ -182,47 +190,90 @@ export const RefundPolicy = () => {
         motherMenu="Tour Configuration"
         pageContent="Refund Policy"
       />
+      <div className="d-flex justify-content-end">
+        <button
+          type="button"
+          style={{
+            backgroundColor: "#362465",
+            color: "#ffffff",
+            marginRight: "5px",
+          }}
+          className="btn mb-4"
+          onClick={() => {
+            setShowTable(!showTable);
+            setFormValues(initialFormData)
+          }}
+        >
+          {showTable ? "Add Refund Policy" : "Refund Policy List"}
+        </button>
+      </div>
       <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {refundPolicy ? "Update" : "Add"} Refund Policy
-              </h4>
+        {showTable ? (
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-flex justify-content-between gap-2">
+                <h4 className="card-title">Refund Policies List</h4>
+                <TableSearchBar />
+              </div>
+              <div className="card-body">
+                <RefundPolicyTable
+                  allRefundPolicies={allRefundPolicies}
+                  refundPoliciesLoading={allRefundPoliciesLoading}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refundPolicyUpdateHandler={refundPolicyUpdateHandler}
+                  reset={reset}
+                  refetch={refetch}
+                  showTableHandler={showTableHandler}
+                />
+              </div>
             </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form
-                  className="form-valide"
-                  action="#"
-                  method="post"
-                  onSubmit={handleSubmit(onSubmit)}
-                >
-                  <div className="row">
-                    <div className="col-md-12">
-                      <div className="form-group mb-3 row">
-                        <div className="col-lg-5">
-                          <label htmlFor="val-policy-name">
+          </div>
+        ) : (
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {refundPolicy.id ? "Update" : "Add"} Refund Policy
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    action="#"
+                    method="post"
+                    onSubmit={handleSubmit(onSubmit)}
+                  >
+                    <div className="row">
+                      <div className="col-xl-8">
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-4 col-form-label"
+                            htmlFor="val-policy-name"
+                          >
                             Refund Policy Name
                             <span className="text-danger ps-1">*</span>
                           </label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-policy-name"
-                            name="val-policy-name"
-                            placeholder="Enter policy name"
-                            {...register("name")}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
+                          <div className="col-lg-6">
+                            <input
+                              type="text"
+                              className="form-control"
+                              id="val-policy-name"
+                              name="val-policy-name"
+                              placeholder="Enter policy name"
+                              {...register("name")}
+                            />
+                            {errors && (
+                              <p className="text-danger m-0">
+                                {errors.name?.message}
+                              </p>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <div className="col-lg-6">
+                        <div className="form-group mb-3 row">
                           <label
                             className="col-lg-4 col-form-label"
                             htmlFor="val-description"
@@ -230,104 +281,83 @@ export const RefundPolicy = () => {
                             Description
                             <span className="text-danger">&nbsp;*</span>
                           </label>
-                          <textarea
-                            className="form-txtarea form-control"
-                            id="val-description"
-                            name="val-description"
-                            rows="6"
-                            placeholder="Enter description"
-                            {...register("description")}
-                          ></textarea>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.description?.message}
-                            </p>
-                          )}
+                          <div className="col-lg-6">
+                            <textarea
+                              className="form-txtarea form-control"
+                              id="val-description"
+                              name="val-description"
+                              rows="6"
+                              placeholder="Add description...."
+                              {...register("description")}
+                            ></textarea>
+                            {errors && (
+                              <p className="text-danger m-0">
+                                {errors.description?.message}
+                              </p>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                      <div>
-                        <PolicyTypeTable
-                          register={register}
-                          errors={errors}
-                          control={control}
-                          policyTypes={policyTypes}
-                          watch={watch}
-                          setValue={setValue}
-                          reset={reset}
-                        />
-                      </div>
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!refundPolicy.id ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={refundPolicyCreateLoading}
-                            >
-                              {refundPolicyCreateLoading ? `Saving...` : "Save"}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={refundPolicyUpdateLoading}
-                            >
-                              {refundPolicyUpdateLoading
-                                ? "Updating"
-                                : "Update"}
-                            </button>
-                          )}
-                          {refundPolicy.id && (
+                        <div>
+                          <PolicyTypeTable
+                            control={control}
+                          />
+                        </div>
+                        <div className="form-group mb-3 row gap-2">
+                          <div className="col-lg-8 ms-auto d-flex gap-1">
+                            {!refundPolicy.id ? (
+                              <button
+                                type="submit"
+                                className="btn btn-primary"
+                                disabled={refundPolicyCreateLoading}
+                              >
+                                {refundPolicyCreateLoading
+                                  ? `Saving...`
+                                  : "Save"}
+                              </button>
+                            ) : (
+                              <button
+                                type="submit"
+                                className="btn btn-primary"
+                                disabled={refundPolicyUpdateLoading}
+                              >
+                                {refundPolicyUpdateLoading
+                                  ? "Updating"
+                                  : "Update"}
+                              </button>
+                            )}
+                            {refundPolicy.id && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setFormValues(refundPolicy);
+                                }}
+                                className="btn btn-info"
+                              >
+                                Reset
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => {
-                                setFormValues();
+                                setShowTable(true);
+                                setRefundPolicy({});
+                                setFormValues(initialFormData);
+                                reset();
                               }}
-                              className="btn btn-info"
+                              className="btn btn-danger"
                             >
-                              Reset
+                              {refundPolicy ? "Cancel" : "Reset"}
                             </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setFormValues();
-                            }}
-                            className="btn btn-danger"
-                          >
-                            {refundPolicy ? "Cancel" : "Reset"}
-                          </button>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                </form>
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        <div className="col-md-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Refund Policies List</h4>
-              <TableSearchBar />
-            </div>
-            <div className="card-body">
-              <RefundPolicyTable
-                allRefundPolicies={allRefundPolicies}
-                refundPoliciesLoading={allRefundPoliciesLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refundPolicyUpdateHandler={refundPolicyUpdateHandler}
-                reset={reset}
-                refetch={refetch}
-              />
-            </div>
-          </div>
-        </div>
+        )}
       </div>
     </Fragment>
   );
