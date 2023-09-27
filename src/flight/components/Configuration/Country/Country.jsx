@@ -1,17 +1,16 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import CountryTable from "./CountryTable";
+import useFlightCreate from "../../../hooks/useFlightCreate";
+import useFlightUpdate from "../../../hooks/useFlightUpdate";
 
 const Country = () => {
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -36,29 +35,24 @@ const Country = () => {
 
   // Add Mutation
   const { mutate: addCountryMutation, isLoading: addCountryLoading } =
-    useMutation(
-      (payload) => mutationToaster(flightAPI.post("/api/Country/Add", payload)),
-      {
-        onSuccess: () => {
-          refetch();
-          reset();
-        },
+    useFlightCreate({
+      endpoint: "/api/Country/Add",
+      onSuccess: () => {
+        refetch();
+        reset();
       },
-    );
+    });
 
   // Update Mutation
   const { mutate: updateCountryMutation, isLoading: updateCountryLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.put("/api/Country/Update", payload)),
-      {
-        onSuccess: () => {
-          setCountryUpdate(null);
-          refetch();
-          reset();
-        },
+    useFlightUpdate({
+      endpoint: "/api/Country/Update",
+      onSuccess: () => {
+        setCountryUpdate(null);
+        refetch();
+        reset();
       },
-    );
+    });
 
   // Country validation schema
   const countrySchema = yup
@@ -123,7 +117,7 @@ const Country = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {!!countryUpdate?.id ? "Update" : "Add"} Country
+                {countryUpdate?.id ? "Update" : "Add"} Country
               </h4>
             </div>
             <div className="card-body">
