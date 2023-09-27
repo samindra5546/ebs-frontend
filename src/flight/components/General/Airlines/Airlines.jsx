@@ -1,11 +1,11 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
+import useFlightCreate from "../../../hooks/useFlightCreate";
+import useFlightUpdate from "../../../hooks/useFlightUpdate";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
@@ -73,29 +73,24 @@ const Airlines = () => {
 
   // Post Mutation
   const { mutate: airlinePostMutation, isLoading: airlinePostLoading } =
-    useMutation(
-      (payload) => mutationToaster(flightAPI.post("/api/Airline/Add", payload)),
-      {
-        onSuccess: () => {
-          refetch();
-          reset();
-        },
+    useFlightCreate({
+      endpoint: "/api/Airline/Add",
+      onSuccess: () => {
+        refetch();
+        reset();
       },
-    );
+    });
 
   // Update Mutation
   const { mutate: airlineUpdateMutation, isLoading: airlineUpdateLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.put("/api/Airline/Update", payload)),
-      {
-        onSuccess: () => {
-          setAirlineUpdate({});
-          refetch();
-          reset();
-        },
+    useFlightUpdate({
+      endpoint: "/api/Airline/Update",
+      onSuccess: () => {
+        setAirlineUpdate({});
+        refetch();
+        reset();
       },
-    );
+    });
 
   // Form submit handler
   const handleFormSubmit = (data) => {
