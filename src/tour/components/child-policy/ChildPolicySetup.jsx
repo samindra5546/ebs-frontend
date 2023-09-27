@@ -370,7 +370,7 @@ export const ChildPolicySetup = () => {
 													<div className="col-lg-6">
 														<div className="form-check form-switch">
 															<input
-																defaultChecked
+																defaultChecked={childPolicyId ? false : true}
 																id="isActive"
 																className="form-check-input"
 																role="switch"
