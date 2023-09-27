@@ -19,6 +19,7 @@ export const ChildPolicyTable = ({
 	refetch,
 	reset,
 	setChildPolicyId: setChildPolicyIdFromParent,
+	cpListTableHideHandler
 }) => {
 	const [childPolicyId, setChildPolicyId] = useState("");
 
@@ -112,7 +113,10 @@ export const ChildPolicyTable = ({
 											<td>
 												<div className="d-flex gap-1 justify-content-center">
 													<button
-														onClick={() => cpUpdateHandler(item)}
+														onClick={() => {
+															cpUpdateHandler(item);
+															cpListTableHideHandler();
+														}}
 														className="btn btn-primary shadow btn-xs sharp me-1"
 													>
 														<i className="fas fa-pencil-alt"></i>

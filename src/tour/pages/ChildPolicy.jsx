@@ -1,9 +1,9 @@
 import React from 'react'
-import {ChildPolicyComponent} from "../components/child-policy/ChildPolicy.component";
+import {ChildPolicySetup} from "../components/child-policy/ChildPolicySetup";
 
 const ChildPolicy = () => {
 	return (
-		<ChildPolicyComponent/>
+		<ChildPolicySetup/>
 	);
 };
 
