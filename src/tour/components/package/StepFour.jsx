@@ -83,8 +83,8 @@ const StepFour = ({
     // obj.isHajjUmrahPackage = formData.isHajjUmrahPackage;
     obj.generalDiscountPercentage = 0;
     // obj.generalDiscountPercentage = formData.generalDiscountPercentage;
-    obj.packageOverview = "formData.packageOverview";
-    // obj.packageOverview = formData.packageOverview;
+    // obj.packageOverview = "formData.packageOverview";
+    obj.packageOverview = formData.packageOverview;
     obj.packageBookingSteps = "formData.packageBookingSteps";
     // obj.packageBookingSteps = formData.packageBookingSteps;
     obj.facilityAtOnce = "formData.facilityAtOnce";
@@ -209,7 +209,12 @@ const StepFour = ({
               </label>
               <div className="row">
                 <div className="col-lg-12">
-                  <select name="refundPolicy" className="form-select">
+                  <select
+                    name="refundPolicyId"
+                    className="form-select"
+                    defaultValue={formData.refundPolicyId}
+                    {...register("refundPolicyId")}
+                  >
                     <option value="">--Select--</option>
                     {dataRefundPolicyList?.map((refundPolicy, index) => {
                       return (
@@ -221,7 +226,7 @@ const StepFour = ({
                   </select>
                   {errors && (
                     <p className="text-danger m-0">
-                      {errors.refundPolicy?.message}
+                      {errors.refundPolicyId?.message}
                     </p>
                   )}
                 </div>
@@ -237,14 +242,19 @@ const StepFour = ({
               </label>
               <div className="row">
                 <div className="col-lg-12">
-                  <select name="childPolicy" className="form-select">
+                  <select
+                    name="childPolicyId"
+                    className="form-select"
+                    defaultValue={formData.childPolicyId}
+                    {...register("childPolicyId")}
+                  >
                     <option value="">Select</option>
                     <option value="childPolicy 1">childPolicy 1</option>
                     <option value="childPolicy 2">childPolicy 2</option>
                   </select>
                   {errors && (
                     <p className="text-danger m-0">
-                      {errors.childPolicy?.message}
+                      {errors.childPolicyId?.message}
                     </p>
                   )}
                 </div>
@@ -262,7 +272,12 @@ const StepFour = ({
               </label>
               <div className="row">
                 <div className="col-lg-12">
-                  <select name="otherPolicy" className="form-select">
+                  <select
+                    name="otherPolicy"
+                    className="form-select"
+                    defaultValue={formData.otherPolicy}
+                    {...register("otherPolicy")}
+                  >
                     <option value="">Select</option>
                     <option value="otherPolicy 1">otherPolicy 1</option>
                     <option value="otherPolicy 2">otherPolicy 2</option>
@@ -270,6 +285,33 @@ const StepFour = ({
                   {errors && (
                     <p className="text-danger m-0">
                       {errors.otherPolicy?.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-lg-12">
+            <div className="form-group mb-3">
+              <label className="col-lg-12 col-form-label">
+                Cancellation cancellationText
+                <span className="text-danger ps-1">*</span>
+              </label>
+              <div className="row">
+                <div className="col-lg-12">
+                  <input
+                    name="cancellationText"
+                    className="form-select"
+                    defaultValue={formData.cancellationText}
+                    placeholder="cancellationText"
+                    {...register("cancellationText")}
+                  ></input>
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.cancellationText?.message}
                     </p>
                   )}
                 </div>

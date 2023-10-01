@@ -1,6 +1,6 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import JoditEditor from "jodit-react";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Form, Card, Button } from "react-bootstrap";
 import { useFieldArray, useForm } from "react-hook-form";
 import * as yup from "yup";
@@ -48,18 +48,54 @@ const StepTwo = ({
     defaultValues: { formData },
   });
 
-  const onSubmit = (data) => {
-    setFormData({ ...formData, ...data });
-
-    console.log("data", data);
-    console.log("formData", formData);
-    nextStep();
+  const editor = useRef(null);
+  const [packageOverviewEditorData, setPackageOverviewEditorData] =
+    useState("");
+  const handleEditorPackageOverview = (data) => {
+    setPackageOverviewEditorData(data);
   };
 
-  const { fields, append, remove } = useFieldArray({
-    control,
-    name: "formData.list",
-  });
+  const [inclusionEditorData, setInclusionEditorData] = useState("");
+  const handleEditorInclusion = (data) => {
+    setInclusionEditorData(data);
+  };
+
+  const [exclusionEditorData, setExclusionEditorData] = useState("");
+  const handleEditorExclusion = (data) => {
+    setExclusionEditorData(data);
+  };
+
+  const [travelTipsEditorData, setTravelTipsEditorData] = useState("");
+  const handleEditorTravelTips = (data) => {
+    setTravelTipsEditorData(data);
+  };
+
+  const [additionalNoteEditorData, setAdditionalNoteEditorData] = useState("");
+  const handleEditorAdditionalNote = (data) => {
+    setAdditionalNoteEditorData(data);
+  };
+
+  const [disclaimerEditorData, setDisclaimerEditorData] = useState("");
+  const handleEditorDisclaimer = (data) => {
+    setDisclaimerEditorData(data);
+  };
+
+  const onSubmit = (data) => {
+    setFormData({
+      ...formData,
+      ...data,
+      packageOverview: packageOverviewEditorData,
+      inclusion: inclusionEditorData,
+      exclusion: exclusionEditorData,
+      travelTips: travelTipsEditorData,
+      additionalInformation: additionalNoteEditorData,
+      disclaimer: disclaimerEditorData,
+    });
+
+    console.log("data", data);
+    console.log("sub formData", formData);
+    nextStep();
+  };
 
   return (
     <>
@@ -73,15 +109,17 @@ const StepTwo = ({
               </label>
               <div className="">
                 <JoditEditor
-                  // ref={editor}
+                  ref={editor}
                   config={{
                     minHeight: 200,
                     uploader: {
                       insertImageAsBase64URI: true,
                     },
                   }}
-                  value=""
-                  // onBlur={(newContent) => handleEditorChange(newContent)}
+                  value={formData.packageOverview}
+                  onBlur={(newContent) =>
+                    handleEditorPackageOverview(newContent)
+                  }
                 />
                 {errors && (
                   <p className="text-danger m-0">{errors.overview?.message}</p>
@@ -95,24 +133,21 @@ const StepTwo = ({
           <div className="col-xl-12">
             <div className="form-group mb-3 row">
               <label className="col-lg-2 col-form-label">
-                Inclusion
+                Overview
                 <span className="text-danger ps-1">*</span>
               </label>
               <div className="col-lg-9">
                 <JoditEditor
-                  // ref={editor}
+                  ref={editor}
                   config={{
-                    minHeight: 250,
+                    minHeight: 350,
                     uploader: {
                       insertImageAsBase64URI: true,
                     },
                   }}
-                  value=""
-                  // onBlur={(newContent) => handleEditorChange(newContent)}
+                  value={overviewEditorData}
+                  onBlur={(newContent) => handleEditorChange(newContent)}
                 />
-                {errors && (
-                  <p className="text-danger m-0">{errors.inclusion?.message}</p>
-                )}
               </div>
             </div>
           </div>
@@ -127,15 +162,15 @@ const StepTwo = ({
               </label>
               <div className="">
                 <JoditEditor
-                  // ref={editor}
+                  ref={editor}
                   config={{
                     minHeight: 200,
                     uploader: {
                       insertImageAsBase64URI: true,
                     },
                   }}
-                  value=""
-                  // onBlur={(newContent) => handleEditorChange(newContent)}
+                  value={formData.inclusion}
+                  onBlur={(newContent) => handleEditorInclusion(newContent)}
                 />
                 {errors && (
                   <p className="text-danger m-0">{errors.inclusion?.message}</p>
@@ -154,15 +189,15 @@ const StepTwo = ({
               </label>
               <div className="">
                 <JoditEditor
-                  // ref={editor}
+                  ref={editor}
                   config={{
                     minHeight: 200,
                     uploader: {
                       insertImageAsBase64URI: true,
                     },
                   }}
-                  value=""
-                  // onBlur={(newContent) => handleEditorChange(newContent)}
+                  value={formData.exclusion}
+                  onBlur={(newContent) => handleEditorExclusion(newContent)}
                 />
                 {errors && (
                   <p className="text-danger m-0">{errors.exclusion?.message}</p>
@@ -181,15 +216,15 @@ const StepTwo = ({
               </label>
               <div className="">
                 <JoditEditor
-                  // ref={editor}
+                  ref={editor}
                   config={{
                     minHeight: 200,
                     uploader: {
                       insertImageAsBase64URI: true,
                     },
                   }}
-                  value=""
-                  // onBlur={(newContent) => handleEditorChange(newContent)}
+                  value={formData.travelTips}
+                  onBlur={(newContent) => handleEditorTravelTips(newContent)}
                 />
                 {errors && (
                   <p className="text-danger m-0">
@@ -217,8 +252,10 @@ const StepTwo = ({
                       insertImageAsBase64URI: true,
                     },
                   }}
-                  value=""
-                  // onBlur={(newContent) => handleEditorChange(newContent)}
+                  value={formData.additionalInformation}
+                  onBlur={(newContent) =>
+                    handleEditorAdditionalNote(newContent)
+                  }
                 />
                 {errors && (
                   <p className="text-danger m-0">
@@ -239,15 +276,15 @@ const StepTwo = ({
               </label>
               <div className="">
                 <JoditEditor
-                  // ref={editor}
+                  ref={editor}
                   config={{
                     minHeight: 200,
                     uploader: {
                       insertImageAsBase64URI: true,
                     },
                   }}
-                  value=""
-                  // onBlur={(newContent) => handleEditorChange(newContent)}
+                  value={formData.disclaimer}
+                  onBlur={(newContent) => handleEditorDisclaimer(newContent)}
                 />
                 {errors && (
                   <p className="text-danger m-0">
@@ -270,7 +307,12 @@ const StepTwo = ({
               </label>
               <div className="row">
                 <div className="col-lg-6">
-                  <select name="adultMin" className="form-select">
+                  <select
+                    name="adultMin"
+                    className="form-select"
+                    defaultValue={formData.adultMin}
+                    {...register("adultMin")}
+                  >
                     <option value="">Min</option>
                     <option value="1">1</option>
                     <option value="2">2</option>
@@ -283,7 +325,12 @@ const StepTwo = ({
                 </div>
 
                 <div className="col-lg-6">
-                  <select name="adultMax" className="form-select">
+                  <select
+                    name="adultMax"
+                    className="form-select"
+                    defaultValue={formData.adultMax}
+                    {...register("adultMax")}
+                  >
                     <option value="">Max</option>
                     <option value="1">1</option>
                     <option value="2">2</option>
@@ -306,7 +353,12 @@ const StepTwo = ({
               </label>
               <div className="row">
                 <div className="col-lg-6">
-                  <select name="childMin" className="form-select">
+                  <select
+                    name="childMin"
+                    className="form-select"
+                    defaultValue={formData.childMin}
+                    {...register("childMin")}
+                  >
                     <option value="">Min</option>
                     <option value="1">1</option>
                     <option value="2">2</option>
@@ -319,7 +371,12 @@ const StepTwo = ({
                 </div>
 
                 <div className="col-lg-6">
-                  <select name="childMax" className="form-select">
+                  <select
+                    name="childMax"
+                    className="form-select"
+                    defaultValue={formData.childMax}
+                    {...register("childMax")}
+                  >
                     <option value="">Max</option>
                     <option value="1">1</option>
                     <option value="2">2</option>
@@ -342,7 +399,12 @@ const StepTwo = ({
               </label>
               <div className="row">
                 <div className="col-lg-6">
-                  <select name="infantMin" className="form-select">
+                  <select
+                    name="infantMin"
+                    className="form-select"
+                    defaultValue={formData.infantMin}
+                    {...register("infantMin")}
+                  >
                     <option value="">Min</option>
                     <option value="1">1</option>
                     <option value="2">2</option>
@@ -355,7 +417,12 @@ const StepTwo = ({
                 </div>
 
                 <div className="col-lg-6">
-                  <select name="infantMax" className="form-select">
+                  <select
+                    name="infantMax"
+                    className="form-select"
+                    defaultValue={formData.infantMax}
+                    {...register("infantMax")}
+                  >
                     <option value="">Max</option>
                     <option value="1">1</option>
                     <option value="2">2</option>
@@ -380,7 +447,12 @@ const StepTwo = ({
               </label>
               <div className="row">
                 <div className="col-lg-12">
-                  <select name="suitableCustomerNumber" className="form-select">
+                  <select
+                    name="suitableCustomerNumber"
+                    className="form-select"
+                    defaultValue={formData.suitableCustomerNumber}
+                    {...register("suitableCustomerNumber")}
+                  >
                     <option value="">Suitable Customer Number</option>
                     <option value="1">1</option>
                     <option value="2">2</option>
@@ -388,58 +460,6 @@ const StepTwo = ({
                   {errors && (
                     <p className="text-danger m-0">
                       {errors.adultMin?.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="col-lg-6">
-            <div className="form-group mb-3">
-              <label className="col-lg-12 col-form-label">
-                Attach Brochure
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <div className="row">
-                <div className="col-lg-12">
-                  <select name="childMin" className="form-select">
-                    <option value="">Min</option>
-                    <option value="1">1</option>
-                    <option value="2">2</option>
-                  </select>
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.childMin?.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="row">
-          <div className="col-lg-12">
-            <div className="form-group mb-3">
-              <label className="col-lg-12 col-form-label">
-                You Might Like Package List
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <div className="row">
-                <div className="col-lg-12">
-                  <select name="mightLikePackage" className="form-select">
-                    <option value="">Select</option>
-                    <option value="mightLikePackage 1">
-                      mightLikePackage 1
-                    </option>
-                    <option value="mightLikePackage 2">
-                      mightLikePackage 2
-                    </option>
-                  </select>
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.mightLikePackage?.message}
                     </p>
                   )}
                 </div>

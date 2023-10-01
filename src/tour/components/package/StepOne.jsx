@@ -1,5 +1,5 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -253,6 +253,27 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     setOverviewEditorData(data);
   };
 
+  const [countryId, setCountryId] = useState("");
+  const [city, setCity] = useState([]);
+
+  const handleCountry = (event) => {
+    setCountryId(event.target.value);
+  };
+
+  useEffect(() => {
+    const getCities = async () => {
+      const resCities = await fetch(
+        `http://192.168.168.60:8089/api/v1/tourCities/${countryId}`,
+      );
+      const resCt = await resCities.json();
+      console.log("resCt", resCt);
+      setCity(await resCt);
+    };
+    if (countryId) {
+      getCities();
+    }
+  }, [countryId]);
+
   return (
     <div>
       {/* <p>{checked.toString()}</p> */}
@@ -373,7 +394,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                 <span className="text-danger ps-1">*</span>
               </label>
               <div className="col-lg-8">
-                <select {...register("countryId")} className="form-select">
+                <select
+                  {...register("countryId")}
+                  className="form-select"
+                  onChange={(e) => handleCountry(e)}
+                >
                   <option value="">--Select--</option>
                   {dataCountryList?.map((country, index) => {
                     return (
@@ -398,7 +423,13 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
               </label>
               <div className="col-lg-8">
                 <select {...register("cityId")} className="form-select">
-                  <option value="1">City 1</option>
+                  <option value="">--Select--</option>
+                  {city.map((c, index) => (
+                    <option key={index} value={c.id}>
+                      {" "}
+                      {c.cityName}{" "}
+                    </option>
+                  ))}
                 </select>
                 {errors && (
                   <p className="text-danger m-0">{errors.cityId?.message}</p>

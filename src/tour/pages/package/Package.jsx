@@ -140,45 +140,60 @@ const Package = () => {
     //   { firstName: "w", lastName: "" },
     // ],
 
-    packageName: "",
+    // step 1
     packageCode: "",
+    packageName: "",
     locationId: "",
     tourDirection: "",
-    packageMode: "",
+    countryId: "",
+    cityId: "",
+    packageCategory: "", // api miss
+    packageTag: "", // api miss
     suitableFor: "",
-    cancellationText: "",
     travelMode: "",
-    activityDuration: 0,
+    packageMode: "",
     noOfNights: 0,
     noOfDays: 0,
+    packageStartDate: "2023-09-27",
+    packageEndDate: "2023-09-27",
+    selectionOfDays: "", // api miss
     salesChannel: 0,
-    netPrice: 0,
-    currentMarkUp: 0,
-    isGeneralDiscountApplicable: true,
+    packageBookingSteps: "", // packageBookingMethod
     isHajjUmrahPackage: true,
-    generalDiscountPercentage: 0,
+    status: "",
+
+    // step 2
     packageOverview: "",
-    packageBookingSteps: "",
-    facilityAtOnce: "",
-    additionalInformation: "",
     inclusion: "",
     exclusion: "",
-    brochurePath: "",
-    refundPolicyId: 2,
-    otherPolicy: "",
+    travelTips: "",
+    additionalInformation: "", // additionalNote
+    disclaimer: "",
     adultMin: 0,
     adultMax: 0,
     childMin: 0,
     childMax: 0,
     infantMin: 0,
     infantMax: 0,
+    suitableCustomerNumber: 0,
+
+    // step 3     // itinerary
+
+    // step 4
+    refundPolicyId: 2,
+    childPolicyId: 0,
+    otherPolicy: "",
+    cancellationText: "",
+    netPrice: 0,
+    currentMarkUp: 0,
+
+    // don't know
+    activityDuration: 0,
+    isGeneralDiscountApplicable: true,
+    generalDiscountPercentage: 0,
+    facilityAtOnce: "",
+    brochurePath: "",
     noOfPeopleForDisplay: "",
-    disclaimer: "",
-    travelTips: "",
-    packageStartDate: "2023-09-27",
-    packageEndDate: "2023-09-27",
-    countryId: "",
-    cityId: "",
 
     // "packageName": "PKG1string",
     // "packageCode": "string",
