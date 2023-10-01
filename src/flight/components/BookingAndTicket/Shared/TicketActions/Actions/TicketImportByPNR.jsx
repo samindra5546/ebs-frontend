@@ -244,7 +244,7 @@ const TicketImportByPNR = ({
                 </thead>
                 <tbody>
                   <tr className="border-bottom">
-                    <td>{ticketInfo?.bookingId}</td>
+                    <td>{ticketInfo?.bookingCode}</td>
                     <td className="text-center">{ticketInfo?.supplierPNR}</td>
                     <td className="text-center">{ticketInfo?.airlinePNR}</td>
                     <td className="text-center">{ticketInfo?.tripType}</td>
