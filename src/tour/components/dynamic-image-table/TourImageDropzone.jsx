@@ -12,6 +12,7 @@ const TourImageDropzone = ({
   imageWidth,
   imageHeight,
   registerpath,
+  acceptType,
 }) => {
   async function convertLegacy(source, type) {
     let image = await createImageBitmap(source);
@@ -56,12 +57,13 @@ const TourImageDropzone = ({
             }}
             // onDrop={console.log}
             noClick
-            accept={{
-              "image/jpeg": [],
-              "image/png": [],
-              "image/webp": [],
-              "image/svg": [".svg"],
-            }}
+            // accept={{
+            //   "image/jpeg": [],
+            //   "image/png": [],
+            //   "image/webp": [],
+            //   "image/svg": [".svg"],
+            // }}
+            accept={acceptType}
           >
             {({ getRootProps, getInputProps, open }) => (
               <div

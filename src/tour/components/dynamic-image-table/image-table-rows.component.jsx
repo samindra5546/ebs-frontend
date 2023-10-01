@@ -51,6 +51,12 @@ function ImageTableRows({
               v?.path,
             )
           }
+          acceptType={{
+            "image/jpeg": [],
+            "image/png": [],
+            "image/webp": [],
+            "image/svg": [".svg"],
+          }}
         />
       </td>
 
