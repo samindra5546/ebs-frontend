@@ -10,24 +10,22 @@ import useUrlPagination from "../../../hooks/useUrlPagination";
 import mutationToaster from "../../../utils/mutationToaster";
 import tourAxiosInstance from "../../tour-api/tourAxiosInstance";
 import { toast } from "react-toastify";
+import GeneralPolicyTable from "./GeneralPolicyTable";
 
 const GeneralPolicy = () => {
+  // taking form data
+  const [formData, setFormData] = useState([]);
+  const staticTableData = {};
   const inputFormRef = useRef(null);
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [generalPolicyId, setGeneralPolicyId] = useState("");
+  const [generalPolicyId, setGeneralPolicyId] = useState(false);
   const [allGeneralPolicyType, setAllGeneralType] = useState([]);
   const [singleGeneralPolicy, setSingleGeneralPolicy] = useState({});
 
   const cpSchema = yup
     .object({
-      fieldName: yup
-        .string()
-        .trim()
-        .required("field name is required")
-        .max(100, "field name should be less than 100 characters"),
-
-      percentageDetails: yup
+      percentageDescription: yup
         .number()
         .required("percentage details is required")
         .typeError("Must be a number")
@@ -52,25 +50,76 @@ const GeneralPolicy = () => {
 
   const setFormValues = (data) => {
     clearErrors();
-    setValue("fieldName", data.fieldName);
-
     setValue("percentageDetails", data.percentageDetails);
     setValue("isActive", data.isActive);
     setFocus("fieldName");
   };
 
+  //get all general policies
+  const {
+    isLoading: allPoliciesLoading,
+    refetch,
+    data: allGeneralPolicies,
+    isSuccess,
+  } = useQuery(
+    [`http://192.168.168.60:8089/api/v1/generalPolicies`],
+
+    {
+      onSuccess: ({ data = {} }) => {
+        rollbackPageByRecords(data?.totalRecords);
+      },
+    },
+  );
+
+  //update general policy
+  const {
+    isLoading: packageCategoryUpdateLoading,
+    mutate: packageCategoryUpdateMutate,
+  } = useMutation(
+    (payload) =>
+      mutationToaster(
+        tourBackEnd.put(
+          "http://192.168.168.60:8089/api/v1/generalPolicies",
+          payload,
+        ),
+      ),
+    {
+      onSuccess: () => {
+        setPackageCategoryId("");
+        refetch();
+        reset();
+      },
+    },
+  );
+
+  console.log({ formData });
+
   const onSubmit = (data) => {
-    if (childPolicyId) {
-      cpUpdateMutate({
-        ...singleChildPolicy,
-        ...data,
-      });
-    } else {
-      cpAddMutate({
-        ...data,
-      });
-    }
+    console.log(data);
+    reset();
+    // if (childPolicyId) {
+    //   cpUpdateMutate({
+    //     ...singleChildPolicy,
+    //     ...data,
+    //   });
+    // } else {
+    //   cpAddMutate({
+    //     ...data,
+    //   });
+    //}
   };
+
+  const deleteRow = (row) => {
+    const newData = [...formData];
+    newData.splice(row, 1);
+    setFormData(newData);
+  };
+  const updateHandler = (item) => {
+    setGeneralPolicyId(true);
+    setValue("percentageDescription", item.defaultMarkup);
+  };
+
+  console.log({ formData });
 
   return (
     <Fragment>
@@ -84,7 +133,9 @@ const GeneralPolicy = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Add General Policy</h4>
+              <h4 className="card-title">
+                {generalPolicyId ? "Update" : "Add"} General Policy
+              </h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -95,88 +146,61 @@ const GeneralPolicy = () => {
                   onSubmit={handleSubmit(onSubmit)}
                 >
                   <div className="row">
-                    <div className="col-xl-7">
-                      <div className="form-group mb-5 row">
+                    <div className="col-xl-12">
+                      <div className="form-group mb-3 row">
                         <label
-                          className="col-lg-3 col-form-label"
-                          htmlFor="val-fieldName"
+                          className="col-lg-2 col-form-label"
+                          htmlFor="percentageDescription"
                         >
-                          Field name
+                          Default markup percentage details
                           <span className="text-danger">&nbsp;*</span>
                         </label>
-                        <div className="col-lg-5">
+                        <div className="col-lg-8">
                           <input
-                            type="text"
+                            type="number"
+                            step="1"
                             className="form-control"
-                            id="val-fieldName"
-                            name="val-fieldName"
-                            placeholder="Enter field name"
-                            {...register("fieldName")}
+                            id="percentageDescription"
+                            placeholder="Enter Percentage Details"
+                            {...register("percentageDescription")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.fieldName?.message}
+                              {errors.percentageDetails?.message}
                             </p>
                           )}
                         </div>
                       </div>
-                    </div>
-
-                    <div className="form-group mb-3 row">
-                      <label
-                        className="col-lg-2 col-form-label"
-                        htmlFor="val-percentageDetails"
-                      >
-                        Percentage details
-                        <span className="text-danger">&nbsp;*</span>
-                      </label>
-                      <div className="col-lg-3">
-                        <input
-                          type="number"
-                          step="1"
-                          className="form-control"
-                          id="val-percentageDetails"
-                          name="val-percentageDetails"
-                          placeholder="Enter Percentage Details"
-                          {...register("percentageDetails")}
-                        />
-                        {errors && (
-                          <p className="text-danger m-0">
-                            {errors.percentageDetails?.message}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="form-group mb-4 row">
-                      <label
-                        className="col-lg-2 col-form-label"
-                        htmlFor="val-isActive"
-                      >
-                        Status
-                      </label>
-                      <div className="col-lg-6">
-                        <div className="form-check form-switch">
-                          <input
-                            defaultChecked
-                            id="isActive"
-                            className="form-check-input"
-                            role="switch"
-                            type="checkbox"
-                            {...register("isActive")}
-                          />
-                          <label
-                            htmlFor="isActive"
-                            className="form-check-label"
-                          >
-                            Active
-                          </label>
+                      <div className="form-group mb-4 row">
+                        <label
+                          className="col-lg-2 col-form-label"
+                          htmlFor="val-isActive"
+                        >
+                          Status
+                        </label>
+                        <div className="col-lg-6 mt-1">
+                          <div className="form-check form-switch">
+                            <input
+                              defaultChecked
+                              id="isActive"
+                              className="form-check-input"
+                              role="switch"
+                              type="checkbox"
+                              {...register("isActive")}
+                            />
+                            <label
+                              htmlFor="isActive"
+                              className="form-check-label"
+                            >
+                              Active
+                            </label>
+                          </div>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.isActive?.message}
+                            </p>
+                          )}
                         </div>
-                        {errors && (
-                          <p className="text-danger m-0">
-                            {errors.isActive?.message}
-                          </p>
-                        )}
                       </div>
                     </div>
 
@@ -189,29 +213,19 @@ const GeneralPolicy = () => {
                             //  disabled={cpLoading}
                           >
                             {/* {cpLoading ? `Saving...` : "Save"} */}
-                          
-                          Save
+                            Save
                           </button>
                         ) : (
                           <button
                             type="submit"
                             className="btn btn-primary"
-                            disabled={cpUpdateLoading}
+                            // disabled={cpUpdateLoading}
                           >
-                            {cpUpdateLoading ? "Updating..." : "Update"}
+                            Update
+                            {/* {cpUpdateLoading ? "Updating..." : "Update"} */}
                           </button>
                         )}
-                        {generalPolicyId && (
-                          <button
-                            type="button"
-                            className="btn btn-info"
-                            onClick={() => {
-                              setFormValues(singleGeneralPolicy);
-                            }}
-                          >
-                            Reset
-                          </button>
-                        )}
+
                         <button
                           type="button"
                           onClick={() => {
@@ -227,6 +241,22 @@ const GeneralPolicy = () => {
                   </div>
                 </form>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title">General Policy List</h4>
+              <TableSearchBar />
+            </div>
+            <div className="card-body">
+              <GeneralPolicyTable
+                data={allGeneralPolicies}
+                updateHandler={updateHandler}
+                deleteRow={deleteRow}
+              />
             </div>
           </div>
         </div>
