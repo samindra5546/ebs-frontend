@@ -4,7 +4,8 @@ import { useFieldArray } from "react-hook-form";
 import { PolicyTypeTableRows } from "./PolicyTypeTableRows";
 
 export const PolicyTypeTable = ({
-  control
+  control,
+  errors
 }) => {
   const { fields, append, remove } = useFieldArray({
     control,
@@ -44,6 +45,7 @@ export const PolicyTypeTable = ({
               index={index}
               control={control}
               remove={remove}
+              errors={errors}
             />
           );
         })}

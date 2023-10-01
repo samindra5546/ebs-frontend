@@ -48,7 +48,7 @@ export const RefundPolicy = () => {
     },
   );
 
-  //company create schema
+  //refund policy create schema
   const refundPolicy_scheme = yup
     .object({
       name: yup.string().trim().required("Policy Name is required"),
@@ -58,11 +58,17 @@ export const RefundPolicy = () => {
         .of(
           yup.object().shape({
             policyDetailsId: yup.number(),
-            policyTypeId: yup.number().required("Policy Type is required"),
+            policyTypeId: yup
+              .number()
+              .min(1, "Please select a policy type.")
+              .max(3)
+              .typeError("Please select a policy Type")
+              .required("Policy Type is required")
+              .nullable(),
             percentage: yup
               .number()
               .default(10)
-              .min(0)
+              .min(0, "percentage must be greater than or equal to 0")
               .max(100, "Max Percentage is 100")
               .typeError("Please enter a numeric value.")
               .required("Required")
@@ -70,7 +76,7 @@ export const RefundPolicy = () => {
             priorDays: yup
               .number()
               .default(7)
-              .min(1, "Minimum 1")
+              .min(1, "Minimum number of days for prior notice should be at least 1")
               .max(365, "Max Value 365")
               .typeError("Please enter a numeric value.")
               .required("Required")
@@ -78,7 +84,7 @@ export const RefundPolicy = () => {
             adjustmentDays: yup
               .number()
               .default(7)
-              .min(1, "Minimum 1")
+              .min(1, "Minimum number of adjustment days should be at least 1")
               .max(365, "Max Value 365")
               .typeError("Please enter a numeric value.")
               .required("Required")
@@ -96,7 +102,7 @@ export const RefundPolicy = () => {
     setValue("description", data?.description);
     setValue("policyMethods", data?.policyMethods);
   };
-  // // company create mutation
+  // // refund policy create mutation
   const { mutate: refundPolicyCreate, isLoading: refundPolicyCreateLoading } =
     useMutation(
       (payload) =>
@@ -117,7 +123,7 @@ export const RefundPolicy = () => {
       },
     );
 
-  // company update mutation
+  // refund policy update mutation
   const {
     mutate: refundPolicyUpdateMutate,
     isLoading: refundPolicyUpdateLoading,
@@ -135,7 +141,7 @@ export const RefundPolicy = () => {
         setRefundPolicy({});
         setFormValues(initialFormData);
         reset(initialFormData);
-        refetch()
+        refetch();
       },
     },
   );
@@ -171,7 +177,7 @@ export const RefundPolicy = () => {
     setShowTable(false);
   };
 
-  // company update handler
+  // refund policy update handler
   const refundPolicyUpdateHandler = (data) => {
     setRefundPolicy(data);
     setFormValues(data);
@@ -201,7 +207,7 @@ export const RefundPolicy = () => {
           className="btn mb-4"
           onClick={() => {
             setShowTable(!showTable);
-            setFormValues(initialFormData)
+            setFormValues(initialFormData);
           }}
         >
           {showTable ? "Add Refund Policy" : "Refund Policy List"}
@@ -279,7 +285,6 @@ export const RefundPolicy = () => {
                             htmlFor="val-description"
                           >
                             Description
-                            <span className="text-danger">&nbsp;*</span>
                           </label>
                           <div className="col-lg-6">
                             <textarea
@@ -300,6 +305,7 @@ export const RefundPolicy = () => {
                         <div>
                           <PolicyTypeTable
                             control={control}
+                            errors={errors}
                           />
                         </div>
                         <div className="form-group mb-3 row gap-2">

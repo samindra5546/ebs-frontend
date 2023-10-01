@@ -6,7 +6,8 @@ export const PolicyTypeTableRows = ({
   index,
   disableDelete = true,
   control,
-  remove
+  remove,
+  errors,
 }) => {
   const { data: policyTypes } = useQuery([
     "http://localhost:8089/api/v1/refundPolicies/policyTypes",
@@ -20,12 +21,9 @@ export const PolicyTypeTableRows = ({
           render={({ field, fieldState: { error } }) => (
             <>
               <select
-                className={`form-select ${
-                  error?.policyMethods?.message ? "border-danger" : ""
-                }`}
+                className={`form-select`}
                 id="val-policy-type-id"
                 name={`policyMethods.${index}.policyTypeId`}
-
                 {...field}
               >
                 <option value={0} hidden>
@@ -37,6 +35,11 @@ export const PolicyTypeTableRows = ({
                   </option>
                 ))}
               </select>
+              {!!error && (
+                <p className="text-danger m-0 error-message">
+                  {errors?.policyMethods[index]?.policyTypeId?.message}
+                </p>
+              )}
             </>
           )}
         />
@@ -45,7 +48,6 @@ export const PolicyTypeTableRows = ({
         <Controller
           control={control}
           name={`policyMethods.${index}.percentage`}
-          // defaultValue={percentage}
           render={({ field, fieldState: { error } }) => (
             <>
               <input
@@ -53,11 +55,10 @@ export const PolicyTypeTableRows = ({
                 name={`policyMethods.${index}.percentage`}
                 className="form-control"
                 {...field}
-
               />
               {!!error && (
                 <p className="text-danger m-0 error-message">
-                  {error?.message}
+                  {errors?.policyMethods[index]?.percentage?.message}
                 </p>
               )}
             </>
@@ -75,11 +76,10 @@ export const PolicyTypeTableRows = ({
                 name={`policyMethods.${index}.priorDays`}
                 className="form-control"
                 {...field}
-
               />
               {!!error && (
                 <p className="text-danger m-0 error-message">
-                  {error?.message}
+                  {errors?.policyMethods[index]?.priorDays?.message}
                 </p>
               )}
             </>
@@ -97,11 +97,10 @@ export const PolicyTypeTableRows = ({
                 type="number"
                 className="form-control"
                 {...field}
-
               />
               {!!error && (
                 <p className="text-danger m-0 error-message">
-                  {error?.message}
+                  {errors?.policyMethods[index]?.adjustmentDays?.message}
                 </p>
               )}
             </>
