@@ -12,6 +12,8 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   const [penalty, setPenalty] = useState(0);
   const [serviceCharge, setServiceCharge] = useState(0);
   const [othersCharge, setOthersCharge] = useState(0);
+  const [websitePrice, setWebsitePrice] = useState(0);
+  const [priceAdjustment, setPriceAdjustment] = useState(0);
   const [remarks, setRemarks] = useState("");
   const { bookingId } = useParams();
 
@@ -33,27 +35,21 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
     }
   }, [reIssueInvoice]);
 
-  const calculateNewWebsitePrice = () => {
+  useEffect(() => {
     const supplierWebsitePriceRatio =
-      reIssueInvoice?.supplierPrice / reIssueInvoice?.websitePrice;
+      reIssueInvoice?.websitePrice / reIssueInvoice?.supplierPrice;
     const newSupplierPrice = baseFare + tax;
 
-    return Math.ceil(newSupplierPrice * supplierWebsitePriceRatio);
-  };
+    setWebsitePrice(Math.ceil(newSupplierPrice * supplierWebsitePriceRatio));
+  }, [reIssueInvoice, baseFare, tax]);
 
-  const calculatePriceAdjustment = () => {
-    const baseFareAdjustment = reIssueInvoice?.basePurchasePrice - baseFare;
-    const taxAdjustment = reIssueInvoice?.taxPurchasePrice - tax;
+  useEffect(() => {
+    const baseFareAdjustment = baseFare - reIssueInvoice?.basePurchasePrice;
+    const taxAdjustment = tax - reIssueInvoice?.taxPurchasePrice;
     const priceAdjustment = baseFareAdjustment + taxAdjustment;
 
-    return priceAdjustment < 1 ? 0 : priceAdjustment;
-  };
-
-  const calculateGrandPrice = () => {
-    const priceAdjustment = calculatePriceAdjustment();
-
-    return priceAdjustment + penalty + serviceCharge + othersCharge;
-  };
+    setPriceAdjustment(priceAdjustment < 0 ? 0 : priceAdjustment);
+  }, [reIssueInvoice, baseFare, tax]);
 
   // refundinvoice create mutation
   const { mutate: reIssueInvoiceAddMutate, isLoading: refundLoading } =
@@ -69,6 +65,27 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
         },
       },
     );
+
+  const onSubmit = () => {
+    if (
+      baseFare < 0 ||
+      tax < 0 ||
+      serviceCharge < 0 ||
+      othersCharge < 0 ||
+      penalty < 0
+    ) {
+      return notifyError("Charge amount can't be negative");
+    }
+    reIssueInvoiceAddMutate({
+      bookingId: parseInt(reIssueInvoice?.bookingId),
+      newBasePurchasePrice: baseFare,
+      newTaxPurchasePrice: tax,
+      airlineCharge: penalty,
+      serviceCharge: serviceCharge,
+      otherCharge: othersCharge,
+      remarks: remarks,
+    });
+  };
 
   return isLoadingReIssueInvoice ? (
     <CustomLoader />
@@ -113,13 +130,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
                 type="number"
                 value={baseFare}
                 min={0}
-                onChange={(e) =>
-                  setBaseFare(
-                    isNaN(parseInt(e.target.value))
-                      ? 0
-                      : parseInt(e.target.value),
-                  )
-                }
+                onChange={(e) => setBaseFare(parseInt(e.target.value))}
               />
             </td>
             <td>
@@ -128,20 +139,14 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
                 type="number"
                 value={tax}
                 min={0}
-                onChange={(e) =>
-                  setTax(
-                    isNaN(parseInt(e.target.value))
-                      ? 0
-                      : parseInt(e.target.value),
-                  )
-                }
+                onChange={(e) => setTax(parseInt(e.target.value))}
               />
             </td>
             <td className="text-center">
               {(baseFare + tax)?.toLocaleString("en-IN")}
             </td>
             <td className="text-center">
-              {calculateNewWebsitePrice()?.toLocaleString("en-IN")}
+              {websitePrice?.toLocaleString("en-IN")}
             </td>
             <td></td>
           </tr>
@@ -149,7 +154,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
             <td>Price Adjustment For Re-issue</td>
             <td colSpan={5}></td>
             <td className="text-center">
-              {calculatePriceAdjustment()?.toLocaleString("en-IN") ?? 0}
+              {priceAdjustment?.toLocaleString("en-IN") ?? 0}
             </td>
           </tr>
           <tr>
@@ -222,13 +227,18 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
             <td colSpan={5}></td>
             <td className="text-center">Grand Total</td>
             <td className="text-center">
-              {calculateGrandPrice()?.toLocaleString("en-IN") ?? 0}
+              {(
+                priceAdjustment +
+                penalty +
+                serviceCharge +
+                othersCharge
+              )?.toLocaleString("en-IN")}
             </td>
           </tr>
         </tbody>
       </table>
       <div className="text-end me-4">
-        <button className="btn btn-primary">
+        <button className="btn btn-primary" onClick={onSubmit}>
           {refundLoading ? "Saving..." : "Save"}
         </button>
       </div>

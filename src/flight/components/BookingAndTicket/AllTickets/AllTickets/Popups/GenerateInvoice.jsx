@@ -78,28 +78,30 @@ const GenerateInvoice = ({ modalShow, setModalShow, refetchAllInvoices }) => {
           </div>
         </form>
 
-        {invoiceType === 1 && (
-          <ReIssueInvoice
-            setModalShow={setModalShow}
-            refetchAllInvoices={refetchAllInvoices}
-          />
-        )}
+        <div className="ticket-generate-container">
+          {invoiceType === 1 && (
+            <ReIssueInvoice
+              setModalShow={setModalShow}
+              refetchAllInvoices={refetchAllInvoices}
+            />
+          )}
 
-        {invoiceType === 2 && !isLoadingRefundInvoice && (
-          <RefundInvoice
-            data={refundInvoice}
-            setModalShow={setModalShow}
-            refetchAllInvoices={refetchAllInvoices}
-          />
-        )}
+          {invoiceType === 2 && !isLoadingRefundInvoice && (
+            <RefundInvoice
+              data={refundInvoice}
+              setModalShow={setModalShow}
+              refetchAllInvoices={refetchAllInvoices}
+            />
+          )}
 
-        {invoiceType === 3 && (
-          <CustomInvoice
-            bookingId={bookingId}
-            setModalShow={setModalShow}
-            refetchAllInvoices={refetchAllInvoices}
-          />
-        )}
+          {invoiceType === 3 && (
+            <CustomInvoice
+              bookingId={bookingId}
+              setModalShow={setModalShow}
+              refetchAllInvoices={refetchAllInvoices}
+            />
+          )}
+        </div>
       </Modal.Body>
     </Modal>
   );
