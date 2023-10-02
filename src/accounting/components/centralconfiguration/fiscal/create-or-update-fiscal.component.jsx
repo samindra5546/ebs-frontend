@@ -9,6 +9,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { API } from '../../../api/endpoints';
 import FiscalValidationSchema from '../validation/fiscal-validation-schema';
 
+import { Button } from 'react-bootstrap';
 import { BiSearch } from 'react-icons/bi';
 import { notifyError, notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import useGET from '../../../hooks/use-get.hook';
@@ -25,7 +26,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   const [isEffective, setIsEffective] = useState(
     data?.isEffective
   )
-  console.log("ISEffective ", data?.isEffective); 
+  
   useEffect(()=>{
     if(data?.isEffective){
       setIsEffective(data?.isEffective);
@@ -107,7 +108,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     isError: lastYearError,
     refetch: GetLastYearRefetch,
   } = useGET(API.GetLastYear)
-  
+
   useEffect(() => {
     if (lastYearData) {
       const lastYearToDate = new Date(lastYearData?.data?.toDate)
@@ -342,7 +343,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                   </label>
                   <div className="col-lg-6">
                     {/* Pass updated queryParams based on user input */}
-                    <div className="d-flex ">
+                    <div className="position-relative">
                       <AutoComplete
                         name="retainedEarningGlcode"
                         type="autocomplete"
@@ -356,14 +357,15 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                         getSelectedValue={handleAutoCompleteChange}
                         disabled={true}
                       />
-                      <div
+
+                      <Button
+                        className="position-absolute top-0 p-2"
+                        variant="outline-primary"
                         style={{
-                          border: '0px',
-                          backgroundColor: 'transparent',
-                          cursor: 'pointer', // Change cursor based on the condition
-                          opacity: 1,
+                          right: 0,
                           visibility:
-                            data?.totalRows > 1 || lastYearData?.data?.totalRows > 1
+                            data?.totalRows > 1 ||
+                            lastYearData?.data?.totalRows > 1
                               ? 'hidden'
                               : 'visible',
                         }}
@@ -379,15 +381,12 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                         }}
                       >
                         <BiSearch
-                          size={28}
-                          style={{
-                            marginLeft: '10px',
-                            marginTop: '5px',
-                            color: '#7135FF',
-                            fontWeight: 'bold',
+                          size={25}
+                          onClick={() => {
+                            setShowModal(true)
                           }}
                         />
-                      </div>
+                      </Button>
                     </div>
 
                     {errors && (

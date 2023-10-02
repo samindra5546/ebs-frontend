@@ -129,7 +129,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
       !accParentWatch ||
       !accNoWatch ||
       accNoWatch.length !== 3 ||
-      accParentWatch.length !== 4
+      accParentWatch.length !== 5
     ) {
       setValue('accountNo', '')
       setValue('actualAccountNo', '')
@@ -317,6 +317,13 @@ const fields = [
     placeholder: 'Enter Parent GL code',
     required: true,
   },
+
+  {
+    label: 'GL Code',
+    name: 'accNo',
+    placeholder: 'Enter GL code',
+    required: true,
+  },
   {
     label: 'Parent GL Name',
     name: 'accParentName',
@@ -325,18 +332,14 @@ const fields = [
     required: false,
     disabled: true,
   },
+
   {
-    label: 'GL Type',
-    name: 'glType',
-    type: 'dropdown',
-    placeholder: 'Enter GL type',
+    label: 'Actual GL Code',
+    name: 'actualAccountNo',
+    type: 'text',
+    placeholder: 'Enter GL code',
+    disabled: true,
     required: true,
-    options: [
-      { label: 'Consolidate', value: 'consolidate' },
-      { label: 'Branch wise', value: 'branch' },
-    ],
-    dataLabel: 'label',
-    dataValue: 'value',
   },
   {
     label: 'Cash Flow Caption',
@@ -355,31 +358,26 @@ const fields = [
     placeholder: 'Enter GL name',
     required: true,
   },
-
   {
-    label: 'GL Code',
-    name: 'accNo',
-    placeholder: 'Enter GL code',
+    label: 'Setup Date',
+    name: 'accSetupDate',
+    type: 'date',
+    placeholder: 'Enter Setup Date',
     required: true,
+    // disabled: true,
   },
   {
-    label: 'Actual GL Code',
-    name: 'actualAccountNo',
-    type: 'text',
-    placeholder: 'Enter GL code',
-    disabled: true,
-    required: true,
-  },
-  {
-    label: 'GL Category',
-    name: 'accTypeId',
+    label: 'GL Type',
+    name: 'glType',
     type: 'dropdown',
-    placeholder: 'Enter GL Category',
+    placeholder: 'Enter GL type',
     required: true,
-    asyncOptionsUrl: API.GetDropdownForAccTypes,
-    dataLabel: 'name',
-    dataValue: 'id',
-    disabled: true,
+    options: [
+      { label: 'Consolidate', value: 'consolidate' },
+      { label: 'Branch wise', value: 'branch' },
+    ],
+    dataLabel: 'label',
+    dataValue: 'value',
   },
   {
     label: 'Currency',
@@ -394,12 +392,15 @@ const fields = [
   },
 
   {
-    label: 'Setup Date',
-    name: 'accSetupDate',
-    type: 'date',
-    placeholder: 'Enter Setup Date',
+    label: 'GL Category',
+    name: 'accTypeId',
+    type: 'dropdown',
+    placeholder: 'Enter GL Category',
     required: true,
-    // disabled: true,
+    asyncOptionsUrl: API.GetDropdownForAccTypes,
+    dataLabel: 'name',
+    dataValue: 'id',
+    disabled: true,
   },
 
   {
@@ -410,6 +411,12 @@ const fields = [
     placeholder: 'Enter GL level',
     required: false,
   },
+  {
+    label: 'Manual Transaction',
+    name: 'allowManualTransaction',
+    placeholder: 'Check Status',
+    type: 'booleanRadio',
+  },
 
   {
     label: 'Status',
@@ -418,13 +425,7 @@ const fields = [
     type: 'status',
   },
   {
-    label: 'Allow Manual Transaction',
-    name: 'allowManualTransaction',
-    placeholder: 'Check Status',
-    type: 'booleanRadio',
-  },
-  {
-    label: 'Allow Auto Transaction',
+    label: 'Auto Transaction',
     name: 'allowAutoTransaction',
     placeholder: 'Check Status',
     type: 'booleanRadio',

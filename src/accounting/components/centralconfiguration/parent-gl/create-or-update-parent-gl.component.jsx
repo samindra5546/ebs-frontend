@@ -307,14 +307,7 @@ const fields = [
     placeholder: 'Enter Parent GL code',
     required: true,
   },
-  {
-    label: 'Parent GL Name',
-    name: 'accParentName',
-    type: 'text',
-    placeholder: 'Enter Parent GL Name',
-    required: false,
-    disabled: true,
-  },
+
   {
     label: 'GL Code',
     name: 'accountNo',
@@ -327,18 +320,21 @@ const fields = [
     disabled: true,
   },
   {
+    label: 'Parent GL Name',
+    name: 'accParentName',
+    type: 'text',
+    placeholder: 'Enter Parent GL Name',
+    required: false,
+    disabled: true,
+  },
+  {
     label: 'GL Name',
     name: 'accName',
     type: 'text',
     placeholder: 'Enter GL name',
     required: true,
   },
-  {
-    label: 'Status',
-    name: 'accStatus',
-    placeholder: 'Check Status',
-    type: 'status',
-  },
+
   {
     label: 'GL Category',
     name: 'accTypeId',
@@ -349,6 +345,13 @@ const fields = [
     dataLabel: 'name',
     dataValue: 'id',
     disabled: true,
+  },
+  {
+    label: 'Setup Date',
+    name: 'accSetupDate',
+    type: 'date',
+    placeholder: 'Enter Setup Date',
+    required: true,
   },
   {
     label: 'GL Level',
@@ -369,12 +372,12 @@ const fields = [
     required: true,
     disabled: true,
   },
+
   {
-    label: 'Setup Date',
-    name: 'accSetupDate',
-    type: 'date',
-    placeholder: 'Enter Setup Date',
-    required: true,
+    label: 'Status',
+    name: 'accStatus',
+    placeholder: 'Check Status',
+    type: 'status',
   },
   // Add more field objects for other types (daterange, select, radio, checkbox) here
 ]

@@ -208,8 +208,8 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                     GL Code
                     <span className="text-danger">&nbsp;*</span>
                   </label>
-                  <div className="col-lg-6">
-                    <div className="d-flex ">
+                  <div className="col-lg-8">
+                    <div className="position-relative">
                       <AutoComplete
                         name="glCode"
                         type="autocomplete"
@@ -224,26 +224,18 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                         required={true}
                         getSelectedValue={handleAutoCompleteChange}
                       />
-                      <div
-                        style={{
-                          border: '0px',
-                          backgroundColor: 'transparent',
-                          cursor: 'pointer', // Change cursor based on the condition
-                        }}
-                        onClick={() => {
-                          setShowModal(true)
-                        }}
+                      <Button
+                        className="position-absolute top-0 p-2"
+                        variant="outline-primary"
+                        style={{ right: 0 }}
                       >
                         <BiSearch
-                          size={28}
-                          style={{
-                            marginLeft: '10px',
-                            marginTop: '5px',
-                            color: '#7135FF', // Adjust color based on the condition
-                            fontWeight: 'bold',
+                          size={25}
+                          onClick={() => {
+                            setShowModal(true)
                           }}
                         />
-                      </div>
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -251,7 +243,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                   <label className="col-lg-4 col-form-label" htmlFor="glName">
                     GL Name
                   </label>
-                  <div className="col-lg-6">
+                  <div className="col-lg-8">
                     <input
                       disabled
                       type="text"
@@ -271,7 +263,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                     Status
                     <span className="text-danger">&nbsp;*</span>
                   </label>
-                  <div className="col-lg-6 d-flex align-items-center gap-2">
+                  <div className="col-lg-8 d-flex align-items-center gap-2">
                     <input
                       type="checkbox"
                       id="accStatus"
@@ -288,7 +280,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                   >
                     Auto Transaction
                   </label>
-                  <div className="col-lg-6 d-flex align-items-center gap-2">
+                  <div className="col-lg-8 d-flex align-items-center gap-2">
                     <input
                       type="checkbox"
                       id="allowAutoTransaction"
@@ -306,7 +298,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                   >
                     Manual Transaction
                   </label>
-                  <div className="col-lg-6 d-flex align-items-center gap-2">
+                  <div className="col-lg-8 d-flex align-items-center gap-2">
                     <input
                       type="checkbox"
                       id="allowManualTransaction"
@@ -328,7 +320,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                     <span className="text-danger">&nbsp;*</span>
                   </label>
 
-                  <div className="col-lg-6">
+                  <div className="col-lg-8">
                     <Controller
                       control={control}
                       name="branchName"
@@ -350,7 +342,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                               }}
                             /> */}
                           </div>
-                        )
+                        );
                       }}
                     />
                     {errors && (
@@ -370,7 +362,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                     {/* <span className="text-danger">&nbsp;*</span> */}
                   </label>
 
-                  <div className="col-lg-6">
+                  <div className="col-lg-8">
                     <Controller
                       name="accSetupDate" // Specify the name of the field in the form data
                       control={control}
@@ -417,7 +409,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                   <label className="col-lg-4 col-form-label" htmlFor="accLevel">
                     GL Level
                   </label>
-                  <div className="col-lg-6">
+                  <div className="col-lg-8">
                     <input
                       disabled
                       type="text"
@@ -437,7 +429,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                   >
                     CUR
                   </label>
-                  <div className="col-lg-6">
+                  <div className="col-lg-8">
                     <input
                       disabled
                       type="text"
