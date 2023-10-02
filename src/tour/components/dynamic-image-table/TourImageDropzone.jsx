@@ -2,7 +2,6 @@ import { Fragment } from "react";
 import Dropzone from "react-dropzone";
 import { Controller } from "react-hook-form";
 import { sizeOfFile } from "../../../utils/helperUtils";
-import { v4 as uuidv4 } from "uuid";
 
 const TourImageDropzone = ({
   control,
@@ -57,10 +56,6 @@ const TourImageDropzone = ({
     console.log({value});
   };
 
-  const getUniqueId = () => {
-    const id = uuidv4();
-    return id;
-  };
   return (
     <Controller
       control={control}

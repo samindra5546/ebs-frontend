@@ -3,7 +3,6 @@ import React, { useEffect, useState } from "react";
 import { Controller } from "react-hook-form";
 import ImageDropzone from "../../../admin/Components/Common/ImageDropzone";
 import TourImageDropzone from "./TourImageDropzone";
-import { v4 as uuid } from "uuid";
 
 function ImageTableRows({
   allImagePosition,
