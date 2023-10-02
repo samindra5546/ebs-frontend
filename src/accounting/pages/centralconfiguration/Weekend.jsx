@@ -2,14 +2,13 @@ import React, { Fragment, useState } from 'react'
 import 'react-datepicker/dist/react-datepicker.css'
 
 // Inner Import
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import CommonTable from '../../components/common/CommonTable'
 
 // Icons Import
 import { MdDelete, MdModeEditOutline } from 'react-icons/md'
-import { notifySuccess } from '../../../admin/Components/SharedLayouts/Toaster'
-import globalAxiosInstance from '../../../helper/axiosInterceptor'
-import { deleteConfirmation } from '../../../helper/deleteConfirmation'
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle'
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations'
 import { API } from '../../api/endpoints'
 import { CreateorUpdateWeekend } from '../../components/centralconfiguration/weekend/create-or-update-weekend'
 import CommonCardHeader from '../../components/common/CommonCardHeader'
@@ -17,6 +16,7 @@ import CommonFilterFields from '../../components/common/CommonFilterFields'
 import useDelete from '../../hooks/use-delete'
 import useExcelDownload from '../../hooks/use-download-excel'
 import useGET from '../../hooks/use-get.hook'
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance'
 
 const dayList = ['Fri', 'Sat', 'Sun', 'Mon', 'Tus', 'Wed', 'Ths']
 
@@ -67,7 +67,7 @@ const Weekend = () => {
   const fetchApiData = async (id) => {
     const WeekendByIdEndpoint = `${API.getByIdeWeekend}/${id}`
     try {
-      const response = await globalAxiosInstance.get(WeekendByIdEndpoint)
+      const response = await accountingAxiosInstance.get(WeekendByIdEndpoint);
       setEdititem(response?.data?.data)
     } catch (error) {
       throw new Error('Error fetching data from API')
@@ -106,7 +106,7 @@ const Weekend = () => {
     notifySuccess(message)
     // reset();
     Rfetech()
-    closebtn()
+    // closebtn()
   }
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload()
   const WeekendExport = API.WeekendExport
