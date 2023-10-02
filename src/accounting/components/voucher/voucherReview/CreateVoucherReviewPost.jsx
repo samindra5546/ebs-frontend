@@ -1,6 +1,5 @@
-import { yupResolver } from '@hookform/resolvers/yup'
 import { useCallback } from 'react'
-import { Badge } from 'react-bootstrap'
+import { Badge, Button } from 'react-bootstrap'
 import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
 
@@ -9,6 +8,7 @@ import { API } from '../../../api/endpoints'
 import CommonTable from '../../../components/common/CommonTable'
 import usePost from '../../../hooks/use-post.hook'
 import formatDate from '../../../utils/formatDate'
+import CommonInputFields from '../../common/CommonInputFields'
 function CreateVoucherReviewPost({
   closebtn,
   voucherInfo,
@@ -26,6 +26,7 @@ function CreateVoucherReviewPost({
     closebtn()
   }
   const { mutate } = usePost(API.PostTransaction, onSuccess)
+  const { mutate: reviewMutate } = usePost(API.AddVoucherReview, onSuccess)
 
   const {
     handleSubmit,
@@ -36,25 +37,7 @@ function CreateVoucherReviewPost({
     formState: { errors },
     setError,
   } = useForm({
-    resolver: yupResolver(),
-    defaultValues: {
-      transactionDetails: [
-        {
-          accountNo: '',
-          accName: '',
-          drAmount: 0,
-          crAmount: 0,
-          accountParticular: '',
-        },
-        {
-          accountNo: '',
-          accName: '',
-          drAmount: 0,
-          crAmount: 0,
-          accountParticular: '',
-        },
-      ],
-    },
+    defaultValues: {},
   })
 
   const headingsVoucherDetails = [
@@ -95,6 +78,15 @@ function CreateVoucherReviewPost({
       return
     }
     mutate(postData)
+  }
+
+  const _handleSubmit = (data) => {
+    const payload = {
+      ...data,
+      prePostingTransactionId: voucherInfo?.prePostingTransactionId,
+      transactionNo: voucherInfo?.transNo?.trim(),
+    }
+    reviewMutate(payload)
   }
 
   return (
@@ -151,28 +143,31 @@ function CreateVoucherReviewPost({
               </CommonTable>
             </>
           </fieldset>
-          {/* <fieldset
-            className="border rounded"
-            style={{ marginBottom: '2%', paddingLeft: '2%' }}
-          >
-            <legend className="float-none w-auto">Review</legend>
-            <div className="row">
-              <div className="col">
-                <label>
-                  {'Review Comment'} <span className="text-danger">*</span>
-                </label>
-                <CommonInputFields
-                  // label={'Review Comment'}
-                  errors={errors}
-                  type={'textarea'}
-                  style={{ minHeight: '200px' }}
-                  placeholder={'Write here!'}
-                  required={true}
-                  name={'reviewComment'}
-                  control={control}
-                />
-              </div>
-              <div className="col">
+          {tabKey === 'unpostedTab' && (
+            <form onSubmit={handleSubmit(_handleSubmit)}>
+              <fieldset
+                className="border rounded"
+                style={{ marginBottom: '2%', paddingLeft: '2%' }}
+              >
+                <legend className="float-none w-auto">Review</legend>
+                <div className="row">
+                  <div className="col">
+                    <label>
+                      {'Review Comment'} <span className="text-danger">*</span>
+                    </label>
+                    <CommonInputFields
+                      // label={'Review Comment'}
+                      errors={errors}
+                      type={'textarea'}
+                      style={{ minHeight: '200px' }}
+                      placeholder={'Write here!'}
+                      required={true}
+                      name={'reviewComment'}
+                      control={control}
+                      rules={{ required: true }}
+                    />
+                  </div>
+                  {/* <div className="col">
                 <CommonInputFields
                   label={'Reviewed By'}
                   errors={errors}
@@ -195,31 +190,37 @@ function CreateVoucherReviewPost({
                   <Button variant="primary">Add to review</Button>
                   <Button variant="info">Review List</Button>
                 </div>
-              </div>
-            </div>
-          </fieldset> */}
-          {tabKey === 'unpostedTab' && (
-            <div
-            // className="d-flex justify-content-center  gap-3"
-            // style={{ padding: '10px' }}
-            >
-              {/* <Button variant="info" onClick={_handlePostTransaction}>
+              </div> */}
+                </div>
+              </fieldset>
+
+              <div
+                className="d-flex justify-content-center  gap-3"
+                style={{ padding: '10px' }}
+              >
+                {/* <Button variant="info" onClick={_handlePostTransaction}>
                 Post
               </Button> */}
-              {/* <Button variant="primary">Review List</Button> */}
-              {/* <Button variant="warning">Sent Review</Button> */}
-              {/* <Button
-                variant="danger"
-                onClick={() => {
-                  reset()
-                  setPostDate([])
-                  setVoucherDetails([])
-                  setVoucherInfo({})
-                }}
-              >
-                Reset
-              </Button> */}
-            </div>
+                <Button
+                  variant="warning"
+                  type="submit"
+                  // onClick={_handleSentReview}
+                >
+                  Sent Review
+                </Button>
+                <Button
+                  variant="danger"
+                  onClick={() => {
+                    reset()
+                    // setPostDate([])
+                    // setVoucherDetails([])
+                    // setVoucherInfo({})
+                  }}
+                >
+                  Reset
+                </Button>
+              </div>
+            </form>
           )}
         </div>
       </div>

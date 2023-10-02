@@ -14,7 +14,7 @@ import accountingAxiosInstance from '../../../utils/accountingAxiosInstance'
 import formatDate from '../../../utils/formatDate'
 import numberToWordsBD from '../../../utils/numberToWordsBD'
 import VoucherEnterSchema from '../../centralconfiguration/validation/VocherEnterSchema'
-import CommonInputFields from '../../common/CommonInputFields'
+import CommonInputFields, { Label } from '../../common/CommonInputFields'
 import SearchModal from '../../common/SearchModal'
 function CreateVoucherEntry({ closebtn, editItem, refetch }) {
   const [showModal, setShowModal] = useState(false)
@@ -78,8 +78,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
   const onSuccess = (message) => {
     notifySuccess(message)
     reset()
-    refetch()
     closebtn()
+    refetch()
   }
 
   const { mutate, isLoading } = usePost(API.AddTransaction, onSuccess)
@@ -289,8 +289,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                       className="primary-table-bordered table-bordered row"
                     >
                       <thead className="thead-primary">
-                        <tr className="row">
-                          <th className="" style={{ width: '40px' }}>
+                        <tr className="row bg-primary">
+                          <th className="" style={{ maxWidth: '2rem' }}>
                             SL
                           </th>
                           <th className="col-md-3">Account No. </th>
@@ -298,7 +298,6 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                           <th className="col-md-2">Dr. Amount</th>
                           <th className="col-md-2">Cr. Amount</th>
                           <th className="col-md-2">Particulars</th>
-                          <th className="" style={{ width: '70px' }}></th>
                         </tr>
                       </thead>
                     </Table>
@@ -307,7 +306,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                       {fields.map((item, index) => {
                         return (
                           <div key={item.id} className="row mt-2">
-                            <div className="" style={{ width: '40px' }}>
+                            <div className="" style={{ maxWidth: '2rem' }}>
                               {index + 1}
                             </div>
 
@@ -398,7 +397,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                 control={control}
                               />
                             </div>
-                            <div style={{ width: '60px' }}>
+                            <div style={{ maxWidth: '2rem' }}>
                               <Button
                                 onClick={() => remove(index)}
                                 style={{
@@ -491,7 +490,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                 <Row>
                   {item?.fields?.map((field) => (
                     <Col xs={12} key={field?.name}>
-                      {field?.label}
+                      <Label label={field?.label} required={field?.required} />
                       <CommonInputFields
                         // label={field?.label}
                         errors={errors}
@@ -553,7 +552,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <Button type="submit" variant="primary" className="mt-2">
-              {editItem.id ? 'Update' : 'Submit'}
+              {editItem?.id ? 'Update' : 'Submit'}
             </Button>
             <button
               type="button"
@@ -586,7 +585,7 @@ const sections = [
         label: 'TXN No',
         name: 'transNo',
         type: 'text',
-        placeholder: 'Enter branch code',
+        placeholder: 'Enter TXN code',
         required: true,
         disabled: true,
       },
@@ -647,7 +646,7 @@ const sections = [
         label: 'Amount In Words',
         name: 'amountInWords',
         type: 'labelText',
-        placeholder: 'Enter Amount In Words',
+        placeholder: 'Total Amount In Words',
         disabled: true,
       },
       {
