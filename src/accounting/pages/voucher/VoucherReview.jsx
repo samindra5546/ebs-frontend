@@ -3,8 +3,13 @@ import { Button, Form } from 'react-bootstrap'
 import Tab from 'react-bootstrap/Tab'
 import Tabs from 'react-bootstrap/Tabs'
 import { BsEye } from 'react-icons/bs'
-import { toast } from 'react-toastify'
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle'
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle"
+import {
+  notifyError,
+  notifySuccess,
+} from "../../../flight/components/SharedLayouts/Toaster"
+import accountingAxiosInstance from "../../utils/accountingAxiosInstance"
+
 import { API } from '../../api/endpoints'
 import CommonCardHeader from '../../components/common/CommonCardHeader'
 import CommonFilterFields from '../../components/common/CommonFilterFields'
@@ -12,7 +17,6 @@ import CommonTable from '../../components/common/CommonTable'
 import CreateVoucherReviewPost from '../../components/voucher/voucherReview/CreateVoucherReviewPost'
 import useExcelDownload from '../../hooks/use-download-excel'
 import useGET from '../../hooks/use-get.hook'
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance'
 import formatDate from '../../utils/formatDate'
 
 const searchFields = [
@@ -35,7 +39,7 @@ const searchFields = [
     placeholder: 'Enter Clearing Date',
   },
   {
-    label: 'Generel Particular',
+    label: 'General Particular',
     name: 'GenParticular',
     type: 'text',
     placeholder: 'Enter GenParticular ',
@@ -75,33 +79,33 @@ function VoucherReview() {
     searchValues
   )
 
-     const alltransaction = API.AllTransactionExport
-     const allreview = API.AllReviewExport
-     const postedexport = API.PostedVoucherExport
+  const alltransaction = API.AllTransactionExport
+  const allreview = API.AllReviewExport
+  const postedexport = API.PostedVoucherExport
 
-     const { downloadExcel, isLoading: excelLoading } = useExcelDownload()
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload()
 
-     const handleExport = () => {
-       const apiEndpoint =
-         tabKey === 'unpostedTab'
-           ? alltransaction
-           : tabKey === 'postedTab'
-           ? postedexport
-           : allreview
-       const fileName =
-         tabKey === 'unpostedTab'
-           ? "UnpostedData"
-           : tabKey === 'postedTab'
-           ? "PostedData"
-           : "ReviewedData"
+  const handleExport = () => {
+    const apiEndpoint =
+      tabKey === 'unpostedTab'
+        ? alltransaction
+        : tabKey === 'postedTab'
+        ? postedexport
+        : allreview
+    const fileName =
+      tabKey === 'unpostedTab'
+        ? 'UnpostedData'
+        : tabKey === 'postedTab'
+        ? 'PostedData'
+        : 'ReviewedData'
 
-       const searchValue = {
-         ...searchValues,
-         IsBranchWise: true,
-         IsUserWise: true,
-       }
-       downloadExcel(apiEndpoint, searchValue, fileName)
-     }
+    const searchValue = {
+      ...searchValues,
+      IsBranchWise: true,
+      IsUserWise: true,
+    }
+    downloadExcel(apiEndpoint, searchValue, fileName)
+  }
 
   //table heading
   const headings = [
@@ -180,18 +184,19 @@ function VoucherReview() {
       render: (value) => formatDate(value),
     },
     {
-      label: 'Value Date',
+      label: 'Clearing Date',
       className: 'w-25',
       key: 'clearingDate',
       render: (value) => formatDate(value),
     },
-    { label: 'Generel Praticular', className: 'w-25', key: 'genParticular' },
+    { label: 'General Particular', className: 'w-25', key: 'genParticular' },
+    { label: 'Review Comment', className: 'w-25', key: 'reviewComment' },
   ]
 
   const fetchEditData = async (id) => {
     const path = `${API.GetPrePostingTransactionById}/${id}`
     try {
-      const response = await accountingAxiosInstance.get(path);
+      const response = await accountingAxiosInstance.get(path)
       setVoucherDetails(
         response?.data?.data?.transactionDetailsGlobals?.map((item) => ({
           ...item,
@@ -203,6 +208,7 @@ function VoucherReview() {
         transNo: response?.data?.data?.transNo,
         transDate: response?.data?.data?.transDate,
         clearingDate: response?.data?.data?.clearingDate,
+        prePostingTransactionId: response?.data?.data?.id,
       })
     } catch (error) {
       throw new Error('Error fetching data from API')
@@ -219,23 +225,26 @@ function VoucherReview() {
       icon: <BsEye color="white" size={16} />,
       handler: handleView,
       bgColor: 'btn-primary',
+      tooltip: 'view',
     },
   ]
 
   const _handlePostTransaction = async () => {
     if (!postData?.length) {
-      toast.error('Must be select one transaction')
+      notifyError('Must be select one transaction')
       return
     }
     try {
       const response = await accountingAxiosInstance.post(
         API.PostTransaction,
-        postData,
-      );
-      toast.error(response?.data?.message)
+        postData
+      )
+      notifySuccess(response?.data?.message)
+      setPostDate([])
+      refetch()
     } catch (error) {
       console.error(error?.response?.data?.message)
-      toast.error(error?.response?.data?.message)
+      notifyError(error?.response?.data?.message)
     }
   }
 
@@ -279,17 +288,20 @@ function VoucherReview() {
               />
             )}
             <div className="card-body">
-              <div className="position-relative">
-                {tabKey === 'unpostedTab' && (
-                  <Button
-                    variant="success"
-                    className={'position-absolute'}
-                    style={{ right: 2, top: -3 }}
-                    onClick={_handlePostTransaction}
-                  >
-                    Post
-                  </Button>
-                )}
+              <div>
+                <div className="position-relative">
+                  {tabKey === 'unpostedTab' && (
+                    <Button
+                      variant="success"
+                      className={'position-absolute'}
+                      style={{ right: 2, top: -3 }}
+                      onClick={_handlePostTransaction}
+                    >
+                      Post
+                    </Button>
+                  )}
+                </div>
+
                 <Tabs
                   defaultActiveKey="unpostedTab"
                   className="mb-3"

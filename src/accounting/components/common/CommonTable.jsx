@@ -1,7 +1,9 @@
 import React, { Fragment } from 'react'
 import { Table } from 'react-bootstrap'
+
 import ReactPagination from '../../../flight/components/SharedLayouts/ReactPagination'
 import TableLoaderSkeleton from '../../../flight/components/SharedLayouts/TableLoaderSkeleton'
+import CommonTooltip from './CommonTooltip'
 
 const CommonTable = ({
   headings,
@@ -67,14 +69,16 @@ const CommonTable = ({
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         {actionIcons?.map((action, index) => (
-                          <button
-                            key={index}
-                            onClick={() => action.handler(item)}
-                            className={` btn  shadow btn-xs sharp me-1 ${action.bgColor}`}
-                            style={{ backgroundColor: action.bgColor }} // Set the background color
-                          >
-                            {action?.icon}
-                          </button>
+                          <CommonTooltip key={index} text={action.tooltip}>
+                            <button
+                              key={index}
+                              onClick={() => action.handler(item)}
+                              className={` btn  shadow btn-xs sharp me-1 ${action.bgColor}`}
+                              style={{ backgroundColor: action.bgColor }} // Set the background color
+                            >
+                              {action?.icon}
+                            </button>
+                          </CommonTooltip>
                         ))}
                       </div>
                     </td>

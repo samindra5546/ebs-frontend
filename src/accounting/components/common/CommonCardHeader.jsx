@@ -1,6 +1,7 @@
 import React from 'react'
 import { AiOutlineClose, AiOutlineFilter } from 'react-icons/ai'
 import { MdAdd, MdDownload } from 'react-icons/md'
+import CommonTooltip from './CommonTooltip'
 import LoadingButton from './LoadingButton'
 
 const CommonCardHeader = ({
@@ -35,60 +36,90 @@ const CommonCardHeader = ({
       <div className="col-lg-8 d-flex gap-4 justify-content-end">
         <div className="d-inline-flex  text-center gap-2">
           {enableExport && (
-            <LoadingButton onClick={handleExport} isLoading={excelIsLoading}>
-              <MdDownload className="p-1" size={25} color="#f0f0f0" />
-              Export
+            <LoadingButton
+              text="Download"
+              onClick={handleExport}
+              isLoading={excelIsLoading}
+            >
+              <MdDownload
+                className="p-0 font-bold fs-3"
+                size={26}
+                color="#f0f0f0"
+              />
             </LoadingButton>
           )}
           {!disabledFilter && (
             <>
-              {!searchlayout ? (
-                <button
-                  type="button"
-                  className="btn btn-primary d-inine-flex text-center p-2"
-                  onClick={() => {
-                    setSearchLayout(true)
-                  }}
-                  disabled={addbtn ? true : false}
-                >
-                  <AiOutlineFilter className="p-1" size={24} color="#f0f0f0" />
-                  Filter
-                </button>
+              {addbtn ? (
+                ''
+              ) : !searchlayout ? (
+                <CommonTooltip text="Filter">
+                  <button
+                    type="button"
+                    className="btn btn-primary d-inline-flex text-center p-2"
+                    onClick={() => {
+                      setSearchLayout(true)
+                    }}
+                    disabled={addbtn ? true : false}
+                  >
+                    <AiOutlineFilter
+                      className="p-0 font-bold fs-3"
+                      color="#f0f0f0"
+                    />
+                  </button>
+                </CommonTooltip>
               ) : (
-                <button
-                  type="button"
-                  className="btn btn-danger d-inine-flex text-center p-2"
-                  onClick={() => {
-                    setSearchLayout(false)
-                    refetch()
-                  }}
-                >
-                  <AiOutlineClose className="p-1" size={25} color="#f0f0f0" />
-                  Close
-                </button>
+                <CommonTooltip text="Close">
+                  <button
+                    type="button"
+                    className="btn btn-primary d-inline-flex text-center p-2"
+                    onClick={() => {
+                      setSearchLayout(false)
+                      refetch()
+                    }}
+                  >
+                    <AiOutlineClose
+                      className="p-0 font-bold fs-3"
+                      size={26}
+                      color="#f0f0f0"
+                    />
+                  </button>
+                </CommonTooltip>
               )}
             </>
           )}
+
           {addbtn ? (
-            <button
-              type="button"
-              className="btn btn-danger d-inine-flex text-center p-2"
-              onClick={() => handleClose()}
-            >
-              <AiOutlineClose className="p-1" size={25} color="#f0f0f0" />
-              Close
-            </button>
-          ) : (
-            !disabledAdd && (
+            <CommonTooltip text="Close" placement="top">
               <button
                 type="button"
-                className="btn btn-primary d-inine-flex text-center p-2"
-                onClick={() => handleAdd()}
-                disabled={searchlayout ? true : false}
+                className="btn btn-primary d-inline-flex text-center p-2"
+                onClick={() => handleClose()}
               >
-                <MdAdd className="p-1" size={24} color="#f0f0f0" />
-                Add
+                <AiOutlineClose
+                  className="p-0 font-bold fs-3"
+                  size={26}
+                  color="#f0f0f0"
+                />
               </button>
+            </CommonTooltip>
+          ) : (
+            !disabledAdd &&
+            !searchlayout && (
+              <CommonTooltip text="Add" placement="top">
+                <button
+                  type="button"
+                  className="btn btn-primary d-inline-flex text-center p-2"
+                  onClick={() => handleAdd()}
+                  disabled={searchlayout ? true : false}
+                >
+                  <MdAdd
+                    className="p-0 font-bold fs-3"
+                    size={26}
+                    color="#f0f0f0"
+                  />
+                </button>
+              </CommonTooltip>
             )
           )}
         </div>

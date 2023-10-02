@@ -116,7 +116,7 @@ function CommonInputFields({
   ) : null
 }
 
-export const CustomInput = ({ name, control, ...props }) => {
+export const CustomInput = ({ name, control, rules, ...props }) => {
   return (
     <Controller
       name={name}
@@ -133,6 +133,7 @@ export const CustomInput = ({ name, control, ...props }) => {
           }}
         />
       )}
+      rules={{ ...rules }}
     />
   )
 }
@@ -611,7 +612,7 @@ export const CustomFieldLayout = ({
 }
 
 // Label Component
-const Label = ({ label, required }) =>
+export const Label = ({ label, required }) =>
   label ? (
     <Form.Label className={'fs-5 d-flex w-100'}>
       <span> {label} </span>

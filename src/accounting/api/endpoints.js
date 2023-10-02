@@ -113,8 +113,8 @@ export const API = {
   GetPrePostingTransactionById: `${ApiPrefix}/PrePostingTransaction/Get`, //update
   AddAccountingTemplate: `${ApiPrefix}/AccountingTemplate/Add`,
   UpdateAccountingTemplate: `${ApiPrefix}/AccountingTemplate/Update`,
-
-  // All Export API - POST 
+  AddVoucherReview: `${ApiPrefix}/Transaction/ReviewVoucher`,
+  // All Export API - POST
 
   //branch Export
   BranchExport: `${ApiPrefix}/Branch/ExportExcel`,
@@ -131,6 +131,10 @@ export const API = {
   PostedVoucherExport: `${ApiPrefix}/Transaction/PostedVoucherExportExcel`,
   // WeekEnd Export
   WeekendExport: `${ApiPrefix}/WeekEnd/ExportExcel`,
-  //YearlyHoliday Export 
-  YearlyHolidayExport : `${ApiPrefix}/YearlyHoliday/ExportExcel`,
+  //YearlyHoliday Export
+  HolidayExport: `${ApiPrefix}/YearlyHoliday/ExportExcel`,
+  //policy Export
+  PolicyExport: `${ApiPrefix}/PolicyRule/ExportExcel`,
+  //CashFlow Export
+  CashFlowExport: `${ApiPrefix}/CFSParentDetails/ExportExcel`,
 }

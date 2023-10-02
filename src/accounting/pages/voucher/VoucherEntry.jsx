@@ -1,17 +1,19 @@
-import { Fragment, useState } from 'react'
-import Tab from 'react-bootstrap/Tab'
-import Tabs from 'react-bootstrap/Tabs'
-import { MdModeEditOutline } from 'react-icons/md'
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle'
-import { API } from '../../api/endpoints'
-import CommonCardHeader from '../../components/common/CommonCardHeader'
-import CommonFilterFields from '../../components/common/CommonFilterFields'
-import CommonTable from '../../components/common/CommonTable'
-import CreateVoucherEntry from '../../components/voucher/voucherEntry/CreateVoucherEntry'
-import useExcelDownload from '../../hooks/use-download-excel'
-import useGET from '../../hooks/use-get.hook'
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance'
-import formatDate from '../../utils/formatDate'
+import { Fragment, useState } from 'react';
+import Tab from 'react-bootstrap/Tab';
+import Tabs from 'react-bootstrap/Tabs';
+import { MdModeEditOutline } from 'react-icons/md';
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+
+import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
+
+import { API } from '../../api/endpoints';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonTable from '../../components/common/CommonTable';
+import CreateVoucherEntry from '../../components/voucher/voucherEntry/CreateVoucherEntry';
+import useExcelDownload from '../../hooks/use-download-excel';
+import useGET from '../../hooks/use-get.hook';
+import formatDate from '../../utils/formatDate';
 
 const searchFields = [
   {
@@ -76,7 +78,7 @@ const reviewHeadings = [
 ]
 
 function VoucherEntry() {
-  const [key, setKey] = useState('alllist')
+  const [key, setKey] = useState('unpostedTab')
 
   const [searchValues, setSearchValues] = useState({})
   const [searchlayout, setSearchLayout] = useState(false)
@@ -90,21 +92,39 @@ function VoucherEntry() {
   }
 
   const { data, isLoading, isError, error, refetch } = useGET(
-    (key === 'alllist' ? API.GetAllTransaction : API.GetAllReviewTransaction) +
+    (key === 'unpostedTab'
+      ? API.GetAllTransaction
+      : key === 'postedTab'
+      ? API.GetPostedList
+      : API.GetAllReviewTransaction) +
       `PageNumber=${page}&PageSize=${size}&IsBranchWise=true&IsUserWise=true`,
     searchValues
   )
- 
+
   const alltransaction = API.AllTransactionExport
   const allreview = API.AllReviewExport
+  const postedexport = API.PostedVoucherExport
 
- 
-  const {downloadExcel, isLoading:excelLoading} = useExcelDownload();
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload()
 
   const handleExport = () => {
-    const apiEndpoint = key === 'alllist' ? alltransaction : allreview; 
-    const fileName = key === 'alllist' ? "AllListExport" : "ReviewListExport";
-    const searchValue = {...searchValues, IsBranchWise:true,IsUserWise:true}
+    const apiEndpoint =
+      key === 'unpostedTab'
+        ? alltransaction
+        : key === 'postedTab'
+        ? postedexport
+        : allreview
+    const fileName =
+      key === 'unpostedTab'
+        ? 'UnpostedData'
+        : key === 'postedTab'
+        ? 'PostedData'
+        : 'ReviewedData'
+    const searchValue = {
+      ...searchValues,
+      IsBranchWise: true,
+      IsUserWise: true,
+    }
     downloadExcel(apiEndpoint, searchValue, fileName)
   }
 
@@ -114,6 +134,7 @@ function VoucherEntry() {
   }
 
   const handleCloseForm = () => {
+    console.log('CLOSE ')
     setAddBtn(false)
     setEditData(null)
   }
@@ -121,7 +142,7 @@ function VoucherEntry() {
   const fetchEditData = async (id) => {
     const path = `${API.GetPrePostingTransactionById}/${id}`
     try {
-      const response = await accountingAxiosInstance.get(path);
+      const response = await accountingAxiosInstance.get(path)
       setEditData(response?.data?.data)
     } catch (error) {
       throw new Error('Error fetching data from API')
@@ -138,6 +159,7 @@ function VoucherEntry() {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
+      tooltip: 'Edit',
     },
   ]
 
@@ -166,6 +188,7 @@ function VoucherEntry() {
               <CreateVoucherEntry
                 closebtn={handleCloseForm}
                 editItem={editData}
+                refetch={refetch}
               />
             )}
             {searchlayout && (
@@ -178,13 +201,26 @@ function VoucherEntry() {
             <div className="card-body">
               <div>
                 <Tabs
-                  defaultActiveKey="alllist"
+                  defaultActiveKey="unpostedTab"
                   id="uncontrolled-tab-example"
                   className="mb-3"
                   style={{ fontWeight: 'bold', fontSize: '15px' }}
                   onSelect={(k) => setKey(k)}
                 >
-                  <Tab eventKey="alllist" title="All List">
+                  <Tab eventKey="unpostedTab" title="Unposted List">
+                    <CommonTable
+                      headings={headings}
+                      data={data?.data}
+                      isLoading={isLoading}
+                      actionIcons={actionIcons}
+                      page={page}
+                      setPage={setPage}
+                      size={size}
+                      setSize={setSize}
+                      refetch={refetch}
+                    />
+                  </Tab>
+                  <Tab eventKey="postedTab" title="Posted List">
                     <CommonTable
                       headings={headings}
                       data={data?.data}

@@ -11,8 +11,14 @@ const flattenData = (data) => {
       : node.accountNo
 
     flattenedData.push({
-      ...rest,
-      accountNo: accNo,
+      AccountNo : accNo,
+      AccountParent : accParent, 
+      AccountName : accName, 
+      CurrencyCode : currencyCode,
+      AllowAutoTransaction : allowAutoTransaction === True ? "Active " : "Inactive",
+      AllowManualTransaction : allowManualTransaction === True ? "Active" : "Inactive",
+      AccTypeName : accTypeName,
+      AccStatus : accStatus === True ? "Active":"Inactive",
     })
 
     if (chartOfAccountTrees && chartOfAccountTrees.length > 0) {
