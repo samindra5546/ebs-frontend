@@ -142,20 +142,20 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
                   <td>{flight?.travelTime}</td>
                   <td>
                     {!!flight?.adultBaggageAmount && (
-                      <span>
+                      <span className="text-nowrap">
                         <b>Adult: </b>
                         {`${flight?.adultBaggageAmount} ${flight?.adultBaggageUnit}`}
                       </span>
                     )}
                     {!!flight?.childBaggageAmount && (
-                      <span>
+                      <span className="text-nowrap">
                         <br />
                         <b>Child: </b>
                         {`${flight?.childBaggageAmount} ${flight?.childBaggageUnit}`}
                       </span>
                     )}
                     {!!flight?.infantBaggageAmount && (
-                      <span>
+                      <span className="text-nowrap">
                         <br />
                         <b>Infant: </b>
                         {`${flight?.infantBaggageAmount} ${flight?.infantBaggageUnit}`}
