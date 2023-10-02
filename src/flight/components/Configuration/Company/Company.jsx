@@ -1,11 +1,11 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
+import useFlightCreate from "../../../hooks/useFlightCreate";
+import useFlightUpdate from "../../../hooks/useFlightUpdate";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
@@ -66,28 +66,25 @@ const Company = () => {
     .required();
 
   // company create mutation
-  const { mutate: companyAddMutate, isLoading: companyLoading } = useMutation(
-    (payload) => mutationToaster(flightAPI.post("/api/Company/Add", payload)),
-    {
+  const { mutate: companyAddMutate, isLoading: companyLoading } =
+    useFlightCreate({
+      endpoint: "/api/Company/Add",
       onSuccess: () => {
         reset();
         refetch();
       },
-    },
-  );
+    });
 
   // company update mutation
-  const { mutate: companyUpdateMutate } = useMutation(
-    (payload) => mutationToaster(flightAPI.put("/api/Company/Update", payload)),
-    {
-      onSuccess: () => {
-        refetch();
-        reset();
-        setCompanyId("");
-        setSingleCompany("");
-      },
+  const { mutate: companyUpdateMutate } = useFlightUpdate({
+    endpoint: "/api/Company/Update",
+    onSuccess: () => {
+      refetch();
+      reset();
+      setCompanyId("");
+      setSingleCompany("");
     },
-  );
+  });
 
   // company submit form
   const {

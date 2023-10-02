@@ -10,6 +10,7 @@ import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import useFlightDelete from "../../../hooks/useFlightDelete";
 
 const CurrencyTable = ({
   data,
@@ -22,23 +23,21 @@ const CurrencyTable = ({
   const [currencyId, setCurrencyId] = useState("");
 
   // service Delete mutation
-  const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
-    () => flightAPI.delete(`/api/Currency/Delete/${currencyId}`),
-    {
-      onSuccess: () => {
-        Swal.fire("Deleted!", "Entry has been deleted.", "success");
-        refetch();
-      },
-      onError: handleOnErrorValidationMessage,
+  const { mutate: deleteMutate, isLoading: deleteLoading } = useFlightDelete({
+    endpoint: "/api/Currency/Delete",
+    onSuccess: () => {
+      Swal.fire("Deleted!", "Entry has been deleted.", "success");
+      refetch();
     },
-  );
+    onError: handleOnErrorValidationMessage,
+  });
 
   const deleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setCurrencyId(id);
-          deleteMutate();
+          deleteMutate(id);
         }
       });
     }

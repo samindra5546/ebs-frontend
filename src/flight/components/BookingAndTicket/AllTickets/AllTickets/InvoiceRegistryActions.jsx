@@ -19,16 +19,15 @@ const InvoiceRegistryActions = ({ bookingId }) => {
   const { parentMenu = "" } = useParams();
   const printRef = useRef();
 
-  const { data: { data: emailConfigs = {} } = {} } = useQuery([
-    `/api/AllTicket/GetEmailReceiverInforForETicket/${bookingId}`,
-  ]);
+  const {
+    data: { data: emailConfigs = {} } = {},
+    refetch: refetchEmailReciverInfo,
+  } = useQuery([`/api/AllTicket/GetEmailReceiverInforForETicket/${bookingId}`]);
 
-  const { data: { data: ticketData = {} } = {} } = useQuery(
-    [`/api/AllTicket/GetETicketReportInformation/${bookingId}`],
-    {
-      cacheTime: 0,
-    },
-  );
+  const {
+    data: { data: ticketData = {} } = {},
+    refetch: refetchTicketReportInfo,
+  } = useQuery([`/api/AllTicket/GetETicketReportInformation/${bookingId}`]);
 
   const { mutateAsync: emailEticketMutationAsync } = useMutation((payload) =>
     mutationToaster(
@@ -40,7 +39,7 @@ const InvoiceRegistryActions = ({ bookingId }) => {
     ),
   );
 
-  const { mutate: ticketApproveMutation } = useMutation(
+  const { mutateAsync: ticketApproveMutationAsync } = useMutation(
     () =>
       mutationToaster(
         flightAPI.put(
@@ -48,22 +47,9 @@ const InvoiceRegistryActions = ({ bookingId }) => {
         ),
       ),
     {
-      onSuccess: async () => {
-        const data = { ...emailConfigs };
-
-        data["base64Data"] = await exportPdfToBase64Async(printRef);
-        data["body"] = emailConfigs?.htmlBody;
-        data[
-          "base64FileName"
-        ] = `E-Ticket of Booking ID ${ticketData?.bookingId}`;
-
-        await emailEticketMutationAsync(
-          toFormData(data, {
-            separator: "bracket",
-          }),
-        );
-
-        navigate(-1);
+      onSuccess: () => {
+        refetchTicketReportInfo();
+        refetchEmailReciverInfo();
       },
     },
   );
@@ -93,7 +79,25 @@ const InvoiceRegistryActions = ({ bookingId }) => {
     });
 
     if (isConfirmed) {
-      ticketApproveMutation();
+      await ticketApproveMutationAsync();
+
+      const data = {};
+      data["subject"] = emailConfigs?.subject;
+      data["body"] = emailConfigs?.htmlBody;
+      data["to"] = emailConfigs?.to;
+      data["cc"] = emailConfigs?.cc;
+      data["base64Data"] = await exportPdfToBase64Async(printRef);
+      data[
+        "base64FileName"
+      ] = `E-Ticket of Booking ID ${ticketData?.bookingId}`;
+
+      await emailEticketMutationAsync(
+        toFormData(data, {
+          separator: "bracket",
+        }),
+      );
+
+      navigate(-1);
     }
   };
 

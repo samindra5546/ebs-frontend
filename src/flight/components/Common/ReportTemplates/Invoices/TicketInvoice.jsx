@@ -194,7 +194,7 @@ const TicketInvoice = ({ invoiceData = {} }) => {
                   <tr>
                     <td colSpan={3}></td>
                     <td colSpan={2}>
-                      <p className="m-0">Coupon</p>
+                      <p className="m-0">Coupon (-)</p>
                     </td>
                     <td colSpan={1}>
                       <p className="m-0 text-center">
@@ -210,7 +210,7 @@ const TicketInvoice = ({ invoiceData = {} }) => {
                   <tr>
                     <td colSpan={3}></td>
                     <td colSpan={2}>
-                      <p className="m-0">Special Coupon</p>
+                      <p className="m-0">Special Coupon (-)</p>
                     </td>
                     <td colSpan={1}>
                       <p className="m-0 text-center">

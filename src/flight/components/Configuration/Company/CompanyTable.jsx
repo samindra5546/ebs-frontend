@@ -1,10 +1,9 @@
-import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
-import flightAPI from "../../../helpers/flightAPI";
 import { deleteConfirmation } from "../../../helpers/swalConfirmations";
 import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
+import useFlightDelete from "../../../hooks/useFlightDelete";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
@@ -24,8 +23,8 @@ const CompanyTable = ({
 
   // compnay Delete mutation
   const { mutate: companyDeleteMutate, isLoading: companyDeleteLoading } =
-    useMutation(() => flightAPI.delete(`/api/Company/Delete/${companyId}`), {
-      enabled: !!companyId,
+    useFlightDelete({
+      endpoint: "/api/Company/Delete",
       onSuccess: (response) => {
         Swal.fire("Deleted!", `${response.data.message}`, "success");
         refetch();
@@ -34,12 +33,13 @@ const CompanyTable = ({
       },
       onError: handleOnErrorValidationMessage,
     });
+
   const companyDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setCompanyId(id);
-          companyDeleteMutate();
+          companyDeleteMutate(id);
         }
       });
     }
@@ -91,7 +91,7 @@ const CompanyTable = ({
                         >
                           <i className="fas fa-pencil-alt"></i>
                         </button>
-                        {Boolean(companyDeleteLoading && companyId === id) ? (
+                        {companyDeleteLoading && companyId === id ? (
                           <Loader companyDeleteLoading />
                         ) : (
                           <button
