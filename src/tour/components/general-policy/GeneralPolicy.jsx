@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import mutationToaster from "../../../utils/mutationToaster";
-import tourAxiosInstance from "../../tour-api/tourAxiosInstance";
+import { tourBackEnd } from "../../tour-api/tourAxiosInstance";
 import { toast } from "react-toastify";
 import GeneralPolicyTable from "./GeneralPolicyTable";
 
@@ -19,13 +19,11 @@ const GeneralPolicy = () => {
   const inputFormRef = useRef(null);
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [generalPolicyId, setGeneralPolicyId] = useState(false);
-  const [allGeneralPolicyType, setAllGeneralType] = useState([]);
-  const [singleGeneralPolicy, setSingleGeneralPolicy] = useState({});
-
+  const [generalPolicyId, setGeneralPolicyId] = useState();
+  const [singleGpolicy, setSingleGPolicy] = useState({});
   const cpSchema = yup
     .object({
-      percentageDescription: yup
+      defaultMarkup: yup
         .number()
         .required("percentage details is required")
         .typeError("Must be a number")
@@ -72,10 +70,7 @@ const GeneralPolicy = () => {
   );
 
   //update general policy
-  const {
-    isLoading: packageCategoryUpdateLoading,
-    mutate: packageCategoryUpdateMutate,
-  } = useMutation(
+  const { isLoading: gpUpdateLoading, mutate: gpUpdateMutate } = useMutation(
     (payload) =>
       mutationToaster(
         tourBackEnd.put(
@@ -85,28 +80,23 @@ const GeneralPolicy = () => {
       ),
     {
       onSuccess: () => {
-        setPackageCategoryId("");
         refetch();
         reset();
+        setPackageCategoryId("");
       },
     },
   );
 
-  console.log({ formData });
-
   const onSubmit = (data) => {
     console.log(data);
-    reset();
-    // if (childPolicyId) {
-    //   cpUpdateMutate({
-    //     ...singleChildPolicy,
-    //     ...data,
-    //   });
-    // } else {
-    //   cpAddMutate({
-    //     ...data,
-    //   });
-    //}
+    // reset();
+    if (generalPolicyId) {
+      gpUpdateMutate({id:generalPolicyId,...data});
+    } else {
+      gpAddMutate({
+        ...data,
+      });
+    }
   };
 
   const deleteRow = (row) => {
@@ -115,11 +105,12 @@ const GeneralPolicy = () => {
     setFormData(newData);
   };
   const updateHandler = (item) => {
-    setGeneralPolicyId(true);
-    setValue("percentageDescription", item.defaultMarkup);
+    setGeneralPolicyId(item?.id);
+    setValue("defaultMarkup", item.defaultMarkup);
+    setValue("isActive", item?.isActive);
   };
 
-  console.log({ formData });
+  // console.log({ formData });
 
   return (
     <Fragment>
@@ -162,16 +153,16 @@ const GeneralPolicy = () => {
                             className="form-control"
                             id="percentageDescription"
                             placeholder="Enter Percentage Details"
-                            {...register("percentageDescription")}
+                            {...register("defaultMarkup")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.percentageDetails?.message}
+                              {errors.defaultMarkup?.message}
                             </p>
                           )}
                         </div>
                       </div>
-                      <div className="form-group mb-4 row">
+                      {/* <div className="form-group mb-4 row">
                         <label
                           className="col-lg-2 col-form-label"
                           htmlFor="val-isActive"
@@ -201,7 +192,7 @@ const GeneralPolicy = () => {
                             </p>
                           )}
                         </div>
-                      </div>
+                      </div> */}
                     </div>
 
                     <div className="form-group mb-3 row gap-2">
