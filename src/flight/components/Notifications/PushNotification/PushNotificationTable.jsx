@@ -1,7 +1,6 @@
 import moment from "moment";
 import React from "react";
 import { Table } from "react-bootstrap";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import TablePagination from "../../Common/TableComponents/TablePagination";
@@ -9,9 +8,7 @@ import TablePagination from "../../Common/TableComponents/TablePagination";
 const NotificationsTable = ({
   allPushNotifications,
   page,
-  setPage,
   size,
-  setSize,
   pushNotificationUpdateHandler,
   allPushNotificationsLoading,
 }) => {

@@ -102,7 +102,7 @@ const Coupon = () => {
         "isLarger",
         "Valid To must be larger than Valid From",
         (value, testContext) => {
-          if (testContext.parent.validFrom > value) {
+          if (testContext.parent.validFrom >= value) {
             return false;
           } else {
             return true;

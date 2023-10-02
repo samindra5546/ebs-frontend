@@ -1,26 +1,22 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useEffect } from "react";
 import { Table } from "react-bootstrap";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import { notifyError } from "../../SharedLayouts/Toaster";
 import useNotificationSetup from "./useNotificationSetup";
+import useFlightCreate from "../../../hooks/useFlightCreate";
+import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
 
 const NotificationSetup = () => {
   const { notificationDispatch, notifications } = useNotificationSetup();
 
   // getting notifications data
   const {
-    isLoading: allNotificationsLoading,
     refetch,
     data: { data: allnotifications = [] } = {},
   } = useQuery([`/api/NotificationSetup/GetAll`], {
-    onSuccess: (res) => {},
-    onError: (error) => {
-      notifyError(error.response?.data?.message);
-    },
+    onSuccess: () => {},
+    onError: handleOnErrorValidationMessage,
   });
 
   useEffect(() => {
@@ -34,15 +30,12 @@ const NotificationSetup = () => {
 
   // notifications area save mutation
   const { mutate: notificationAddMutate, isLoading: notificationAddLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.post("/api/NotificationSetup/Add", payload)),
-      {
-        onSuccess: () => {
-          refetch();
-        },
+    useFlightCreate({
+      endpoint: "/api/NotificationSetup/Add",
+      onSuccess: () => {
+        refetch();
       },
-    );
+    });
 
   const remainNotificationsList = notifications?.filter(
     (notification) => notification.isEmailSend || notification.isSmsSend,

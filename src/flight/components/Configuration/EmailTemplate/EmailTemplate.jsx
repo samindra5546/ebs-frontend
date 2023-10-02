@@ -1,18 +1,17 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import RichTextEditor from "../../Common/RichTextEditor";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import EmailTemplateTable from "./EmailTemplateTable";
+import useFlightCreate from "../../../hooks/useFlightCreate";
+import useFlightUpdate from "../../../hooks/useFlightUpdate";
 
 const EmailTemplate = () => {
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
   const [editorData, setEditorData] = useState("");
@@ -88,34 +87,28 @@ const EmailTemplate = () => {
   const {
     mutate: addEmailTemplateMutation,
     isLoading: addEmailTemplateLoading,
-  } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.post("/api/EmailTemplate/Add", payload)),
-    {
-      onSuccess: () => {
-        refetch();
-        setEditorData("");
-        reset();
-      },
+  } = useFlightCreate({
+    endpoint: "/api/EmailTemplate/Add",
+    onSuccess: () => {
+      refetch();
+      setEditorData("");
+      reset();
     },
-  );
+  });
 
   // Update Mutation
   const {
     mutate: updateEmailTemplateMutation,
     isLoading: updateEmailTemplateLoading,
-  } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.put("/api/EmailTemplate/Update", payload)),
-    {
-      onSuccess: () => {
-        setEmailTemplateUpdate(null);
-        setEditorData("");
-        refetch();
-        reset();
-      },
+  } = useFlightUpdate({
+    endpoint: "/api/EmailTemplate/Update",
+    onSuccess: () => {
+      setEmailTemplateUpdate(null);
+      setEditorData("");
+      refetch();
+      reset();
     },
-  );
+  });
 
   const formSubmitHandler = (data) => {
     if (!emailTemplateUpdate?.id) {
@@ -175,7 +168,7 @@ const EmailTemplate = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {!!emailTemplateUpdate?.id ? "Update" : "Create"} Email Template
+                {emailTemplateUpdate?.id ? "Update" : "Create"} Email Template
               </h4>
             </div>
             <div className="card-body">
