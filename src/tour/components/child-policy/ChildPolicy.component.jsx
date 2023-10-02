@@ -133,6 +133,7 @@ export const ChildPolicyComponent = () => {
   });
 
   const onSubmit = (data) => {
+    console.log(data)
     if (childPolicyId) {
       cpUpdateMutate({
         ...singleChildPolicy,
