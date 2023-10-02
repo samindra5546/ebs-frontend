@@ -76,8 +76,8 @@ function SubsidiaryGL() {
 
   // All Functionality
 
-  const handleExport = () =>{
-     exportToExcel(data, 'SubsidiaryGL', setIsLoading)
+  const handleExport = () => {
+    exportToExcel(data, 'SubsidiaryGL', setIsLoading)
   }
 
   const handleAddBtn = () => {
@@ -122,11 +122,13 @@ function SubsidiaryGL() {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
       bgColor: 'btn-primary',
+      tooltip: 'Edit',
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
+      tooltip: 'Delete',
     },
   ]
 

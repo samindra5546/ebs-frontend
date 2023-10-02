@@ -5,6 +5,7 @@ import { CreateorUpdateCurrencyRate } from '../../components/centralconfiguratio
 import CommonCardHeader from '../../components/common/CommonCardHeader'
 import CommonFilterFields from '../../components/common/CommonFilterFields'
 import CommonTable from '../../components/common/CommonTable'
+import useExcelDownload from '../../hooks/use-download-excel'
 import useGET from '../../hooks/use-get.hook'
 import formatDate from '../../utils/formatDate'
 
@@ -63,8 +64,17 @@ const CurrencyRate = () => {
     { label: 'Buy Rate', className: 'w-25', key: 'rateAtBuy' },
     { label: 'Sale Rate', className: 'w-25', key: 'rateAtSale' },
   ]
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload()
+  const currencyexport = API.CurrencyRateExport
 
   // All Functionality
+
+  const handleExport = () => {
+    const fileName = 'CurrencyRateData'
+    downloadExcel(currencyexport, searchValues, fileName)
+  }
+
+
   const handleAddBtn = () => {
     setAddBtn(true)
   }
@@ -79,10 +89,8 @@ const CurrencyRate = () => {
   }
   // Get fetch all Currency RATE
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.getallCurrencyRate + `PageNumber=${page}&PageSize=${size}`, 
-    {...searchValues, 
-     RateForDate: formatDate(searchValues?.RateForDate)
-    }
+    API.getallCurrencyRate + `PageNumber=${page}&PageSize=${size}`,
+    { ...searchValues, RateForDate: formatDate(searchValues?.RateForDate) }
   )
 
   return (
@@ -104,6 +112,9 @@ const CurrencyRate = () => {
               searchlayout={searchlayout}
               showfilter
               addbtn={addbtn}
+              handleExport={handleExport}
+              enableExport
+              excelIsLoading={excelLoading}
             />
             {addbtn && (
               <CreateorUpdateCurrencyRate

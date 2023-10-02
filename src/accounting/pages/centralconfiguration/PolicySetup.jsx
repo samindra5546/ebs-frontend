@@ -8,6 +8,7 @@ import { CreateOrUpdatePolicy } from '../../components/centralconfiguration'
 import CommonCardHeader from '../../components/common/CommonCardHeader'
 import CommonFilterFields from '../../components/common/CommonFilterFields'
 import CommonTable from '../../components/common/CommonTable'
+import useExcelDownload from '../../hooks/use-download-excel'
 import useGET from '../../hooks/use-get.hook'
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance'
 
@@ -80,6 +81,13 @@ const PolicySetup = () => {
   }
 
   // All Functionality
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload()
+  const policyexport = API.PolicyExport
+  const handleExport = () => {
+    const fileName = 'PolicyData'
+    downloadExcel(policyexport, searchValues, fileName)
+  }
+
   const handleCloseForm = () => {
     setAddBtn(false)
   }
@@ -89,6 +97,7 @@ const PolicySetup = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
+      tooltip: 'Edit',
     },
     // {
     //   icon: <MdDelete color="white" size={16} />, // Delete icon
@@ -118,6 +127,9 @@ const PolicySetup = () => {
               addbtn={addbtn}
               data={data}
               showAddAction={false}
+              handleExport={handleExport}
+              enableExport
+              excelIsLoading={excelLoading}
               // setEditId={setEditId}
             />
             {addbtn && (

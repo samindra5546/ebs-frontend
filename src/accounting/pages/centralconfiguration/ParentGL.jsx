@@ -38,8 +38,8 @@ function ParentGL() {
   const { data, isLoading:ParentLoading, isError, error, refetch } = useGET(
     API.GetChartOfParentAccountTree
   )
-  
-  const handleExport = ()=>{
+
+  const handleExport = () => {
     exportToExcel(data, 'ParentGL', setIsLoading)
   }
 
@@ -125,11 +125,13 @@ function ParentGL() {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
       bgColor: 'btn-primary',
+      tooltip: 'Edit',
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
+      tooltip: 'Delete',
     },
   ]
 

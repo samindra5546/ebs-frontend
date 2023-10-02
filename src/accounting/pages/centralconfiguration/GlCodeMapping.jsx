@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react'
+
 import { MdDelete } from 'react-icons/md'
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle'
 import { API } from '../../api/endpoints'
@@ -48,6 +49,7 @@ function GlCodeMapping() {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
+      tooltip: 'Delete',
     },
   ]
 

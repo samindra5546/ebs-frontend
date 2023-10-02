@@ -18,6 +18,7 @@ import CommonCardHeader from '../../components/common/CommonCardHeader'
 import CommonFilterFields from '../../components/common/CommonFilterFields'
 import CommonModal from '../../components/common/CommonModal'
 import useDelete from '../../hooks/use-delete'
+import useExcelDownload from '../../hooks/use-download-excel'
 import formatDate from '../../utils/formatDate'
 
 const HolidaySetup = () => {
@@ -48,7 +49,7 @@ const HolidaySetup = () => {
     }
   )
 
-  console.log("Data is ======<<<<>>> ", data); 
+
 
   // Delete Holiday Year Function
   const deleteHolidayEndpoint = API.DeleteHolidayYear
@@ -87,8 +88,17 @@ const HolidaySetup = () => {
     { label: 'NO. Of Days', className: 'w-20', key: 'noOfDays' },
     { label: 'Branch', className: 'w-25', key: 'branchName' },
   ]
+  // download Excel file 
+  const {downloadExcel, isLoading: excelLoading} = useExcelDownload();
+  const holidayexport = API.HolidayExport
+
 
   // All Functionality
+  
+  const handleExport = () =>{
+    const fileName = "HolidayData"; 
+    downloadExcel(holidayexport,searchValues,fileName)
+  }
   const handleAddBtn = () => {
     setAddBtn(true)
   }
@@ -171,6 +181,9 @@ const HolidaySetup = () => {
               searchlayout={searchlayout}
               showfilter
               addbtn={addbtn}
+              enableExport
+              excelIsLoading={excelLoading}
+              handleExport={handleExport}
             />
             {addbtn === true && (
               <CreateHoliday closebtn={handleCloseForm} refetch={refetch} />

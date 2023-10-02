@@ -6,17 +6,19 @@ import { MdDelete, MdModeEditOutline } from 'react-icons/md'
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle'
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
 
+import { RiCheckboxCircleFill, RiCloseCircleFill } from "react-icons/ri"
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations'
 import { API } from '../../api/endpoints'
 import { CreateorUpdateCashFlow } from '../../components/centralconfiguration/cashFlowStatement/create-or-update-cashFlow.component'
 import CommonCardHeader from '../../components/common/CommonCardHeader'
 import CommonFilterFields from '../../components/common/CommonFilterFields'
 import CommonTable from '../../components/common/CommonTable'
+import CommonTooltip from '../../components/common/CommonTooltip'
 import useDelete from '../../hooks/use-delete'
+import useExcelDownload from '../../hooks/use-download-excel'
 import useGET from '../../hooks/use-get.hook'
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance'
 import formatDate from '../../utils/formatDate'
-
 const searchFields = [
   {
     label: 'Description',
@@ -63,40 +65,24 @@ function CashFlowStatement() {
     },
     {
       label: 'Status',
-      className: '',
+      className: 'text-center',
       key: 'dataStatusFlag',
       render: (value) => {
         if (value === false) {
           return (
-            <span
-              className="text-white p-2 rounded"
-              style={{
-                backgroundColor: 'red',
-                display: 'inline-block',
-                textAlign: 'center',
-                paddingLeft: '5px',
-                paddingRight: '5px',
-                width: '80px',
-              }}
-            >
-              Inactive
-            </span>
+            <CommonTooltip text="Inactive" placement="top">
+              <span className="text-white p-2 rounded">
+                <RiCloseCircleFill className="text-danger fs-2" />
+              </span>
+            </CommonTooltip>
           )
         } else {
           return (
-            <span
-              className="text-white p-2 rounded"
-              style={{
-                backgroundColor: 'green',
-                display: 'inline-block',
-                textAlign: 'center',
-                paddingLeft: '5px',
-                paddingRight: '5px',
-                width: '80px',
-              }}
-            >
-              Active
-            </span>
+            <CommonTooltip text="Active" placement="top">
+              <span className="text-white  p-2 rounded  ">
+                <RiCheckboxCircleFill className="text-success fs-2" />
+              </span>
+            </CommonTooltip>
           )
         }
       },
@@ -104,6 +90,13 @@ function CashFlowStatement() {
   ]
 
   // All Functionality
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload()
+  const cashflow = API.CashFlowExport
+  const handleExport = () => {
+    const fileName = 'CashFLowData'
+    downloadExcel(cashflow, searchValues, fileName)
+  }
+
   const handleCloseForm = () => {
     setAddBtn(false)
     setEditData(null)
@@ -178,11 +171,13 @@ function CashFlowStatement() {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
+      tooltip: 'Edit',
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
+      tooltip: 'Delete',
     },
   ]
 
@@ -206,6 +201,9 @@ function CashFlowStatement() {
               // setEdititem={setEditData}
               showfilter
               addbtn={addbtn}
+              handleExport={handleExport}
+              enableExport
+              excelIsLoading={excelLoading}
             />
 
             {addbtn && (

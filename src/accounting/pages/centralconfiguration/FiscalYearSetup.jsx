@@ -1,25 +1,26 @@
-import React, { Fragment, useState } from 'react'
-import 'react-datepicker/dist/react-datepicker.css'
+import React, { Fragment, useState } from 'react';
+import 'react-datepicker/dist/react-datepicker.css';
 
 // Inner Import
+import { RiCheckboxCircleFill, RiCloseCircleFill } from "react-icons/ri";
 
-
-import { API } from '../../api/endpoints'
-import { CreateorUpdateFiscal } from '../../components/centralconfiguration/fiscal/create-or-update-fiscal.component'
-import CommonCardHeader from '../../components/common/CommonCardHeader'
-import CommonTable from '../../components/common/CommonTable'
-import useDelete from '../../hooks/use-delete'
-import useGET from '../../hooks/use-get.hook'
+import { API } from '../../api/endpoints';
+import { CreateorUpdateFiscal } from '../../components/centralconfiguration/fiscal/create-or-update-fiscal.component';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonTable from '../../components/common/CommonTable';
+import useDelete from '../../hooks/use-delete';
+import useGET from '../../hooks/use-get.hook';
 
 // Icons Import
-import { MdDelete, MdModeEditOutline } from 'react-icons/md'
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle'
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations'
-import CommonFilterFields from '../../components/common/CommonFilterFields'
-import useExcelDownload from '../../hooks/use-download-excel'
-import formatDate from '../../utils/formatDate'
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonTooltip from '../../components/common/CommonTooltip';
+import useExcelDownload from '../../hooks/use-download-excel';
+import formatDate from '../../utils/formatDate';
 
 const FiscalYearSetup = () => {
   // All Use State .......
@@ -30,7 +31,7 @@ const FiscalYearSetup = () => {
   const [page, setPage] = useState(1)
   const [size, setSize] = useState(10)
 
-  const fiscalExport = API.FinancialExport;
+  const fiscalExport = API.FinancialExport
   const [fiscalData, setFiscalData] = useState(null)
   const [isUpdateMode, setIsUpdateMode] = useState(false)
 
@@ -58,40 +59,24 @@ const FiscalYearSetup = () => {
     },
     {
       label: 'Status',
-      className: 'w-20 ',
+      className: 'w-20 text-center',
       key: 'isEffective',
       render: (value) => {
         if (value === true) {
           return (
-            <span
-              className="text-white p-2 rounded"
-              style={{
-                backgroundColor: 'green',
-                display: 'inline-block',
-                textAlign: 'center',
-                paddingLeft: '5px',
-                paddingRight: '5px',
-                width: '80px',
-              }}
-            >
-              Active
-            </span>
+            <CommonTooltip text="Inactive" placement="top">
+              <span className="text-white p-2 rounded">
+                <RiCloseCircleFill className="text-danger fs-2" />
+              </span>
+            </CommonTooltip>
           )
         } else {
           return (
-            <span
-              className="text-white p-2 rounded"
-              style={{
-                backgroundColor: 'red',
-                display: 'inline-block',
-                textAlign: 'center',
-                paddingLeft: '5px',
-                paddingRight: '5px',
-                width: '80px',
-              }}
-            >
-              Inactive
-            </span>
+            <CommonTooltip text="Active" placement="top">
+              <span className="text-white  p-2 rounded  ">
+                <RiCheckboxCircleFill className="text-success fs-2" />
+              </span>
+            </CommonTooltip>
           )
         }
       },
@@ -108,12 +93,9 @@ const FiscalYearSetup = () => {
   )
   // All Functionality
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload()
-
-  const handleExport = () =>{
-    const fileName = "FinancialData"; 
+  const handleExport = () => {
+    const fileName = 'FinancialData'
     downloadExcel(fiscalExport, searchValues, fileName)
-
-
   }
   const handleAddBtn = () => {
     setAddBtn(true)
@@ -162,11 +144,13 @@ const FiscalYearSetup = () => {
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      tooltip: 'Edit',
       handler: handleEdit,
       bgColor: 'btn-primary',
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
+      tooltip: 'Delete',
       handler: handleDelete,
       bgColor: 'btn-danger',
     },

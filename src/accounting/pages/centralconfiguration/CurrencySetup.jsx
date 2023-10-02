@@ -5,15 +5,17 @@ import { MdDelete, MdModeEditOutline } from 'react-icons/md'
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle'
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
 
+import { RiCheckboxCircleLine, RiCloseCircleFill } from "react-icons/ri"
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations'
 import { API } from '../../api/endpoints'
 import { CreateorUpdateCurrency } from '../../components/centralconfiguration'
 import CommonCardHeader from '../../components/common/CommonCardHeader'
 import CommonFilterFields from '../../components/common/CommonFilterFields'
 import CommonTable from '../../components/common/CommonTable'
+import CommonTooltip from '../../components/common/CommonTooltip'
 import useDelete from '../../hooks/use-delete'
+import useExcelDownload from '../../hooks/use-download-excel'
 import useGET from '../../hooks/use-get.hook'
-
 const CurrencySetup = () => {
   const [searchlayout, setSearchLayout] = useState(false)
   const [addbtn, setAddBtn] = useState()
@@ -31,87 +33,62 @@ const CurrencySetup = () => {
     { label: ' Currency Name', className: 'w-25', key: 'currencyName' },
     {
       label: 'Base CUR',
-      className: ' ',
+      className: 'text-center ',
       key: 'baseCurrYn',
       render: (value) => {
         if (value === false) {
           return (
-            <span
-              className="text-white p-2 rounded"
-              style={{
-                backgroundColor: 'red',
-                display: 'inline-block',
-                textAlign: 'center',
-                paddingLeft: '5px',
-                paddingRight: '5px',
-                width: '80px',
-              }}
-            >
-              No
-            </span>
+            <CommonTooltip text={'Inactive'}>
+              <span className="text-white p-2 rounded">
+                <RiCloseCircleFill className="text-danger fs-2  " />
+              </span>
+            </CommonTooltip>
           )
         } else {
           return (
-            <span
-              className="text-white p-2 rounded"
-              style={{
-                backgroundColor: 'green',
-                display: 'inline-block',
-                textAlign: 'center',
-                paddingLeft: '5px',
-                paddingRight: '5px',
-                width: '80px',
-              }}
-            >
-              Yes
-            </span>
+            <CommonTooltip text={'Active'}>
+              <span className="text-white p-2 rounded">
+                <RiCheckboxCircleLine className="text-success fs-2  " />
+              </span>
+            </CommonTooltip>
           )
         }
       },
     },
     {
       label: 'Status',
-      className: ' ',
+      className: 'text-center ',
       key: 'isActive',
       render: (value) => {
         if (value === false) {
           return (
-            <span
-              className="text-white p-2 rounded"
-              style={{
-                backgroundColor: 'red',
-                display: 'inline-block',
-                textAlign: 'center',
-                paddingLeft: '5px',
-                paddingRight: '5px',
-                width: '80px',
-              }}
-            >
-              InActive
-            </span>
+            <CommonTooltip text={'Inactive'}>
+              <span className="text-white p-2 rounded">
+                <RiCloseCircleFill className="text-danger fs-2  " />
+              </span>
+            </CommonTooltip>
           )
         } else {
           return (
-            <span
-              className="text-white p-2 rounded"
-              style={{
-                backgroundColor: 'green',
-                display: 'inline-block',
-                textAlign: 'center',
-                paddingLeft: '5px',
-                paddingRight: '5px',
-                width: '80px',
-              }}
-            >
-              Active
-            </span>
+            <CommonTooltip text={'Active'}>
+              <span className="text-white p-2 rounded ">
+                <RiCheckboxCircleLine className="text-success fs-2  " />
+              </span>
+            </CommonTooltip>
           )
         }
       },
     },
   ]
 
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload()
+  const currencyexport = API.CurrencyExport
+
   // All Functionality
+  const handleExport = () => {
+    const fileName = 'Currency'
+    downloadExcel(currencyexport, searchValues, fileName)
+  }
   const handleAddBtn = () => {
     setAddBtn(true)
   }
@@ -160,20 +137,22 @@ const CurrencySetup = () => {
       })
     }
   }
-  
-  // For Excel Download  
-  
+
+  // For Excel Download
+
   //actions
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
+      tooltip: 'Edit',
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
+      tooltip: 'Delete',
     },
   ]
 
@@ -221,6 +200,9 @@ const CurrencySetup = () => {
               searchlayout={searchlayout}
               showfilter
               addbtn={addbtn}
+              handleExport={handleExport}
+              enableExport
+              excelIsLoading={excelLoading}
             />
             {addbtn && (
               <CreateorUpdateCurrency
