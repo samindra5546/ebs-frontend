@@ -2,16 +2,21 @@ import { Fragment } from "react";
 import Dropzone from "react-dropzone";
 import { Controller } from "react-hook-form";
 import { sizeOfFile } from "../../../utils/helperUtils";
+import { v4 as uuidv4 } from "uuid";
 
 const TourImageDropzone = ({
   control,
   lenghtInfo,
   widthInfo,
+  callback,
   aspectRatioInfo,
   registerName,
   imageWidth,
   imageHeight,
   registerpath,
+  setValue,
+  index,
+  parentIndex,
 }) => {
   async function convertLegacy(source, type) {
     let image = await createImageBitmap(source);
@@ -40,6 +45,22 @@ const TourImageDropzone = ({
     image.close();
     return result;
   }
+
+  const updateValues = (value) => {
+
+
+    setValue(
+      `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.path`,
+      value,
+    );
+
+    console.log({value});
+  };
+
+  const getUniqueId = () => {
+    const id = uuidv4();
+    return id;
+  };
   return (
     <Controller
       control={control}
@@ -48,11 +69,8 @@ const TourImageDropzone = ({
         <Fragment>
           <Dropzone
             onDrop={(files) => {
-              //   const data = convertLegacy(files[0], "image/webp");
-              //   console.log({ data });
-              registerpath(files[0]);
-
               onChange(files[0]);
+              updateValues(files[0].name);
             }}
             // onDrop={console.log}
             noClick

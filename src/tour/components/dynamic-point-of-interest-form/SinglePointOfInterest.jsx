@@ -37,7 +37,7 @@ function SinglePointOfInterest({
       <div className="card shadow-md border border-[#eb5757]">
         <div className="card-body">
           <div className="row px-2">
-            <div className="col-xl-5">
+            <div className="col-xl-6">
               <div className="form-group mb-5 row">
                 <label className="col-lg-5 col-form-label" htmlFor="latitude">
                   Point Of Interest Name
@@ -55,9 +55,9 @@ function SinglePointOfInterest({
                 </div>
               </div>
             </div>
-            <div className="col-xl-5">
+            <div className="col-xl-6">
               <div className="form-group mb-3 row">
-                <label className="col-lg-6 col-form-label" htmlFor="latitude">
+                <label className="col-lg-5 col-form-label" htmlFor="latitude">
                   Point Of Interest Description
                 </label>
                 <div className="col-lg-6">
@@ -77,7 +77,7 @@ function SinglePointOfInterest({
             <div className="col-xl-6">
               <div className="form-group mb-3 row">
                 <label
-                  className="col-lg-4 col-form-label"
+                  className="col-lg-5 col-form-label"
                   htmlFor="val-isActive"
                 >
                   Status

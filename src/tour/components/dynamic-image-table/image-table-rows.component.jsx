@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Controller } from "react-hook-form";
 import ImageDropzone from "../../../admin/Components/Common/ImageDropzone";
 import TourImageDropzone from "./TourImageDropzone";
+import { v4 as uuid } from "uuid";
 
 function ImageTableRows({
   allImagePosition,
@@ -15,42 +16,20 @@ function ImageTableRows({
   parentIndex,
   image = [],
 }) {
-  //
+  const [imageIndex, setImageIndex] = useState(0);
 
-  // const dummyPosition = [
-  //   {
-  //     id: 1,
-  //     code: "position_1",
-  //     name: "gallery",
-  //   },
-  //   {
-  //     id: 2,
-  //     code: "position_2",
-  //     name: "package banner",
-  //   },
-  //   {
-  //     id: 3,
-  //     code: "position_3",
-  //     name: "search cover",
-  //   },
-  // ];
-
-  //
   return (
     <tr key={index}>
       <td>
         <TourImageDropzone
+          index={index}
+          parentIndex={parentIndex}
           control={control}
           lenghtInfo={"(Width: 240px X Height: 88px)"}
           aspectRatioInfo={"350/150"}
           // widthInfo={"350px"}
-          registerName={`imageList.${parentIndex}.${index}`}
-          registerpath={(v) =>
-            setValue(
-              `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.path`,
-              v?.path,
-            )
-          }
+          registerName={`imageList.${parentIndex}.${index}.file`}
+          setValue={setValue}
         />
       </td>
 

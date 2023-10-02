@@ -25,6 +25,8 @@ const LocationListsTable = ({
     console.log(id);
   };
 
+  console.log(data);
+
   return (
     <>
       <Fragment>
@@ -72,20 +74,11 @@ const LocationListsTable = ({
                 <TableEmptyMessage />
               ) : (
                 data?.map((item, idx) => {
-                  // console.log({item})
-                  // const {
-                  //   locationNameTest = "",
-                  //   description = "",
-                  //   locationType="",
-                  //   id = "",
-                  // } = item;
                   return (
                     <tr key={idx}>
-                      <th className="text-center">
-                        {(2 - 1) * 10 + (idx + 1)}
-                      </th>
+                      <th className="text-center">{idx + 1}</th>
                       <td>{item?.locationName}</td>
-                      <td>{item.locationType.name}</td>
+                      <td>{item.description}</td>
                       <td>{item?.latitude}</td>
                       <td>{item?.longitude}</td>
                       <td>{"description"}</td>
