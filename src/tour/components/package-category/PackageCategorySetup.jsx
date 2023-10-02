@@ -52,7 +52,7 @@ export const PackageCategorySetup = () => {
   const { isLoading: packageCategoryUpdateLoading, mutate: packageCategoryUpdateMutate } =
     useMutation(
       (payload) =>
-        mutationToaster(tourBackEnd.put("http://localhost:8089/api/v1/packageCategories/updatePackageCategory", payload)),
+        mutationToaster(tourBackEnd.put("http://localhost:8089/api/v1/packageCategories", payload)),
       {
         onSuccess: () => {
           setPackageCategoryId("");

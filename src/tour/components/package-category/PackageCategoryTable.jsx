@@ -27,7 +27,7 @@ const PackageCategoryTable = ({
   // Delete mutation
   const { mutate: packageCategoryDeleteMutate, isLoading: packageCategoryDeleteLoading } =
     useMutation(
-      () => tourBackEnd.delete(`http://localhost:8089/api/v1/packageCategories/deleteCategory/${packageCategoryId}`),
+      () => tourBackEnd.delete(`http://localhost:8089/api/v1/packageCategories/${packageCategoryId}`),
       {
         enabled: !!packageCategoryId,
         onSuccess: (response) => {
