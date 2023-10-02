@@ -10,7 +10,6 @@ import {
   notifySuccess,
 } from "../../../flight/components/SharedLayouts/Toaster";
 import useSignalR from "../../../flight/hooks/useSignalR";
-import useSignalRB2C from "../../../flight/hooks/useSignalRB2C";
 import ProfileMenu from "./ProfileMenu";
 import UnreadNotification from "./UnreadNotification";
 
@@ -46,6 +45,9 @@ const Header = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [headerFix, setHeaderFix] = useState(false);
+
+  const notifyConn = useSignalR();
+  // const b2cNotification = useSignalRB2C();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -86,9 +88,6 @@ const Header = () => {
     initialState,
   );
 
-  const notifyConn = useSignalR();
-  const b2cNotification = useSignalRB2C();
-
   const {
     data: { data: notificationData } = {},
     refetch: refetchUnreadNotifications,
@@ -114,9 +113,9 @@ const Header = () => {
     notifyConn?.on("PushNotification", handlePushNotification);
   }, [notifyConn]);
 
-  useLayoutEffect(() => {
-    b2cNotification?.on("PushNotification", handlePushNotification);
-  }, [b2cNotification]);
+  // useLayoutEffect(() => {
+  //   b2cNotification?.on("PushNotification", handlePushNotification);
+  // }, [b2cNotification]);
 
   return (
     <div
