@@ -1,9 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Modal } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import { useParams } from "react-router-dom";
-import { notifyError } from "../../../../SharedLayouts/Toaster";
 import CustomInvoice from "../../../Invoices/CustomInvoice";
 import ReIssueInvoice from "../../../Invoices/ReIssueInvoice";
 import RefundInvoice from "../../../Invoices/RefundInvoice";
@@ -12,16 +10,6 @@ const GenerateInvoice = ({ modalShow, setModalShow, refetchAllInvoices }) => {
   const [invoiceType, setInvoiceType] = useState(null);
   const { register, handleSubmit, reset } = useForm();
   const { bookingId } = useParams();
-
-  const {
-    data: { data: refundInvoice = {} } = {},
-    isLoading: isLoadingRefundInvoice,
-  } = useQuery([`/api/AllTicket/GetInvoiceInfoForCancel/${bookingId}`], {
-    enabled: !!bookingId && invoiceType === 2,
-    onError: (err) => {
-      notifyError(err?.response?.data?.message);
-    },
-  });
 
   const onSubmit = (data) => {
     setInvoiceType(parseInt(data.invoiceType));
@@ -86,9 +74,8 @@ const GenerateInvoice = ({ modalShow, setModalShow, refetchAllInvoices }) => {
             />
           )}
 
-          {invoiceType === 2 && !isLoadingRefundInvoice && (
+          {invoiceType === 2 && (
             <RefundInvoice
-              data={refundInvoice}
               setModalShow={setModalShow}
               refetchAllInvoices={refetchAllInvoices}
             />

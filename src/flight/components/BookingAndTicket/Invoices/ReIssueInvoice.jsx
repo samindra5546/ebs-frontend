@@ -3,19 +3,24 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
-import CustomLoader from "../../SharedLayouts/CustomLoader";
+import CustomLoading from "../../SharedLayouts/CustomLoading";
 import { notifyError } from "../../SharedLayouts/Toaster";
 
 const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   const [baseFare, setBaseFare] = useState(0);
   const [tax, setTax] = useState(0);
-  const [penalty, setPenalty] = useState(0);
-  const [serviceCharge, setServiceCharge] = useState(0);
-  const [othersCharge, setOthersCharge] = useState(0);
+  const [penaltyState, setPenaltyState] = useState();
+  const [serviceChargeState, setServiceChargeState] = useState();
+  const [othersChargeState, setOthersChargeState] = useState();
   const [websitePrice, setWebsitePrice] = useState(0);
   const [priceAdjustment, setPriceAdjustment] = useState(0);
   const [remarks, setRemarks] = useState("");
   const { bookingId } = useParams();
+
+  // ensure int is provided | fix nan issue
+  const penalty = isNaN(penaltyState) ? 0 : penaltyState;
+  const serviceCharge = isNaN(serviceChargeState) ? 0 : serviceChargeState;
+  const othersCharge = isNaN(othersChargeState) ? 0 : othersChargeState;
 
   const {
     data: { data: reIssueInvoice = {} } = {},
@@ -88,7 +93,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   };
 
   return isLoadingReIssueInvoice ? (
-    <CustomLoader />
+    <CustomLoading fullscreen={false} />
   ) : (
     <div className="table-responsive my-5">
       <table className="table table-information table-borderless">
@@ -165,9 +170,9 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
                 className="form-control text-center table-input"
                 type="number"
                 min={0}
-                value={penalty}
+                value={penaltyState}
                 onChange={(e) =>
-                  setPenalty(
+                  setPenaltyState(
                     isNaN(parseInt(e.target.value))
                       ? 0
                       : parseInt(e.target.value),
@@ -183,10 +188,10 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
               <input
                 className="form-control text-center table-input"
                 type="number"
-                value={serviceCharge}
+                value={serviceChargeState}
                 min={0}
                 onChange={(e) =>
-                  setServiceCharge(
+                  setServiceChargeState(
                     isNaN(parseInt(e.target.value))
                       ? 0
                       : parseInt(e.target.value),
@@ -211,10 +216,10 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
               <input
                 className="form-control text-center table-input"
                 type="number"
-                value={othersCharge}
+                value={othersChargeState}
                 min={0}
                 onChange={(e) =>
-                  setOthersCharge(
+                  setOthersChargeState(
                     isNaN(parseInt(e.target.value))
                       ? 0
                       : parseInt(e.target.value),
