@@ -6,6 +6,7 @@ import { Controller, useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import * as yup from "yup";
+import { prettyDateTime } from "../../../../../../utilities/dateFormatter";
 import { handleOnErrorValidationMessage } from "../../../../../helpers/validationMessageHandler";
 import useFlightCreate from "../../../../../hooks/useFlightCreate";
 
@@ -302,7 +303,8 @@ const TicketImportByPNR = ({
                         {passenger?.eTicketNumber || "N/A"}
                       </td>
                       <td className="text-center">
-                        {passenger?.ticketIssueDate || "N/A"}
+                        {prettyDateTime(passenger?.ticketIssueDate, true) ||
+                          "N/A"}
                       </td>
                     </tr>
                   ))}
@@ -333,7 +335,7 @@ const TicketImportByPNR = ({
                       <tr className="data" key={idx}>
                         <td>
                           {flight?.originAirportCode} ({flight?.originCity},
-                          {flight?.originCountry}) <br />{" "}
+                          {flight?.originCountry}) <br />
                           {flight?.originAirportName} <br />
                           {moment(flight?.depatureDate).format(
                             "DD MMM YYYY hh:mm a",
@@ -342,7 +344,8 @@ const TicketImportByPNR = ({
                         <td>
                           {flight?.destinationAirportCode} (
                           {flight?.destinationCity},{flight?.destinationCountry}
-                          ) <br /> {flight?.destinationAirportName} <br />
+                          ) <br />
+                          {flight?.destinationAirportName} <br />
                           {moment(flight?.arivalDate).format(
                             "DD MMM YYYY hh:mm a",
                           )}
@@ -355,20 +358,20 @@ const TicketImportByPNR = ({
                         <td>{flight?.travelTime}</td>
                         <td>
                           {!!flight?.adultBaggageAmount && (
-                            <span>
+                            <span className="text-nowrap">
                               <b>Adult: </b>
                               {`${flight?.adultBaggageAmount} ${flight?.adultBaggageUnit}`}
                             </span>
                           )}
                           {!!flight?.childBaggageAmount && (
-                            <span>
+                            <span className="text-nowrap">
                               <br />
                               <b>Child: </b>
                               {`${flight?.childBaggageAmount} ${flight?.childBaggageUnit}`}
                             </span>
                           )}
                           {!!flight?.infantBaggageAmount && (
-                            <span>
+                            <span className="text-nowrap">
                               <br />
                               <b>Infant: </b>
                               {`${flight?.infantBaggageAmount} ${flight?.infantBaggageUnit}`}
