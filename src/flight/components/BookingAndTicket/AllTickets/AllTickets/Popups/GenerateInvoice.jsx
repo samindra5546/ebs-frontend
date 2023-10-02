@@ -13,16 +13,6 @@ const GenerateInvoice = ({ modalShow, setModalShow, refetchAllInvoices }) => {
   const { register, handleSubmit, reset } = useForm();
   const { bookingId } = useParams();
 
-  const {
-    data: { data: refundInvoice = {} } = {},
-    isLoading: isLoadingRefundInvoice,
-  } = useQuery([`/api/AllTicket/GetInvoiceInfoForCancel/${bookingId}`], {
-    enabled: !!bookingId && invoiceType === 2,
-    onError: (err) => {
-      notifyError(err?.response?.data?.message);
-    },
-  });
-
   const onSubmit = (data) => {
     setInvoiceType(parseInt(data.invoiceType));
   };
@@ -86,9 +76,8 @@ const GenerateInvoice = ({ modalShow, setModalShow, refetchAllInvoices }) => {
             />
           )}
 
-          {invoiceType === 2 && !isLoadingRefundInvoice && (
+          {invoiceType === 2 && (
             <RefundInvoice
-              data={refundInvoice}
               setModalShow={setModalShow}
               refetchAllInvoices={refetchAllInvoices}
             />

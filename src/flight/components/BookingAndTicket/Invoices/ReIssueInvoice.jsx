@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
-import CustomLoader from "../../SharedLayouts/CustomLoader";
+import CustomLoading from "../../SharedLayouts/CustomLoading";
 import { notifyError } from "../../SharedLayouts/Toaster";
 
 const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
@@ -93,7 +93,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   };
 
   return isLoadingReIssueInvoice ? (
-    <CustomLoader />
+    <CustomLoading fullscreen={false} />
   ) : (
     <div className="table-responsive my-5">
       <table className="table table-information table-borderless">
