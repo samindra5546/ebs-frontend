@@ -15,6 +15,12 @@ const CreateTrailbalanceReport = ({ fields }) => {
     formState: { errors },
   } = useForm({
     // resolver: yupResolver(),
+    defaultValues:{
+      dateFilter: 0,
+      accType : 0,
+      reportType:1,
+      isIgnoreZero:true
+    }
   })
   const _handleSubmit = (data) => {
     console.log(data, 'datas')
@@ -66,7 +72,6 @@ const CreateTrailbalanceReport = ({ fields }) => {
                       ))}
                     </div>
                   ) : item?.name === 'DateRange' ? (
-                    // Render content for 'DateRange'
                     <div className="row">
                       {item?.options?.map((field, index) => (
                         <div key={index} className="col-md-6">
@@ -82,12 +87,10 @@ const CreateTrailbalanceReport = ({ fields }) => {
                       ))}
                     </div>
                   ) : item?.name === 'Others' ?(
-                    // Render a default or fallback content here if neither condition is met
                     <div className="row">
                     {item?.options?.map((field, index) => (
                       <div key={index} className="col-md-6">
                         <CommonInputFields
-                          // label={field?.label}
                           errors={errors}
                           type={field?.type}
                           name={field?.name}
@@ -106,17 +109,9 @@ const CreateTrailbalanceReport = ({ fields }) => {
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <Button type="submit" variant="primary" className="mt-2">
-              submit
+              Preview
             </Button>
-            <button type="button" className="btn btn-success mt-2">
-              Print
-            </button>
-            {/* <button type="button" className="btn btn-danger mt-2">
-                      preview
-                    </button> */}
-            <button type="button" className="btn btn-danger mt-2">
-              Export
-            </button>
+            
             <button type="button" className="btn btn-danger mt-2">
               Reset
             </button>

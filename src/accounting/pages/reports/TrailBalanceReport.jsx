@@ -26,15 +26,15 @@ const fields = [
     dataValue: 'value',
     options: [
       {
-        value: '1',
+        value: 1,
         label: 'Parent Gl',
       },
       {
-        value: '2',
+        value: 2,
         label: 'Subsiriary Gl',
       },
       {
-        value: '0',
+        value: 0,
         label: 'Both',
       },
       
@@ -50,15 +50,15 @@ const fields = [
     dataValue: 'value',
     options: [
       {
-        value: '1',
+        value: 1,
         label: 'value Date',
       },
       {
-        value: '2',
+        value: 2,
         label: 'Transaction Date',
       },
       {
-        value: '0',
+        value: 0,
         label: 'Both',
       },
     ],
@@ -73,16 +73,12 @@ const fields = [
     dataValue: 'value',
     options: [
       {
-        value: '1',
+        value: 1,
         label: 'Trail Balance Summary',
       },
       {
-        value: '2',
+        value: 2,
         label: 'Trail Balance Details',
-      },
-      {
-        value: '0',
-        label: 'Both',
       },
     ],
   },
@@ -98,6 +94,7 @@ const fields = [
         type: 'checkbox',
         name: 'isIgnoreZero',
         text:'Ignore Zero Balance',
+
       },
       {
         type: 'checkbox',

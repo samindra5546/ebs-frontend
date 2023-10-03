@@ -219,15 +219,15 @@ const CustomRadioGroup = ({
             {...rest}
             name={name}
             control={control}
-            defaultValue="false"
-            render={({ field }) => (
+            render={({ field }) => {
+            return(
               <input
                 type="radio"
                 {...field}
                 value={option?.value}
-                checked={field.value === option.value}
+                checked={field.value == option.value}
               />
-            )}
+            )}}
           />
           <span> {option.label}</span>
         </label>
