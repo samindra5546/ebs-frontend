@@ -57,7 +57,10 @@ function SinglePointOfInterest({
             </div>
             <div className="col-xl-6">
               <div className="form-group mb-3 row">
-                <label className="col-lg-5 col-form-label" htmlFor="latitude">
+                <label
+                  className="col-lg-5 col-form-label"
+                  htmlFor="description"
+                >
                   Point Of Interest Description
                 </label>
                 <div className="col-lg-6">
