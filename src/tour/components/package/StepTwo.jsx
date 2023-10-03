@@ -122,36 +122,14 @@ const StepTwo = ({
                   }
                 />
                 {errors && (
-                  <p className="text-danger m-0">{errors.overview?.message}</p>
+                  <p className="text-danger m-0">
+                    {errors.packageOverview?.message}
+                  </p>
                 )}
               </div>
             </div>
           </div>
         </div>
-
-        {/* <div className="row">
-          <div className="col-xl-12">
-            <div className="form-group mb-3 row">
-              <label className="col-lg-2 col-form-label">
-                Overview
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <div className="col-lg-9">
-                <JoditEditor
-                  ref={editor}
-                  config={{
-                    minHeight: 350,
-                    uploader: {
-                      insertImageAsBase64URI: true,
-                    },
-                  }}
-                  value={overviewEditorData}
-                  onBlur={(newContent) => handleEditorChange(newContent)}
-                />
-              </div>
-            </div>
-          </div>
-        </div> */}
 
         <div className="row">
           <div className="col-lg-12">

@@ -148,7 +148,7 @@ const Package = () => {
     countryId: "",
     cityId: "",
     packageCategory: "", // api miss
-    packageTag: "", // api miss
+    packageTag: [], // api miss
     suitableFor: "",
     travelMode: "",
     packageMode: "",
@@ -159,8 +159,8 @@ const Package = () => {
     selectionOfDays: "", // api miss
     salesChannel: 0,
     packageBookingSteps: "", // packageBookingMethod
-    isHajjUmrahPackage: true,
-    status: "",
+    isHajjUmrahPackage: false,
+    status: "", // api miss
 
     // step 2
     packageOverview: "",
@@ -175,13 +175,13 @@ const Package = () => {
     childMax: 0,
     infantMin: 0,
     infantMax: 0,
-    suitableCustomerNumber: 0,
+    suitableCustomerNumber: 0, // api miss
 
     // step 3     // itinerary
 
     // step 4
-    refundPolicyId: 2,
-    childPolicyId: 0,
+    refundPolicyId: 0,
+    childPolicyId: 0, // api miss
     otherPolicy: "",
     cancellationText: "",
     netPrice: 0,
