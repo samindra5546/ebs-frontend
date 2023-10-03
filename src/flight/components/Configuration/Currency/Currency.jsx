@@ -10,9 +10,10 @@ import useUrlPagination from "../../../hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import CurrencyTable from "./CurrencyTable";
+import useFlightCreate from "../../../hooks/useFlightCreate";
+import useFlightUpdate from "../../../hooks/useFlightUpdate";
 
 const Currency = () => {
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -47,30 +48,24 @@ const Currency = () => {
 
   // Add Mutation
   const { mutate: addCurrencyMutation, isLoading: addCurrencyLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.post("/api/Currency/Add", payload)),
-      {
-        onSuccess: () => {
-          refetch();
-          reset();
-        },
+    useFlightCreate({
+      endpoint: "/api/Currency/Add",
+      onSuccess: () => {
+        refetch();
+        reset();
       },
-    );
+    });
 
   // Update Mutation
   const { mutate: updateCurrencyMutation, isLoading: updateCurrencyLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.put("/api/Currency/Update", payload)),
-      {
-        onSuccess: () => {
-          setCurrencyUpdate(null);
-          refetch();
-          reset();
-        },
+    useFlightUpdate({
+      endpoint: "/api/Currency/Update",
+      onSuccess: () => {
+        setCurrencyUpdate(null);
+        refetch();
+        reset();
       },
-    );
+    });
 
   // Currency validation schema
   const currencySchema = yup
@@ -100,7 +95,6 @@ const Currency = () => {
     setValue,
     setFocus,
     reset,
-    clearErrors,
     formState: { errors },
   } = useForm({
     mode: "all",
