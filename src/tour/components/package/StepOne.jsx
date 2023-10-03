@@ -6,6 +6,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import Select from "react-select";
 import JoditEditor from "jodit-react";
 import axios from "axios";
+import PackageImageTable from "./PackageImageTable";
 
 const StepOne = ({ nextStep, formData, setFormData }) => {
   const [organizationId, setOrganizationId] = useState("");
@@ -189,6 +190,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     reset,
     clearErrors,
     watch,
+    control,
     formState: { errors },
   } = useForm({
     mode: "all",
@@ -775,6 +777,15 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
               </div>
             </div>
           </div>
+        </div>
+
+        <div>
+          <PackageImageTable
+            control={control}
+            setValue={setValue}
+            watch={watch}
+            pointsOfInterestContents={{}}
+          />
         </div>
 
         {/* <div className="row">
