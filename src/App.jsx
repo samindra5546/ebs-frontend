@@ -29,7 +29,7 @@ import ChildPolicy from "./tour/pages/ChildPolicy";
 import { LocationSetup } from "./tour/components/location";
 import PackageCategory from "./tour/pages/PackageCategory";
 import PackageTagSetup from "./tour/pages/PackageTagSetup";
-
+import RefundPolicySetup from "./tour/pages/RefundPolicySetup";
 
 const PendingManualRefund = lazy(() =>
   import(
@@ -286,6 +286,10 @@ const MainApp = () => {
             {
               path: "company",
               element: <Company />,
+            },
+            {
+              path: "refund-policy",
+              element: <RefundPolicySetup/>,
             },
             {
               path: "branch",
