@@ -43,7 +43,7 @@ const CommonCardHeader = ({
             >
               <MdDownload
                 className="p-0 font-bold fs-3"
-                size={26}
+                size={24}
                 color="#f0f0f0"
               />
             </LoadingButton>
@@ -72,7 +72,7 @@ const CommonCardHeader = ({
                 <CommonTooltip text="Close">
                   <button
                     type="button"
-                    className="btn btn-primary d-inline-flex text-center p-2"
+                    className="btn btn-danger d-inline-flex text-center p-1"
                     onClick={() => {
                       setSearchLayout(false)
                       refetch()
@@ -93,13 +93,13 @@ const CommonCardHeader = ({
             <CommonTooltip text="Close" placement="top">
               <button
                 type="button"
-                className="btn btn-primary d-inline-flex text-center p-2"
+                className="btn btn-danger d-inline-flex text-center p-1"
                 onClick={() => handleClose()}
               >
                 <AiOutlineClose
                   className="p-0 font-bold fs-3"
                   size={26}
-                  color="#f0f0f0"
+                  color="#FFFFFF"
                 />
               </button>
             </CommonTooltip>
@@ -109,7 +109,7 @@ const CommonCardHeader = ({
               <CommonTooltip text="Add" placement="top">
                 <button
                   type="button"
-                  className="btn btn-primary d-inline-flex text-center p-2"
+                  className="btn btn-primary d-inline-flex text-center p-1"
                   onClick={() => handleAdd()}
                   disabled={searchlayout ? true : false}
                 >
