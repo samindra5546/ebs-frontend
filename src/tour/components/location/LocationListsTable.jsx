@@ -1,7 +1,15 @@
-import React, { Fragment } from "react";
+import React, { Fragment, useState } from "react";
 import { Table } from "react-bootstrap";
 import TablePagination from "../../../admin/Components/Common/TableComponents/TablePagination";
 import TableEmptyMessage from "../../../admin/Components/SharedLayouts/TableEmptyMessage";
+import Swal from "sweetalert2";
+import { useMutation } from "@tanstack/react-query";
+import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import tourAxiosInstance from "../../tour-api/tourAxiosInstance";
+
+
+import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+
 
 const LocationListsTable = ({
   data,
@@ -11,18 +19,35 @@ const LocationListsTable = ({
   size,
   refetch,
   reset,
-  //   setSupplierTypeId: setSupplierTypeIdFromParent,
 }) => {
-  const deleteHandler = (id) => {
-    // if (id) {
-    //   deleteConfirmation().then((result) => {
-    //     if (result.isConfirmed) {
-    //       setSupplierTypeId(id);
-    //       deleteMutate();
-    //     }
-    //   });
-    // }
-    console.log(id);
+  const [locationId, setLocationId] = useState("");
+  // // location Delete mutation
+  const { mutate: locDeleteMutate, isLoading: locDeleteLoading } = useMutation(
+    () =>
+      tourAxiosInstance.delete(
+        `http://localhost:8089/api/v1/locations/${locationId}`,
+      ),
+    {
+      // enabled: !!childPolicyId,
+      onSuccess: () => {
+        Swal.fire("Deleted!", "Location Deleted Successfully", "success");
+        refetch();
+        reset();
+        setLocationId("");
+      },
+    },
+  );
+
+  const deleteHandler = (item) => {
+    const locationId = item?.id;
+    if (locationId) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setLocationId(locationId);
+          locDeleteMutate();
+        }
+      });
+    }
   };
 
   console.log(data);
@@ -81,8 +106,8 @@ const LocationListsTable = ({
                       <td>{item.description}</td>
                       <td>{item?.latitude}</td>
                       <td>{item?.longitude}</td>
-                      <td>{"description"}</td>
-                      <td>{item?.localCurrency[0].name}</td>
+                      <td>{item?.weather}</td>
+                      <td>{item?.localCurrency}</td>
                       {/* <td>{"description"}</td> */}
 
                       <td>
@@ -97,7 +122,7 @@ const LocationListsTable = ({
                           <button
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
-                              deleteHandler(id);
+                              deleteHandler(item);
                             }}
                           >
                             <i className="fa fa-trash"></i>

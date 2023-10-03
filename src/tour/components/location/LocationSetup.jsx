@@ -17,9 +17,26 @@ import tourBackEnd from "../../tour-api/tourAxiosInstance";
 
 const LocationSetup = () => {
   const [addPoi, setAddPoi] = useState(false);
-  const [locationSetupId, setLocationSetupId] = useState(false);
+  const [locationSetupId, setLocationSetupId] = useState("");
   const [showLocationList, setShowLocationList] = useState(true);
   const inputFormRef = useRef(null);
+  const initialData = {
+    locationName: "",
+    pointsOfInterests: [
+      {
+        poiName: "",
+        description: "",
+        isActive: "",
+        pointsOfInterestContents: [
+          {
+            path: "",
+            position: "",
+          },
+        ],
+      },
+    ],
+  };
+  const [initialFormData, setInitialFormData] = useState(initialData);
 
   //pagination
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -31,6 +48,24 @@ const LocationSetup = () => {
       (payload) =>
         mutationToaster(
           tourBackEnd.post("http://localhost:8089/api/v1/locations", payload),
+        ),
+      {
+        onSuccess: () => {
+          reset();
+          refetch();
+        },
+      },
+    );
+
+  // location update mutation
+  const { mutate: locationUpdateMutate, isLoading: packageTagUpdateLoading } =
+    useMutation(
+      (payload) =>
+        mutationToaster(
+          tourBackEnd.put(
+            `http://localhost:8089/api/v1/locations/${locationSetupId}`,
+            payload,
+          ),
         ),
       {
         onSuccess: () => {
@@ -53,14 +88,13 @@ const LocationSetup = () => {
         rollbackPageByRecords(data?.totalRecords);
         if (locationData?.length >= 1) {
           setAddPoi(true);
+          // setShowLocationList(true);
         }
       },
     },
   );
 
   const locationData = allLocationList?.content;
-//   console.log({ locationData });
-//   console.log(locationData?.length);
 
   //location create schema
   const locationSetupScheme = yup
@@ -93,34 +127,7 @@ const LocationSetup = () => {
     })
     .required();
 
-  // // company create mutation
-  // const { mutate: refundPolicyAddMutate, isLoading: refundPolicyLoading } =
-  //   useMutation(
-  //     (payload) =>
-  //       mutationToaster(globalAxiosInstance.post("/api/Company/Add", payload)),
-  //     {
-  //       onSuccess: () => {
-  //         reset();
-  //         refetch();
-  //       },
-  //     },
-  //   );
-  //
-  // // company update mutation
-  // const { mutate: refundPolicyUpdateMutate } = useMutation(
-  //   (payload) =>
-  //     mutationToaster(globalAxiosInstance.put("/api/Company/Update", payload)),
-  //   {
-  //     onSuccess: () => {
-  //       refetch();
-  //       reset();
-  //       setRefundPolicyId("");
-  //       setSingleRefundPolicy("");
-  //     },
-  //   },
-  // );
-
-  // company submit form
+  // Location submit form
   const {
     register,
     handleSubmit,
@@ -134,17 +141,7 @@ const LocationSetup = () => {
   } = useForm({
     mode: "all",
     // resolver: yupResolver(locationSetupScheme),
-    defaultValues: {
-      locationName: "",
-      pointsOfInterests: [
-        {
-          poiName: "",
-          description: "",
-          isActive: "",
-          pointsOfInterestContents: [],
-        },
-      ],
-    },
+    defaultValues: initialFormData,
   });
 
   const covertToFormData = (obj, jsonObject) => {
@@ -155,7 +152,10 @@ const LocationSetup = () => {
       // Loop through the JSON data and append each object as a FormData entry
       obj.forEach((item, index) => {
         const fileInputName = `files`; // Set a unique name for each file input
-        formData.append(fileInputName, item.file);
+
+        if (item.file instanceof File) {
+          formData.append(fileInputName, item.file);
+        }
       });
     }
 
@@ -175,15 +175,17 @@ const LocationSetup = () => {
     console.log(arrayOfObjects);
     console.log(converted);
 
-    // const form = new FormData();
-    // form.append("json", JSON.stringify(data));
-    // form.append("file", data?.imageList);
-
-    locationCreateMutate(converted);
+    if (locationSetupId) {
+      locationUpdateMutate(converted);
+    } else {
+      locationCreateMutate(converted);
+    }
   };
 
   const updateHandler = (data) => {
-    setLocationSetupId(true);
+    console.log({ data });
+    setInitialFormData(data);
+    setLocationSetupId(data?.id);
     setShowLocationList(!showLocationList);
     setValue("locationName", data.locationName);
     setValue("description", data.description);
@@ -198,27 +200,25 @@ const LocationSetup = () => {
       data.pointsOfInterests.forEach((item, index) => {
         setValue(`pointsOfInterests[${index}].poiName`, item.poiName);
         setValue(`pointsOfInterests[${index}].description`, item.description);
+        if (
+          item.pointsOfInterestContents &&
+          Array.isArray(item.pointsOfInterestContents)
+        )
+          item.pointsOfInterestContents.forEach((content, ci) => {
+            setValue(`imageList.${index}.${ci}.file`, content?.path);
+            setValue(
+              `pointsOfInterests.${index}.pointsOfInterestContents.${ci}.position`,
+              content?.position,
+            );
+          });
       });
   };
 
   const poiToggleHandler = () => {
-    setAddPoi(!addPoi);
+    setAddPoi((addPoi) => !addPoi);
   };
 
-  const firstEmptyRow = [
-    // {
-    //   poiName: "",
-    //   description: "",
-    //   isActive: true,
-    //   pointsOfInterestContents: [
-    //     {
-    //       image: {},
-    //       imageTitle: "",
-    //       imagePosition: "",
-    //     },
-    //   ],
-    // },
-  ];
+  const firstEmptyRow = [];
 
   return (
     <>
@@ -247,6 +247,8 @@ const LocationSetup = () => {
           <div className="card">
             <div className="card-body">
               <LocationListsTable
+                refetch={refetch}
+                setLocationSetupId={setLocationSetupId}
                 updateHandler={updateHandler}
                 data={locationData}
               />
