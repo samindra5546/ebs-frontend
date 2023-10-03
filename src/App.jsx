@@ -1,7 +1,7 @@
 import { lazy } from "@loadable/component";
+import "react-datepicker/dist/react-datepicker.css";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import "./scss/main.scss";
-
 //outlets
 import AccountingAdminOutlet from "./outlets/AccountingAdminOutlet";
 import AppOutlet from "./outlets/AppOutlet";
