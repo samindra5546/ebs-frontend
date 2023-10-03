@@ -27,6 +27,7 @@ import FlownTicketPnr from "./admin/Pages/Reports/FlownTicketPnr";
 import RefundReport from "./admin/Pages/Reports/RefundReport";
 import ChildPolicy from "./tour/pages/ChildPolicy";
 import { LocationSetup } from "./tour/components/location";
+import PackageTagSetup from "./tour/pages/PackageTagSetup";
 
 const PendingManualRefund = lazy(() =>
   import(
@@ -523,6 +524,10 @@ const MainApp = () => {
             {
               path: "location",
               element: <LocationSetup />,
+            },
+            {
+              path: "package-tag",
+              element: <PackageTagSetup />,
             },
 
             // not found page
