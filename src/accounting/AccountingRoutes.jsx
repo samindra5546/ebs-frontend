@@ -50,6 +50,9 @@ const LedgerReport = lazy(() =>
   import("./pages/reports/LedgerReport"),
 );
 
+const TrailBalanceReport = lazy(() =>
+  import("./pages/reports/TrailBalanceReport"),
+);
 //#endregion
 
 const AccountingRoutes = [
@@ -121,6 +124,10 @@ const AccountingRoutes = [
   {
     path: "ledger-report",
     element: <LedgerReport />,
+  },
+  {
+    path: 'trailbalance-reports',
+    element: <TrailBalanceReport />,
   },
 ];
 
