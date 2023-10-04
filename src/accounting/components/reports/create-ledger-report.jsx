@@ -45,16 +45,7 @@ const CreateLedgerReport = ({ fields }) => {
                   >
                     <legend className="float-none w-auto">{item?.title}</legend>
 
-                    <div key={index}>
-                      <CommonInputFields
-                        errors={errors}
-                        control={control}
-                        type={item?.type}
-                        name={item.name}
-                        {...item}
-                      />
-                    </div>
-                    {item?.name === "GlDetails" && (
+                    {item?.name === "GlDetails" ? (
                       <div className="row">
                         {item?.options?.map((field) => (
                           <div key={index} className="col-md-6">
@@ -69,9 +60,7 @@ const CreateLedgerReport = ({ fields }) => {
                           </div>
                         ))}
                       </div>
-                    )}
-
-                    {item?.name === "DateRange" && (
+                    ) : item?.name === "DateRange" ? (
                       <div className="row">
                         {item?.options?.map((field) => (
                           <div key={index} className="col-md-6">
@@ -85,6 +74,16 @@ const CreateLedgerReport = ({ fields }) => {
                             />
                           </div>
                         ))}
+                      </div>
+                    ) : (
+                      <div key={index}>
+                        <CommonInputFields
+                          errors={errors}
+                          control={control}
+                          type={item?.type}
+                          name={item.name}
+                          {...item}
+                        />
                       </div>
                     )}
                   </fieldset>
@@ -94,18 +93,16 @@ const CreateLedgerReport = ({ fields }) => {
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
               <Button type="submit" variant="primary" className="mt-2">
-                submit
+                preview
               </Button>
-              <button type="button" className="btn btn-success mt-2">
-                Print
-              </button>
-              {/* <button type="button" className="btn btn-danger mt-2">
-                      preview
-                    </button> */}
-              <button type="button" className="btn btn-danger mt-2">
-                Export
-              </button>
-              <button type="button" className="btn btn-danger mt-2">
+
+              <button
+                type="button"
+                className="btn btn-danger mt-2"
+                onClick={() => {
+                  reset();
+                }}
+              >
                 Reset
               </button>
             </div>
