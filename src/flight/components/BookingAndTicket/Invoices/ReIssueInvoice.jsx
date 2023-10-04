@@ -111,7 +111,9 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
         <tbody>
           <tr>
             <td>Previous Ticket Price</td>
-            <td className="text-center">Booking ID - FST3323</td>
+            <td className="text-center">
+              Booking ID <br /> {reIssueInvoice?.bookingCode}
+            </td>
             <td className="text-center">
               {reIssueInvoice?.basePurchasePrice?.toLocaleString("en-IN") ?? 0}
             </td>
