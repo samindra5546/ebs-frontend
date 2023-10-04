@@ -1,9 +1,9 @@
-import { yupResolver } from '@hookform/resolvers/yup'
-import React from 'react'
-import { Button, Col, Row } from 'react-bootstrap'
-import { useForm } from 'react-hook-form'
-import LedgerReportSchema from '../centralconfiguration/validation/ledgerreport-validation-schema'
-import CommonInputFields from '../common/CommonInputFields'
+import { yupResolver } from "@hookform/resolvers/yup";
+import React from "react";
+import { Button, Col, Row } from "react-bootstrap";
+import { useForm } from "react-hook-form";
+import LedgerReportSchema from "../centralconfiguration/validation/ledgerreport-validation-schema";
+import CommonInputFields from "../common/CommonInputFields";
 
 const CreateLedgerReport = ({ fields }) => {
   const {
@@ -17,11 +17,12 @@ const CreateLedgerReport = ({ fields }) => {
     formState: { errors },
   } = useForm({
     resolver: yupResolver(LedgerReportSchema),
-  })
+  });
 
+  console.log(errors, "errors");
   const _handleSubmit = (data) => {
-    console.log(data, 'datas')
-  }
+    console.log(data, "datas");
+  };
   return (
     <div>
       <div className="card-body">
@@ -32,7 +33,7 @@ const CreateLedgerReport = ({ fields }) => {
                 <Col
                   key={index}
                   sm={
-                    item?.name === 'GlDetails' || item?.name === 'DateRange'
+                    item?.name === "GlDetails" || item?.name === "DateRange"
                       ? 12
                       : 6
                   }
@@ -40,7 +41,7 @@ const CreateLedgerReport = ({ fields }) => {
                   <fieldset
                     key={item?.index}
                     className="border rounded"
-                    style={{ marginBottom: '2%', paddingLeft: '2%' }}
+                    style={{ marginBottom: "2%", paddingLeft: "2%" }}
                   >
                     <legend className="float-none w-auto">{item?.title}</legend>
 
@@ -53,7 +54,7 @@ const CreateLedgerReport = ({ fields }) => {
                         {...item}
                       />
                     </div>
-                    {item?.name === 'GlDetails' && (
+                    {item?.name === "GlDetails" && (
                       <div className="row">
                         {item?.options?.map((field) => (
                           <div key={index} className="col-md-6">
@@ -70,7 +71,7 @@ const CreateLedgerReport = ({ fields }) => {
                       </div>
                     )}
 
-                    {item?.name === 'DateRange' && (
+                    {item?.name === "DateRange" && (
                       <div className="row">
                         {item?.options?.map((field) => (
                           <div key={index} className="col-md-6">
@@ -112,7 +113,7 @@ const CreateLedgerReport = ({ fields }) => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default CreateLedgerReport
+export default CreateLedgerReport;

@@ -20,7 +20,6 @@ tfoot th {
   font-weight: normal;
 }
 
-
 /* index.css */
 /* index.css */
 .custom-tooltip-top {
@@ -57,4 +56,8 @@ tfoot th {
   border-right: 5px solid transparent;
   border-top: 5px solid #9568ff;
   /* Change 'border-bottom' to 'border-top' */
+}
+
+.react-datepicker-wrapper {
+  width: 100%;
 }

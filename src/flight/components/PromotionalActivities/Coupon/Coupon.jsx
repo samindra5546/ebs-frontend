@@ -102,7 +102,7 @@ const Coupon = () => {
         "isLarger",
         "Valid To must be larger than Valid From",
         (value, testContext) => {
-          if (testContext.parent.validFrom > value) {
+          if (testContext.parent.validFrom >= value) {
             return false;
           } else {
             return true;
@@ -227,7 +227,7 @@ const Coupon = () => {
     setValue("id", data?.id);
     setValue("code", data.code);
     setValue("discountType", `${data.discountType}`);
-    setValue("discountValue", parseInt(data.discountValue));
+    setValue("discountValue", parseFloat(data.discountValue));
     setValue("isActive", data.isActive);
     setValue("defaultPaymentMethodId", `${data.defaultPaymentMethodId}`);
     // setValue("isApplyWithSpecialCoupon", data.isApplyWithSpecialCoupon);
@@ -339,7 +339,8 @@ const Coupon = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="text"
+                            type="number"
+                            step="any"
                             className="form-control"
                             id="val-discountValue"
                             name="discountValue"
@@ -462,7 +463,6 @@ const Coupon = () => {
                             id="val-validTo"
                             type="datetime-local"
                             min={validFrom}
-                            // defaultValue={new Date().toISOString().slice(0, 16)}
                             className="form-control"
                             {...register("validTo")}
                           />

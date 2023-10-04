@@ -13,6 +13,7 @@ import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import useFlightDelete from "../../../hooks/useFlightDelete";
 
 const PaymentMethodCardInformationTable = ({
   data,
@@ -25,20 +26,15 @@ const PaymentMethodCardInformationTable = ({
   const [paymentMethodCardInfoId, setPaymentMethodCardInfoId] = useState("");
 
   // PaymentMethodCardInformation Delete mutation
-  const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
-    () =>
-      flightAPI.delete(
-        `/api/PaymentMethodCardInformation/Delete/${paymentMethodCardInfoId}`,
-      ),
-    {
-      onSuccess: () => {
-        Swal.fire("Deleted!", "Entry has been deleted.", "success");
-        refetch();
-        setPaymentMethodCardInfoId("");
-      },
-      onError: handleOnErrorValidationMessage,
+  const { mutate: deleteMutate, isLoading: deleteLoading } = useFlightDelete({
+    endpoint: "/api/PaymentMethodCardInformation/Delete",
+    onSuccess: () => {
+      Swal.fire("Deleted!", "Entry has been deleted.", "success");
+      refetch();
+      setPaymentMethodCardInfoId("");
     },
-  );
+    onError: handleOnErrorValidationMessage,
+  });
   // PaymentMethodCardInformation default mutation
   const { mutate: defaultMutate } = useMutation(
     () =>
@@ -60,7 +56,7 @@ const PaymentMethodCardInformationTable = ({
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setPaymentMethodCardInfoId(id);
-          deleteMutate();
+          deleteMutate(id);
         }
       });
     }
@@ -160,9 +156,7 @@ const PaymentMethodCardInformationTable = ({
                         >
                           <i className="fas fa-pencil-alt"></i>
                         </button>
-                        {Boolean(
-                          deleteLoading && paymentMethodCardInfoId === id,
-                        ) ? (
+                        {deleteLoading && paymentMethodCardInfoId === id ? (
                           <Loader deleteLoading />
                         ) : (
                           <button
