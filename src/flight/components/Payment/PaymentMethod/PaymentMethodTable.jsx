@@ -10,7 +10,6 @@ import Swal from "sweetalert2";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import PaymentMethodDraggableItem from "./PaymentMethodDraggableItem";
 import useFlightDelete from "../../../hooks/useFlightDelete";
@@ -37,7 +36,6 @@ const PaymentMethodTable = ({
       setPaymentMethodId("");
       setPaymentMethodIdfromParent("");
     },
-    onError: handleOnErrorValidationMessage,
   });
   const paymentMethodDeleteHandler = (id) => {
     if (id) {
