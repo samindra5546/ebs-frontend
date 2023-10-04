@@ -46,8 +46,14 @@ const CashFlowStatement = lazy(() =>
 const TransactionReport = lazy(() =>
   import("./pages/reports/TransactionReport"),
 );
-const LedgerReport = lazy(() =>
-  import("./pages/reports/LedgerReport"),
+const LedgerReport = lazy(() => import("./pages/reports/LedgerReport"));
+
+const TrailBalanceReport = lazy(() =>
+  import("./pages/reports/TrailBalanceReport"),
+);
+
+const TrailBalancePreview = lazy(() =>
+  import("./components/reports/trailBalancePreview"),
 );
 
 //#endregion
@@ -121,6 +127,15 @@ const AccountingRoutes = [
   {
     path: "ledger-report",
     element: <LedgerReport />,
+  },
+  {
+    path: "trailbalance-reports",
+    element: <TrailBalanceReport />,
+  },
+
+  {
+    path: "trailBalancePreciew",
+    element: <TrailBalancePreview />,
   },
 ];
 
