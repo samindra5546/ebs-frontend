@@ -28,11 +28,19 @@ const TrailBalancePreview = () => {
             </td>
             <td className="p-2">{item.accountName}</td>
             <td className="p-2 text-end">
-              {item.parentAccountBalance > 0 ? item.parentAccountBalance : 0}
+              {item?.parentAccountBalance > 0
+                ? item.parentAccountBalance?.toLocaleString("en-US", {
+                    style: "currency",
+                    currency: "BDT",
+                  })
+                : 0}
             </td>
             <td className="p-2 text-end">
               {item.parentAccountBalance < 0
-                ? Math.abs(item.parentAccountBalance)
+                ? Math.abs(item.parentAccountBalance)?.toLocaleString("en-US", {
+                    style: "currency",
+                    currency: "BDT",
+                  })
                 : 0}
             </td>
           </tr>
