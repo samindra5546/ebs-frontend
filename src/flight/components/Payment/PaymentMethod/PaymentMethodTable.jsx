@@ -13,6 +13,7 @@ import { deleteConfirmation } from "../../../helpers/swalConfirmations";
 import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import PaymentMethodDraggableItem from "./PaymentMethodDraggableItem";
+import useFlightDelete from "../../../hooks/useFlightDelete";
 
 const PaymentMethodTable = ({
   allPaymentMethods,
@@ -26,27 +27,24 @@ const PaymentMethodTable = ({
   const [paymentMethodId, setPaymentMethodId] = useState("");
 
   // organization Delete mutation
-  const { mutate: paymentMethodDeleteMutate } = useMutation(
-    () => flightAPI.delete(`/api/PaymentMethod/Delete/${paymentMethodId}`),
-
-    {
-      enabled: !!paymentMethodId,
-      onSuccess: (response) => {
-        Swal.fire("Deleted!", `${response.data.message}`, "success");
-        refetch();
-        reset();
-        setPaymentMethodId("");
-        setPaymentMethodIdfromParent("");
-      },
-      onError: handleOnErrorValidationMessage,
+  const { mutate: paymentMethodDeleteMutate } = useFlightDelete({
+    endpoint: "/api/PaymentMethod/Delete",
+    enabled: !!paymentMethodId,
+    onSuccess: (response) => {
+      Swal.fire("Deleted!", `${response.data.message}`, "success");
+      refetch();
+      reset();
+      setPaymentMethodId("");
+      setPaymentMethodIdfromParent("");
     },
-  );
+    onError: handleOnErrorValidationMessage,
+  });
   const paymentMethodDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setPaymentMethodId(id);
-          paymentMethodDeleteMutate();
+          paymentMethodDeleteMutate(id);
         }
       });
     }

@@ -1,14 +1,14 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import PaymentMethodCardInformationTable from "./PaymentMethodCardInformationTable";
+import useFlightUpdate from "../../../hooks/useFlightUpdate";
+import useFlightCreate from "../../../hooks/useFlightCreate";
 
 const PaymentMethodCardInformation = () => {
   const inputFormRef = useRef(null);
@@ -43,36 +43,26 @@ const PaymentMethodCardInformation = () => {
   const {
     mutate: paymentMethodCardInfoMutate,
     isLoading: paymentMethodCardInfoCreateLoading,
-  } = useMutation(
-    (payload) =>
-      mutationToaster(
-        flightAPI.post("/api/PaymentMethodCardInformation/Add", payload),
-      ),
-    {
-      onSuccess: () => {
-        refetch();
-        reset();
-      },
+  } = useFlightCreate({
+    endpoint: "/api/PaymentMethodCardInformation/Add",
+    onSuccess: () => {
+      refetch();
+      reset();
     },
-  );
+  });
 
   // Update Mutation
   const {
     mutate: updatePaymentMethodCardInfoMutation,
     isLoading: updatePaymentMethodCardInfoLoading,
-  } = useMutation(
-    (payload) =>
-      mutationToaster(
-        flightAPI.put("/api/PaymentMethodCardInformation/Update", payload),
-      ),
-    {
-      onSuccess: () => {
-        setPaymentMethodCardInfoUpdate(null);
-        refetch();
-        reset();
-      },
+  } = useFlightUpdate({
+    endpoint: "/api/PaymentMethodCardInformation/Update",
+    onSuccess: () => {
+      setPaymentMethodCardInfoUpdate(null);
+      refetch();
+      reset();
     },
-  );
+  });
 
   // payment method card info validation schema
   //paymentMethodType
@@ -156,8 +146,8 @@ const PaymentMethodCardInformation = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {!!paymentMethodCardInfoUpdate?.id ? "Update" : "Create"}{" "}
-                Payment Bank info
+                {paymentMethodCardInfoUpdate?.id ? "Update" : "Create"} Payment
+                Bank info
               </h4>
             </div>
             <div className="card-body">

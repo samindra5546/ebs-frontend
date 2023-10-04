@@ -1,14 +1,14 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import flightAPI from "../../helpers/flightAPI";
-import mutationToaster from "../../helpers/mutationToaster";
 import useUrlPagination from "../../hooks/useUrlPagination";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
 import CurrenyConversionTable from "./CurrenyConversionTable";
+import useFlightCreate from "../../hooks/useFlightCreate";
+import useFlightUpdate from "../../hooks/useFlightUpdate";
 
 const CurrencyConversion = () => {
   const inputFormRef = useRef(null);
@@ -68,32 +68,26 @@ const CurrencyConversion = () => {
 
   // currency conversion create mutation
   const { mutate: currencyConvAddMutate, isLoading: currencyConvLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.post("/api/CurrencyConversion/Add", payload)),
-      {
-        onSuccess: () => {
-          reset();
-          refetch();
-        },
+    useFlightCreate({
+      endpoint: "/api/CurrencyConversion/Add",
+      onSuccess: () => {
+        reset();
+        refetch();
       },
-    );
+    });
 
   // currency conversion update mutation
   const {
     mutate: currencyConversionUpdateMutate,
     isLoading: currencyConversionUpdateLoading,
-  } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.put("/api/CurrencyConversion/Update", payload)),
-    {
-      onSuccess: () => {
-        setSingleCurrencyCon({});
-        refetch();
-        reset();
-      },
+  } = useFlightUpdate({
+    endpoint: "/api/CurrencyConversion/Update",
+    onSuccess: () => {
+      setSingleCurrencyCon({});
+      refetch();
+      reset();
     },
-  );
+  });
 
   // currency conversion submit form
   const {

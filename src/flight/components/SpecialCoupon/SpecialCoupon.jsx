@@ -94,7 +94,7 @@ const SpecialCoupon = () => {
           "isLarger",
           "Valid To must be larger than Valid From",
           (value, testContext) => {
-            if (testContext.parent.validFrom > value) {
+            if (testContext.parent.validFrom >= value) {
               return false;
             } else {
               return true;
@@ -190,7 +190,7 @@ const SpecialCoupon = () => {
     new Date().toLocaleString([], { timeZone: "Asia/Dhaka" }),
   ).format("YYYY-MM-DDTHH:mm");
 
-  const validFromDateTime = watch("validFrom");
+  const validFrom = watch("validFrom");
 
   return (
     <Fragment>
@@ -305,7 +305,15 @@ const SpecialCoupon = () => {
                           <input
                             id="val-validFrom"
                             type="datetime-local"
-                            min={nowDateTime}
+                            min={
+                              !singleSpecialCoupon?.id
+                                ? moment(
+                                    new Date().toLocaleString([], {
+                                      timeZone: "Asia/Dhaka",
+                                    }),
+                                  ).format("YYYY-MM-DDTHH:mm")
+                                : singleSpecialCoupon?.validFrom
+                            }
                             className="form-control"
                             {...register("validFrom")}
                           />
@@ -329,13 +337,10 @@ const SpecialCoupon = () => {
                             id="val-validTo"
                             type="datetime-local"
                             className="form-control"
-                            min={
-                              validFromDateTime
-                                ? validFromDateTime
-                                : nowDateTime
-                            }
+                            min={validFrom}
                             {...register("validTo")}
                           />
+
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.validTo?.message}
