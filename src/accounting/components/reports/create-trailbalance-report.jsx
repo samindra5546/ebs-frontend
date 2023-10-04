@@ -16,25 +16,15 @@ const CreateTrailbalanceReport = ({ fields }) => {
     formState: { errors },
   } = useForm({
     resolver: yupResolver(TrailBalanceReportSchema),
-
     defaultValues: {
-      dateFilter: 0,
-      accType: 0,
-      reportType: 1,
+      dateFilter: "vd",
+      accType: "",
+      reportType: "summary",
       isIgnoreZero: true,
-      // fromDate: new Date(),
-      // toDate: new Date(),
     },
   });
   const _handleSubmit = (data) => {
     const searchParams = new URLSearchParams(data);
-    console.log(data, "datas");
-    // window.open(
-    //   `/trailBalancePreciew`,
-
-    //   "_blank",
-    // );
-
     window.open(`/trailBalancePreciew?${searchParams.toString()}`, "_blank");
   };
   const getSelectedValue = (obj) => {
