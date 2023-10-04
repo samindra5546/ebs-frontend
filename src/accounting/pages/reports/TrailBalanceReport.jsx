@@ -1,5 +1,6 @@
-import React from 'react'
-import CreateTrailbalanceReport from '../../components/reports/create-trailbalance-report'
+import React from "react";
+import { API } from "../../api/endpoints";
+import CreateTrailbalanceReport from "../../components/reports/create-trailbalance-report";
 
 const TrailBalanceReport = () => {
   return (
@@ -13,137 +14,133 @@ const TrailBalanceReport = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
 const fields = [
   {
     id: 1,
-    type: 'radioGroup',
-    name: 'accType',
-    title: 'Account Type Details',
-    dataLabel: 'label',
-    dataValue: 'value',
+    type: "radioGroup",
+    name: "accType",
+    title: "Account Type Details",
+    dataLabel: "label",
+    dataValue: "value",
     options: [
       {
-        value: 1,
-        label: 'Parent Gl',
+        value: "p",
+        label: "Parent Gl",
       },
       {
-        value: 2,
-        label: 'Subsiriary Gl',
+        value: "c",
+        label: "Subsiriary Gl",
       },
       {
-        value: 0,
-        label: 'Both',
+        value: "",
+        label: "Both",
       },
-      
     ],
   },
 
   {
     id: 2,
-    type: 'radioGroup',
-    name: 'dateFilter',
-    title: 'Date Filter',
-    dataLabel: 'label',
-    dataValue: 'value',
+    type: "radioGroup",
+    name: "dateFilter",
+    title: "Date Filter",
+    dataLabel: "label",
+    dataValue: "value",
     options: [
       {
-        value: 1,
-        label: 'value Date',
+        value: "vd",
+        label: "value Date",
       },
       {
-        value: 2,
-        label: 'Transaction Date',
-      },
-      {
-        value: 0,
-        label: 'Both',
+        value: "td",
+        label: "Transaction Date",
       },
     ],
   },
 
   {
     id: 3,
-    type: 'radioGroup',
-    name: 'reportType',
-    title: 'Report Type',
-    dataLabel: 'label',
-    dataValue: 'value',
+    type: "radioGroup",
+    name: "reportType",
+    title: "Report Type",
+    dataLabel: "label",
+    dataValue: "value",
     options: [
       {
-        value: 1,
-        label: 'Trail Balance Summary',
+        value: "summary",
+        label: "Trail Balance Summary",
       },
       {
-        value: 2,
-        label: 'Trail Balance Details',
+        value: "details",
+        label: "Trail Balance Details",
       },
     ],
   },
 
-
-
   {
     id: 4,
-    name: 'Others',
-    title: 'Others',
+    name: "Others",
+    title: "Others",
     options: [
       {
-        type: 'checkbox',
-        name: 'isIgnoreZero',
-        text:'Ignore Zero Balance',
-
+        type: "checkbox",
+        name: "isIgnoreZero",
+        text: "Ignore Zero Balance",
       },
       {
-        type: 'checkbox',
-        name: 'isIgnoreYear',
-        text:'Ignore Year Closing',
+        type: "checkbox",
+        name: "isIgnoreYear",
+        text: "Ignore Year Closing",
       },
     ],
   },
   {
     id: 5,
-    name: 'BranchSelection',
-    title: 'Branch Selection',
+    name: "BranchSelection",
+    title: "Branch Selection",
     options: [
       {
-        label: 'Branch Code',
-        name: 'BranchCode',
-        type: 'text',
-        placeholder: 'Enter Branch Code',
-        required: true,
+        label: "Branch Code",
+        name: "BranchCode",
+        type: "dropdown",
+        asyncOptionsUrl: API.Branchdropdownyear,
+        placeholder: "Enter Branch Code",
+        dataLabel: "code",
+        dataValue: "id",
+        // required: true,
       },
       {
-        label: 'Branch Name',
-        name: 'BranchName',
-        type: 'text',
-        placeholder: 'Enter Branch Name',
+        label: "Branch Name",
+        name: "BranchName",
+        type: "labelText",
+        disabled: true,
       },
     ],
   },
 
   {
     id: 6,
-    name: 'DateRange',
-    title: 'Date Range',
+    name: "DateRange",
+    title: "Date Range",
     options: [
       {
-        label: 'From Date',
-        name: 'From',
-        type: 'date',
-        placeholder: 'Select From Date',
-        // required: true,
+        label: "From Date",
+        name: "fromDate",
+        type: "date",
+        placeholder: "Select From Date",
+        required: true,
       },
       {
-        label: 'To Date',
-        name: 'To',
-        type: 'date',
-        placeholder: 'Select To Date',
+        label: "To Date",
+        name: "toDate",
+        type: "date",
+        placeholder: "Select To Date",
+        required: true,
       },
     ],
   },
-]
+];
 
-export default TrailBalanceReport
+export default TrailBalanceReport;

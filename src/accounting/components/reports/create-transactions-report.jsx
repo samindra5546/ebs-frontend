@@ -1,9 +1,9 @@
-import { yupResolver } from '@hookform/resolvers/yup'
-import React from 'react'
-import { Button, Col, Row } from 'react-bootstrap'
-import { useForm } from 'react-hook-form'
-import TransactionReportSchema from '../centralconfiguration/validation/transactionreport-validation-schema'
-import CommonInputFields from '../common/CommonInputFields'
+import { yupResolver } from "@hookform/resolvers/yup";
+import React from "react";
+import { Button, Col, Row } from "react-bootstrap";
+import { useForm } from "react-hook-form";
+import TransactionReportSchema from "../centralconfiguration/validation/transactionreport-validation-schema";
+import CommonInputFields from "../common/CommonInputFields";
 
 const CreateTransactionReport = ({ fields }) => {
   const {
@@ -17,11 +17,11 @@ const CreateTransactionReport = ({ fields }) => {
     formState: { errors },
   } = useForm({
     resolver: yupResolver(TransactionReportSchema),
-  })
+  });
 
   const _handleSubmit = (data) => {
-    console.log(data, 'datas')
-  }
+    console.log(data, "datas");
+  };
   return (
     <div>
       <div className="card-body">
@@ -32,7 +32,7 @@ const CreateTransactionReport = ({ fields }) => {
                 <Col
                   key={index}
                   sm={
-                    item?.name === 'TXNBase' || item?.name === 'DateFilter'
+                    item?.name === "TXNBase" || item?.name === "DateFilter"
                       ? 12
                       : 6
                   }
@@ -40,20 +40,11 @@ const CreateTransactionReport = ({ fields }) => {
                   <fieldset
                     key={item?.index}
                     className="border rounded"
-                    style={{ marginBottom: '2%', paddingLeft: '2%' }}
+                    style={{ marginBottom: "2%", paddingLeft: "2%" }}
                   >
                     <legend className="float-none w-auto">{item?.title}</legend>
 
-                    <div key={index}>
-                      <CommonInputFields
-                        errors={errors}
-                        control={control}
-                        type={item?.type}
-                        name={item.name}
-                        {...item}
-                      />
-                    </div>
-                    {item?.name === 'TXNBase' && (
+                    {item?.name === "TXNBase" ? (
                       <div className="row">
                         {item?.options?.map((field) => (
                           <div key={index} className="col-md-4">
@@ -68,9 +59,7 @@ const CreateTransactionReport = ({ fields }) => {
                           </div>
                         ))}
                       </div>
-                    )}
-
-                    {item?.name === 'DateFilter' && (
+                    ) : item?.name === "DateFilter" ? (
                       <div className="row">
                         <div className="d-flex justify-content-center gap-5 items-center mb-1">
                           {item?.radiogroup && (
@@ -99,6 +88,16 @@ const CreateTransactionReport = ({ fields }) => {
                           </div>
                         ))}
                       </div>
+                    ) : (
+                      <div key={index}>
+                        <CommonInputFields
+                          errors={errors}
+                          control={control}
+                          type={item?.type}
+                          name={item.name}
+                          {...item}
+                        />
+                      </div>
                     )}
                   </fieldset>
                 </Col>
@@ -107,18 +106,16 @@ const CreateTransactionReport = ({ fields }) => {
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
               <Button type="submit" variant="primary" className="mt-2">
-                submit
+                preview
               </Button>
-              <button type="button" className="btn btn-success mt-2">
-                Print
-              </button>
-              {/* <button type="button" className="btn btn-danger mt-2">
-                      preview
-                    </button> */}
-              <button type="button" className="btn btn-danger mt-2">
-                Export
-              </button>
-              <button type="button" className="btn btn-danger mt-2">
+
+              <button
+                type="button"
+                className="btn btn-danger mt-2"
+                onClick={() => {
+                  reset();
+                }}
+              >
                 Reset
               </button>
             </div>
@@ -126,7 +123,7 @@ const CreateTransactionReport = ({ fields }) => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default CreateTransactionReport
+export default CreateTransactionReport;

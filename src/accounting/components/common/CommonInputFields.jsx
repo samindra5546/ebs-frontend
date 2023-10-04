@@ -192,7 +192,13 @@ export const CustomCheckbox = ({ name, control, text, ...props }) => {
       name={name}
       control={control}
       render={({ field: { value, ...rest } }) => (
-        <Form.Check className="fw-none" label={text} checked={value} {...props} {...rest} />
+        <Form.Check
+          className="fw-none"
+          label={text}
+          checked={value}
+          {...props}
+          {...rest}
+        />
       )}
     />
   );
@@ -220,14 +226,15 @@ const CustomRadioGroup = ({
             name={name}
             control={control}
             render={({ field }) => {
-            return(
-              <input
-                type="radio"
-                {...field}
-                value={option?.value}
-                checked={field.value == option.value}
-              />
-            )}}
+              return (
+                <input
+                  type="radio"
+                  {...field}
+                  value={option?.value}
+                  checked={field.value == option.value}
+                />
+              );
+            }}
           />
           <span> {option.label}</span>
         </label>
@@ -314,17 +321,19 @@ export const CustomDate = ({ name, control, placeholder, ...props }) => {
     <Controller
       name={name}
       control={control}
-      render={({ field: { value, onChange, ...rest } }) => (
+      render={({ field: { ref, value, onChange, ...rest } }) => (
+        // <div ref={ref}>
         <ReactDatePicker
           autoComplete="off"
-          selected={value && new Date(value)}
+          selected={value ? new Date(value) : null}
           {...rest}
           {...props}
           onChange={(value) => onChange(formatDate(value))}
           dateFormat={"yyyy-MM-dd"}
           placeholderText={placeholder}
-          className="form-control input-datepicker cursor-pointer"
+          className="form-control input-datepicker cursor-pointer "
         />
+        // </div>
       )}
     />
   );
