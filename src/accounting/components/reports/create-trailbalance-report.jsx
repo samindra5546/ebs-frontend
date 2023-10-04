@@ -60,15 +60,6 @@ const CreateTrailbalanceReport = ({ fields }) => {
                   style={{ marginBottom: "2%", paddingLeft: "2%" }}
                 >
                   <legend className="float-none w-auto">{item?.title}</legend>
-                  <div key={index}>
-                    <CommonInputFields
-                      errors={errors}
-                      control={control}
-                      type={item?.type}
-                      name={item.name}
-                      {...item}
-                    />
-                  </div>
 
                   {item?.name === "BranchSelection" ? (
                     // Render content for 'BranchSelection'
@@ -117,7 +108,15 @@ const CreateTrailbalanceReport = ({ fields }) => {
                       ))}
                     </div>
                   ) : (
-                    ""
+                    <div key={index}>
+                      <CommonInputFields
+                        errors={errors}
+                        control={control}
+                        type={item?.type}
+                        name={item.name}
+                        {...item}
+                      />
+                    </div>
                   )}
                 </fieldset>
               </Col>
