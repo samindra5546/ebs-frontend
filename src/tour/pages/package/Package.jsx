@@ -262,7 +262,7 @@ const Package = () => {
       );
 
       countStep = (
-        <div className="d-flex gap-3 text-center offset-md-4">
+        <div className="d-flex gap-3">
           <div>
             <span
               style={{
@@ -340,7 +340,7 @@ const Package = () => {
       );
 
       countStep = (
-        <div className="d-flex gap-3 text-center offset-md-4">
+        <div className="d-flex gap-3">
           <div>
             <span
               style={{
@@ -419,7 +419,7 @@ const Package = () => {
         </div>
       );
       countStep = (
-        <div className="d-flex gap-3 text-center offset-md-4">
+        <div className="d-flex gap-3">
           <div>
             <span
               style={{
@@ -500,7 +500,7 @@ const Package = () => {
         </div>
       );
       countStep = (
-        <div className="d-flex gap-3 text-center offset-md-4">
+        <div className="d-flex gap-3">
           <div>
             <span
               style={{
@@ -586,7 +586,7 @@ const Package = () => {
       <div ref={inputFormRef} />
       <PageTitle activeMenu="Package" motherMenu="Tour" pageContent="Package" />
 
-      <div className="row">
+      {/* <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
@@ -601,7 +601,16 @@ const Package = () => {
             </div>
           </div>
         </div>
+      </div> */}
+
+      <div className="d-flex justify-content-between">
+        <div>
+          <h2>Package Creation</h2>
+        </div>
+        <div>{countStep}</div>
       </div>
+
+      <div>{jsxStep}</div>
     </Fragment>
   );
 };

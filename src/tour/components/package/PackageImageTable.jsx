@@ -36,9 +36,8 @@ function PackageImageTable({
 
   return (
     <div>
-      <div className="card-header">
-        <h4 className="card-title">Add Images</h4>
-      </div>
+      <h3>Package Image Upload</h3>
+      <hr />
       <Table responsive className="form-table">
         <thead>
           <tr>

@@ -5,6 +5,7 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import axios from "axios";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import tourBackEnd from "../../tour-api/tourAxiosInstance";
 
 const StepFour = ({
   nextStep,
@@ -173,7 +174,7 @@ const StepFour = ({
       "inclusion": "string",
       "exclusion": "string",
       "brochurePath": "string",
-      "refundPolicyId": 2,
+      "refundPolicyId": 1,
       "otherPolicy": "string",
       "adultMin": 0,
       "adultMax": 0,
@@ -190,8 +191,31 @@ const StepFour = ({
       "cityId": 1
     }`;
 
-    axios
-      .post("http://192.168.168.60:8089/api/v1/tourPackages", obj)
+    function convertJsonToFormData(jsonObj) {
+      let formDataTest = new FormData();
+
+      for (let key in jsonObj) {
+        if (jsonObj.hasOwnProperty(key)) {
+          formDataTest.append(key, jsonObj[key]);
+        }
+      }
+
+      formDataTest.append("files", JSON.stringify(["logo_img"]));
+
+      for (var [key, value] of formDataTest.entries()) {
+        console.log(key, value);
+      }
+
+      return formDataTest;
+    }
+
+    // const formDataHello = convertJsonToFormData(obj);
+    const formDataHello = convertJsonToFormData(JSON.parse(str));
+
+    console.log("formDataHello---------", formDataHello);
+
+    tourBackEnd
+      .post("http://192.168.168.60:8089/api/v1/tourPackages", formDataHello)
       .then(function (response) {
         console.log(response);
       })
@@ -199,7 +223,7 @@ const StepFour = ({
         console.log(error);
       });
 
-    nextStep();
+    // nextStep();
   };
 
   const {
