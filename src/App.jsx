@@ -522,24 +522,12 @@ const MainApp = () => {
               element: <PendingManualRefund />,
             },
             {
-<<<<<<< HEAD
               path: "package",
               element: <Package />,
             },
             {
               path: "child-policy",
               element: <ChildPolicy />,
-=======
-
-              path: "package",
-              element: <Package />,
-              },
-             {
-
-              path: "child-policy",
-              element: <ChildPolicy />,
-
->>>>>>> 7533ef531ca7c500d4854697d05c324daf8763d6
             },
 
             // tour package imorts

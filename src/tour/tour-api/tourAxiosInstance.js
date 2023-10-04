@@ -1,17 +1,11 @@
 import axios from "axios";
 import { BASE_URL } from "../../helper/API";
 import { TOUR_BASE_URL } from "./tourApi";
-<<<<<<< HEAD
 import {
   getAccessToken,
   getRefreshToken,
   setAccessToken,
 } from "../../helper/localStorage";
-=======
-import { getAccessToken, getRefreshToken, setAccessToken } from "../../helper/localStorage";
-
-
->>>>>>> 7533ef531ca7c500d4854697d05c324daf8763d6
 
 const globalAxiosInstance = axios.create({ baseURL: BASE_URL });
 export const basicAxiosInstance = axios.create({ baseURL: BASE_URL });
