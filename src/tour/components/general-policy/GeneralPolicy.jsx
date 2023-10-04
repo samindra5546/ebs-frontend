@@ -13,14 +13,14 @@ import { toast } from "react-toastify";
 import GeneralPolicyTable from "./GeneralPolicyTable";
 
 const GeneralPolicy = () => {
-  // taking form data
-  const [formData, setFormData] = useState([]);
-  const staticTableData = {};
-  const inputFormRef = useRef(null);
+  const [editingDisabled, setEditing] = useState(true);
+  const [submittingDisabled, setSubmiting] = useState(true);
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
   const [generalPolicyId, setGeneralPolicyId] = useState();
-  const [singleGpolicy, setSingleGPolicy] = useState({});
+
+  const [isEditable, setIsEditable] = useState(false);
+
   const cpSchema = yup
     .object({
       defaultMarkup: yup
@@ -29,7 +29,6 @@ const GeneralPolicy = () => {
         .typeError("Must be a number")
         .min(0, " percentage cannot be negative")
         .max(100, " percentage cannot exceed 100%"),
-      isActive: yup.boolean(),
     })
     .required();
 
@@ -49,8 +48,8 @@ const GeneralPolicy = () => {
   const setFormValues = (data) => {
     clearErrors();
     setValue("percentageDetails", data.percentageDetails);
-    setValue("isActive", data.isActive);
-    setFocus("fieldName");
+
+    setFocus("defaultMarkup");
   };
 
   //get all general policies
@@ -89,25 +88,22 @@ const GeneralPolicy = () => {
 
   const onSubmit = (data) => {
     console.log(data);
+    setIsEditable((state) => !state);
     // reset();
     if (generalPolicyId) {
-      gpUpdateMutate({id:generalPolicyId,...data});
-    } else {
-      gpAddMutate({
-        ...data,
-      });
+      gpUpdateMutate({ id: generalPolicyId, ...data });
+      // } else {
+      //   gpAddMutate({
+      //     ...data,
+      //   });
     }
   };
 
-  const deleteRow = (row) => {
-    const newData = [...formData];
-    newData.splice(row, 1);
-    setFormData(newData);
-  };
   const updateHandler = (item) => {
+    setEditing(false);
+    setSubmiting(false);
     setGeneralPolicyId(item?.id);
     setValue("defaultMarkup", item.defaultMarkup);
-    setValue("isActive", item?.isActive);
   };
 
   // console.log({ formData });
@@ -121,136 +117,84 @@ const GeneralPolicy = () => {
       />
 
       <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {generalPolicyId ? "Update" : "Add"} General Policy
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form
-                  className="form-valide"
-                  action="#"
-                  method="post"
-                  onSubmit={handleSubmit(onSubmit)}
-                >
-                  <div className="row">
-                    <div className="col-xl-12">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-2 col-form-label"
-                          htmlFor="percentageDescription"
-                        >
-                          Default markup percentage details
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-8">
-                          <input
-                            type="number"
-                            step="1"
-                            className="form-control"
-                            id="percentageDescription"
-                            placeholder="Enter Percentage Details"
-                            {...register("defaultMarkup")}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.defaultMarkup?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* <div className="form-group mb-4 row">
-                        <label
-                          className="col-lg-2 col-form-label"
-                          htmlFor="val-isActive"
-                        >
-                          Status
-                        </label>
-                        <div className="col-lg-6 mt-1">
-                          <div className="form-check form-switch">
+        {isEditable ? (
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">General Policy</h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    action="#"
+                    method="post"
+                    onSubmit={handleSubmit(onSubmit)}
+                  >
+                    <div className="row">
+                      <div className="col-xl-12">
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-2 col-form-label"
+                            htmlFor="percentageDescription"
+                          >
+                            Default markup percentage
+                            <span className="text-danger">&nbsp;*</span>
+                          </label>
+                          <div className="col-lg-8">
                             <input
-                              defaultChecked
-                              id="isActive"
-                              className="form-check-input"
-                              role="switch"
-                              type="checkbox"
-                              {...register("isActive")}
+                              type="number"
+                              step="1"
+                              className="form-control"
+                              id="defaultMarkup"
+                              disabled={editingDisabled}
+                              placeholder="Enter Percentage Details"
+                              {...register("defaultMarkup")}
                             />
-                            <label
-                              htmlFor="isActive"
-                              className="form-check-label"
-                            >
-                              Active
-                            </label>
+                            {errors && (
+                              <p className="text-danger m-0">
+                                {errors.defaultMarkup?.message}
+                              </p>
+                            )}
                           </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.isActive?.message}
-                            </p>
-                          )}
                         </div>
-                      </div> */}
-                    </div>
+                      </div>
 
-                    <div className="form-group mb-3 row gap-2">
-                      <div className="col-lg-8 ms-auto d-flex gap-1">
-                        {!generalPolicyId ? (
+                      <div className="form-group mb-3 row gap-2">
+                        <div className="col-lg-8 ms-auto d-flex gap-1">
                           <button
                             type="submit"
                             className="btn btn-primary"
-                            //  disabled={cpLoading}
+                            disabled={submittingDisabled}
                           >
-                            {/* {cpLoading ? `Saving...` : "Save"} */}
-                            Save
+                            submit
                           </button>
-                        ) : (
-                          <button
-                            type="submit"
-                            className="btn btn-primary"
-                            // disabled={cpUpdateLoading}
-                          >
-                            Update
-                            {/* {cpUpdateLoading ? "Updating..." : "Update"} */}
-                          </button>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            reset();
-                            setGeneralPolicyId("");
-                          }}
-                          className="btn btn-danger"
-                        >
-                          {generalPolicyId ? "Cancel" : "Reset"}
-                        </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </form>
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">General Policy List</h4>
-              <TableSearchBar />
-            </div>
-            <div className="card-body">
-              <GeneralPolicyTable
-                data={allGeneralPolicies}
-                updateHandler={updateHandler}
-                deleteRow={deleteRow}
-              />
+        ) : (
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-flex justify-content-between gap-2">
+                <h4 className="card-title">General Policy List</h4>
+              </div>
+              <div className="card-body">
+                <GeneralPolicyTable
+                  data={allGeneralPolicies}
+                  updateHandler={(v) => {
+                    setIsEditable((state) => !state);
+                    updateHandler(v);
+                  }}
+                />
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </Fragment>
   );
