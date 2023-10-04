@@ -22,7 +22,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     data: dataTourDirectionList,
   } = useQuery(["tour_direction_list"], async () => {
     const { data } = await tourBackEnd.get(
-      "http://192.168.168.60:8089/api/v1/tourPackages/tourDirections",
+      "http://192.168.168.169:8089/api/v1/tourPackages/tourDirections",
     );
     return data;
   });
@@ -35,7 +35,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     data: dataCountryList,
   } = useQuery(["country_list"], async () => {
     const { data } = await tourBackEnd.get(
-      "http://192.168.168.60:8089/api/v1/tourCountries",
+      "http://192.168.168.169:8089/api/v1/tourCountries",
     );
     return data;
   });
@@ -48,7 +48,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     data: dataPackageCategoryList,
   } = useQuery(["package_category_list"], async () => {
     const { data } = await tourBackEnd.get(
-      "http://192.168.168.60:8089/api/v1/packageCategories",
+      "http://192.168.168.169:8089/api/v1/packageCategories",
     );
     return data;
   });
@@ -61,7 +61,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     data: dataPackageTagList,
   } = useQuery(["package_tag_list"], async () => {
     const { data } = await tourBackEnd.get(
-      "http://192.168.168.60:8089/api/v1/packageTags?PageNumber=1&PageSize=500",
+      "http://192.168.168.169:8089/api/v1/packageTags?PageNumber=1&PageSize=500",
     );
     return data.content;
   });
@@ -85,7 +85,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     data: dataTourDayList,
   } = useQuery(["tour_days_list"], async () => {
     const { data } = await tourBackEnd.get(
-      "http://192.168.168.60:8089/api/v1/tourPackages/tourDays",
+      "http://192.168.168.169:8089/api/v1/tourPackages/tourDays",
     );
     return data;
   });
@@ -107,7 +107,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     data: dataSuitableForList,
   } = useQuery(["suitable_for_list"], async () => {
     const { data } = await tourBackEnd.get(
-      "http://192.168.168.60:8089/api/v1/tourPackages/suitableFor",
+      "http://192.168.168.169:8089/api/v1/tourPackages/suitableFor",
     );
     return data;
   });
@@ -120,7 +120,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     data: dataTravelModeList,
   } = useQuery(["travel_mode_list"], async () => {
     const { data } = await tourBackEnd.get(
-      "http://192.168.168.60:8089/api/v1/tourPackages/travelModes",
+      "http://192.168.168.169:8089/api/v1/tourPackages/travelModes",
     );
     return data;
   });
@@ -133,7 +133,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     data: dataPackageModeList,
   } = useQuery(["package_mode_list"], async () => {
     const { data } = await tourBackEnd.get(
-      "http://192.168.168.60:8089/api/v1/tourPackages/packageModes",
+      "http://192.168.168.169:8089/api/v1/tourPackages/packageModes",
     );
     return data;
   });
@@ -146,7 +146,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     data: dataSalesChannelList,
   } = useQuery(["sales_channel_list"], async () => {
     const { data } = await tourBackEnd.get(
-      "http://192.168.168.60:8089/api/v1/tourPackages/salesChannels",
+      "http://192.168.168.169:8089/api/v1/tourPackages/salesChannels",
     );
     return data;
   });
@@ -199,19 +199,6 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     defaultValues: { formData },
   });
 
-  const { mutate: orgAddMutate, isLoading: orgLoading } = useMutation(
-    (payload) =>
-      mutationToaster(
-        globalAxiosInstance.post("/api/Organization/Add", payload),
-      ),
-    {
-      onSuccess: () => {
-        reset();
-        refetch();
-      },
-    },
-  );
-
   const onSubmit = (data) => {
     setFormData({ ...formData, ...data, overview: overviewEditorData });
 
@@ -229,19 +216,50 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     setCountryId(event.target.value);
   };
 
-  useEffect(() => {
-    const getCities = async () => {
-      const resCities = await fetch(
-        `http://192.168.168.60:8089/api/v1/tourCities/${countryId}`,
+  // const {
+  //   isSuccess: isSuccessCityList,
+  //   isLoading: isLoadingCityList,
+  //   isError: isErrorCityList,
+  //   error: errorCityList,
+  //   data: dataCityList,
+  // } = useQuery(["city_list"], async () => {
+  //   const { data } = await tourBackEnd.get(
+  //     `http://192.168.168.169:8089/api/v1/tourCities/${countryId}`,
+  //   );
+  //   return data;
+  // });
+
+  // useEffect(() => {
+  //   const getCities = async () => {
+  //     const resCities = await fetch(
+  //       `http://192.168.168.169:8089/api/v1/tourCities/${countryId}`,
+  //     );
+  //     const resCt = await resCities.json();
+  //     console.log("resCt", resCt);
+  //     setCity(await resCt);
+  //   };
+  //   if (countryId) {
+  //     getCities();
+  //   }
+  // }, [countryId]);
+
+  const {
+    isSuccess: isSuccessCityList,
+    isLoading: isLoadingCityList,
+    isError: isErrorCityList,
+    error: errorCityList,
+    data: dataCityList,
+    refetch: refetchCityList,
+  } = useQuery(
+    ["city_list", countryId],
+    async () => {
+      const { data } = await tourBackEnd.get(
+        `http://192.168.168.169:8089/api/v1/tourCities/${countryId}`,
       );
-      const resCt = await resCities.json();
-      console.log("resCt", resCt);
-      setCity(await resCt);
-    };
-    if (countryId) {
-      getCities();
-    }
-  }, [countryId]);
+      return data;
+    },
+    { enabled: false },
+  );
 
   return (
     <div>
@@ -365,7 +383,12 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                     <select
                       {...register("countryId")}
                       className="form-select"
-                      onChange={(e) => handleCountry(e)}
+                      onChange={(e) => {
+                        handleCountry(e);
+                        if (countryId) {
+                          refetchCityList();
+                        }
+                      }}
                     >
                       <option value="">--Select--</option>
                       {dataCountryList?.map((country, index) => {
@@ -394,7 +417,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                   <div className="col-lg-12">
                     <select {...register("cityId")} className="form-select">
                       <option value="">--Select--</option>
-                      {city.map((c, index) => (
+                      {dataCityList?.map((c, index) => (
                         <option key={index} value={c.id}>
                           {c.cityName}
                         </option>

@@ -191,7 +191,8 @@ const StepFour = ({
       "cityId": 1
     }`;
 
-    function convertJsonToFormData(jsonObj) {
+    function convertJsonToFormData(data) {
+      const { imageList, jsonObj } = data;
       let formDataTest = new FormData();
 
       for (let key in jsonObj) {
@@ -200,17 +201,15 @@ const StepFour = ({
         }
       }
 
-      formDataTest.append("files", JSON.stringify(["logo_img"]));
-
-      for (var [key, value] of formDataTest.entries()) {
-        console.log(key, value);
-      }
+      [imageList].forEach((item) => {
+        formDataTest.append("files", item);
+      });
 
       return formDataTest;
     }
 
-    // const formDataHello = convertJsonToFormData(obj);
-    const formDataHello = convertJsonToFormData(JSON.parse(str));
+    const formDataHello = convertJsonToFormData(obj);
+    // const formDataHello = convertJsonToFormData(JSON.parse(str));
 
     console.log("formDataHello---------", formDataHello);
 
