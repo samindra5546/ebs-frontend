@@ -18,6 +18,8 @@ import usePut from '../../../hooks/use-put.hook';
 import formatDate from '../../../utils/formatDate';
 import { AutoComplete } from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
+import CommonDataLoader from '../../common/CommonDataLoader';
+
 
 export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   // All Use State ...
@@ -189,6 +191,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     ? usePut(apiEndpoint, onSuccess)
     : usePost(apiEndpoint, onSuccess)
 
+    if(financialLoading) return (<div><CommonDataLoader /></div>)
   // Handle Form Submit
   const _handleSubmit = (formData) => {
     const payload = {
