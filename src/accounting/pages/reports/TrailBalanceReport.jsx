@@ -35,7 +35,7 @@ const fields = [
         label: "Subsiriary Gl",
       },
       {
-        value: null,
+        value: "",
         label: "Both",
       },
     ],
@@ -56,10 +56,6 @@ const fields = [
       {
         value: "td",
         label: "Transaction Date",
-      },
-      {
-        value: null,
-        label: "Both",
       },
     ],
   },
