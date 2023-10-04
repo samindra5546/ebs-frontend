@@ -10,7 +10,7 @@ const TrailBalancePreview = () => {
     queryParams[key] = value;
   }
 
-  console.log(queryParams, "0000000000000000000");
+  console.log(searchParams, "0000000000000000000");
   return <div>trailBalancePreview</div>;
 };
 
