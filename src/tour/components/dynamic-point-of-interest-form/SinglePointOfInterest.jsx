@@ -23,7 +23,7 @@ function SinglePointOfInterest({
 	//
 	return (
 		<div className="container px-5" style={{ position: 'relative' }}>
-			<div style={{ position: 'absolute', zIndex: 100, right: 30, top: -10 }}>
+			<div style={{ position: 'absolute', zIndex: 1, right: 30, top: -10 }}>
 				<div>
 					<button className="btn btn-danger-rounded shadow" onClick={() => remove(index)}>
 						<FaTrashAlt />
