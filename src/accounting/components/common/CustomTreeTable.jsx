@@ -4,10 +4,10 @@ import {
   getExpandedRowModel,
   getFilteredRowModel,
   useReactTable,
-} from '@tanstack/react-table'
-import React, { memo, useMemo, useState } from 'react'
-import { Table } from 'react-bootstrap'
-import { BsChevronDown, BsChevronRight } from 'react-icons/bs'
+} from "@tanstack/react-table";
+import React, { memo, useMemo, useState } from "react";
+import { Table } from "react-bootstrap";
+import { BsChevronDown, BsChevronRight } from "react-icons/bs";
 // export function makeData(...lens) {
 //   const makeDataLevel = (depth = 0) => {
 //     const len = lens[depth]
@@ -40,7 +40,7 @@ import { BsChevronDown, BsChevronRight } from 'react-icons/bs'
 //   }
 // }
 function CustomTreeTable({ columns, data, enableGlobalFilter = true }) {
-  const [globalFilter, setGlobalFilter] = useState('')
+  const [globalFilter, setGlobalFilter] = useState("");
   // const columnList = useMemo(
   //     () => columns?.map(column) => ({
   //       accessorKey: column?.key,
@@ -53,10 +53,10 @@ function CustomTreeTable({ columns, data, enableGlobalFilter = true }) {
     () =>
       columns?.length
         ? columns?.map((column, index) => {
-            let newcolumnList = { ...column }
+            let newcolumnList = { ...column };
             if (index === 0) {
               return {
-                id: 'headerOfCustomTable' + column?.accessorKey,
+                id: "headerOfCustomTable" + column?.accessorKey,
                 accessorKey: column?.accessorKey,
                 header: ({ table }) => (
                   <>
@@ -64,9 +64,9 @@ function CustomTreeTable({ columns, data, enableGlobalFilter = true }) {
                       {...{
                         onClick: table.getToggleAllRowsExpandedHandler(),
                         style: {
-                          cursor: 'pointer',
-                          border: 'none',
-                          background: 'none',
+                          cursor: "pointer",
+                          border: "none",
+                          background: "none",
                         },
                       }}
                     >
@@ -91,9 +91,9 @@ function CustomTreeTable({ columns, data, enableGlobalFilter = true }) {
                           {...{
                             onClick: row.getToggleExpandedHandler(),
                             style: {
-                              cursor: 'pointer',
-                              border: 'none',
-                              background: 'none',
+                              cursor: "pointer",
+                              border: "none",
+                              background: "none",
                             },
                           }}
                         >
@@ -104,46 +104,46 @@ function CustomTreeTable({ columns, data, enableGlobalFilter = true }) {
                           )}
                         </button>
                       ) : (
-                        '🔵'
+                        "🔵"
                       )}
                       {getValue()}
                     </>
                   </div>
                 ),
-              }
+              };
             }
-            return newcolumnList
+            return newcolumnList;
           })
         : [],
-    [columns]
-  )
+    [columns],
+  );
 
-  const dataList = useMemo(() => data, [data])
+  const dataList = useMemo(() => data, [data]);
 
-  const [expanded, setExpanded] = useState({})
+  const [expanded, setExpanded] = useState({});
 
   const searchValueExists = (obj, value) => {
     for (const key in obj) {
-      if (typeof obj[key] === 'object' && obj[key] !== null) {
+      if (typeof obj[key] === "object" && obj[key] !== null) {
         if (searchValueExists(obj[key], value)) {
-          return true
+          return true;
         }
       } else if (Array.isArray(obj[key])) {
         // If it's an array, search within the array's objects
         for (const item of obj[key]) {
           if (searchValueExists(item, value)) {
-            return true
+            return true;
           }
         }
       } else if (
         obj[key] &&
         obj[key].toString().toLowerCase().includes(value.toLowerCase())
       ) {
-        return true
+        return true;
       }
     }
-    return false
-  }
+    return false;
+  };
 
   const table = useReactTable({
     data: dataList ?? [],
@@ -159,7 +159,7 @@ function CustomTreeTable({ columns, data, enableGlobalFilter = true }) {
     onGlobalFilterChange: setGlobalFilter,
     // globalFilterFn: fuzzyFilter,
     globalFilterFn: (row, columnId, filterValue) => {
-      return searchValueExists(row?.original, filterValue)
+      return searchValueExists(row?.original, filterValue);
 
       // return row?.original?.toLowerCase().includes(filterValue.toLowerCase())
     },
@@ -169,18 +169,18 @@ function CustomTreeTable({ columns, data, enableGlobalFilter = true }) {
     debugTable: true,
     debugHeaders: true,
     debugColumns: false,
-  })
+  });
   return (
     <div className="p-2">
       {enableGlobalFilter && (
         <div className="mb-3">
-          <div class="input-group">
-            <div class="form-outline">
+          <div className="input-group">
+            <div className="form-outline">
               <input
                 type="search"
-                class="form-control"
+                className="form-control"
                 placeholder="Search"
-                value={globalFilter ?? ''}
+                value={globalFilter ?? ""}
                 onChange={(event) => setGlobalFilter(event.target.value)}
               />
             </div>
@@ -199,12 +199,12 @@ function CustomTreeTable({ columns, data, enableGlobalFilter = true }) {
                       <div>
                         {flexRender(
                           header.column.columnDef.header,
-                          header.getContext()
+                          header.getContext(),
                         )}
                       </div>
                     )}
                   </th>
-                )
+                );
               })}
             </tr>
           ))}
@@ -218,13 +218,13 @@ function CustomTreeTable({ columns, data, enableGlobalFilter = true }) {
                     <td key={cell.id}>
                       {flexRender(
                         cell.column.columnDef.cell,
-                        cell.getContext()
+                        cell.getContext(),
                       )}
                     </td>
-                  )
+                  );
                 })}
               </tr>
-            )
+            );
           })}
         </tbody>
       </Table>
@@ -292,21 +292,21 @@ function CustomTreeTable({ columns, data, enableGlobalFilter = true }) {
       </div>
       <div>{table.getRowModel().rows.length} Rows</div> */}
     </div>
-  )
+  );
 }
 
 function Filter({ column, table }) {
   const firstValue = table
     .getPreFilteredRowModel()
-    .flatRows[0]?.getValue(column.id)
+    .flatRows[0]?.getValue(column.id);
 
-  const columnFilterValue = column.getFilterValue()
+  const columnFilterValue = column.getFilterValue();
 
-  return typeof firstValue === 'number' ? (
+  return typeof firstValue === "number" ? (
     <div className="flex space-x-2">
       <input
         type="number"
-        value={columnFilterValue?.[0] ?? ''}
+        value={columnFilterValue?.[0] ?? ""}
         onChange={(e) =>
           column.setFilterValue((old) => [e.target.value, old?.[1]])
         }
@@ -315,7 +315,7 @@ function Filter({ column, table }) {
       />
       <input
         type="number"
-        value={columnFilterValue?.[1] ?? ''}
+        value={columnFilterValue?.[1] ?? ""}
         onChange={(e) =>
           column.setFilterValue((old) => [old?.[0], e.target.value])
         }
@@ -326,30 +326,30 @@ function Filter({ column, table }) {
   ) : (
     <input
       type="text"
-      value={columnFilterValue ?? ''}
+      value={columnFilterValue ?? ""}
       onChange={(e) => column.setFilterValue(e.target.value)}
       placeholder={`Search...`}
       className="w-36 border shadow rounded"
     />
-  )
+  );
 }
 
-function IndeterminateCheckbox({ indeterminate, className = '', ...rest }) {
-  const ref = React.useRef(null)
+function IndeterminateCheckbox({ indeterminate, className = "", ...rest }) {
+  const ref = React.useRef(null);
 
   React.useEffect(() => {
-    if (typeof indeterminate === 'boolean') {
-      ref.current.indeterminate = !rest.checked && indeterminate
+    if (typeof indeterminate === "boolean") {
+      ref.current.indeterminate = !rest.checked && indeterminate;
     }
-  }, [ref, indeterminate])
+  }, [ref, indeterminate]);
 
   return (
     <input
       type="checkbox"
       ref={ref}
-      className={className + ' cursor-pointer'}
+      className={className + " cursor-pointer"}
       {...rest}
     />
-  )
+  );
 }
-export default memo(CustomTreeTable)
+export default memo(CustomTreeTable);
