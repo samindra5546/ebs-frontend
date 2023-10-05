@@ -80,10 +80,9 @@ const SplitTicket = () => {
     resolver: yupResolver(schema),
   });
   const onSubmit = (data) => {
-    setSplitTicketSize(data.splitSize);
+    // setSplitTicketSize(data.splitSize);
     splitTicketdispatch({
       type: "SET_SPLIT_SIZE",
-      // payload: data.splitSize,
       payload: {
         splitSize: data.splitSize,
       },

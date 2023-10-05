@@ -8,7 +8,7 @@ const splitTicketHelper = () => {
         bookingId: "",
         supplierPnr: "",
         airlinePnr: "",
-        nextAction: 0,
+        nextAction: "1",
         subTotal: 0,
         coupon: 0,
         specialCoupon: 0,
@@ -18,7 +18,7 @@ const splitTicketHelper = () => {
         passengers: [],
       },
     },
-    split_size: 2,
+    split_size: 1,
   };
 
   //   reducer
@@ -161,16 +161,11 @@ const splitTicketHelper = () => {
         const foundElement = state.table_data[table_index]?.passengers?.find(
           (item) => item.bookingPassengerId === item_id,
         );
-        foundElement[field] = value;
-        return {
-          ...state,
-          table_data: {
-            ...state.table_data,
-            [action.payload.table_index]: {
-              ...state.table_data[action.payload.table_index],
-            },
-          },
-        };
+
+        if (foundElement.bookingPassengerId === item_id) {
+          foundElement[field] = value;
+        }
+        return { ...state };
 
       //UPDATE table element action
       case "UPDATE_LEAD_PAX_TABLE_ELEMENT":
