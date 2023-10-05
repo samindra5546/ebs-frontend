@@ -112,7 +112,7 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
                       name="val-rateAtBuy"
                       placeholder="Enter Buy Rate"
                       {...register("rateAtBuy")}
-                      step="0.00001"
+                      step="0.01"
                     />
                     {errors.rateAtBuy && (
                       <p className="text-danger m-0">
@@ -138,7 +138,7 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
                       name="val-rateAtSale"
                       placeholder="Enter Sale rate"
                       {...register("rateAtSale")}
-                      step="0.00001"
+                      step="0.01"
                     />
                     {errors.rateAtSale && (
                       <p className="text-danger m-0">
