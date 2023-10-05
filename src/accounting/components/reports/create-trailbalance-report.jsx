@@ -25,7 +25,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
   });
   const _handleSubmit = (data) => {
     const searchParams = new URLSearchParams(data);
-    window.open(`/trailBalancePreciew?${searchParams.toString()}`, "_blank");
+    window.open(`/trailBalancePreview?${searchParams.toString()}`, "_blank");
   };
   const getSelectedValue = (obj) => {
     setValue("BranchName", obj?.name);
