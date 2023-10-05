@@ -1,57 +1,75 @@
-import React, { Fragment, Suspense, useMemo, useState } from 'react'
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle'
-import { API } from '../../api/endpoints'
-import CommonCardHeader from '../../components/common/CommonCardHeader'
-import CustomTreeTable from '../../components/common/CustomTreeTable'
-import useGET from '../../hooks/use-get.hook'
-import { exportToExcel } from '../../utils/exportToExcel'
-
+import React, { Fragment, Suspense, useMemo, useState } from "react";
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import { API } from "../../api/endpoints";
+import CommonCardHeader from "../../components/common/CommonCardHeader";
+import CustomTreeTable from "../../components/common/CustomTreeTable";
+import useGET from "../../hooks/use-get.hook";
+import { exportToExcel } from "../../utils/exportToExcel";
 
 function ChartOfAccounting() {
-  const [isLoading, setIsLoading] = useState(false)
+  const [isLoading, setIsLoading] = useState(false);
   const {
     data,
     isLoading: ChartDataLoading,
     isError,
     error,
     refetch,
-  } = useGET(API.GetChartOfAccountTree)
+  } = useGET(API.GetChartOfAccountTree);
 
   const handleExport = () => {
-    exportToExcel(data, 'ChartOfAccounting', setIsLoading)
-  }
+    const transformProperties = (obj) => {
+      return {
+        // AccountNo: obj?.accNo,
+        "Account Parent": obj?.accParent,
+        "Account Name": obj?.accName,
+        "Currency Code": obj?.currencyCode,
+        "Allow Auto Transaction":
+          obj?.allowAutoTransaction === true ? "Active " : "Inactive",
+        "Allow Manual Transaction":
+          obj?.allowManualTransaction === true ? "Active" : "Inactive",
+        "Acc Type Name": obj?.accTypeName,
+        "Acc Status": obj?.accStatus === true ? "Active" : "Inactive",
+      };
+    };
+    exportToExcel(
+      data?.data,
+      "Chart Of Accounting",
+      setIsLoading,
+      transformProperties,
+    );
+  };
 
-  console.log('Chart Data ===>: ', data)
+  console.log("Chart Data ===>: ", data);
 
   const columns = useMemo(
     () => [
       {
-        accessorKey: 'accName',
-        header: 'Description',
+        accessorKey: "accName",
+        header: "Description",
       },
       {
-        accessorKey: 'accountNo',
-        header: () => 'Account',
+        accessorKey: "accountNo",
+        header: () => "Account",
       },
       {
-        accessorKey: 'accParent',
+        accessorKey: "accParent",
         header: () => <span>GL Parent No.</span>,
       },
       {
-        accessorKey: 'accTypeName',
-        header: 'GL Type',
-        cell: (info) => info.getValue() ?? 'N/A',
+        accessorKey: "accTypeName",
+        header: "GL Type",
+        cell: (info) => info.getValue() ?? "N/A",
       },
       {
-        accessorKey: 'currencyCode',
-        header: 'Currency Code',
-        cell: (info) => info.getValue() ?? 'N/A',
+        accessorKey: "currencyCode",
+        header: "Currency Code",
+        cell: (info) => info.getValue() ?? "N/A",
       },
     ],
-    []
-  )
+    [],
+  );
 
-  const tableData = useMemo(() => data?.data, [data?.data])
+  const tableData = useMemo(() => data?.data, [data?.data]);
   return (
     <Fragment>
       <PageTitle
@@ -60,7 +78,7 @@ function ChartOfAccounting() {
         pageContent="Chart_of_Accounting"
       />
       <CommonCardHeader
-        title={'Chart of Accounting'}
+        title={"Chart of Accounting"}
         enableExport
         disabledFilter
         disabledAdd
@@ -80,7 +98,7 @@ function ChartOfAccounting() {
         </div>
       </div>
     </Fragment>
-  )
+  );
 }
 
-export default ChartOfAccounting
+export default ChartOfAccounting;

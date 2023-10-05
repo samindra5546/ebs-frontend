@@ -1,9 +1,12 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { Button, Table } from "react-bootstrap";
 import { useLocation } from "react-router-dom";
 import { exportPdfAndSaveAsync } from "../../../utilities/exportPdfUtils";
+import { exportToExcel } from "../../utils/exportToExcel";
 
 const TrailBalancePreview = () => {
+  const [isLoading, setIsLoading] = useState(false);
+
   const location = useLocation();
   const reportRef = useRef();
   // Access search parameters from the location object
@@ -50,7 +53,32 @@ const TrailBalancePreview = () => {
       );
     });
   };
-
+  const formatter = new Intl.NumberFormat("en-US", {
+    style: "decimal",
+    currency: "BDT",
+  });
+  const handleExportExcel = () => {
+    const transformProperties = (obj) => {
+      return {
+        "Account No": obj?.accountNo,
+        "Account Name": obj?.accountName,
+        "Dr. Amount":
+          obj?.parentAccountBalance > 0
+            ? formatter.format(obj?.parentAccountBalance)
+            : 0,
+        "Cr. Amount":
+          obj?.parentAccountBalance < 0
+            ? formatter.format(Math.abs(obj?.parentAccountBalance))
+            : 0,
+      };
+    };
+    exportToExcel(
+      data?.data,
+      "Trail Balance Report",
+      setIsLoading,
+      transformProperties,
+    );
+  };
   return (
     <div className="d-flex justify-content-center rounded">
       <div>
@@ -62,7 +90,7 @@ const TrailBalancePreview = () => {
           >
             Export as PDF
           </Button>
-          <Button>Export as Excel</Button>
+          <Button onClick={handleExportExcel}>Export as Excel</Button>
         </div>
         <Table
           ref={reportRef}

@@ -1,13 +1,13 @@
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from "react";
 
 //import components
-import { MdDelete, MdModeEditOutline } from 'react-icons/md'
-import CreateOrUpdateSubsidiaryGL from '../../components/centralconfiguration/subsidiary-gl/CreateOrUpdateSubsidiaryGL'
-import UpdateByModalSubGl from '../../components/centralconfiguration/subsidiary-gl/UpdateByModalSubGl'
-import CommonCardHeader from '../../components/common/CommonCardHeader'
-import CommonModal from '../../components/common/CommonModal'
-import CustomTreeTable from '../../components/common/CustomTreeTable'
-import TreeTableActions from '../../components/common/TreeTableActions'
+import { MdDelete, MdModeEditOutline } from "react-icons/md";
+import CreateOrUpdateSubsidiaryGL from "../../components/centralconfiguration/subsidiary-gl/CreateOrUpdateSubsidiaryGL";
+import UpdateByModalSubGl from "../../components/centralconfiguration/subsidiary-gl/UpdateByModalSubGl";
+import CommonCardHeader from "../../components/common/CommonCardHeader";
+import CommonModal from "../../components/common/CommonModal";
+import CustomTreeTable from "../../components/common/CustomTreeTable";
+import TreeTableActions from "../../components/common/TreeTableActions";
 
 //notification
 
@@ -16,43 +16,47 @@ import TreeTableActions from '../../components/common/TreeTableActions'
 //delete
 
 //API endpoint
-import { API } from '../../api/endpoints'
+import { API } from "../../api/endpoints";
 
 // hooks
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle'
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations'
-import useDelete from '../../hooks/use-delete'
-import useGET from '../../hooks/use-get.hook'
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance'
-import { exportToExcel } from '../../utils/exportToExcel'
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
+import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
+import useDelete from "../../hooks/use-delete";
+import useGET from "../../hooks/use-get.hook";
+import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
+import { exportToExcel } from "../../utils/exportToExcel";
 
 function SubsidiaryGL() {
   // All Use State .......
   const [isLoading, setIsLoading] = useState(false);
-  const [searchlayout, setSearchLayout] = useState(false)
-  const [addbtn, setAddBtn] = useState(false)
-  const [page, setPage] = useState(1)
-  const [size, setSize] = useState(10)
-  const [editData, setEditData] = useState()
-  const [showModal, setShowModal] = useState(false)
+  const [searchlayout, setSearchLayout] = useState(false);
+  const [addbtn, setAddBtn] = useState(false);
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(10);
+  const [editData, setEditData] = useState();
+  const [showModal, setShowModal] = useState(false);
   // Get All Parent GL data
-  const { data, isLoading:subLoading, isError, error, refetch } = useGET(
-    API.GetChartOfAccountTree
-  )
+  const {
+    data,
+    isLoading: subLoading,
+    isError,
+    error,
+    refetch,
+  } = useGET(API.GetChartOfAccountTree);
 
   const columns = useMemo(
     () => [
-      { header: 'GL Name', accessorKey: 'accName' },
-      { header: 'GL Code', accessorKey: 'accountNo' },
-      { header: 'GL Type', accessorKey: 'accTypeName' },
-      { header: 'Currency', accessorKey: 'currencyCode' },
-      { header: 'Parent GL Code', accessorKey: 'accParent' },
+      { header: "GL Name", accessorKey: "accName" },
+      { header: "GL Code", accessorKey: "accountNo" },
+      { header: "GL Type", accessorKey: "accTypeName" },
+      { header: "Currency", accessorKey: "currencyCode" },
+      { header: "Parent GL Code", accessorKey: "accParent" },
       {
-        header: 'Action',
+        header: "Action",
         cell: ({ row }) => (
           <TreeTableActions
-            showAction={row?.original?.isParent === 'C'}
+            showAction={row?.original?.isParent === "C"}
             disabled={!row?.original?.accParent}
             actionIcons={actionIcons}
             data={row?.original}
@@ -60,77 +64,96 @@ function SubsidiaryGL() {
         ),
       },
     ],
-    []
-  )
-  const tableData = useMemo(() => data?.data, [data?.data])
+    [],
+  );
+  const tableData = useMemo(() => data?.data, [data?.data]);
   const onSuccess = (message) => {
-    notifySuccess(message)
-    refetch()
-  }
+    notifySuccess(message);
+    refetch();
+  };
 
   // delete api call
   const { mutate: deleteChartofAccount, isLoading: Loading } = useDelete(
     API.DeleteChartofAccount,
-    onSuccess
-  )
+    onSuccess,
+  );
 
   // All Functionality
 
   const handleExport = () => {
-    exportToExcel(data, 'SubsidiaryGL', setIsLoading)
-  }
+    const transformProperties = (obj) => {
+      return {
+        // AccountNo: obj?.accNo,
+        "Account Parent": obj?.accParent,
+        "Account Name": obj?.accName,
+        "Currency Code": obj?.currencyCode,
+        "Allow Auto Transaction":
+          obj?.allowAutoTransaction === true ? "Active " : "Inactive",
+        "Allow Manual Transaction":
+          obj?.allowManualTransaction === true ? "Active" : "Inactive",
+        "Acc Type Name": obj?.accTypeName,
+        "Acc Status": obj?.accStatus === true ? "Active" : "Inactive",
+      };
+    };
+    exportToExcel(
+      data?.data,
+      "Subsidiary GL",
+      setIsLoading,
+      transformProperties,
+    );
+  };
 
   const handleAddBtn = () => {
-    setAddBtn(true)
-  }
+    setAddBtn(true);
+  };
   const handleCloseBtn = () => {
-    setAddBtn(false)
-    setEditData(null)
-  }
+    setAddBtn(false);
+    setEditData(null);
+  };
   const handleCloseModal = () => {
-    setEditData()
-    setShowModal(false)
-  }
+    setEditData();
+    setShowModal(false);
+  };
 
   const handleEdit = (item) => {
-    fetchEditData(item?.id)
-    setShowModal((old) => !old)
-  }
+    fetchEditData(item?.id);
+    setShowModal((old) => !old);
+  };
 
   const handleDelete = (item) => {
     if (item?.id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          deleteChartofAccount(item?.id)
+          deleteChartofAccount(item?.id);
         }
-      })
+      });
     }
-  }
+  };
 
   const fetchEditData = async (id) => {
-    const parentGlIdEndpoint = `${API.GetChartOfAccountById}/${id}`
+    const parentGlIdEndpoint = `${API.GetChartOfAccountById}/${id}`;
     try {
       const response = await accountingAxiosInstance.get(parentGlIdEndpoint);
-      setEditData(response?.data?.data)
+      setEditData(response?.data?.data);
     } catch (error) {
-      throw new Error('Error fetching data from API')
+      throw new Error("Error fetching data from API");
     }
-  }
+  };
 
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
-      bgColor: 'btn-primary',
-      tooltip: 'Edit',
+      bgColor: "btn-primary",
+      tooltip: "Edit",
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
-      bgColor: 'btn-danger',
-      tooltip: 'Delete',
+      bgColor: "btn-danger",
+      tooltip: "Delete",
     },
-  ]
+  ];
 
   return (
     <Fragment>
@@ -144,7 +167,7 @@ function SubsidiaryGL() {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Subsidiary GL List'}
+              title={"Subsidiary GL List"}
               addbtn={addbtn}
               setSearchLayout={setSearchLayout}
               searchlayout={searchlayout}
@@ -161,7 +184,7 @@ function SubsidiaryGL() {
                 refetch={refetch}
               />
             ) : (
-              ''
+              ""
             )}
 
             <div className="card-body">
@@ -170,7 +193,7 @@ function SubsidiaryGL() {
           </div>
         </div>
       </div>
-      <CommonModal show={showModal} onClose={handleCloseModal} size={'lg'}>
+      <CommonModal show={showModal} onClose={handleCloseModal} size={"lg"}>
         <UpdateByModalSubGl
           refetch={refetch}
           editData={editData}
@@ -178,7 +201,7 @@ function SubsidiaryGL() {
         />
       </CommonModal>
     </Fragment>
-  )
+  );
 }
 
-export default SubsidiaryGL
+export default SubsidiaryGL;

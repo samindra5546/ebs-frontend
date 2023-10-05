@@ -1,11 +1,10 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from "react";
 
 //endpoints
-import { API } from '../../api/endpoints';
+import { API } from "../../api/endpoints";
 
 //import toast
 import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
-
 
 //modal
 import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
@@ -13,58 +12,77 @@ import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
 //import axios instance
 
 //import components
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { MdDelete, MdModeEditOutline } from "react-icons/md";
 
-import CreateOrUpdateParentGL from '../../components/centralconfiguration/parent-gl/create-or-update-parent-gl.component';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CustomTreeTable from '../../components/common/CustomTreeTable';
-import TreeTableActions from '../../components/common/TreeTableActions';
+import CreateOrUpdateParentGL from "../../components/centralconfiguration/parent-gl/create-or-update-parent-gl.component";
+import CommonCardHeader from "../../components/common/CommonCardHeader";
+import CustomTreeTable from "../../components/common/CustomTreeTable";
+import TreeTableActions from "../../components/common/TreeTableActions";
 
 //import hooks
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useDelete from '../../hooks/use-delete';
-import useGET from '../../hooks/use-get.hook';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import { exportToExcel } from '../../utils/exportToExcel';
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import useDelete from "../../hooks/use-delete";
+import useGET from "../../hooks/use-get.hook";
+import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
+import { exportToExcel } from "../../utils/exportToExcel";
 
 function ParentGL() {
   // All Use State .......
   const [isLoading, setIsLoading] = useState(false);
-  const [searchlayout, setSearchLayout] = useState(false)
-  const [addbtn, setAddBtn] = useState(false)
+  const [searchlayout, setSearchLayout] = useState(false);
+  const [addbtn, setAddBtn] = useState(false);
 
-  const [editData, setEditData] = useState()
+  const [editData, setEditData] = useState();
   // Get All Parent GL data
-  const { data, isLoading:ParentLoading, isError, error, refetch } = useGET(
-    API.GetChartOfParentAccountTree
-  )
+  const {
+    data,
+    isLoading: ParentLoading,
+    isError,
+    error,
+    refetch,
+  } = useGET(API.GetChartOfParentAccountTree);
 
   const handleExport = () => {
-    exportToExcel(data, 'ParentGL', setIsLoading)
-  }
+    const transformProperties = (obj) => {
+      console.log(obj);
+      return {
+        // AccountNo: obj?.accNo,
+        "Account Parent": obj?.accParent,
+        "Account Name": obj?.accName,
+        "Currency Code": obj?.currencyCode,
+        "Allow Auto Transaction":
+          obj?.allowAutoTransaction === true ? "Active " : "Inactive",
+        "Allow Manual Transaction":
+          obj?.allowManualTransaction === true ? "Active" : "Inactive",
+        "Acc Type Name": obj?.accTypeName,
+        "Acc Status": obj?.accStatus === true ? "Active" : "Inactive",
+      };
+    };
+    exportToExcel(data?.data, "Parent GL", setIsLoading, transformProperties);
+  };
 
   const handleAddBtn = () => {
-    setAddBtn(true)
-  }
+    setAddBtn(true);
+  };
   const handleCloseBtn = () => {
-    setAddBtn(false)
-    setEditData(null)
-  }
+    setAddBtn(false);
+    setEditData(null);
+  };
 
   const columns = useMemo(
     () => [
-      { header: 'GL Name', accessorKey: 'accName' },
-      { header: 'GL Code', accessorKey: 'accountNo' },
-      { header: 'GL Type', accessorKey: 'accTypeName' },
-      { header: 'Currency', accessorKey: 'currencyCode' },
-      { header: 'Parent GL Code', accessorKey: 'accParent' },
+      { header: "GL Name", accessorKey: "accName" },
+      { header: "GL Code", accessorKey: "accountNo" },
+      { header: "GL Type", accessorKey: "accTypeName" },
+      { header: "Currency", accessorKey: "currencyCode" },
+      { header: "Parent GL Code", accessorKey: "accParent" },
       {
-        header: 'Status',
-        accessorKey: 'accStatus',
-        cell: ({ cell }) => (cell.getValue() ? 'Active' : 'Inactive'),
+        header: "Status",
+        accessorKey: "accStatus",
+        cell: ({ cell }) => (cell.getValue() ? "Active" : "Inactive"),
       },
       {
-        header: 'Action',
+        header: "Action",
         cell: ({ row }) => (
           <TreeTableActions
             showAction={row?.original?.accParent}
@@ -74,66 +92,66 @@ function ParentGL() {
         ),
       },
     ],
-    []
-  )
-  const tableData = useMemo(() => data?.data, [data?.data])
+    [],
+  );
+  const tableData = useMemo(() => data?.data, [data?.data]);
 
   const onSuccess = (message) => {
-    notifySuccess(message)
-    refetch()
-  }
+    notifySuccess(message);
+    refetch();
+  };
 
   // delete api call
   const { mutate: deleteChartOfParentAccount, isLoading: Loading } = useDelete(
     API.DeleteChartOfParentAccount,
-    onSuccess
-  )
+    onSuccess,
+  );
 
   // All Functionality
   const handleCloseForm = () => {
-    setAddBtn(false)
-    setEditData(null)
-  }
+    setAddBtn(false);
+    setEditData(null);
+  };
 
   const fetchEditData = async (id) => {
-    const parentGlIdEndpoint = `${API.GetParentGlById}/${id}`
+    const parentGlIdEndpoint = `${API.GetParentGlById}/${id}`;
     try {
       const response = await accountingAxiosInstance.get(parentGlIdEndpoint);
-      setEditData(response?.data?.data)
+      setEditData(response?.data?.data);
     } catch (error) {
-      throw new Error('Error fetching data from API')
+      throw new Error("Error fetching data from API");
     }
-  }
+  };
 
   const handleEdit = (item) => {
-    setAddBtn(true)
-    fetchEditData(item?.id)
-  }
+    setAddBtn(true);
+    fetchEditData(item?.id);
+  };
 
   const handleDelete = (item) => {
     if (item?.id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          deleteChartOfParentAccount(item?.id)
+          deleteChartOfParentAccount(item?.id);
         }
-      })
+      });
     }
-  }
+  };
 
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
-      bgColor: 'btn-primary',
-      tooltip: 'Edit',
+      bgColor: "btn-primary",
+      tooltip: "Edit",
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
-      bgColor: 'btn-danger',
-      tooltip: 'Delete',
+      bgColor: "btn-danger",
+      tooltip: "Delete",
     },
-  ]
+  ];
 
   return (
     <Fragment>
@@ -147,7 +165,7 @@ function ParentGL() {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Parent GL List'}
+              title={"Parent GL List"}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
@@ -166,7 +184,7 @@ function ParentGL() {
                 refetch={refetch}
               />
             ) : (
-              ''
+              ""
             )}
 
             <div className="card-body">
@@ -176,7 +194,7 @@ function ParentGL() {
         </div>
       </div>
     </Fragment>
-  )
+  );
 }
 
-export default ParentGL
+export default ParentGL;
