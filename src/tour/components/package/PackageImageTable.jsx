@@ -5,6 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import PackageImageTableRows from "./PackageImageRow.component";
 
+const TAUSHIK_BHAI_API = "http://192.168.168.144:8089/api/v1";
+
 function PackageImageTable({
   control,
   watch,
@@ -14,7 +16,7 @@ function PackageImageTable({
 }) {
   const { fields, append, remove } = useFieldArray({
     control,
-    name: `package.image${index}`,
+    name: `image`,
   });
 
   const { rollbackPageByRecords } = useUrlPagination();
@@ -25,7 +27,7 @@ function PackageImageTable({
     data: allImagePosition = [],
     refetch,
   } = useQuery(
-    [`http://192.168.168.144:8089/api/v1/locations/position/dropDown`],
+    [`${TAUSHIK_BHAI_API}/locations/position/dropDown`],
 
     {
       onSuccess: (data) => {

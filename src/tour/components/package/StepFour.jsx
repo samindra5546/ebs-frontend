@@ -14,8 +14,6 @@ const StepFour = ({
   formData,
   setFormData,
 }) => {
-  const { packageName, tourCode } = formData;
-
   const org_schema = yup
     .object({
       // inclusion: yup
@@ -50,12 +48,10 @@ const StepFour = ({
   const onSubmit = (data) => {
     setFormData({ ...formData, ...data });
 
-    console.log("data", data);
-    console.log("formData", formData);
-
     let obj = {};
     // step 1
     obj.packageCode = formData.packageCode;
+    obj.imageList = formData.imageList;
     obj.packageName = formData.packageName;
     obj.locationId = parseInt(formData.locationId);
     obj.tourDirection = formData.tourDirection;
@@ -149,55 +145,13 @@ const StepFour = ({
 
     console.log("-------obj------", obj);
 
-    let str = `{
-      "packageName": "stringPPPPPPP",
-      "packageCode": "string",
-      "locationId": 10,
-      "tourDirection": "IN_BOUND",
-      "packageMode": "NIGHT_STAY",
-      "suitableFor": "FRIENDS",
-      "cancellationText": "string",
-      "travelMode": "WITH_FLIGHT",
-      "activityDuration": 0,
-      "noOfNights": 0,
-      "noOfDays": 0,
-      "salesChannel": 0,
-      "netPrice": 0,
-      "currentMarkUp": 0,
-      "isGeneralDiscountApplicable": true,
-      "isHajjUmrahPackage": true,
-      "generalDiscountPercentage": 0,
-      "packageOverview": "string",
-      "packageBookingSteps": "string",
-      "facilityAtOnce": "string",
-      "additionalInformation": "string",
-      "inclusion": "string",
-      "exclusion": "string",
-      "brochurePath": "string",
-      "refundPolicyId": 1,
-      "otherPolicy": "string",
-      "adultMin": 0,
-      "adultMax": 0,
-      "childMin": 0,
-      "childMax": 0,
-      "infantMin": 0,
-      "infantMax": 0,
-      "noOfPeopleForDisplay": "string",
-      "disclaimer": "string",
-      "travelTips": "string",
-      "packageStartDate": "2023-09-27",
-      "packageEndDate": "2023-09-27",
-      "countryId": 1,
-      "cityId": 1
-    }`;
-
     function convertJsonToFormData(data) {
-      const { imageList, jsonObj } = data;
+      const { imageList, ...rest } = data;
       let formDataTest = new FormData();
 
-      for (let key in jsonObj) {
-        if (jsonObj.hasOwnProperty(key)) {
-          formDataTest.append(key, jsonObj[key]);
+      for (let key in rest) {
+        if (rest.hasOwnProperty(key)) {
+          formDataTest.append(key, rest[key]);
         }
       }
 

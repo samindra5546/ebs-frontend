@@ -2,63 +2,18 @@ import { Fragment } from "react";
 import Dropzone from "react-dropzone";
 import { Controller } from "react-hook-form";
 import { sizeOfFile } from "../../../utils/helperUtils";
-import { v4 as uuidv4 } from "uuid";
 
 const PackageTourImageDropzone = ({
   control,
-  lenghtInfo,
+  lengthInfo,
   widthInfo,
-  callback,
   aspectRatioInfo,
   registerName,
   imageWidth,
   imageHeight,
-  registerpath,
   setValue,
   index,
-  parentIndex,
 }) => {
-  async function convertLegacy(source, type) {
-    let image = await createImageBitmap(source);
-
-    let canvas = document.createElement("canvas");
-    canvas.width = image.width;
-    canvas.height = image.height;
-
-    let context = canvas.getContext("2d");
-    context.drawImage(image, 0, 0);
-
-    let result = await new Promise((resolve, reject) => {
-      canvas.toBlob(
-        (blob) => {
-          if (blob != null) {
-            resolve(blob);
-          } else {
-            reject(new Error("Failed to convert file"));
-          }
-        },
-        type,
-        1,
-      );
-    });
-
-    image.close();
-    return result;
-  }
-
-  const updateValues = (value) => {
-    setValue(
-      `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.path`,
-      value,
-    );
-
-    console.log({ value });
-  };
-
-  const getUniqueId = () => {
-    const id = uuidv4();
-    return id;
-  };
   return (
     <Controller
       control={control}
@@ -68,9 +23,7 @@ const PackageTourImageDropzone = ({
           <Dropzone
             onDrop={(files) => {
               onChange(files[0]);
-              updateValues(files[0].name);
             }}
-            // onDrop={console.log}
             noClick
             accept={{
               "image/jpeg": [],
@@ -103,7 +56,7 @@ const PackageTourImageDropzone = ({
                         fontStyle: "italic",
                       }}
                     >
-                      {lenghtInfo}
+                      {lengthInfo}
                     </p>
 
                     <button

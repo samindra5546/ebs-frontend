@@ -2,7 +2,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import JoditEditor from "jodit-react";
 import React, { useRef, useState } from "react";
 import { Form, Card, Button } from "react-bootstrap";
-import { useFieldArray, useForm } from "react-hook-form";
+import { Controller, useFieldArray, useForm } from "react-hook-form";
 import * as yup from "yup";
 
 const StepTwo = ({
@@ -12,43 +12,54 @@ const StepTwo = ({
   formData,
   setFormData,
 }) => {
-  const [error, setError] = useState(false);
-
   console.log("s2 formData", formData);
 
+  const ref1 = useRef(null);
+  const ref2 = useRef(null);
+  const ref3 = useRef(null);
+  const ref4 = useRef(null);
+  const ref5 = useRef(null);
+
   //organization create schema
-  const org_schema = yup
+  const packageStepTwoSchema = yup
     .object({
-      // inclusion: yup
-      //   .string()
-      //   .trim()
-      //   .required("Inclusion required")
-      //   .max(200, "Inclusion should be less than 200 characters"),
-      // exclusion: yup
-      //   .string()
-      //   .trim()
-      //   .required("Exclusion required")
-      //   .max(200, "Exclusion should be less than 200 characters"),
+      inclusion: yup
+        .string()
+        .trim()
+        .required("Inclusion required")
+        .max(200, "Inclusion should be less than 200 characters"),
+      packageOverview: yup
+        .string()
+        .trim()
+        .required("Overview required")
+        .max(200, "Inclusion should be less than 200 characters"),
+      exclusion: yup
+        .string()
+        .trim()
+        .required("Exclusion required")
+        .max(200, "Exclusion should be less than 200 characters"),
     })
     .required();
 
   const {
     register,
     handleSubmit,
+    getFieldState,
     setValue,
     setFocus,
     reset,
     clearErrors,
     watch,
+    setError,
     formState: { errors },
     control,
   } = useForm({
     mode: "all",
-    resolver: yupResolver(org_schema),
+    // resolver: yupResolver(packageStepTwoSchema),
     defaultValues: { formData },
   });
 
-  const editor = useRef(null);
+  console.log(getFieldState("packageOverview"));
   const [packageOverviewEditorData, setPackageOverviewEditorData] =
     useState("");
   const handleEditorPackageOverview = (data) => {
@@ -81,19 +92,19 @@ const StepTwo = ({
   };
 
   const onSubmit = (data) => {
-    setFormData({
-      ...formData,
-      ...data,
-      packageOverview: packageOverviewEditorData,
-      inclusion: inclusionEditorData,
-      exclusion: exclusionEditorData,
-      travelTips: travelTipsEditorData,
-      additionalInformation: additionalNoteEditorData,
-      disclaimer: disclaimerEditorData,
-    });
+    // setFormData({
+    //   ...formData,
+    //   ...data,
+    //   packageOverview: packageOverviewEditorData,
+    //   inclusion: inclusionEditorData,
+    //   exclusion: exclusionEditorData,
+    //   travelTips: travelTipsEditorData,
+    //   additionalInformation: additionalNoteEditorData,
+    //   disclaimer: disclaimerEditorData,
+    // });
 
-    console.log("data", data);
-    console.log("sub formData", formData);
+    setFormData((prev) => ({ ...prev, stepTwo: data }));
+
     nextStep();
   };
 
@@ -113,14 +124,13 @@ const StepTwo = ({
                   </label>
                   <div className="">
                     <JoditEditor
-                      ref={editor}
                       config={{
                         minHeight: 200,
                         uploader: {
                           insertImageAsBase64URI: true,
                         },
                       }}
-                      value={formData.packageOverview}
+                      value={formData?.packageOverview}
                       onBlur={(newContent) =>
                         handleEditorPackageOverview(newContent)
                       }
@@ -144,14 +154,13 @@ const StepTwo = ({
                   </label>
                   <div className="">
                     <JoditEditor
-                      ref={editor}
                       config={{
                         minHeight: 200,
                         uploader: {
                           insertImageAsBase64URI: true,
                         },
                       }}
-                      value={formData.inclusion}
+                      value={formData?.inclusion}
                       onBlur={(newContent) => handleEditorInclusion(newContent)}
                     />
                     {errors && (
@@ -173,14 +182,13 @@ const StepTwo = ({
                   </label>
                   <div className="">
                     <JoditEditor
-                      ref={editor}
                       config={{
                         minHeight: 200,
                         uploader: {
                           insertImageAsBase64URI: true,
                         },
                       }}
-                      value={formData.exclusion}
+                      value={formData?.exclusion}
                       onBlur={(newContent) => handleEditorExclusion(newContent)}
                     />
                     {errors && (
@@ -202,14 +210,13 @@ const StepTwo = ({
                   </label>
                   <div className="">
                     <JoditEditor
-                      ref={editor}
                       config={{
                         minHeight: 200,
                         uploader: {
                           insertImageAsBase64URI: true,
                         },
                       }}
-                      value={formData.travelTips}
+                      value={formData?.travelTips}
                       onBlur={(newContent) =>
                         handleEditorTravelTips(newContent)
                       }
@@ -233,14 +240,13 @@ const StepTwo = ({
                   </label>
                   <div className="">
                     <JoditEditor
-                      // ref={editor}
                       config={{
                         minHeight: 200,
                         uploader: {
                           insertImageAsBase64URI: true,
                         },
                       }}
-                      value={formData.additionalInformation}
+                      value={formData?.additionalInformation}
                       onBlur={(newContent) =>
                         handleEditorAdditionalNote(newContent)
                       }
@@ -264,14 +270,13 @@ const StepTwo = ({
                   </label>
                   <div className="">
                     <JoditEditor
-                      ref={editor}
                       config={{
                         minHeight: 200,
                         uploader: {
                           insertImageAsBase64URI: true,
                         },
                       }}
-                      value={formData.disclaimer}
+                      value={formData?.disclaimer}
                       onBlur={(newContent) =>
                         handleEditorDisclaimer(newContent)
                       }
@@ -304,7 +309,7 @@ const StepTwo = ({
                       <select
                         name="adultMin"
                         className="form-select"
-                        defaultValue={formData.adultMin}
+                        defaultValue={formData?.adultMin}
                         {...register("adultMin")}
                       >
                         <option value="">Min</option>
@@ -322,7 +327,7 @@ const StepTwo = ({
                       <select
                         name="adultMax"
                         className="form-select"
-                        defaultValue={formData.adultMax}
+                        defaultValue={formData?.adultMax}
                         {...register("adultMax")}
                       >
                         <option value="">Max</option>
@@ -350,7 +355,7 @@ const StepTwo = ({
                       <select
                         name="childMin"
                         className="form-select"
-                        defaultValue={formData.childMin}
+                        defaultValue={formData?.childMin}
                         {...register("childMin")}
                       >
                         <option value="">Min</option>
@@ -368,7 +373,7 @@ const StepTwo = ({
                       <select
                         name="childMax"
                         className="form-select"
-                        defaultValue={formData.childMax}
+                        defaultValue={formData?.childMax}
                         {...register("childMax")}
                       >
                         <option value="">Max</option>
@@ -396,7 +401,7 @@ const StepTwo = ({
                       <select
                         name="infantMin"
                         className="form-select"
-                        defaultValue={formData.infantMin}
+                        defaultValue={formData?.infantMin}
                         {...register("infantMin")}
                       >
                         <option value="">Min</option>
@@ -414,7 +419,7 @@ const StepTwo = ({
                       <select
                         name="infantMax"
                         className="form-select"
-                        defaultValue={formData.infantMax}
+                        defaultValue={formData?.infantMax}
                         {...register("infantMax")}
                       >
                         <option value="">Max</option>
@@ -444,7 +449,7 @@ const StepTwo = ({
                       <select
                         name="suitableCustomerNumber"
                         className="form-select"
-                        defaultValue={formData.suitableCustomerNumber}
+                        defaultValue={formData?.suitableCustomerNumber}
                         {...register("suitableCustomerNumber")}
                       >
                         <option value="">Suitable Customer Number</option>

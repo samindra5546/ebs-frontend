@@ -1,8 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Controller } from "react-hook-form";
 import PackageTourImageDropzone from "./PackageTourImageDropzone";
-//import { v4 as uuid } from "uuid";
 
 function PackageImageTableRows({
   allImagePosition,
@@ -15,8 +13,6 @@ function PackageImageTableRows({
   parentIndex,
   image = [],
 }) {
-  const [imageIndex, setImageIndex] = useState(0);
-
   return (
     <tr key={index}>
       <td>
@@ -24,10 +20,10 @@ function PackageImageTableRows({
           index={index}
           parentIndex={parentIndex}
           control={control}
-          lenghtInfo={"(Width: 240px X Height: 88px)"}
+          lengthInfo={"(Width: 240px X Height: 88px)"}
           aspectRatioInfo={"350/150"}
-          // widthInfo={"350px"}
-          registerName={`imageList.${parentIndex}.${index}.file`}
+          widthInfo={"350px"}
+          registerName={`imageList.${index}.file`}
           setValue={setValue}
         />
       </td>
@@ -35,7 +31,7 @@ function PackageImageTableRows({
       <td>
         <Controller
           control={control}
-          name={`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`}
+          name={`imageList.${index}.position`}
           render={({ field, fieldState: { error } }) => (
             <>
               <select

@@ -13,7 +13,6 @@ const StepThree = ({
   formData,
   setFormData,
 }) => {
-  const { packageName, tourCode } = formData;
   const [isItineraryShown, setIsItineraryShown] = useState(false);
 
   const checkboxHandler = () => {

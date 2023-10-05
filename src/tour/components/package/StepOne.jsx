@@ -1,18 +1,32 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import Select from "react-select";
-import JoditEditor from "jodit-react";
-import axios from "axios";
 import PackageImageTable from "./PackageImageTable";
 import tourBackEnd from "../../tour-api/tourAxiosInstance";
+import { useTourQuery } from "../../tour-api/tourQueryClient";
+
+const JAHID_BHAI_API = "http://192.168.168.169:8089/api/v1";
 
 const StepOne = ({ nextStep, formData, setFormData }) => {
-  const [organizationId, setOrganizationId] = useState("");
-  const [overviewEditorData, setOverviewEditorData] = useState("");
-  // const [checked, setChecked] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    setFocus,
+    reset,
+    clearErrors,
+    watch,
+    control,
+    getValues,
+    formState: { errors },
+  } = useForm({
+    mode: "all",
+    // resolver: yupResolver(packageStepOneSchema),
+    defaultValues: formData,
+  });
 
   const {
     isSuccess: isSuccessTourDirectionList,
@@ -21,10 +35,18 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     error: errorTourDirectionList,
     data: dataTourDirectionList,
   } = useQuery(["tour_direction_list"], async () => {
-    const { data } = await tourBackEnd.get(
-      "http://192.168.168.169:8089/api/v1/tourPackages/tourDirections",
-    );
+    const { data } = await tourBackEnd.get(`/tourPackages/tourDirections`);
     return data;
+  });
+
+  const {
+    isSuccess: isSuccessCityList,
+    isLoading: isLoadingCityList,
+    isError: isErrorCityList,
+    error: errorCityList,
+    data: dataCityList,
+  } = useTourQuery("city_list", `/tourCities/${getValues("countryId")}`, {
+    enabled: false,
   });
 
   const {
@@ -33,12 +55,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorCountryList,
     error: errorCountryList,
     data: dataCountryList,
-  } = useQuery(["country_list"], async () => {
-    const { data } = await tourBackEnd.get(
-      "http://192.168.168.169:8089/api/v1/tourCountries",
-    );
-    return data;
-  });
+  } = useTourQuery("country_list", `/tourCountries`);
 
   const {
     isSuccess: isSuccessPackageCategoryList,
@@ -48,7 +65,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     data: dataPackageCategoryList,
   } = useQuery(["package_category_list"], async () => {
     const { data } = await tourBackEnd.get(
-      "http://192.168.168.169:8089/api/v1/packageCategories",
+      `${JAHID_BHAI_API}/packageCategories`,
     );
     return data;
   });
@@ -61,21 +78,13 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     data: dataPackageTagList,
   } = useQuery(["package_tag_list"], async () => {
     const { data } = await tourBackEnd.get(
-      "http://192.168.168.169:8089/api/v1/packageTags?PageNumber=1&PageSize=500",
+      `${JAHID_BHAI_API}/packageTags?PageNumber=1&PageSize=500`,
     );
-    return data.content;
-  });
-
-  console.log("dataPackageTagList", dataPackageTagList);
-
-  const optionsPackageTag = [];
-
-  for (let i = 0; i < dataPackageTagList?.length; i++) {
-    optionsPackageTag.push({
-      value: dataPackageTagList[i].id,
-      label: dataPackageTagList[i].tagName,
+    return data.content.map((item) => {
+      const obj = { id: item?.id, value: item?.id, label: item?.tagName };
+      return obj;
     });
-  }
+  });
 
   const {
     isSuccess: isSuccessTourDayList,
@@ -85,7 +94,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     data: dataTourDayList,
   } = useQuery(["tour_days_list"], async () => {
     const { data } = await tourBackEnd.get(
-      "http://192.168.168.169:8089/api/v1/tourPackages/tourDays",
+      `${JAHID_BHAI_API}/tourPackages/tourDays`,
     );
     return data;
   });
@@ -107,7 +116,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     data: dataSuitableForList,
   } = useQuery(["suitable_for_list"], async () => {
     const { data } = await tourBackEnd.get(
-      "http://192.168.168.169:8089/api/v1/tourPackages/suitableFor",
+      `${JAHID_BHAI_API}/tourPackages/suitableFor`,
     );
     return data;
   });
@@ -120,7 +129,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     data: dataTravelModeList,
   } = useQuery(["travel_mode_list"], async () => {
     const { data } = await tourBackEnd.get(
-      "http://192.168.168.169:8089/api/v1/tourPackages/travelModes",
+      `${JAHID_BHAI_API}/tourPackages/travelModes`,
     );
     return data;
   });
@@ -133,7 +142,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     data: dataPackageModeList,
   } = useQuery(["package_mode_list"], async () => {
     const { data } = await tourBackEnd.get(
-      "http://192.168.168.169:8089/api/v1/tourPackages/packageModes",
+      `${JAHID_BHAI_API}/tourPackages/packageModes`,
     );
     return data;
   });
@@ -146,120 +155,60 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     data: dataSalesChannelList,
   } = useQuery(["sales_channel_list"], async () => {
     const { data } = await tourBackEnd.get(
-      "http://192.168.168.169:8089/api/v1/tourPackages/salesChannels",
+      `${JAHID_BHAI_API}/tourPackages/salesChannels`,
     );
     return data;
   });
 
   //organization create schema
-  const org_schema = yup
+  const packageStepOneSchema = yup
     .object({
-      // packageName: yup
-      //   .string()
-      //   .trim()
-      //   .required("Package Name required")
-      //   .max(200, "Package Name should be less than 200 characters"),
-      // packageCode: yup.string().trim().required("Package Code required"),
-      // locationId: yup.string().trim().required("Location Tour For required"),
-      // tourDirection: yup.string().trim().required("Tour Direction required"),
-      // countryId: yup.string().trim().required("Country required"),
-      // cityId: yup.string().trim().required("City required"),
-      // packageCategory: yup.string().trim().required("packageCategory required"),
-      // packageMode: yup.string().trim().required("packageMode required"),
-      // packageTag: yup.string().trim().required("packageTag required"),
-      // suitableFor: yup.string().trim().required("suitableFor required"),
-      // travelMode: yup.string().trim().required("Travel Mode required"),
-      // noOfDaysAndNights: yup
-      //   .string()
-      //   .trim()
-      //   .required("No Of Days And Nights required"),
-      // startFrom: yup.string().trim().required("From required"),
-      // startTo: yup.string().trim().required("To required"),
-      // selectionOfDays: yup
-      //   .string()
-      //   .trim()
-      //   .required("Selection Of Days required"),
-      // Overview: yup.string().trim().required("Overview required"),
+      packageName: yup
+        .string()
+        .trim()
+        .required("Package Name required")
+        .max(200, "Package Name should be less than 200 characters"),
+      packageCode: yup.string().trim().required("Package Code required"),
+      locationId: yup.string().trim().required("Location Tour For required"),
+      tourDirection: yup.string().trim().required("Tour Direction required"),
+      countryId: yup.string().trim().required("Country required"),
+      cityId: yup.string().trim().required("City required"),
+      packageCategory: yup.string().trim().required("packageCategory required"),
+      packageMode: yup.string().trim().required("packageMode required"),
+      packageTag: yup.string().trim().required("packageTag required"),
+      suitableFor: yup.string().trim().required("suitableFor required"),
+      travelMode: yup.string().trim().required("Travel Mode required"),
+      noOfDaysAndNights: yup
+        .string()
+        .trim()
+        .required("No Of Days And Nights required"),
+      startFrom: yup.string().trim().required("From required"),
+      startTo: yup.string().trim().required("To required"),
+      selectionOfDays: yup
+        .string()
+        .trim()
+        .required("Selection Of Days required"),
+      Overview: yup.string().trim().required("Overview required"),
     })
     .required();
 
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    clearErrors,
-    watch,
-    control,
-    formState: { errors },
-  } = useForm({
-    mode: "all",
-    resolver: yupResolver(org_schema),
-    defaultValues: { formData },
-  });
+  console.log(watch("countryId"));
 
   const onSubmit = (data) => {
-    setFormData({ ...formData, ...data, overview: overviewEditorData });
+    console.log({ data });
+    setFormData((prev) => ({ ...prev, stepOne: data }));
 
-    console.log("formData.overview", formData.overview);
+    // console.log("formData.overview", formData.overview);
     console.log("formData", formData);
-    console.log("overviewEditorData", overviewEditorData);
-    // console.log("data", data);
+    // console.log("overviewEditorData", overviewEditorData);
     nextStep();
   };
 
   const [countryId, setCountryId] = useState("");
-  const [city, setCity] = useState([]);
 
   const handleCountry = (event) => {
     setCountryId(event.target.value);
   };
-
-  // const {
-  //   isSuccess: isSuccessCityList,
-  //   isLoading: isLoadingCityList,
-  //   isError: isErrorCityList,
-  //   error: errorCityList,
-  //   data: dataCityList,
-  // } = useQuery(["city_list"], async () => {
-  //   const { data } = await tourBackEnd.get(
-  //     `http://192.168.168.169:8089/api/v1/tourCities/${countryId}`,
-  //   );
-  //   return data;
-  // });
-
-  // useEffect(() => {
-  //   const getCities = async () => {
-  //     const resCities = await fetch(
-  //       `http://192.168.168.169:8089/api/v1/tourCities/${countryId}`,
-  //     );
-  //     const resCt = await resCities.json();
-  //     console.log("resCt", resCt);
-  //     setCity(await resCt);
-  //   };
-  //   if (countryId) {
-  //     getCities();
-  //   }
-  // }, [countryId]);
-
-  const {
-    isSuccess: isSuccessCityList,
-    isLoading: isLoadingCityList,
-    isError: isErrorCityList,
-    error: errorCityList,
-    data: dataCityList,
-    refetch: refetchCityList,
-  } = useQuery(
-    ["city_list", countryId],
-    async () => {
-      const { data } = await tourBackEnd.get(
-        `http://192.168.168.169:8089/api/v1/tourCities/${countryId}`,
-      );
-      return data;
-    },
-    { enabled: false },
-  );
 
   return (
     <div>
@@ -384,8 +333,8 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                       {...register("countryId")}
                       className="form-select"
                       onChange={(e) => {
-                        handleCountry(e);
-                        if (countryId) {
+                        console.log(getValues("countryId"));
+                        if (true) {
                           refetchCityList();
                         }
                       }}
@@ -417,9 +366,9 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                   <div className="col-lg-12">
                     <select {...register("cityId")} className="form-select">
                       <option value="">--Select--</option>
-                      {dataCityList?.map((c, index) => (
-                        <option key={index} value={c.id}>
-                          {c.cityName}
+                      {dataCityList?.map((city, index) => (
+                        <option key={index} value={city.id}>
+                          {city.cityName}
                         </option>
                       ))}
                     </select>
@@ -477,11 +426,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                       defaultValue={formData.packageCode}
                       {...register("packageTag")}
                       isMulti
-                      options={[
-                        { value: "chocolate", label: "Chocolate" },
-                        { value: "strawberry", label: "Strawberry" },
-                        { value: "vanilla", label: "Vanilla" },
-                      ]}
+                      options={dataPackageTagList}
                       className="basic-multi-select"
                     />
                     {errors && (
@@ -827,27 +772,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                 control={control}
                 setValue={setValue}
                 watch={watch}
-                pointsOfInterestContents={{}}
+                packageContent={{}}
               />
             </div>
           </div>
         </div>
-
-        {/* <div className="row">
-          <div className="col-xl-6">
-            <div className="form-group mb-3 row gap-2">
-              <div className="col-lg-8 ms-auto d-flex gap-1">
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={orgLoading}
-                >
-                  {orgLoading ? `Saving...` : "Continue"}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div> */}
 
         <button type="submit" className="btn btn-secondary float-end px-5">
           Continue
