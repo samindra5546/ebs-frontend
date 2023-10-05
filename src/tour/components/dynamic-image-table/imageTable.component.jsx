@@ -64,7 +64,8 @@ function ImageTable({
       <div>
         <button
           type="button"
-          className="btn btn-success"
+          style={{ background: "#EAE0FF" }}
+          className="btn"
           onClick={() => {
             append({});
           }}
@@ -73,49 +74,7 @@ function ImageTable({
         </button>
       </div>
 
-      {/* <Table responsive className="form-table">
-				<thead>
-					<tr>
-						<th>Select Image</th>
-				
-						<th>Position</th>
-						<th
-							style={{
-								width: '5%'
-							}}>
-							<div>
-								<button
-									type="button"
-									className="btn btn-success"
-									onClick={() => {
-										append({})
-									}}>
-									+ Add Image
-								</button>
-							</div>
-						</th>
-					</tr>
-				</thead>
-				<tbody>
-					{fields?.map((item, index, arr) => {
-						return (
-							<ImageTableRows
-								allImagePosition={allImagePosition}
-								disableDelete={false}
-								parentIndex={parentIndex}
-								key={item?.id}
-								index={index}
-								register={register}
-								control={control}
-								remove={remove}
-								watch={watch}
-								setValue={setValue}
-								image={pointsOfInterestContents}
-							/>
-						)
-					})}
-				</tbody>
-			</Table> */}
+      
     </div>
   );
 }

@@ -29,8 +29,8 @@ const LocationSetup = () => {
         isActive: "",
         pointsOfInterestContents: [
           {
-            path: "",
-            position: "",
+            path: " ",
+            position: " ",
           },
         ],
       },
