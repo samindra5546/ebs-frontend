@@ -222,7 +222,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
   };
 
   const handleClear = () => {
-    fetchExistingHolidayData();
+    fetchExistingHolidayData(fiscalYearId);
   };
 
   // For Manual Validation .....
@@ -267,7 +267,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
     <div className="card-body">
       <div className="form-validation">
         <Form onSubmit={handleSubmit(_handleSubmit)}>
-          <div className="d-flex justify-content-center w-100">
+          <div className="d-flex justify-content-center w-100 ">
             <div className="d-flex justify-content-center align-items-center text-center fw-normal">
               Select Fiscal Year{" "}
               <span className="text-danger" style={{ fontSize: "25px" }}>
@@ -280,8 +280,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
             >
               <Form.Control
                 as="select"
-                r
-                className=""
+                style={{ paddingTop: "1px" }}
                 {...register("financialYearName")}
                 onChange={handleSelectChange}
                 placeholder="Select Financial Year"
@@ -296,7 +295,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
             </div>
           </div>
           <div
-            className="row justify-content-end"
+            className="row justify-content-end px-4"
             style={{ marginTop: "25px" }}
           >
             <Button
@@ -308,11 +307,11 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
               Add
             </Button>
           </div>
-          <div className="row" style={{ paddingBottom: "20px" }}>
+          <div className="row px-4" style={{ paddingBottom: "20px" }}>
             {isLoading && <CommonDataLoader />}
             {formData.length > 0 ? (
               <>
-                <Table className="primary-table-bordered table-bordered ">
+                <Table className="primary-table-bordered table-bordered mx-auto">
                   <thead className="thead-primary ">
                     <tr className="w-100">
                       <th className="w-auto">Holiday Name</th>
@@ -602,11 +601,11 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             {formData?.length < 1 ? (
               <LoadingButton disable={true}>
-                {holidayLoading ? "Loading..." : "Submit"}
+                {holidayLoading ? "Loading..." : "Save"}
               </LoadingButton>
             ) : (
               <LoadingButton isLoading={holidayLoading} onClick={_handleSubmit}>
-                {holidayLoading ? "Loading..." : "Submit"}
+                {holidayLoading ? "Loading..." : "Save"}
               </LoadingButton>
             )}
 

@@ -503,9 +503,15 @@ export const AutoComplete = ({
         const { data, isLoading } = useGET(
           asyncOptionsUrl + value,
           null,
-          Boolean(value),
+          options ? false : Boolean(value),
         );
-        const optionList = options ?? data?.data ?? [];
+        const optionList = options
+          ? options?.filter((option) =>
+              option[dataLabel]
+                ?.toLowerCase()
+                .includes(value?.toLowerCase() ?? ""),
+            )
+          : data?.data ?? [];
         // transform option data
         const _options = optionList?.map((option) => ({
           label: option[dataLabel] ?? "",
@@ -577,11 +583,10 @@ export const AutoComplete = ({
             <Suspense fallback={<h2>Loading...</h2>}>
               <div
                 style={{
-                  opacity: isLoading ? 0.5 : 1,
                   position: "absolute",
                   background: "white",
                   zIndex: 10,
-                  top: 50,
+                  top: 35,
                   width: "100%",
                 }}
               >

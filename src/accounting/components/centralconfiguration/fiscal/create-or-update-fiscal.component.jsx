@@ -214,7 +214,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     <div className="card-body">
       <div className="form-validation">
         <form onSubmit={handleSubmit(_handleSubmit)}>
-          <div className="row ">
+          <div className="row px-5 pt-3">
             {/* For Date Range ..... */}
             <div className="col-xl-6">
               <div className="form-group mb-3 row">
@@ -232,8 +232,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                         <DatePicker
                           selected={value && new Date(value)}
                           onChange={(date) => {
-                            onChange(date)
-                            handleFromDateChange(date)
+                            onChange(date);
+                            handleFromDateChange(date);
                           }}
                           dateFormat="yyyy-MM-dd"
                           className="form-control"
@@ -243,7 +243,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                             (lastYearData?.data?.fromDate ? true : false)
                           }
                         />
-                      )
+                      );
                     }}
                   />
                   {errors && (
@@ -321,7 +321,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                     checked={isEffective}
                     onChange={handleCheckboxChange}
                   />
-                  <span className="px-2">{'Active'}</span>
+                  <span className="px-2">{"Active"}</span>
                 </div>
                 {errors && (
                   <p className="text-danger m-0">
@@ -353,7 +353,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                         label="GL Code"
                         placeholder="Enter GL Code"
                         control={control}
-                        asyncOptionsUrl={API.GlCode + '?glCode='}
+                        asyncOptionsUrl={API.GlCode + "?glCode="}
                         dataLabel="accountNo"
                         dataValue="accountNo"
                         required={true}
@@ -369,24 +369,24 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                           visibility:
                             data?.totalRows > 1 ||
                             lastYearData?.data?.totalRows > 1
-                              ? 'hidden'
-                              : 'visible',
+                              ? "hidden"
+                              : "visible",
                         }}
                         onClick={() => {
                           if (
                             data?.hasDependency === false &&
                             data?.totalRows <= 1
                           ) {
-                            setShowModal(true)
+                            setShowModal(true);
                           } else {
-                            setShowModal(false)
+                            setShowModal(false);
                           }
                         }}
                       >
                         <BiSearch
                           size={25}
                           onClick={() => {
-                            setShowModal(true)
+                            setShowModal(true);
                           }}
                         />
                       </Button>
@@ -430,7 +430,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
           </div>
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <button type="submit" className="btn btn-primary mt-2">
-              {id ? 'Update' : 'Submit'}
+              {id ? "Update" : "Submit"}
             </button>
             <div
               className="btn btn-danger mt-2 align-items-center d-flex"
@@ -444,11 +444,11 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
         <SearchModal
           show={showModal}
           onClose={handleCloseModal}
-          size={'lg'}
-          criteria={'c'}
+          size={"lg"}
+          criteria={"c"}
           getItemFromParentGlTable={getItemFromParentGlTable}
         />
       </div>
     </div>
-  )
+  );
 }
