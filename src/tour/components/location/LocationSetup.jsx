@@ -141,7 +141,7 @@ const LocationSetup = () => {
     formState: { errors },
   } = useForm({
     mode: "all",
-    // resolver: yupResolver(locationSetupScheme),
+    resolver: yupResolver(locationSetupScheme),
     defaultValues: initialFormData,
   });
   const covertToFormData = async (obj, jsonObject) => {
@@ -175,28 +175,8 @@ const LocationSetup = () => {
     }
   };
 
-  // const covertToFormDataOld = (obj, jsonObject) => {
-  // 	const formData = new FormData()
-  // 	formData.append('request', JSON.stringify(jsonObject))
-
-  // 	if (!!obj && Array.isArray(obj)) {
-  // 		obj.forEach(async (item, index) => {
-  // 			const fileInputName = `files`
-
-  // 			if (item.file instanceof File) {
-  // 				formData.append(fileInputName, item.file)
-  // 			}
-  // 		})
-
-  // 		return formData
-  // 	}
-  // }
-
   const onSubmit = (data) => {
-    console.log({ data });
-
     const { imageList, ...rest } = data;
-
     const arrayOfObjects = imageList.reduce((result, innerArray) => {
       return result.concat(innerArray);
     }, []);
@@ -220,11 +200,9 @@ const LocationSetup = () => {
   };
 
   const updateHandler = async (data) => {
-    console.log({ data });
     setAddPoi(true);
     setInitialFormData(data);
     setLocationSetupId(data?.id);
-
     setValue("locationName", data.locationName);
     setValue("description", data.description);
     setValue("latitude", data.latitude);
@@ -258,8 +236,6 @@ const LocationSetup = () => {
                   const existingFile = new File([blob], fileName, {
                     type: "image/webp",
                   });
-
-                  console.log({ blob });
 
                   setValue(
                     `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.path`,
@@ -356,6 +332,7 @@ const LocationSetup = () => {
           className="btn btn-success mb-3"
           onClick={() => {
             setShowLocationList(!showLocationList);
+            setAddPoi(false);
             setLocationSetupId(false);
             reset();
           }}
@@ -628,7 +605,7 @@ const LocationSetup = () => {
                     className="form-check-input"
                     role="switch"
                     type="checkbox"
-                    // checked={true}
+                    checked={addPoi}
                   />
                 </div>
               </div>
