@@ -6,10 +6,7 @@ import { useForm } from "react-hook-form";
 import currencyList from "./currencyList.json";
 // Internal Import
 
-import {
-  notifyError,
-  notifySuccess,
-} from "../../../../flight/components/SharedLayouts/Toaster";
+import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
 import { API } from "../../../api/endpoints";
 import usePost from "../../../hooks/use-post.hook";
 import usePut from "../../../hooks/use-put.hook";
@@ -28,14 +25,13 @@ export const CreateorUpdateCurrency = ({
     name: name,
     code: code,
   }));
-  console.log("Currency Data", currencyData);
+
   const {
     register,
     handleSubmit,
     reset,
     control,
     setValue,
-    watch,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(CurrencyValidationSchema),
@@ -94,18 +90,27 @@ export const CreateorUpdateCurrency = ({
     }
   };
 
-  const getSelectedValue =(obj)=>{
-    console.log(obj)
+  const getSelectedValue = (obj) => {
+    console.log(obj);
     setValue("currencyName", obj?.name);
-    const words = obj?.name.split(" "); 
-    const lastWord = words[words.length - 1]; 
-    setValue("currencyUnitName",lastWord);
-  }
+    const words = obj?.name.split(" ");
+    const lastWord = words[words.length - 1];
+    setValue("currencyUnitName", lastWord);
+  };
   // const _handelnotify = () => {
   //   if (data === false) {
   //     notifyError(" BaseCurrency limit is over");
   //   }
   // };
+
+  const handleKeyPress = (event) => {
+    const inputChar = String.fromCharCode(event.charCode);
+    const regex = /^[A-Za-z\s]+$/; // Allow letters (A-Z, a-z) and space
+
+    if (!regex.test(inputChar)) {
+      event.preventDefault(); // Prevent input of other characters
+    }
+  };
 
   return (
     <div className="card-body">
@@ -160,6 +165,7 @@ export const CreateorUpdateCurrency = ({
                     name="val-currencyName"
                     placeholder="Enter Currency Name"
                     {...register("currencyName")}
+                    onKeyPress={handleKeyPress}
                   />
                   {errors && (
                     <p className="text-danger m-0">
@@ -205,8 +211,9 @@ export const CreateorUpdateCurrency = ({
                     className="form-control"
                     id="val-currencyUnitName"
                     name="val-currencyUnitName"
-                    placeholder="Enter unit Number"
+                    placeholder="Enter unit Name"
                     {...register("currencyUnitName")}
+                    onKeyPress={handleKeyPress}
                   />
                   {errors && (
                     <p className="text-danger m-0">
@@ -231,6 +238,7 @@ export const CreateorUpdateCurrency = ({
                     name="val-currencySubUnitName"
                     placeholder="Enter currencySubUnitName "
                     {...register("currencySubUnitName")}
+                    onKeyPress={handleKeyPress}
                   />
                   {errors && (
                     <p className="text-danger m-0">
