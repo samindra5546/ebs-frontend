@@ -41,8 +41,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
           serialNo: 1,
           accountNo: "",
           accName: "",
-          drAmount: 0,
-          crAmount: 0,
+          drAmount: "",
+          crAmount: "",
           accountParticular: "",
           chartofAccountId: 0,
         },
@@ -50,8 +50,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
           serialNo: 2,
           accountNo: "",
           accName: "",
-          drAmount: 0,
-          crAmount: 0,
+          drAmount: "",
+          crAmount: "",
           accountParticular: "",
           chartofAccountId: 0,
         },
@@ -128,6 +128,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
     mutate(payload);
   };
   const transactionDetailsGlobalsList = watch("transactionDetailsGlobals");
+  console.log(transactionDetailsGlobalsList, "transactionDetailsGlobalsList");
 
   const totalDrCrAmount = () => {
     let totalDrAmount = 0;
@@ -136,8 +137,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
       if (!item?.drAmount && !item?.crAmount) {
         return;
       }
-      totalDrAmount += parseInt(item?.drAmount);
-      totalCrAmount += parseInt(item?.crAmount);
+      totalDrAmount += parseInt(!!item?.drAmount ? item?.drAmount : 0);
+      totalCrAmount += parseInt(!!item?.crAmount ? item?.crAmount : 0);
     });
     if (totalDrAmount || totalCrAmount)
       setValue(
@@ -146,6 +147,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
           totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount,
         ),
       );
+
     return {
       totalDrAmount,
       totalCrAmount,
@@ -274,8 +276,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                           serialNo: fields?.length + 1,
                           accountNo: "",
                           accName: "",
-                          drAmount: 0,
-                          crAmount: 0,
+                          drAmount: "",
+                          crAmount: "",
                           accountParticular: "",
                           chartofAccountId: 0,
                         });
