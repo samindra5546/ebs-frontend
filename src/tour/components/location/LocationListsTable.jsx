@@ -50,7 +50,7 @@ const LocationListsTable = ({
     }
   };
 
-  console.log(data);
+
 
   return (
     <>
