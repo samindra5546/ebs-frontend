@@ -25,6 +25,7 @@ import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
 import FlownTicketPnr from "./admin/Pages/Reports/FlownTicketPnr";
 import RefundReport from "./admin/Pages/Reports/RefundReport";
+import Package from "./tour/pages/package/Package";
 import ChildPolicy from "./tour/pages/ChildPolicy";
 import { LocationSetup } from "./tour/components/location";
 import PackageCategory from "./tour/pages/PackageCategory";
@@ -289,7 +290,7 @@ const MainApp = () => {
             },
             {
               path: "refund-policy",
-              element: <RefundPolicySetup/>,
+              element: <RefundPolicySetup />,
             },
             {
               path: "branch",
@@ -519,6 +520,10 @@ const MainApp = () => {
             {
               path: "pending-manual-refund",
               element: <PendingManualRefund />,
+            },
+            {
+              path: "package",
+              element: <Package />,
             },
             {
               path: "child-policy",
