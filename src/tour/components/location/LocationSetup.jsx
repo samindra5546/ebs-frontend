@@ -29,8 +29,8 @@ const LocationSetup = () => {
         isActive: "",
         pointsOfInterestContents: [
           {
-            path: "",
-            position: "",
+            path: " ",
+            position: " ",
           },
         ],
       },
@@ -71,6 +71,7 @@ const LocationSetup = () => {
         onSuccess: () => {
           reset();
           refetch();
+          setShowLocationList(true);
         },
       },
     );
@@ -87,7 +88,7 @@ const LocationSetup = () => {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
         if (locationData?.length >= 1) {
-          setAddPoi(true);
+          // setAddPoi(true);
           // setShowLocationList(true);
         }
       },
@@ -140,53 +141,68 @@ const LocationSetup = () => {
     formState: { errors },
   } = useForm({
     mode: "all",
-    // resolver: yupResolver(locationSetupScheme),
+    resolver: yupResolver(locationSetupScheme),
     defaultValues: initialFormData,
   });
-
-  const covertToFormData = (obj, jsonObject) => {
+  const covertToFormData = async (obj, jsonObject) => {
     const formData = new FormData();
     formData.append("request", JSON.stringify(jsonObject));
 
     if (!!obj && Array.isArray(obj)) {
-      // Loop through the JSON data and append each object as a FormData entry
-      obj.forEach((item, index) => {
-        const fileInputName = `files`; // Set a unique name for each file input
+      const fetchPromises = obj.map(async (item) => {
+        const fileInputName = "files";
 
         if (item.file instanceof File) {
           formData.append(fileInputName, item.file);
+        } else {
+          try {
+            const response = await fetch(item.file);
+            const blob = await response.blob();
+            const existingFile = new File([blob], "image.jpg", {
+              type: "image/jpeg",
+            });
+            formData.append(fileInputName, existingFile);
+          } catch (error) {
+            console.error("Error fetching the image:", error);
+          }
         }
       });
-    }
 
-    return formData;
+      // Wait for all fetch promises to resolve before returning the formData
+      await Promise.all(fetchPromises);
+
+      return formData;
+    }
   };
 
   const onSubmit = (data) => {
-    console.log({ data });
-
     const { imageList, ...rest } = data;
-
     const arrayOfObjects = imageList.reduce((result, innerArray) => {
       return result.concat(innerArray);
     }, []);
 
-    const converted = covertToFormData(arrayOfObjects, rest);
-    console.log(arrayOfObjects);
-    console.log(converted);
+    covertToFormData(arrayOfObjects, rest).then((converted) => {
+      if (locationSetupId) {
+        locationUpdateMutate(converted);
+      } else {
+        locationCreateMutate(converted);
+      }
+    });
 
-    if (locationSetupId) {
-      locationUpdateMutate(converted);
-    } else {
-      locationCreateMutate(converted);
-    }
+    //old code
+
+    // const converted = covertToFormDataOld(arrayOfObjects, rest);
+    // if (locationSetupId) {
+    // 	locationUpdateMutate(converted)
+    // } else {
+    // 	locationCreateMutate(converted)
+    // }
   };
 
-  const updateHandler = (data) => {
-    console.log({ data });
+  const updateHandler = async (data) => {
+    setAddPoi(true);
     setInitialFormData(data);
     setLocationSetupId(data?.id);
-    setShowLocationList(!showLocationList);
     setValue("locationName", data.locationName);
     setValue("description", data.description);
     setValue("latitude", data.latitude);
@@ -196,23 +212,104 @@ const LocationSetup = () => {
     setValue("localLanguage", data.localLanguage);
     setValue("weather", data.weather);
 
-    if (data.pointsOfInterests && Array.isArray(data.pointsOfInterests))
-      data.pointsOfInterests.forEach((item, index) => {
-        setValue(`pointsOfInterests[${index}].poiName`, item.poiName);
-        setValue(`pointsOfInterests[${index}].description`, item.description);
-        if (
-          item.pointsOfInterestContents &&
-          Array.isArray(item.pointsOfInterestContents)
-        )
-          item.pointsOfInterestContents.forEach((content, ci) => {
-            setValue(`imageList.${index}.${ci}.file`, content?.path);
-            setValue(
-              `pointsOfInterests.${index}.pointsOfInterestContents.${ci}.position`,
-              content?.position,
+    if (data.pointsOfInterests && Array.isArray(data.pointsOfInterests)) {
+      await Promise.all(
+        data.pointsOfInterests.map(async (item, parentIndex) => {
+          setValue(`pointsOfInterests[${parentIndex}].poiName`, item.poiName);
+          setValue(
+            `pointsOfInterests[${parentIndex}].description`,
+            item.description,
+          );
+          setValue(`pointsOfInterests[${parentIndex}].id`, item.id);
+
+          if (
+            item.pointsOfInterestContents &&
+            Array.isArray(item.pointsOfInterestContents)
+          ) {
+            const contentPromises = item.pointsOfInterestContents.map(
+              async (content, index) => {
+                try {
+                  const response = await fetch(content?.path);
+                  const blob = await response.blob();
+                  const urlObj = new URL(content?.path);
+                  const fileName = urlObj.pathname.split("/").pop();
+                  const existingFile = new File([blob], fileName, {
+                    type: "image/webp",
+                  });
+
+                  setValue(
+                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.path`,
+                    existingFile?.name,
+                  );
+                  setValue(
+                    `imageList.${parentIndex}.${index}.file`,
+                    existingFile,
+                  );
+                  setValue(
+                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.id`,
+                    content?.id,
+                  );
+                  setValue(
+                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`,
+                    content?.position,
+                  );
+                } catch (error) {
+                  console.error("Error fetching the image:", error);
+                }
+              },
             );
-          });
-      });
+
+            // Wait for all contentPromises to resolve before continuing
+            await Promise.all(contentPromises);
+          }
+        }),
+      );
+
+      setShowLocationList(!showLocationList);
+    }
   };
+
+  // const updateHandler = async (data) => {
+  // 	setInitialFormData(data)
+  // 	setLocationSetupId(data?.id)
+
+  // 	setValue('locationName', data.locationName)
+  // 	setValue('description', data.description)
+  // 	setValue('latitude', data.latitude)
+  // 	setValue('longitude', data.longitude)
+  // 	setValue('locationMapLink', data.locationMapLink)
+  // 	setValue('localCurrency', data.localCurrency)
+  // 	setValue('localLanguage', data.localLanguage)
+  // 	setValue('weather', data.weather)
+
+  // 	if (data.pointsOfInterests && Array.isArray(data.pointsOfInterests))
+  // 		await Promise.all(
+  // 			data.pointsOfInterests.map(async (item, parentIndex) => {
+  // 				setValue(`pointsOfInterests[${parentIndex}].poiName`, item.poiName)
+  // 				setValue(`pointsOfInterests[${parentIndex}].description`, item.description)
+  // 				setValue(`pointsOfInterests[${parentIndex}].id`, item.id)
+  // 				if (item.pointsOfInterestContents && Array.isArray(item.pointsOfInterestContents))
+  // 					await Promise.all(
+  // 						item.pointsOfInterestContents.map(async (content, index) => {
+  // 							try {
+  // 								const response = await fetch(content?.path)
+  // 								const blob = await response.blob()
+  // 								const existingFile = new File([blob], 'image.jpg', { type: 'image/jpeg' })
+
+  // 								setValue(`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.path`, existingFile?.name)
+  // 							} catch (error) {
+  // 								console.error('Error fetching the image:', error)
+  // 							}
+  // 							setValue(`imageList.${parentIndex}.${index}.file`, content?.path)
+
+  // 							setValue(`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.id`, content?.id)
+  // 							setValue(`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`, content?.position)
+  // 							setShowLocationList(!showLocationList)
+  // 						})
+  // 					)
+  // 			})
+  // 		)
+  // }
 
   const poiToggleHandler = () => {
     setAddPoi((addPoi) => !addPoi);
@@ -235,7 +332,9 @@ const LocationSetup = () => {
           className="btn btn-success mb-3"
           onClick={() => {
             setShowLocationList(!showLocationList);
+            setAddPoi(false);
             setLocationSetupId(false);
+            reset();
           }}
         >
           {showLocationList ? "Add Location" : "Back To List"}
@@ -506,6 +605,7 @@ const LocationSetup = () => {
                     className="form-check-input"
                     role="switch"
                     type="checkbox"
+                    checked={addPoi}
                   />
                 </div>
               </div>
