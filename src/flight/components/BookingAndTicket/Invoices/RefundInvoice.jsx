@@ -1,23 +1,37 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
+import CustomLoading from "../../SharedLayouts/CustomLoading";
 import { notifyError } from "../../SharedLayouts/Toaster";
 
-const RefundInvoice = ({
-  data,
-  setModalShow,
-  refetchAllInvoices = console.log,
-}) => {
-  const [penalty, setPenalty] = useState(0);
-  const [serviceCharge, setServiceCharge] = useState(0);
+const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   const [grandTotal, setGrandTotal] = useState(0);
   const [ticketPrice, setTicketPrice] = useState(0);
-  const [othersCharge, setOthersCharge] = useState(0);
+  const [penaltyState, setPenaltyState] = useState();
+  const [serviceChargeState, setServiceChargeState] = useState();
+  const [othersChargeState, setOthersChargeState] = useState();
   const [remarks, setRemarks] = useState("");
+  const { bookingId } = useParams();
+
+  // ensure int is provided | fix nan issue
+  const penalty = isNaN(penaltyState) ? 0 : penaltyState;
+  const serviceCharge = isNaN(serviceChargeState) ? 0 : serviceChargeState;
+  const othersCharge = isNaN(othersChargeState) ? 0 : othersChargeState;
+
+  const {
+    data: { data: refundInvoice = {} } = {},
+    isLoading: isLoadingRefundInvoice,
+  } = useQuery([`/api/AllTicket/GetInvoiceInfoForCancel/${bookingId}`], {
+    enabled: !!bookingId,
+    onError: (err) => {
+      notifyError(err?.response?.data?.message);
+    },
+  });
 
   useEffect(() => {
-    setTicketPrice(data?.totalCustomerReceivable);
+    setTicketPrice(refundInvoice?.totalCustomerReceivable);
   }, [ticketPrice]);
 
   useEffect(() => {
@@ -48,7 +62,7 @@ const RefundInvoice = ({
       return notifyError("Charge amount can't be negative");
     }
     refundInvoiceAddMutate({
-      bookingId: parseInt(data?.bookingId),
+      bookingId: parseInt(refundInvoice?.bookingId),
       airlineCharge: penalty,
       serviceCharge: serviceCharge,
       otherCharge: othersCharge,
@@ -56,7 +70,9 @@ const RefundInvoice = ({
     });
   };
 
-  return (
+  return isLoadingRefundInvoice ? (
+    <CustomLoading fullscreen={false} />
+  ) : (
     <div className="table-responsive my-5">
       <table className="table table-information table-borderless">
         <tbody className="title">
@@ -70,10 +86,14 @@ const RefundInvoice = ({
         <tbody>
           <tr>
             <td>Original Ticket Price</td>
-            <td className="text-center">Booking ID - FST3323</td>
+            <td className="text-center">
+              Booking ID <br /> {refundInvoice?.bookingCode}
+            </td>
             <td></td>
             <td className="text-center">
-              {data?.totalCustomerReceivable?.toLocaleString("en-IN") ?? 0}
+              {refundInvoice?.totalCustomerReceivable?.toLocaleString(
+                "en-IN",
+              ) ?? 0}
             </td>
           </tr>
           <tr>
@@ -84,10 +104,10 @@ const RefundInvoice = ({
               <input
                 className="form-control text-center table-input"
                 type="number"
-                value={penalty}
+                value={penaltyState}
                 min={0}
                 onChange={(e) =>
-                  setPenalty(
+                  setPenaltyState(
                     isNaN(parseInt(e.target.value))
                       ? 0
                       : parseInt(e.target.value),
@@ -105,9 +125,9 @@ const RefundInvoice = ({
                 className="form-control text-center table-input"
                 type="number"
                 min={0}
-                value={serviceCharge}
+                value={serviceChargeState}
                 onChange={(e) =>
-                  setServiceCharge(
+                  setServiceChargeState(
                     isNaN(parseInt(e.target.value))
                       ? 0
                       : parseInt(e.target.value),
@@ -132,9 +152,9 @@ const RefundInvoice = ({
                 className="form-control text-center table-input"
                 type="number"
                 min={0}
-                value={othersCharge}
+                value={othersChargeState}
                 onChange={(e) =>
-                  setOthersCharge(
+                  setOthersChargeState(
                     isNaN(parseInt(e.target.value))
                       ? 0
                       : parseInt(e.target.value),
