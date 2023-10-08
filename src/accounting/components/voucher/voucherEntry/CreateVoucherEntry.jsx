@@ -137,8 +137,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
       if (!item?.drAmount && !item?.crAmount) {
         return;
       }
-      totalDrAmount += parseInt(!!item?.drAmount ? item?.drAmount : 0);
-      totalCrAmount += parseInt(!!item?.crAmount ? item?.crAmount : 0);
+      totalDrAmount += parseFloat(item?.drAmount ? item?.drAmount : 0);
+      totalCrAmount += parseFloat(item?.crAmount ? item?.crAmount : 0);
     });
     if (totalDrAmount || totalCrAmount)
       setValue(
