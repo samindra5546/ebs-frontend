@@ -325,6 +325,8 @@ export const CustomDate = ({ name, control, placeholder, ...props }) => {
       render={({ field: { ref, value, onChange, ...rest } }) => (
         <div ref={ref}>
           <ReactDatePicker
+            showYearDropdown
+            showMonthDropdown
             autoComplete="off"
             selected={value ? new Date(value) : null}
             {...rest}
