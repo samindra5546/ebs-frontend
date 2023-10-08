@@ -42,14 +42,22 @@ const TrailBalancePreview = () => {
     return items?.map((item) => {
       return (
         <React.Fragment key={item.accountNo}>
-          <tr>
+          <tr
+            style={{
+              background: `${level === 0 ? "#e1e1e3" : "none"} `,
+            }}
+          >
             <td
               style={{
                 paddingLeft: `${level * 10}px`,
                 margin: "8px",
               }}
             >
-              <span className="p-2">
+              <span
+                className={`p-2 ${
+                  item?.trailBalanceTrees?.length ? "fw-bold" : ""
+                }`}
+              >
                 {item.accountName} ({item.accountNo})
               </span>
             </td>
@@ -125,7 +133,8 @@ const TrailBalancePreview = () => {
           className="bg-white rounded px-3 py-4"
         >
           <Table className=" table-hover table-responsive">
-            <thead className="thead-white ">
+            <thead className="thead-white "></thead>
+            <thead className="thead-primary">
               <tr className="fs-4 fw-bold text-center">
                 <td colSpan={3} className="text-center">
                   Trail Balance Report
@@ -138,8 +147,6 @@ const TrailBalancePreview = () => {
                   {dateFormatter(queryParams?.toDate)}
                 </td>
               </tr>
-            </thead>
-            <thead className="thead-primary">
               <tr>
                 <th className="p-2">Account Information</th>
                 <th className="p-2 text-end">Dr. Amount</th>
@@ -148,24 +155,21 @@ const TrailBalancePreview = () => {
             </thead>
             <tbody>
               {renderRows(data?.data?.chartofAccountTree)}
-              {true && (
-                <tr className="text-center text-danger">
-                  <td colSpan={3}>No Data Available</td>
-                </tr>
-              )}
+              {data?.data?.chartofAccountTree &&
+                !data?.data?.chartofAccountTree.length && (
+                  <tr className="text-center text-danger">
+                    <td colSpan={3}>No Data Available</td>
+                  </tr>
+                )}
               <tr>
                 <td className="text-end" colSpan={1}>
                   Total Amount
                 </td>
                 <td className="p-2 text-end">
-                  {data?.data?.totalDrAmount
-                    ? formatter.format(data?.data?.drAmmount)
-                    : 0}
+                  {formatter.format(data?.data?.drAmmount)}
                 </td>
                 <td className="p-2 text-end">
-                  {data?.data?.totalCrAmount
-                    ? formatter.format(data?.data?.crAmmount)
-                    : 0}
+                  {formatter.format(data?.data?.crAmmount)}
                 </td>
               </tr>
             </tbody>
