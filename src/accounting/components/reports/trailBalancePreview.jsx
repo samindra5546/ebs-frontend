@@ -45,27 +45,22 @@ const TrailBalancePreview = () => {
           <tr>
             <td
               style={{
-                paddingLeft: `${level * 20}px`,
+                paddingLeft: `${level * 10}px`,
                 margin: "8px",
               }}
             >
-              <span className="p-2">{item.accountNo}</span>
+              <span className="p-2">
+                {item.accountName} ({item.accountNo})
+              </span>
             </td>
-            <td className="p-2">{item.accountName}</td>
             <td className="p-2 text-end">
               {item?.parentAccountBalance > 0
-                ? item.parentAccountBalance?.toLocaleString("en-US", {
-                    style: "currency",
-                    currency: "BDT",
-                  })
+                ? formatter.format(item.parentAccountBalance)
                 : 0}
             </td>
             <td className="p-2 text-end">
               {item.parentAccountBalance < 0
-                ? Math.abs(item.parentAccountBalance)?.toLocaleString("en-US", {
-                    style: "currency",
-                    currency: "BDT",
-                  })
+                ? formatter.format(Math.abs(item.parentAccountBalance))
                 : 0}
             </td>
           </tr>
@@ -124,36 +119,58 @@ const TrailBalancePreview = () => {
             </button>
           </CommonTooltip>
         </div>
-
-        <Table
-          ref={reportRef}
+        <div
           style={{ width: "210mm" }}
-          className="rounded bg-white overflow-hidden table-hover table-responsive"
+          ref={reportRef}
+          className="bg-white rounded px-3 py-4"
         >
-          <thead className="thead-white ">
-            <tr className="fs-4 fw-bold text-center">
-              <td colSpan={4} className="text-center">
-                Trail Balance Report
-              </td>
-            </tr>
-            <tr className="fs-4 fw-bold text-center">
-              <td colSpan={4} className="text-center">
-                {dateFormatter(queryParams?.fromDate)}
-                &emsp; To &emsp;
-                {dateFormatter(queryParams?.toDate)}
-              </td>
-            </tr>
-          </thead>
-          <thead className="thead-primary">
-            <tr>
-              <th className="p-2">Account No</th>
-              <th className="p-2">Account Name</th>
-              <th className="p-2 text-end">Dr. Amount</th>
-              <th className="p-2 text-end">Cr. Amount</th>
-            </tr>
-          </thead>
-          <tbody>{renderRows(data?.data?.chartofAccountTree)}</tbody>
-        </Table>
+          <Table className=" table-hover table-responsive">
+            <thead className="thead-white ">
+              <tr className="fs-4 fw-bold text-center">
+                <td colSpan={3} className="text-center">
+                  Trail Balance Report
+                </td>
+              </tr>
+              <tr className="fs-4 fw-bold text-center">
+                <td colSpan={3} className="text-center">
+                  {dateFormatter(queryParams?.fromDate)}
+                  &emsp; To &emsp;
+                  {dateFormatter(queryParams?.toDate)}
+                </td>
+              </tr>
+            </thead>
+            <thead className="thead-primary">
+              <tr>
+                <th className="p-2">Account Information</th>
+                <th className="p-2 text-end">Dr. Amount</th>
+                <th className="p-2 text-end">Cr. Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {renderRows(data?.data?.chartofAccountTree)}
+              {true && (
+                <tr className="text-center text-danger">
+                  <td colSpan={3}>No Data Available</td>
+                </tr>
+              )}
+              <tr>
+                <td className="text-end" colSpan={1}>
+                  Total Amount
+                </td>
+                <td className="p-2 text-end">
+                  {data?.data?.totalDrAmount
+                    ? formatter.format(data?.data?.drAmmount)
+                    : 0}
+                </td>
+                <td className="p-2 text-end">
+                  {data?.data?.totalCrAmount
+                    ? formatter.format(data?.data?.crAmmount)
+                    : 0}
+                </td>
+              </tr>
+            </tbody>
+          </Table>
+        </div>
       </div>
     </div>
   );
