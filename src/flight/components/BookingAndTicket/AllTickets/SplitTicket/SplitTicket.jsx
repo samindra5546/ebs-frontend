@@ -18,8 +18,6 @@ const SplitTicket = () => {
   const [splitTicketSize, setSplitTicketSize] = useState(1);
   const { ticketsState, splitTicketdispatch } = splitTicketHelper();
   const [orginalTicket, setOrginalTicket] = useState({});
-  // const [bookingId, setBookingId] = useState(0);
-  console.log(ticketsState);
 
   const { isLoading: ticketsDataLoading } = useQuery(
     [

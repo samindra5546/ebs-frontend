@@ -1,5 +1,4 @@
 import React from "react";
-import { CiCircleRemove } from "react-icons/ci";
 
 const FormFieldClear = ({ reset, setState, dispatch }) => {
   return (
