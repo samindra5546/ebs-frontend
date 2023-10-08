@@ -1,166 +1,15 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import { useQuery } from "@tanstack/react-query";
 import Select from "react-select";
 import PackageImageTable from "./PackageImageTable";
-import tourBackEnd from "../../tour-api/tourAxiosInstance";
 import { useTourQuery } from "../../tour-api/tourQueryClient";
-
-const JAHID_BHAI_API = "http://192.168.168.169:8089/api/v1";
+import { useDropzone } from "react-dropzone";
+import PackageTourImageDropzone from "./PackageTourImageDropzone";
 
 const StepOne = ({ nextStep, formData, setFormData }) => {
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    clearErrors,
-    watch,
-    control,
-    getValues,
-    formState: { errors },
-  } = useForm({
-    mode: "all",
-    // resolver: yupResolver(packageStepOneSchema),
-    defaultValues: formData,
-  });
-
-  const {
-    isSuccess: isSuccessTourDirectionList,
-    isLoading: isLoadingTourDirectionList,
-    isError: isErrorTourDirectionList,
-    error: errorTourDirectionList,
-    data: dataTourDirectionList,
-  } = useQuery(["tour_direction_list"], async () => {
-    const { data } = await tourBackEnd.get(`/tourPackages/tourDirections`);
-    return data;
-  });
-
-  const {
-    isSuccess: isSuccessCityList,
-    isLoading: isLoadingCityList,
-    isError: isErrorCityList,
-    error: errorCityList,
-    data: dataCityList,
-  } = useTourQuery("city_list", `/tourCities/${getValues("countryId")}`, {
-    enabled: false,
-  });
-
-  const {
-    isSuccess: isSuccessCountryList,
-    isLoading: isLoadingCountryList,
-    isError: isErrorCountryList,
-    error: errorCountryList,
-    data: dataCountryList,
-  } = useTourQuery("country_list", `/tourCountries`);
-
-  const {
-    isSuccess: isSuccessPackageCategoryList,
-    isLoading: isLoadingPackageCategoryList,
-    isError: isErrorPackageCategoryList,
-    error: errorPackageCategoryList,
-    data: dataPackageCategoryList,
-  } = useQuery(["package_category_list"], async () => {
-    const { data } = await tourBackEnd.get(
-      `${JAHID_BHAI_API}/packageCategories`,
-    );
-    return data;
-  });
-
-  const {
-    isSuccess: isSuccessPackageTagList,
-    isLoading: isLoadingPackageTagList,
-    isError: isErrorPackageTagList,
-    error: errorPackageTagList,
-    data: dataPackageTagList,
-  } = useQuery(["package_tag_list"], async () => {
-    const { data } = await tourBackEnd.get(
-      `${JAHID_BHAI_API}/packageTags?PageNumber=1&PageSize=500`,
-    );
-    return data.content.map((item) => {
-      const obj = { id: item?.id, value: item?.id, label: item?.tagName };
-      return obj;
-    });
-  });
-
-  const {
-    isSuccess: isSuccessTourDayList,
-    isLoading: isLoadingTourDayList,
-    isError: isErrorTourDayList,
-    error: errorTourDayList,
-    data: dataTourDayList,
-  } = useQuery(["tour_days_list"], async () => {
-    const { data } = await tourBackEnd.get(
-      `${JAHID_BHAI_API}/tourPackages/tourDays`,
-    );
-    return data;
-  });
-
-  const optionsTourDay = [];
-
-  for (let i = 0; i < dataTourDayList?.length; i++) {
-    optionsTourDay.push({
-      value: dataTourDayList[i].value,
-      label: dataTourDayList[i].name,
-    });
-  }
-
-  const {
-    isSuccess: isSuccessSuitableForList,
-    isLoading: isLoadingSuitableForList,
-    isError: isErrorSuitableForList,
-    error: errorSuitableForList,
-    data: dataSuitableForList,
-  } = useQuery(["suitable_for_list"], async () => {
-    const { data } = await tourBackEnd.get(
-      `${JAHID_BHAI_API}/tourPackages/suitableFor`,
-    );
-    return data;
-  });
-
-  const {
-    isSuccess: isSuccessTravelModeList,
-    isLoading: isLoadingTravelModeList,
-    isError: isErrorTravelModeList,
-    error: errorTravelModeList,
-    data: dataTravelModeList,
-  } = useQuery(["travel_mode_list"], async () => {
-    const { data } = await tourBackEnd.get(
-      `${JAHID_BHAI_API}/tourPackages/travelModes`,
-    );
-    return data;
-  });
-
-  const {
-    isSuccess: isSuccessPackageModeList,
-    isLoading: isLoadingPackageModeList,
-    isError: isErrorPackageModeList,
-    error: errorPackageModeList,
-    data: dataPackageModeList,
-  } = useQuery(["package_mode_list"], async () => {
-    const { data } = await tourBackEnd.get(
-      `${JAHID_BHAI_API}/tourPackages/packageModes`,
-    );
-    return data;
-  });
-
-  const {
-    isSuccess: isSuccessSalesChannelList,
-    isLoading: isLoadingSalesChannelList,
-    isError: isErrorSalesChannelList,
-    error: errorSalesChannelList,
-    data: dataSalesChannelList,
-  } = useQuery(["sales_channel_list"], async () => {
-    const { data } = await tourBackEnd.get(
-      `${JAHID_BHAI_API}/tourPackages/salesChannels`,
-    );
-    return data;
-  });
-
-  //organization create schema
+  //package create schema
   const packageStepOneSchema = yup
     .object({
       packageName: yup
@@ -178,10 +27,15 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
       packageTag: yup.string().trim().required("packageTag required"),
       suitableFor: yup.string().trim().required("suitableFor required"),
       travelMode: yup.string().trim().required("Travel Mode required"),
-      noOfDaysAndNights: yup
+      noOfDays: yup
+        .number()
+        .min(0, "Minimum value should be 0 Days ")
+        .required("No Of Days required"),
+      noOfNights: yup
         .string()
+        .min(0, "Minimum value should be 0 Nights ")
         .trim()
-        .required("No Of Days And Nights required"),
+        .required("No Of  Nights required"),
       startFrom: yup.string().trim().required("From required"),
       startTo: yup.string().trim().required("To required"),
       selectionOfDays: yup
@@ -192,23 +46,134 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     })
     .required();
 
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    setFocus,
+    reset,
+    clearErrors,
+    watch,
+    control,
+    getValues,
+    formState: { errors },
+  } = useForm({
+    mode: "all",
+    resolver: yupResolver(packageStepOneSchema),
+    defaultValues: formData,
+  });
+
+  const [countryId, setCountryId] = useState(null);
+
+  const {
+    isSuccess: isSuccessTourDirectionList,
+    isLoading: isLoadingTourDirectionList,
+    isError: isErrorTourDirectionList,
+    error: errorTourDirectionList,
+    data: dataTourDirectionList,
+  } = useTourQuery("tour_direction_list", `/tourPackages/tourDirections`);
+
+  const {
+    isSuccess: isSuccessCityList,
+    isLoading: isLoadingCityList,
+    isError: isErrorCityList,
+    error: errorCityList,
+    refetch: refetchCityList,
+    data: dataCityList,
+  } = useTourQuery("city_list", `/tourCities/${countryId ?? 1}`, {
+    enabled: false,
+  });
+
+  const {
+    isSuccess: isSuccessCountryList,
+    isLoading: isLoadingCountryList,
+    isError: isErrorCountryList,
+    error: errorCountryList,
+    data: dataCountryList,
+  } = useTourQuery("country_list", `/tourCountries`);
+
+  const {
+    isSuccess: isSuccessPackageCategoryList,
+    isLoading: isLoadingPackageCategoryList,
+    isError: isErrorPackageCategoryList,
+    error: errorPackageCategoryList,
+    data: dataPackageCategoryList,
+  } = useTourQuery("package_category_list", `/packageCategories`);
+
+  const {
+    isSuccess: isSuccessPackageTagList,
+    isLoading: isLoadingPackageTagList,
+    isError: isErrorPackageTagList,
+    error: errorPackageTagList,
+    data: dataPackageTagList,
+  } = useTourQuery(
+    "package_tag_list",
+    `/packageTags?PageNumber=1&PageSize=500`,
+  );
+
+  const {
+    isSuccess: isSuccessTourDayList,
+    isLoading: isLoadingTourDayList,
+    isError: isErrorTourDayList,
+    error: errorTourDayList,
+    data: dataTourDayList,
+  } = useTourQuery("tour_days_list", `/tourPackages/tourDays`);
+
+  const optionsTourDay = [];
+
+  for (let i = 0; i < dataTourDayList?.length; i++) {
+    optionsTourDay.push({
+      value: dataTourDayList[i].value,
+      label: dataTourDayList[i].name,
+    });
+  }
+
+  const {
+    isSuccess: isSuccessSuitableForList,
+    isLoading: isLoadingSuitableForList,
+    isError: isErrorSuitableForList,
+    error: errorSuitableForList,
+    data: dataSuitableForList,
+  } = useTourQuery("suitable_for_list", `/tourPackages/suitableFor`);
+
+  const {
+    isSuccess: isSuccessTravelModeList,
+    isLoading: isLoadingTravelModeList,
+    isError: isErrorTravelModeList,
+    error: errorTravelModeList,
+    data: dataTravelModeList,
+  } = useTourQuery("travel_mode_list", `/tourPackages/travelModes`);
+
+  const {
+    isSuccess: isSuccessPackageModeList,
+    isLoading: isLoadingPackageModeList,
+    isError: isErrorPackageModeList,
+    error: errorPackageModeList,
+    data: dataPackageModeList,
+  } = useTourQuery("package_mode_list", `/tourPackages/packageModes`);
+
+  const {
+    isSuccess: isSuccessSalesChannelList,
+    isLoading: isLoadingSalesChannelList,
+    isError: isErrorSalesChannelList,
+    error: errorSalesChannelList,
+    data: dataSalesChannelList,
+  } = useTourQuery("sales_channel_list", `/tourPackages/salesChannels`);
+
   console.log(watch("countryId"));
 
   const onSubmit = (data) => {
     console.log({ data });
     setFormData((prev) => ({ ...prev, stepOne: data }));
 
-    // console.log("formData.overview", formData.overview);
-    console.log("formData", formData);
-    // console.log("overviewEditorData", overviewEditorData);
+    console.log("st-------------1", formData);
     nextStep();
   };
 
-  const [countryId, setCountryId] = useState("");
-
-  const handleCountry = (event) => {
-    setCountryId(event.target.value);
-  };
+  const onDrop = useCallback((acceptedFiles) => {
+    // Do something with the files
+  }, []);
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop });
 
   return (
     <div>
@@ -333,10 +298,9 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                       {...register("countryId")}
                       className="form-select"
                       onChange={(e) => {
-                        console.log(getValues("countryId"));
-                        if (true) {
-                          refetchCityList();
-                        }
+                        setCountryId(e?.target?.value);
+                        refetchCityList();
+                        console.log(getValues());
                       }}
                     >
                       <option value="">--Select--</option>
@@ -426,7 +390,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                       defaultValue={formData.packageCode}
                       {...register("packageTag")}
                       isMulti
-                      options={dataPackageTagList}
+                      options={dataPackageTagList?.content.map((item) => ({
+                        id: item?.id,
+                        value: item?.id,
+                        label: item?.tagName,
+                      }))}
                       className="basic-multi-select"
                     />
                     {errors && (
@@ -551,9 +519,17 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                   <div className="col-lg-12">
                     <input
                       type="number"
+                      min={0}
                       className="form-control"
                       defaultValue={formData.noOfNights}
-                      {...register("noOfNights")}
+                      {...register("noOfNights", {
+                        onChange: (e) => {
+                          if (parseInt(e?.target?.value) < 0) {
+                            setValue("noOfNights", 0);
+                          }
+                          setValue("noOfDays", parseInt(e?.target?.value) + 1);
+                        },
+                      })}
                     />
                     {errors && (
                       <p className="text-danger m-0">
@@ -575,7 +551,13 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                       type="number"
                       className="form-control"
                       defaultValue={formData.noOfDays}
-                      {...register("noOfDays")}
+                      {...register("noOfDays", {
+                        onChange: (e) => {
+                          if (parseInt(e?.target?.value) < 0) {
+                            setValue("noOfDays", 0);
+                          }
+                        },
+                      })}
                     />
                     {errors && (
                       <p className="text-danger m-0">
@@ -774,6 +756,57 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                 watch={watch}
                 packageContent={{}}
               />
+            </div>
+
+            <div className="row">
+              <div className="col-lg-6">
+                <div className="form-group mb-3 row">
+                  <label className="col-lg-12 col-form-label">
+                    Brochure Upload
+                    <span className="text-danger ps-1">*</span>
+                  </label>
+                  <div
+                    className="col-lg-12"
+                    style={{
+                      aspectRatio: "350/150",
+                      width: "350px",
+                      maxHeight: 200,
+                    }}
+                  >
+                    <PackageTourImageDropzone
+                      control={control}
+                      lengthInfo={"(Width: 240px X Height: 88px)"}
+                      aspectRatioInfo={"350/150"}
+                      widthInfo={"350px"}
+                      registerName={`brochure`}
+                      setValue={setValue}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="col-lg-6">
+                <div className="form-group mb-3 row">
+                  <label className="col-lg-12 col-form-label">
+                    Video Link
+                    <span className="text-danger ps-1">*</span>
+                  </label>
+                  <div className="col-lg-12">
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Enter Video Link"
+                      defaultValue={formData.packageCode}
+                      {...register("videoLink")}
+                    />
+                    {errors && (
+                      <p className="text-danger m-0">
+                        {errors.videoLink?.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
