@@ -1,59 +1,67 @@
-import * as XLSX from 'xlsx'
+import * as XLSX from "xlsx";
 
-// Function to flatten the hierarchical data structure
-const flattenData = (data) => {
-  let flattenedData = []
+const flattenNestedData = (data, transformProperties) => {
+  const flattenedData = [];
 
-  const flatten = (node, parentAccNo = '') => {
-    const { chartOfAccountTrees, ...rest } = node
+  const flatten = (node, parentAccNo = "") => {
+    const nestedProperty = findNestedProperty(node);
+    const { [nestedProperty]: nestedData, ...rest } = node;
     const accNo = parentAccNo
       ? `${parentAccNo}.${node.accountNo}`
-      : node.accountNo
+      : node.accountNo;
 
-    flattenedData.push({
-      AccountNo : accNo,
-      AccountParent : accParent, 
-      AccountName : accName, 
-      CurrencyCode : currencyCode,
-      AllowAutoTransaction : allowAutoTransaction === True ? "Active " : "Inactive",
-      AllowManualTransaction : allowManualTransaction === True ? "Active" : "Inactive",
-      AccTypeName : accTypeName,
-      AccStatus : accStatus === True ? "Active":"Inactive",
-    })
+    const flattenedObject = {
+      AccountNo: accNo,
+      ...transformProperties(rest),
+    };
 
-    if (chartOfAccountTrees && chartOfAccountTrees.length > 0) {
-      chartOfAccountTrees.forEach((child) => {
-        flatten(child, accNo)
-      })
+    flattenedData.push(flattenedObject);
+
+    if (nestedData && nestedData.length > 0) {
+      nestedData.forEach((child) => {
+        flatten(child, accNo);
+      });
     }
-  }
+  };
+
+  const findNestedProperty = (obj) => {
+    const nestedProperty = Object.keys(obj).find(
+      (key) => Array.isArray(obj[key]) && obj[key].length > 0,
+    );
+    return nestedProperty || "";
+  };
 
   if (Array.isArray(data)) {
     data.forEach((node) => {
-
-      flatten(node)
-    })
+      flatten(node);
+    });
   } else {
-    console.error('data is not an array')
+    console.error("data is not an array");
   }
 
-  return flattenedData
-}
+  return flattenedData;
+};
 
-export const exportToExcel = (data, filename, setIsLoadingCallback) => {
-  setIsLoadingCallback(true) // Set loading to true
+export const exportToExcel = (
+  data,
+  filename,
+  setIsLoadingCallback,
+  transformProperties,
+) => {
+  setIsLoadingCallback(true); // Set loading to true
 
   setTimeout(() => {
-    const flattenedData = flattenData(data?.data)
-    const wb = XLSX.utils.book_new()
-    const ws = XLSX.utils.json_to_sheet(flattenedData)
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(
+      flattenNestedData(data, transformProperties),
+    );
 
     // Add the worksheet to the workbook
-    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1')
+    XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
 
     // Save the workbook as an Excel file
-    XLSX.writeFile(wb, `${filename}.xlsx`)
+    XLSX.writeFile(wb, `${filename}.xlsx`);
 
-    setIsLoadingCallback(false) // Set loading to false when done
-  }, 1000) // Simulate a delay for demonstration purposes
-}
+    setIsLoadingCallback(false); // Set loading to false when done
+  }, 1000); // Simulate a delay for demonstration purposes
+};

@@ -2,8 +2,10 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import React from "react";
 import { Button, Col, Row } from "react-bootstrap";
 import { useForm } from "react-hook-form";
+import { dateFormatter } from "../../../utilities/dateFormatter";
 import TrailBalanceReportSchema from "../centralconfiguration/validation/trailbalancevalidationschema";
 import CommonInputFields from "../common/CommonInputFields";
+
 const CreateTrailbalanceReport = ({ fields }) => {
   const {
     register,
@@ -21,10 +23,16 @@ const CreateTrailbalanceReport = ({ fields }) => {
       accType: "",
       reportType: "summary",
       isIgnoreZero: true,
+      isIgnorClosingYear: false,
     },
   });
+
   const _handleSubmit = (data) => {
-    const searchParams = new URLSearchParams(data);
+    const searchParams = new URLSearchParams({
+      ...data,
+      fromDate: dateFormatter(data?.fromDate),
+      toDate: dateFormatter(data?.toDate),
+    });
     window.open(`/trailBalancePreview?${searchParams.toString()}`, "_blank");
   };
   const getSelectedValue = (obj) => {
@@ -38,6 +46,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
           <Row>
             {fields.map((item, index) => (
               <Col
+                key={index}
                 sm={
                   item?.name === "BranchSelection" || item?.name === "DateRange"
                     ? 12

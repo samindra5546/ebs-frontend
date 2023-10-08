@@ -319,21 +319,24 @@ export const CustomBooleanRadio = ({ name, control, ...props }) => {
 export const CustomDate = ({ name, control, placeholder, ...props }) => {
   return (
     <Controller
+      defaultValue={undefined}
       name={name}
       control={control}
       render={({ field: { ref, value, onChange, ...rest } }) => (
-        // <div ref={ref}>
-        <ReactDatePicker
-          autoComplete="off"
-          selected={value ? new Date(value) : null}
-          {...rest}
-          {...props}
-          onChange={(value) => onChange(formatDate(value))}
-          dateFormat={"yyyy-MM-dd"}
-          placeholderText={placeholder}
-          className="form-control input-datepicker cursor-pointer "
-        />
-        // </div>
+        <div ref={ref}>
+          <ReactDatePicker
+            autoComplete="off"
+            selected={value ? new Date(value) : null}
+            {...rest}
+            {...props}
+            onChange={(value) =>
+              onChange(value ? formatDate(value) : undefined)
+            }
+            dateFormat={"yyyy-MM-dd"}
+            placeholderText={placeholder}
+            className="form-control input-datepicker cursor-pointer "
+          />
+        </div>
       )}
     />
   );

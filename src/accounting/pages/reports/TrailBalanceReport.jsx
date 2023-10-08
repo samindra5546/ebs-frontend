@@ -91,7 +91,7 @@ const fields = [
       },
       {
         type: "checkbox",
-        name: "isIgnoreYear",
+        name: "isIgnorClosingYear",
         text: "Ignore Year Closing",
       },
     ],
@@ -103,7 +103,7 @@ const fields = [
     options: [
       {
         label: "Branch Code",
-        name: "BranchCode",
+        name: "BranchId",
         type: "dropdown",
         asyncOptionsUrl: API.Branchdropdownyear,
         placeholder: "Enter Branch Code",

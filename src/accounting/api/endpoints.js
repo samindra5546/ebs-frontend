@@ -1,4 +1,4 @@
-const ApiPrefix = 'api'
+const ApiPrefix = "api";
 
 export const API = {
   // Financial Year
@@ -20,7 +20,6 @@ export const API = {
   getByIdeWeekend: `${ApiPrefix}/WeekEnd/Get`, //Get By Id
 
   //branch api
-  getupDeleteWeekend: `${ApiPrefix}/Branch/Delete`, //delete
   getDeleteBranch: `${ApiPrefix}/Branch/Delete`, //delete
 
   //GL setup API
@@ -43,16 +42,13 @@ export const API = {
   GetChartOfAccountById: `${ApiPrefix}/ChartofAccount/Get`, // get
   UpdateChartOfAccount: `${ApiPrefix}/ChartofAccount/Update`,
 
-  getDeleteBranch: `${ApiPrefix}/Branch/Delete`, //delete
-
   // Holiday Setup API
   GetAllHolidayYear: `${ApiPrefix}/YearlyHoliday/GetAll?`, // get
   GetSingleHolidayYear: `${ApiPrefix}/YearlyHoliday/Get/`, // get by id
   UpdateHolidayYear: `${ApiPrefix}/YearlyHoliday/Update`, // put
   AddHolidayYear: `${ApiPrefix}/YearlyHoliday/Add`, // put
   DeleteHolidayYear: `${ApiPrefix}/YearlyHoliday/Delete`, // delete
-  getupdateWeekend: `${ApiPrefix}/WeekEnd/Update`, // put
-  getupDeleteWeekend: `${ApiPrefix}/WeekEnd/Delete`, // delete
+
   GetHolidayYearById: `${ApiPrefix}/YearlyHoliday/GetByFinancialYearId/`, // get by id
 
   //Currency setup Api
@@ -73,11 +69,8 @@ export const API = {
   GetBranchesByCompanyId: `${ApiPrefix}/Branch/DropdownForBranchesByCompanyId`,
   GetValidTransactionDate: `${ApiPrefix}/ValidTransactionDate/GetValidTransactionDate`,
   GetByGLCodeForGLMapping: `${ApiPrefix}/ChartofAccount/GetByGLCodeForGLMapping`, // get
-  GetDropdownForAccTypes: `${ApiPrefix}/ChartOfParentAccount/DropdownForAccTypes`, // get
-  ChartOfParentAccountGetByGLCodeAndTypeId: `${ApiPrefix}/ChartOfParentAccount/GetByGLCodeAndTypeId`, // get
-  AddChartOfParentAccount: `${ApiPrefix}/ChartOfParentAccount/Add`,
+
   AddGlCodeMapping: `${ApiPrefix}/ChartofAccount/GLCodeMappingAdd`,
-  getDeleteBranch: `${ApiPrefix}/Branch/Delete`, //delete
 
   //policy add api
   AddPolicy: `${ApiPrefix}/PolicyRule/Add`,
@@ -137,4 +130,6 @@ export const API = {
   PolicyExport: `${ApiPrefix}/PolicyRule/ExportExcel`,
   //CashFlow Export
   CashFlowExport: `${ApiPrefix}/CFSParentDetails/ExportExcel`,
-}
+  //trail balance report
+  GetTrailBalance: `${ApiPrefix}/Report/TrialBalance`,
+};
