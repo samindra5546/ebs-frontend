@@ -51,15 +51,19 @@ const CurrencyRate = () => {
   //heding table
   const headings = [
     { label: 'Currency Code', className: 'w-25', key: 'currencyCode' },
+    
+    {
+      label: 'Order', className: 'w-10', key:'serialNo'
+    },
     {
       label: 'Date',
       className: 'w-25',
       key: 'rateForDate',
-      render: (value) => {
-        if (value) {
-          return formatDate(value)
-        }
-      },
+      // render: (value) => {
+      //   if (value) {
+      //     return formatDate(value)
+      //   }
+      // },
     },
     { label: 'Buy Rate', className: 'w-25', key: 'rateAtBuy' },
     { label: 'Sale Rate', className: 'w-25', key: 'rateAtSale' },
@@ -105,7 +109,7 @@ const CurrencyRate = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Currency List'}
+              title={'Currency Rate'}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

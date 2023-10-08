@@ -32,11 +32,8 @@ const CreateTrailbalanceReport = ({ fields }) => {
       ...data,
       fromDate: dateFormatter(data?.fromDate),
       toDate: dateFormatter(data?.toDate),
-      isIgnoreZero: false,
-      isIgnorClosingYear: false,
     });
-
-    window.open(`/trailBalancePreciew?${searchParams.toString()}`, "_blank");
+    window.open(`/trailBalancePreview?${searchParams.toString()}`, "_blank");
   };
   const getSelectedValue = (obj) => {
     setValue("BranchName", obj?.name);

@@ -134,7 +134,7 @@ const AccountingRoutes = [
   },
 
   {
-    path: "trailBalancePreciew",
+    path: "trailBalancePreview",
     element: <TrailBalancePreview />,
   },
 ];
