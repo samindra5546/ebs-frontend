@@ -125,7 +125,7 @@ function CommonInputFields({
   ) : null;
 }
 
-export const CustomInput = ({ name, control, rules, ...props }) => {
+export const CustomInput = ({ name, control, rules, disabled, ...props }) => {
   return (
     <Controller
       name={name}
@@ -136,6 +136,7 @@ export const CustomInput = ({ name, control, rules, ...props }) => {
           value={value ?? ""}
           {...props}
           {...rest}
+          disabled={disabled}
           onChange={(e) => {
             rest.onChange(e);
             control.setError(name, null);

@@ -19,6 +19,7 @@ import SearchModal from "../../common/SearchModal";
 function CreateVoucherEntry({ closebtn, editItem, refetch }) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState("");
+  const [tempId, setTempId] = useState();
   const { data: transDate, isLoading: isLoadingTransDate } = useGET(
     API.GetSetupDateOfParentGL,
   );
@@ -128,7 +129,6 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
     mutate(payload);
   };
   const transactionDetailsGlobalsList = watch("transactionDetailsGlobals");
-  console.log(transactionDetailsGlobalsList, "transactionDetailsGlobalsList");
 
   const totalDrCrAmount = () => {
     let totalDrAmount = 0;
@@ -194,7 +194,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
         throw new Error("Error fetching data from API");
       }
     };
-    tempInfo?.id && fetchTempData(tempInfo?.id);
+    setTempId(tempInfo?.id);
+    tempInfo?.id ? fetchTempData(tempInfo?.id) : setValue("templateName", "");
   };
 
   const _handleSaveTemplate = async () => {
@@ -211,13 +212,20 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
         accName: item?.accName,
       }),
     );
-
-    const res = await accountingAxiosInstance.post(API.AddAccountingTemplate, {
-      templateName,
-      genParticular,
-      additionalInfo,
-      accountingTemplateDetails: transformTransactionDetails,
-    });
+    const res = tempId
+      ? await accountingAxiosInstance.put(API.UpdateAccountingTemplate, {
+          id: tempId,
+          templateName,
+          genParticular,
+          additionalInfo,
+          accountingTemplateDetails: transformTransactionDetails,
+        })
+      : await accountingAxiosInstance.post(API.AddAccountingTemplate, {
+          templateName,
+          genParticular,
+          additionalInfo,
+          accountingTemplateDetails: transformTransactionDetails,
+        });
     res?.data
       ? toast.success("Successfully save template.")
       : toast.error("Something went wrong! Try again.");
@@ -242,7 +250,6 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
 
   // Function to check if a date is weekend
   const isWeekend = (date, weekend) => {
-    console.log(weekend, date, "weekend");
     const abbreviatedDayName = format(date, "EEE");
     return !weekend.includes(abbreviatedDayName);
   };
@@ -259,7 +266,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
         <form onSubmit={handleSubmit(_handleSubmit)}>
           {sections?.map((item, index) => (
             <fieldset
-              key={item?.name}
+              key={item?.name + index}
               className="border rounded"
               style={{ marginBottom: "2%", paddingLeft: "2%" }}
             >
@@ -375,9 +382,13 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                 errors={errors}
                                 type={"text"}
                                 name={`transactionDetailsGlobals.${index}.drAmount`}
-                                disabled={watch(
-                                  `transactionDetailsGlobals.${index}.crAmount`,
-                                )}
+                                disabled={() => {
+                                  console.log(
+                                    watch(
+                                      `transactionDetailsGlobals.${index}.crAmount`,
+                                    ),
+                                  );
+                                }}
                                 control={control}
                               />
                             </div>
@@ -470,7 +481,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                       >
                         {field?.type === "templateSaveButton" && (
                           <Button onClick={_handleSaveTemplate}>
-                            {field?.label}
+                            {tempId ? "Update Template" : field?.label}
                           </Button>
                         )}
                         <CommonInputFields

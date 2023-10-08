@@ -100,6 +100,10 @@ function numberToWordsBD(number) {
     scaleIndex++;
   }
 
+  if (result.trim() !== "") {
+    result += "Taka";
+  }
+
   if (centValue > 0) {
     result += result.length > 0 ? " and " : "";
     result += centValue === 1 ? "one poisa" : convertNumber(centValue, "poisa");
