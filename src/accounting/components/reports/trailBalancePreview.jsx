@@ -162,13 +162,13 @@ const TrailBalancePreview = () => {
                   </tr>
                 )}
               <tr>
-                <td className="text-end" colSpan={1}>
+                <td className="text-end fw-bold" colSpan={1}>
                   Total Amount
                 </td>
-                <td className="p-2 text-end">
+                <td className="p-2 text-end fw-bold">
                   {formatter.format(data?.data?.drAmmount)}
                 </td>
-                <td className="p-2 text-end">
+                <td className="p-2 text-end fw-bold">
                   {formatter.format(data?.data?.crAmmount)}
                 </td>
               </tr>
