@@ -61,12 +61,20 @@ const TrailBalancePreview = () => {
                 {item.accountName} ({item.accountNo})
               </span>
             </td>
-            <td className="p-2 text-end">
+            <td
+              className={`p-2 text-end ${
+                item?.trailBalanceTrees?.length ? "fw-bold" : ""
+              }`}
+            >
               {item?.parentAccountBalance > 0
                 ? formatter.format(item.parentAccountBalance)
                 : 0}
             </td>
-            <td className="p-2 text-end">
+            <td
+              className={`p-2 text-end ${
+                item?.trailBalanceTrees?.length ? "fw-bold" : ""
+              }`}
+            >
               {item.parentAccountBalance < 0
                 ? formatter.format(Math.abs(item.parentAccountBalance))
                 : 0}
@@ -102,79 +110,77 @@ const TrailBalancePreview = () => {
     );
   };
   return (
-    <div className="d-flex justify-content-center rounded">
-      <div>
-        <div className="d-flex justify-content-end gap-2 mb-2">
-          <CommonTooltip text={"PDF"}>
-            <button
-              onClick={() =>
-                exportPdfAndSaveAsync(reportRef, "Trail Balance Preview")
-              }
-              className={`btn btn-success shadow sharp me-1`}
-              disabled={isLoading}
-            >
-              <BsFiletypePdf className="fs-3" />
-            </button>
-          </CommonTooltip>
+    <div className="p-5 bg-white rounded ">
+      <div className="d-flex justify-content-end gap-2 mb-2 me-3">
+        <CommonTooltip text={"PDF"}>
+          <button
+            onClick={() =>
+              exportPdfAndSaveAsync(reportRef, "Trail Balance Preview")
+            }
+            className={`btn btn-success shadow sharp me-1`}
+            disabled={isLoading}
+          >
+            <BsFiletypePdf className="fs-3" />
+          </button>
+        </CommonTooltip>
 
-          <CommonTooltip text={"Excel"}>
-            <button
-              onClick={handleExportExcel}
-              className={`btn btn-info shadow sharp me-1`}
-              disabled={isLoading}
-            >
-              <SiMicrosoftexcel className="fs-3" />
-            </button>
-          </CommonTooltip>
-        </div>
-        <div
-          style={{ width: "210mm" }}
-          ref={reportRef}
-          className="bg-white rounded px-3 py-4"
-        >
-          <Table className=" table-hover table-responsive">
-            <thead className="thead-white "></thead>
-            <thead className="thead-primary">
-              <tr className="fs-4 fw-bold text-center">
-                <td colSpan={3} className="text-center">
-                  Trail Balance Report
-                </td>
-              </tr>
-              <tr className="fs-4 fw-bold text-center">
-                <td colSpan={3} className="text-center">
-                  {dateFormatter(queryParams?.fromDate)}
-                  &emsp; To &emsp;
-                  {dateFormatter(queryParams?.toDate)}
-                </td>
-              </tr>
-              <tr>
-                <th className="p-2">Account Information</th>
-                <th className="p-2 text-end">Dr. Amount</th>
-                <th className="p-2 text-end">Cr. Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              {renderRows(data?.data?.chartofAccountTree)}
-              {data?.data?.chartofAccountTree &&
-                !data?.data?.chartofAccountTree.length && (
-                  <tr className="text-center text-danger">
-                    <td colSpan={3}>No Data Available</td>
-                  </tr>
-                )}
-              <tr>
-                <td className="text-end fw-bold" colSpan={1}>
-                  Total Amount
-                </td>
-                <td className="p-2 text-end fw-bold">
-                  {formatter.format(data?.data?.drAmmount)}
-                </td>
-                <td className="p-2 text-end fw-bold">
-                  {formatter.format(data?.data?.crAmmount)}
-                </td>
-              </tr>
-            </tbody>
-          </Table>
-        </div>
+        <CommonTooltip text={"Excel"}>
+          <button
+            onClick={handleExportExcel}
+            className={`btn btn-info shadow sharp me-1`}
+            disabled={isLoading}
+          >
+            <SiMicrosoftexcel className="fs-3" />
+          </button>
+        </CommonTooltip>
+      </div>
+      <div
+        // style={{ width: "210mm" }}
+        ref={reportRef}
+        className="bg-white rounded px-3 py-4"
+      >
+        <Table className=" table-hover table-responsive">
+          <thead className="thead-white "></thead>
+          <thead className="thead-primary">
+            <tr className="fs-4 fw-bold text-center">
+              <td colSpan={3} className="text-center">
+                Trail Balance Report
+              </td>
+            </tr>
+            <tr className="fs-4 fw-bold text-center">
+              <td colSpan={3} className="text-center">
+                {dateFormatter(queryParams?.fromDate)}
+                &emsp; To &emsp;
+                {dateFormatter(queryParams?.toDate)}
+              </td>
+            </tr>
+            <tr>
+              <th className="p-2">Account Information</th>
+              <th className="p-2 text-end">Dr. Amount</th>
+              <th className="p-2 text-end">Cr. Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {renderRows(data?.data?.chartofAccountTree)}
+            {data?.data?.chartofAccountTree &&
+              !data?.data?.chartofAccountTree.length && (
+                <tr className="text-center text-danger">
+                  <td colSpan={3}>No Data Available</td>
+                </tr>
+              )}
+            <tr>
+              <td className="text-end fw-bold" colSpan={1}>
+                Total Amount
+              </td>
+              <td className="p-2 text-end fw-bold">
+                {formatter.format(data?.data?.drAmmount)}
+              </td>
+              <td className="p-2 text-end fw-bold">
+                {formatter.format(data?.data?.crAmmount)}
+              </td>
+            </tr>
+          </tbody>
+        </Table>
       </div>
     </div>
   );
