@@ -382,13 +382,9 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                 errors={errors}
                                 type={"text"}
                                 name={`transactionDetailsGlobals.${index}.drAmount`}
-                                disabled={() => {
-                                  console.log(
-                                    watch(
-                                      `transactionDetailsGlobals.${index}.crAmount`,
-                                    ),
-                                  );
-                                }}
+                                disabled={watch(
+                                  `transactionDetailsGlobals.${index}.crAmount`,
+                                )}
                                 control={control}
                               />
                             </div>
