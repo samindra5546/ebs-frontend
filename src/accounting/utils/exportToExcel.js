@@ -7,11 +7,11 @@ const flattenNestedData = (data, transformProperties) => {
     const nestedProperty = findNestedProperty(node);
     const { [nestedProperty]: nestedData, ...rest } = node;
     const accNo = parentAccNo
-      ? `${parentAccNo}.${node.accountNo}`
+      ? `${parentAccNo}>${node.accountNo}`
       : node.accountNo;
 
     const flattenedObject = {
-      AccountNo: accNo,
+      "Account Sequence": accNo,
       ...transformProperties(rest),
     };
 
