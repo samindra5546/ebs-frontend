@@ -1,94 +1,94 @@
 // External Import
-import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useCallback, useEffect, useState } from 'react';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
-import { Controller, useForm } from 'react-hook-form';
+import { yupResolver } from "@hookform/resolvers/yup";
+import React, { useCallback, useEffect, useState } from "react";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+import { Controller, useForm } from "react-hook-form";
 
 // Internal Import
-import { API } from '../../../api/endpoints';
-import FiscalValidationSchema from '../validation/fiscal-validation-schema';
+import { API } from "../../../api/endpoints";
+import FiscalValidationSchema from "../validation/fiscal-validation-schema";
 
-import { Button } from 'react-bootstrap';
-import { BiSearch } from 'react-icons/bi';
-import { notifyError, notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
-import useGET from '../../../hooks/use-get.hook';
-import usePost from '../../../hooks/use-post.hook';
-import usePut from '../../../hooks/use-put.hook';
-import formatDate from '../../../utils/formatDate';
-import { AutoComplete } from '../../common/CommonInputFields';
-import SearchModal from '../../common/SearchModal';
-import CommonDataLoader from '../../common/CommonDataLoader';
-
+import { Button } from "react-bootstrap";
+import { BiSearch } from "react-icons/bi";
+import {
+  notifyError,
+  notifySuccess,
+} from "../../../../flight/components/SharedLayouts/Toaster";
+import useGET from "../../../hooks/use-get.hook";
+import usePost from "../../../hooks/use-post.hook";
+import usePut from "../../../hooks/use-put.hook";
+import formatDate from "../../../utils/formatDate";
+import CommonDataLoader from "../../common/CommonDataLoader";
+import { AutoComplete } from "../../common/CommonInputFields";
+import SearchModal from "../../common/SearchModal";
 
 export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   // All Use State ...
-  const [showModal, setShowModal] = useState(false)
+  const [showModal, setShowModal] = useState(false);
 
-  const [isEffective, setIsEffective] = useState(
-    data?.isEffective
-  )
-  
-  useEffect(()=>{
-    if(data?.isEffective){
+  const [isEffective, setIsEffective] = useState(data?.isEffective);
+
+  useEffect(() => {
+    if (data?.isEffective) {
       setIsEffective(data?.isEffective);
     }
-  },[data?.isEffective,setIsEffective]);
+  }, [data?.isEffective, setIsEffective]);
 
   // For Date Changes ..
   const handleFromDateChange = useCallback((date) => {
     if (date) {
-      const toDateWithOneYear = new Date(date)
-      toDateWithOneYear.setFullYear(date.getFullYear() + 1)
-      toDateWithOneYear.setDate(date.getDate()) // Set the same day
-      toDateWithOneYear.setDate(toDateWithOneYear.getDate() - 1) // Subtract 1 day
-      setValue('toDate', toDateWithOneYear)
-      const StartDate = new Date(date)
-      const formattedFromDate = formatDate(StartDate)
-      const formattedToDate = formatDate(toDateWithOneYear)
-      setValue('name', `${formattedFromDate} to ${formattedToDate}`)
+      const toDateWithOneYear = new Date(date);
+      toDateWithOneYear.setFullYear(date.getFullYear() + 1);
+      toDateWithOneYear.setDate(date.getDate()); // Set the same day
+      toDateWithOneYear.setDate(toDateWithOneYear.getDate() - 1); // Subtract 1 day
+      setValue("toDate", toDateWithOneYear);
+      const StartDate = new Date(date);
+      const formattedFromDate = formatDate(StartDate);
+      const formattedToDate = formatDate(toDateWithOneYear);
+      setValue("name", `${formattedFromDate} to ${formattedToDate}`);
     } else {
-      setValue('toDate', null)
-      setValue('name', null)
+      setValue("toDate", null);
+      setValue("name", null);
     }
-  }, [])
+  }, []);
 
   // Get Status
-  const { data: isStatus, isLoading, isError } = useGET(API.IsActive)
+  const { data: isStatus, isLoading, isError } = useGET(API.IsActive);
 
   // For Status Checkbox Selection
   const handleCheckboxChange = useCallback(
     (e) => {
-      const isChecked = e.target.checked
+      const isChecked = e.target.checked;
       if (isError) {
-        console.error('Error calling API:', isError)
-        return
+        console.error("Error calling API:", isError);
+        return;
       }
 
       if (isStatus === false && isChecked) {
-        notifyError('Active Status limit exceeded')
-        return // Stop further processing if error notification is shown.
+        notifyError("Active Status limit exceeded");
+        return; // Stop further processing if error notification is shown.
       }
 
-      setIsEffective(isChecked)
+      setIsEffective(isChecked);
     },
-    [isError, isStatus]
-  )
+    [isError, isStatus],
+  );
 
   // Close Modal ...
   const handleCloseModal = () => {
-    setShowModal(false)
-  }
+    setShowModal(false);
+  };
 
   // Initial form values
   const formInitialValues = {
-    retainedEarningGlcode: data?.retainedEarningGlcode || '',
+    retainedEarningGlcode: data?.retainedEarningGlcode || "",
     isEffective: data?.isEffective || false,
-    name: data?.name || '',
+    name: data?.name || "",
     fromDate: data ? new Date(data.fromDate) : null,
     toDate: data ? new Date(data.toDate) : null,
     retainedEarningGlcodeName: data ? data?.retainedEarningGlcodeName : null,
-  }
+  };
 
   // here use React.Hook.UseForm  *************
   const {
@@ -102,69 +102,68 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   } = useForm({
     resolver: id ? null : yupResolver(FiscalValidationSchema),
     values: formInitialValues,
-  })
+  });
   // API.GetLastYear
   const {
     data: lastYearData,
     isLoading: lastYearLoading,
     isError: lastYearError,
     refetch: GetLastYearRefetch,
-  } = useGET(API.GetLastYear)
+  } = useGET(API.GetLastYear);
 
   useEffect(() => {
     if (lastYearData) {
-      const lastYearToDate = new Date(lastYearData?.data?.toDate)
-      lastYearToDate.setDate(lastYearToDate.getDate() + 1)
+      const lastYearToDate = new Date(lastYearData?.data?.toDate);
+      lastYearToDate.setDate(lastYearToDate.getDate() + 1);
 
       // Calculate the new toDate based on lastYearToDate + 1 year
-      const newToDate = new Date(lastYearToDate)
-      newToDate.setFullYear(newToDate.getFullYear() + 1)
-      newToDate.setDate(newToDate.getDate())
-      newToDate.setDate(newToDate.getDate() - 1)
+      const newToDate = new Date(lastYearToDate);
+      newToDate.setFullYear(newToDate.getFullYear() + 1);
+      newToDate.setDate(newToDate.getDate());
+      newToDate.setDate(newToDate.getDate() - 1);
 
-      setValue('fromDate', lastYearToDate)
-      setValue('toDate', newToDate)
-      const formattedFromDate = formatDate(lastYearToDate)
-      const formattedToDate = formatDate(newToDate)
-      setValue('name', `${formattedFromDate} to ${formattedToDate}`)
+      setValue("fromDate", lastYearToDate);
+      setValue("toDate", newToDate);
+      const formattedFromDate = formatDate(lastYearToDate);
+      const formattedToDate = formatDate(newToDate);
+      setValue("name", `${formattedFromDate} to ${formattedToDate}`);
       setValue(
-        'retainedEarningGlcode',
-        lastYearData?.data?.retainedEarningGlcode
-      )
+        "retainedEarningGlcode",
+        lastYearData?.data?.retainedEarningGlcode,
+      );
       setValue(
-        'retainedEarningGlcodeName',
-        lastYearData?.data?.retainedEarningGlcodeName
-      )
-      if(!data){
-        setIsEffective(lastYearData?.data?.isEffective)
+        "retainedEarningGlcodeName",
+        lastYearData?.data?.retainedEarningGlcodeName,
+      );
+      if (!data) {
+        setIsEffective(lastYearData?.data?.isEffective);
       }
-       
     }
-  }, [lastYearData, setValue, handleFromDateChange])
+  }, [lastYearData, setValue, handleFromDateChange]);
 
   const handleAutoCompleteChange = (selectedOption, selectedValue) => {
-    const selectedGLName = selectedOption ? selectedOption['accName'] : ''
-    setValue('retainedEarningGlcodeName', selectedGLName) // Set the value of the input field
-  }
+    const selectedGLName = selectedOption ? selectedOption["accName"] : "";
+    setValue("retainedEarningGlcodeName", selectedGLName); // Set the value of the input field
+  };
 
   // Set Form Values Effect
   useEffect(() => {
     if (id === true) {
       Object.keys(formInitialValues).forEach((key) => {
-        setValue(key, data[key])
-      })
+        setValue(key, data[key]);
+      });
     }
-    setFocus('name')
+    setFocus("name");
     window.scrollTo({
-      behavior: 'smooth',
+      behavior: "smooth",
       top: 75,
-    })
-  }, [id])
+    });
+  }, [id]);
 
   const getItemFromParentGlTable = (item) => {
-    setValue('retainedEarningGlcode', item?.accountNo)
-    setValue('retainedEarningGlcodeName', item?.accName)
-  }
+    setValue("retainedEarningGlcode", item?.accountNo);
+    setValue("retainedEarningGlcodeName", item?.accName);
+  };
 
   const handleClear = () => {
     setValue("name", "");
@@ -174,24 +173,29 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     setFocus("name");
     setValue("fromDate", "");
     setValue("toDate", "");
-  }
+  };
 
   // financial create and update mutation ***************
   const onSuccess = (message) => {
-    notifySuccess(message)
-    GetLastYearRefetch()
-    refetch()
-    reset()
-    closebtn()
-  }
+    notifySuccess(message);
+    GetLastYearRefetch();
+    refetch();
+    reset();
+    closebtn();
+  };
 
   // API Endpoints
-  const apiEndpoint = id ? API.UpdateFiscalYear : API.AddFiscalYear
+  const apiEndpoint = id ? API.UpdateFiscalYear : API.AddFiscalYear;
   const { mutate: submitOrEditFiscalYear, isLoading: financialLoading } = id
     ? usePut(apiEndpoint, onSuccess)
-    : usePost(apiEndpoint, onSuccess)
+    : usePost(apiEndpoint, onSuccess);
 
-    if(financialLoading) return (<div><CommonDataLoader /></div>)
+  if (financialLoading)
+    return (
+      <div>
+        <CommonDataLoader />
+      </div>
+    );
   // Handle Form Submit
   const _handleSubmit = (formData) => {
     const payload = {
@@ -201,14 +205,14 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       isEffective: isEffective,
       retainedEarningGlcode: formData.retainedEarningGlcode,
       retainedEarningGlcodeName: formData.retainedEarningGlcodeName,
-    }
+    };
 
     if (id === true) {
-      submitOrEditFiscalYear({ id: data?.id, ...payload })
+      submitOrEditFiscalYear({ id: data?.id, ...payload });
     } else {
-      submitOrEditFiscalYear(payload)
+      submitOrEditFiscalYear(payload);
     }
-  }
+  };
 
   return (
     <div className="card-body">
@@ -412,13 +416,13 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                     <Controller
                       name="retainedEarningGlcodeName" // Make sure this matches the name attribute
                       control={control}
+                      disabled
                       render={({ field }) => (
                         <input
                           type="text"
                           className="form-control"
                           id="retainedEarningGlcodeName"
                           placeholder="text"
-                          disabled={true}
                           {...field}
                         />
                       )}
@@ -451,4 +455,4 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       </div>
     </div>
   );
-}
+};
