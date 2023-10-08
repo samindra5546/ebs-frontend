@@ -82,7 +82,7 @@ const SplitTicketSingleTable = ({
                       id=""
                       role="button"
                       checked={isLeadPax}
-                      disabled={type == "CHD"}
+                      disabled={type === "CHD" || type === "INF"}
                       onChange={(e) => {
                         dispatch({
                           type: "UPDATE_LEAD_PAX_TABLE_ELEMENT",
