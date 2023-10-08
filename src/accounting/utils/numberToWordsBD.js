@@ -1,90 +1,117 @@
-function numberToWordsBD(num) {
-  const units = [
-    '',
-    'one',
-    'two',
-    'three',
-    'four',
-    'five',
-    'six',
-    'seven',
-    'eight',
-    'nine',
-  ]
+function numberToWordsBD(number) {
+  const ones = [
+    "",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+  ];
   const teens = [
-    '',
-    'eleven',
-    'twelve',
-    'thirteen',
-    'fourteen',
-    'fifteen',
-    'sixteen',
-    'seventeen',
-    'eighteen',
-    'nineteen',
-  ]
+    "",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen",
+  ];
   const tens = [
-    '',
-    'ten',
-    'twenty',
-    'thirty',
-    'forty',
-    'fifty',
-    'sixty',
-    'seventy',
-    'eighty',
-    'ninety',
-  ]
-  const bigUnits = ['', 'thousand', 'lakh', 'crore']
+    "",
+    "ten",
+    "twenty",
+    "thirty",
+    "forty",
+    "fifty",
+    "sixty",
+    "seventy",
+    "eighty",
+    "ninety",
+  ];
 
-  function convertLessThanThousand(n) {
-    if (n === 0) return ''
-    else if (n < 10) return units[n]
-    else if (n < 20) return teens[n - 10]
-    else {
-      const digit1 = Math.floor(n / 100)
-      const digit2 = Math.floor((n % 100) / 10)
-      const digit3 = n % 10
-      let result = ''
-      if (digit1 > 0) {
-        result += units[digit1] + ' hundred'
-        if (digit2 > 0 || digit3 > 0) {
-          result += ' and '
-        }
-      }
-      if (digit2 > 0) {
-        result += tens[digit2]
-        if (digit3 > 0) {
-          result += '-'
-        }
-      }
-      if (digit3 > 0) {
-        result += units[digit3]
-      }
-      return result
+  const scales = ["", "thousand", "lakh", "crore"];
+
+  const numStr = number.toFixed(2).toString();
+  const [dollars, cents] = numStr.split(".");
+  let dollarValue = parseInt(dollars, 10);
+  const centValue = parseInt(cents, 10);
+
+  function convertLessThanOneThousand(num) {
+    if (num === 0) {
+      return "";
+    } else if (num < 10) {
+      return ones[num];
+    } else if (num < 20) {
+      return teens[num - 10];
+    } else {
+      const ten = Math.floor(num / 10);
+      const one = num % 10;
+      return tens[ten] + " " + ones[one];
     }
   }
 
-  const parts = []
-  for (let i = 0; num > 0; i++) {
-    const part = num % 1000
-    if (part > 0) {
-      if (i === 1 && part === 1) {
-        parts.push(bigUnits[i])
+  function convertNumber(num, scale) {
+    if (num === 0) {
+      return "";
+    } else {
+      let result = "";
+      if (num >= 100) {
+        const hundreds = Math.floor(num / 100);
+        result += ones[hundreds] + " hundred";
+        num %= 100;
+      }
+      if (num >= 10 && num <= 19) {
+        result += result.length > 0 ? " and " : "";
+        result += teens[num - 10];
       } else {
-        const partWords = convertLessThanThousand(part)
-        if (partWords) {
-          parts.push(partWords + ' ' + bigUnits[i])
+        const ten = Math.floor(num / 10);
+        const one = num % 10;
+        if (ten > 0) {
+          result += result.length > 0 ? " and " : "";
+          result += tens[ten];
+        }
+        if (one > 0) {
+          result += result.length > 0 ? " " : "";
+          result += ones[one];
         }
       }
+      if (result && scale) {
+        result += " " + scale;
+      }
+      return result;
     }
-    num = Math.floor(num / 1000)
   }
 
-  if (parts.length === 0) {
-    return 'zero'
+  let result = "";
+  let scaleIndex = 0;
+  while (dollarValue > 0) {
+    const part = dollarValue % 100;
+    if (part > 0) {
+      result = convertNumber(part, scales[scaleIndex]) + " " + result;
+    }
+    dollarValue = Math.floor(dollarValue / 100);
+    scaleIndex++;
   }
 
-  return parts.reverse().join(', ')
+  if (centValue > 0) {
+    result += result.length > 0 ? " and " : "";
+    result += centValue === 1 ? "one poisa" : convertNumber(centValue, "poisa");
+  }
+
+  return capitalizeWords(result.trim());
 }
-export default numberToWordsBD
+
+function capitalizeWords(sentence) {
+  return sentence.replace(/\b\w/g, function (char) {
+    return char.toUpperCase();
+  });
+}
+
+export default numberToWordsBD;
