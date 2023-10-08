@@ -81,6 +81,7 @@ const splitTicketHelper = () => {
           (element) =>
             element.bookingPassengerId !== action.payload.targetElementId,
         );
+
         // new remaining source table set new leadPax
         if (targetElement.isLeadPax === true) {
           const newSourceTableAdt = newSourceTable.find(
@@ -91,10 +92,6 @@ const splitTicketHelper = () => {
             [...newSourceTable, newSourceTableAdt];
           }
         }
-
-        const newSourceTableSubTotal = newSourceTable
-          .map((passenger) => parseInt(passenger.totalFare))
-          .reduce((accumulator, currentValue) => accumulator + currentValue, 0);
 
         //new target table
         const newTargetTable =
@@ -130,10 +127,6 @@ const splitTicketHelper = () => {
           }
           newTargetTable.push(targetElement);
         }
-        //new target table total
-        const newTargetTableTotal = newTargetTable
-          .map((passenger) => parseInt(passenger.totalFare))
-          .reduce((accumulator, currentValue) => accumulator + currentValue, 0);
 
         return {
           ...state,
@@ -142,12 +135,10 @@ const splitTicketHelper = () => {
             [action.payload.sourceTable]: {
               ...state.table_data[action.payload.sourceTable],
               passengers: newSourceTable,
-              subTotal: newSourceTableSubTotal,
             },
             [action.payload.targetTable]: {
               ...state.table_data[action.payload.targetTable],
               passengers: newTargetTable,
-              subTotal: newTargetTableTotal,
             },
           },
         };

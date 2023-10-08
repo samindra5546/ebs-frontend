@@ -27,6 +27,7 @@ const SplitTicket = () => {
     ],
     {
       cacheTime: 0,
+      retry: false,
       onSuccess: (data) => {
         // setBookingId(data?.data?.passengersInfoSplitETicket[0]?.bookingId);
         setFormValue(data.data);
@@ -73,7 +74,7 @@ const SplitTicket = () => {
     .required();
   // useForm for splitSize
   const {
-    register,
+    register: splitFormRegister,
     handleSubmit,
     formState: { errors },
     reset: splitSizeReset,
@@ -137,6 +138,7 @@ const SplitTicket = () => {
     control: splitTicketControl,
     handleSubmit: splitTicketHandleSubmit,
     setValue,
+    reset: tableDataReset,
   } = useForm({
     mode: "all",
     resolver: yupResolver(splitTicketSchema),
@@ -221,7 +223,7 @@ const SplitTicket = () => {
                         id="val-splitSize"
                         name="val-splitSize"
                         placeholder="Number of tickets"
-                        {...register("splitSize")}
+                        {...splitFormRegister("splitSize")}
                       />
                     </div>
                     {errors && (
@@ -242,6 +244,7 @@ const SplitTicket = () => {
                       setState={setSplitTicketSize}
                       dispatch={splitTicketdispatch}
                       reset={splitSizeReset}
+                      tableReset={tableDataReset}
                     />
                   </div>
                 </div>

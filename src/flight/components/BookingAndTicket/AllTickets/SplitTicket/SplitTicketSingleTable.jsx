@@ -82,7 +82,7 @@ const SplitTicketSingleTable = ({
                       id=""
                       role="button"
                       checked={isLeadPax}
-                      disabled={type === "CHD" || type === "INF"}
+                      disabled={type !== "ADT"}
                       onChange={(e) => {
                         dispatch({
                           type: "UPDATE_LEAD_PAX_TABLE_ELEMENT",
@@ -151,7 +151,7 @@ const SplitTicketSingleTable = ({
                                     cursor: "pointer",
                                     textDecoration: "underline",
                                   }}
-                                  className="text-decoration-underline "
+                                  className="text-decoration-underline text-center"
                                   onClick={() =>
                                     dispatch({
                                       type: "SHIFT_TABLE_ELEMENT",
@@ -167,6 +167,9 @@ const SplitTicketSingleTable = ({
                                     ? "Move Original Ticket"
                                     : `Move to Ticket - ${linkIdx}`}
                                 </h6>
+                              )}
+                              {state?.split_size === 1 && (
+                                <h6 className="text-center">NA</h6>
                               )}
                             </>
                           </div>

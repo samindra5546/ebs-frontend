@@ -14,6 +14,7 @@ const FormFieldClear = ({ reset, setState, dispatch }) => {
             },
           });
           reset();
+          tableReset();
         }}
       >
         <button className="btn btn-danger">Reset</button>
