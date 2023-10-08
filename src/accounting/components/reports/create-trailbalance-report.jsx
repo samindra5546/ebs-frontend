@@ -19,21 +19,20 @@ const CreateTrailbalanceReport = ({ fields }) => {
   } = useForm({
     resolver: yupResolver(TrailBalanceReportSchema),
     defaultValues: {
-      // dateFilter: "vd",
-      // accType: null,
-      // reportType: "summary",
+      dateFilter: "vd",
+      accType: "",
+      reportType: "summary",
       isIgnoreZero: true,
-      isIgnoreYear: false,
-      isIgnoreClosingYear: false,
+      isIgnorClosingYear: false,
     },
   });
 
   const _handleSubmit = (data) => {
     const searchParams = new URLSearchParams({
-      // ...data,
+      ...data,
       fromDate: dateFormatter(data?.fromDate),
       toDate: dateFormatter(data?.toDate),
-      IsIgnoreZero: false,
+      isIgnoreZero: false,
       isIgnorClosingYear: false,
     });
 

@@ -91,7 +91,7 @@ const fields = [
       },
       {
         type: "checkbox",
-        name: "isIgnoreClosingYear",
+        name: "isIgnorClosingYear",
         text: "Ignore Year Closing",
       },
     ],

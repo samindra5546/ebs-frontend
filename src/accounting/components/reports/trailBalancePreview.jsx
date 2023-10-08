@@ -10,6 +10,11 @@ import useGET from "../../hooks/use-get.hook";
 import { exportToExcel } from "../../utils/exportToExcel";
 import CommonTooltip from "../common/CommonTooltip";
 
+const formatter = new Intl.NumberFormat("en-US", {
+  style: "decimal",
+  currency: "BDT",
+});
+
 const TrailBalancePreview = () => {
   const [isLoading, setIsLoading] = useState(false);
 
@@ -70,10 +75,7 @@ const TrailBalancePreview = () => {
       );
     });
   };
-  const formatter = new Intl.NumberFormat("en-US", {
-    style: "decimal",
-    currency: "BDT",
-  });
+
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
       return {
@@ -90,7 +92,7 @@ const TrailBalancePreview = () => {
       };
     };
     exportToExcel(
-      data?.data,
+      data?.data?.chartofAccountTree,
       "Trail Balance Report",
       setIsLoading,
       transformProperties,
