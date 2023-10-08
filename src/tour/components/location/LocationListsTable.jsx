@@ -6,10 +6,7 @@ import Swal from "sweetalert2";
 import { useMutation } from "@tanstack/react-query";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import tourAxiosInstance from "../../tour-api/tourAxiosInstance";
-
-
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
-
 
 const LocationListsTable = ({
   data,
@@ -50,7 +47,7 @@ const LocationListsTable = ({
     }
   };
 
-
+  const locationData = data?.content;
 
   return (
     <>
@@ -95,10 +92,10 @@ const LocationListsTable = ({
             <TableLoaderSkeleton rowCount={size} />
           ) : (
             <tbody>
-              {!data?.length ? (
+              {!locationData?.length ? (
                 <TableEmptyMessage />
               ) : (
-                data?.map((item, idx) => {
+                locationData?.map((item, idx) => {
                   return (
                     <tr key={idx}>
                       <th className="text-center">{idx + 1}</th>
@@ -139,7 +136,7 @@ const LocationListsTable = ({
 
         <TablePagination
           totalPages={data?.totalPages}
-          totalRecords={data?.totalRecords}
+          totalRecords={data?.totalElements}
         />
       </Fragment>
     </>

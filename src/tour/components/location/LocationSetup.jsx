@@ -15,7 +15,7 @@ import LocationListsTable from "./LocationListsTable";
 import PointsOfInterest from "../dynamic-point-of-interest-form/pointOfInterestForm.component";
 import tourBackEnd from "../../tour-api/tourAxiosInstance";
 
-const LocationSetup = () => {
+export const LocationSetup = () => {
   const [addPoi, setAddPoi] = useState(false);
   const [locationSetupId, setLocationSetupId] = useState("");
   const [showLocationList, setShowLocationList] = useState(true);
@@ -29,8 +29,8 @@ const LocationSetup = () => {
         isActive: "",
         pointsOfInterestContents: [
           {
-            path: " ",
-            position: " ",
+            path: "",
+            position: "",
           },
         ],
       },
@@ -51,6 +51,7 @@ const LocationSetup = () => {
         ),
       {
         onSuccess: () => {
+          setShowLocationList(true);
           reset();
           refetch();
         },
@@ -86,16 +87,18 @@ const LocationSetup = () => {
 
     {
       onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
-        if (locationData?.length >= 1) {
-          // setAddPoi(true);
-          // setShowLocationList(true);
-        }
+        rollbackPageByRecords(data?.totalElements);
+        // if (locationData?.length >= 1) {
+        //   // setAddPoi(true);
+        //   // setShowLocationList(true);
+        // }
       },
     },
   );
 
-  const locationData = allLocationList?.content;
+  console.log({ allLocationList });
+
+  // const locationData = allLocationList?.content;
 
   //location create schema
   const locationSetupScheme = yup
@@ -144,28 +147,29 @@ const LocationSetup = () => {
     resolver: yupResolver(locationSetupScheme),
     defaultValues: initialFormData,
   });
-  const covertToFormData = async (obj, jsonObject) => {
+  const covertToFormData = async (fileArray, jsonObject) => {
     const formData = new FormData();
-    formData.append("request", JSON.stringify(jsonObject));
+    formData.append("request", JSON.stringify(jsonObject, null, 2));
 
-    if (!!obj && Array.isArray(obj)) {
-      const fetchPromises = obj.map(async (item) => {
+    if (!!fileArray && Array.isArray(fileArray)) {
+      const fetchPromises = fileArray.map(async (item) => {
         const fileInputName = "files";
 
         if (item.file instanceof File) {
           formData.append(fileInputName, item.file);
-        } else {
-          try {
-            const response = await fetch(item.file);
-            const blob = await response.blob();
-            const existingFile = new File([blob], "image.jpg", {
-              type: "image/jpeg",
-            });
-            formData.append(fileInputName, existingFile);
-          } catch (error) {
-            console.error("Error fetching the image:", error);
-          }
-        }
+        } 
+        // else {
+        //   try {
+        //     const response = await fetch(item.file);
+        //     const blob = await response.blob();
+        //     const existingFile = new File([blob], "image.jpg", {
+        //       type: "image/jpeg",
+        //     });
+        //     formData.append(fileInputName, existingFile);
+        //   } catch (error) {
+        //     console.error("Error fetching the image:", error);
+        //   }
+        // }
       });
 
       // Wait for all fetch promises to resolve before returning the formData
@@ -176,8 +180,9 @@ const LocationSetup = () => {
   };
 
   const onSubmit = (data) => {
-    const { imageList, ...rest } = data;
-    const arrayOfObjects = imageList.reduce((result, innerArray) => {
+    console.log({ data });
+    const { imageList = [], ...rest } = data;
+    const arrayOfObjects = imageList?.reduce((result, innerArray) => {
       return result.concat(innerArray);
     }, []);
 
@@ -188,15 +193,6 @@ const LocationSetup = () => {
         locationCreateMutate(converted);
       }
     });
-
-    //old code
-
-    // const converted = covertToFormDataOld(arrayOfObjects, rest);
-    // if (locationSetupId) {
-    // 	locationUpdateMutate(converted)
-    // } else {
-    // 	locationCreateMutate(converted)
-    // }
   };
 
   const updateHandler = async (data) => {
@@ -269,48 +265,6 @@ const LocationSetup = () => {
     }
   };
 
-  // const updateHandler = async (data) => {
-  // 	setInitialFormData(data)
-  // 	setLocationSetupId(data?.id)
-
-  // 	setValue('locationName', data.locationName)
-  // 	setValue('description', data.description)
-  // 	setValue('latitude', data.latitude)
-  // 	setValue('longitude', data.longitude)
-  // 	setValue('locationMapLink', data.locationMapLink)
-  // 	setValue('localCurrency', data.localCurrency)
-  // 	setValue('localLanguage', data.localLanguage)
-  // 	setValue('weather', data.weather)
-
-  // 	if (data.pointsOfInterests && Array.isArray(data.pointsOfInterests))
-  // 		await Promise.all(
-  // 			data.pointsOfInterests.map(async (item, parentIndex) => {
-  // 				setValue(`pointsOfInterests[${parentIndex}].poiName`, item.poiName)
-  // 				setValue(`pointsOfInterests[${parentIndex}].description`, item.description)
-  // 				setValue(`pointsOfInterests[${parentIndex}].id`, item.id)
-  // 				if (item.pointsOfInterestContents && Array.isArray(item.pointsOfInterestContents))
-  // 					await Promise.all(
-  // 						item.pointsOfInterestContents.map(async (content, index) => {
-  // 							try {
-  // 								const response = await fetch(content?.path)
-  // 								const blob = await response.blob()
-  // 								const existingFile = new File([blob], 'image.jpg', { type: 'image/jpeg' })
-
-  // 								setValue(`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.path`, existingFile?.name)
-  // 							} catch (error) {
-  // 								console.error('Error fetching the image:', error)
-  // 							}
-  // 							setValue(`imageList.${parentIndex}.${index}.file`, content?.path)
-
-  // 							setValue(`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.id`, content?.id)
-  // 							setValue(`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`, content?.position)
-  // 							setShowLocationList(!showLocationList)
-  // 						})
-  // 					)
-  // 			})
-  // 		)
-  // }
-
   const poiToggleHandler = () => {
     setAddPoi((addPoi) => !addPoi);
   };
@@ -349,7 +303,7 @@ const LocationSetup = () => {
                 refetch={refetch}
                 setLocationSetupId={setLocationSetupId}
                 updateHandler={updateHandler}
-                data={locationData}
+                data={allLocationList}
               />
             </div>
           </div>
@@ -659,5 +613,3 @@ const LocationSetup = () => {
     </>
   );
 };
-
-export default LocationSetup;
