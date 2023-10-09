@@ -92,7 +92,7 @@ const BannerDraggableItem = ({
             <i className="fas fa-pencil-alt"></i>
           </button>
 
-          {Boolean(bannerDeleteLoading && bannerItem?.id === bannerId) ? (
+          {bannerDeleteLoading && bannerItem?.id === bannerId ? (
             <Loader />
           ) : (
             <button

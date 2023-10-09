@@ -1,10 +1,7 @@
-import moment from "moment";
 import { Controller } from "react-hook-form";
+import { getCurrentDateTime } from "../../../utilities/dateFormatter";
 
 const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
-  const nowDateTime = moment(
-    new Date().toLocaleString([], { timeZone: "Asia/Dhaka" }),
-  ).format("YYYY-MM-DDTHH:mm");
   const validFromDate = watch("validFrom");
   return (
     <div className="row">
@@ -26,7 +23,7 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
                     type="datetime-local"
                     min={
                       !updateHanderData.id
-                        ? nowDateTime
+                        ? getCurrentDateTime
                         : updateHanderData.validFrom
                     }
                     className="form-control"

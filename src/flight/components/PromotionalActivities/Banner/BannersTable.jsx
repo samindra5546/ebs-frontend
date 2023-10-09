@@ -90,7 +90,7 @@ const BannersTable = ({
 
   return (
     <div className="table-container">
-      {Boolean(bannerDataLoading) ? (
+      {bannerDataLoading ? (
         <div className="loader-indicator d-flex justify-content-center align-items-center">
           <Loader />
         </div>

@@ -1,5 +1,4 @@
 import { useMutation } from "@tanstack/react-query";
-import moment from "moment";
 import React, { useState } from "react";
 import { Dropdown } from "react-bootstrap";
 import { HiOutlineTicket } from "react-icons/hi";
@@ -10,6 +9,7 @@ import { Link } from "react-router-dom";
 import Loader from "../../../flight/components/SharedLayouts/Loader";
 import flightAPI from "../../../flight/helpers/flightAPI";
 import mutationToaster from "../../../flight/helpers/mutationToaster";
+import { prettyDateTime } from "../../../utilities/dateFormatter";
 
 const statusIcons = {
   1: <TbBrandBooking className="bg-white fs-1 rounded-circle p-1" />,
@@ -24,9 +24,6 @@ const statusColors = {
   3: "success",
   4: "danger",
 };
-
-const formatTime = (dateTime) =>
-  moment(dateTime).format("DD MMMM YYYY - hh:mm A");
 
 const UnreadNotification = ({
   notifications = [],
@@ -89,7 +86,7 @@ const UnreadNotification = ({
                         {notification?.message}
                       </p>
                       <small className="d-block">
-                        {formatTime(notification?.sendAt)}
+                        {prettyDateTime(notification?.sendAt)}
                       </small>
                     </div>
                   </div>

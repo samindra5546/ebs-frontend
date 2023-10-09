@@ -35,8 +35,8 @@ const ChargeManagement = () => {
             // Check the condition based on type
             if (context.parent.platformFeesType === "P") {
               return (
-                parseInt(value) > 0 &&
-                parseInt(value) <= 100 &&
+                parseFloat(value) > 0 &&
+                parseFloat(value) <= 100 &&
                 value.match(/^\d+(?:\.\d{1,2})?$/)
               );
             }
@@ -72,8 +72,8 @@ const ChargeManagement = () => {
             // Check the condition based on type
             if (context.parent.cancelledFeesType === "P") {
               return (
-                parseInt(value) > 0 &&
-                parseInt(value) <= 100 &&
+                parseFloat(value) > 0 &&
+                parseFloat(value) <= 100 &&
                 value.match(/^\d+(?:\.\d{1,2})?$/)
               );
             }
@@ -109,8 +109,8 @@ const ChargeManagement = () => {
             // Check the condition based on type
             if (context.parent.reissueFeesType === "P") {
               return (
-                parseInt(value) > 0 &&
-                parseInt(value) <= 100 &&
+                parseFloat(value) > 0 &&
+                parseFloat(value) <= 100 &&
                 value.match(/^\d+(?:\.\d{1,2})?$/)
               );
             }
@@ -145,8 +145,8 @@ const ChargeManagement = () => {
             // Check the condition based on type
             if (context.parent.aitFeesType === "P") {
               return (
-                parseInt(value) > 0 &&
-                parseInt(value) <= 100 &&
+                parseFloat(value) > 0 &&
+                parseFloat(value) <= 100 &&
                 value.match(/^\d+(?:\.\d{1,2})?$/)
               );
             }

@@ -3,7 +3,6 @@ import { Table } from "react-bootstrap";
 import TablePagination from "../../components/Common/TableComponents/TablePagination";
 import TableSearchBar from "../../components/Common/TableComponents/TableSearchBar";
 import PageTitle from "../../components/SharedLayouts/PageTitle";
-import useUrlPagination from "../../hooks/useUrlPagination";
 
 const data = [
   {
@@ -30,7 +29,6 @@ const data = [
   },
 ];
 const PurchaseReport = () => {
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
   return (
     <div>
       <PageTitle activeMenu={"Purchase Report"} motherMenu={"Reports"} />
