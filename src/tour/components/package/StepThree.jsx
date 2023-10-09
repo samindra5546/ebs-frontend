@@ -51,10 +51,14 @@ const StepThree = ({
   });
 
   const onSubmit = (data) => {
-    setFormData({ ...formData, ...data });
+    // setFormData({ ...formData, ...data });
 
-    console.log("data", data);
-    console.log("formData", formData);
+    // console.log("data", data);
+    // console.log("formData", formData);
+
+    setFormData((prev) => ({ ...prev, stepTwo: data }));
+
+    console.log("st-------------3", formData);
     nextStep();
   };
 

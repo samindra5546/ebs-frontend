@@ -12,7 +12,6 @@ const PackageTourImageDropzone = ({
   imageWidth,
   imageHeight,
   setValue,
-  index,
 }) => {
   return (
     <Controller

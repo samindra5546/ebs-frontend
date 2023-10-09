@@ -10,15 +10,12 @@ function PackageImageTableRows({
   remove,
   watch,
   setValue,
-  parentIndex,
   image = [],
 }) {
   return (
     <tr key={index}>
       <td>
         <PackageTourImageDropzone
-          index={index}
-          parentIndex={parentIndex}
           control={control}
           lengthInfo={"(Width: 240px X Height: 88px)"}
           aspectRatioInfo={"350/150"}
@@ -56,7 +53,17 @@ function PackageImageTableRows({
         />
       </td>
       <td>
-        <input type="text" className="form-control" />
+        {/* <input type="text" className="form-control" /> */}
+
+        <div className="form-switch">
+          <input
+            style={{ marginLeft: "-20px" }}
+            className="form-check-input"
+            type="checkbox"
+            role="switch"
+            id="isActive"
+          />
+        </div>
       </td>
       <td className="text-center">
         <button

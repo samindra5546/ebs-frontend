@@ -1,5 +1,6 @@
-import { QueryClient, useQuery } from "@tanstack/react-query";
+import { QueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import tourBackEnd from "./tourAxiosInstance";
+import mutationToaster from "../../utils/mutationToaster";
 
 // this is default query function that will receive the query key
 const defaultQueryFn = async ({ queryKey }) => {
@@ -27,6 +28,26 @@ export const useTourQuery = (queryKey, apiEndPoint, options = {}) =>
       return data;
     },
     { ...options, refetchOnMount: false },
+  );
+
+export const useTourPost = (queryKey, apiEndPoint, payload, options = {}) =>
+  useMutation(queryKey, () =>
+    mutationToaster(tourBackEnd.post(apiEndPoint, payload, options)),
+  );
+
+export const useTourPut = (queryKey, apiEndPoint, payload, options = {}) =>
+  useMutation(queryKey, () =>
+    mutationToaster(tourBackEnd.put(apiEndPoint, payload, options)),
+  );
+
+export const useTourPatch = (queryKey, apiEndPoint, payload, options = {}) =>
+  useMutation(queryKey, () =>
+    mutationToaster(tourBackEnd.patch(apiEndPoint, payload, options)),
+  );
+
+export const useTourDelete = (queryKey, apiEndPoint, options = {}) =>
+  useMutation(queryKey, () =>
+    mutationToaster(tourBackEnd.delete(apiEndPoint, options)),
   );
 
 export default tourQueryClient;
