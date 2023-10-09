@@ -135,7 +135,7 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
                     {moment(flight?.arivalDate).format("DD MMM YYYY hh:mm a")}
                   </td>
                   <td>
-                    {flight?.flightNumber} <br />
+                    {flight?.AirlineCode}-{flight?.flightNumber} <br />
                     {flight?.cabinClassName} <br />
                     {flight?.airlineModel}
                   </td>

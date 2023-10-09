@@ -8,7 +8,7 @@ const splitTicketHelper = () => {
         bookingId: "",
         supplierPnr: "",
         airlinePnr: "",
-        nextAction: 0,
+        nextAction: "1",
         subTotal: 0,
         coupon: 0,
         specialCoupon: 0,
@@ -18,7 +18,7 @@ const splitTicketHelper = () => {
         passengers: [],
       },
     },
-    split_size: 2,
+    split_size: 1,
   };
 
   //   reducer
@@ -81,6 +81,7 @@ const splitTicketHelper = () => {
           (element) =>
             element.bookingPassengerId !== action.payload.targetElementId,
         );
+
         // new remaining source table set new leadPax
         if (targetElement.isLeadPax === true) {
           const newSourceTableAdt = newSourceTable.find(
@@ -91,10 +92,6 @@ const splitTicketHelper = () => {
             [...newSourceTable, newSourceTableAdt];
           }
         }
-
-        const newSourceTableSubTotal = newSourceTable
-          .map((passenger) => parseInt(passenger.totalFare))
-          .reduce((accumulator, currentValue) => accumulator + currentValue, 0);
 
         //new target table
         const newTargetTable =
@@ -130,10 +127,6 @@ const splitTicketHelper = () => {
           }
           newTargetTable.push(targetElement);
         }
-        //new target table total
-        const newTargetTableTotal = newTargetTable
-          .map((passenger) => parseInt(passenger.totalFare))
-          .reduce((accumulator, currentValue) => accumulator + currentValue, 0);
 
         return {
           ...state,
@@ -142,12 +135,10 @@ const splitTicketHelper = () => {
             [action.payload.sourceTable]: {
               ...state.table_data[action.payload.sourceTable],
               passengers: newSourceTable,
-              subTotal: newSourceTableSubTotal,
             },
             [action.payload.targetTable]: {
               ...state.table_data[action.payload.targetTable],
               passengers: newTargetTable,
-              subTotal: newTargetTableTotal,
             },
           },
         };
@@ -161,16 +152,11 @@ const splitTicketHelper = () => {
         const foundElement = state.table_data[table_index]?.passengers?.find(
           (item) => item.bookingPassengerId === item_id,
         );
-        foundElement[field] = value;
-        return {
-          ...state,
-          table_data: {
-            ...state.table_data,
-            [action.payload.table_index]: {
-              ...state.table_data[action.payload.table_index],
-            },
-          },
-        };
+
+        if (foundElement.bookingPassengerId === item_id) {
+          foundElement[field] = value;
+        }
+        return { ...state };
 
       //UPDATE table element action
       case "UPDATE_LEAD_PAX_TABLE_ELEMENT":
