@@ -1,5 +1,4 @@
 import { useMutation } from "@tanstack/react-query";
-import moment from "moment";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
@@ -10,6 +9,7 @@ import TablePagination from "../Common/TableComponents/TablePagination";
 import Loader from "../SharedLayouts/Loader";
 import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
 import { notifySuccess } from "../SharedLayouts/Toaster";
+import { prettyDateTime } from "../../../utilities/dateFormatter";
 
 const SpecialCouponTable = ({
   allCoupons,
@@ -57,7 +57,7 @@ const SpecialCouponTable = ({
 
   return (
     <>
-      {Boolean(allCouponsLoading) ? (
+      {allCouponsLoading ? (
         <Loader allCouponsLoading />
       ) : (
         <Table responsive className="primary-table-bordered table-bordered">
@@ -116,11 +116,8 @@ const SpecialCouponTable = ({
                     <td>{code}</td>
                     <td>{discountTypeName}</td>
                     <td>{discountValue}</td>
-                    <td>
-                      {moment(validFrom).format("DD MMM, YYYY - hh:mm a")}
-                    </td>
-                    <td>{moment(validTo).format("DD MMM, YYYY - hh:mm a")}</td>
-
+                    <td>{prettyDateTime(validFrom, true)}</td>
+                    <td>{prettyDateTime(validTo, true)}</td>
                     <td>{maximumUseLimit}</td>
                     <td>
                       {isAllowWithCoupon ? (
@@ -141,9 +138,7 @@ const SpecialCouponTable = ({
                         >
                           <i className="fas fa-pencil-alt"></i>
                         </button>
-                        {Boolean(
-                          couponDeleteLoading && couponId === coupon_id,
-                        ) ? (
+                        {couponDeleteLoading && couponId === coupon_id ? (
                           <Loader couponDeleteLoading />
                         ) : (
                           <button

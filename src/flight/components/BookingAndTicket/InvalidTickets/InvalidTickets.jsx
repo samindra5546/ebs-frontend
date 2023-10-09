@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import moment from "moment";
 import React, { Fragment } from "react";
 import { AiFillEye } from "react-icons/ai";
 import { Link, useLocation } from "react-router-dom";
@@ -56,7 +55,7 @@ const InvalidTickets = () => {
       field: "bookingDate",
       headerName: "Booking date & time",
       renderCell: ({ value }) => {
-        return value ? moment(value).format("DD MMM, YYYY - hh:mm a") : null;
+        return value ? prettyDateTime(value, true) : null;
       },
     },
     {

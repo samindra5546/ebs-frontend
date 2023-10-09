@@ -42,7 +42,7 @@ const PendingManualTicketTable = ({
       field: "bookingDate",
       headerName: "Booking date & time",
       renderCell: ({ value }) => {
-        return value ? moment(value).format("DD MMM, YYYY - hh:mm a") : null;
+        return value ? prettyDateTime(value, true) : null;
       },
     },
     {
@@ -54,7 +54,7 @@ const PendingManualTicketTable = ({
     {
       field: "flightDate",
       renderCell: ({ value }) => {
-        return value ? moment(value).format("DD MMM, YYYY - hh:mm a") : null;
+        return value ? prettyDateTime(value, true) : null;
       },
     },
     {

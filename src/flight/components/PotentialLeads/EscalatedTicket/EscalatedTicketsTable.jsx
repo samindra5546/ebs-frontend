@@ -1,10 +1,7 @@
 import React from "react";
 import { AiFillEye } from "react-icons/ai";
 import { Link, useLocation } from "react-router-dom";
-import {
-  dateTimeFormatter,
-  prettyDateTime,
-} from "../../../../utilities/dateFormatter";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
 import { convertToTitleCase } from "../../../../utilities/helperUtils";
@@ -62,7 +59,7 @@ const EscalatedTicketsTable = ({
         </span>
       ),
       renderCell: ({ value }) => {
-        return dateTimeFormatter(value);
+        return prettyDateTime(value, true);
       },
     },
     {

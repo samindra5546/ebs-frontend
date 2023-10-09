@@ -1,5 +1,4 @@
 import { useMutation } from "@tanstack/react-query";
-import moment from "moment";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
@@ -10,6 +9,7 @@ import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
 
 const CouponTable = ({
   data,
@@ -94,7 +94,6 @@ const CouponTable = ({
                   discountValue,
                   couponPaymentMethods,
                   isActive,
-                  isApplyWithSpecialCoupon,
                   validFrom,
                   validTo,
                 } = item;
@@ -117,13 +116,8 @@ const CouponTable = ({
                     </td>
                     <td>{discountType}</td>
                     <td>{discountValue}</td>
-                    <td>
-                      {moment(validFrom).format("DD MMM, YYYY - hh:mm a")}
-                    </td>
-                    <td>
-                      {moment(validTo).format("DD MMM, YYYY - hh:mm a")}
-                      {}
-                    </td>
+                    <td>{prettyDateTime(validFrom, true)}</td>
+                    <td>{prettyDateTime(validTo, true)}</td>
                     <td>
                       {isActive ? (
                         <div className="d-flex align-items-center">
@@ -145,7 +139,7 @@ const CouponTable = ({
                         >
                           <i className="fas fa-pencil-alt"></i>
                         </button>
-                        {Boolean(deleteLoading && couponId === coupon_id) ? (
+                        {deleteLoading && couponId === coupon_id ? (
                           <Loader deleteLoading />
                         ) : (
                           <button

@@ -1,19 +1,16 @@
-import moment from "moment";
 import React, { Fragment } from "react";
 import { Table } from "react-bootstrap";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
 
 const DynamicMarkupTable = ({
   data,
   dataLoading,
   page,
-  setPage,
   size,
-  setSize,
   updateHandler,
-  refetch,
 }) => {
   return (
     <Fragment>
@@ -53,12 +50,8 @@ const DynamicMarkupTable = ({
                     {(page - 1) * size + (idx + 1)}
                   </th>
                   <td>{markup?.name}</td>
-                  <td>
-                    {moment(markup?.validFrom).format("DD-MM-YYYY - h:mm A")}
-                  </td>
-                  <td>
-                    {moment(markup?.validTo).format("DD-MM-YYYY - h:mm A")}
-                  </td>
+                  <td>{prettyDateTime(markup?.validFrom)}</td>
+                  <td>{prettyDateTime(markup?.validTo)}</td>
                   <td>
                     {markup?.isActive ? (
                       <div className="d-flex align-items-center">
