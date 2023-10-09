@@ -1,12 +1,12 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import React, { useCallback, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
-import * as yup from "yup";
-import Select from "react-select";
-import PackageImageTable from "./PackageImageTable";
-import { useTourQuery } from "../../tour-api/tourQueryClient";
-import { useDropzone } from "react-dropzone";
-import PackageTourImageDropzone from "./PackageTourImageDropzone";
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useCallback, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import Select from 'react-select';
+import PackageImageTable from './PackageImageTable';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
+import { useDropzone } from 'react-dropzone';
+import PackageTourImageDropzone from './PackageTourImageDropzone';
 
 const StepOne = ({ nextStep, formData, setFormData }) => {
   //package create schema
@@ -15,31 +15,24 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
       packageCode: yup
         .string()
         .trim()
-        .required("Package Code required")
-        .min(5, "Package Code should be at least 5 characters"),
+        .required('Package Code required')
+        .min(5, 'Package Code should be at least 5 characters'),
       packageName: yup
         .string()
         .trim()
-        .required("Package Name required")
-        .max(200, "Package Name should be less than 200 characters"),
-      locationId: yup.string().trim().required("Location Tour For required"),
-      tourDirection: yup.string().trim().required("Tour Direction required"),
+        .required('Package Name required')
+        .max(200, 'Package Name should be less than 200 characters'),
+      locationId: yup.string().trim().required('Location Tour For required'),
+      tourDirection: yup.string().trim().required('Tour Direction required'),
       // countryId: yup.string().trim().required("Country required"),
       // cityId: yup.string().trim().required("City required"),
-      packageCategory: yup.string().trim().required("packageCategory required"),
+      packageCategory: yup.string().trim().required('packageCategory required'),
       // packageTag: yup.string().trim().required("packageTag required"),
-      suitableFor: yup.string().trim().required("suitableFor required"),
-      travelMode: yup.string().trim().required("Travel Mode required"),
-      packageMode: yup.string().trim().required("packageMode required"),
-      noOfNights: yup
-        .string()
-        .min(0, "Minimum value should be 0 Nights ")
-        .trim()
-        .required("No Of  Nights required"),
-      noOfDays: yup
-        .number()
-        .min(0, "Minimum value should be 0 Days ")
-        .required("No Of Days required"),
+      suitableFor: yup.string().trim().required('suitableFor required'),
+      travelMode: yup.string().trim().required('Travel Mode required'),
+      packageMode: yup.string().trim().required('packageMode required'),
+      noOfNights: yup.string().min(0, 'Minimum value should be 0 Nights ').trim().required('No Of  Nights required'),
+      noOfDays: yup.number().min(0, 'Minimum value should be 0 Days ').required('No Of Days required'),
       // packageStartDate: yup.string().trim().required("Start date required"),
       // packageEndDate: yup.string().trim().required("End date required"),
 
@@ -62,14 +55,14 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     getValues,
     formState: { errors },
   } = useForm({
-    mode: "all",
+    mode: 'all',
     resolver: yupResolver(packageStepOneSchema),
     defaultValues: formData,
   });
 
   const [countryId, setCountryId] = useState(null);
 
-  console.log("eRRR", errors);
+  console.log('eRRR', errors);
 
   const {
     isSuccess: isSuccessTourDirectionList,
@@ -77,7 +70,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorTourDirectionList,
     error: errorTourDirectionList,
     data: dataTourDirectionList,
-  } = useTourQuery("tour_direction_list", `/tourPackages/tourDirections`);
+  } = useTourQuery('tour_direction_list', `/tourPackages/tourDirections`);
 
   const {
     isSuccess: isSuccessCityList,
@@ -86,7 +79,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     error: errorCityList,
     refetch: refetchCityList,
     data: dataCityList,
-  } = useTourQuery("city_list", `/tourCities/${countryId ?? 1}`, {
+  } = useTourQuery('city_list', `/tourCities/${countryId ?? 1}`, {
     enabled: false,
   });
 
@@ -96,7 +89,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorCountryList,
     error: errorCountryList,
     data: dataCountryList,
-  } = useTourQuery("country_list", `/tourCountries`);
+  } = useTourQuery('country_list', `/tourCountries`);
 
   const {
     isSuccess: isSuccessPackageCategoryList,
@@ -104,7 +97,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorPackageCategoryList,
     error: errorPackageCategoryList,
     data: dataPackageCategoryList,
-  } = useTourQuery("package_category_list", `/packageCategories`);
+  } = useTourQuery('package_category_list', `/packageCategories`);
 
   const {
     isSuccess: isSuccessPackageTagList,
@@ -112,10 +105,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorPackageTagList,
     error: errorPackageTagList,
     data: dataPackageTagList,
-  } = useTourQuery(
-    "package_tag_list",
-    `/packageTags?PageNumber=1&PageSize=500`,
-  );
+  } = useTourQuery('package_tag_list', `/packageTags?PageNumber=1&PageSize=500`);
 
   const {
     isSuccess: isSuccessTourDayList,
@@ -123,7 +113,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorTourDayList,
     error: errorTourDayList,
     data: dataTourDayList,
-  } = useTourQuery("tour_days_list", `/tourPackages/tourDays`);
+  } = useTourQuery('tour_days_list', `/tourPackages/tourDays`);
 
   const optionsTourDay = [];
 
@@ -140,7 +130,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorSuitableForList,
     error: errorSuitableForList,
     data: dataSuitableForList,
-  } = useTourQuery("suitable_for_list", `/tourPackages/suitableFor`);
+  } = useTourQuery('suitable_for_list', `/tourPackages/suitableFor`);
 
   const {
     isSuccess: isSuccessTravelModeList,
@@ -148,7 +138,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorTravelModeList,
     error: errorTravelModeList,
     data: dataTravelModeList,
-  } = useTourQuery("travel_mode_list", `/tourPackages/travelModes`);
+  } = useTourQuery('travel_mode_list', `/tourPackages/travelModes`);
 
   const {
     isSuccess: isSuccessPackageModeList,
@@ -156,7 +146,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorPackageModeList,
     error: errorPackageModeList,
     data: dataPackageModeList,
-  } = useTourQuery("package_mode_list", `/tourPackages/packageModes`);
+  } = useTourQuery('package_mode_list', `/tourPackages/packageModes`);
 
   const {
     isSuccess: isSuccessSalesChannelList,
@@ -164,7 +154,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorSalesChannelList,
     error: errorSalesChannelList,
     data: dataSalesChannelList,
-  } = useTourQuery("sales_channel_list", `/tourPackages/salesChannels`);
+  } = useTourQuery('sales_channel_list', `/tourPackages/salesChannels`);
 
   const {
     isSuccess: isSuccessLocationList,
@@ -172,15 +162,15 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorLocationList,
     error: errorLocationList,
     data: dataLocationList,
-  } = useTourQuery("location_list", `/locations?pageNumber=1&pageSize=500`);
+  } = useTourQuery('location_list', `/locations?pageNumber=1&pageSize=500`);
 
-  console.log(watch("countryId"));
+  console.log(watch('countryId'));
 
   const onSubmit = (data) => {
     console.log({ data });
     setFormData((prev) => ({ ...prev, stepOne: data }));
 
-    console.log("st-------------1", formData);
+    console.log('st-------------1', formData);
     nextStep();
   };
 
@@ -209,13 +199,9 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                       className="form-control"
                       placeholder="Enter Tour Code"
                       defaultValue={formData.packageCode}
-                      {...register("packageCode")}
+                      {...register('packageCode')}
                     />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.packageCode?.message}
-                      </p>
-                    )}
+                    {errors && <p className="text-danger m-0">{errors.packageCode?.message}</p>}
                   </div>
                 </div>
               </div>
@@ -232,13 +218,9 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                       className="form-control"
                       placeholder="Enter Package Name"
                       defaultValue={formData.packageName}
-                      {...register("packageName")}
+                      {...register('packageName')}
                     />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.packageName?.message}
-                      </p>
-                    )}
+                    {errors && <p className="text-danger m-0">{errors.packageName?.message}</p>}
                   </div>
                 </div>
               </div>
@@ -252,11 +234,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                     <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-12">
-                    <select
-                      {...register("locationId")}
-                      defaultValue={formData.locationId}
-                      className="form-select"
-                    >
+                    <select {...register('locationId')} defaultValue={formData.locationId} className="form-select">
                       <option value="">--Select--</option>
                       {dataLocationList?.content?.map((location, index) => {
                         return (
@@ -266,11 +244,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                         );
                       })}
                     </select>
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.locationId?.message}
-                      </p>
-                    )}
+                    {errors && <p className="text-danger m-0">{errors.locationId?.message}</p>}
                   </div>
                 </div>
               </div>
@@ -285,7 +259,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                     <select
                       name="tourDirection"
                       className="form-select"
-                      {...register("tourDirection")}
+                      {...register('tourDirection')}
                       defaultValue={formData.tourDirection}
                     >
                       <option value="">--Select--</option>
@@ -297,11 +271,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                         );
                       })}
                     </select>
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.tourDirection?.message}
-                      </p>
-                    )}
+                    {errors && <p className="text-danger m-0">{errors.tourDirection?.message}</p>}
                   </div>
                 </div>
               </div>
@@ -316,7 +286,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                   </label>
                   <div className="col-lg-12">
                     <select
-                      {...register("countryId")}
+                      {...register('countryId')}
                       className="form-select"
                       onChange={(e) => {
                         setCountryId(e?.target?.value);
@@ -333,11 +303,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                         );
                       })}
                     </select>
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.countryId?.message}
-                      </p>
-                    )}
+                    {errors && <p className="text-danger m-0">{errors.countryId?.message}</p>}
                   </div>
                 </div>
               </div>
@@ -349,7 +315,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                     <span className="text-danger ps-1"></span>
                   </label>
                   <div className="col-lg-12">
-                    <select {...register("cityId")} className="form-select">
+                    <select {...register('cityId')} className="form-select">
                       <option value="">--Select--</option>
                       {dataCityList?.map((city, index) => (
                         <option key={index} value={city.id}>
@@ -357,11 +323,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                         </option>
                       ))}
                     </select>
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.cityId?.message}
-                      </p>
-                    )}
+                    {errors && <p className="text-danger m-0">{errors.cityId?.message}</p>}
                   </div>
                 </div>
               </div>
@@ -375,27 +337,17 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                     <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-12">
-                    <select
-                      name="packageCategory"
-                      className="form-select"
-                      {...register("packageCategory")}
-                    >
+                    <select name="packageCategory" className="form-select" {...register('packageCategory')}>
                       <option value="">--Select--</option>
-                      {dataPackageCategoryList?.map(
-                        (packageCategory, index) => {
-                          return (
-                            <option key={index} value={packageCategory.id}>
-                              {packageCategory.categoryName}
-                            </option>
-                          );
-                        },
-                      )}
+                      {dataPackageCategoryList?.map((packageCategory, index) => {
+                        return (
+                          <option key={index} value={packageCategory.id}>
+                            {packageCategory.categoryName}
+                          </option>
+                        );
+                      })}
                     </select>
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.packageCategory?.message}
-                      </p>
-                    )}
+                    {errors && <p className="text-danger m-0">{errors.packageCategory?.message}</p>}
                   </div>
                 </div>
               </div>
@@ -409,29 +361,20 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                   <div className="col-lg-12">
                     <Controller
                       control={control}
-                      name={"packageTag"}
-                      render={({
-                        field: { onChange, value },
-                        formState: { errors },
-                      }) => (
+                      name={'packageTag'}
+                      render={({ field: { onChange, value }, formState: { errors } }) => (
                         <>
                           <Select
                             isMulti
                             onChange={onChange}
-                            options={dataPackageTagList?.content.map(
-                              (item) => ({
-                                id: item?.id,
-                                value: item?.id,
-                                label: item?.tagName,
-                              }),
-                            )}
+                            options={dataPackageTagList?.content.map((item) => ({
+                              id: item?.id,
+                              value: item?.id,
+                              label: item?.tagName,
+                            }))}
                             className="basic-multi-select"
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.packageTag?.message}
-                            </p>
-                          )}
+                          {errors && <p className="text-danger m-0">{errors.packageTag?.message}</p>}
                         </>
                       )}
                     />
@@ -452,7 +395,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                       name="suitableFor"
                       className="form-select"
                       defaultValue={formData.suitableFor}
-                      {...register("suitableFor")}
+                      {...register('suitableFor')}
                     >
                       <option value="">--Select--</option>
                       {dataSuitableForList?.map((suitableFor, index) => {
@@ -463,11 +406,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                         );
                       })}
                     </select>
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.suitableFor?.message}
-                      </p>
-                    )}
+                    {errors && <p className="text-danger m-0">{errors.suitableFor?.message}</p>}
                   </div>
                 </div>
               </div>
@@ -483,7 +422,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                       name="travelMode"
                       className="form-select"
                       defaultValue={formData.travelMode}
-                      {...register("travelMode")}
+                      {...register('travelMode')}
                     >
                       <option value="">--Select--</option>
                       {dataTravelModeList?.map((travelMode, index) => {
@@ -494,11 +433,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                         );
                       })}
                     </select>
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.travelMode?.message}
-                      </p>
-                    )}
+                    {errors && <p className="text-danger m-0">{errors.travelMode?.message}</p>}
                   </div>
                 </div>
               </div>
@@ -523,7 +458,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                       name="packageMode"
                       className="form-select"
                       defaultValue={formData.packageMode}
-                      {...register("packageMode")}
+                      {...register('packageMode')}
                     >
                       <option value="">--Select--</option>
                       {dataPackageModeList?.map((packageMode, index) => {
@@ -534,11 +469,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                         );
                       })}
                     </select>
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.packageMode?.message}
-                      </p>
-                    )}
+                    {errors && <p className="text-danger m-0">{errors.packageMode?.message}</p>}
                   </div>
                 </div>
               </div>
@@ -555,20 +486,16 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                       min={0}
                       className="form-control"
                       defaultValue={formData.noOfNights}
-                      {...register("noOfNights", {
+                      {...register('noOfNights', {
                         onChange: (e) => {
                           if (parseInt(e?.target?.value) < 0) {
-                            setValue("noOfNights", 0);
+                            setValue('noOfNights', 0);
                           }
-                          setValue("noOfDays", parseInt(e?.target?.value) + 1);
+                          setValue('noOfDays', parseInt(e?.target?.value) + 1);
                         },
                       })}
                     />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.noOfNights?.message}
-                      </p>
-                    )}
+                    {errors && <p className="text-danger m-0">{errors.noOfNights?.message}</p>}
                   </div>
                 </div>
               </div>
@@ -584,19 +511,15 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                       type="number"
                       className="form-control"
                       defaultValue={formData.noOfDays}
-                      {...register("noOfDays", {
+                      {...register('noOfDays', {
                         onChange: (e) => {
                           if (parseInt(e?.target?.value) < 0) {
-                            setValue("noOfDays", 0);
+                            setValue('noOfDays', 0);
                           }
                         },
                       })}
                     />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.noOfDays?.message}
-                      </p>
-                    )}
+                    {errors && <p className="text-danger m-0">{errors.noOfDays?.message}</p>}
                   </div>
                 </div>
               </div>
@@ -615,13 +538,9 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                         type="date"
                         className="form-control"
                         defaultValue={formData.packageStartDate}
-                        {...register("packageStartDate")}
+                        {...register('packageStartDate')}
                       />
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors.packageStartDate?.message}
-                        </p>
-                      )}
+                      {errors && <p className="text-danger m-0">{errors.packageStartDate?.message}</p>}
                     </div>
 
                     <div className="col-lg-5">
@@ -629,13 +548,9 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                         type="date"
                         className="form-control"
                         defaultValue={formData.packageEndDate}
-                        {...register("packageEndDate")}
+                        {...register('packageEndDate')}
                       />
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors.packageEndDate?.message}
-                        </p>
-                      )}
+                      {errors && <p className="text-danger m-0">{errors.packageEndDate?.message}</p>}
                     </div>
                   </div>
                 </div>
@@ -649,16 +564,12 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                   </label>
                   <div className="col-lg-12">
                     <Select
-                      {...register("selectionOfDays")}
+                      {...register('selectionOfDays')}
                       isMulti
                       options={optionsTourDay}
                       className="basic-multi-select"
                     />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.selectionOfDays?.message}
-                      </p>
-                    )}
+                    {errors && <p className="text-danger m-0">{errors.selectionOfDays?.message}</p>}
                   </div>
                 </div>
               </div>
@@ -672,11 +583,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                     <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-12">
-                    <select
-                      name="salesChannel"
-                      className="form-select"
-                      {...register("salesChannel")}
-                    >
+                    <select name="salesChannel" className="form-select" {...register('salesChannel')}>
                       <option value="">--Select--</option>
                       {dataSalesChannelList?.map((salesChannel, index) => {
                         return (
@@ -686,11 +593,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                         );
                       })}
                     </select>
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.salesChannel?.message}
-                      </p>
-                    )}
+                    {errors && <p className="text-danger m-0">{errors.salesChannel?.message}</p>}
                   </div>
                 </div>
               </div>
@@ -703,7 +606,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                   </label>
                   <div className="col-lg-8">
                     <input
-                      {...register("packageBookingSteps")}
+                      {...register('packageBookingSteps')}
                       className="mt-2"
                       type="radio"
                       name="packageBookingSteps"
@@ -712,18 +615,14 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                     <label className="ms-2 me-3">Send Inquiry</label>
 
                     <input
-                      {...register("packageBookingSteps")}
+                      {...register('packageBookingSteps')}
                       className="mt-2"
                       type="radio"
                       name="packageBookingSteps"
                       value="Booking"
                     />
                     <label className="ms-2">Booking</label>
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.packageBookingSteps?.message}
-                      </p>
-                    )}
+                    {errors && <p className="text-danger m-0">{errors.packageBookingSteps?.message}</p>}
                   </div>
                 </div>
               </div>
@@ -737,18 +636,14 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                   <div className="col-lg-12 form-check form-switch">
                     <input
                       // defaultValue={formData.isHajjUmrahPackage}
-                      {...register("isHajjUmrahPackage")}
-                      style={{ marginLeft: "-20px" }}
+                      {...register('isHajjUmrahPackage')}
+                      style={{ marginLeft: '-20px' }}
                       className="form-check-input"
                       type="checkbox"
                       role="switch"
                       id="isActive"
                     />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.isHajjUmrahPackage?.message}
-                      </p>
-                    )}
+                    {errors && <p className="text-danger m-0">{errors.isHajjUmrahPackage?.message}</p>}
                   </div>
                 </div>
               </div>
@@ -760,17 +655,8 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                     <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-12 form-check form-switch">
-                    <input
-                      style={{ marginLeft: "-20px" }}
-                      className="form-check-input"
-                      type="checkbox"
-                      role="switch"
-                    />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.status?.message}
-                      </p>
-                    )}
+                    <input style={{ marginLeft: '-20px' }} className="form-check-input" type="checkbox" role="switch" />
+                    {errors && <p className="text-danger m-0">{errors.status?.message}</p>}
                   </div>
                 </div>
               </div>
@@ -781,12 +667,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
         <div className="card">
           <div className="card-body">
             <div>
-              <PackageImageTable
-                control={control}
-                setValue={setValue}
-                watch={watch}
-                packageContent={{}}
-              />
+              <PackageImageTable control={control} setValue={setValue} watch={watch} packageContent={{}} />
             </div>
 
             <div className="row">
@@ -799,16 +680,16 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                   <div
                     className="col-lg-12"
                     style={{
-                      aspectRatio: "350/150",
-                      width: "350px",
+                      aspectRatio: '350/150',
+                      width: '350px',
                       maxHeight: 200,
                     }}
                   >
                     <PackageTourImageDropzone
                       control={control}
-                      lengthInfo={"(Width: 240px X Height: 88px)"}
-                      aspectRatioInfo={"350/150"}
-                      widthInfo={"350px"}
+                      lengthInfo={'(Width: 240px X Height: 88px)'}
+                      aspectRatioInfo={'350/150'}
+                      widthInfo={'350px'}
                       registerName={`brochure`}
                       setValue={setValue}
                     />
@@ -828,13 +709,9 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                       className="form-control"
                       placeholder="Enter Video Link"
                       defaultValue={formData.packageCode}
-                      {...register("videoLink")}
+                      {...register('videoLink')}
                     />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.videoLink?.message}
-                      </p>
-                    )}
+                    {errors && <p className="text-danger m-0">{errors.videoLink?.message}</p>}
                   </div>
                 </div>
               </div>
