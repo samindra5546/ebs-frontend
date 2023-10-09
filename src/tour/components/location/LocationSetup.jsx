@@ -83,7 +83,9 @@ export const LocationSetup = () => {
     refetch,
     data: allLocationList,
   } = useQuery(
-    [`http://localhost:8089/api/v1/locations?pageNumber=${page}&pageSize=${size}`],
+    [
+      `http://localhost:8089/api/v1/locations?pageNumber=${page}&pageSize=${size}`,
+    ],
 
     {
       onSuccess: ({ data = {} }) => {
@@ -115,11 +117,13 @@ export const LocationSetup = () => {
         .trim()
         .nullable(),
       latitude: yup
-        .string("Put a valid latitude")
+        .number("Put a valid latitude")
         .typeError("Put a valid latitude")
-        .trim()
         .required("Required"),
-      longitude: yup.string("Put a valid longitude").required(),
+      longitude: yup
+        .number("Put a valid longitude")
+        .typeError("Put a valid longitude")
+        .required(),
       locationMapLink: yup
         .string("please put a valid link")
         .typeError("Put a valid latitude")
@@ -136,7 +140,6 @@ export const LocationSetup = () => {
     setValue,
     setFocus,
     reset,
-    clearErrors,
     control,
     watch,
     formState: { errors },
@@ -157,8 +160,7 @@ export const LocationSetup = () => {
 
         if (item.file instanceof File) {
           formData.append(fileInputName, item.file);
-        } 
-        
+        }
       });
 
       // Wait for all fetch promises to resolve before returning the formData
@@ -169,7 +171,7 @@ export const LocationSetup = () => {
   };
 
   const onSubmit = (data) => {
-    // console.log({ data });
+    console.log({ data });
     const { imageList = [], ...rest } = data;
     const arrayOfObjects = imageList?.reduce((result, innerArray) => {
       return result.concat(innerArray);
@@ -185,7 +187,6 @@ export const LocationSetup = () => {
   };
 
   const updateHandler = async (data) => {
-    console.log({data});
     setAddPoi(true);
     setInitialFormData(data);
     setLocationSetupId(data?.id);
@@ -238,6 +239,10 @@ export const LocationSetup = () => {
                   setValue(
                     `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`,
                     content?.position,
+                  );
+                  setValue(
+                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`,
+                    content?.videoLink,
                   );
                 } catch (error) {
                   console.error("Error fetching the image:", error);

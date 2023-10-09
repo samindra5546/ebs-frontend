@@ -41,7 +41,7 @@ function ImageTable({
         <h4 className="card-title ">Upload Image</h4>
       </div>
 
-      <div>
+      <div >
         {fields?.map((item, index, arr) => {
           return (
             <ImageTableRows
@@ -61,7 +61,7 @@ function ImageTable({
         })}
       </div>
 
-      <div>
+      <div className="d-flex justify-content-end">
         <button
           type="button"
           style={{ background: "#EAE0FF" }}
