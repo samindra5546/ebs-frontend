@@ -1,6 +1,6 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import React, { useCallback, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
 import Select from "react-select";
 import PackageImageTable from "./PackageImageTable";
@@ -12,37 +12,41 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
   //package create schema
   const packageStepOneSchema = yup
     .object({
+      packageCode: yup
+        .string()
+        .trim()
+        .required("Package Code required")
+        .min(5, "Package Code should be at least 5 characters"),
       packageName: yup
         .string()
         .trim()
         .required("Package Name required")
         .max(200, "Package Name should be less than 200 characters"),
-      packageCode: yup.string().trim().required("Package Code required"),
       locationId: yup.string().trim().required("Location Tour For required"),
       tourDirection: yup.string().trim().required("Tour Direction required"),
-      countryId: yup.string().trim().required("Country required"),
-      cityId: yup.string().trim().required("City required"),
+      // countryId: yup.string().trim().required("Country required"),
+      // cityId: yup.string().trim().required("City required"),
       packageCategory: yup.string().trim().required("packageCategory required"),
-      packageMode: yup.string().trim().required("packageMode required"),
-      packageTag: yup.string().trim().required("packageTag required"),
+      // packageTag: yup.string().trim().required("packageTag required"),
       suitableFor: yup.string().trim().required("suitableFor required"),
       travelMode: yup.string().trim().required("Travel Mode required"),
-      noOfDays: yup
-        .number()
-        .min(0, "Minimum value should be 0 Days ")
-        .required("No Of Days required"),
+      packageMode: yup.string().trim().required("packageMode required"),
       noOfNights: yup
         .string()
         .min(0, "Minimum value should be 0 Nights ")
         .trim()
         .required("No Of  Nights required"),
-      startFrom: yup.string().trim().required("From required"),
-      startTo: yup.string().trim().required("To required"),
-      selectionOfDays: yup
-        .string()
-        .trim()
-        .required("Selection Of Days required"),
-      Overview: yup.string().trim().required("Overview required"),
+      noOfDays: yup
+        .number()
+        .min(0, "Minimum value should be 0 Days ")
+        .required("No Of Days required"),
+      // packageStartDate: yup.string().trim().required("Start date required"),
+      // packageEndDate: yup.string().trim().required("End date required"),
+
+      // selectionOfDays: yup
+      //   .string()
+      //   .trim()
+      //   .required("Selection Of Days required"),
     })
     .required();
 
@@ -64,6 +68,8 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
   });
 
   const [countryId, setCountryId] = useState(null);
+
+  console.log("eRRR", errors);
 
   const {
     isSuccess: isSuccessTourDirectionList,
@@ -160,6 +166,14 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     data: dataSalesChannelList,
   } = useTourQuery("sales_channel_list", `/tourPackages/salesChannels`);
 
+  const {
+    isSuccess: isSuccessLocationList,
+    isLoading: isLoadingLocationList,
+    isError: isErrorLocationList,
+    error: errorLocationList,
+    data: dataLocationList,
+  } = useTourQuery("location_list", `/locations?pageNumber=1&pageSize=500`);
+
   console.log(watch("countryId"));
 
   const onSubmit = (data) => {
@@ -243,7 +257,14 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                       defaultValue={formData.locationId}
                       className="form-select"
                     >
-                      <option value="10">Cox</option>
+                      <option value="">--Select--</option>
+                      {dataLocationList?.content?.map((location, index) => {
+                        return (
+                          <option key={index} value={location.id}>
+                            {location.locationName}
+                          </option>
+                        );
+                      })}
                     </select>
                     {errors && (
                       <p className="text-danger m-0">
@@ -291,7 +312,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                 <div className="form-group mb-3 row">
                   <label className="col-lg-12 col-form-label">
                     Country
-                    <span className="text-danger ps-1">*</span>
+                    <span className="text-danger ps-1"></span>
                   </label>
                   <div className="col-lg-12">
                     <select
@@ -325,7 +346,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                 <div className="form-group mb-3 row">
                   <label className="col-lg-12 col-form-label">
                     City
-                    <span className="text-danger ps-1">*</span>
+                    <span className="text-danger ps-1"></span>
                   </label>
                   <div className="col-lg-12">
                     <select {...register("cityId")} className="form-select">
@@ -386,22 +407,34 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                     <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-12">
-                    <Select
-                      defaultValue={formData.packageCode}
-                      {...register("packageTag")}
-                      isMulti
-                      options={dataPackageTagList?.content.map((item) => ({
-                        id: item?.id,
-                        value: item?.id,
-                        label: item?.tagName,
-                      }))}
-                      className="basic-multi-select"
+                    <Controller
+                      control={control}
+                      name={"packageTag"}
+                      render={({
+                        field: { onChange, value },
+                        formState: { errors },
+                      }) => (
+                        <>
+                          <Select
+                            isMulti
+                            onChange={onChange}
+                            options={dataPackageTagList?.content.map(
+                              (item) => ({
+                                id: item?.id,
+                                value: item?.id,
+                                label: item?.tagName,
+                              }),
+                            )}
+                            className="basic-multi-select"
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.packageTag?.message}
+                            </p>
+                          )}
+                        </>
+                      )}
                     />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.packageTag?.message}
-                      </p>
-                    )}
                   </div>
                 </div>
               </div>
@@ -573,8 +606,8 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
               <div className="col-lg-6">
                 <div className="form-group mb-3 row">
                   <label className="col-lg-12 col-form-label">
-                    Start from & to
-                    <span className="text-danger ps-1">*</span>
+                    Start
+                    <span className="text-danger ps-1"></span>
                   </label>
                   <div className="d-flex justify-content-between">
                     <div className="col-lg-5">
@@ -616,7 +649,6 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                   </label>
                   <div className="col-lg-12">
                     <Select
-                      defaultValue={formData.selectionOfDays}
                       {...register("selectionOfDays")}
                       isMulti
                       options={optionsTourDay}
@@ -643,7 +675,6 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                     <select
                       name="salesChannel"
                       className="form-select"
-                      defaultValue={formData.salesChannel}
                       {...register("salesChannel")}
                     >
                       <option value="">--Select--</option>

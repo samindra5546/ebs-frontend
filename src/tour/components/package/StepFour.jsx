@@ -275,7 +275,7 @@ const StepFour = ({
                     name="refundPolicyId"
                     className="form-select"
                     // defaultValue={formData.refundPolicyId}
-                    // {...register("refundPolicyId")}
+                    {...register("refundPolicyId")}
                   >
                     <option value="1">--Select--</option>
                     {dataRefundPolicyList?.content?.map(
@@ -310,7 +310,7 @@ const StepFour = ({
                     name="childPolicyId"
                     className="form-select"
                     // defaultValue={formData.childPolicyId}
-                    // {...register("childPolicyId")}
+                    {...register("childPolicyId")}
                   >
                     <option value="">Select</option>
                     <option value="childPolicy 1">childPolicy 1</option>
