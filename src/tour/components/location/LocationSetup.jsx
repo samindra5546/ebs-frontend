@@ -83,7 +83,7 @@ export const LocationSetup = () => {
     refetch,
     data: allLocationList,
   } = useQuery(
-    [`http://localhost:8089/api/v1/locations?pageNumber=${0}&pageSize=${size}`],
+    [`http://localhost:8089/api/v1/locations?pageNumber=${page}&pageSize=${size}`],
 
     {
       onSuccess: ({ data = {} }) => {
@@ -95,8 +95,6 @@ export const LocationSetup = () => {
       },
     },
   );
-
-  console.log({ allLocationList });
 
   // const locationData = allLocationList?.content;
 
@@ -147,7 +145,9 @@ export const LocationSetup = () => {
     resolver: yupResolver(locationSetupScheme),
     defaultValues: initialFormData,
   });
-  const covertToFormData = async (fileArray, jsonObject) => {
+
+  //
+  const convertToFormData = async (fileArray, jsonObject) => {
     const formData = new FormData();
     formData.append("request", JSON.stringify(jsonObject, null, 2));
 
@@ -158,18 +158,7 @@ export const LocationSetup = () => {
         if (item.file instanceof File) {
           formData.append(fileInputName, item.file);
         } 
-        // else {
-        //   try {
-        //     const response = await fetch(item.file);
-        //     const blob = await response.blob();
-        //     const existingFile = new File([blob], "image.jpg", {
-        //       type: "image/jpeg",
-        //     });
-        //     formData.append(fileInputName, existingFile);
-        //   } catch (error) {
-        //     console.error("Error fetching the image:", error);
-        //   }
-        // }
+        
       });
 
       // Wait for all fetch promises to resolve before returning the formData
@@ -180,13 +169,13 @@ export const LocationSetup = () => {
   };
 
   const onSubmit = (data) => {
-    console.log({ data });
+    // console.log({ data });
     const { imageList = [], ...rest } = data;
     const arrayOfObjects = imageList?.reduce((result, innerArray) => {
       return result.concat(innerArray);
     }, []);
 
-    covertToFormData(arrayOfObjects, rest).then((converted) => {
+    convertToFormData(arrayOfObjects, rest).then((converted) => {
       if (locationSetupId) {
         locationUpdateMutate(converted);
       } else {
@@ -196,6 +185,7 @@ export const LocationSetup = () => {
   };
 
   const updateHandler = async (data) => {
+    console.log({data});
     setAddPoi(true);
     setInitialFormData(data);
     setLocationSetupId(data?.id);
@@ -304,6 +294,10 @@ export const LocationSetup = () => {
                 setLocationSetupId={setLocationSetupId}
                 updateHandler={updateHandler}
                 data={allLocationList}
+                page={page}
+                setPage={setPage}
+                size={size}
+                setSize={setSize}
               />
             </div>
           </div>

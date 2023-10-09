@@ -13,6 +13,8 @@ const LocationListsTable = ({
   dataLoading,
   updateHandler,
   page,
+  setSize,
+  setPage,
   size,
   refetch,
   reset,
@@ -98,7 +100,9 @@ const LocationListsTable = ({
                 locationData?.map((item, idx) => {
                   return (
                     <tr key={idx}>
-                      <th className="text-center">{idx + 1}</th>
+                      <th className="text-center">
+                        {(page - 1) * size + (idx + 1)}
+                      </th>
                       <td>{item?.locationName}</td>
                       <td>{item.description}</td>
                       <td>{item?.latitude}</td>
