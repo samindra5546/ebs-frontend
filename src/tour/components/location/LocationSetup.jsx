@@ -3,17 +3,13 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import mutationToaster from "../../../utils/mutationToaster";
-import TableSearchBar from "../../../utils/mutationToaster";
 import PageTitle from "../../../admin/Components/SharedLayouts/PageTitle";
-import ImageDropzone from "../../../admin/Components/Common/ImageDropzone";
-import MultiSelectController from "../../../admin/Components/Common/TripDetailsInputs/MultiSelectController";
-import ImageTable from "../dynamic-image-table/imageTable.component";
 import LocationListsTable from "./LocationListsTable";
 import PointsOfInterest from "../dynamic-point-of-interest-form/pointOfInterestForm.component";
 import tourBackEnd from "../../tour-api/tourAxiosInstance";
+import { useTourPost, useTourQuery } from "../../tour-api/tourQueryClient";
 
 export const LocationSetup = () => {
   const [addPoi, setAddPoi] = useState(false);
@@ -44,7 +40,7 @@ export const LocationSetup = () => {
 
   // location create mutation
   const { mutate: locationCreateMutate, isLoading: packageTagCreateLoading } =
-    useMutation(
+    useTourPost(
       (payload) =>
         mutationToaster(
           tourBackEnd.post("http://localhost:8089/api/v1/locations", payload),
@@ -82,10 +78,9 @@ export const LocationSetup = () => {
     isLoading: allLocationLoading,
     refetch,
     data: allLocationList,
-  } = useQuery(
-    [
-      `http://localhost:8089/api/v1/locations?pageNumber=${page}&pageSize=${size}`,
-    ],
+  } = useTourQuery(
+    "location-list",
+    `/locations?pageNumber=${page}&pageSize=${size}`,
 
     {
       onSuccess: ({ data = {} }) => {
@@ -130,6 +125,7 @@ export const LocationSetup = () => {
         .trim()
         .required("please enter a location map link"),
       weather: yup.string("please put a valid weather inofrmation"),
+      isActive: yup.boolean("status"),
     })
     .required();
 
@@ -198,6 +194,7 @@ export const LocationSetup = () => {
     setValue("localCurrency", data.localCurrency);
     setValue("localLanguage", data.localLanguage);
     setValue("weather", data.weather);
+    setValue("isActive", data.isActive);
 
     if (data.pointsOfInterests && Array.isArray(data.pointsOfInterests)) {
       await Promise.all(
@@ -528,6 +525,39 @@ export const LocationSetup = () => {
                               {`No type found for policy.`}
                             </p>
                           )} */}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="col-xl-12">
+                          <div className="row">
+                            <div className="col-xl-6">
+                              <div className="form-group mb-3 row">
+                                <label
+                                  className="col-lg-4 col-form-label"
+                                  htmlFor="isActive"
+                                >
+                                  Status
+                                </label>
+                                <div className="col-lg-6">
+                                  <div className="form-check form-switch">
+                                    <input
+                                      defaultChecked
+                                      className="form-check-input"
+                                      type="checkbox"
+                                      role="switch"
+                                      id="isActive"
+                                      {...register("isActive")}
+                                    />
+                                    <label
+                                      htmlFor="isActive"
+                                      className="form-check-label"
+                                    >
+                                      Active
+                                    </label>
+                                  </div>
+                                  
+                                </div>
                               </div>
                             </div>
                           </div>
