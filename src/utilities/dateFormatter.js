@@ -3,9 +3,6 @@ import moment from "moment";
 export const dateFormatter = (date) => {
   return date && moment(date).format("YYYY-MM-DD");
 };
-export const dateTimeFormatter = (date) => {
-  return date && moment(date).format("YYYY-MM-DD, h:mm A");
-};
 
 export const timeFormatter = (date) => {
   return date && moment(date).format("HH:mm");
