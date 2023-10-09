@@ -1,11 +1,15 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import React from "react";
+import React, { useState } from "react";
 import { Button, Col, Row } from "react-bootstrap";
 import { useForm } from "react-hook-form";
+import { BiSearch } from "react-icons/bi";
+import { API } from "../../api/endpoints";
 import TransactionReportSchema from "../centralconfiguration/validation/transactionreport-validation-schema";
 import CommonInputFields from "../common/CommonInputFields";
 
 const CreateTransactionReport = ({ fields }) => {
+  const [showModal, setShowModal] = useState(false);
+
   const {
     register,
     handleSubmit,
@@ -17,10 +21,24 @@ const CreateTransactionReport = ({ fields }) => {
     formState: { errors },
   } = useForm({
     resolver: yupResolver(TransactionReportSchema),
+    defaultValues: {
+      postingStatus: "pv",
+      postingType: "",
+    },
   });
 
   const _handleSubmit = (data) => {
     console.log(data, "datas");
+  };
+
+  const getSelectedValueParentGlName = (obj) => {
+    console.log(obj);
+    // setValue("accTypeId", obj?.accTypeId);
+    // setValue("accCurrCode", obj?.currencyCode);
+    // setValue("currencyInformationId", obj?.currencyInformationId);
+    // setValue("chartOfParentAccountId", obj?.id);
+    // setValue("accParentName", obj?.accName);
+    // obj?.accLevel && setValue("accLevel", parseInt(obj?.accLevel) + 1);
   };
   return (
     <div>
@@ -48,14 +66,35 @@ const CreateTransactionReport = ({ fields }) => {
                       <div className="row">
                         {item?.options?.map((field) => (
                           <div key={index} className="col-md-4">
-                            <CommonInputFields
-                              label={field?.label}
-                              errors={errors}
-                              type={field?.type}
-                              name={field?.name}
-                              control={control}
-                              {...field}
-                            />
+                            <div className="position-relative">
+                              <CommonInputFields
+                                label={field?.label}
+                                errors={errors}
+                                type={field?.type}
+                                name={field?.name}
+                                control={control}
+                                {...field}
+                                {...(field?.name === "accountId" && {
+                                  asyncOptionsUrl: API.GlCode + `?glCode=`,
+                                  getSelectedValue:
+                                    getSelectedValueParentGlName,
+                                })}
+                              />
+                            </div>
+                            {field?.name === "accountId" && (
+                              <Button
+                                className="position-absolute top-0 p-2"
+                                variant="outline-primary"
+                                style={{ right: 0 }}
+                              >
+                                <BiSearch
+                                  size={25}
+                                  onClick={() => {
+                                    setShowModal(true);
+                                  }}
+                                />
+                              </Button>
+                            )}
                           </div>
                         ))}
                       </div>
