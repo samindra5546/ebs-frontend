@@ -106,7 +106,7 @@ const FinancialReportPreview = () => {
     };
     exportToExcel(
       data?.data?.chartofAccountTree,
-      "Trail Balance Report",
+      "Financial Report",
       setIsLoading,
       transformProperties,
     );
@@ -116,9 +116,7 @@ const FinancialReportPreview = () => {
       <div className="d-flex justify-content-end gap-2 mb-2 me-3">
         <CommonTooltip text={"PDF"}>
           <button
-            onClick={() =>
-              exportPdfAndSaveAsync(reportRef, "Trail Balance Preview")
-            }
+            onClick={() => exportPdfAndSaveAsync(reportRef, "Financial Report")}
             className={`btn btn-success shadow sharp me-1`}
             disabled={isLoading}
           >
@@ -136,17 +134,13 @@ const FinancialReportPreview = () => {
           </button>
         </CommonTooltip>
       </div>
-      <div
-        // style={{ width: "210mm" }}
-        ref={reportRef}
-        className="bg-white rounded px-3 py-4"
-      >
+      <div ref={reportRef} className="bg-white rounded px-3 py-4">
         <Table className=" table-hover table-responsive">
           <thead className="thead-white "></thead>
           <thead className="thead-primary">
             <tr className="fs-4 fw-bold text-center">
               <td colSpan={3} className="text-center">
-                Trail Balance Report
+                Financial Report
               </td>
             </tr>
             <tr className="fs-4 fw-bold text-center">
