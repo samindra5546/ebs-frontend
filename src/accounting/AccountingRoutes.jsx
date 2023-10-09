@@ -52,9 +52,15 @@ const TrailBalanceReport = lazy(() =>
   import("./pages/reports/TrailBalanceReport"),
 );
 
-const TrailBalancePreview = lazy(() =>
-  import("./components/reports/trailBalancePreview"),
+const TrailBalanceReportPreview = lazy(() =>
+  import("./pages/reports/TrailBalanceReportPreview"),
 );
+
+const FinancialReportPreview = lazy(() =>
+  import("./pages/reports/FinancialReportPreview"),
+);
+
+const FinancialReport = lazy(() => import("./pages/reports/FinancialReport"));
 
 //#endregion
 
@@ -135,7 +141,15 @@ const AccountingRoutes = [
 
   {
     path: "trailBalancePreview",
-    element: <TrailBalancePreview />,
+    element: <TrailBalanceReportPreview />,
+  },
+  {
+    path: "financial-report",
+    element: <FinancialReport />,
+  },
+  {
+    path: "financial-report-preview",
+    element: <FinancialReportPreview />,
   },
 ];
 

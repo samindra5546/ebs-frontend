@@ -129,7 +129,12 @@ export const API = {
   //policy Export
   PolicyExport: `${ApiPrefix}/PolicyRule/ExportExcel`,
   //CashFlow Export
+
+  //reports API
   CashFlowExport: `${ApiPrefix}/CFSParentDetails/ExportExcel`,
   //trail balance report
   GetTrailBalance: `${ApiPrefix}/Report/TrialBalance`,
+  GetIncomeStatementReport: `${ApiPrefix}/Report/IncomeStatement`,
+  GetBalanceSheetReport: `${ApiPrefix}/Report/BalanceSheet`,
+  GetTransactionReport: `${ApiPrefix}/Report/BalanceSheet`,
 };

@@ -8,7 +8,7 @@ const TrailBalanceReport = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header fs-3">TrialBalanceReport</div>
+            <div className="card-header fs-3">Trial Balance Report</div>
             <CreateTrailbalanceReport fields={fields} />
           </div>
         </div>
