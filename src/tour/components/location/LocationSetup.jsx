@@ -542,7 +542,8 @@ export const LocationSetup = () => {
                                 <div className="col-lg-6">
                                   <div className="form-check form-switch">
                                     <input
-                                      defaultChecked
+                                      defaultChecked={true}
+                                     
                                       className="form-check-input"
                                       type="checkbox"
                                       role="switch"
@@ -556,7 +557,6 @@ export const LocationSetup = () => {
                                       Active
                                     </label>
                                   </div>
-                                  
                                 </div>
                               </div>
                             </div>
