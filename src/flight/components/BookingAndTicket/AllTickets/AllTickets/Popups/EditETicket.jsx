@@ -96,7 +96,7 @@ const EditETicket = ({
     },
     {
       field: "ticketIssueDate",
-      renderCell: ({ value }) => dateTimeFormatter(value),
+      renderCell: ({ value }) => prettyDateTime(value),
     },
     {
       field: "email",
