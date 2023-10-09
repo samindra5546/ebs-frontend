@@ -1,8 +1,8 @@
-import moment from "moment";
 import React from "react";
 import { Table } from "react-bootstrap";
 import TableEmptyMessage from "../../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../../SharedLayouts/TableLoaderSkeleton";
+import { dateFormatter } from "../../../../../utilities/dateFormatter";
 
 const SplitTicketSingleTable = ({
   data,
@@ -70,10 +70,7 @@ const SplitTicketSingleTable = ({
                   <td>{name}</td>
                   <td>{type}</td>
                   <td>{passportNumber}</td>
-                  <td>
-                    {!!passportExpiry &&
-                      moment(passportExpiry).format("DD-MM-YYYY")}
-                  </td>
+                  <td>{!!passportExpiry && dateFormatter(passportExpiry)}</td>
                   <td className="text-center">
                     <input
                       className="form-check-input"

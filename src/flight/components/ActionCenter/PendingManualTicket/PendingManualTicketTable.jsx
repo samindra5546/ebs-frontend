@@ -1,9 +1,9 @@
-import moment from "moment";
 import React from "react";
 import { AiFillEye } from "react-icons/ai";
 import { Link, useLocation } from "react-router-dom";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
 
 const PendingManualTicketTable = ({
   allPendingManualTicketData,
