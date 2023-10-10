@@ -1,11 +1,15 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import React from "react";
+import React, { useState } from "react";
 import { Button, Col, Row } from "react-bootstrap";
 import { useForm } from "react-hook-form";
+import { BiSearch } from "react-icons/bi";
+import { dateFormatter } from "../../../utilities/dateFormatter";
 import TransactionReportSchema from "../centralconfiguration/validation/transactionreport-validation-schema";
 import CommonInputFields from "../common/CommonInputFields";
 
 const CreateTransactionReport = ({ fields }) => {
+  const [showModal, setShowModal] = useState(false);
+
   const {
     register,
     handleSubmit,
@@ -17,10 +21,36 @@ const CreateTransactionReport = ({ fields }) => {
     formState: { errors },
   } = useForm({
     resolver: yupResolver(TransactionReportSchema),
+    defaultValues: {
+      postingStatus: "pv",
+      postingType: "",
+    },
   });
 
   const _handleSubmit = (data) => {
-    console.log(data, "datas");
+    delete data?.transNo;
+    delete data?.accountNo;
+    delete data?.subsidiaryGLName;
+
+    const searchParams = new URLSearchParams({
+      ...data,
+      fromDate: dateFormatter(data?.fromDate),
+      toDate: dateFormatter(data?.toDate),
+    });
+    window.open(
+      `/transaction-report-preview?${searchParams.toString()}`,
+      "_blank",
+    );
+  };
+
+  const getSelectedValueParentGlName = (obj) => {
+    if (!obj) return;
+    setValue("subsidiaryGLName", obj?.accName);
+    setValue("accountId", obj?.id);
+  };
+  const getSelectedTransNo = (obj) => {
+    if (!obj) return;
+    setValue("transactionId", obj?.id);
   };
   return (
     <div>
@@ -29,14 +59,7 @@ const CreateTransactionReport = ({ fields }) => {
           <form onSubmit={handleSubmit(_handleSubmit)}>
             <Row>
               {fields?.map((item, index) => (
-                <Col
-                  key={index}
-                  sm={
-                    item?.name === "TXNBase" || item?.name === "DateFilter"
-                      ? 12
-                      : 6
-                  }
-                >
+                <Col key={index} sm={item?.name === "TXNBase" ? 12 : 6}>
                   <fieldset
                     key={item?.index}
                     className="border rounded"
@@ -47,21 +70,45 @@ const CreateTransactionReport = ({ fields }) => {
                     {item?.name === "TXNBase" ? (
                       <div className="row">
                         {item?.options?.map((field) => (
-                          <div key={index} className="col-md-4">
-                            <CommonInputFields
-                              label={field?.label}
-                              errors={errors}
-                              type={field?.type}
-                              name={field?.name}
-                              control={control}
-                              {...field}
-                            />
+                          <div key={index} className="col-sm-6">
+                            <div className="position-relative">
+                              <CommonInputFields
+                                label={field?.label}
+                                errors={errors}
+                                type={field?.type}
+                                name={field?.name}
+                                control={control}
+                                {...field}
+                                {...(field?.name === "accountNo"
+                                  ? {
+                                      getSelectedValue:
+                                        getSelectedValueParentGlName,
+                                    }
+                                  : field?.name === "transNo" && {
+                                      getSelectedValue: getSelectedTransNo,
+                                    })}
+                              />
+                            </div>
+                            {field?.name === "accountId" && (
+                              <Button
+                                className="position-absolute top-0 p-2"
+                                variant="outline-primary"
+                                style={{ right: 0 }}
+                              >
+                                <BiSearch
+                                  size={25}
+                                  onClick={() => {
+                                    setShowModal(true);
+                                  }}
+                                />
+                              </Button>
+                            )}
                           </div>
                         ))}
                       </div>
-                    ) : item?.name === "DateFilter" ? (
+                    ) : item?.name === "DateRange" ? (
                       <div className="row">
-                        <div className="d-flex justify-content-center gap-5 items-center mb-1">
+                        {/* <div className="d-flex justify-content-center gap-5 items-center mb-1">
                           {item?.radiogroup && (
                             <>
                               <CommonInputFields
@@ -73,7 +120,7 @@ const CreateTransactionReport = ({ fields }) => {
                               />
                             </>
                           )}
-                        </div>
+                        </div> */}
 
                         {item?.options?.map((field) => (
                           <div key={index} className="col-md-6">

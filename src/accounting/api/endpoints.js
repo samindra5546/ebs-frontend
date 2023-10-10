@@ -1,6 +1,8 @@
 const ApiPrefix = "api";
 
 export const API = {
+  //User dropdown
+  GetDropdownForUsers: `${ApiPrefix}/User/DropdownForUsers`, // get
   // Financial Year
   GetAllFiscalYear: `${ApiPrefix}/FinancialYear/GetAll?`, // get
   AddFiscalYear: `${ApiPrefix}/FinancialYear/Add`, // post
@@ -99,6 +101,7 @@ export const API = {
   PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,
   FinancialDateTransection: `${ApiPrefix}/FinancialYear/GetFinancialYearInfo`,
   GetPostedList: `${ApiPrefix}/Transaction/GetAllPostedVoucher?`,
+  GetTransactionNo: `${ApiPrefix}/Transaction/GetVoucherByTransactionNo`,
 
   //template of transaction
   DropDownListAccountingTemplate: `${ApiPrefix}/AccountingTemplate/DropdownForAccTemplate`,
@@ -129,7 +132,12 @@ export const API = {
   //policy Export
   PolicyExport: `${ApiPrefix}/PolicyRule/ExportExcel`,
   //CashFlow Export
+
+  //reports API
   CashFlowExport: `${ApiPrefix}/CFSParentDetails/ExportExcel`,
   //trail balance report
   GetTrailBalance: `${ApiPrefix}/Report/TrialBalance`,
+  GetIncomeStatementReport: `${ApiPrefix}/Report/IncomeStatement`,
+  GetBalanceSheetReport: `${ApiPrefix}/Report/BalanceSheet`,
+  GetTransactionReport: `${ApiPrefix}/Report/Transaction`,
 };
