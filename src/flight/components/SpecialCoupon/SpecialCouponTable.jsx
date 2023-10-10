@@ -115,7 +115,7 @@ const SpecialCouponTable = ({
                     </th>
                     <td>{code}</td>
                     <td>{discountTypeName}</td>
-                    <td>{discountValue}</td>
+                    <td>{discountValue?.toLocaleString("en-IN")}</td>
                     <td>{prettyDateTime(validFrom, true)}</td>
                     <td>{prettyDateTime(validTo, true)}</td>
                     <td>{maximumUseLimit}</td>
