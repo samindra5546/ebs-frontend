@@ -24,6 +24,7 @@ const CreateTransactionReport = ({ fields }) => {
     defaultValues: {
       postingStatus: "pv",
       postingType: "",
+      dateFilter: "vd",
     },
   });
 
