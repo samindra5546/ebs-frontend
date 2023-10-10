@@ -30,6 +30,7 @@ import { LocationSetup } from "./tour/components/location";
 import PackageCategory from "./tour/pages/PackageCategory";
 import PackageTagSetup from "./tour/pages/PackageTagSetup";
 import RefundPolicySetup from "./tour/pages/RefundPolicySetup";
+import TourDashboard from "./tour/pages/TourDashboard";
 
 const PendingManualRefund = lazy(() =>
   import(
@@ -289,7 +290,7 @@ const MainApp = () => {
             },
             {
               path: "refund-policy",
-              element: <RefundPolicySetup/>,
+              element: <RefundPolicySetup />,
             },
             {
               path: "branch",
@@ -539,6 +540,10 @@ const MainApp = () => {
             {
               path: "package-category",
               element: <PackageCategory />,
+            },
+            {
+              path: "tour-dashboard",
+              element: <TourDashboard />,
             },
 
             // not found page
