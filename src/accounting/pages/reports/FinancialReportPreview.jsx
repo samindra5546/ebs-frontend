@@ -166,13 +166,18 @@ const FinancialReportPreview = () => {
               )}
             <tr>
               <td className="text-end fw-bold" colSpan={1}>
-                Total Amount
+                {queryParams?.reportType === "BS"
+                  ? "Equity :"
+                  : data?.data?.difference > 0
+                  ? "Net Profit :"
+                  : "Net Loss :"}
               </td>
-              <td className="p-2 text-end fw-bold">
-                {formatter.format(data?.data?.drAmmount ?? 0)}
-              </td>
-              <td className="p-2 text-end fw-bold">
-                {formatter.format(data?.data?.crAmmount ?? 0)}
+              <td colSpan={2} className="p-2 text-end fw-bold">
+                {data?.data?.difference > 0
+                  ? formatter.format(data?.data?.difference ?? 0)
+                  : `(${formatter.format(
+                      Math.abs(data?.data?.difference) ?? 0,
+                    )})`}
               </td>
             </tr>
           </tbody>
