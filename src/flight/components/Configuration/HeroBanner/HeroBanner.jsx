@@ -386,11 +386,11 @@ const HeroBanner = () => {
                             lenghtInfo={"(Width: 1920px X Height: 456px)"}
                             aspectRatioInfo={"350/150"}
                             // widthInfo={"350px"}
-                            registerName={"imageUrl"}
+                            registerName={"image"}
                           />
                           {heroBannerId && (
                             <a
-                              href={heroBannerSingleData?.imageUrl}
+                              href={heroBannerSingleData?.image}
                               target="_blank"
                               rel="noopener noreferrer"
                             >
@@ -436,4 +436,5 @@ const HeroBanner = () => {
 };
 
 export default HeroBanner;
+
 
