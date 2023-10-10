@@ -1,24 +1,23 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { toFormData } from "multipart-object";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Modal, Nav, Tab } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { exportPdfToBase64Async } from "../../../../../../utilities/exportPdfUtils";
-import flightAPI from "../../../../../helpers/flightAPI";
-import mutationToaster from "../../../../../helpers/mutationToaster";
-import TicketCopy from "../../../../Common/ReportTemplates/Tickets/TicketCopy";
 import CustomLoading from "../../../../SharedLayouts/CustomLoading";
 import EmailConfigurations from "./EmailConfigurations";
 
 const SendETicketEmail = ({
   open = false,
   handleClose = console.log,
+  emailEticketMutationAsync,
   bookingId = "",
+  ticketInvoice,
+  printRef,
 }) => {
   const [isMailSending, setIsMailSending] = useState(false);
-  const printRef = useRef();
 
   // validation schema
   const validationSchema = yup
@@ -40,11 +39,6 @@ const SendETicketEmail = ({
     isLoading: emailConfigsLoading,
   } = useQuery([`/api/AllTicket/GetEmailReceiverInforForETicket/${bookingId}`]);
 
-  const { data: { data: ticketData = {} } = {}, isLoading: ticketDataLoading } =
-    useQuery([`/api/AllTicket/GetETicketReportInformation/${bookingId}`], {
-      cacheTime: 0,
-    });
-
   useEffect(() => {
     if (emailConfigs?.subject) {
       reset({
@@ -54,37 +48,24 @@ const SendETicketEmail = ({
         body: emailConfigs?.htmlBody,
       });
     }
-  }, [emailConfigs]);
-
-  const { mutate: emailEticketMutation } = useMutation(
-    (payload) =>
-      mutationToaster(
-        flightAPI.post("/api/Email/SendEmail", payload, {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        }),
-      ),
-    {
-      onSuccess: () => {
-        handleClose();
-      },
-      onSettled: () => setIsMailSending(false),
-    },
-  );
+  }, [emailConfigs?.subject]);
 
   const handleEmailSend = async (data) => {
     setIsMailSending(true);
     data["base64Data"] = await exportPdfToBase64Async(printRef);
     data["to"] = data?.to?.map((e) => e?.value);
     data["cc"] = data?.cc?.map((e) => e?.value);
-    data["base64FileName"] = `E-Ticket of Booking ID ${ticketData?.bookingId}`;
+    data["base64FileName"] = `E-Ticket of Booking ID ${bookingId}`;
 
-    emailEticketMutation(
+    await emailEticketMutationAsync(
       toFormData(data, {
         separator: "bracket",
       }),
-    );
+    ).then(() => {
+      handleClose();
+    });
+
+    setIsMailSending(false);
   };
 
   return (
@@ -97,7 +78,7 @@ const SendETicketEmail = ({
     >
       <Modal.Header closeButton></Modal.Header>
       <Modal.Body className="m-0 p-0 custom-tab-1 modal-ticket-container-body">
-        {emailConfigsLoading || ticketDataLoading ? (
+        {emailConfigsLoading ? (
           <CustomLoading />
         ) : (
           <Tab.Container defaultActiveKey={""}>
@@ -130,7 +111,7 @@ const SendETicketEmail = ({
               </Tab.Pane>
               <Tab.Pane eventKey={"ticket"}>
                 <div className="d-flex justify-content-center modal-eticket-container">
-                  <TicketCopy ref={printRef} ticketData={ticketData} />
+                  {ticketInvoice}
                 </div>
               </Tab.Pane>
             </Tab.Content>
