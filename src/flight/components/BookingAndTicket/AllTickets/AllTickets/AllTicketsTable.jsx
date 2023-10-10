@@ -1,34 +1,52 @@
 import { useQuery } from "@tanstack/react-query";
-import { AiFillEye } from "react-icons/ai";
+import { useRef, useState } from "react";
+import { AiFillEye, AiOutlineCloseCircle } from "react-icons/ai";
 import { Link, useLocation } from "react-router-dom";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
-import CustomTable from "../../../Common/TableComponents/CustomTable";
-import TablePagination from "../../../Common/TableComponents/TablePagination";
-import TableSearchBar from "../../../Common/TableComponents/TableSearchBar";
-import PageTitle from "../../../SharedLayouts/PageTitle";
-import { notifyError } from "../../../SharedLayouts/Toaster";
-import { convertToTitleCase } from "../../../../../utilities/helperUtils";
 import {
   dateFormatter,
   prettyDateTime,
   timeFormatter,
 } from "../../../../../utilities/dateFormatter";
+import { convertToTitleCase } from "../../../../../utilities/helperUtils";
+import useUrlPagination from "../../../../hooks/useUrlPagination";
+import CustomTable from "../../../Common/TableComponents/CustomTable";
+import TablePagination from "../../../Common/TableComponents/TablePagination";
+import PageTitle from "../../../SharedLayouts/PageTitle";
 
 const AllTicketsTable = () => {
-  const { page, size, searchParam } = useUrlPagination();
+  const { page, size, searchParam, setSearch } = useUrlPagination();
+  const [ticketFilterType, setTicketFilterType] = useState(1);
   const { pathname } = useLocation();
+  const searchRef = useRef(null);
+  const ticketFilterRef = useRef(null);
+
+  //search handler
+  const searchHandler = () => {
+    setSearch(searchRef?.current?.value ?? "");
+    setTicketFilterType(ticketFilterRef?.current?.value ?? 1);
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.keyCode === 13) {
+      // Enter key code is 13
+      searchHandler();
+    }
+  };
+
+  const searchClearHandler = () => {
+    setSearch("");
+    searchRef.current.value = "";
+  };
 
   // get all tickets data
-  const { data: allTickets, isLoading: allTicketsLoading } = useQuery(
-    [
-      `/api/AllTicket/GetAll?bookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}`,
-    ],
-    {
-      onError: (error) => {
-        notifyError(error?.response?.data?.message);
-      },
-    },
-  );
+  const { data: allTickets, isLoading: allTicketsLoading } = useQuery([
+    `/api/AllTicket/GetAll?bookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&FilterTypeId=${ticketFilterType}`,
+  ]);
+
+  // get filter for ticket types
+  const { data: { data: ticketTypesDropdown = [] } = {} } = useQuery([
+    "/api/AllTicket/GetDropdownForFilterAllTicket",
+  ]);
 
   const columns = [
     {
@@ -167,11 +185,55 @@ const AllTicketsTable = () => {
         activeMenu="All Tickets"
         motherMenu="Bookings And Tickets"
       ></PageTitle>
+
       <div className="col-lg-12">
         <div className="card">
-          <div className="card-header d-flex justify-content-between gap-2 all-tickets-title-section">
-            <h4 className="card-title">All Tickets List</h4>
-            <TableSearchBar />
+          <div className="card-header row all-tickets-title-section">
+            <div className="col-md-6">
+              <h4 className="card-title">All Tickets List</h4>
+            </div>
+
+            <div className="col-md-6 d-flex gap-2">
+              {!!ticketTypesDropdown?.length && (
+                <select
+                  className="form-select"
+                  id="val-markupType"
+                  ref={ticketFilterRef}
+                  defaultValue={1}
+                >
+                  {ticketTypesDropdown?.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {convertToTitleCase(item.name)}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <div className="search-input">
+                <input
+                  type="text"
+                  className="form-control"
+                  id="val-search"
+                  name="val-search"
+                  placeholder="Search"
+                  defaultValue={searchParam}
+                  ref={searchRef}
+                  onKeyDown={handleKeyDown}
+                />
+
+                {Boolean(searchParam) && (
+                  <AiOutlineCloseCircle
+                    className="search-close"
+                    onClick={() => searchClearHandler()}
+                  />
+                )}
+              </div>
+              <button
+                className="btn btn-primary"
+                onClick={() => searchHandler()}
+              >
+                Search
+              </button>
+            </div>
           </div>
 
           <div className="card-body table-container">

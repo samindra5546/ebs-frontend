@@ -27,7 +27,7 @@ const HeroBannerTable = ({
     mutate: heroBannerDeleteMutation,
     isLoading: heroBannerDeleteLoading,
   } = useMutation(
-    () => flightAPI.delete(`/api/Banner/Delete/${heroBannerId}`),
+    () => flightAPI.delete(`/api/HeroBanner/Delete/${heroBannerId}`),
     {
       onSuccess: (response) => {
         Swal.fire("Deleted!", `${response.data.message}`, "success");
@@ -60,8 +60,9 @@ const HeroBannerTable = ({
             </th>
             <th scope="col">Header Text</th>
             <th scope="col">Header Sub Text</th>
-            <th scope="col">Message</th>
-
+            <th scope="col">Image</th>
+            <th scope="col">platform Name</th>
+            <th scope="col">Status</th>
             <th scope="col" className="text-center" style={{ width: "5%" }}>
               Action
             </th>
@@ -75,16 +76,46 @@ const HeroBannerTable = ({
               <TableEmptyMessage />
             ) : (
               heroBannerData?.map((item, idx) => {
-                const { id = "", name = "" } = item;
+                const {
+                  id = "",
+                  headerText = "",
+                  subText = "",
+                  platformName = "",
+                  imageUrl = "",
+                  isActive = "",
+                } = item;
                 return (
                   <tr key={idx}>
                     <th className="text-center">
                       {(page - 1) * size + (idx + 1)}
                     </th>
-                    <td>{name}</td>
-                    <td>{name}</td>
-                    <td>{name}</td>
-
+                    <td>{headerText}</td>
+                    <td>{subText}</td>
+                    <td>
+                      <div className="">
+                        <img
+                          src={imageUrl ?? "https://via.placeholder.com/150x40"}
+                          alt=""
+                          className="rounded d-block"
+                          width={"100px"}
+                          height={"40px"}
+                        />
+                      </div>
+                    </td>
+                    <td>{platformName}</td>
+                    <td>
+                      {isActive ? (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-success me-1"></i>{" "}
+                          Active
+                        </div>
+                      ) : (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-danger me-1"></i>{" "}
+                          Inactive
+                        </div>
+                      )}
+                    </td>
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
