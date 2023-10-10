@@ -67,6 +67,7 @@ const InvoiceRegistryTable = ({
           Invoice <br /> Amount <br /> (BDT)
         </>
       ),
+      renderCell: ({ value }) => value?.toLocaleString("en-IN") ?? 0,
     },
     {
       field: "paymentStatus",
