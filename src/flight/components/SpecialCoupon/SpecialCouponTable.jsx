@@ -82,6 +82,12 @@ const SpecialCouponTable = ({
                 Valid To
               </th>
               <th scope="col" className="">
+                Activation Start
+              </th>
+              <th scope="col" className="">
+                Activation End
+              </th>
+              <th scope="col" className="">
                 Maximum Use Limit
               </th>
               <th scope="col" className="">
@@ -107,6 +113,8 @@ const SpecialCouponTable = ({
                   id: coupon_id,
                   discountTypeName,
                   isAllowWithCoupon,
+                  activationStart,
+                  activationEnd,
                 } = item;
                 return (
                   <tr key={idx}>
@@ -118,6 +126,8 @@ const SpecialCouponTable = ({
                     <td>{discountValue?.toLocaleString("en-IN")}</td>
                     <td>{prettyDateTime(validFrom, true)}</td>
                     <td>{prettyDateTime(validTo, true)}</td>
+                    <td>{prettyDateTime(activationStart, true)}</td>
+                    <td>{prettyDateTime(activationEnd, true)}</td>
                     <td>{maximumUseLimit}</td>
                     <td>
                       {isAllowWithCoupon ? (
