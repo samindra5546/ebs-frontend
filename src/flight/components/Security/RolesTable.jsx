@@ -1,14 +1,13 @@
-import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
-import flightAPI from "../../helpers/flightAPI";
 import { deleteConfirmation } from "../../helpers/swalConfirmations";
 import { handleOnErrorValidationMessage } from "../../helpers/validationMessageHandler";
 import TablePagination from "../Common/TableComponents/TablePagination";
 import Loader from "../SharedLayouts/Loader";
 import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
+import useFlightDelete from "../../hooks/useFlightDelete";
 
 const RolesTable = ({
   data,
@@ -24,21 +23,18 @@ const RolesTable = ({
 
   // role Delete mutation
   const { mutate: roleDeleteMutate, isLoading: roleDeleteLoading } =
-    useMutation(
-      () => flightAPI.delete(`/api/Role/Delete/${roleId}`),
-
-      {
-        enabled: !!roleId,
-        onSuccess: () => {
-          Swal.fire("Deleted!", "Entry has been deleted.", "success");
-          // notifySuccess(response.data.message);
-          refetch();
-          reset();
-          setRoleIdFromParent("");
-        },
-        onError: handleOnErrorValidationMessage,
+    useFlightDelete({
+      endpoint: "/api/Role/Delete",
+      enabled: !!roleId,
+      onSuccess: () => {
+        Swal.fire("Deleted!", "Entry has been deleted.", "success");
+        // notifySuccess(response.data.message);
+        refetch();
+        reset();
+        setRoleIdFromParent("");
       },
-    );
+      onError: handleOnErrorValidationMessage,
+    });
 
   const deleteHandler = (id) => {
     // setOpen(true);
@@ -46,7 +42,7 @@ const RolesTable = ({
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setRoleId(id);
-          roleDeleteMutate();
+          roleDeleteMutate(id);
         }
       });
     }
@@ -92,7 +88,7 @@ const RolesTable = ({
                         >
                           <i className="fas fa-pencil-alt"></i>
                         </button>
-                        {Boolean(roleDeleteLoading && roleId === role_id) ? (
+                        {roleDeleteLoading && roleId === role_id ? (
                           <Loader roleDeleteLoading />
                         ) : (
                           <button

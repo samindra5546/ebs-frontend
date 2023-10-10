@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toFormData } from "multipart-object";
-import React, { useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Swal from "sweetalert2";
 import { exportPdfToBase64Async } from "../../../../../utilities/exportPdfUtils";
@@ -155,6 +155,11 @@ const InvoiceRegistryActions = ({ bookingId }) => {
     (btn) => !!btn.enabled,
   );
 
+  const ticketInvoice = useMemo(
+    () => <TicketCopy ref={printRef} ticketData={ticketData} />,
+    [ticketData],
+  );
+
   return (
     <>
       {!!activatedTicketActionButtons?.length && (
@@ -171,9 +176,7 @@ const InvoiceRegistryActions = ({ bookingId }) => {
             )}
           </div>
 
-          <div className="d-none">
-            <TicketCopy ref={printRef} ticketData={ticketData} />
-          </div>
+          <div className="d-none">{ticketInvoice}</div>
         </div>
       )}
 
@@ -192,6 +195,8 @@ const InvoiceRegistryActions = ({ bookingId }) => {
           open={!!eTicketDownloadPreview}
           handleClose={() => setETicketDownloadPreview(false)}
           bookingId={bookingId}
+          ticketInvoice={ticketInvoice}
+          printRef={printRef}
         />
       )}
 
@@ -200,7 +205,10 @@ const InvoiceRegistryActions = ({ bookingId }) => {
         <SendETicketEmail
           open={!!eTicketEmailPreview}
           handleClose={() => setETicketEmailPreview(false)}
+          emailEticketMutationAsync={emailEticketMutationAsync}
           bookingId={bookingId}
+          ticketInvoice={ticketInvoice}
+          printRef={printRef}
         />
       )}
     </>

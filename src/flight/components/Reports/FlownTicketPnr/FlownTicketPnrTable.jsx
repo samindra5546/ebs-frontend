@@ -2,7 +2,7 @@ import React from "react";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
-import { dateTimeFormatter } from "../../../../utilities/dateFormatter";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
 
 const FlownTicketPnrTable = ({
   allFlownTicketPnrData,
@@ -41,28 +41,28 @@ const FlownTicketPnrTable = ({
       field: "bookingDate",
       headerName: "Booking date & time",
       renderCell: ({ value }) => {
-        return dateTimeFormatter(value);
+        return prettyDateTime(value);
       },
     },
     {
       field: "issueDate",
       headerName: "Issue Date ",
       renderCell: ({ value }) => {
-        return dateTimeFormatter(value);
+        return prettyDateTime(value);
       },
     },
     {
       field: "departureDate",
       headerName: "Departure Date",
       renderCell: ({ value }) => {
-        return dateTimeFormatter(value);
+        return prettyDateTime(value);
       },
     },
     {
       field: "returnDate",
       headerName: "Return Date",
       renderCell: ({ value }) => {
-        return dateTimeFormatter(value);
+        return prettyDateTime(value);
       },
     },
     {

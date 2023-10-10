@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import moment from "moment";
 import React, { Fragment } from "react";
 import { AiFillEye } from "react-icons/ai";
 import { Link, useLocation } from "react-router-dom";
@@ -10,7 +9,11 @@ import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError } from "../../SharedLayouts/Toaster";
 import { convertToTitleCase } from "../../../../utilities/helperUtils";
-import { prettyDateTime } from "../../../../utilities/dateFormatter";
+import {
+  dateFormatter,
+  prettyDateTime,
+  timeFormatter,
+} from "../../../../utilities/dateFormatter";
 
 const CancelledTickets = () => {
   const { page, size, searchParam } = useUrlPagination();
@@ -46,8 +49,8 @@ const CancelledTickets = () => {
       renderCell: ({ value }) => {
         return (
           <>
-            {value && moment(value).format("DD-MM-YYYY")} <br />
-            {value && moment(value).format("HH:mm")}
+            {value && dateFormatter(value)} <br />
+            {value && timeFormatter(value)}
           </>
         );
       },

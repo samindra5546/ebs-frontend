@@ -1,6 +1,5 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import moment from "moment";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
@@ -10,6 +9,7 @@ import useUrlPagination from "../../hooks/useUrlPagination";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
 import SpecialCouponTable from "./SpecialCouponTable";
+import { getCurrentDateTime } from "../../../utilities/dateFormatter";
 
 const SpecialCoupon = () => {
   const [specialCouponId, setSpecialCouponId] = useState("");
@@ -186,10 +186,6 @@ const SpecialCoupon = () => {
     });
   };
 
-  const nowDateTime = moment(
-    new Date().toLocaleString([], { timeZone: "Asia/Dhaka" }),
-  ).format("YYYY-MM-DDTHH:mm");
-
   const validFrom = watch("validFrom");
 
   return (
@@ -307,11 +303,7 @@ const SpecialCoupon = () => {
                             type="datetime-local"
                             min={
                               !singleSpecialCoupon?.id
-                                ? moment(
-                                    new Date().toLocaleString([], {
-                                      timeZone: "Asia/Dhaka",
-                                    }),
-                                  ).format("YYYY-MM-DDTHH:mm")
+                                ? getCurrentDateTime
                                 : singleSpecialCoupon?.validFrom
                             }
                             className="form-control"

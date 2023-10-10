@@ -167,20 +167,20 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
                     </td>
                     <td rowSpan={2}>
                       {!!flight?.adultBaggageAmount && (
-                        <span>
+                        <span className="text-nowrap">
                           <b>Adult: </b>
                           {`${flight?.adultBaggageAmount} ${flight?.adultBaggageUnit}`}
                         </span>
                       )}
                       {!!flight?.childBaggageAmount && (
-                        <span>
+                        <span className="text-nowrap">
                           <br />
                           <b>Child: </b>
                           {`${flight?.childBaggageAmount} ${flight?.childBaggageUnit}`}
                         </span>
                       )}
                       {!!flight?.infantBaggageAmount && (
-                        <span>
+                        <span className="text-nowrap">
                           <br />
                           <b>Infant: </b>
                           {`${flight?.infantBaggageAmount} ${flight?.infantBaggageUnit}`}

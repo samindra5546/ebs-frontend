@@ -31,6 +31,9 @@ const ChargeManagement = lazy(() =>
 const EmailTemplate = lazy(() =>
   import("./components/Configuration/EmailTemplate/EmailTemplate"),
 );
+const HeroBanner = lazy(() =>
+  import("./components/Configuration/HeroBanner/HeroBanner"),
+);
 const SMSTemplate = lazy(() =>
   import("./components/Configuration/SMSTemplate/SMSTemplate"),
 );
@@ -449,6 +452,10 @@ const FlightRoutes = [
   {
     path: "pending-manual-refund",
     element: <PendingManualRefund />,
+  },
+  {
+    path: "hero-banner",
+    element: <HeroBanner />,
   },
 ];
 

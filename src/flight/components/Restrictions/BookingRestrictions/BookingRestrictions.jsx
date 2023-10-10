@@ -120,7 +120,6 @@ const bookingRestrictionSchema = yup.object().shape({
 });
 
 const BookingRestrictions = () => {
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
   const [bookingRestrictionUpdateId, setBookingRestrictionUpdateId] =
     useState(null);
@@ -175,11 +174,11 @@ const BookingRestrictions = () => {
       toggleActiveField("airline-switch", true);
     }
     // check trip type flag
-    if (!!bookingRestrictionForUpdate?.tripTypes?.length) {
+    if (bookingRestrictionForUpdate?.tripTypes?.length) {
       toggleActiveField("tripTypes-switch", true);
     }
     // check cabin class flag
-    if (!!bookingRestrictionForUpdate?.cabinClasses?.length) {
+    if (bookingRestrictionForUpdate?.cabinClasses?.length) {
       toggleActiveField("cabinClasses-switch", true);
     }
     // check airport flag

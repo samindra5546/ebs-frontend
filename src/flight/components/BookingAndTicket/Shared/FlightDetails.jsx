@@ -1,9 +1,9 @@
-import moment from "moment";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Swal from "sweetalert2";
 import useFlightUpdate from "../../../hooks/useFlightUpdate";
 import TicketActionModal from "./TicketActions/TicketActionModal";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
 
 const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
   const [actionType, setActionType] = useState("");
@@ -126,36 +126,36 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
                     {flight?.originAirportCode} ({flight?.originCity},
                     {flight?.originCountry}) <br /> {flight?.originAirportName}{" "}
                     <br />
-                    {moment(flight?.depatureDate).format("DD MMM YYYY hh:mm a")}
+                    {prettyDateTime(flight?.depatureDate, true)}
                   </td>
                   <td>
                     {flight?.destinationAirportCode} ({flight?.destinationCity},
                     {flight?.destinationCountry}) <br />{" "}
                     {flight?.destinationAirportName} <br />
-                    {moment(flight?.arivalDate).format("DD MMM YYYY hh:mm a")}
+                    {prettyDateTime(flight?.arivalDate, true)}
                   </td>
                   <td>
-                    {flight?.flightNumber} <br />
+                    {flight?.AirlineCode}-{flight?.flightNumber} <br />
                     {flight?.cabinClassName} <br />
                     {flight?.airlineModel}
                   </td>
                   <td>{flight?.travelTime}</td>
                   <td>
                     {!!flight?.adultBaggageAmount && (
-                      <span>
+                      <span className="text-nowrap">
                         <b>Adult: </b>
                         {`${flight?.adultBaggageAmount} ${flight?.adultBaggageUnit}`}
                       </span>
                     )}
                     {!!flight?.childBaggageAmount && (
-                      <span>
+                      <span className="text-nowrap">
                         <br />
                         <b>Child: </b>
                         {`${flight?.childBaggageAmount} ${flight?.childBaggageUnit}`}
                       </span>
                     )}
                     {!!flight?.infantBaggageAmount && (
-                      <span>
+                      <span className="text-nowrap">
                         <br />
                         <b>Infant: </b>
                         {`${flight?.infantBaggageAmount} ${flight?.infantBaggageUnit}`}

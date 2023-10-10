@@ -1,12 +1,11 @@
-import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import Swal from "sweetalert2";
-import flightAPI from "../../../helpers/flightAPI";
 import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
+import useFlightDelete from "../../../hooks/useFlightDelete";
+import useFlightCreate from "../../../hooks/useFlightCreate";
 
 const UserTable = ({
   allUsers,
@@ -22,38 +21,31 @@ const UserTable = ({
 
   // user Delete mutation
   const { mutate: userDeleteMutate, isLoading: userDeleteLoading } =
-    useMutation(
-      () => flightAPI.delete(`/api/User/Delete/${userId}`),
-
-      {
-        onSuccess: () => {
-          Swal.fire("Deleted!", "Entry has been deleted.", "success");
-          refetch();
-          reset();
-          setUserIdFromParent("");
-        },
-        onError: handleOnErrorValidationMessage,
-      },
-    );
+    useFlightDelete({
+      endpoint: "/api/User/Delete",
+      onSuccess: () => {
+        Swal.fire("Deleted!", "Entry has been deleted.", "success");
+        refetch();
+        reset();
+        setUserIdFromParent("");
+      }
+    });
 
   // password reset mutation
-  const { mutate: passwordResetMutate } = useMutation(
-    (payload) => flightAPI.post("/api/User/ResetUserPasswordByAdmin", payload),
-    {
-      onSuccess: () => {
-        Swal.fire("Reset Password!", "Password has been reset.", "success");
-        refetch();
-      },
-      onError: handleOnErrorValidationMessage,
+  const { mutate: passwordResetMutate } = useFlightCreate({
+    endpoint: "/api/User/ResetUserPasswordByAdmin",
+    onSuccess: () => {
+      Swal.fire("Reset Password!", "Password has been reset.", "success");
+      refetch();
     },
-  );
+  });
 
   const userDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setUserId(id);
-          userDeleteMutate();
+          userDeleteMutate(id);
         }
       });
     }
@@ -146,7 +138,7 @@ const UserTable = ({
           >
             <i className="fas fa-key"></i>
           </button>
-          {Boolean(userDeleteLoading && userId === row?.id) ? (
+          {userDeleteLoading && userId === row?.id ? (
             <Loader userDeleteLoading />
           ) : (
             <button
