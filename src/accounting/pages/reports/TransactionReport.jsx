@@ -90,6 +90,7 @@ const fields = [
     dataLabel: "name",
     dataValue: "id",
   },
+
   {
     id: 5,
     name: "TXNBase",
@@ -97,12 +98,13 @@ const fields = [
     options: [
       {
         label: "Subsidiary GL Code",
-        name: "accountId",
+        name: "accountNo",
         placeholder: "Enter Subsidiary GL Code",
         type: "autocomplete",
         inputDisable: true,
         dataLabel: "accountNo",
-        dataValue: "id",
+        dataValue: "accountNo",
+        asyncOptionsUrl: API.GlCode + `?glCode=`,
       },
       {
         label: "Subsidiary GL Name",
@@ -112,61 +114,92 @@ const fields = [
         disabled: true,
       },
       {
-        label: "Transaction No From",
-        name: "TransactionNoFrom",
-        type: "text",
-        placeholder: "Enter Transaction No From",
+        label: "Transaction No.",
+        name: "transNo",
+        placeholder: "Select Transaction No.",
+        type: "autocomplete",
+        inputDisable: true,
+        dataLabel: "transNo",
+        dataValue: "transNo",
+        asyncOptionsUrl: API.GetTransactionNo + "?text=",
+      },
+    ],
+  },
+  {
+    id: 6,
+    name: "DateRange",
+    title: "Date Range",
+    options: [
+      {
+        label: "From Date",
+        name: "fromDate",
+        type: "date",
+        placeholder: "Select From Date",
         required: true,
       },
       {
-        label: "Transaction No To",
-        name: "TransactionNoTo",
-        type: "text",
-        placeholder: "Transaction No To",
+        label: "To Date",
+        name: "toDate",
+        type: "date",
+        placeholder: "Select To Date",
         required: true,
+      },
+    ],
+  },
+  {
+    id: 10,
+    type: "radioGroup",
+    name: "dateFilter",
+    title: "Date Filter",
+    dataLabel: "label",
+    dataValue: "value",
+    options: [
+      {
+        value: "vd",
+        label: "Value Date",
+      },
+      {
+        value: "td",
+        label: "Transaction Date",
       },
     ],
   },
 
-  {
-    id: 6,
-    name: "DateFilter",
-    title: "Date Filter",
-    options: [
-      {
-        label: "From",
-        name: "From",
-        type: "date",
-        placeholder: "Select To Date",
-      },
-      {
-        label: "To",
-        name: "To",
-        type: "date",
-        placeholder: "Select To Date",
-      },
-    ],
-    radiogroup: {
-      name: "radio",
-      type: "radioGroup",
-      dataLabel: "label",
-      dataValue: "value",
-      options: [
-        {
-          value: "7",
-          label: "value Date",
-        },
-        {
-          value: "8",
-          label: "Transaction Date",
-        },
-        {
-          value: "",
-          label: "None",
-        },
-      ],
-    },
-  },
+  // {
+  //   id: 6,
+  //   name: "DateFilter",
+  //   title: "Date Filter",
+  //   options: [
+  //     {
+  //       label: "From Date",
+  //       name: "fromDate",
+  //       type: "date",
+  //       placeholder: "Select To Date",
+  //     },
+  //     {
+  //       label: "To Date",
+  //       name: "toDate",
+  //       type: "date",
+  //       placeholder: "Select To Date",
+  //     },
+  //   ],
+  //   radiogroup: {
+  //     name: "dateFilter",
+  //     type: "radioGroup",
+  //     dataLabel: "label",
+  //     dataValue: "value",
+  //     options: [
+  //       {
+  //         value: "vd",
+  //         label: "Value Date",
+  //       },
+  //       {
+  //         value: "td",
+  //         label: "Transaction Date",
+  //       },
+  //     ],
+  //   },
+  // },
 ];
 
 export default TransactionReport;

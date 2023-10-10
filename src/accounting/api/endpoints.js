@@ -101,6 +101,7 @@ export const API = {
   PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,
   FinancialDateTransection: `${ApiPrefix}/FinancialYear/GetFinancialYearInfo`,
   GetPostedList: `${ApiPrefix}/Transaction/GetAllPostedVoucher?`,
+  GetTransactionNo: `${ApiPrefix}/Transaction/GetVoucherByTransactionNo`,
 
   //template of transaction
   DropDownListAccountingTemplate: `${ApiPrefix}/AccountingTemplate/DropdownForAccTemplate`,
@@ -138,5 +139,5 @@ export const API = {
   GetTrailBalance: `${ApiPrefix}/Report/TrialBalance`,
   GetIncomeStatementReport: `${ApiPrefix}/Report/IncomeStatement`,
   GetBalanceSheetReport: `${ApiPrefix}/Report/BalanceSheet`,
-  GetTransactionReport: `${ApiPrefix}/Report/BalanceSheet`,
+  GetTransactionReport: `${ApiPrefix}/Report/Transaction`,
 };

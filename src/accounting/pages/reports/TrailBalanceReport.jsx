@@ -32,7 +32,7 @@ const fields = [
       },
       {
         value: "c",
-        label: "Subsiriary Gl",
+        label: "Subsidiary Gl",
       },
       {
         value: "",
@@ -51,7 +51,7 @@ const fields = [
     options: [
       {
         value: "vd",
-        label: "value Date",
+        label: "Value Date",
       },
       {
         value: "td",
