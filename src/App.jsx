@@ -31,6 +31,7 @@ import { LocationSetup } from "./tour/components/location";
 import PackageCategory from "./tour/pages/PackageCategory";
 import PackageTagSetup from "./tour/pages/PackageTagSetup";
 import RefundPolicySetup from "./tour/pages/RefundPolicySetup";
+import MailSetup from "./tour/components/Mail Setup/MailSetup";
 
 const PendingManualRefund = lazy(() =>
   import(
@@ -388,7 +389,13 @@ const MainApp = () => {
               path: "email-template",
               element: <EmailTemplate />,
             },
-            {
+
+            {path:"mail-setup",
+            element:<MailSetup/>
+          }
+
+
+            ,{
               path: "sms-template",
               element: <SMSTemplate />,
             },
