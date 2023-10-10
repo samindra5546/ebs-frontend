@@ -18,11 +18,11 @@ export const LocationSetup = () => {
   const inputFormRef = useRef(null);
   const initialData = {
     locationName: "",
+    isActive: true,
     pointsOfInterests: [
       {
         poiName: "",
         description: "",
-        isActive: "",
         pointsOfInterestContents: [
           {
             path: "",
@@ -542,8 +542,7 @@ export const LocationSetup = () => {
                                 <div className="col-lg-6">
                                   <div className="form-check form-switch">
                                     <input
-                                      defaultChecked={true}
-                                     
+                                      defaultValue={true}
                                       className="form-check-input"
                                       type="checkbox"
                                       role="switch"

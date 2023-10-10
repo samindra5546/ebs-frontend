@@ -41,7 +41,7 @@ function ImageTable({
         <h4 className="card-title ">Upload Image</h4>
       </div>
 
-      <div >
+      <div>
         {fields?.map((item, index, arr) => {
           return (
             <ImageTableRows
@@ -73,8 +73,6 @@ function ImageTable({
           + Add Image
         </button>
       </div>
-
-      
     </div>
   );
 }
