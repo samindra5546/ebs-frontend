@@ -276,7 +276,7 @@ const HeroBanner = () => {
                             className="form-select"
                             id="val-from-currency"
                             name="val-from-currency"
-                            disabled={!!heroBannerSingleData?.id}
+                            disabled={!!heroBannerId}
                             {...register("platformTypes")}
                           >
                             <option hidden>Please select platform type</option>
@@ -388,7 +388,7 @@ const HeroBanner = () => {
                             // widthInfo={"350px"}
                             registerName={"imageUrl"}
                           />
-                          {heroBannerSingleData?.imageUrl && (
+                          {heroBannerId && (
                             <a
                               href={heroBannerSingleData?.imageUrl}
                               target="_blank"
