@@ -124,6 +124,9 @@ const TransactionReportPreview = () => {
       <div ref={reportRef} className="bg-white rounded px-3 py-4">
         {data?.data?.length > 0 &&
           data?.data?.map((voucher) => {
+            const { totalDrAmount, totalCrAmount } = totalDrCrAmount(
+              voucher?.transactionDetails,
+            );
             return (
               <>
                 <Table className=" table-hover table-responsive">
@@ -171,18 +174,8 @@ const TransactionReportPreview = () => {
                   <tr>
                     <td colSpan="2"></td>
                     <td className="text-end">Total Amount</td>
-                    <td className="text-end">
-                      {
-                        totalDrCrAmount(voucher?.transactionDetails)
-                          ?.totalDrAmount
-                      }
-                    </td>
-                    <td className="text-end">
-                      {
-                        totalDrCrAmount(voucher?.transactionDetails)
-                          ?.totalCrAmount
-                      }
-                    </td>
+                    <td className="text-end">{totalDrAmount}</td>
+                    <td className="text-end">{totalCrAmount}</td>
                   </tr>
                 </CommonTable>
                 <Table className="table-hover table-responsive">
