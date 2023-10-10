@@ -1,39 +1,39 @@
 //hook
-import { yupResolver } from '@hookform/resolvers/yup'
-import { useEffect, useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import useGET from '../../../hooks/use-get.hook'
-import usePost from '../../../hooks/use-post.hook'
-import usePut from '../../../hooks/use-put.hook'
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import useGET from "../../../hooks/use-get.hook";
+import usePost from "../../../hooks/use-post.hook";
+import usePut from "../../../hooks/use-put.hook";
 
 //schema
 import {
   ParentGlValidationSchemaAdd,
   ParentGlValidationSchemaEdit,
-} from '../validation/parent-gl-validation-schema'
+} from "../validation/parent-gl-validation-schema";
 
 //components
-import { Button, Col, Form, InputGroup, Row } from 'react-bootstrap'
+import { Button, Col, Form, InputGroup, Row } from "react-bootstrap";
 import CommonInputFields, {
   CustomFieldLayout,
-} from '../../common/CommonInputFields'
+} from "../../common/CommonInputFields";
 
 // APIs
-import { API } from '../../../api/endpoints'
+import { API } from "../../../api/endpoints";
 
 //notification toast
-import { format } from 'date-fns'
-import { BiSearch } from 'react-icons/bi'
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster'
-import formatDate from '../../../utils/formatDate'
-import SearchModal from '../../common/SearchModal'
+import { format } from "date-fns";
+import { BiSearch } from "react-icons/bi";
+import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
+import formatDate from "../../../utils/formatDate";
+import SearchModal from "../../common/SearchModal";
 
 const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
-  const [showModal, setShowModal] = useState(false)
+  const [showModal, setShowModal] = useState(false);
 
   const { data: setupDate, isLoading: isLoadingSetupDate } = useGET(
-    API.GetSetupDateOfParentGL
-  )
+    API.GetSetupDateOfParentGL,
+  );
   // All Function
   const {
     handleSubmit,
@@ -45,7 +45,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
     setError,
   } = useForm({
     resolver: yupResolver(
-      editItem ? ParentGlValidationSchemaEdit : ParentGlValidationSchemaAdd
+      editItem ? ParentGlValidationSchemaEdit : ParentGlValidationSchemaAdd,
     ),
     defaultValues: {
       accStatus: true,
@@ -54,35 +54,35 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
       ...editItem,
       accSetupDate: editItem?.accSetupDate && new Date(editItem?.accSetupDate),
     },
-  })
+  });
 
   const onSuccess = (message) => {
-    notifySuccess(message)
+    notifySuccess(message);
     reset({
-      accountNo: '',
-      accLevel: '',
-      accName: '',
+      accountNo: "",
+      accLevel: "",
+      accName: "",
       accSetupDate: undefined,
       accStatus: true,
-      accParent: '',
-      accParentId: '',
-      accTypeId: '',
-      currencyCode: '',
-    })
-    refetch()
-    closebtn()
-  }
+      accParent: "",
+      accParentId: "",
+      accTypeId: "",
+      currencyCode: "",
+    });
+    refetch();
+    closebtn();
+  };
 
   // add parent gl
-  const { mutate, isLoading } = usePost(API.AddChartOfParentAccount, onSuccess)
+  const { mutate, isLoading } = usePost(API.AddChartOfParentAccount, onSuccess);
 
   // update parent gl
   //update weekend
-  const updateParentGlEndPoint = API.UpdateChartOfParentAccount
+  const updateParentGlEndPoint = API.UpdateChartOfParentAccount;
   const { mutate: parentGlUpdatedData, isLoading: isloadingUpdate } = usePut(
     updateParentGlEndPoint,
-    onSuccess
-  )
+    onSuccess,
+  );
 
   const _handleSubmit = (data) => {
     editItem?.id
@@ -92,23 +92,23 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
         })
       : mutate({
           ...data,
-          accountNo: data?.accParent?.split('')[0] + data?.accountNo,
+          accountNo: data?.accParent?.split("")[0] + data?.accountNo,
           accSetupDate: formatDate(data?.accSetupDate),
-        })
-  }
+        });
+  };
 
   // Close Modal ...
   const handleCloseModal = () => {
-    setShowModal(false)
-  }
+    setShowModal(false);
+  };
 
   const getItemFromParentGlTable = (obj) => {
-    obj?.accountNo && setValue('accParent', obj?.accountNo)
-  }
+    obj?.accountNo && setValue("accParent", obj?.accountNo);
+  };
 
   useEffect(() => {
-    editItem?.id && setError('accountNo', null)
-  }, [editItem?.id])
+    editItem?.id && setError("accountNo", null);
+  }, [editItem?.id]);
 
   // useEffect(() => {
   //   !editItem?.id &&
@@ -123,31 +123,31 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
   const getSelectedValueAutoCom = (obj) => {
     obj &&
       Object.entries(obj).map(([key, value]) => {
-        setValue(key, key === 'accSetupDate' ? new Date(value) : value)
-      })
-  }
+        setValue(key, key === "accSetupDate" ? new Date(value) : value);
+      });
+  };
 
   const getSelectedValueParentGlName = (obj) => {
-    setValue('accTypeId', obj?.accTypeId)
-    setValue('accTypeName', obj?.accTypeName)
-    setValue('currencyCode', obj?.currencyCode)
-    setValue('currencyInformationId', obj?.currencyInformationId)
-    setValue('accParentId', obj?.id)
-    setValue('accParentName', obj?.accName)
-    setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1)
-  }
+    setValue("accTypeId", obj?.accTypeId);
+    setValue("accTypeName", obj?.accTypeName);
+    setValue("currencyCode", obj?.currencyCode);
+    setValue("currencyInformationId", obj?.currencyInformationId);
+    setValue("accParentId", obj?.id);
+    setValue("accParentName", obj?.accName);
+    setValue("accLevel", obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
+  };
 
   const {
     data: transectiondate,
     isLoading: IsLoading,
     isError: IsError,
-  } = useGET(API.FinancialDateTransection)
+  } = useGET(API.FinancialDateTransection);
 
   // Function to check if a date is weekend
   const isWeekend = (date, weekend) => {
-    const abbreviatedDayName = format(date, 'EEE')
-    return !weekend.includes(abbreviatedDayName)
-  }
+    const abbreviatedDayName = format(date, "EEE");
+    return !weekend.includes(abbreviatedDayName);
+  };
 
   return (
     <div className="card-body">
@@ -155,7 +155,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
         <form onSubmit={handleSubmit(_handleSubmit)}>
           <Row>
             {fields?.map((field) =>
-              field?.name === 'accountNo' && !editItem ? (
+              field?.name === "accountNo" && !editItem ? (
                 <Col xs={12} sm={6} key={field?.name}>
                   <CustomFieldLayout
                     label={field?.label}
@@ -170,13 +170,13 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
                       render={({ field: { value, onChange, ...rest } }) => (
                         <InputGroup className="mb-3">
                           <InputGroup.Text>
-                            {watch('accParent')?.split('')[0]}
+                            {watch("accParent")?.split("")[0]}
                           </InputGroup.Text>
                           <Form.Control
                             value={value}
                             onChange={(e) => {
-                              onChange(e)
-                              control.setError(field?.name, null)
+                              onChange(e);
+                              control.setError(field?.name, null);
                             }}
                           />
                         </InputGroup>
@@ -194,11 +194,11 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
                       name={field?.name}
                       control={control}
                       {...field}
-                      {...(field?.name === 'accountNo'
+                      {...(field?.name === "accountNo"
                         ? {
                             getSelectedValue: getSelectedValueAutoCom,
                           }
-                        : field?.name === 'accParent' &&
+                        : field?.name === "accParent" &&
                           editItem?.accTypeId &&
                           editItem?.currencyInformationId
                         ? {
@@ -207,36 +207,36 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
                               `?typeId=${editItem?.accTypeId}&currencyInformationId=${editItem?.currencyInformationId}&glCode=`,
                             getSelectedValue: getSelectedValueParentGlName,
                           }
-                        : field?.name === 'accParent'
+                        : field?.name === "accParent"
                         ? {
                             asyncOptionsUrl:
                               API.ChartOfParentAccountGetByGLCodeAndTypeId +
                               `?glCode=`,
                             getSelectedValue: getSelectedValueParentGlName,
                           }
-                        : field?.name === 'accSetupDate' && {
+                        : field?.name === "accSetupDate" && {
                             minDate: transectiondate?.data?.backdateTransAllowed
                               ? new Date()
                               : transectiondate?.data?.activeYearFromDate
                               ? new Date(
-                                  transectiondate?.data?.activeYearFromDate
+                                  transectiondate?.data?.activeYearFromDate,
                                 )
                               : null,
                             maxDate: transectiondate?.data?.activeYearToDate
                               ? new Date(
-                                  transectiondate?.data?.activeYearToDate
+                                  transectiondate?.data?.activeYearToDate,
                                 )
                               : null,
                             filterDate: (date) =>
                               transectiondate?.data?.weekendTransAllowed
                                 ? isWeekend(
                                     date,
-                                    transectiondate?.data?.weekends.split(',')
+                                    transectiondate?.data?.weekends.split(","),
                                   )
                                 : true,
                           })}
                     />
-                    {field?.name === 'accParent' && (
+                    {field?.name === "accParent" && (
                       <Button
                         className="position-absolute top-0 p-2"
                         variant="outline-primary"
@@ -245,20 +245,20 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
                         <BiSearch
                           size={25}
                           onClick={() => {
-                            setShowModal(true)
+                            setShowModal(true);
                           }}
                         />
                       </Button>
                     )}
                   </div>
                 </Col>
-              )
+              ),
             )}
           </Row>
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <Button type="submit" variant="primary" className="mt-2">
-              {editItem?.id ? 'Update' : 'Submit'}
+              {editItem?.id ? "Update" : "Submit"}
             </Button>
             <button
               type="button"
@@ -266,17 +266,17 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
               className="btn btn-danger mt-2"
               onClick={() =>
                 reset({
-                  accountNo: '',
+                  accountNo: "",
                   accLevel: 1,
-                  accName: '',
+                  accName: "",
                   accSetupDate: setupDate?.data?.lastOpenDate
                     ? new Date(setupDate?.data?.lastOpenDate)
                     : undefined,
                   accStatus: true,
-                  accParent: '',
-                  accParentId: '',
-                  accTypeId: '',
-                  currencyCode: '',
+                  accParent: "",
+                  accParentId: "",
+                  accTypeId: "",
+                  currencyCode: "",
                 })
               }
             >
@@ -287,97 +287,97 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
         <SearchModal
           show={showModal}
           onClose={handleCloseModal}
-          size={'lg'}
-          criteria={'p'}
+          size={"lg"}
+          criteria={"p"}
           getItemFromParentGlTable={getItemFromParentGlTable}
         />
       </div>
     </div>
-  )
-}
-export default CreateOrUpdateParentGL
+  );
+};
+export default CreateOrUpdateParentGL;
 const fields = [
   {
-    label: 'Parent GL code',
-    name: 'accParent',
-    type: 'autocomplete',
+    label: "Parent GL code",
+    name: "accParent",
+    type: "autocomplete",
     inputDisable: true,
-    dataLabel: 'accountNo',
-    dataValue: 'accountNo',
-    placeholder: 'Enter Parent GL code',
+    dataLabel: "accountNo",
+    dataValue: "accountNo",
+    placeholder: "Enter Parent GL code",
     required: true,
   },
 
   {
-    label: 'GL Code',
-    name: 'accountNo',
-    type: 'autocomplete',
-    placeholder: 'Enter GL code',
-    asyncOptionsUrl: API.ChartOfParentAccountGetByGLCodeAndTypeId + '?glCode=',
-    dataLabel: 'accountNo',
-    dataValue: 'accountNo',
+    label: "GL Code",
+    name: "accountNo",
+    type: "autocomplete",
+    placeholder: "Enter GL code",
+    asyncOptionsUrl: API.ChartOfParentAccountGetByGLCodeAndTypeId + "?glCode=",
+    dataLabel: "accountNo",
+    dataValue: "accountNo",
     required: true,
     disabled: true,
   },
   {
-    label: 'Parent GL Name',
-    name: 'accParentName',
-    type: 'text',
-    placeholder: 'Enter Parent GL Name',
+    label: "Parent GL Name",
+    name: "accParentName",
+    type: "text",
+    placeholder: "Enter Parent GL Name",
     required: false,
     disabled: true,
   },
   {
-    label: 'GL Name',
-    name: 'accName',
-    type: 'text',
-    placeholder: 'Enter GL name',
+    label: "GL Name",
+    name: "accName",
+    type: "text",
+    placeholder: "Enter GL name",
     required: true,
   },
 
   {
-    label: 'GL Category',
-    name: 'accTypeId',
-    type: 'dropdown',
-    placeholder: 'Enter GL category',
+    label: "GL Category",
+    name: "accTypeId",
+    type: "dropdown",
+    placeholder: "Enter GL category",
     required: true,
     asyncOptionsUrl: API.GetDropdownForAccTypes,
-    dataLabel: 'name',
-    dataValue: 'id',
+    dataLabel: "name",
+    dataValue: "id",
     disabled: true,
   },
   {
-    label: 'Setup Date',
-    name: 'accSetupDate',
-    type: 'date',
-    placeholder: 'Enter Setup Date',
+    label: "Setup Date",
+    name: "accSetupDate",
+    type: "date",
+    placeholder: "Enter Setup Date",
     required: true,
   },
   {
-    label: 'GL Level',
-    name: 'accLevel',
-    type: 'text',
+    label: "GL Level",
+    name: "accLevel",
+    type: "text",
     disabled: true,
-    placeholder: 'Enter GL level',
+    placeholder: "Enter GL level",
     required: false,
   },
   {
-    label: 'Currency',
-    name: 'currencyCode',
-    type: 'dropdown',
+    label: "Currency",
+    name: "currencyCode",
+    type: "dropdown",
     asyncOptionsUrl: API.currencydropdownyear,
-    dataLabel: 'name',
-    dataValue: 'code',
-    placeholder: 'Enter Currency',
+    dataLabel: "code",
+    dataValue: "code",
+    placeholder: "Enter Currency",
     required: true,
     disabled: true,
   },
 
   {
-    label: 'Status',
-    name: 'accStatus',
-    placeholder: 'Check Status',
-    type: 'status',
+    label: "Status",
+    name: "accStatus",
+    placeholder: "Check Status",
+    type: "status",
   },
   // Add more field objects for other types (daterange, select, radio, checkbox) here
-]
+];

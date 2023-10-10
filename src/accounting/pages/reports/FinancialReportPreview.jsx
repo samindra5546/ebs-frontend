@@ -140,7 +140,9 @@ const FinancialReportPreview = () => {
           <thead className="thead-primary">
             <tr className="fs-4 fw-bold text-center">
               <td colSpan={3} className="text-center">
-                Financial Report
+                {queryParams?.reportType === "BS"
+                  ? "Balance Sheet"
+                  : "Income Statement"}
               </td>
             </tr>
             <tr className="fs-4 fw-bold text-center">

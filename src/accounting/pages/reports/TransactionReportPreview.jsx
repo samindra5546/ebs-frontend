@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { Table } from "react-bootstrap";
 import { BsFiletypePdf } from "react-icons/bs";
 import { SiMicrosoftexcel } from "react-icons/si";
@@ -6,6 +6,7 @@ import { useLocation } from "react-router-dom";
 import { dateFormatter } from "../../../utilities/dateFormatter";
 import { exportPdfAndSaveAsync } from "../../../utilities/exportPdfUtils";
 import { API } from "../../api/endpoints";
+import CommonTable from "../../components/common/CommonTable";
 import CommonTooltip from "../../components/common/CommonTooltip";
 import useGET from "../../hooks/use-get.hook";
 import { exportToExcel } from "../../utils/exportToExcel";
@@ -37,55 +38,7 @@ const TransactionReportPreview = () => {
     queryParams,
     Boolean(Object.values(queryParams).length),
   );
-
-  const renderRows = (items, level = 0) => {
-    return items?.map((item) => {
-      return (
-        <React.Fragment key={item.accountNo}>
-          <tr
-            style={{
-              background: `${level === 0 ? "#e1e1e3" : "none"} `,
-            }}
-          >
-            <td
-              style={{
-                paddingLeft: `${level * 10}px`,
-                margin: "8px",
-              }}
-            >
-              <span
-                className={`p-2 ${
-                  item?.trailBalanceTrees?.length ? "fw-bold" : ""
-                }`}
-              >
-                {item.accountName} ({item.accountNo})
-              </span>
-            </td>
-            <td
-              className={`p-2 text-end ${
-                item?.trailBalanceTrees?.length ? "fw-bold" : ""
-              }`}
-            >
-              {item?.parentAccountBalance > 0
-                ? formatter.format(item.parentAccountBalance)
-                : 0}
-            </td>
-            <td
-              className={`p-2 text-end ${
-                item?.trailBalanceTrees?.length ? "fw-bold" : ""
-              }`}
-            >
-              {item.parentAccountBalance < 0
-                ? formatter.format(Math.abs(item.parentAccountBalance))
-                : 0}
-            </td>
-          </tr>
-          {item.trailBalanceTrees &&
-            renderRows(item.trailBalanceTrees, level + 1)}
-        </React.Fragment>
-      );
-    });
-  };
+  console.log(data?.data);
 
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
@@ -109,8 +62,43 @@ const TransactionReportPreview = () => {
       transformProperties,
     );
   };
+  const headingsVoucherDetails = [
+    { label: "Account No", className: "w-25", key: "accountNo" },
+    { label: "Account Name", className: "w-25", key: "accName" },
+    {
+      label: "Dr. Amount",
+      className: "w-25 text-end",
+      key: "drCrAmount",
+      render: (value) => (value > 0 ? value : 0),
+    },
+    {
+      label: "Cr. Amount",
+      className: "w-25 text-end",
+      key: "drCrAmount",
+      render: (value) => (value < 0 ? Math.abs(value) : 0),
+    },
+    { label: "Particulars", className: "w-25", key: "accountParticular" },
+  ];
+
+  const totalDrCrAmount = useCallback((data) => {
+    console.log(data);
+    let totalDrAmount = 0;
+    let totalCrAmount = 0;
+    data?.map((item) => {
+      if (!item?.drCrAmount) {
+        return;
+      }
+      totalDrAmount += item?.drCrAmount > 0 ? item?.drCrAmount : 0;
+      totalCrAmount += item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0;
+    });
+
+    return {
+      totalDrAmount,
+      totalCrAmount,
+    };
+  }, []);
   return (
-    <div className="p-5 bg-white rounded ">
+    <div className="p-5 bg-white rounded">
       <div className="d-flex justify-content-end gap-2 mb-2 me-3">
         <CommonTooltip text={"PDF"}>
           <button
@@ -132,49 +120,103 @@ const TransactionReportPreview = () => {
           </button>
         </CommonTooltip>
       </div>
+
       <div ref={reportRef} className="bg-white rounded px-3 py-4">
-        <Table className=" table-hover table-responsive">
-          <thead className="thead-white "></thead>
-          <thead className="thead-primary">
-            <tr className="fs-4 fw-bold text-center">
-              <td colSpan={3} className="text-center">
-                Financial Report
-              </td>
-            </tr>
-            <tr className="fs-4 fw-bold text-center">
-              <td colSpan={3} className="text-center">
-                {dateFormatter(queryParams?.fromDate)}
-                &emsp; To &emsp;
-                {dateFormatter(queryParams?.toDate)}
-              </td>
-            </tr>
-            <tr>
-              <th className="p-2">Account Information</th>
-              <th className="p-2 text-end">Dr. Amount</th>
-              <th className="p-2 text-end">Cr. Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            {renderRows(data?.data?.chartofAccountTree)}
-            {data?.data?.chartofAccountTree &&
-              !data?.data?.chartofAccountTree.length && (
-                <tr className="text-center text-danger">
-                  <td colSpan={3}>No Data Available</td>
-                </tr>
-              )}
-            <tr>
-              <td className="text-end fw-bold" colSpan={1}>
-                Total Amount
-              </td>
-              <td className="p-2 text-end fw-bold">
-                {formatter.format(data?.data?.drAmmount ?? 0)}
-              </td>
-              <td className="p-2 text-end fw-bold">
-                {formatter.format(data?.data?.crAmmount ?? 0)}
-              </td>
-            </tr>
-          </tbody>
-        </Table>
+        {data?.data?.length > 0 &&
+          data?.data?.map((voucher) => {
+            const { totalDrAmount, totalCrAmount } = totalDrCrAmount(
+              voucher?.transactionDetails,
+            );
+            return (
+              <>
+                <Table className=" table-hover table-responsive">
+                  <thead className="thead-white "></thead>
+                  <thead>
+                    <tr className="fs-4 fw-bold text-center">
+                      <td colSpan={3} className="text-center">
+                        Trail Balance Report
+                      </td>
+                    </tr>
+                    <tr className="fs-4 fw-bold text-center">
+                      <td colSpan={3} className="text-center">
+                        {dateFormatter(queryParams?.fromDate)}
+                        &emsp; To &emsp;
+                        {dateFormatter(queryParams?.toDate)}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="p-2">
+                        Branch Code : {voucher?.branchCode}
+                      </td>
+                      <td className="p-2 text-end">
+                        Branch Name: {voucher?.branchName}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="p-2">
+                        Transaction No.: {voucher?.transactionNo}
+                      </td>
+                      <td className="p-2  text-end">
+                        TXN Date : {" " + dateFormatter(voucher?.transDate)}{" "}
+                        &emsp; Value Date :
+                        {" " + dateFormatter(voucher?.clearingDate)}
+                      </td>
+                    </tr>
+                  </thead>
+                </Table>
+                <CommonTable
+                  headings={headingsVoucherDetails}
+                  data={voucher?.transactionDetails}
+                  page={0}
+                  disablePagination={true}
+                  size={0}
+                >
+                  <tr>
+                    <td colSpan="2"></td>
+                    <td className="text-end">Total Amount</td>
+                    <td className="text-end">{totalDrAmount}</td>
+                    <td className="text-end">{totalCrAmount}</td>
+                  </tr>
+                </CommonTable>
+                <Table className="table-hover table-responsive">
+                  <thead className="thead-white "></thead>
+                  <thead>
+                    <tr>
+                      <td colSpan={3}>
+                        General Particulars : {voucher?.genParticular ?? "N/A"}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td colSpan={3}>
+                        Additional Advice :{" "}
+                        {voucher?.genAdditionalInfo ?? "N/A"}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="p-2">
+                        Posting Status : {voucher?.postingStatus ?? "N/A"}
+                      </td>
+                      <td className="p-2 text-center">
+                        Entry User: {voucher?.entryBy}
+                      </td>
+                      <td className="p-2 text-end">
+                        Posting User: {voucher?.postingBy}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="p-2"></td>
+                      <td className="p-2 text-center">
+                        Entry Date : {dateFormatter(voucher?.entryDate)}
+                      </td>
+                      <td className="p-2 text-end">
+                        Posting Date : {dateFormatter(voucher?.postedDate)}
+                      </td>
+                    </tr>
+                  </thead>
+                </Table>
+              </>
+            );
+          })}
       </div>
     </div>
   );
