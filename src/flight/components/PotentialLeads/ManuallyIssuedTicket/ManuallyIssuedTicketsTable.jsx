@@ -1,10 +1,7 @@
 import React from "react";
 import { AiFillEye } from "react-icons/ai";
 import { Link, useLocation } from "react-router-dom";
-import {
-  dateTimeFormatter,
-  prettyDateTime,
-} from "../../../../utilities/dateFormatter";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
 import { convertToTitleCase } from "../../../../utilities/helperUtils";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
@@ -44,7 +41,7 @@ const ManuallyIssuedTicketsTable = ({
     {
       field: "bookingDate",
       renderCell: ({ value }) => {
-        return dateTimeFormatter(value);
+        return prettyDateTime(value);
       },
     },
     {

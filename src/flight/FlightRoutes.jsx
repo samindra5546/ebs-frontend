@@ -1,9 +1,12 @@
 import { lazy } from "@loadable/component";
+import B2CService from "./pages/Features/B2CService";
 
 /**
 Always convert imports to lazy imports
 **/
 //#region Components Lazy Imports
+const HotDeals = lazy(() => import("./pages/Features/HotDeals"));
+const SpecialOffers = lazy(() => import("./pages/Features/SpecialOffers"));
 const FailedAutoTickets = lazy(() =>
   import("./components/ActionCenter/FailedAutoTickets/FailedAutoTickets"),
 );
@@ -30,6 +33,9 @@ const ChargeManagement = lazy(() =>
 );
 const EmailTemplate = lazy(() =>
   import("./components/Configuration/EmailTemplate/EmailTemplate"),
+);
+const HeroBanner = lazy(() =>
+  import("./components/Configuration/HeroBanner/HeroBanner"),
 );
 const SMSTemplate = lazy(() =>
   import("./components/Configuration/SMSTemplate/SMSTemplate"),
@@ -449,6 +455,22 @@ const FlightRoutes = [
   {
     path: "pending-manual-refund",
     element: <PendingManualRefund />,
+  },
+  {
+    path: "hero-banner",
+    element: <HeroBanner />,
+  },
+  {
+    path: "b2c-service",
+    element: <B2CService />,
+  },
+  {
+    path: "hot-deals",
+    element: <HotDeals />,
+  },
+  {
+    path: "special-offers",
+    element: <SpecialOffers />,
   },
 ];
 

@@ -1,19 +1,17 @@
 import React, { Fragment, useState } from "react";
 import { Table } from "react-bootstrap";
 
-import { useMutation } from "@tanstack/react-query";
 import Swal from "sweetalert2";
-import flightAPI from "../../../helpers/flightAPI";
 import {
   defaultConfirmation,
   deleteConfirmation,
 } from "../../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import useFlightDelete from "../../../hooks/useFlightDelete";
+import useFlightUpdate from "../../../hooks/useFlightUpdate";
 
 const PaymentMethodCardInformationTable = ({
   data,
@@ -33,23 +31,16 @@ const PaymentMethodCardInformationTable = ({
       refetch();
       setPaymentMethodCardInfoId("");
     },
-    onError: handleOnErrorValidationMessage,
   });
   // PaymentMethodCardInformation default mutation
-  const { mutate: defaultMutate } = useMutation(
-    () =>
-      flightAPI.put(
-        `/api/PaymentMethodCardInformation/updateIsDefaultProperty?id=${paymentMethodCardInfoId}`,
-      ),
-    {
-      onSuccess: () => {
-        Swal.fire("Default!", "Entry has been default.", "success");
-        refetch();
-        setPaymentMethodCardInfoId("");
-      },
-      onError: handleOnErrorValidationMessage,
+  const { mutate: defaultMutate } = useFlightUpdate({
+    endpoint: `/api/PaymentMethodCardInformation/updateIsDefaultProperty?id=${paymentMethodCardInfoId}`,
+    onSuccess: () => {
+      Swal.fire("Default!", "Entry has been default.", "success");
+      refetch();
+      setPaymentMethodCardInfoId("");
     },
-  );
+  });
 
   const deleteHandler = (id) => {
     if (id) {

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import Swal from "sweetalert2";
 import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
 import useFlightDelete from "../../../hooks/useFlightDelete";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import CustomTable from "../../Common/TableComponents/CustomTable";
@@ -28,7 +27,6 @@ const AirlinesTable = ({
         // notifySuccess(response.data.message);
         refetch();
       },
-      onError: handleOnErrorValidationMessage,
     });
 
   const airlineDeleteHandler = (id) => {
@@ -85,7 +83,7 @@ const AirlinesTable = ({
           >
             <i className="fas fa-pencil-alt"></i>
           </button>
-          {Boolean(airlineDeleteLoading && airlineId === row?.id) ? (
+          {airlineDeleteLoading && airlineId === row?.id ? (
             <Loader />
           ) : (
             <button

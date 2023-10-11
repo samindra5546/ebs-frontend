@@ -11,6 +11,9 @@ const PDF_OPTIONS = {
   },
   pagebreak: {
     avoid: ".break-avoid",
+    mode: ["avoid-all", "css", "legacy"],
+    before: ".beforeClass",
+    after: ["#after1", "#after2"],
   },
 };
 

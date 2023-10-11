@@ -2,7 +2,7 @@ import React from "react";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
-import { dateTimeFormatter } from "../../../../utilities/dateFormatter";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
 
 const RefundReportTable = ({ allRefundReportData, allRefundReportLoading }) => {
   const { page, size } = useUrlPagination();
@@ -38,28 +38,28 @@ const RefundReportTable = ({ allRefundReportData, allRefundReportLoading }) => {
       field: "bookingDate",
       headerName: "Booking date & time",
       renderCell: ({ value }) => {
-        return dateTimeFormatter(value);
+        return prettyDateTime(value);
       },
     },
     {
       field: "issueDate",
       headerName: "Issue Date ",
       renderCell: ({ value }) => {
-        return dateTimeFormatter(value);
+        return prettyDateTime(value);
       },
     },
     {
       field: "flightDate",
       headerName: "Flight Date",
       renderCell: ({ value }) => {
-        return dateTimeFormatter(value);
+        return prettyDateTime(value);
       },
     },
     {
       field: "refundDate",
       headerName: "Refund Date",
       renderCell: ({ value }) => {
-        return dateTimeFormatter(value);
+        return prettyDateTime(value);
       },
     },
     {

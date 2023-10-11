@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import moment from "moment";
 import React, { Fragment } from "react";
 import { AiFillEye } from "react-icons/ai";
 import { Link } from "react-router-dom";
@@ -9,6 +8,10 @@ import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
 import { notifyError } from "../../SharedLayouts/Toaster";
+import {
+  dateFormatter,
+  timeFormatter,
+} from "../../../../utilities/dateFormatter";
 
 const columns = [
   {
@@ -54,8 +57,8 @@ const columns = [
     renderCell: ({ value }) => {
       return (
         <p className="m-0">
-          {value && moment(value).format("DD-MM-YYYY")} <br />
-          {value && moment(value).format("HH:mm")}
+          {value && dateFormatter(value)} <br />
+          {value && timeFormatter(value)}
         </p>
       );
     },

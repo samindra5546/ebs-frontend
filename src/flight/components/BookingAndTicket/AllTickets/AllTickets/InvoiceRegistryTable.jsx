@@ -1,9 +1,12 @@
-import moment from "moment";
 import { Fragment, useState } from "react";
 import { AiFillMail, AiFillPrinter } from "react-icons/ai";
 import CustomTable from "../../../Common/TableComponents/CustomTable";
 import DownloadInvoice from "./Popups/DownloadInvoice";
 import SendInvoiceEmail from "./Popups/SendInvoiceEmail";
+import {
+  dateFormatter,
+  timeFormatter,
+} from "../../../../../utilities/dateFormatter";
 
 const InvoiceRegistryTable = ({
   bookingId = null,
@@ -25,8 +28,8 @@ const InvoiceRegistryTable = ({
       ),
       renderCell: ({ value }) => (
         <>
-          {moment(value).format("YYYY-MM-DD")} <br />
-          {moment(value).format("HH:mm")}
+          {dateFormatter(value)} <br />
+          {timeFormatter(value)}
         </>
       ),
     },
@@ -64,6 +67,7 @@ const InvoiceRegistryTable = ({
           Invoice <br /> Amount <br /> (BDT)
         </>
       ),
+      renderCell: ({ value }) => value?.toLocaleString("en-IN") ?? 0,
     },
     {
       field: "paymentStatus",
@@ -83,8 +87,8 @@ const InvoiceRegistryTable = ({
       renderCell: ({ value }) =>
         !!value && (
           <>
-            {moment(value).format("YYYY-MM-DD")} <br />
-            {moment(value).format("HH:mm")}
+            {dateFormatter(value)} <br />
+            {timeFormatter(value)}
           </>
         ),
     },

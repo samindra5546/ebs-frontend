@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { Controller, useForm } from "react-hook-form";
+import "react-datepicker/dist/react-datepicker.css";
 
 // Internal Import
 import { API } from "../../../api/endpoints";
@@ -426,13 +427,13 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                     <Controller
                       name="retainedEarningGlcodeName" // Make sure this matches the name attribute
                       control={control}
+                      disabled
                       render={({ field }) => (
                         <input
                           type="text"
                           className="form-control"
                           id="retainedEarningGlcodeName"
                           placeholder="text"
-                          disabled={true}
                           {...field}
                           readOnly={true}
                         />

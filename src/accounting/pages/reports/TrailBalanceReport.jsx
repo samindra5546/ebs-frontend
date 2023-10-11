@@ -8,7 +8,7 @@ const TrailBalanceReport = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header fs-3">TrialBalanceReport</div>
+            <div className="card-header fs-3">Trial Balance Report</div>
             <CreateTrailbalanceReport fields={fields} />
           </div>
         </div>
@@ -32,7 +32,7 @@ const fields = [
       },
       {
         value: "c",
-        label: "Subsiriary Gl",
+        label: "Subsidiary Gl",
       },
       {
         value: "",
@@ -51,7 +51,7 @@ const fields = [
     options: [
       {
         value: "vd",
-        label: "value Date",
+        label: "Value Date",
       },
       {
         value: "td",
@@ -91,7 +91,7 @@ const fields = [
       },
       {
         type: "checkbox",
-        name: "isIgnoreYear",
+        name: "isIgnorClosingYear",
         text: "Ignore Year Closing",
       },
     ],
@@ -103,7 +103,7 @@ const fields = [
     options: [
       {
         label: "Branch Code",
-        name: "BranchCode",
+        name: "BranchId",
         type: "dropdown",
         asyncOptionsUrl: API.Branchdropdownyear,
         placeholder: "Enter Branch Code",

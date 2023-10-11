@@ -86,7 +86,9 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
         <tbody>
           <tr>
             <td>Original Ticket Price</td>
-            <td className="text-center">Booking ID - FST3323</td>
+            <td className="text-center">
+              Booking ID <br /> {refundInvoice?.bookingCode}
+            </td>
             <td></td>
             <td className="text-center">
               {refundInvoice?.totalCustomerReceivable?.toLocaleString(

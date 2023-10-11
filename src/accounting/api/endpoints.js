@@ -1,6 +1,8 @@
-const ApiPrefix = 'api'
+const ApiPrefix = "api";
 
 export const API = {
+  //User dropdown
+  GetDropdownForUsers: `${ApiPrefix}/User/DropdownForUsers`, // get
   // Financial Year
   GetAllFiscalYear: `${ApiPrefix}/FinancialYear/GetAll?`, // get
   AddFiscalYear: `${ApiPrefix}/FinancialYear/Add`, // post
@@ -21,7 +23,6 @@ export const API = {
   getByIdeWeekend: `${ApiPrefix}/WeekEnd/Get`, //Get By Id
 
   //branch api
-  getupDeleteWeekend: `${ApiPrefix}/Branch/Delete`, //delete
   getDeleteBranch: `${ApiPrefix}/Branch/Delete`, //delete
 
   //GL setup API
@@ -44,16 +45,13 @@ export const API = {
   GetChartOfAccountById: `${ApiPrefix}/ChartofAccount/Get`, // get
   UpdateChartOfAccount: `${ApiPrefix}/ChartofAccount/Update`,
 
-  getDeleteBranch: `${ApiPrefix}/Branch/Delete`, //delete
-
   // Holiday Setup API
   GetAllHolidayYear: `${ApiPrefix}/YearlyHoliday/GetAll?`, // get
   GetSingleHolidayYear: `${ApiPrefix}/YearlyHoliday/Get/`, // get by id
   UpdateHolidayYear: `${ApiPrefix}/YearlyHoliday/Update`, // put
   AddHolidayYear: `${ApiPrefix}/YearlyHoliday/Add`, // put
   DeleteHolidayYear: `${ApiPrefix}/YearlyHoliday/Delete`, // delete
-  getupdateWeekend: `${ApiPrefix}/WeekEnd/Update`, // put
-  getupDeleteWeekend: `${ApiPrefix}/WeekEnd/Delete`, // delete
+
   GetHolidayYearById: `${ApiPrefix}/YearlyHoliday/GetByFinancialYearId/`, // get by id
 
   //Currency setup Api
@@ -74,11 +72,8 @@ export const API = {
   GetBranchesByCompanyId: `${ApiPrefix}/Branch/DropdownForBranchesByCompanyId`,
   GetValidTransactionDate: `${ApiPrefix}/ValidTransactionDate/GetValidTransactionDate`,
   GetByGLCodeForGLMapping: `${ApiPrefix}/ChartofAccount/GetByGLCodeForGLMapping`, // get
-  GetDropdownForAccTypes: `${ApiPrefix}/ChartOfParentAccount/DropdownForAccTypes`, // get
-  ChartOfParentAccountGetByGLCodeAndTypeId: `${ApiPrefix}/ChartOfParentAccount/GetByGLCodeAndTypeId`, // get
-  AddChartOfParentAccount: `${ApiPrefix}/ChartOfParentAccount/Add`,
+
   AddGlCodeMapping: `${ApiPrefix}/ChartofAccount/GLCodeMappingAdd`,
-  getDeleteBranch: `${ApiPrefix}/Branch/Delete`, //delete
 
   //policy add api
   AddPolicy: `${ApiPrefix}/PolicyRule/Add`,
@@ -107,6 +102,7 @@ export const API = {
   PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,
   FinancialDateTransection: `${ApiPrefix}/FinancialYear/GetFinancialYearInfo`,
   GetPostedList: `${ApiPrefix}/Transaction/GetAllPostedVoucher?`,
+  GetTransactionNo: `${ApiPrefix}/Transaction/GetVoucherByTransactionNo`,
 
   //template of transaction
   DropDownListAccountingTemplate: `${ApiPrefix}/AccountingTemplate/DropdownForAccTemplate`,
@@ -137,5 +133,12 @@ export const API = {
   //policy Export
   PolicyExport: `${ApiPrefix}/PolicyRule/ExportExcel`,
   //CashFlow Export
+
+  //reports API
   CashFlowExport: `${ApiPrefix}/CFSParentDetails/ExportExcel`,
-}
+  //trail balance report
+  GetTrailBalance: `${ApiPrefix}/Report/TrialBalance`,
+  GetIncomeStatementReport: `${ApiPrefix}/Report/IncomeStatement`,
+  GetBalanceSheetReport: `${ApiPrefix}/Report/BalanceSheet`,
+  GetTransactionReport: `${ApiPrefix}/Report/Transaction`,
+};

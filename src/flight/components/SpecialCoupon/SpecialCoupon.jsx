@@ -1,6 +1,5 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import moment from "moment";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
@@ -10,6 +9,7 @@ import useUrlPagination from "../../hooks/useUrlPagination";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
 import SpecialCouponTable from "./SpecialCouponTable";
+import { getCurrentDateTime } from "../../../utilities/dateFormatter";
 
 const SpecialCoupon = () => {
   const [specialCouponId, setSpecialCouponId] = useState("");
@@ -176,6 +176,8 @@ const SpecialCoupon = () => {
     setValue("discountValue", data?.discountValue);
     setValue("validFrom", data?.validFrom);
     setValue("validTo", data?.validTo);
+    setValue("activationStart", data.activationStart);
+    setValue("activationEnd", data.activationEnd);
     setValue("maximumUseLimit", data?.maximumUseLimit);
     setValue("isAllowWithCoupon", data?.isAllowWithCoupon);
     setFocus("code");
@@ -185,10 +187,6 @@ const SpecialCoupon = () => {
       top: inputFormRef.current?.offsetTop,
     });
   };
-
-  const nowDateTime = moment(
-    new Date().toLocaleString([], { timeZone: "Asia/Dhaka" }),
-  ).format("YYYY-MM-DDTHH:mm");
 
   const validFrom = watch("validFrom");
 
@@ -291,63 +289,6 @@ const SpecialCoupon = () => {
                           )}
                         </div>
                       </div>
-                    </div>
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-validFrom"
-                        >
-                          Valid From
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            id="val-validFrom"
-                            type="datetime-local"
-                            min={
-                              !singleSpecialCoupon?.id
-                                ? moment(
-                                    new Date().toLocaleString([], {
-                                      timeZone: "Asia/Dhaka",
-                                    }),
-                                  ).format("YYYY-MM-DDTHH:mm")
-                                : singleSpecialCoupon?.validFrom
-                            }
-                            className="form-control"
-                            {...register("validFrom")}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.validFrom?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-validTo"
-                        >
-                          Valid To
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            id="val-validTo"
-                            type="datetime-local"
-                            className="form-control"
-                            min={validFrom}
-                            {...register("validTo")}
-                          />
-
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.validTo?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -398,6 +339,95 @@ const SpecialCoupon = () => {
                               Yes
                             </label>
                           </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-xl-6">
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-validFrom"
+                        >
+                          Valid From
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            id="val-validFrom"
+                            type="datetime-local"
+                            min={
+                              !singleSpecialCoupon?.id
+                                ? getCurrentDateTime
+                                : singleSpecialCoupon?.validFrom
+                            }
+                            className="form-control"
+                            {...register("validFrom")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.validFrom?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-validTo"
+                        >
+                          Valid To
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            id="val-validTo"
+                            type="datetime-local"
+                            className="form-control"
+                            min={validFrom}
+                            {...register("validTo")}
+                          />
+
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.validTo?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* Activation start date input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-activationStart"
+                        >
+                          Activation Start
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            id="val-activationStart"
+                            type="datetime-local"
+                            min={validFrom}
+                            className="form-control"
+                            {...register("activationStart")}
+                          />
+                        </div>
+                      </div>
+                      {/* Activation end date input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-activationEnd"
+                        >
+                          Activation End
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            id="val-activationEnd"
+                            type="datetime-local"
+                            min={validFrom}
+                            className="form-control"
+                            {...register("activationEnd")}
+                          />
                         </div>
                       </div>
                     </div>

@@ -1,9 +1,9 @@
-import moment from "moment";
 import React, { Fragment } from "react";
 import { Table } from "react-bootstrap";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
 
 const BookingRestrictionsTable = ({
   data,
@@ -50,14 +50,8 @@ const BookingRestrictionsTable = ({
                     {(page - 1) * size + (idx + 1)}
                   </th>
                   <td>{restriction?.name}</td>
-                  <td>
-                    {moment(restriction?.validFrom).format(
-                      "DD-MM-YYYY - h:mm A",
-                    )}
-                  </td>
-                  <td>
-                    {moment(restriction?.validTo).format("DD-MM-YYYY - h:mm A")}
-                  </td>
+                  <td>{prettyDateTime(restriction?.validFrom)}</td>
+                  <td>{prettyDateTime(restriction?.validTo)}</td>
                   <td>
                     {restriction?.isActive ? (
                       <div className="d-flex align-items-center">

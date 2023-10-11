@@ -3,7 +3,6 @@ import { Table } from "react-bootstrap";
 
 import Swal from "sweetalert2";
 import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
@@ -27,7 +26,6 @@ const EmailTemplateTable = ({
       Swal.fire("Deleted!", "Entry has been deleted.", "success");
       refetch();
     },
-    onError: handleOnErrorValidationMessage,
   });
 
   const deleteHandler = (id) => {

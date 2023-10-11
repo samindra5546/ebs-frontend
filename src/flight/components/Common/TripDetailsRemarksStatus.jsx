@@ -1,10 +1,7 @@
-import moment from "moment";
 import { Controller } from "react-hook-form";
+import { getCurrentDateTime } from "../../../utilities/dateFormatter";
 
 const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
-  const nowDateTime = moment(
-    new Date().toLocaleString([], { timeZone: "Asia/Dhaka" }),
-  ).format("YYYY-MM-DDTHH:mm");
   const validFromDate = watch("validFrom");
   return (
     <div className="row">
@@ -26,7 +23,7 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
                     type="datetime-local"
                     min={
                       !updateHanderData.id
-                        ? nowDateTime
+                        ? getCurrentDateTime
                         : updateHanderData.validFrom
                     }
                     className="form-control"
@@ -72,6 +69,70 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
         </div>
 
         <div className="form-group mb-3 row">
+          <label
+            className="col-lg-4 col-form-label"
+            htmlFor="val-activationStart"
+          >
+            Activation Start
+          </label>
+          <div className="col-lg-6">
+            <Controller
+              control={control}
+              name="activationStart"
+              defaultValue={""}
+              render={({ field, fieldState: { error } }) => (
+                <>
+                  <input
+                    id="val-activationStart"
+                    type="datetime-local"
+                    min={validFromDate}
+                    className="form-control"
+                    {...field}
+                  />
+
+                  {!!error && (
+                    <p className="text-danger m-0">{error?.message}</p>
+                  )}
+                </>
+              )}
+            />
+          </div>
+        </div>
+
+        <div className="form-group mb-3 row">
+          <label
+            className="col-lg-4 col-form-label"
+            htmlFor="val-activationEnd"
+          >
+            Activation End
+          </label>
+          <div className="col-lg-6">
+            <Controller
+              control={control}
+              name="activationEnd"
+              defaultValue={""}
+              render={({ field, fieldState: { error } }) => (
+                <>
+                  <input
+                    id="val-activationEnd"
+                    type="datetime-local"
+                    min={validFromDate}
+                    className="form-control"
+                    {...field}
+                  />
+
+                  {!!error && (
+                    <p className="text-danger m-0">{error?.message}</p>
+                  )}
+                </>
+              )}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="col-lg-6">
+        <div className="form-group mb-3 row">
           <label className="col-lg-4 col-form-label" htmlFor="isActive">
             Status
           </label>
@@ -104,8 +165,7 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
             </div>
           </div>
         </div>
-      </div>
-      <div className="col-lg-6">
+
         <div className="form-group mb-3 row">
           <div className="col-lg-4 col-form-label d-flex gap-2 align-items-start">
             <label htmlFor="remarks-switch" className="mb-1">

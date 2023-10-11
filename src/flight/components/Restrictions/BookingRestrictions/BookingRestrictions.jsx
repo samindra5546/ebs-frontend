@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
 
+import moment from "moment";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import useUrlPagination from "../../../hooks/useUrlPagination";
@@ -12,7 +13,6 @@ import TripDetailsInputs from "../../Common/TripDetailsInputs";
 import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import BookingRestrictionsTable from "./BookingRestrictionsTable";
-import moment from "moment";
 
 const FLAG_TYPES = ["None", "All", "Only", "AllExcept"];
 const REQUIRED_FLAG_TYPES = ["Only", "AllExcept"];
@@ -120,7 +120,6 @@ const bookingRestrictionSchema = yup.object().shape({
 });
 
 const BookingRestrictions = () => {
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
   const [bookingRestrictionUpdateId, setBookingRestrictionUpdateId] =
     useState(null);
@@ -175,12 +174,16 @@ const BookingRestrictions = () => {
       toggleActiveField("airline-switch", true);
     }
     // check trip type flag
-    if (!!bookingRestrictionForUpdate?.tripTypes?.length) {
+    if (bookingRestrictionForUpdate?.tripTypes?.length) {
       toggleActiveField("tripTypes-switch", true);
     }
     // check cabin class flag
-    if (!!bookingRestrictionForUpdate?.cabinClasses?.length) {
+    if (bookingRestrictionForUpdate?.cabinClasses?.length) {
       toggleActiveField("cabinClasses-switch", true);
+    }
+    // check cabin class flag
+    if (bookingRestrictionForUpdate?.bookingRestrictionRBDs?.length) {
+      toggleActiveField("bookingRestrictionRBDs-switch", true);
     }
     // check airport flag
     if (
@@ -249,19 +252,17 @@ const BookingRestrictions = () => {
       },
     );
 
-  const handleFormSubmit = (data) => {
+  const handleFormSubmit = ({ validFrom, validTo, ...restData }) => {
+    const payload = {
+      ...restData,
+      validFrom: moment(validFrom).format("YYYY-MM-DDTHH:mm"),
+      validTo: moment(validTo).format("YYYY-MM-DDTHH:mm"),
+    };
+
     if (bookingRestrictionForUpdate?.id) {
-      restrictionUpdate({
-        ...data,
-        validFrom: moment(data.validFrom).format("YYYY-MM-DDTHH:mm"),
-        validTo: moment(data.validTo).format("YYYY-MM-DDTHH:mm"),
-      });
+      restrictionUpdate(payload);
     } else {
-      restrictionSubmission({
-        ...data,
-        validFrom: moment(data.validFrom).format("YYYY-MM-DDTHH:mm"),
-        validTo: moment(data.validTo).format("YYYY-MM-DDTHH:mm"),
-      });
+      restrictionSubmission(payload);
     }
   };
 

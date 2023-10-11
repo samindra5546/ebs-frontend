@@ -1,5 +1,4 @@
 import { lazy } from "@loadable/component";
-
 /**
 Always convert imports to lazy imports
 **/
@@ -52,10 +51,19 @@ const TrailBalanceReport = lazy(() =>
   import("./pages/reports/TrailBalanceReport"),
 );
 
-const TrailBalancePreview = lazy(() =>
-  import("./components/reports/trailBalancePreview"),
+const TrailBalanceReportPreview = lazy(() =>
+  import("./pages/reports/TrailBalanceReportPreview"),
 );
 
+const FinancialReportPreview = lazy(() =>
+  import("./pages/reports/FinancialReportPreview"),
+);
+
+const FinancialReport = lazy(() => import("./pages/reports/FinancialReport"));
+
+const TransactionReportPreview = lazy(() =>
+  import("./pages/reports/TransactionReportPreview"),
+);
 //#endregion
 
 const AccountingRoutes = [
@@ -135,7 +143,19 @@ const AccountingRoutes = [
 
   {
     path: "trailBalancePreview",
-    element: <TrailBalancePreview />,
+    element: <TrailBalanceReportPreview />,
+  },
+  {
+    path: "financial-report",
+    element: <FinancialReport />,
+  },
+  {
+    path: "financial-report-preview",
+    element: <FinancialReportPreview />,
+  },
+  {
+    path: "transaction-report-preview",
+    element: <TransactionReportPreview />,
   },
 ];
 

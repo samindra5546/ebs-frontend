@@ -125,7 +125,7 @@ function CommonInputFields({
   ) : null;
 }
 
-export const CustomInput = ({ name, control, rules, ...props }) => {
+export const CustomInput = ({ name, control, rules, disabled, ...props }) => {
   return (
     <Controller
       name={name}
@@ -136,6 +136,7 @@ export const CustomInput = ({ name, control, rules, ...props }) => {
           value={value ?? ""}
           {...props}
           {...rest}
+          disabled={disabled}
           onChange={(e) => {
             rest.onChange(e);
             control.setError(name, null);
@@ -319,21 +320,26 @@ export const CustomBooleanRadio = ({ name, control, ...props }) => {
 export const CustomDate = ({ name, control, placeholder, ...props }) => {
   return (
     <Controller
+      defaultValue={undefined}
       name={name}
       control={control}
       render={({ field: { ref, value, onChange, ...rest } }) => (
-        // <div ref={ref}>
-        <ReactDatePicker
-          autoComplete="off"
-          selected={value ? new Date(value) : null}
-          {...rest}
-          {...props}
-          onChange={(value) => onChange(formatDate(value))}
-          dateFormat={"yyyy-MM-dd"}
-          placeholderText={placeholder}
-          className="form-control input-datepicker cursor-pointer "
-        />
-        // </div>
+        <div ref={ref}>
+          <ReactDatePicker
+            showYearDropdown
+            showMonthDropdown
+            autoComplete="off"
+            selected={value ? new Date(value) : null}
+            {...rest}
+            {...props}
+            onChange={(value) =>
+              onChange(value ? formatDate(value) : undefined)
+            }
+            dateFormat={"yyyy-MM-dd"}
+            placeholderText={placeholder}
+            className="form-control input-datepicker cursor-pointer "
+          />
+        </div>
       )}
     />
   );

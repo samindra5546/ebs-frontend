@@ -1,0 +1,158 @@
+import { useMutation } from "@tanstack/react-query";
+import React, { Fragment, useState } from "react";
+import { Table } from "react-bootstrap";
+import Swal from "sweetalert2";
+import flightAPI from "../../../helpers/flightAPI";
+import Loader from "../../SharedLayouts/Loader";
+import { deleteConfirmation } from "../../../helpers/swalConfirmations";
+import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
+import TablePagination from "../../Common/TableComponents/TablePagination";
+
+const HeroBannerTable = ({
+  heroBannerData,
+  heroBannerDataLoading,
+  heroBannerUpdateHandler,
+  refetch,
+  reset,
+  size,
+  page,
+  setHeroBannerId: setHeroBannerIdFromParent,
+}) => {
+  const [heroBannerId, setHeroBannerId] = useState("");
+
+  // Delete mutation
+  const {
+    mutate: heroBannerDeleteMutation,
+    isLoading: heroBannerDeleteLoading,
+  } = useMutation(
+    () => flightAPI.delete(`/api/HeroBanner/Delete/${heroBannerId}`),
+    {
+      onSuccess: (response) => {
+        Swal.fire("Deleted!", `${response.data.message}`, "success");
+        refetch();
+        reset();
+        setHeroBannerIdFromParent("");
+      },
+      onError: handleOnErrorValidationMessage,
+    },
+  );
+
+  const heroBannerDeleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setHeroBannerId(id);
+          heroBannerDeleteMutation();
+        }
+      });
+    }
+  };
+
+  return (
+    <Fragment>
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "3%" }}>
+              SL
+            </th>
+            <th scope="col">Header Text</th>
+            <th scope="col">Header Sub Text</th>
+            <th scope="col">Image</th>
+            <th scope="col">platform Name</th>
+            <th scope="col">Status</th>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              Action
+            </th>
+          </tr>
+        </thead>
+        {heroBannerDataLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
+          <tbody>
+            {!heroBannerData?.length ? (
+              <TableEmptyMessage />
+            ) : (
+              heroBannerData?.map((item, idx) => {
+                const {
+                  id = "",
+                  headerText = "",
+                  subText = "",
+                  platformName = "",
+                  imageUrl = "",
+                  isActive = "",
+                } = item;
+                return (
+                  <tr key={idx}>
+                    <th className="text-center">
+                      {(page - 1) * size + (idx + 1)}
+                    </th>
+                    <td>{headerText}</td>
+                    <td>{subText}</td>
+                    <td>
+                      <div className="">
+                        <img
+                          src={imageUrl ?? "https://via.placeholder.com/150x40"}
+                          alt=""
+                          className="rounded d-block"
+                          width={"100px"}
+                          height={"40px"}
+                        />
+                      </div>
+                    </td>
+                    <td>{platformName}</td>
+                    <td>
+                      {isActive ? (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-success me-1"></i>{" "}
+                          Active
+                        </div>
+                      ) : (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-danger me-1"></i>{" "}
+                          Inactive
+                        </div>
+                      )}
+                    </td>
+                    <td>
+                      <div className="d-flex gap-1 justify-content-center">
+                        <button
+                          onClick={() => heroBannerUpdateHandler(item)}
+                          className="btn btn-primary shadow btn-xs sharp me-1"
+                        >
+                          <i className="fas fa-pencil-alt"></i>
+                        </button>
+                        {heroBannerDeleteLoading && heroBannerId === id ? (
+                          <Loader deleteLoading />
+                        ) : (
+                          <button
+                            className="btn btn-danger shadow btn-xs sharp"
+                            onClick={() => {
+                              heroBannerDeleteHandler(id);
+                            }}
+                          >
+                            <i className="fa fa-trash"></i>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        )}
+      </Table>
+
+      <TablePagination
+        totalPages={heroBannerData?.totalPages}
+        totalRecords={heroBannerData?.totalRecords}
+      />
+    </Fragment>
+  );
+};
+
+export default HeroBannerTable;
+

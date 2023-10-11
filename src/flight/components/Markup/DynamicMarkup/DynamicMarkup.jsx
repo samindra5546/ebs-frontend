@@ -192,24 +192,6 @@ const DynamicMarkup = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
 
-  const [activeFields, setActiveFields] = useState({
-    "airlines-switch": true,
-    "airport-switch": true,
-    "city-switch": true,
-    "country-switch": true,
-  });
-
-  const isFieldActive = (fieldName) => {
-    return !!activeFields[fieldName];
-  };
-
-  const toggleActiveField = (fieldName, value = null) => {
-    setActiveFields((prev) => ({
-      ...prev,
-      [fieldName]: value ? value : !activeFields[fieldName],
-    }));
-  };
-
   const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
     mode: "all",
     resolver: yupResolver(dynamicMarkupSchema),
@@ -238,39 +220,19 @@ const DynamicMarkup = () => {
   );
 
   const setFormValues = () => {
-    // check airlines flag
-    if (dynamicMarkupForUpdate?.airlineFlag !== "None") {
-      toggleActiveField("airlines-switch", true);
-    }
-    // check trip type flag
-    if (dynamicMarkupForUpdate?.tripTypes?.length) {
-      toggleActiveField("tripTypes-switch", true);
-    }
-    // check cabin class flag
-    if (dynamicMarkupForUpdate?.cabinClasses?.length) {
-      toggleActiveField("cabinClasses-switch", true);
-    }
-    // check airport flag
-    if (
-      dynamicMarkupForUpdate?.originAirportFlag !== "None" ||
-      dynamicMarkupForUpdate?.destinationAirportFlag !== "None"
-    ) {
-      toggleActiveField("airport-switch", true);
-    }
-    // check city flag
-    if (
-      dynamicMarkupForUpdate?.originCityFlag !== "None" ||
-      dynamicMarkupForUpdate?.destinationCityFlag !== "None"
-    ) {
-      toggleActiveField("city-switch", true);
-    }
-    // check country flag
-    if (
-      dynamicMarkupForUpdate?.originCountryFlag !== "None" ||
-      dynamicMarkupForUpdate?.destinationCountryFlag !== "None"
-    ) {
-      toggleActiveField("country-switch", true);
-    }
+    const { dynamicMarkupRBDs, ...restrictionData } = dynamicMarkupForUpdate;
+
+    Object.entries(restrictionData).forEach(([key, value]) => {
+      setValue(key, value);
+    });
+
+    setValue(
+      "dynamicMarkupRBDs",
+      dynamicMarkupRBDs?.map((item) => ({
+        value: item?.rbd,
+        label: item?.rbd,
+      })),
+    );
 
     Object.entries(dynamicMarkupForUpdate).forEach(([key, value]) => {
       setValue(key, value);
@@ -312,26 +274,31 @@ const DynamicMarkup = () => {
     },
   );
 
-  const handleFormSubmit = (data) => {
+  const handleFormSubmit = ({
+    validFrom,
+    validTo,
+    dynamicMarkupRBDs,
+    ...restData
+  }) => {
+    const payload = {
+      ...restData,
+      dynamicMarkupRBDs: dynamicMarkupRBDs?.map((item) => ({
+        rbd: item.value,
+      })),
+      validFrom: moment(validFrom).format("YYYY-MM-DDTHH:mm"),
+      validTo: moment(validTo).format("YYYY-MM-DDTHH:mm"),
+    };
+
     if (markupForUpdateId) {
-      markupUpdate({
-        ...data,
-        validFrom: moment(data.validFrom).format("YYYY-MM-DDTHH:mm"),
-        validTo: moment(data.validTo).format("YYYY-MM-DDTHH:mm"),
-      });
+      markupUpdate(payload);
     } else {
-      markupSubmission({
-        ...data,
-        validFrom: moment(data.validFrom).format("YYYY-MM-DDTHH:mm"),
-        validTo: moment(data.validTo).format("YYYY-MM-DDTHH:mm"),
-      });
+      markupSubmission(payload);
     }
   };
 
   const handleReset = (clearForm = true) => {
     if (clearForm) {
       reset();
-      setActiveFields({});
       setMarkupForUpdateId(null);
     } else {
       setFormValues();
@@ -381,8 +348,8 @@ const DynamicMarkup = () => {
               <TripDetailsInputs
                 control={control}
                 defaultFlagType="All"
-                toggleActiveField={toggleActiveField}
-                isFieldActive={isFieldActive}
+                toggleActiveField={() => {}}
+                isFieldActive={() => true}
                 loadTripTypeAndCabinOptions={true}
               />
 

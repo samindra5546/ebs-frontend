@@ -1,19 +1,16 @@
-import moment from "moment";
 import React, { Fragment } from "react";
 import { Table } from "react-bootstrap";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
 
 const DynamicSupplierCommisionTable = ({
   data,
   dataLoading,
   page,
-  setPage,
   size,
-  setSize,
   updateHandler,
-  refetch,
 }) => {
   return (
     <Fragment>
@@ -53,16 +50,8 @@ const DynamicSupplierCommisionTable = ({
                     {(page - 1) * size + (idx + 1)}
                   </th>
                   <td>{supplierCommission?.name}</td>
-                  <td>
-                    {moment(supplierCommission?.validFrom).format(
-                      "DD-MM-YYYY - h:mm A",
-                    )}
-                  </td>
-                  <td>
-                    {moment(supplierCommission?.validTo).format(
-                      "DD-MM-YYYY - h:mm A",
-                    )}
-                  </td>
+                  <td>{prettyDateTime(supplierCommission?.validFrom)}</td>
+                  <td>{prettyDateTime(supplierCommission?.validTo)}</td>
                   <td>
                     {supplierCommission?.isActive ? (
                       <div className="d-flex align-items-center">

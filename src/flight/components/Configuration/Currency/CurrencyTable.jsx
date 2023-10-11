@@ -1,11 +1,8 @@
 import React, { Fragment, useState } from "react";
 import { Table } from "react-bootstrap";
 
-import { useMutation } from "@tanstack/react-query";
 import Swal from "sweetalert2";
-import flightAPI from "../../../helpers/flightAPI";
 import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
@@ -29,7 +26,6 @@ const CurrencyTable = ({
       Swal.fire("Deleted!", "Entry has been deleted.", "success");
       refetch();
     },
-    onError: handleOnErrorValidationMessage,
   });
 
   const deleteHandler = (id) => {

@@ -61,7 +61,7 @@
     "react-chartjs-2": "^5.0.1",
     "react-color": "^2.19.3",
     "react-confirm-alert": "^3.0.6",
-    "react-datepicker": "^4.16.0",
+    "react-datepicker": "^4.20.0",
     "react-daterange-picker": "^2.0.1",
     "react-dom": "^18.2.0",
     "react-dropzone": "^14.2.3",
