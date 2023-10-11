@@ -87,23 +87,23 @@ const PaymentMethod = () => {
         )
         .required("Channel number required"),
       isCash: yup.string().trim().required("Is Card is required"),
-      logo: yup.lazy((value) => {
-        if (typeof value === "object") {
-          return yup
-            .mixed()
-            .test("fileSize", "Maximum file size 3MB", (value) => {
-              return value?.size <= 3000000;
-            })
-            .test(
-              "fileDimension",
-              "Logo should be width 40px and height 40px",
-              async (value) => await imageDimensionChecker(40, 40, value),
-            )
-            .required("Image is required");
-        } else {
-          return yup.string().notRequired();
-        }
-      }),
+      // logo: yup.lazy((value) => {
+      //   if (typeof value === "object") {
+      //     return yup
+      //       .mixed()
+      //       .test("fileSize", "Maximum file size 3MB", (value) => {
+      //         return value?.size <= 3000000;
+      //       })
+      //       .test(
+      //         "fileDimension",
+      //         "Logo should be width 40px and height 40px",
+      //         async (value) => await imageDimensionChecker(40, 40, value),
+      //       )
+      //       .required("Image is required");
+      //   } else {
+      //     return yup.string().notRequired();
+      //   }
+      // }),
     })
     .required();
 
@@ -160,6 +160,7 @@ const PaymentMethod = () => {
     formData.append("channel", data.channel);
     formData.append("isCash", data.isCash);
     formData.append("isActive", data.isActive);
+      formData.append("isBank", data.isBank);
     if (typeof data.logo === "object") {
       formData.append("logo", data.logo);
     } else {
@@ -181,6 +182,7 @@ const PaymentMethod = () => {
     setValue("channel", data.channel);
     setValue("isCash", data.isCash);
     setValue("isActive", data.isActive);
+    setValue("isBank", data.isBank);
 
     setFocus("name");
     window.scrollTo({
