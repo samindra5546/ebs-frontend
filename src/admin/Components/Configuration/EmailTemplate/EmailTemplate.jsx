@@ -122,6 +122,7 @@ const EmailTemplate = () => {
   );
 
   const formSubmitHandler = (data) => {
+    console.log(data);
     if (!emailTemplateUpdate?.id) {
       addEmailTemplateMutation({ ...data, body: editorData });
     } else {
@@ -318,6 +319,7 @@ const EmailTemplate = () => {
                             setMailFormatVal={setMailFormatVal}
                             editorData={editorData}
                             setEditorData={setEditorData}
+                           
                           />
                         </div>
                       </div>
