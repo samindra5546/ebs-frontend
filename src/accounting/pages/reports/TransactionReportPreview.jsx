@@ -1,4 +1,4 @@
-import React, { Fragment, useCallback, useRef, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { Table } from "react-bootstrap";
 import { BsFiletypePdf } from "react-icons/bs";
 import { SiMicrosoftexcel } from "react-icons/si";
@@ -100,7 +100,9 @@ const TransactionReportPreview = () => {
       <div className="d-flex justify-content-end gap-2 mb-2 me-3">
         <CommonTooltip text={"PDF"}>
           <button
-            onClick={() => exportPdfAndSaveAsync(reportRef, "Financial Report")}
+            onClick={() =>
+              exportPdfAndSaveAsync(reportRef, "Transaction Report")
+            }
             className={`btn btn-success shadow sharp me-1`}
             disabled={isLoading}
           >
@@ -125,95 +127,98 @@ const TransactionReportPreview = () => {
             const { totalDrAmount, totalCrAmount } = totalDrCrAmount(
               voucher?.transactionDetails,
             );
-            return (
-              <Fragment key={index}>
-                <Table className=" table-hover table-responsive">
-                  <thead className="thead-white "></thead>
-                  <thead>
-                    <tr className="fs-4 fw-bold text-center">
-                      <td colSpan={3} className="text-center">
-                        Transaction Report
-                      </td>
-                    </tr>
-                    <tr className="fs-4 fw-bold text-center">
-                      <td colSpan={3} className="text-center">
-                        {dateFormatter(queryParams?.fromDate)}
-                        &emsp; To &emsp;
-                        {dateFormatter(queryParams?.toDate)}
-                      </td>
-                    </tr>
+            if (index < 31)
+              return (
+                <div key={index}>
+                  <Table className=" table-hover table-responsive">
+                    <thead className="thead-white "></thead>
+                    <thead>
+                      <tr className="fs-4 fw-bold text-center">
+                        <td colSpan={3} className="text-center">
+                          Transaction Report
+                        </td>
+                      </tr>
+                      <tr className="fs-4 fw-bold text-center">
+                        <td colSpan={3} className="text-center">
+                          {dateFormatter(queryParams?.fromDate)}
+                          &emsp; To &emsp;
+                          {dateFormatter(queryParams?.toDate)}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="p-2">
+                          Branch Code : {voucher?.branchCode}
+                        </td>
+                        <td className="p-2 text-end">
+                          Branch Name: {voucher?.branchName}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="p-2">
+                          Transaction No.: {voucher?.transactionNo}
+                        </td>
+                        <td className="p-2  text-end">
+                          TXN Date : {" " + dateFormatter(voucher?.transDate)}{" "}
+                          &emsp; Value Date :
+                          {" " + dateFormatter(voucher?.clearingDate)}
+                        </td>
+                      </tr>
+                    </thead>
+                  </Table>
+                  <CommonTable
+                    headings={headingsVoucherDetails}
+                    data={voucher?.transactionDetails}
+                    page={0}
+                    disablePagination={true}
+                    size={0}
+                  >
                     <tr>
-                      <td className="p-2">
-                        Branch Code : {voucher?.branchCode}
-                      </td>
-                      <td className="p-2 text-end">
-                        Branch Name: {voucher?.branchName}
-                      </td>
+                      <td colSpan="2"></td>
+                      <td className="text-end">Total Amount :</td>
+                      <td className="text-end">{totalDrAmount}</td>
+                      <td className="text-end">{totalCrAmount}</td>
                     </tr>
-                    <tr>
-                      <td className="p-2">
-                        Transaction No.: {voucher?.transactionNo}
-                      </td>
-                      <td className="p-2  text-end">
-                        TXN Date : {" " + dateFormatter(voucher?.transDate)}{" "}
-                        &emsp; Value Date :
-                        {" " + dateFormatter(voucher?.clearingDate)}
-                      </td>
-                    </tr>
-                  </thead>
-                </Table>
-                <CommonTable
-                  headings={headingsVoucherDetails}
-                  data={voucher?.transactionDetails}
-                  page={0}
-                  disablePagination={true}
-                  size={0}
-                >
-                  <tr>
-                    <td colSpan="2"></td>
-                    <td className="text-end">Total Amount</td>
-                    <td className="text-end">{totalDrAmount}</td>
-                    <td className="text-end">{totalCrAmount}</td>
-                  </tr>
-                </CommonTable>
-                <Table className="table-hover table-responsive">
-                  <thead className="thead-white "></thead>
-                  <thead>
-                    <tr>
-                      <td colSpan={3}>
-                        General Particulars : {voucher?.genParticular ?? "N/A"}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td colSpan={3}>
-                        Additional Advice :{" "}
-                        {voucher?.genAdditionalInfo ?? "N/A"}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="p-2">
-                        Posting Status : {voucher?.postingStatus ?? "N/A"}
-                      </td>
-                      <td className="p-2 text-center">
-                        Entry User: {voucher?.entryBy}
-                      </td>
-                      <td className="p-2 text-end">
-                        Posting User: {voucher?.postingBy}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="p-2"></td>
-                      <td className="p-2 text-center">
-                        Entry Date : {dateFormatter(voucher?.entryDate)}
-                      </td>
-                      <td className="p-2 text-end">
-                        Posting Date : {dateFormatter(voucher?.postedDate)}
-                      </td>
-                    </tr>
-                  </thead>
-                </Table>
-              </Fragment>
-            );
+                  </CommonTable>
+                  <Table className="table-hover table-responsive">
+                    <thead className="thead-white "></thead>
+                    <thead>
+                      <tr>
+                        <td colSpan={3}>
+                          General Particulars :{" "}
+                          {voucher?.genParticular ?? "N/A"}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td colSpan={3}>
+                          Additional Advice :{" "}
+                          {voucher?.genAdditionalInfo ?? "N/A"}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="p-2">
+                          Posting Status :{" "}
+                          {voucher?.postingStatus ? "Posted" : "Unposted"}
+                        </td>
+                        <td className="p-2 text-center">
+                          Entry User: {voucher?.entryBy}
+                        </td>
+                        <td className="p-2 text-end">
+                          Posting User: {voucher?.postingBy ?? "N/A"}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="p-2"></td>
+                        <td className="p-2 text-center">
+                          Entry Date : {dateFormatter(voucher?.entryDate)}
+                        </td>
+                        <td className="p-2 text-end">
+                          Posting Date : {dateFormatter(voucher?.postedDate)}
+                        </td>
+                      </tr>
+                    </thead>
+                  </Table>
+                </div>
+              );
           })}
       </div>
     </div>
