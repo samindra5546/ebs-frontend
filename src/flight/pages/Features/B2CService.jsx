@@ -23,7 +23,7 @@ const B2CService = () => {
 
   const {
     isLoading: allB2CServiceLoading,
-    refetch,
+    refetch: allB2CServiceRefetch,
     data: allB2CService = {},
   } = useQuery(
     [
@@ -175,8 +175,8 @@ const B2CService = () => {
       endpoint: "/api/B2CService/Add",
       isMultiPart: true,
       onSuccess: () => {
+        allB2CServiceRefetch();
         reset();
-        refetch();
       },
     });
 
@@ -185,7 +185,7 @@ const B2CService = () => {
     useFlightUpdate({
       endpoint: "/api/B2CService/Update",
       onSuccess: () => {
-        refetch();
+        allB2CServiceRefetch();
         reset();
         setB2cServiceId("");
       },
@@ -482,7 +482,7 @@ const B2CService = () => {
                 size={size}
                 setSize={setSize}
                 setId={setB2cServiceId}
-                refetch={refetch}
+                refetch={allB2CServiceRefetch}
               />
             </div>
           </div>
