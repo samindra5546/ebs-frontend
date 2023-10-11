@@ -158,6 +158,7 @@ const PaymentMethod = () => {
     const formData = new FormData();
     formData.append("name", data.name);
     formData.append("channel", data.channel);
+    formData.append("cardChannel", data.cardChannel);
     formData.append("isCash", data.isCash);
     formData.append("isActive", data.isActive);
       formData.append("isBank", data.isBank);
@@ -180,6 +181,7 @@ const PaymentMethod = () => {
     setValue("name", data.name);
     setValue("logo", data.logoUrl);
     setValue("channel", data.channel);
+    setValue("cardChannel", data.cardChannel);
     setValue("isCash", data.isCash);
     setValue("isActive", data.isActive);
     setValue("isBank", data.isBank);
