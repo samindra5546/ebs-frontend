@@ -63,7 +63,7 @@ const TransactionReportPreview = () => {
   };
   const headingsVoucherDetails = [
     { label: "Account No", className: "w-25", key: "accountNo" },
-    { label: "Account Name", className: "w-25", key: "accName" },
+    { label: "Account Name", className: "w-25", key: "chartofAccountAccName" },
     {
       label: "Dr. Amount",
       className: "w-25 text-end",
