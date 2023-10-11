@@ -333,31 +333,6 @@ const B2CService = () => {
                       </div>
                     </div>
                     <div className="col-xl-6">
-                      {/* background image */}
-                      <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Background
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-7">
-                          <ImageDropzone
-                            control={control}
-                            lenghtInfo={"(Width: 40px X Height: 40px)"}
-                            aspectRatioInfo={1}
-                            registerName={"backgroundImage"}
-                          />
-                          {b2cServiceSingleData?.backgroundUrl &&
-                            b2cServiceCode && (
-                              <a
-                                href={b2cServiceSingleData?.backgroundUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                              >
-                                Click to view
-                              </a>
-                            )}
-                        </div>
-                      </div>
                       {/* PlatformType  */}
                       <div className="form-group mb-3 row">
                         <label
@@ -413,6 +388,31 @@ const B2CService = () => {
                               Yes
                             </label>
                           </div>
+                        </div>
+                      </div>
+                      {/* background image */}
+                      <div className="form-group mb-3 row">
+                        <label className="col-lg-4 col-form-label">
+                          Background
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-7">
+                          <ImageDropzone
+                            control={control}
+                            lenghtInfo={"(Width: 40px X Height: 40px)"}
+                            aspectRatioInfo={1}
+                            registerName={"backgroundImage"}
+                          />
+                          {b2cServiceSingleData?.backgroundUrl &&
+                            b2cServiceCode && (
+                              <a
+                                href={b2cServiceSingleData?.backgroundUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                Click to view
+                              </a>
+                            )}
                         </div>
                       </div>
                     </div>
