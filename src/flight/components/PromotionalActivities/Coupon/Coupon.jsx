@@ -7,6 +7,7 @@ import { getCurrentDateTime } from "../../../../utilities/dateFormatter";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import useUrlPagination from "../../../hooks/useUrlPagination";
+import DatePickerController from "../../Common/DatePickerController";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import CouponTable from "./CouponTable";
 import PaymentTable from "./PaymentTable";
@@ -251,8 +252,6 @@ const Coupon = () => {
     });
   };
 
-  const validFrom = watch("validFrom");
-
   return (
     <Fragment>
       <PageTitle activeMenu="Coupon" motherMenu="Promotion" />
@@ -428,22 +427,16 @@ const Coupon = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <input
+                          <DatePickerController
                             id="val-validFrom"
-                            type="datetime-local"
+                            name={"validFrom"}
+                            control={control}
                             min={
                               !couponForUpdate?.id
                                 ? getCurrentDateTime
                                 : couponForUpdate?.validFrom
                             }
-                            className="form-control"
-                            {...register("validFrom")}
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.validFrom?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                       {/* valid To input */}
@@ -456,18 +449,12 @@ const Coupon = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <input
+                          <DatePickerController
                             id="val-validTo"
-                            type="datetime-local"
-                            min={validFrom}
-                            className="form-control"
-                            {...register("validTo")}
+                            name={"validTo"}
+                            control={control}
+                            min={watch("validFrom")}
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.validTo?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                       {/* Activation start date input */}
@@ -479,12 +466,12 @@ const Coupon = () => {
                           Activation Start
                         </label>
                         <div className="col-lg-6">
-                          <input
+                          <DatePickerController
                             id="val-activationStart"
-                            type="datetime-local"
-                            min={validFrom}
-                            className="form-control"
-                            {...register("activationStart")}
+                            name={"activationStart"}
+                            control={control}
+                            min={watch("validFrom")}
+                            max={watch("validTo")}
                           />
                         </div>
                       </div>
@@ -497,12 +484,12 @@ const Coupon = () => {
                           Activation End
                         </label>
                         <div className="col-lg-6">
-                          <input
+                          <DatePickerController
                             id="val-activationEnd"
-                            type="datetime-local"
-                            min={validFrom}
-                            className="form-control"
-                            {...register("activationEnd")}
+                            name={"activationEnd"}
+                            control={control}
+                            min={watch("activationStart")}
+                            max={watch("validTo")}
                           />
                         </div>
                       </div>

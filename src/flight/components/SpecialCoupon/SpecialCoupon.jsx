@@ -190,8 +190,6 @@ const SpecialCoupon = () => {
     });
   };
 
-  const validFrom = watch("validFrom");
-
   return (
     <Fragment>
       <div ref={inputFormRef} />
@@ -379,7 +377,7 @@ const SpecialCoupon = () => {
                             id="val-validTo"
                             name={"validTo"}
                             control={control}
-                            min={validFrom}
+                            min={watch("validFrom")}
                           />
                         </div>
                       </div>
@@ -396,7 +394,7 @@ const SpecialCoupon = () => {
                             id="val-activationStart"
                             name={"activationStart"}
                             control={control}
-                            min={validFrom}
+                            min={watch("validFrom")}
                             max={watch("validTo")}
                           />
                         </div>
