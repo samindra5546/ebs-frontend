@@ -1,7 +1,30 @@
 import React from "react";
 import { CardComponent } from "./CardComponent";
+import { useTourQuery } from "../../tour-api/tourQueryClient";
 
 export const DashboardTour = () => {
+  const {
+    isSuccess: isSuccessBookedPackageTourCount,
+    isLoading: isLoadingBookedPackageTourCount,
+    isError: isErrorBookedPackageTourCount,
+    error: errorBookedPackageTourCount,
+    data: dataBookedPackageTourCount,
+  } = useTourQuery(
+    "booked_package_tour_count",
+    `/dashboards/bookedPackageCount`,
+  );
+
+  const {
+    isSuccess: isSuccessBookedPackageHajjCount,
+    isLoading: isLoadingBookedPackageHajjCount,
+    isError: isErrorBookedPackageHajjCount,
+    error: errorBookedPackageHajjCount,
+    data: dataBookedPackageHajjCount,
+  } = useTourQuery("booked_package_hajj_count", `/booked-package-hajj-count`);
+
+  console.log("dataBookedPackageTourCount", dataBookedPackageTourCount);
+  console.log("dataBookedPackageHajjCount", dataBookedPackageHajjCount);
+
   return (
     <div className="row">
       <div className="col-lg-4">
