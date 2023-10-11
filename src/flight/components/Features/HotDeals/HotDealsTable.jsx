@@ -20,7 +20,7 @@ const HotDealsTable = ({
 }) => {
   const [hotDealsId, setHotDealsId] = useState("");
 
-  // coupon Delete mutation
+  // Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
     () => flightAPI.delete(`/api/Coupon/Delete/${hotDealsId}`),
     {

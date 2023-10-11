@@ -17,7 +17,7 @@ const HotDeals = () => {
   const [hotDealsId, setHotDealsId] = useState("");
   const inputFormRef = useRef(null);
 
-  // getting company data
+
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
   const [singleHotDeals, setSingleHotDeals] = useState("");
@@ -38,7 +38,7 @@ const HotDeals = () => {
     },
   );
 
-  //getting organizations
+  //getting platform types
   const { data: { data: platformTypes = [] } = {} } = useQuery(
     [`/api/Organization/DropdownForOrganizations`],
 
@@ -51,7 +51,7 @@ const HotDeals = () => {
     },
   );
 
-  //company create schema
+  //hot deals create schema
   let platformTypesData = platformTypes?.map((item = {}) => `${item?.id}`);
   const hotdeals_create_schema = yup
     .object({
