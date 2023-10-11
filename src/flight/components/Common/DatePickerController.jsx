@@ -1,0 +1,62 @@
+import moment from "moment";
+import React, { Fragment } from "react";
+import { Controller } from "react-hook-form";
+import { DatePicker } from "rsuite";
+
+const DatePickerController = ({
+  name = "",
+  control = {},
+  min,
+  max,
+  ...otherProps
+}) => {
+  const handleDateDisable = (date) => {
+    const isMinValid = min ? moment(min).isValid() : true;
+    const isMaxValid = max ? moment(max).isValid() : true;
+
+    if (!isMinValid || !isMaxValid) {
+      return false;
+    }
+
+    if (min && max) {
+      return moment(date).isBefore(min) || moment(date).isAfter(max);
+    } else if (min) {
+      return moment(date).isBefore(min);
+    } else if (max) {
+      return moment(date).isAfter(max);
+    }
+
+    return false;
+  };
+
+  return (
+    <Controller
+      name={name}
+      control={control}
+      defaultValue={null}
+      render={({ field: { value, onChange }, fieldState: { error } }) => {
+        const dateValue = moment(value);
+
+        return (
+          <Fragment>
+            <DatePicker
+              block
+              size="lg"
+              placeholder="DD MMM, YYYY - HH:MM"
+              classPrefix="date-picker"
+              format="dd MMM, yyyy - HH:mm"
+              shouldDisableDate={handleDateDisable}
+              value={dateValue.isValid() ? dateValue.toDate() : null}
+              onChange={(value) => onChange(value?.toISOString())}
+              {...otherProps}
+            />
+
+            {error && <p className="text-danger m-0">{error?.message}</p>}
+          </Fragment>
+        );
+      }}
+    />
+  );
+};
+
+export default DatePickerController;

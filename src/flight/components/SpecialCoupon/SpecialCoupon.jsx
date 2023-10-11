@@ -3,13 +3,14 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import { getCurrentDateTime } from "../../../utilities/dateFormatter";
 import flightAPI from "../../helpers/flightAPI";
 import mutationToaster from "../../helpers/mutationToaster";
 import useUrlPagination from "../../hooks/useUrlPagination";
+import DatePickerController from "../Common/DatePickerController";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
 import SpecialCouponTable from "./SpecialCouponTable";
-import { getCurrentDateTime } from "../../../utilities/dateFormatter";
 
 const SpecialCoupon = () => {
   const [specialCouponId, setSpecialCouponId] = useState("");
@@ -133,6 +134,7 @@ const SpecialCoupon = () => {
 
   // coupon submit form
   const {
+    control,
     register,
     handleSubmit,
     setValue,
@@ -352,22 +354,16 @@ const SpecialCoupon = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <input
+                          <DatePickerController
                             id="val-validFrom"
-                            type="datetime-local"
+                            name={"validFrom"}
+                            control={control}
                             min={
                               !singleSpecialCoupon?.id
                                 ? getCurrentDateTime
                                 : singleSpecialCoupon?.validFrom
                             }
-                            className="form-control"
-                            {...register("validFrom")}
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.validFrom?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
@@ -379,19 +375,12 @@ const SpecialCoupon = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <input
+                          <DatePickerController
                             id="val-validTo"
-                            type="datetime-local"
-                            className="form-control"
+                            name={"validTo"}
+                            control={control}
                             min={validFrom}
-                            {...register("validTo")}
                           />
-
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.validTo?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                       {/* Activation start date input */}
@@ -403,12 +392,12 @@ const SpecialCoupon = () => {
                           Activation Start
                         </label>
                         <div className="col-lg-6">
-                          <input
+                          <DatePickerController
                             id="val-activationStart"
-                            type="datetime-local"
+                            name={"activationStart"}
+                            control={control}
                             min={validFrom}
-                            className="form-control"
-                            {...register("activationStart")}
+                            max={watch("validTo")}
                           />
                         </div>
                       </div>
@@ -421,12 +410,12 @@ const SpecialCoupon = () => {
                           Activation End
                         </label>
                         <div className="col-lg-6">
-                          <input
+                          <DatePickerController
                             id="val-activationEnd"
-                            type="datetime-local"
-                            min={validFrom}
-                            className="form-control"
-                            {...register("activationEnd")}
+                            name={"activationEnd"}
+                            control={control}
+                            min={watch("activationStart")}
+                            max={watch("validTo")}
                           />
                         </div>
                       </div>
