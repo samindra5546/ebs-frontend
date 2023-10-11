@@ -127,7 +127,7 @@ const TransactionReportPreview = () => {
             const { totalDrAmount, totalCrAmount } = totalDrCrAmount(
               voucher?.transactionDetails,
             );
-            if (index < 31)
+            if (index < 20)
               return (
                 <div key={index}>
                   <Table className=" table-hover table-responsive">
@@ -150,12 +150,12 @@ const TransactionReportPreview = () => {
                           Branch Code : {voucher?.branchCode}
                         </td>
                         <td className="p-2 text-end">
-                          Branch Name: {voucher?.branchName}
+                          Branch Name : {voucher?.branchName}
                         </td>
                       </tr>
                       <tr>
                         <td className="p-2">
-                          Transaction No.: {voucher?.transactionNo}
+                          Transaction No. : {voucher?.transactionNo}
                         </td>
                         <td className="p-2  text-end">
                           TXN Date : {" " + dateFormatter(voucher?.transDate)}{" "}
