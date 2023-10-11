@@ -3,6 +3,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 
 // Inner Import
 import { RiCheckboxCircleFill, RiCloseCircleFill } from "react-icons/ri";
+import { BiSolidFoodMenu } from "react-icons/bi";
 
 import { API } from '../../api/endpoints';
 import { CreateorUpdateFiscal } from '../../components/centralconfiguration/fiscal/create-or-update-fiscal.component';
@@ -21,6 +22,7 @@ import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import useExcelDownload from '../../hooks/use-download-excel';
 import formatDate from '../../utils/formatDate';
+import RetainedList from '../../components/centralconfiguration/fiscal/RetainedList';
 
 const FiscalYearSetup = () => {
   // All Use State .......
@@ -30,6 +32,7 @@ const FiscalYearSetup = () => {
 
   const [page, setPage] = useState(1)
   const [size, setSize] = useState(10)
+  const [show,setShow] = useState(false)
 
   const fiscalExport = API.FinancialExport
   const [fiscalData, setFiscalData] = useState(null)
@@ -62,7 +65,7 @@ const FiscalYearSetup = () => {
       className: 'w-20 text-center',
       key: 'isEffective',
       render: (value) => {
-        if (value === true) {
+        if (value === false) {
           return (
             <CommonTooltip text="Inactive" placement="top">
               <span className="text-white p-2 rounded">
@@ -118,6 +121,10 @@ const FiscalYearSetup = () => {
     setIsUpdateMode(true)
     setFiscalData(item)
   }
+  const handleRetainedList = (item)=>{
+    setFiscalData(item); 
+    setShow(true); 
+  }
 
   //delete api call
   const onSuccess = (message) => {
@@ -144,17 +151,23 @@ const FiscalYearSetup = () => {
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
-      tooltip: 'Edit',
+      tooltip: "Edit",
       handler: handleEdit,
-      bgColor: 'btn-primary',
+      bgColor: "btn-primary",
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
-      tooltip: 'Delete',
+      tooltip: "Delete",
       handler: handleDelete,
-      bgColor: 'btn-danger',
+      bgColor: "btn-danger",
     },
-  ]
+    {
+      icon: <BiSolidFoodMenu color="white" size={16} />, // Delete icon
+      tooltip: "List",
+      handler: handleRetainedList,
+      bgColor: "btn-primary",
+    },
+  ];
 
   const searchFields = [
     {
@@ -244,6 +257,7 @@ const FiscalYearSetup = () => {
           </div>
         </div>
       </div>
+      <RetainedList tableData={fiscalData} show={show} setShow={setShow} />
     </Fragment>
   )
 }

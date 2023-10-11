@@ -11,6 +11,7 @@ export const API = {
   IsActive: `${ApiPrefix}/FinancialYear/CanActiveFinancialYear`, // get
   GlCode: `${ApiPrefix}/ChartofAccount/GetByGLCode`, //get
   GetLastYear: `${ApiPrefix}/FinancialYear/GetLastFinancialYear`, // get
+  GetAllRetaindedGL : `${ApiPrefix}/FinancialYear/GetAllRetainedGL`, // get
 
   //weekend api
   AddWeekend: `${ApiPrefix}/WeekEnd/Add`, //add
