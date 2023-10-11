@@ -61,7 +61,7 @@ const PaymentMethodDraggableItem = ({
       </td>
 
       <td {...attributes} {...listeners}>
-        {paymentMethod?.isCard ? (
+        {paymentMethod?.isCash ? (
           <div className="d-flex align-items-center">
             <i className="fa fa-circle text-success me-1"></i> Yes
           </div>
