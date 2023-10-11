@@ -4,6 +4,7 @@ import { lazy } from "@loadable/component";
 Always convert imports to lazy imports
 **/
 //#region Components Lazy Imports
+const HotDeals = lazy(() => import("./pages/Features/HotDeals"));
 const FailedAutoTickets = lazy(() =>
   import("./components/ActionCenter/FailedAutoTickets/FailedAutoTickets"),
 );
@@ -456,6 +457,10 @@ const FlightRoutes = [
   {
     path: "hero-banner",
     element: <HeroBanner />,
+  },
+  {
+    path: "hot-deals",
+    element: <HotDeals />,
   },
 ];
 

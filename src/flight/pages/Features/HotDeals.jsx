@@ -1,0 +1,442 @@
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useQuery } from "@tanstack/react-query";
+import React, { Fragment, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "react-toastify";
+import * as yup from "yup";
+import useUrlPagination from "../../hooks/useUrlPagination";
+import useFlightCreate from "../../hooks/useFlightCreate";
+import useFlightUpdate from "../../hooks/useFlightUpdate";
+import PageTitle from "../../components/SharedLayouts/PageTitle";
+import TableSearchBar from "../../components/Common/TableComponents/TableSearchBar";
+import ImageDropzone from "../../components/Common/ImageDropzone";
+import HotDealsTable from "../../components/Features/HotDeals/HotDealsTable";
+import { imageDimensionChecker } from "../../helpers/utilities";
+
+const HotDeals = () => {
+  const [hotDealsId, setHotDealsId] = useState("");
+  const inputFormRef = useRef(null);
+
+  // getting company data
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
+  const [singleHotDeals, setSingleHotDeals] = useState("");
+
+  const {
+    isLoading: allHotDealsLoading,
+    refetch,
+    data: allHotDeals,
+  } = useQuery(
+    [
+      `/api/Hot Deals/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+    ],
+
+    {
+      onSuccess: ({ data = {} }) => {
+        rollbackPageByRecords(data?.totalRecords);
+      },
+    },
+  );
+
+  //getting organizations
+  const { data: { data: platformTypes = [] } = {} } = useQuery(
+    [`/api/Organization/DropdownForOrganizations`],
+
+    {
+      cacheTime: 0,
+      onError: (error) => {
+        console.log(error);
+        toast.error(error.response.data.message);
+      },
+    },
+  );
+
+  //company create schema
+  let platformTypesData = platformTypes?.map((item = {}) => `${item?.id}`);
+  const hotdeals_create_schema = yup
+    .object({
+      name: yup
+        .string()
+        .trim()
+        .required("Hot Deals name is required")
+        .max(200, "Hot Deals name should be less than 200 characters"),
+      description: yup.string().trim().required("Description is required"),
+      platformTypeId: yup
+        .mixed()
+        .oneOf(platformTypesData ?? [], "Choose a platform type")
+        .required(),
+      webUrl: yup
+        .string()
+        .url("Enter a valid web url")
+        .required("Web url required"),
+      image: yup
+        .mixed()
+        .test("fileSize", "Maximum file size 3MB", (value) => {
+          return value?.size <= 3000000;
+        })
+        .test(
+          "fileDimension",
+          "Image should be width 662px and height 200px",
+          async (value) => await imageDimensionChecker(662, 200, value),
+        )
+        .required("Image is required"),
+    })
+    .required();
+  const hotdeals_update_schema = yup
+    .object({
+      name: yup
+        .string()
+        .trim()
+        .required("Hot Deals name is required")
+        .max(200, "Hot Deals name should be less than 200 characters"),
+      description: yup.string().trim().required("Description is required"),
+      platformTypeId: yup
+        .mixed()
+        .oneOf(platformTypesData ?? [], "Choose a platform type")
+        .required(),
+      webUrl: yup
+        .string()
+        .url("Enter a valid web url")
+        .required("Web url required"),
+      image: yup.lazy((value) => {
+        if (typeof value === "object") {
+          return yup
+            .mixed()
+            .test("fileSize", "Maximum file size 3MB", (value) => {
+              return value?.size <= 3000000;
+            })
+            .test(
+              "fileDimension",
+              "Image should be width 662px and height 200px",
+              async (value) => await imageDimensionChecker(662, 200, value),
+            )
+            .required("Image is required");
+        } else {
+          return yup.string().notRequired();
+        }
+      }),
+    })
+    .required();
+
+  // hot deals create mutation
+  const { mutate: hotDealsAddMutate, isLoading: hotDealsLoading } =
+    useFlightCreate({
+      endpoint: "/api/Hot Deals/Add",
+      onSuccess: () => {
+        reset();
+        refetch();
+      },
+    });
+
+  // hot deals update mutation
+  const { mutate: hotDealsUpdateMutate } = useFlightUpdate({
+    endpoint: "/api/Hot Deals/Update",
+    onSuccess: () => {
+      refetch();
+      reset();
+      setHotDealsId("");
+      setSingleHotDeals("");
+    },
+  });
+
+  // hot deals submit form
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    setFocus,
+    reset,
+    clearErrors,
+    control,
+    formState: { errors },
+  } = useForm({
+    mode: "all",
+    resolver: yupResolver(
+      hotDealsId ? hotdeals_update_schema : hotdeals_create_schema,
+    ),
+  });
+
+  const onSubmit = (data) => {
+    if (singleHotDeals?.id) {
+      hotDealsUpdateMutate({
+        ...singleHotDeals,
+        ...data,
+      });
+    } else {
+      hotDealsAddMutate(data);
+    }
+  };
+  // hot deals update handler
+  const hotDealsUpdateHandler = (data) => {
+    setSingleHotDeals(data);
+    setHotDealsId(data?.id);
+    clearErrors();
+    setValue("name", data.name);
+    setValue("description", data.description);
+    setValue("webUrl", data.webUrl);
+    setValue("imageUrl", data.imageUrl);
+    setValue("platformTypeId", `${data.platformTypeId}`);
+    setFocus("name");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
+  };
+
+  const singleUpdate = (data) => {
+    hotDealsUpdateHandler(data);
+  };
+
+  return (
+    <Fragment>
+      <div ref={inputFormRef} />
+      <PageTitle
+        activeMenu="Hot Deals"
+        motherMenu="Features"
+        pageContent="Hot Deals"
+      />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header">
+              <h4 className="card-title">
+                {hotDealsId ? "Update" : "Add"} Hot Deals
+              </h4>
+            </div>
+            <div className="card-body">
+              <div className="form-validation">
+                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+                  <div className="row">
+                    <div className="col-xl-6">
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-company-name"
+                        >
+                          Hot Deals Name
+                          <span className="text-danger ps-1">*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-company-name"
+                            name="val-company-name"
+                            placeholder="Enter hot deals name"
+                            {...register("name")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.name?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-description"
+                        >
+                          Description
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <textarea
+                            className="form-txtarea form-control"
+                            id="val-description"
+                            name="val-description"
+                            rows="3"
+                            placeholder="Add description...."
+                            {...register("description")}
+                          ></textarea>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.description?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-organization-name"
+                        >
+                          Platform Types
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <select
+                            className="form-select"
+                            id="val-platform"
+                            name="val-platform"
+                            defaultValue={singleHotDeals.platformTypeId}
+                            {...register("platformTypeId")}
+                          >
+                            <option value={""} hidden>
+                              Please select platform type
+                            </option>
+                            {platformTypes?.map(({ name, id }) => (
+                              <option value={id} key={id}>
+                                {name}
+                              </option>
+                            ))}
+                          </select>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.platformTypeId?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-web-url"
+                        >
+                          Web URL
+                          <span className="text-danger ps-1">*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="url"
+                            className="form-control"
+                            id="val-web-url"
+                            name="val-web-url"
+                            placeholder="Enter web URL"
+                            {...register("webUrl")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.webUrl?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="isActive"
+                        >
+                          Status
+                        </label>
+                        <div className="col-lg-6">
+                          <div className="form-check form-switch">
+                            <input
+                              defaultChecked
+                              className="form-check-input"
+                              type="checkbox"
+                              role="switch"
+                              id="isActive"
+                              {...register("isActive")}
+                            />
+                            <label
+                              className="form-check-label"
+                              htmlFor="isActive"
+                            >
+                              Active
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row gap-2">
+                        <div className="col-lg-8 ms-auto d-flex gap-1">
+                          {!hotDealsId ? (
+                            <button
+                              type="submit"
+                              className="btn btn-primary"
+                              disabled={hotDealsLoading}
+                            >
+                              {hotDealsLoading ? `Saving...` : "Save"}
+                            </button>
+                          ) : (
+                            <button type="submit" className="btn btn-primary">
+                              Update
+                            </button>
+                          )}
+                          {hotDealsId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                singleUpdate(singleHotDeals);
+                              }}
+                              className="btn btn-info"
+                            >
+                              Reset
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setHotDealsId("");
+                            }}
+                            className="btn btn-danger"
+                          >
+                            {hotDealsId ? "Cancel" : "Reset"}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-xl-6">
+                      <div className="form-group mb-3 row">
+                        <label className="col-lg-4 col-form-label">
+                          Image
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-8">
+                          <ImageDropzone
+                            control={control}
+                            lenghtInfo={"(Width: 662px X Height: 200px)"}
+                            aspectRatioInfo={"350/150"}
+                            // widthInfo={"350px"}
+                            registerName={"image"}
+                          />
+                          {singleHotDeals?.imageUrl && (
+                            <a
+                              href={singleHotDeals?.imageUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Click to view
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title">Hot Details List</h4>
+              <TableSearchBar />
+            </div>
+            <div className="card-body">
+              <HotDealsTable
+                data={allHotDeals}
+                dataLoading={allHotDealsLoading}
+                page={page}
+                setPage={setPage}
+                size={size}
+                setSize={setSize}
+                updateHandler={hotDealsUpdateHandler}
+                refetch={refetch}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </Fragment>
+  );
+};
+
+export default HotDeals;
+
