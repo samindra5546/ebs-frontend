@@ -66,7 +66,9 @@ const CreateTransactionReport = ({ fields }) => {
                     className="border rounded"
                     style={{ marginBottom: "2%", paddingLeft: "2%" }}
                   >
-                    <legend className="float-none w-auto">{item?.title}</legend>
+                    <legend className="float-none w-auto fs-4 fw-bold">
+                      {item?.title}
+                    </legend>
 
                     {item?.name === "TXNBase" ? (
                       <div className="row">
