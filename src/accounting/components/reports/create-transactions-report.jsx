@@ -22,7 +22,7 @@ const CreateTransactionReport = ({ fields }) => {
   } = useForm({
     resolver: yupResolver(TransactionReportSchema),
     defaultValues: {
-      postingStatus: "pv",
+      postingStatus: "both",
       postingType: "",
       dateFilter: "vd",
     },

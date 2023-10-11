@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { Fragment, useCallback, useRef, useState } from "react";
 import { Table } from "react-bootstrap";
 import { BsFiletypePdf } from "react-icons/bs";
 import { SiMicrosoftexcel } from "react-icons/si";
@@ -38,7 +38,6 @@ const TransactionReportPreview = () => {
     queryParams,
     Boolean(Object.values(queryParams).length),
   );
-  console.log(data?.data);
 
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
@@ -81,7 +80,6 @@ const TransactionReportPreview = () => {
   ];
 
   const totalDrCrAmount = useCallback((data) => {
-    console.log(data);
     let totalDrAmount = 0;
     let totalCrAmount = 0;
     data?.map((item) => {
@@ -123,18 +121,18 @@ const TransactionReportPreview = () => {
 
       <div ref={reportRef} className="bg-white rounded px-3 py-4">
         {data?.data?.length > 0 &&
-          data?.data?.map((voucher) => {
+          data?.data?.map((voucher, index) => {
             const { totalDrAmount, totalCrAmount } = totalDrCrAmount(
               voucher?.transactionDetails,
             );
             return (
-              <>
+              <Fragment key={index}>
                 <Table className=" table-hover table-responsive">
                   <thead className="thead-white "></thead>
                   <thead>
                     <tr className="fs-4 fw-bold text-center">
                       <td colSpan={3} className="text-center">
-                        Trail Balance Report
+                        Transaction Report
                       </td>
                     </tr>
                     <tr className="fs-4 fw-bold text-center">
@@ -214,7 +212,7 @@ const TransactionReportPreview = () => {
                     </tr>
                   </thead>
                 </Table>
-              </>
+              </Fragment>
             );
           })}
       </div>
