@@ -6,6 +6,7 @@ import { BiSearch } from "react-icons/bi";
 import { dateFormatter } from "../../../utilities/dateFormatter";
 import TransactionReportSchema from "../centralconfiguration/validation/transactionreport-validation-schema";
 import CommonInputFields from "../common/CommonInputFields";
+import SearchModal from "../common/SearchModal";
 
 const CreateTransactionReport = ({ fields }) => {
   const [showModal, setShowModal] = useState(false);
@@ -53,6 +54,14 @@ const CreateTransactionReport = ({ fields }) => {
     if (!obj) return;
     setValue("transactionId", obj?.id);
   };
+  // Close Modal ...
+  const handleCloseModal = () => {
+    setShowModal(false);
+  };
+
+  const getItemFromParentGlTable = (obj) => {
+    obj?.accountNo && setValue("accountNo", obj?.accountNo);
+  };
   return (
     <div>
       <div className="card-body">
@@ -91,21 +100,21 @@ const CreateTransactionReport = ({ fields }) => {
                                       getSelectedValue: getSelectedTransNo,
                                     })}
                               />
+                              {field?.name === "accountNo" && (
+                                <Button
+                                  className="position-absolute top-0 p-2"
+                                  variant="outline-primary"
+                                  style={{ right: 0 }}
+                                >
+                                  <BiSearch
+                                    size={25}
+                                    onClick={() => {
+                                      setShowModal(true);
+                                    }}
+                                  />
+                                </Button>
+                              )}
                             </div>
-                            {field?.name === "accountId" && (
-                              <Button
-                                className="position-absolute top-0 p-2"
-                                variant="outline-primary"
-                                style={{ right: 0 }}
-                              >
-                                <BiSearch
-                                  size={25}
-                                  onClick={() => {
-                                    setShowModal(true);
-                                  }}
-                                />
-                              </Button>
-                            )}
                           </div>
                         ))}
                       </div>
@@ -170,6 +179,13 @@ const CreateTransactionReport = ({ fields }) => {
               </button>
             </div>
           </form>
+          <SearchModal
+            show={showModal}
+            onClose={handleCloseModal}
+            size={"lg"}
+            criteria={"c"}
+            getItemFromParentGlTable={getItemFromParentGlTable}
+          />
         </div>
       </div>
     </div>
