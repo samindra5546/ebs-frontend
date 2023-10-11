@@ -71,6 +71,12 @@ const CouponTable = ({
               Valid To
             </th>
             <th scope="col" className="">
+              Activation Start
+            </th>
+            <th scope="col" className="">
+              Activation End
+            </th>
+            <th scope="col" className="">
               Status
             </th>
 
@@ -96,6 +102,8 @@ const CouponTable = ({
                   isActive,
                   validFrom,
                   validTo,
+                  activationStart,
+                  activationEnd,
                 } = item;
 
                 return (
@@ -115,9 +123,11 @@ const CouponTable = ({
                       ))}
                     </td>
                     <td>{discountType}</td>
-                    <td>{discountValue}</td>
+                    <td>{discountValue?.toLocaleString("en-IN")}</td>
                     <td>{prettyDateTime(validFrom, true)}</td>
                     <td>{prettyDateTime(validTo, true)}</td>
+                    <td>{prettyDateTime(activationStart, true)}</td>
+                    <td>{prettyDateTime(activationEnd, true)}</td>
                     <td>
                       {isActive ? (
                         <div className="d-flex align-items-center">

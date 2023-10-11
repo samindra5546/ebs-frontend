@@ -176,6 +176,8 @@ const SpecialCoupon = () => {
     setValue("discountValue", data?.discountValue);
     setValue("validFrom", data?.validFrom);
     setValue("validTo", data?.validTo);
+    setValue("activationStart", data.activationStart);
+    setValue("activationEnd", data.activationEnd);
     setValue("maximumUseLimit", data?.maximumUseLimit);
     setValue("isAllowWithCoupon", data?.isAllowWithCoupon);
     setFocus("code");
@@ -287,6 +289,58 @@ const SpecialCoupon = () => {
                           )}
                         </div>
                       </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-max-limit"
+                        >
+                          Maximum Use Limit
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            ref={inputFormRef}
+                            type="number"
+                            className="form-control"
+                            id="val-max-limit"
+                            name="val-max-limit"
+                            placeholder="Enter maximum use limit"
+                            {...register("maximumUseLimit")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.maximumUseLimit?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* specialCoupon Status  */}
+                      <div className="form-group mb-3 row align-items-center">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-isActive"
+                        >
+                          Coupon Allow
+                        </label>
+                        <div className="col-lg-6">
+                          <div className="form-check form-switch">
+                            <input
+                              id="isAllowWithCoupon"
+                              className="form-check-input"
+                              role="switch"
+                              type="checkbox"
+                              defaultChecked={true}
+                              {...register("isAllowWithCoupon")}
+                            />
+                            <label
+                              htmlFor="isAllowWithCoupon"
+                              className="form-check-label"
+                            >
+                              Yes
+                            </label>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                     <div className="col-xl-6">
                       <div className="form-group mb-3 row">
@@ -340,56 +394,40 @@ const SpecialCoupon = () => {
                           )}
                         </div>
                       </div>
+                      {/* Activation start date input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-max-limit"
+                          htmlFor="val-activationStart"
                         >
-                          Maximum Use Limit
-                          <span className="text-danger">&nbsp;*</span>
+                          Activation Start
                         </label>
                         <div className="col-lg-6">
                           <input
-                            ref={inputFormRef}
-                            type="number"
+                            id="val-activationStart"
+                            type="datetime-local"
+                            min={validFrom}
                             className="form-control"
-                            id="val-max-limit"
-                            name="val-max-limit"
-                            placeholder="Enter maximum use limit"
-                            {...register("maximumUseLimit")}
+                            {...register("activationStart")}
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.maximumUseLimit?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
-                      {/* specialCoupon Status  */}
-                      <div className="form-group mb-3 row align-items-center">
+                      {/* Activation end date input */}
+                      <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-isActive"
+                          htmlFor="val-activationEnd"
                         >
-                          Coupon Allow
+                          Activation End
                         </label>
                         <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              id="isAllowWithCoupon"
-                              className="form-check-input"
-                              role="switch"
-                              type="checkbox"
-                              defaultChecked={true}
-                              {...register("isAllowWithCoupon")}
-                            />
-                            <label
-                              htmlFor="isAllowWithCoupon"
-                              className="form-check-label"
-                            >
-                              Yes
-                            </label>
-                          </div>
+                          <input
+                            id="val-activationEnd"
+                            type="datetime-local"
+                            min={validFrom}
+                            className="form-control"
+                            {...register("activationEnd")}
+                          />
                         </div>
                       </div>
                     </div>

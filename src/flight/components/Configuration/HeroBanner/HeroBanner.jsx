@@ -19,17 +19,25 @@ const HeroBanner = () => {
 
   const { page, size } = useUrlPagination();
 
+  // get all platform types
+  const { data: { data: platformTypes = [] } = {} } = useQuery([
+    "api/CommonDropdown/DropdownForHeroBannerPlatform",
+  ]);
+
+  let platformTypesData = platformTypes?.map((item = {}) => `${item?.id}`);
+
   //getting all hero Banners
   const {
     data: heroBannerData = {},
     isLoading: heroBannerDataLoading,
     refetch,
-  } = useQuery(["/api/Banner/GetAll"]);
+  } = useQuery(["/api/HeroBanner/GetAll"]);
 
   //POST Add Banner
   const { isLoading: addHeroBannerLoading, mutate: addHeroBannerMutate } =
     useMutation(
-      (payload) => mutationToaster(flightAPI.post("/api/Banner/Add", payload)),
+      (payload) =>
+        mutationToaster(flightAPI.post("/api/HeroBanner/Add", payload)),
       {
         onSuccess: () => {
           reset();
@@ -42,7 +50,7 @@ const HeroBanner = () => {
   const { isLoading: heroBannerUpdateLoading, mutate: heroBannerUpdateMutate } =
     useMutation(
       (payload) =>
-        mutationToaster(flightAPI.put("/api/Banner/Update", payload)),
+        mutationToaster(flightAPI.put("/api/HeroBanner/Update", payload)),
       {
         onSuccess: () => {
           setHeroBannerId("");
@@ -62,10 +70,11 @@ const HeroBanner = () => {
           "Header Title must contain only letters and spaces",
         )
         .required("This field is required"),
-      headerSubText: yup
-        .string()
-        .url("This is must be a valid url")
-        .required("This field is required"),
+      subText: yup.string().trim().required("This field is required"),
+      platformTypes: yup
+        .mixed()
+        .oneOf(platformTypesData ?? [], "Choose a platform type")
+        .required(),
       image: yup
         .mixed()
         .test("fileSize", "Maximum file size 3MB", (value) => {
@@ -73,8 +82,8 @@ const HeroBanner = () => {
         })
         .test(
           "fileDimension",
-          "Image should be width 662px and height 200px",
-          async (value) => await imageDimensionChecker(662, 200, value),
+          "Image should be width 1920px and height 456px",
+          async (value) => await imageDimensionChecker(1920, 456, value),
         )
         .required("Image is required"),
     })
@@ -83,11 +92,14 @@ const HeroBanner = () => {
   //hero banner update schema
   const heroBannerUpdateSchema = yup
     .object({
-      name: yup.string().trim().required("This field is required"),
-      action: yup
+      headerText: yup
         .string()
-        .url("This is must be a valid url")
+        .matches(
+          /^[a-zA-Z\s]+$/,
+          "Header Title must contain only letters and spaces",
+        )
         .required("This field is required"),
+      subText: yup.string().trim().required("This field is required"),
       image: yup.lazy((value) => {
         if (typeof value === "object") {
           return yup
@@ -97,8 +109,8 @@ const HeroBanner = () => {
             })
             .test(
               "fileDimension",
-              "Image should be width 662px and height 200px",
-              async (value) => await imageDimensionChecker(662, 200, value),
+              "Image should be width 1920px and height 456px",
+              async (value) => await imageDimensionChecker(1920, 456, value),
             )
             .required("Image is required");
         } else {
@@ -125,15 +137,16 @@ const HeroBanner = () => {
       heroBannerId ? heroBannerUpdateSchema : heroBannerSchema,
     ),
     defaultValues: {
-      image: undefined,
+      imageUrl: undefined,
     },
   });
 
   const handleFormSubmit = (data) => {
     const formData = new FormData();
-    formData.append("name", data.name);
-    formData.append("action", data.action);
+    formData.append("headerText", data.headerText);
+    formData.append("subText", data.subText);
     formData.append("isActive", data.isActive);
+    formData.append("platformTypes", data.platformTypes);
 
     if (typeof data.image === "object") {
       formData.append("image", data.image);
@@ -153,9 +166,10 @@ const HeroBanner = () => {
 
   const setFormValues = (data) => {
     setValue("headerText", data?.headerText);
-    setValue("headerSubText", data?.headerSubText);
+    setValue("subText", data?.subText);
     setValue("isActive", data?.isActive);
     setValue("image", data?.imageUrl);
+    setValue("platformTypes", data.platformTypes);
 
     setFocus("headerText");
   };
@@ -212,7 +226,7 @@ const HeroBanner = () => {
                             className="form-control"
                             id="val-banner-name"
                             name="val-banner-name"
-                            placeholder="Type header text"
+                            placeholder="Type header sub text"
                             {...register("headerText")}
                           />
                           {errors && (
@@ -234,16 +248,47 @@ const HeroBanner = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="url"
+                            type="text"
                             className="form-control"
                             id="val-action-url"
                             name="val-action-url"
-                            placeholder="Enter action URL"
-                            {...register("headerSubText")}
+                            placeholder="Enter header sub text"
+                            {...register("subText")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.headerSubText?.message}
+                              {errors.subText?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-from-currency"
+                        >
+                          Platform Type
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <select
+                            className="form-select"
+                            id="val-from-currency"
+                            name="val-from-currency"
+                            disabled={!!heroBannerId}
+                            {...register("platformTypes")}
+                          >
+                            <option hidden>Please select platform type</option>
+                            {platformTypes?.map(({ name, id }) => (
+                              <option value={id} key={id}>
+                                {name}
+                              </option>
+                            ))}
+                          </select>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.platformTypes?.message}
                             </p>
                           )}
                         </div>
@@ -329,7 +374,7 @@ const HeroBanner = () => {
                       </div>
                     </div>
                     <div className="col-xl-6">
-                      {/* image */}
+                      {/* imageUrl */}
                       <div className="form-group mb-3 row">
                         <label className="col-lg-4 col-form-label">
                           Hero Banner Image
@@ -338,14 +383,14 @@ const HeroBanner = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={"(Width: 662px X Height: 200px)"}
+                            lenghtInfo={"(Width: 1920px X Height: 456px)"}
                             aspectRatioInfo={"350/150"}
                             // widthInfo={"350px"}
                             registerName={"image"}
                           />
-                          {heroBannerSingleData?.imageUrl && (
+                          {heroBannerId && (
                             <a
-                              href={heroBannerSingleData?.imageUrl}
+                              href={heroBannerSingleData?.image}
                               target="_blank"
                               rel="noopener noreferrer"
                             >
@@ -391,4 +436,5 @@ const HeroBanner = () => {
 };
 
 export default HeroBanner;
+
 

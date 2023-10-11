@@ -85,7 +85,7 @@ const CurrenyConversionTable = ({
                       </th>
                       <td>{fromCurrencyName}</td>
                       <td>{toCurrencyName}</td>
-                      <td>{rate}</td>
+                      <td>{rate.toLocaleString("en-IN")}</td>
                       <td>
                         <div className="d-flex gap-1 justify-content-center">
                           <button

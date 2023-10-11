@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Swal from "sweetalert2";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
 import useFlightUpdate from "../../../hooks/useFlightUpdate";
 import TicketActionModal from "./TicketActions/TicketActionModal";
-import { prettyDateTime } from "../../../../utilities/dateFormatter";
 
 const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
   const [actionType, setActionType] = useState("");
@@ -107,7 +107,7 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
         <table className="table table-borderless table-information">
           <tbody className="">
             <tr className="title">
-              {!!currentTicket && <th></th>}
+              {/* {!!currentTicket && <th></th>} */}
               <th>Departure</th>
               <th>Arrival</th>
               <th>Flight Number</th>
@@ -117,11 +117,11 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
             {flights?.map((flight, idx) => {
               return (
                 <tr className="data" key={idx}>
-                  {!!currentTicket && (
+                  {/* {!!currentTicket && (
                     <td>
                       <input type="checkbox" name="" id="" />
                     </td>
-                  )}
+                  )} */}
                   <td>
                     {flight?.originAirportCode} ({flight?.originCity},
                     {flight?.originCountry}) <br /> {flight?.originAirportName}{" "}

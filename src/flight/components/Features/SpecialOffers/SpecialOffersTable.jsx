@@ -1,0 +1,158 @@
+import { useMutation } from "@tanstack/react-query";
+import React, { useState } from "react";
+import { Table } from "react-bootstrap";
+import Swal from "sweetalert2";
+import flightAPI from "../../../helpers/flightAPI";
+import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
+import { deleteConfirmation } from "../../../helpers/swalConfirmations";
+import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
+import TablePagination from "../../Common/TableComponents/TablePagination";
+import Loader from "../../SharedLayouts/Loader";
+
+const SpecialOffersTable = ({
+  data,
+  dataLoading,
+  updateHandler,
+  page,
+  size,
+  refetch,
+}) => {
+  const [specialOffersId, setSpecialOffersId] = useState("");
+
+  // Delete mutation
+  const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
+    () => flightAPI.delete(`/api/SpecialOffers/Delete/${specialOffersId}`),
+    {
+      onSuccess: () => {
+        Swal.fire("Deleted!", "Entry has been deleted.", "success");
+        refetch();
+      },
+      onError: handleOnErrorValidationMessage,
+    },
+  );
+
+  const deleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setSpecialOffersId(id);
+          deleteMutate();
+        }
+      });
+    }
+  };
+
+  return (
+    <>
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: "5%" }}>
+              SL
+            </th>
+            <th scope="col" className="">
+              Name
+            </th>
+            <th scope="col" className="">
+              Description
+            </th>
+            <th scope="col" className="">
+              Platform Type
+            </th>
+            <th scope="col" className="">
+              Image
+            </th>
+            <th scope="col" className="">
+              Web URL
+            </th>
+            <th scope="col" className="">
+              Is Trending
+            </th>
+            <th scope="col" className="text-center" style={{ width: "7%" }}>
+              Action
+            </th>
+          </tr>
+        </thead>
+        {dataLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
+          <tbody>
+            {!data?.data?.length ? (
+              <TableEmptyMessage />
+            ) : (
+              data?.data?.map((item, idx) => {
+                const {
+                  id,
+                  name,
+                  description,
+                  platformType,
+                  webUrl,
+                  imageUrl,
+                  isTrending,
+                } = item;
+
+                return (
+                  <tr key={idx}>
+                    <th className="text-center">
+                      {(page - 1) * size + (idx + 1)}
+                    </th>
+                    <td>{name}</td>
+                    <td>{description}</td>
+                    <td>{platformType}</td>
+                    <td>{webUrl}</td>
+                    <td>
+                      <img src={imageUrl} alt="" />
+                    </td>
+                    <td>
+                      {isTrending ? (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-success me-1"></i> Yes
+                        </div>
+                      ) : (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-danger me-1"></i> No
+                        </div>
+                      )}
+                    </td>
+                    <td>
+                      <div className="d-flex gap-1 justify-content-center">
+                        <button
+                          onClick={() => updateHandler(item)}
+                          className="btn btn-primary shadow btn-xs sharp me-1"
+                        >
+                          <i className="fas fa-pencil-alt"></i>
+                        </button>
+                        {deleteLoading && specialOffersId === id ? (
+                          <Loader deleteLoading />
+                        ) : (
+                          <button
+                            className="btn btn-danger shadow btn-xs sharp"
+                            onClick={() => {
+                              deleteHandler(id);
+                            }}
+                          >
+                            <i className="fa fa-trash"></i>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        )}
+      </Table>
+
+      <TablePagination
+        totalPages={data?.totalPages}
+        totalRecords={data?.totalRecords}
+      />
+    </>
+  );
+};
+
+export default SpecialOffersTable;
+
+

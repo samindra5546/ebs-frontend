@@ -29,6 +29,7 @@ const EmailConfigurations = ({ control = {}, reset = () => {}, isLoading }) => {
                       inputId="val-countryId"
                       classNamePrefix="select"
                       placeholder="Select emails to send mail"
+                      noOptionsMessage={() => "Type to create new"}
                       {...field}
                     />
 
