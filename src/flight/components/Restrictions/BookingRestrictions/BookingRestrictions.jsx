@@ -181,8 +181,8 @@ const BookingRestrictions = () => {
     if (bookingRestrictionForUpdate?.cabinClasses?.length) {
       toggleActiveField("cabinClasses-switch", true);
     }
-    // check cabin class flag
-    if (bookingRestrictionForUpdate?.bookingRestrictionRBDs?.length) {
+    // check rbd class flag
+    if (bookingRestrictionForUpdate?.rbds?.length) {
       toggleActiveField("bookingRestrictionRBDs-switch", true);
     }
     // check airport flag

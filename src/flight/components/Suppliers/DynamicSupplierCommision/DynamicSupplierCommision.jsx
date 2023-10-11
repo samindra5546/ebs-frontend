@@ -1,5 +1,6 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import moment from "moment";
 import React, { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
@@ -12,7 +13,6 @@ import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import DynamicSupplierCommisionInputExtras from "./DynamicMarkupInputExtras";
 import DynamicSupplierCommisionTable from "./DynamicMarkupTable";
-import moment from "moment";
 
 const FLAG_TYPES = ["None", "All", "Only", "AllExcept"];
 const REQUIRED_FLAG_TYPES = ["Only", "AllExcept"];
@@ -215,6 +215,10 @@ const DynamicSupplierCommision = () => {
     if (dynamicSupplierCommissionForUpdate?.cabinClasses?.length) {
       toggleActiveField("cabinClasses-switch", true);
     }
+    // check rbd class flag
+    if (dynamicSupplierCommissionForUpdate?.rbds?.length) {
+      toggleActiveField("bookingRestrictionRBDs-switch", true);
+    }
     // check airport flag
     if (
       dynamicSupplierCommissionForUpdate?.originAirportFlag !== "None" ||
@@ -332,7 +336,7 @@ const DynamicSupplierCommision = () => {
               <div className="form-group mb-3 row">
                 <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                   <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
-                    Dynamic Supplier Commission Name
+                    Commission Name
                     <span className="text-danger">&nbsp;*</span>
                   </label>
                 </div>
