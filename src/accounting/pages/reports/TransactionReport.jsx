@@ -37,7 +37,7 @@ const fields = [
         label: "Unposted Voucher",
       },
       {
-        value: "",
+        value: "both",
         label: "Both",
       },
     ],

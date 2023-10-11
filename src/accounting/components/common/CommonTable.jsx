@@ -1,9 +1,9 @@
-import React, { Fragment } from 'react'
-import { Table } from 'react-bootstrap'
+import React, { Fragment } from "react";
+import { Table } from "react-bootstrap";
 
-import ReactPagination from '../../../flight/components/SharedLayouts/ReactPagination'
-import TableLoaderSkeleton from '../../../flight/components/SharedLayouts/TableLoaderSkeleton'
-import CommonTooltip from './CommonTooltip'
+import ReactPagination from "../../../flight/components/SharedLayouts/ReactPagination";
+import TableLoaderSkeleton from "../../../flight/components/SharedLayouts/TableLoaderSkeleton";
+import CommonTooltip from "./CommonTooltip";
 
 const CommonTable = ({
   headings,
@@ -19,7 +19,10 @@ const CommonTable = ({
 }) => {
   return (
     <Fragment>
-      <Table responsive className="primary-table-bordered table-bordered">
+      <Table
+        responsive
+        className="primary-table-bordered table-bordered table-hover"
+      >
         <thead className="thead-primary">
           <tr>
             <th>SL</th>
@@ -34,7 +37,7 @@ const CommonTable = ({
               </th>
             ))}
             {actionIcons && (
-              <th scope="col" className="text-center" style={{ width: '5%' }}>
+              <th scope="col" className="text-center" style={{ width: "5%" }}>
                 Action
               </th>
             )}
@@ -99,8 +102,8 @@ const CommonTable = ({
               className="form-select"
               value={size}
               onChange={(e) => {
-                setSize(e.target.value)
-                setPage(1)
+                setSize(e.target.value);
+                setPage(1);
               }}
             >
               <option value={10}>10</option>
@@ -117,7 +120,7 @@ const CommonTable = ({
         </div>
       )}
     </Fragment>
-  )
-}
+  );
+};
 
-export default CommonTable
+export default CommonTable;
