@@ -15,7 +15,7 @@
 	"singleQuote": true,
 	"tabWidth": 2,
 	"trailingComma": "none",
-	"useTabs": true,
+	"useTabs": false,
 	"vueIndentScriptAndStyle": false,
 	"react/jsx-max-props-per-line": [2, { "when": "always" }]
 }
