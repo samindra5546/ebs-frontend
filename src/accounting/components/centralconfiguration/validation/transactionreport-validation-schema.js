@@ -16,11 +16,6 @@ const TransactionReportSchema = yup
       .matches(/^[0-9]*$/, "only number allowed")
       .max(12, "Enter exact 12 numbers")
       .min(12, "Enter exact 12 numbers"),
-    transNo: yup
-      .string()
-      .matches(/^[0-9]*$/, "only number allowed")
-      .max(20, "Enter exact 12 numbers")
-      .min(20, "Enter exact 12 numbers"),
   })
   .required();
 

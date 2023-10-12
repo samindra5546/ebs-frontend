@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { Table } from "react-bootstrap";
 import { BsFiletypePdf } from "react-icons/bs";
 import { SiMicrosoftexcel } from "react-icons/si";
@@ -39,52 +39,55 @@ const TrailBalanceReportPreview = () => {
   );
 
   const renderRows = (items, level = 0) => {
-    return items?.map((item) => {
-      return (
-        <React.Fragment key={item.accountNo}>
-          <tr
-            style={{
-              background: `${level === 0 ? "#e1e1e3" : "none"} `,
-            }}
-          >
-            <td
+    return (
+      items?.length > 0 &&
+      items?.map((item) => {
+        return (
+          <React.Fragment key={item.accountNo}>
+            <tr
               style={{
-                paddingLeft: `${level * 10}px`,
-                margin: "8px",
+                background: `${level === 0 ? "#e1e1e3" : "none"} `,
               }}
             >
-              <span
-                className={`p-2 ${
+              <td
+                style={{
+                  paddingLeft: `${level * 10}px`,
+                  margin: "8px",
+                }}
+              >
+                <span
+                  className={`p-2 ${
+                    item?.trailBalanceTrees?.length ? "fw-bold" : ""
+                  }`}
+                >
+                  {item.accountName} ({item.accountNo})
+                </span>
+              </td>
+              <td
+                className={`p-2 text-end ${
                   item?.trailBalanceTrees?.length ? "fw-bold" : ""
                 }`}
               >
-                {item.accountName} ({item.accountNo})
-              </span>
-            </td>
-            <td
-              className={`p-2 text-end ${
-                item?.trailBalanceTrees?.length ? "fw-bold" : ""
-              }`}
-            >
-              {item?.parentAccountBalance > 0
-                ? formatter.format(item.parentAccountBalance)
-                : 0}
-            </td>
-            <td
-              className={`p-2 text-end ${
-                item?.trailBalanceTrees?.length ? "fw-bold" : ""
-              }`}
-            >
-              {item.parentAccountBalance < 0
-                ? formatter.format(Math.abs(item.parentAccountBalance))
-                : 0}
-            </td>
-          </tr>
-          {item.trailBalanceTrees &&
-            renderRows(item.trailBalanceTrees, level + 1)}
-        </React.Fragment>
-      );
-    });
+                {item?.parentAccountBalance > 0
+                  ? formatter.format(item.parentAccountBalance)
+                  : 0}
+              </td>
+              <td
+                className={`p-2 text-end ${
+                  item?.trailBalanceTrees?.length ? "fw-bold" : ""
+                }`}
+              >
+                {item.parentAccountBalance < 0
+                  ? formatter.format(Math.abs(item.parentAccountBalance))
+                  : 0}
+              </td>
+            </tr>
+            {item.trailBalanceTrees &&
+              renderRows(item.trailBalanceTrees, level + 1)}
+          </React.Fragment>
+        );
+      })
+    );
   };
 
   const handleExportExcel = () => {
@@ -109,6 +112,26 @@ const TrailBalanceReportPreview = () => {
       transformProperties,
     );
   };
+
+  const filteredBySubGlList = useMemo(
+    () =>
+      data?.data?.chartofAccountTree?.reduce((acc, curr) => {
+        if (curr.isParent === "C") {
+          acc.push(curr);
+        }
+
+        if (curr.trailBalanceTrees && curr.trailBalanceTrees.length) {
+          const childArray = curr.trailBalanceTrees.filter(
+            (child) => child.isParent === "C",
+          );
+          acc.push(...childArray);
+        }
+
+        return acc;
+      }, []),
+    [data?.data?.chartofAccountTree],
+  );
+
   return (
     <div className="p-5 bg-white rounded ">
       <div className="d-flex justify-content-end gap-2 mb-2 me-3">
@@ -161,7 +184,12 @@ const TrailBalanceReportPreview = () => {
             </tr>
           </thead>
           <tbody>
-            {renderRows(data?.data?.chartofAccountTree)}
+            {renderRows(
+              queryParams?.accType === "c"
+                ? filteredBySubGlList
+                : data?.data?.chartofAccountTree,
+              queryParams?.accType === "c" ? 1 : 0,
+            )}
             {data?.data?.chartofAccountTree &&
               !data?.data?.chartofAccountTree.length && (
                 <tr className="text-center text-danger">
