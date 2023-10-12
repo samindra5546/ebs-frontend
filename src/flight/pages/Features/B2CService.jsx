@@ -23,7 +23,7 @@ const B2CService = () => {
 
   const {
     isLoading: allB2CServiceLoading,
-    refetch: allB2CServiceRefetch,
+    refetch,
     data: allB2CService = {},
   } = useQuery(
     [
@@ -101,71 +101,40 @@ const B2CService = () => {
         .mixed()
         .oneOf(platformTypeData ?? [], "Choose a platform type")
         .required(),
-
-      iconImage: yup
-        .mixed()
-        .test("fileSize", "Maximum file size 3MB", (value, context) => {
-          if (context.parent.id) {
-            if (!value) {
-              return true;
-            }
-          }
-          return value?.size <= 3000000;
-        })
-        .test(
-          "fileDimension",
-          "Icon should be width 622px and height 200px",
-          async (value, context) => {
-            if (context.parent.id) {
-              if (!value) {
-                return true;
-              }
-            }
-            return await imageDimensionChecker(622, 200, value);
-          },
-        )
-        .test("isAdd", "Icon is required", async (value, context) => {
-          if (!context.parent.id) {
-            if (!value) {
-              return false;
-            }
-          }
-          return true;
-        }),
-      backgroundImage: yup
-        .mixed()
-        .test("fileSize", "Maximum file size 3MB", (value, context) => {
-          if (context.parent.id) {
-            if (!value) {
-              return true;
-            }
-          }
-          return value?.size <= 3000000;
-        })
-        .test(
-          "fileDimension",
-          "Background image should be width 622px and height 200px",
-          async (value, context) => {
-            if (context.parent.id) {
-              if (!value) {
-                return true;
-              }
-            }
-            return await imageDimensionChecker(622, 200, value);
-          },
-        )
-        .test(
-          "isAdd",
-          "Background image is required",
-          async (value, context) => {
-            if (!context.parent.id) {
-              if (!value) {
-                return false;
-              }
-            }
-            return true;
-          },
-        ),
+      iconImage: yup.lazy((value) => {
+        if (typeof value === "object") {
+          return yup
+            .mixed()
+            .test("fileSize", "Maximum file size 3MB", (value) => {
+              return value?.size <= 3000000;
+            })
+            .test(
+              "fileDimension",
+              "Logo should be width 622px and height 200px",
+              async (value) => await imageDimensionChecker(622, 200, value),
+            )
+            .required("Icon is required");
+        } else {
+          return yup.string().notRequired();
+        }
+      }),
+      backgroundImage: yup.lazy((value) => {
+        if (typeof value === "object") {
+          return yup
+            .mixed()
+            .test("fileSize", "Maximum file size 3MB", (value) => {
+              return value?.size <= 3000000;
+            })
+            .test(
+              "fileDimension",
+              "Logo should be width 622px and height 200px",
+              async (value) => await imageDimensionChecker(622, 200, value),
+            )
+            .required("Background image is required");
+        } else {
+          return yup.string().notRequired();
+        }
+      }),
     })
     .required();
 
@@ -175,7 +144,7 @@ const B2CService = () => {
       endpoint: "/api/B2CService/Add",
       isMultiPart: true,
       onSuccess: () => {
-        allB2CServiceRefetch();
+        refetch();
         reset();
       },
     });
@@ -184,8 +153,9 @@ const B2CService = () => {
   const { mutate: b2cServiceUpdateMutate, isLoading: b2cServiceUpdateLoading } =
     useFlightUpdate({
       endpoint: "/api/B2CService/Update",
+      isMultiPart: true,
       onSuccess: () => {
-        allB2CServiceRefetch();
+        refetch();
         reset();
         setB2cServiceId("");
       },
@@ -206,22 +176,33 @@ const B2CService = () => {
     resolver: yupResolver(b2c_service_schema),
   });
 
+  // on submit
   const onSubmit = (data) => {
-    if (b2cServiceId) {
-      b2cServiceUpdateMutate(data);
-    } else {
-      b2cServiceAddMutate(data);
-    }
+    setValue(
+      "iconImage",
+      typeof data.iconImage === "object" ? data.iconImage : null,
+    );
+    setValue(
+      "backgroundImage",
+      typeof data.backgroundImage === "object" ? data.backgroundImage : null,
+    );
+
+    const mutateFunction = b2cServiceId
+      ? b2cServiceUpdateMutate
+      : b2cServiceAddMutate;
+    mutateFunction(data);
   };
+
   // update handler
   const b2cServiceHandler = (data) => {
     setB2cServiceId(data?.id);
     clearErrors();
-    setValue("id", data.id); //for update yup validation
     setValue("name", data.name);
     setValue("code", `${data.code}`);
     setValue("platformType", `${data.platformType}`);
     setValue("isFeatured", data.isFeatured);
+    setValue("backgroundImage", `${data.backgroundUrl}`);
+    setValue("iconImage", `${data.iconUrl}`);
     setFocus("name");
     window.scrollTo({
       behavior: "smooth",
@@ -320,15 +301,6 @@ const B2CService = () => {
                             aspectRatioInfo={1}
                             registerName={"iconImage"}
                           />
-                          {b2cServiceSingleData?.iconUrl && b2cServiceCode && (
-                            <a
-                              href={b2cServiceSingleData?.iconUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              Click to view
-                            </a>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -403,16 +375,6 @@ const B2CService = () => {
                             aspectRatioInfo={1}
                             registerName={"backgroundImage"}
                           />
-                          {b2cServiceSingleData?.backgroundUrl &&
-                            b2cServiceCode && (
-                              <a
-                                href={b2cServiceSingleData?.backgroundUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                              >
-                                Click to view
-                              </a>
-                            )}
                         </div>
                       </div>
                     </div>
@@ -482,7 +444,7 @@ const B2CService = () => {
                 size={size}
                 setSize={setSize}
                 setId={setB2cServiceId}
-                refetch={allB2CServiceRefetch}
+                refetch={refetch}
               />
             </div>
           </div>
