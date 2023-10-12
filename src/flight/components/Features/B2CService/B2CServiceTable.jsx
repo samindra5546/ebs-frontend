@@ -22,25 +22,46 @@ const B2CServiceTable = ({ data, setId, dataLoading, refetch, page, size }) => {
       bodyClasses: " sticky-col-left",
     },
     {
-      headerName: "Icon Url",
+      field: "serviceName",
+      headerName: "Service Name",
+    },
+    {
+      field: "platformType",
+      headerName: "Platform Type",
+    },
+    {
+      headerName: "Icon",
       field: "iconUrl",
       renderCell: ({ value }) =>
         value ? (
-          <a href={value} target="_blank" rel="noopener noreferrer">
-            Click to view
-          </a>
+          <div className="">
+            <img
+              src={value ?? "https://via.placeholder.com/150x40"}
+              alt=""
+              className="rounded d-block"
+              width={"100px"}
+              height={"40px"}
+            />
+          </div>
         ) : (
           <span>Not Available</span>
         ),
     },
+
     {
-      headerName: "Background Url",
+      headerName: "Background Image",
       field: "backgroundUrl",
       renderCell: ({ value }) =>
         value ? (
-          <a href={value} target="_blank" rel="noopener noreferrer">
-            Click to view
-          </a>
+          <div className="">
+            <img
+              src={value ?? "https://via.placeholder.com/150x40"}
+              alt=""
+              className="rounded d-block"
+              width={"100px"}
+              height={"40px"}
+            />
+          </div>
         ) : (
           <span>Not Available</span>
         ),
@@ -49,8 +70,8 @@ const B2CServiceTable = ({ data, setId, dataLoading, refetch, page, size }) => {
     {
       field: "isFeatured",
       headerName: "Featured",
-      headerClasses: "text-center sticky-col-right",
-      bodyClasses: "text-center sticky-col-right",
+      headerClasses: "text-center ",
+      bodyClasses: "text-center ",
       renderCell: ({ value }) =>
         value ? (
           <div className="d-flex align-items-center">

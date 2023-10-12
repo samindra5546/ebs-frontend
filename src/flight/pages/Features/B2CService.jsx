@@ -197,6 +197,7 @@ const B2CService = () => {
   const b2cServiceHandler = (data) => {
     setB2cServiceId(data?.id);
     clearErrors();
+    setValue("id", data.id);
     setValue("name", data.name);
     setValue("code", `${data.code}`);
     setValue("platformType", `${data.platformType}`);
