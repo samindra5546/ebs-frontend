@@ -1,28 +1,57 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import React from "react";
+import React, { useState } from "react";
 import { Button, Col, Row } from "react-bootstrap";
 import { useForm } from "react-hook-form";
+import { BiSearch } from "react-icons/bi";
+import { dateFormatter } from "../../../utilities/dateFormatter";
+import { API } from "../../api/endpoints";
 import LedgerReportSchema from "../centralconfiguration/validation/ledgerreport-validation-schema";
 import CommonInputFields from "../common/CommonInputFields";
+import SearchModal from "../common/SearchModal";
 
 const CreateLedgerReport = ({ fields }) => {
+  const [showModal, setShowModal] = useState(false);
+  const handleCloseModal = () => {
+    setShowModal(false);
+  };
+
+  const getItemFromParentGlTable = (obj) => {
+    if (!obj) return;
+    setValue("AccountNumber", obj?.accountNo);
+    setValue("GLName", obj?.accName);
+  };
   const {
-    register,
     handleSubmit,
     setValue,
-    setFocus,
     reset,
-    clearErrors,
+    watch,
     control,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(LedgerReportSchema),
+    defaultValues: {
+      DateFilter: "vd",
+      GLType: "p",
+      fromDate: new Date(),
+      toDate: new Date(),
+    },
   });
 
-  console.log(errors, "errors");
-  const _handleSubmit = (data) => {
-    console.log(data, "datas");
+  const getSelectedValueParentGlName = (obj) => {
+    if (!obj) return;
+    setValue("GLName", obj?.accName);
   };
+
+  const GLType = watch("GLType");
+  const _handleSubmit = (data) => {
+    const searchParams = new URLSearchParams({
+      ...data,
+      fromDate: dateFormatter(data?.fromDate),
+      toDate: dateFormatter(data?.toDate),
+    });
+    window.open(`/ledger-report-preview?${searchParams.toString()}`, "_blank");
+  };
+
   return (
     <div>
       <div className="card-body">
@@ -51,14 +80,39 @@ const CreateLedgerReport = ({ fields }) => {
                       <div className="row">
                         {item?.options?.map((field) => (
                           <div key={index} className="col-md-6">
-                            <CommonInputFields
-                              label={field?.label}
-                              errors={errors}
-                              type={field?.type}
-                              name={field?.name}
-                              control={control}
-                              {...field}
-                            />
+                            <div className="position-relative">
+                              <CommonInputFields
+                                label={field?.label}
+                                errors={errors}
+                                type={field?.type}
+                                name={field?.name}
+                                control={control}
+                                {...field}
+                                {...(field?.name === "AccountNumber" && {
+                                  getSelectedValue:
+                                    getSelectedValueParentGlName,
+                                  asyncOptionsUrl:
+                                    GLType === "p"
+                                      ? `${API.ChartOfParentAccountGetByGLCodeAndTypeId}?glCode=`
+                                      : `${API.GlCode}?glCode=`,
+                                })}
+                              />
+
+                              {field?.name === "AccountNumber" && (
+                                <Button
+                                  className="position-absolute top-0 p-2"
+                                  variant="outline-primary"
+                                  style={{ right: 0 }}
+                                >
+                                  <BiSearch
+                                    size={25}
+                                    onClick={() => {
+                                      setShowModal(true);
+                                    }}
+                                  />
+                                </Button>
+                              )}
+                            </div>
                           </div>
                         ))}
                       </div>
@@ -109,6 +163,14 @@ const CreateLedgerReport = ({ fields }) => {
               </button>
             </div>
           </form>
+
+          <SearchModal
+            show={showModal}
+            onClose={handleCloseModal}
+            size={"lg"}
+            criteria={GLType}
+            getItemFromParentGlTable={getItemFromParentGlTable}
+          />
         </div>
       </div>
     </div>
