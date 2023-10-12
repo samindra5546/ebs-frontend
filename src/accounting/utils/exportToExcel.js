@@ -1,6 +1,6 @@
 import * as XLSX from "xlsx";
 
-const flattenNestedData = (data, transformProperties) => {
+const flattenNestedData = (data, transformProperties, disableSequence) => {
   const flattenedData = [];
 
   const flatten = (node, parentAccNo = "") => {
@@ -9,9 +9,9 @@ const flattenNestedData = (data, transformProperties) => {
     const accNo = parentAccNo
       ? `${parentAccNo}>${node.accountNo}`
       : node.accountNo;
-
+    const sequence = disableSequence ? {} : { "Account Sequence": accNo };
     const flattenedObject = {
-      "Account Sequence": accNo,
+      ...sequence,
       ...transformProperties(rest),
     };
 
@@ -47,13 +47,14 @@ export const exportToExcel = (
   filename,
   setIsLoadingCallback,
   transformProperties,
+  disableSequence = false,
 ) => {
   setIsLoadingCallback(true); // Set loading to true
 
   setTimeout(() => {
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.json_to_sheet(
-      flattenNestedData(data, transformProperties),
+      flattenNestedData(data, transformProperties, disableSequence),
     );
 
     // Add the worksheet to the workbook
