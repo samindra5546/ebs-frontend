@@ -140,23 +140,24 @@ const LedgerReportPreview = () => {
               <td className="p-2  text-start">
                 Branch Code: {data?.data[0]?.branchCode}
               </td>
-              <td className="p-2  text-center">
-                Branch Name: {data?.data[0]?.branchName}
+              <td className="p-2  text-center ml-2">
+                Account No: {data?.data[0]?.accountNo}{" "}
               </td>
               <td className="p-2  text-end">
-                Account No: {data?.data[0]?.accountNo}{" "}
+                {" "}
+                Previous Amount:{" "}
+                {data?.data[0]?.previousAmount
+                  ? Math.abs(data?.data[0]?.previousAmount)
+                  : 0}
               </td>
             </tr>
 
             <tr className=" ">
               <td className="p-2  text-start">
-                Account Name: {data?.data[0]?.accName}{" "}
+                Branch Name: {data?.data[0]?.branchName}
               </td>
               <td className="p-2  text-center">
-                Previous Amount:{" "}
-                {data?.data[0]?.previousAmount
-                  ? Math.abs(data?.data[0]?.previousAmount)
-                  : 0}
+                Account Name: {data?.data[0]?.accName}
               </td>
               <td className="p-2 text-end ">
                 Date Range: {queryParams?.fromDate}-{queryParams?.toDate}
