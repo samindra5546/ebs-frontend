@@ -105,7 +105,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
 
   // Get fetch dropdown for Financial Year.....
   const { data: fiscaldata, isLoading: fiscalLoading } = useGET(
-    API.fiscaldropdownyear,
+    API.fiscaldropdownyear + "?isActive=true",
   );
 
   // For Initial FIscalYear Id Set ...

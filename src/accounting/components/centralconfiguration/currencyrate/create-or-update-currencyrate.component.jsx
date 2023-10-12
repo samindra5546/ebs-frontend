@@ -84,7 +84,7 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
                     >
                       {data?.data?.map((item, index) => (
                         <option key={index} value={item.id}>
-                          {item?.name}
+                          {item?.code}
                         </option>
                       ))}
                     </select>
