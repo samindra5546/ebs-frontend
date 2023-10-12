@@ -136,7 +136,7 @@ const PaymentMethodCardInformation = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Payment Bank information"
+        activeMenu="Payment Card information"
         motherMenu="Configuration"
       />
 
@@ -147,7 +147,7 @@ const PaymentMethodCardInformation = () => {
             <div className="card-header">
               <h4 className="card-title">
                 {paymentMethodCardInfoUpdate?.id ? "Update" : "Create"} Payment
-                Bank info
+                Card info
               </h4>
             </div>
             <div className="card-body">
@@ -367,7 +367,7 @@ const PaymentMethodCardInformation = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title col-lg-8">
-                Payment Bank Information list
+                Payment Card Information list
               </h4>
               <TableSearchBar />
             </div>
