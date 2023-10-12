@@ -135,7 +135,7 @@ const MailSetup = () => {
         body: editorData,
       });
     }
-    console.log(data);
+   
   };
 
   const setFormData = (data) => {
