@@ -13,7 +13,7 @@ export const sizeOfFile = (bytes) => {
 };
 
 export const imageDimensionChecker = async (w = 0, h = 0, image = "") => {
-  if (image) {
+  if (image instanceof Blob || image instanceof File) {
     let img = new Image();
     img.src = URL.createObjectURL(image);
     await img.decode();

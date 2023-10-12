@@ -151,14 +151,8 @@ const SpecialCoupon = () => {
   const onSubmit = (data) => {
     if (specialCouponId) {
       couponUpdateMutate({
+        ...data,
         id: specialCouponId,
-        code: data.code,
-        discountType: data.discountType,
-        discountValue: data.discountValue,
-        validFrom: data.validFrom,
-        validTo: data.validTo,
-        maximumUseLimit: data.maximumUseLimit,
-        isAllowWithCoupon: data.isAllowWithCoupon,
       });
     } else {
       couponAddMutate(data);
@@ -249,7 +243,9 @@ const SpecialCoupon = () => {
                             defaultValue={""}
                             {...register("discountType")}
                           >
-                            <option value={""}>Select Discount Type</option>
+                            <option value={""} hidden>
+                              Select Discount Type
+                            </option>
 
                             {type?.map(({ id, name }) => (
                               <option key={id} value={id}>
@@ -358,12 +354,13 @@ const SpecialCoupon = () => {
                             control={control}
                             min={
                               !singleSpecialCoupon?.id
-                                ? getCurrentDateTime
+                                ? getCurrentDateTime()
                                 : singleSpecialCoupon?.validFrom
                             }
                           />
                         </div>
                       </div>
+                      {/* Valid to date input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"

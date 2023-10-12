@@ -433,7 +433,7 @@ const Coupon = () => {
                             control={control}
                             min={
                               !couponForUpdate?.id
-                                ? getCurrentDateTime
+                                ? getCurrentDateTime()
                                 : couponForUpdate?.validFrom
                             }
                           />
@@ -470,7 +470,7 @@ const Coupon = () => {
                             id="val-activationStart"
                             name={"activationStart"}
                             control={control}
-                            min={watch("validFrom")}
+                            min={getCurrentDateTime()}
                             max={watch("validTo")}
                           />
                         </div>

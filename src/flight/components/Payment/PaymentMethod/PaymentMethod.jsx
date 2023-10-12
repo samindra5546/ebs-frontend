@@ -340,15 +340,6 @@ const PaymentMethod = () => {
                             aspectRatioInfo={1}
                             registerName={"logo"}
                           />
-                          {singlePaymentMethod?.logoUrl && paymentMethodId && (
-                            <a
-                              href={singlePaymentMethod?.logoUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              Click to view
-                            </a>
-                          )}
                         </div>
                       </div>
                     </div>
