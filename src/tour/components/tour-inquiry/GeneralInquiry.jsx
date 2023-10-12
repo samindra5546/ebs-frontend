@@ -12,8 +12,8 @@ export const GeneralInquiry = () => {
 		isLoading: allGenericInquiriesLoading,
 		refetch: refetch
 	} = useTourQuery(
-		'general_inquiries_list',
-		[`http://localhost:8089/api/v1/tourInquiries?page=${page}&size=${size}`],
+		'tour_inquiries',
+		`/tourInquiries?page=${page}&size=${size}`,
 
 		{
 			onSuccess: ({ data = {} }) => {
