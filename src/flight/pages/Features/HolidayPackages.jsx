@@ -306,7 +306,7 @@ const HolidayPackages = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-description-name"
+                          htmlFor="val-description"
                         >
                           Description
                           <span className="text-danger ps-1">*</span>
@@ -356,11 +356,14 @@ const HolidayPackages = () => {
                       </div>
                       {/* image */}
                       <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-image"
+                        >
                           Image
                           <span className="text-danger">&nbsp;*</span>
                         </label>
-                        <div className="col-lg-7">
+                        <div className="col-lg-7" id="val-image">
                           <ImageDropzone
                             control={control}
                             lenghtInfo={"(Width: 24px X Height: 24px)"}

@@ -196,7 +196,7 @@ const Services = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-modulename"
+                          htmlFor="val-moduleId"
                         >
                           Module Name
                           <span className="text-danger">&nbsp;*</span>
@@ -204,8 +204,8 @@ const Services = () => {
                         <div className="col-lg-6">
                           <select
                             className="form-select"
-                            id="val-skill"
-                            name="val-skill"
+                            id="val-moduleId"
+                            name="val-moduleId"
                             defaultValue={singleService?.moduleId}
                             {...register("moduleId")}
                           >

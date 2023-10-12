@@ -178,7 +178,7 @@ const Company = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-organization-name"
+                          htmlFor="val-organizationId"
                         >
                           Organization Name
                           <span className="text-danger">&nbsp;*</span>
@@ -186,8 +186,8 @@ const Company = () => {
                         <div className="col-lg-6">
                           <select
                             className="form-select"
-                            id="val-skill"
-                            name="val-skill"
+                            id="val-organizationId"
+                            name="val-organizationId"
                             defaultValue={singleCompany.organizationId}
                             {...register("organizationId")}
                           >
