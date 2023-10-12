@@ -141,4 +141,7 @@ export const API = {
   GetIncomeStatementReport: `${ApiPrefix}/Report/IncomeStatement`,
   GetBalanceSheetReport: `${ApiPrefix}/Report/BalanceSheet`,
   GetTransactionReport: `${ApiPrefix}/Report/Transaction`,
+
+  // ledger report
+  GetLedgerReports: `${ApiPrefix}/Report/Ledger`,
 };

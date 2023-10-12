@@ -28,6 +28,8 @@ const CreateTrailbalanceReport = ({ fields }) => {
       isIgnorClosingYear: false,
       BranchId: userData?.branchId,
       BranchName: userData?.branchName,
+      fromDate: new Date(),
+      toDate: new Date(),
     },
   });
 

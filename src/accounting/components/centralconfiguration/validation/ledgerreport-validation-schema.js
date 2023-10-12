@@ -1,10 +1,16 @@
 import * as yup from "yup";
 const LedgerReportSchema = yup
   .object({
-    GlCode: yup.string().trim().required(" GlCode is required"),
-    FromAccount: yup.string().trim().required("From-Account is required"),
-    ToAccount: yup.string().trim().required("To-Account is required"),
-    From: yup.date().required("Date is Required"),
+    fromDate: yup
+      .date()
+      .required("Form Date is Required")
+      .nullable()
+      .default(undefined),
+    toDate: yup
+      .date()
+      .required("To Date is Required")
+      .nullable()
+      .default(undefined),
   })
   .required();
 

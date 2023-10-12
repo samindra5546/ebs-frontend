@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { Table } from "react-bootstrap";
 import { BsFiletypePdf } from "react-icons/bs";
 import { SiMicrosoftexcel } from "react-icons/si";
@@ -41,53 +41,86 @@ const FinancialReportPreview = () => {
   );
 
   const renderRows = (items, level = 0) => {
-    return items?.map((item) => {
-      return (
-        <React.Fragment key={item.accountNo}>
-          <tr
-            style={{
-              background: `${level === 0 ? "#e1e1e3" : "none"} `,
-            }}
-          >
-            <td
+    return (
+      items?.length > 0 &&
+      items?.map((item) => {
+        return (
+          <React.Fragment key={item.accountNo}>
+            <tr
               style={{
-                paddingLeft: `${level * 10}px`,
-                margin: "8px",
+                background: `${level === 0 ? "#e1e1e3" : "none"} `,
               }}
             >
-              <span
-                className={`p-2 ${
+              <td
+                style={{
+                  paddingLeft: `${level * 10}px`,
+                  margin: "8px",
+                }}
+              >
+                <span
+                  className={`p-2 ${
+                    item?.trailBalanceTrees?.length ? "fw-bold" : ""
+                  }`}
+                >
+                  {item.accountName} ({item.accountNo})
+                </span>
+              </td>
+              <td
+                className={`p-2 text-end ${
                   item?.trailBalanceTrees?.length ? "fw-bold" : ""
                 }`}
               >
-                {item.accountName} ({item.accountNo})
-              </span>
-            </td>
-            <td
-              className={`p-2 text-end ${
-                item?.trailBalanceTrees?.length ? "fw-bold" : ""
-              }`}
-            >
-              {item?.parentAccountBalance > 0
-                ? formatter.format(item.parentAccountBalance)
-                : 0}
-            </td>
-            <td
-              className={`p-2 text-end ${
-                item?.trailBalanceTrees?.length ? "fw-bold" : ""
-              }`}
-            >
-              {item.parentAccountBalance < 0
-                ? formatter.format(Math.abs(item.parentAccountBalance))
-                : 0}
-            </td>
-          </tr>
-          {item.trailBalanceTrees &&
-            renderRows(item.trailBalanceTrees, level + 1)}
-        </React.Fragment>
-      );
-    });
+                {item?.parentAccountBalance > 0
+                  ? formatter.format(item.parentAccountBalance)
+                  : 0}
+              </td>
+              <td
+                className={`p-2 text-end ${
+                  item?.trailBalanceTrees?.length ? "fw-bold" : ""
+                }`}
+              >
+                {item.parentAccountBalance < 0
+                  ? formatter.format(Math.abs(item.parentAccountBalance))
+                  : 0}
+              </td>
+            </tr>
+            {item.trailBalanceTrees &&
+              renderRows(item.trailBalanceTrees, level + 1)}
+          </React.Fragment>
+        );
+      })
+    );
   };
+
+  // const filteredByParentGlList = useMemo(
+  //   () =>
+  //     data?.data?.chartofAccountTree?.filter(
+  //       (item) =>
+  //         item.isParent !== "C" &&
+  //         (!item.trailBalanceTrees ||
+  //           item.trailBalanceTrees.length === 0 ||
+  //           item.trailBalanceTrees.every(
+  //             (subItem) => subItem.isParent !== "C",
+  //           )),
+  //     ),
+  //   [data?.data?.chartofAccountTree],
+  // );
+  const filteredByParentGlList = useCallback((arr) => {
+    return (
+      arr?.length > 0 &&
+      arr?.filter((item) => {
+        if (item.isParent !== "C") {
+          if (item.trailBalanceTrees && item.trailBalanceTrees.length > 0) {
+            item.trailBalanceTrees = filteredByParentGlList(
+              item.trailBalanceTrees,
+            );
+          }
+          return true;
+        }
+        return false;
+      })
+    );
+  }, []);
 
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
@@ -159,7 +192,7 @@ const FinancialReportPreview = () => {
             </tr>
           </thead>
           <tbody>
-            {renderRows(data?.data?.chartofAccountTree)}
+            {renderRows(filteredByParentGlList(data?.data?.chartofAccountTree))}
             {data?.data?.chartofAccountTree &&
               !data?.data?.chartofAccountTree.length && (
                 <tr className="text-center text-danger">
