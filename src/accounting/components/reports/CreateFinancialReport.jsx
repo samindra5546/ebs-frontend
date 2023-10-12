@@ -5,8 +5,9 @@ import { useForm } from "react-hook-form";
 import { dateFormatter } from "../../../utilities/dateFormatter";
 import FinancialReportValidationSchema from "../centralconfiguration/validation/financialReportValidationSchema";
 import CommonInputFields from "../common/CommonInputFields";
-
+import { useUserContext } from "../../../context/UserProvider";
 const CreateFinancialReport = ({ fields }) => {
+    const { userData } = useUserContext();
   const {
     register,
     handleSubmit,
@@ -22,6 +23,8 @@ const CreateFinancialReport = ({ fields }) => {
       reportType: "BS",
       isIgnoreZero: true,
       isIgnorClosingYear: false,
+      BranchId: userData?.branchId,
+      BranchName: userData?.branchName,
     },
   });
 
