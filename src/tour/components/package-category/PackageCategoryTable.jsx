@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import Swal from "sweetalert2";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
-import mutationToaster from "../../../utils/mutationToaster";
 import Loader from "../../../admin/Components/SharedLayouts/Loader";
 import { Table } from "react-bootstrap";
 import tourBackEnd from "../../tour-api/tourAxiosInstance";
@@ -27,7 +26,7 @@ const PackageCategoryTable = ({
   // Delete mutation
   const { mutate: packageCategoryDeleteMutate, isLoading: packageCategoryDeleteLoading } =
     useMutation(
-      () => tourBackEnd.delete(`http://localhost:8089/api/v1/packageCategories/${packageCategoryId}`),
+      () => tourBackEnd.delete(`/packageCategories/${packageCategoryId}`),
       {
         enabled: !!packageCategoryId,
         onSuccess: (response) => {
