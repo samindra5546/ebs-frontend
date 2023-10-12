@@ -26,6 +26,8 @@ const CreateTransactionReport = ({ fields }) => {
       postingStatus: "both",
       postingType: "",
       dateFilter: "vd",
+      fromDate: new Date(),
+      toDate: new Date(),
     },
   });
 

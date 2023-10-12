@@ -22,6 +22,8 @@ const CreateFinancialReport = ({ fields }) => {
       reportType: "BS",
       isIgnoreZero: true,
       isIgnorClosingYear: false,
+      fromDate: new Date(),
+      toDate: new Date(),
     },
   });
 

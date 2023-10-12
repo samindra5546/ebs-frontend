@@ -24,6 +24,8 @@ const CreateTrailbalanceReport = ({ fields }) => {
       reportType: "summary",
       isIgnoreZero: true,
       isIgnorClosingYear: false,
+      fromDate: new Date(),
+      toDate: new Date(),
     },
   });
 

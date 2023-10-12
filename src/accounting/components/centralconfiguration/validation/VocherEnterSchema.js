@@ -12,7 +12,11 @@ const VoucherEnterSchema = yup
   .object({
     // transNo: yup.string().required('This field is required'),
     transDate: yup.date(),
-    clearingDate: yup.date().required("This field is required"),
+    clearingDate: yup
+      .date()
+      .required("This field is required")
+      .nullable()
+      .default(undefined),
     transactionDetailsGlobals: yup.array().of(transactionSchema),
     genParticular: yup.string().required("This field is required"),
   })
