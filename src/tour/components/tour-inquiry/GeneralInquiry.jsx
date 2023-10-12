@@ -1,9 +1,9 @@
 import React, { Fragment } from 'react'
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar'
-import { useQuery } from '@tanstack/react-query'
 import useUrlPagination from '../../../hooks/useUrlPagination'
 import { GeneralInquiryTable } from './GeneralInquiryTable'
+import { useTourQuery } from '../../tour-api/tourQueryClient'
 
 export const GeneralInquiry = () => {
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination()
@@ -11,7 +11,8 @@ export const GeneralInquiry = () => {
 		data: genericInquiries,
 		isLoading: allGenericInquiriesLoading,
 		refetch: refetch
-	} = useQuery(
+	} = useTourQuery(
+		'general_inquiries_list',
 		[`http://localhost:8089/api/v1/tourInquiries?page=${page}&size=${size}`],
 
 		{
