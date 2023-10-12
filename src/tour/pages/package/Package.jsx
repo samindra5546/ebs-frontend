@@ -36,10 +36,12 @@ const Package = () => {
               <span
                 key={index}
                 style={{
+                  width: '20px',
+                  aspectRatio: 1,
                   backgroundColor: COLOR_CODE,
                   color: 'white',
                   borderRadius: '50%',
-                  padding: '4px 12px',
+                  padding: '8px 14px',
                 }}
               >
                 {item.id}
@@ -61,10 +63,12 @@ const Package = () => {
             <div key={index}>
               <span
                 style={{
+                  width: '20px',
+                  aspectRatio: 1,
                   backgroundColor: 'gray',
                   color: 'white',
                   borderRadius: '50%',
-                  padding: '5px 10px',
+                  padding: '8px 14px',
                   cursor: 'pointer',
                 }}
                 onClick={(e) => setStep(item.id)}
@@ -106,7 +110,7 @@ const Package = () => {
     case 1:
       jsxStep = (
         <div>
-          <StepOne nextStep={nextStep} formData={formData.stepOne} setFormData={setFormData} />
+          <StepOne nextStep={nextStep} formData={formData} setFormData={setFormData} />
         </div>
       );
 

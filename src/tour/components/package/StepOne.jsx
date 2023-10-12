@@ -7,8 +7,10 @@ import PackageImageTable from './PackageImageTable';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { useDropzone } from 'react-dropzone';
 import PackageTourImageDropzone from './PackageTourImageDropzone';
+import { useQueries } from '@tanstack/react-query';
 
 const StepOne = ({ nextStep, formData, setFormData }) => {
+  const { stepOne: stepOneFormData } = formData;
   //package create schema
   const packageStepOneSchema = yup
     .object({
@@ -57,12 +59,12 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
   } = useForm({
     mode: 'all',
     resolver: yupResolver(packageStepOneSchema),
-    defaultValues: formData,
+    defaultValues: stepOneFormData,
   });
 
-  const [countryId, setCountryId] = useState(null);
-
-  console.log('eRRR', errors);
+  const handleGetValues = (value) => {
+    console.log({ value });
+  };
 
   const {
     isSuccess: isSuccessTourDirectionList,
@@ -73,23 +75,25 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
   } = useTourQuery('tour_direction_list', `/tourPackages/tourDirections`);
 
   const {
-    isSuccess: isSuccessCityList,
-    isLoading: isLoadingCityList,
-    isError: isErrorCityList,
-    error: errorCityList,
-    refetch: refetchCityList,
-    data: dataCityList,
-  } = useTourQuery('city_list', `/tourCities/${countryId ?? 1}`, {
-    enabled: false,
-  });
-
-  const {
     isSuccess: isSuccessCountryList,
     isLoading: isLoadingCountryList,
     isError: isErrorCountryList,
     error: errorCountryList,
     data: dataCountryList,
   } = useTourQuery('country_list', `/tourCountries`);
+
+  const countryId = dataCountryList?.find((country) => country.id === getValues('countryId'));
+
+  const {
+    isSuccess: isSuccessCityList,
+    isLoading: isLoadingCityList,
+    isError: isErrorCityList,
+    error: errorCityList,
+    refetch: refetchCityList,
+    data: dataCityList,
+  } = useTourQuery(['city_list', countryId], `/tourCities/${countryId}`, {
+    enabled: !!countryId,
+  });
 
   const {
     isSuccess: isSuccessPackageCategoryList,
@@ -164,20 +168,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     data: dataLocationList,
   } = useTourQuery('location_list', `/locations?pageNumber=1&pageSize=500`);
 
-  console.log(watch('countryId'));
-
   const onSubmit = (data) => {
-    console.log({ data });
     setFormData((prev) => ({ ...prev, stepOne: data }));
 
-    console.log('st-------------1', formData);
     nextStep();
   };
-
-  const onDrop = useCallback((acceptedFiles) => {
-    // Do something with the files
-  }, []);
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop });
 
   return (
     <div>
@@ -285,15 +280,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                     <span className="text-danger ps-1"></span>
                   </label>
                   <div className="col-lg-12">
-                    <select
-                      {...register('countryId')}
-                      className="form-select"
-                      onChange={(e) => {
-                        setCountryId(e?.target?.value);
-                        refetchCityList();
-                        console.log(getValues());
-                      }}
-                    >
+                    <select {...register('countryId')} className="form-select">
                       <option value="">--Select--</option>
                       {dataCountryList?.map((country, index) => {
                         return (
