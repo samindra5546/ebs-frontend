@@ -32,6 +32,7 @@ import PackageTagSetup from "./tour/pages/PackageTagSetup";
 import RefundPolicySetup from "./tour/pages/RefundPolicySetup";
 import Location from "./tour/pages/Location";
 import InquiryResponse from "./tour/pages/InquiryResponse";
+import GenericInquirySetup from "./tour/pages/GenericInquiriesSetup";
 
 const PendingManualRefund = lazy(() =>
   import(
@@ -292,6 +293,10 @@ const MainApp = () => {
             {
               path: "refund-policy",
               element: <RefundPolicySetup />,
+            },
+            {
+              path: "general-inquiry",
+              element: <GenericInquirySetup />,
             },
             {
               path: "branch",
