@@ -1,5 +1,5 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Button, Col, Row } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import { BiSearch } from "react-icons/bi";
@@ -18,7 +18,7 @@ const CreateLedgerReport = ({ fields }) => {
   const getItemFromParentGlTable = (obj) => {
     if (!obj) return;
     setValue("AccountNumber", obj?.accountNo);
-    setValue("GLName", obj?.accName);
+    setValue("AccountName", obj?.accName);
   };
   const {
     handleSubmit,
@@ -39,10 +39,13 @@ const CreateLedgerReport = ({ fields }) => {
 
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) return;
-    setValue("GLName", obj?.accName);
+    setValue("AccountName", obj?.accName);
   };
 
   const GLType = watch("GLType");
+  useEffect(() => {
+    setValue("AccountNumber", "");
+  }, [GLType]);
   const _handleSubmit = (data) => {
     const searchParams = new URLSearchParams({
       ...data,

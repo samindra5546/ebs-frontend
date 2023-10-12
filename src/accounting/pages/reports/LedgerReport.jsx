@@ -70,8 +70,8 @@ const fields = [
         dataValue: "accountNo",
       },
       {
-        label: "GL Name",
-        name: "GLName",
+        label: "Account Name",
+        name: "AccountName",
         type: "text",
         disabled: true,
         // placeholder: "Subsidary GL Name",
