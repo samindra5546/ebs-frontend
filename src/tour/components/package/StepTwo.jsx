@@ -56,7 +56,7 @@ const StepTwo = ({
   } = useForm({
     mode: "all",
     // resolver: yupResolver(packageStepTwoSchema),
-    defaultValues: { formData },
+    defaultValues: formData,
   });
 
   console.log(getFieldState("packageOverview"));
@@ -103,7 +103,11 @@ const StepTwo = ({
     //   disclaimer: disclaimerEditorData,
     // });
 
+    console.log({ data });
+
     setFormData((prev) => ({ ...prev, stepTwo: data }));
+
+    console.log("st-------------2", formData);
 
     nextStep();
   };
@@ -122,7 +126,7 @@ const StepTwo = ({
                     Overview
                     <span className="text-danger ps-1">*</span>
                   </label>
-                  <div className="">
+                  <div className="mb-5">
                     <JoditEditor
                       config={{
                         minHeight: 200,
@@ -130,7 +134,7 @@ const StepTwo = ({
                           insertImageAsBase64URI: true,
                         },
                       }}
-                      value={formData?.packageOverview}
+                      value={packageOverviewEditorData}
                       onBlur={(newContent) =>
                         handleEditorPackageOverview(newContent)
                       }

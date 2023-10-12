@@ -46,7 +46,7 @@ function PackageImageTable({
             <th>Select Image</th>
             {/* <th>Title </th> */}
             <th>Position</th>
-            <th>Brochure Upload</th>
+            <th>Status</th>
             <th
               style={{
                 width: "5%",
