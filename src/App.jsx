@@ -31,6 +31,7 @@ import { LocationSetup } from "./tour/components/location";
 import PackageCategory from "./tour/pages/PackageCategory";
 import PackageTagSetup from "./tour/pages/PackageTagSetup";
 import RefundPolicySetup from "./tour/pages/RefundPolicySetup";
+import PackageInquiry from "./tour/pages/PackageInquiry";
 
 const PendingManualRefund = lazy(() =>
   import(
@@ -544,6 +545,10 @@ const MainApp = () => {
             {
               path: "package-category",
               element: <PackageCategory />,
+            },
+            {
+              path: "package-inquiry",
+              element: <PackageInquiry />,
             },
 
             // not found page
