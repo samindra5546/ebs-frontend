@@ -2,11 +2,13 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import React from "react";
 import { Button, Col, Row } from "react-bootstrap";
 import { useForm } from "react-hook-form";
+import { useUserContext } from "../../../context/UserProvider";
 import { dateFormatter } from "../../../utilities/dateFormatter";
 import TrailBalanceReportSchema from "../centralconfiguration/validation/trailbalancevalidationschema";
 import CommonInputFields from "../common/CommonInputFields";
-
 const CreateTrailbalanceReport = ({ fields }) => {
+  const { userData } = useUserContext();
+  console.log("userData", userData);
   const {
     register,
     handleSubmit,
@@ -24,6 +26,8 @@ const CreateTrailbalanceReport = ({ fields }) => {
       reportType: "summary",
       isIgnoreZero: true,
       isIgnorClosingYear: false,
+      BranchId: userData?.branchId,
+      BranchName: userData?.branchName,
       fromDate: new Date(),
       toDate: new Date(),
     },
