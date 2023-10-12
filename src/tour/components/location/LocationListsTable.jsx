@@ -20,6 +20,7 @@ const LocationListsTable = ({
   reset,
 }) => {
   const [locationId, setLocationId] = useState("");
+
   // // location Delete mutation
   const { mutate: locDeleteMutate, isLoading: locDeleteLoading } = useMutation(
     () =>

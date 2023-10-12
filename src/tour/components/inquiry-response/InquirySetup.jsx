@@ -6,6 +6,8 @@ import { Controller, useFieldArray, useForm } from "react-hook-form";
 import * as yup from "yup";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import mutationToaster from "../../../utils/mutationToaster";
+import InquiryHistoryList from "./InquiryHistoryList";
+import { useTourQuery } from "../../tour-api/tourQueryClient";
 
 const InquirySetup = () => {
   const [showInquiryList, setShowInquiryList] = useState(true);
@@ -46,21 +48,42 @@ const InquirySetup = () => {
     name: `pointsOfInterests`,
   });
 
+  // get all Inquiry ID list
+  const {
+    isLoading: allLocationLoading,
+    refetch,
+    data: allInquiryIdList,
+  } = useTourQuery(
+    "location-list",
+    `/tourInquiryResponses/inquiryNumber/list`,
+
+    // {
+    //   onSuccess: ({ data = {} }) => {
+    //     rollbackPageByRecords(data?.totalElements);
+    //     // if (locationData?.length >= 1) {
+    //     //   // setAddPoi(true);
+    //     //   // setShowLocationList(true);
+    //     // }
+    //   },
+    // },
+  );
+
+
   return (
     <>
       <PageTitle
         activeMenu={
           !!showInquiryList
-            ? `Packege Inquiry List`
-            : "Packege Inquiry Response"
+            ? `Package Inquiry List`
+            : "Package Inquiry Response"
         }
-        motherMenu="Packege"
-        pageContent="Location Setup"
+        motherMenu="Package"
+        pageContent="Inquiry Setup"
       />
 
       <div className="d-flex flex-lg-row flex-column justify-content-between px-4">
         <h3 className="">Package Inquiry Response</h3>
-        <button
+        {/* <button
           type="button"
           style={{ backgroundColor: "#362465", marginRight: "5px" }}
           className="btn btn-success mb-3"
@@ -72,7 +95,7 @@ const InquirySetup = () => {
           //   }}
         >
           {showInquiryList ? "Add Location" : "Back To List"}
-        </button>
+        </button> */}
       </div>
 
       <Fragment>
@@ -83,7 +106,7 @@ const InquirySetup = () => {
             <div className="card">
               <div className="card-header">
                 <h4 className="card-title">
-                  {inquirySetupId ? "Update" : "Add"} Location
+                  {inquirySetupId ? "Update" : "Add"} Inquiry
                 </h4>
               </div>
 
@@ -116,10 +139,14 @@ const InquirySetup = () => {
                                   <option value={""} hidden>
                                     Select one
                                   </option>
-                                  {allImagePosition?.map(
-                                    ({ name = "", id = "" }) => (
+                                  {allInquiryIdList?.map(
+                                    ({
+                                      name = "",
+                                      id = "",
+                                      displayName = "",
+                                    }) => (
                                       <option value={id} key={id}>
-                                        {name}
+                                        {displayName}
                                       </option>
                                     ),
                                   )}
@@ -352,14 +379,31 @@ const InquirySetup = () => {
                         </div>
                       </div>
                     </div>
-                  </div>
 
-                  <hr />
+                    <div className="d-flex justify-content-end">
+                      <button
+                        type="button"
+                        style={{
+                          backgroundColor: "#362465",
+                          marginRight: "5px",
+                        }}
+                        className="btn btn-success "
+                        onClick={() => {
+                          // append({});
+                        }}
+                      >
+                        Save Response
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
+      </Fragment>
+      <Fragment>
+        <InquiryHistoryList dataLoading={false} data="" />
       </Fragment>
     </>
   );
