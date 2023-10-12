@@ -2,8 +2,9 @@ import React, { useState } from "react";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import Loader from "../../SharedLayouts/Loader";
-import useFlightDelete from "../../../hooks/useFlightDelete";
 import { deleteConfirmation } from "../../../helpers/swalConfirmations";
+import Swal from "sweetalert2";
+import useFlightDelete from "../../../hooks/useFlightDelete";
 
 const B2CServiceTable = ({ data, setId, dataLoading, refetch, page, size }) => {
   const [b2cDeleteServiceId, setB2cDeleteServiceId] = useState("");
@@ -117,7 +118,6 @@ const B2CServiceTable = ({ data, setId, dataLoading, refetch, page, size }) => {
   const { mutate: b2cServiceDeleteMutate, isLoading: b2cServiceDeleteLoading } =
     useFlightDelete({
       endpoint: "/api/B2CService/Delete",
-      enabled: !!b2cDeleteServiceId,
       onSuccess: (response) => {
         Swal.fire("Deleted!", `${response.data.message}`, "success");
         refetch();

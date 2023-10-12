@@ -407,7 +407,7 @@ const SpecialCoupon = () => {
                             id="val-activationStart"
                             type="datetime-local"
                             disabled={!validFrom || !validTo}
-                            min={validFrom}
+                            min={getCurrentDateTime()}
                             max={validTo}
                             className="form-control"
                             {...register("activationStart")}
