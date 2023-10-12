@@ -13,10 +13,10 @@ import Loader from "../../SharedLayouts/Loader";
 const HotDealsTable = ({
   data,
   dataLoading,
-  updateHandler,
   page,
   size,
   refetch,
+  setHotDealsId: setHotDealsIdfromParent,
 }) => {
   const [hotDealsId, setHotDealsId] = useState("");
 
@@ -58,6 +58,9 @@ const HotDealsTable = ({
               Description
             </th>
             <th scope="col" className="">
+              Code
+            </th>
+            <th scope="col" className="">
               Platform Type
             </th>
             <th scope="col" className="">
@@ -87,6 +90,7 @@ const HotDealsTable = ({
                   name,
                   description,
                   platformType,
+                  serviceName,
                   webUrl,
                   imageUrl,
                   isTrending,
@@ -99,10 +103,11 @@ const HotDealsTable = ({
                     </th>
                     <td>{name}</td>
                     <td>{description}</td>
+                    <td>{serviceName}</td>
                     <td>{platformType}</td>
                     <td>{webUrl}</td>
                     <td>
-                      <img src={imageUrl} alt="" />
+                      <img src={imageUrl} alt="" height={40} />
                     </td>
                     <td>
                       {isTrending ? (
@@ -118,7 +123,7 @@ const HotDealsTable = ({
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
-                          onClick={() => updateHandler(item)}
+                          onClick={() => setHotDealsIdfromParent(id)}
                           className="btn btn-primary shadow btn-xs sharp me-1"
                         >
                           <i className="fas fa-pencil-alt"></i>

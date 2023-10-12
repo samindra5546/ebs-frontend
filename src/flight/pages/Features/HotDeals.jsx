@@ -14,13 +14,11 @@ import HotDealsTable from "../../components/Features/HotDeals/HotDealsTable";
 import { imageDimensionChecker } from "../../helpers/utilities";
 
 const HotDeals = () => {
-  const [hotDealsId, setHotDealsId] = useState("");
+  const [hotDealsId, setHotDealsId] = useState(null);
   const inputFormRef = useRef(null);
-
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [singleHotDeals, setSingleHotDeals] = useState("");
 
   const {
     isLoading: allHotDealsLoading,
@@ -28,9 +26,8 @@ const HotDeals = () => {
     data: allHotDeals,
   } = useQuery(
     [
-      `/api/Hot Deals/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/HotDeal/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
-
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
@@ -40,8 +37,18 @@ const HotDeals = () => {
 
   //getting platform types
   const { data: { data: platformTypes = [] } = {} } = useQuery(
-    [`/api/Organization/DropdownForOrganizations`],
-
+    [`/api/CommonDropdown/DropdownForPlatformTypes`],
+    {
+      cacheTime: 0,
+      onError: (error) => {
+        console.log(error);
+        toast.error(error.response.data.message);
+      },
+    },
+  );
+  //getting b2c service code
+  const { data: { data: serviceCodes = [] } = {} } = useQuery(
+    [`/api/CommonDropdown/DropdownForB2CServiceCode`],
     {
       cacheTime: 0,
       onError: (error) => {
@@ -53,6 +60,7 @@ const HotDeals = () => {
 
   //hot deals create schema
   let platformTypesData = platformTypes?.map((item = {}) => `${item?.id}`);
+  let serviceCodesData = serviceCodes?.map((item = {}) => `${item?.id}`);
   const hotdeals_create_schema = yup
     .object({
       name: yup
@@ -61,13 +69,20 @@ const HotDeals = () => {
         .required("Hot Deals name is required")
         .max(200, "Hot Deals name should be less than 200 characters"),
       description: yup.string().trim().required("Description is required"),
-      platformTypeId: yup
+      platformType: yup
         .mixed()
         .oneOf(platformTypesData ?? [], "Choose a platform type")
         .required(),
+      code: yup
+        .mixed()
+        .oneOf(serviceCodesData ?? [], "Choose a service code")
+        .required(),
       webUrl: yup
         .string()
-        .url("Enter a valid web url")
+        .matches(
+          /((https?):\/\/)?(www.)?[a-z0-9]+(\.[a-z]{2,}){1,3}(#?\/?[a-zA-Z0-9#]+)*\/?(\?[a-zA-Z0-9-_]+=[a-zA-Z0-9-%]+&?)?$/,
+          "Enter correct url!",
+        )
         .required("Web url required"),
       image: yup
         .mixed()
@@ -76,8 +91,8 @@ const HotDeals = () => {
         })
         .test(
           "fileDimension",
-          "Image should be width 662px and height 200px",
-          async (value) => await imageDimensionChecker(662, 200, value),
+          "Image should be width 622px and height 200px",
+          async (value) => await imageDimensionChecker(622, 200, value),
         )
         .required("Image is required"),
     })
@@ -90,9 +105,13 @@ const HotDeals = () => {
         .required("Hot Deals name is required")
         .max(200, "Hot Deals name should be less than 200 characters"),
       description: yup.string().trim().required("Description is required"),
-      platformTypeId: yup
+      platformType: yup
         .mixed()
         .oneOf(platformTypesData ?? [], "Choose a platform type")
+        .required(),
+      code: yup
+        .mixed()
+        .oneOf(serviceCodesData ?? [], "Choose a service code")
         .required(),
       webUrl: yup
         .string()
@@ -107,8 +126,8 @@ const HotDeals = () => {
             })
             .test(
               "fileDimension",
-              "Image should be width 662px and height 200px",
-              async (value) => await imageDimensionChecker(662, 200, value),
+              "Image should be width 622px and height 200px",
+              async (value) => await imageDimensionChecker(622, 200, value),
             )
             .required("Image is required");
         } else {
@@ -118,10 +137,30 @@ const HotDeals = () => {
     })
     .required();
 
+  //getting Single Data
+  const {
+    data: { data: hotDealsSingleData = {} } = {},
+    refetch: hotDealsSingleRefetch,
+  } = useQuery(
+    [`/api/HotDeal/Get/${hotDealsId}`],
+
+    {
+      enabled: !!hotDealsId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        hotDealsUpdateHandler(data);
+      },
+      onError: (error) => {
+        toast.error(error.response.data.message);
+      },
+    },
+  );
+
   // hot deals create mutation
   const { mutate: hotDealsAddMutate, isLoading: hotDealsLoading } =
     useFlightCreate({
-      endpoint: "/api/Hot Deals/Add",
+      endpoint: "/api/HotDeal/Add",
+      isMultiPart: true,
       onSuccess: () => {
         reset();
         refetch();
@@ -130,12 +169,13 @@ const HotDeals = () => {
 
   // hot deals update mutation
   const { mutate: hotDealsUpdateMutate } = useFlightUpdate({
-    endpoint: "/api/Hot Deals/Update",
+    endpoint: "/api/HotDeal/Update",
+    isMultiPart: true,
     onSuccess: () => {
       refetch();
       reset();
       setHotDealsId("");
-      setSingleHotDeals("");
+      hotDealsSingleData("");
     },
   });
 
@@ -157,34 +197,43 @@ const HotDeals = () => {
   });
 
   const onSubmit = (data) => {
-    if (singleHotDeals?.id) {
-      hotDealsUpdateMutate({
-        ...singleHotDeals,
-        ...data,
-      });
+    const formData = new FormData();
+    formData.append("name", data.name);
+    formData.append("description", data.description);
+    formData.append("webUrl", data.webUrl);
+    formData.append("platformType", `${data.platformType}`);
+    formData.append("code", `${data.code}`);
+    formData.append("isTrending", data.isTrending);
+
+    if (typeof data.image === "object") {
+      formData.append("image", data.image);
     } else {
-      hotDealsAddMutate(data);
+      formData.append("image", null);
+    }
+
+    if (hotDealsId) {
+      formData.append("id", hotDealsId);
+      hotDealsUpdateMutate(formData);
+    } else {
+      hotDealsAddMutate(formData);
     }
   };
   // hot deals update handler
   const hotDealsUpdateHandler = (data) => {
-    setSingleHotDeals(data);
     setHotDealsId(data?.id);
     clearErrors();
     setValue("name", data.name);
     setValue("description", data.description);
     setValue("webUrl", data.webUrl);
-    setValue("imageUrl", data.imageUrl);
-    setValue("platformTypeId", `${data.platformTypeId}`);
+    setValue("image", data.imageUrl);
+    setValue("platformType", `${data.platformType}`);
+    setValue("code", `${data.code}`);
+    setValue("isTrending", data.isTrending);
     setFocus("name");
     window.scrollTo({
       behavior: "smooth",
       top: inputFormRef.current?.offsetTop,
     });
-  };
-
-  const singleUpdate = (data) => {
-    hotDealsUpdateHandler(data);
   };
 
   return (
@@ -262,7 +311,40 @@ const HotDeals = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-organization-name"
+                          htmlFor="val-code"
+                        >
+                          Service Code
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <select
+                            className="form-select"
+                            id="val-code"
+                            name="val-code"
+                            defaultValue={hotDealsSingleData.code}
+                            {...register("code")}
+                          >
+                            <option value={""} hidden>
+                              Please select service code
+                            </option>
+                            {serviceCodes?.map(({ name, id }) => (
+                              <option value={id} key={id}>
+                                {name}
+                              </option>
+                            ))}
+                          </select>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.code?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-platform"
                         >
                           Platform Types
                           <span className="text-danger">&nbsp;*</span>
@@ -272,8 +354,8 @@ const HotDeals = () => {
                             className="form-select"
                             id="val-platform"
                             name="val-platform"
-                            defaultValue={singleHotDeals.platformTypeId}
-                            {...register("platformTypeId")}
+                            defaultValue={hotDealsSingleData.platformType}
+                            {...register("platformType")}
                           >
                             <option value={""} hidden>
                               Please select platform type
@@ -286,62 +368,12 @@ const HotDeals = () => {
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.platformTypeId?.message}
+                              {errors.platformType?.message}
                             </p>
                           )}
                         </div>
                       </div>
 
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-web-url"
-                        >
-                          Web URL
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="url"
-                            className="form-control"
-                            id="val-web-url"
-                            name="val-web-url"
-                            placeholder="Enter web URL"
-                            {...register("webUrl")}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.webUrl?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="isActive"
-                        >
-                          Status
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              defaultChecked
-                              className="form-check-input"
-                              type="checkbox"
-                              role="switch"
-                              id="isActive"
-                              {...register("isActive")}
-                            />
-                            <label
-                              className="form-check-label"
-                              htmlFor="isActive"
-                            >
-                              Active
-                            </label>
-                          </div>
-                        </div>
-                      </div>
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
                           {!hotDealsId ? (
@@ -361,7 +393,7 @@ const HotDeals = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                singleUpdate(singleHotDeals);
+                                hotDealsSingleRefetch();
                               }}
                               className="btn btn-info"
                             >
@@ -383,6 +415,50 @@ const HotDeals = () => {
                     </div>
                     <div className="col-xl-6">
                       <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-web-url"
+                        >
+                          Web URL
+                          <span className="text-danger ps-1">*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-web-url"
+                            name="val-web-url"
+                            placeholder="Enter web URL"
+                            {...register("webUrl")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.webUrl?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="isTrending"
+                        >
+                          Is Trending
+                        </label>
+                        <div className="col-lg-6">
+                          <div className="form-check form-switch">
+                            <input
+                              defaultChecked
+                              className="form-check-input"
+                              type="checkbox"
+                              role="switch"
+                              id="isTrending"
+                              {...register("isTrending")}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
                         <label className="col-lg-4 col-form-label">
                           Image
                           <span className="text-danger">&nbsp;*</span>
@@ -390,14 +466,13 @@ const HotDeals = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={"(Width: 662px X Height: 200px)"}
-                            aspectRatioInfo={"350/150"}
-                            // widthInfo={"350px"}
+                            lenghtInfo={"(Width: 622px X Height: 200px)"}
+                            aspectRatioInfo={"622/200"}
                             registerName={"image"}
                           />
-                          {singleHotDeals?.imageUrl && (
+                          {hotDealsSingleData?.imageUrl && (
                             <a
-                              href={singleHotDeals?.imageUrl}
+                              href={hotDealsSingleData?.imageUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                             >
@@ -421,14 +496,14 @@ const HotDeals = () => {
             </div>
             <div className="card-body">
               <HotDealsTable
-                data={allHotDeals}
+                data={allHotDeals?.data}
                 dataLoading={allHotDealsLoading}
                 page={page}
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                updateHandler={hotDealsUpdateHandler}
                 refetch={refetch}
+                setHotDealsId={setHotDealsId}
               />
             </div>
           </div>
