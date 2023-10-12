@@ -61,10 +61,7 @@ const MailSetup = () => {
         .mixed()
         .required("Notification area is required")
         .oneOf(notificationAreaIds ?? [], "Notification area is required"),
-      // notificationReceiverId: yup
-      //   .mixed()
-      //   .required("Select one receiver type")
-      //   .oneOf(notificationOptionIds ?? [], "Notification area is required"),
+
       subject: yup.string().trim().required("Subject is required"),
       // body: yup.string().trim().required("Subject is required"),
     })
@@ -179,8 +176,8 @@ const MailSetup = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Email Template" motherMenu="Configuration" />
-
+      <PageTitle activeMenu="Mail Setup" motherMenu="Policy" />
+      <p class="h3">Mail Setup</p>
       <div className="row">
         <div className="col-lg-12">
           <div ref={inputFormRef} />
@@ -200,12 +197,12 @@ const MailSetup = () => {
                   <div className="row">
                     <div className="col-xl-12">
                       {/* notification area input */}
-                      <div className="form-group mb-3 row">
+                      <div className="form-group mb-2 row">
                         <label
                           className="col-lg-3 col-form-label"
                           htmlFor="val-notificationAreaId"
                         >
-                          Notification Area
+                          Mail Event
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                       </div>
@@ -236,47 +233,13 @@ const MailSetup = () => {
                         </div>
                       </div>
 
-                      {/* Receiver  input */}
-                      {/* <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-3 col-form-label"
-                          htmlFor="val-receiverId"
-                        >
-                          Receiver
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-receiverId"
-                            name="notificationReceiverId"
-                            {...register("notificationReceiverId")}
-                          >
-                            <option value={""} hidden>
-                              Please select one
-                            </option>
-                            {notificationReceiverAreaData?.map(
-                              ({ name = "", id = "" }) => (
-                                <option value={id} key={id}>
-                                  {name}
-                                </option>
-                              ),
-                            )}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors?.notificationReceiverId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div> */}
                       {/* email subject input */}
-                      <div className="form-group mb-3 row">
+                      <div className="form-group mb-2 row">
                         <label
                           className="col-lg-3 col-form-label"
                           htmlFor="val-name"
                         >
-                          Subject
+                          Mail Subject
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                       </div>
@@ -299,21 +262,11 @@ const MailSetup = () => {
                           )}
                         </div>
                       </div>
-                      {/* Body input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-3 col-form-label"
-                          htmlFor="val-body"
-                        >
-                          Body
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                      </div>
 
-                      <div className="form-group mb-3 row">
-                        <div className="pb-3">
+                      <div className="form-group mb-3 row ">
+                        <div className="pb-3 mt-3">
                           {" "}
-                          Format:
+                          Mail Tag:
                           {notificationOptionData?.map(
                             ({ name = "", id = "" }) => (
                               <span
@@ -327,6 +280,17 @@ const MailSetup = () => {
                             ),
                           )}
                         </div>
+                      </div>
+
+                      {/* Body input */}
+                      <div className="form-group mb-2 row">
+                        <label
+                          className="col-lg-3 col-form-label"
+                          htmlFor="val-body"
+                        >
+                          Mail Body
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
                       </div>
 
                       <div className="form-group mb-3 row">
@@ -351,7 +315,9 @@ const MailSetup = () => {
                               className="btn btn-primary"
                               disabled={addEmailTemplateLoading}
                             >
-                              {addEmailTemplateLoading ? `Saving...` : "Save"}
+                              {addEmailTemplateLoading
+                                ? `Saving...`
+                                : "Save Mail"}
                             </button>
                           ) : (
                             <button
@@ -361,7 +327,7 @@ const MailSetup = () => {
                             >
                               {updateEmailTemplateLoading
                                 ? "Updating..."
-                                : "Update"}
+                                : "Update Mail"}
                             </button>
                           )}
                           {emailTemplateUpdate?.id && (
