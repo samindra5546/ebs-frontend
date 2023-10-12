@@ -32,6 +32,7 @@ import PackageCategory from "./tour/pages/PackageCategory";
 import PackageTagSetup from "./tour/pages/PackageTagSetup";
 import RefundPolicySetup from "./tour/pages/RefundPolicySetup";
 import PackageInquiry from "./tour/pages/PackageInquiry";
+import GenericInquirySetup from "./tour/pages/GenericInquiriesSetup";
 
 const PendingManualRefund = lazy(() =>
   import(

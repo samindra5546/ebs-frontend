@@ -6,6 +6,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import axios from "axios";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import tourBackEnd from "../../tour-api/tourAxiosInstance";
+import { useTourQuery } from "../../tour-api/tourQueryClient";
 
 const StepFour = ({
   nextStep,
@@ -46,7 +47,15 @@ const StepFour = ({
   });
 
   const onSubmit = (data) => {
-    setFormData({ ...formData, ...data });
+    // setFormData({ ...formData, ...data });
+
+    setFormData((prev) => ({ ...prev, StepFour: data }));
+
+    console.log("st-------------4", formData);
+
+    const { stepOne, stepTwo, stepThree, stepFour } = formData;
+
+    console.log("st-------------Allllllll----", formData);
 
     let obj = {};
     // step 1
@@ -185,18 +194,37 @@ const StepFour = ({
     isError: isErrorRefundPolicyList,
     error: errorRefundPolicyList,
     data: dataRefundPolicyList,
-  } = useQuery(["refund_policies"], async () => {
-    const { data } = await axios.get(
-      "http://192.168.168.60:8089/api/v1/refundPolicies?page=1&size=500",
-    );
-    return data.content;
-  });
+  } = useTourQuery("refund_policies", `/refundPolicies?page=1&size=500`);
 
-  console.log("dataRefundPolicyList", dataRefundPolicyList);
+  // useQuery(["refund_policies"], async () => {
+  //   const { data } = await tourBackEnd.get(
+  //     "http://192.168.168.60:8089/api/v1/refundPolicies?page=1&size=500",
+  //   );
+  //   return data.content;
+  // });
+
+  const {
+    isSuccess: isSuccessGeneralPolicy,
+    isLoading: isLoadingGeneralPolicy,
+    isError: isErrorGeneralPolicy,
+    error: errorGeneralPolicy,
+    data: dataGeneralPolicy,
+  } = useTourQuery("general_policy", `/generalPolicies`);
+
+  // useQuery(["general_policy"], async () => {
+  //   const { data } = await tourBackEnd.get(
+  //     "http://192.168.168.60:8089/api/v1/generalPolicies",
+  //   );
+  //   return data;
+  // });
+
+  console.log("dataGeneralPolicy", dataGeneralPolicy);
 
   function calculate() {
     var netPrice = document.getElementById("netPrice").value;
-    var defaultMarkupPer = document.getElementById("defaultMarkupPer").value;
+    // var defaultMarkupPer = document.getElementById("defaultMarkupPer").value;
+    var defaultMarkupPer =
+      document.getElementById("defaultMarkupPer").innerText;
     var priceDefaultMarkup = (document.getElementById(
       "priceDefaultMarkup",
     ).innerText =
@@ -246,17 +274,19 @@ const StepFour = ({
                   <select
                     name="refundPolicyId"
                     className="form-select"
-                    defaultValue={formData.refundPolicyId}
+                    // defaultValue={formData.refundPolicyId}
                     {...register("refundPolicyId")}
                   >
-                    <option value="">--Select--</option>
-                    {dataRefundPolicyList?.map((refundPolicy, index) => {
-                      return (
-                        <option key={index} value={refundPolicy.id}>
-                          {refundPolicy.name}
-                        </option>
-                      );
-                    })}
+                    <option value="1">--Select--</option>
+                    {dataRefundPolicyList?.content?.map(
+                      (refundPolicy, index) => {
+                        return (
+                          <option key={index} value={refundPolicy.id}>
+                            {refundPolicy.name}
+                          </option>
+                        );
+                      },
+                    )}
                   </select>
                   {errors && (
                     <p className="text-danger m-0">
@@ -279,7 +309,7 @@ const StepFour = ({
                   <select
                     name="childPolicyId"
                     className="form-select"
-                    defaultValue={formData.childPolicyId}
+                    // defaultValue={formData.childPolicyId}
                     {...register("childPolicyId")}
                   >
                     <option value="">Select</option>
@@ -309,7 +339,7 @@ const StepFour = ({
                   <input
                     name="otherPolicy"
                     className="form-control"
-                    defaultValue={formData.otherPolicy}
+                    // defaultValue={formData.otherPolicy}
                     {...register("otherPolicy")}
                   />
 
@@ -336,7 +366,7 @@ const StepFour = ({
                   <input
                     name="cancellationText"
                     className="form-control"
-                    defaultValue={formData.cancellationText}
+                    // defaultValue={formData.cancellationText}
                     placeholder="cancellationText"
                     {...register("cancellationText")}
                   ></input>
@@ -364,7 +394,18 @@ const StepFour = ({
 
               <div className="d-flex justify-content-between mt-2">
                 <h4>Default Mark Up% :</h4>
-                <input type="text" id="defaultMarkupPer" onKeyUp={calculate} />
+                {/* <input
+                  type="text"
+                  id="defaultMarkupPer"
+                  onKeyUp={calculate}
+                /> */}
+
+                <h4>
+                  <span id="defaultMarkupPer">
+                    {dataGeneralPolicy?.defaultMarkup}
+                  </span>{" "}
+                  %
+                </h4>
               </div>
 
               <div className="d-flex justify-content-between mt-2">
