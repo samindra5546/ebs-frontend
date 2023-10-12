@@ -23,6 +23,7 @@ const ShowSearchList = ({
   page,
   setPage,
 }) => {
+  console.log("Table Data " , tableData); 
   const handleEdit = (item) => {
     getItemFromParentGlTable(item)
     // setGlCode({ glCode: item?.accountNo, glname: item?.accName })
@@ -46,7 +47,7 @@ const ShowSearchList = ({
 
   return (
     <div className="card-body">
-      {tableData?.data?.length > 1 ? (
+      {tableData?.data?.length > 0 ? (
         <CommonTable
           headings={headings}
           data={tableData}
@@ -268,16 +269,8 @@ const SearchModal = ({
                   <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
                     <button type="submit" className="btn btn-primary mt-2">
                       Search
-                      {/* {isLoading
-                                                ? 'Loading...'
-                                                : ' Search'} */}
                     </button>
-                    {/* <button
-                                            className="btn btn-danger mt-2"
-                                            onClick={() => reset()}
-                                        >
-                                            Clear
-                                        </button> */}
+              
                   </div>
                 </div>
               </div>

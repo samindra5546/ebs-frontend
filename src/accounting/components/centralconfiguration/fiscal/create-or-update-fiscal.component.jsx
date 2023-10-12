@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { Controller, useForm } from "react-hook-form";
+import "react-datepicker/dist/react-datepicker.css";
 
 // Internal Import
 import { API } from "../../../api/endpoints";
@@ -11,25 +12,26 @@ import FiscalValidationSchema from "../validation/fiscal-validation-schema";
 
 import { Button } from "react-bootstrap";
 import { BiSearch } from "react-icons/bi";
-import {
-  notifyError,
-  notifySuccess,
-} from "../../../../flight/components/SharedLayouts/Toaster";
+import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
 import useGET from "../../../hooks/use-get.hook";
 import usePost from "../../../hooks/use-post.hook";
 import usePut from "../../../hooks/use-put.hook";
 import formatDate from "../../../utils/formatDate";
-import CommonDataLoader from "../../common/CommonDataLoader";
 import { AutoComplete } from "../../common/CommonInputFields";
 import SearchModal from "../../common/SearchModal";
+import CommonDataLoader from "../../common/CommonDataLoader";
 
 export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   // All Use State ...
   const [showModal, setShowModal] = useState(false);
 
-  const [isEffective, setIsEffective] = useState(data?.isEffective);
+  const [isEffective, setIsEffective] = useState(false);
+  const [chartofid, setChartOfId] = useState(null);
+  console.log("chartofid", chartofid);
+  console.log("Data ===> ", data);
 
   useEffect(() => {
+    setIsEffective(false);
     if (data?.isEffective) {
       setIsEffective(data?.isEffective);
     }
@@ -54,26 +56,23 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   }, []);
 
   // Get Status
-  const { data: isStatus, isLoading, isError } = useGET(API.IsActive);
+  // const { data: isStatus, isLoading, isError } = useGET(API.IsActive)
 
   // For Status Checkbox Selection
-  const handleCheckboxChange = useCallback(
-    (e) => {
-      const isChecked = e.target.checked;
-      if (isError) {
-        console.error("Error calling API:", isError);
-        return;
-      }
+  const handleCheckboxChange = useCallback((e) => {
+    const isChecked = e.target.checked;
+    //     if (isError) {
+    //       console.error('Error calling API:', isError)
+    //       return
+    //     }
 
-      if (isStatus === false && isChecked) {
-        notifyError("Active Status limit exceeded");
-        return; // Stop further processing if error notification is shown.
-      }
+    //     if (isStatus === false && isChecked) {
+    //       notifyError('Active Status limit exceeded')
+    //       return // Stop further processing if error notification is shown.
+    //     }
 
-      setIsEffective(isChecked);
-    },
-    [isError, isStatus],
-  );
+    setIsEffective(isChecked);
+  }, []);
 
   // Close Modal ...
   const handleCloseModal = () => {
@@ -83,11 +82,12 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   // Initial form values
   const formInitialValues = {
     retainedEarningGlcode: data?.retainedEarningGlcode || "",
-    isEffective: data?.isEffective || false,
+    isEffective: data?.isEffective ? true : false,
     name: data?.name || "",
     fromDate: data ? new Date(data.fromDate) : null,
     toDate: data ? new Date(data.toDate) : null,
     retainedEarningGlcodeName: data ? data?.retainedEarningGlcodeName : null,
+    chartofAccountId : data?.setChartOfIdchartofAccountId || null,
   };
 
   // here use React.Hook.UseForm  *************
@@ -96,7 +96,6 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     reset,
     control,
     setValue,
-    watch,
     setFocus,
     formState: { errors },
   } = useForm({
@@ -110,6 +109,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     isError: lastYearError,
     refetch: GetLastYearRefetch,
   } = useGET(API.GetLastYear);
+
+  console.log("LastYear Data ", lastYearData);
 
   useEffect(() => {
     if (lastYearData) {
@@ -138,12 +139,16 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       if (!data) {
         setIsEffective(lastYearData?.data?.isEffective);
       }
+      setChartOfId(lastYearData?.data?.chartofAccountId);
     }
   }, [lastYearData, setValue, handleFromDateChange]);
 
   const handleAutoCompleteChange = (selectedOption, selectedValue) => {
     const selectedGLName = selectedOption ? selectedOption["accName"] : "";
+    console.log("GLCODE : ", selectedOption.id);
     setValue("retainedEarningGlcodeName", selectedGLName); // Set the value of the input field
+    setChartOfId(selectedOption.id);
+
   };
 
   // Set Form Values Effect
@@ -205,6 +210,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       isEffective: isEffective,
       retainedEarningGlcode: formData.retainedEarningGlcode,
       retainedEarningGlcodeName: formData.retainedEarningGlcodeName,
+      chartofAccountId: chartofid,
     };
 
     if (id === true) {
@@ -212,6 +218,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     } else {
       submitOrEditFiscalYear(payload);
     }
+    handleClear();
   };
 
   return (
@@ -243,8 +250,10 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                           className="form-control"
                           placeholderText="yyyy-MM-dd"
                           disabled={
-                            data?.hasDependency ||
-                            (lastYearData?.data?.fromDate ? true : false)
+                            data?.hasDependency === false ||
+                            data?.totalRows <= 1
+                              ? false
+                              : true
                           }
                         />
                       );
@@ -276,7 +285,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                         dateFormat="yyyy-MM-dd"
                         className="form-control"
                         placeholderText="yyyy-MM-dd"
-                        readOnly
+                        disabled={data?.hasDependency ? true : false}
                       />
                     )}
                   />
@@ -323,7 +332,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                     id="isEffective"
                     name="isEffective"
                     checked={isEffective}
-                    onChange={handleCheckboxChange}
+                    onClick={handleCheckboxChange}
                   />
                   <span className="px-2">{"Active"}</span>
                 </div>
@@ -357,12 +366,14 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                         label="GL Code"
                         placeholder="Enter GL Code"
                         control={control}
-                        asyncOptionsUrl={API.GlCode + "?glCode="}
+                        asyncOptionsUrl={
+                          API.GetByGLCodeForGLMapping + "?glCode="
+                        }
                         dataLabel="accountNo"
                         dataValue="accountNo"
                         required={true}
                         getSelectedValue={handleAutoCompleteChange}
-                        disabled={true}
+                        inputDisable={true}
                       />
 
                       <Button
@@ -370,21 +381,21 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                         variant="outline-primary"
                         style={{
                           right: 0,
-                          visibility:
-                            data?.totalRows > 1 ||
-                            lastYearData?.data?.totalRows > 1
-                              ? "hidden"
-                              : "visible",
+                          visibility: "visible",
+                          // data?.totalRows > 1 ||
+                          // lastYearData?.data?.totalRows > 1
+                          //   ? "hidden"
+                          //   : "visible",
                         }}
                         onClick={() => {
-                          if (
-                            data?.hasDependency === false &&
-                            data?.totalRows <= 1
-                          ) {
-                            setShowModal(true);
-                          } else {
-                            setShowModal(false);
-                          }
+                          // if (
+                          //   data?.hasDependency === false &&
+                          //   data?.totalRows <= 1
+                          // ) {
+                          setShowModal(true);
+                          // } else {
+                          //   setShowModal(false);
+                          // }
                         }}
                       >
                         <BiSearch
@@ -424,6 +435,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                           id="retainedEarningGlcodeName"
                           placeholder="text"
                           {...field}
+                          readOnly={true}
                         />
                       )}
                     />
