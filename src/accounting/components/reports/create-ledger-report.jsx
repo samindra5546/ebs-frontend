@@ -43,7 +43,6 @@ const CreateLedgerReport = ({ fields }) => {
   };
 
   const GLType = watch("GLType");
-
   useEffect(() => {
     setValue("AccountNumber", "");
   }, [GLType]);
