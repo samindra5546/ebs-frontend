@@ -1,12 +1,6 @@
-import { useMutation } from '@tanstack/react-query'
-import React, { useState } from 'react'
+import React from 'react'
 import { Table } from 'react-bootstrap'
-import Swal from 'sweetalert2'
-import globalAxiosInstance from '../../../helper/axiosInterceptor'
-import { deleteConfirmation } from '../../../helper/deleteConfirmation'
-import { handleOnErrorValidationMessage } from '../../../helper/validationMessageHandler'
 import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
-import Loader from '../../../admin/Components/SharedLayouts/Loader'
 import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
 import TableLoaderSkeleton from '../../../admin/Components/SharedLayouts/TableLoaderSkeleton'
 

@@ -1,10 +1,8 @@
 import React, { Fragment } from 'react'
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import useUrlPagination from '../../../hooks/useUrlPagination'
-import mutationToaster from '../../../utils/mutationToaster'
-import globalAxiosInstance from '../../../helper/axiosInterceptor'
 import { GeneralInquiryTable } from './GeneralInquiryTable'
 
 export const GeneralInquiry = () => {
@@ -22,8 +20,6 @@ export const GeneralInquiry = () => {
 			}
 		}
 	)
-
-	console.log(genericInquiries)
 
 	return (
 		<Fragment>
