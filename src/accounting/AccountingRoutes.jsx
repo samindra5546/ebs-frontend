@@ -64,6 +64,11 @@ const FinancialReport = lazy(() => import("./pages/reports/FinancialReport"));
 const TransactionReportPreview = lazy(() =>
   import("./pages/reports/TransactionReportPreview"),
 );
+
+const LedgerReportPreview = lazy(() =>
+  import("./pages/reports/LedgerReportPreview"),
+);
+
 //#endregion
 
 const AccountingRoutes = [
@@ -156,6 +161,11 @@ const AccountingRoutes = [
   {
     path: "transaction-report-preview",
     element: <TransactionReportPreview />,
+  },
+
+  {
+    path: "ledger-report-preview",
+    element: <LedgerReportPreview />,
   },
 ];
 
