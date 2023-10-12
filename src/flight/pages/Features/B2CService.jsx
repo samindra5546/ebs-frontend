@@ -299,7 +299,7 @@ const B2CService = () => {
                           <ImageDropzone
                             control={control}
                             lenghtInfo={"(Width: 24px X Height: 24px)"}
-                            aspectRatioInfo={1}
+                            aspectRatioInfo={622 / 200}
                             registerName={"iconImage"}
                           />
                         </div>
@@ -373,7 +373,7 @@ const B2CService = () => {
                           <ImageDropzone
                             control={control}
                             lenghtInfo={"(Width: 40px X Height: 40px)"}
-                            aspectRatioInfo={1}
+                            aspectRatioInfo={622 / 200}
                             registerName={"backgroundImage"}
                           />
                         </div>

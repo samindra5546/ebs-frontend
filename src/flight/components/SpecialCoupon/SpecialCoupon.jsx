@@ -184,6 +184,7 @@ const SpecialCoupon = () => {
 
   const validFrom = watch("validFrom");
   const validTo = watch("validTo");
+  const activationStart = watch("activationStart");
 
   return (
     <Fragment>
@@ -244,7 +245,9 @@ const SpecialCoupon = () => {
                             defaultValue={""}
                             {...register("discountType")}
                           >
-                            <option value={""}>Select Discount Type</option>
+                            <option value={""} hidden>
+                              Select Discount Type
+                            </option>
 
                             {type?.map(({ id, name }) => (
                               <option key={id} value={id}>
@@ -423,8 +426,10 @@ const SpecialCoupon = () => {
                           <input
                             id="val-activationEnd"
                             type="datetime-local"
-                            disabled={!validFrom || !validTo}
-                            min={validFrom}
+                            disabled={
+                              !validFrom || !validTo || !activationStart
+                            }
+                            min={activationStart}
                             max={validTo}
                             className="form-control"
                             {...register("activationEnd")}

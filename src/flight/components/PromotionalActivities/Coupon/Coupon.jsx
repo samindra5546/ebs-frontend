@@ -253,6 +253,7 @@ const Coupon = () => {
 
   const validFrom = watch("validFrom");
   const validTo = watch("validTo");
+  const activationStart = watch("activationStart");
 
   return (
     <Fragment>
@@ -504,8 +505,10 @@ const Coupon = () => {
                           <input
                             id="val-activationEnd"
                             type="datetime-local"
-                            disabled={!validFrom || !validTo}
-                            min={validFrom}
+                            disabled={
+                              !validFrom || !validTo || !activationStart
+                            }
+                            min={activationStart}
                             max={validTo}
                             className="form-control"
                             {...register("activationEnd")}

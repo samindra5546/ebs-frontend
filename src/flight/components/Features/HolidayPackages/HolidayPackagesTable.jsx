@@ -83,7 +83,7 @@ const HolidayPackagesTable = ({
             <i className="fas fa-pencil-alt"></i>
           </button>
 
-          {b2cServiceDeleteLoading && holidayPackageDeleteId === row?.id ? (
+          {holidayPackageDeleteLoading && holidayPackageDeleteId === row?.id ? (
             <Loader />
           ) : (
             <button
@@ -102,24 +102,26 @@ const HolidayPackagesTable = ({
   ];
 
   // Delete mutation
-  const { mutate: b2cServiceDeleteMutate, isLoading: b2cServiceDeleteLoading } =
-    useFlightDelete({
-      endpoint: "/api/B2CService/Delete",
-      enabled: !!holidayPackageDeleteId,
-      onSuccess: (response) => {
-        Swal.fire("Deleted!", `${response.data.message}`, "success");
-        refetch();
-        reset();
-        setHolidayPackageDeleteId("");
-      },
-    });
+  const {
+    mutate: holidayPackageDeleteMutate,
+    isLoading: holidayPackageDeleteLoading,
+  } = useFlightDelete({
+    endpoint: "/api/HolidayPackage/Delete",
+    enabled: !!holidayPackageDeleteId,
+    onSuccess: (response) => {
+      Swal.fire("Deleted!", `${response.data.message}`, "success");
+      refetch();
+      reset();
+      setHolidayPackageDeleteId("");
+    },
+  });
 
   const holidayPackageDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setHolidayPackageDeleteId(id);
-          b2cServiceDeleteMutate(id);
+          holidayPackageDeleteMutate(id);
         }
       });
     }
