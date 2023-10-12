@@ -11,6 +11,10 @@ import CommonTooltip from "../../components/common/CommonTooltip";
 import useGET from "../../hooks/use-get.hook";
 import { exportToExcel } from "../../utils/exportToExcel";
 
+const formatter = new Intl.NumberFormat("en-US", {
+  style: "decimal",
+  currency: "BDT",
+});
 const LedgerReportPreview = () => {
   const [isLoading, setIsLoading] = useState(false);
 
@@ -75,26 +79,30 @@ const LedgerReportPreview = () => {
     },
     { label: "Balance", className: "w-auto", key: "runningBalance" },
   ];
-
+  console.log(data?.data);
   const handleExportExcel = () => {
-    console.log("9999999999999999999first");
     const transformProperties = (obj) => {
+      console.log(obj);
       return {
-        "Account No": obj?.accountNo,
-        "Account Name": obj?.accountName,
+        "TXN Date": dateFormatter(obj?.transactionDate),
+        "Value Date": dateFormatter(obj?.valueDate),
+        "TXN No.": obj?.transNo,
+        "Account No.": obj?.accountNo,
+        "Account Name": obj?.accName,
         "Dr. Amount":
-          obj?.parentAccountBalance > 0
-            ? formatter.format(obj?.parentAccountBalance)
+          obj?.transactionAmount > 0
+            ? formatter.format(obj?.transactionAmount)
             : 0,
         "Cr. Amount":
-          obj?.parentAccountBalance < 0
-            ? formatter.format(Math.abs(obj?.parentAccountBalance))
+          obj?.transactionAmount < 0
+            ? formatter.format(Math.abs(obj?.transactionAmount))
             : 0,
+        Balance: obj?.runningBalance,
       };
     };
     exportToExcel(
-      data?.data?.chartofAccountTree,
-      "Financial Report",
+      data?.data,
+      "Ledger Report",
       setIsLoading,
       transformProperties,
     );
@@ -140,23 +148,24 @@ const LedgerReportPreview = () => {
               <td className="p-2  text-start">
                 Branch Code: {data?.data[0]?.branchCode}
               </td>
-              <td className="p-2  text-center">
-                Branch Name: {data?.data[0]?.branchName}
+              <td className="p-2  text-center ml-2">
+                Account No: {data?.data[0]?.accountNo}{" "}
               </td>
               <td className="p-2  text-end">
-                Account No: {data?.data[0]?.accountNo}{" "}
+                {" "}
+                Previous Amount:{" "}
+                {data?.data[0]?.previousAmount
+                  ? Math.abs(data?.data[0]?.previousAmount)
+                  : 0}
               </td>
             </tr>
 
             <tr className=" ">
               <td className="p-2  text-start">
-                Account Name: {data?.data[0]?.accName}{" "}
+                Branch Name: {data?.data[0]?.branchName}
               </td>
               <td className="p-2  text-center">
-                Previous Amount:{" "}
-                {data?.data[0]?.previousAmount
-                  ? Math.abs(data?.data[0]?.previousAmount)
-                  : 0}
+                Account Name: {data?.data[0]?.accName}
               </td>
               <td className="p-2 text-end ">
                 Date Range: {queryParams?.fromDate}-{queryParams?.toDate}
