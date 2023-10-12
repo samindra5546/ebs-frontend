@@ -149,14 +149,8 @@ const SpecialCoupon = () => {
   const onSubmit = (data) => {
     if (specialCouponId) {
       couponUpdateMutate({
+        ...data,
         id: specialCouponId,
-        code: data.code,
-        discountType: data.discountType,
-        discountValue: data.discountValue,
-        validFrom: data.validFrom,
-        validTo: data.validTo,
-        maximumUseLimit: data.maximumUseLimit,
-        isAllowWithCoupon: data.isAllowWithCoupon,
       });
     } else {
       couponAddMutate(data);
@@ -189,6 +183,7 @@ const SpecialCoupon = () => {
   };
 
   const validFrom = watch("validFrom");
+  const validTo = watch("validTo");
 
   return (
     <Fragment>
@@ -357,7 +352,7 @@ const SpecialCoupon = () => {
                             type="datetime-local"
                             min={
                               !singleSpecialCoupon?.id
-                                ? getCurrentDateTime
+                                ? getCurrentDateTime()
                                 : singleSpecialCoupon?.validFrom
                             }
                             className="form-control"
@@ -383,6 +378,7 @@ const SpecialCoupon = () => {
                             id="val-validTo"
                             type="datetime-local"
                             className="form-control"
+                            disabled={!validFrom}
                             min={validFrom}
                             {...register("validTo")}
                           />
@@ -406,7 +402,9 @@ const SpecialCoupon = () => {
                           <input
                             id="val-activationStart"
                             type="datetime-local"
+                            disabled={!validFrom || !validTo}
                             min={validFrom}
+                            max={validTo}
                             className="form-control"
                             {...register("activationStart")}
                           />
@@ -424,7 +422,9 @@ const SpecialCoupon = () => {
                           <input
                             id="val-activationEnd"
                             type="datetime-local"
+                            disabled={!validFrom || !validTo}
                             min={validFrom}
+                            max={validTo}
                             className="form-control"
                             {...register("activationEnd")}
                           />
