@@ -365,6 +365,7 @@ const SpecialCoupon = () => {
                           )}
                         </div>
                       </div>
+                      {/* Valid to date input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
