@@ -248,6 +248,7 @@ const B2CService = () => {
                             id="val-b2c-service-name"
                             name="val-b2c-service-name"
                             placeholder="Enter B2C service name"
+                            autocomplete="on"
                             {...register("name")}
                           />
                           {errors && (

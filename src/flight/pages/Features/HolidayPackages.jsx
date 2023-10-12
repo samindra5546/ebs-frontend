@@ -231,6 +231,7 @@ const HolidayPackages = () => {
                             id="val-holiday-packages-name"
                             name="val-holiday-packages-name"
                             placeholder="Enter Holiday Packages Name"
+                            autocomplete="on"
                             {...register("name")}
                           />
                           {errors && (
