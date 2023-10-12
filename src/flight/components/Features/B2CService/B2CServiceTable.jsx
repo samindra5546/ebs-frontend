@@ -92,7 +92,7 @@ const B2CServiceTable = ({ data, setId, dataLoading, refetch, page, size }) => {
     },
   ];
 
-  // currency coversrion Delete mutation
+  // Delete mutation
   const { mutate: b2cServiceDeleteMutate, isLoading: b2cServiceDeleteLoading } =
     useFlightDelete({
       endpoint: "/api/B2CService/Delete",
