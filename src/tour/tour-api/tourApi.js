@@ -10,7 +10,7 @@ export const onProduction = import.meta.env.PROD;
  * 
 **/
 // const PROD_API = "http://192.168.168.169:8089/api/v1";
-const PROD_API = "http://192.168.168.60:8089/api/v1";
+const PROD_API = "http://localhost:8089/api/v1";
 const DEV_API = import.meta.env.TOUR_BASE_URL ?? PROD_API;
 
 // #### THIS IS FOR TEMPORARY

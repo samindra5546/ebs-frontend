@@ -6,21 +6,21 @@ import Swal from "sweetalert2";
 import { useMutation } from "@tanstack/react-query";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import tourAxiosInstance from "../../tour-api/tourAxiosInstance";
-
-
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
-
 
 const LocationListsTable = ({
   data,
   dataLoading,
   updateHandler,
   page,
+  setSize,
+  setPage,
   size,
   refetch,
   reset,
 }) => {
   const [locationId, setLocationId] = useState("");
+
   // // location Delete mutation
   const { mutate: locDeleteMutate, isLoading: locDeleteLoading } = useMutation(
     () =>
@@ -50,7 +50,7 @@ const LocationListsTable = ({
     }
   };
 
-
+  const locationData = data?.content;
 
   return (
     <>
@@ -95,13 +95,15 @@ const LocationListsTable = ({
             <TableLoaderSkeleton rowCount={size} />
           ) : (
             <tbody>
-              {!data?.length ? (
+              {!locationData?.length ? (
                 <TableEmptyMessage />
               ) : (
-                data?.map((item, idx) => {
+                locationData?.map((item, idx) => {
                   return (
                     <tr key={idx}>
-                      <th className="text-center">{idx + 1}</th>
+                      <th className="text-center">
+                        {(page - 1) * size + (idx + 1)}
+                      </th>
                       <td>{item?.locationName}</td>
                       <td>{item.description}</td>
                       <td>{item?.latitude}</td>
@@ -139,7 +141,7 @@ const LocationListsTable = ({
 
         <TablePagination
           totalPages={data?.totalPages}
-          totalRecords={data?.totalRecords}
+          totalRecords={data?.totalElements}
         />
       </Fragment>
     </>
