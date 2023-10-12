@@ -266,11 +266,13 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
         <form onSubmit={handleSubmit(_handleSubmit)}>
           {sections?.map((item, index) => (
             <fieldset
-              key={item?.name + index}
+              key={index}
               className="border rounded"
               style={{ marginBottom: "2%", paddingLeft: "2%" }}
             >
-              <legend className="float-none w-auto">{item?.title}</legend>
+              <legend className="float-none w-auto fs-4 fw-bold">
+                {item?.title}
+              </legend>
               {item?.name === "voucherDetails" && (
                 <>
                   <div className="d-flex justify-content-end me-4">

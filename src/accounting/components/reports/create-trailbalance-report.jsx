@@ -60,7 +60,9 @@ const CreateTrailbalanceReport = ({ fields }) => {
                   className="border border-2  rounded"
                   style={{ marginBottom: "2%", paddingLeft: "2%" }}
                 >
-                  <legend className="float-none w-auto">{item?.title}</legend>
+                  <legend className="float-none w-auto fs-4 fw-bold">
+                    {item?.title}
+                  </legend>
 
                   {item?.name === "BranchSelection" ? (
                     // Render content for 'BranchSelection'

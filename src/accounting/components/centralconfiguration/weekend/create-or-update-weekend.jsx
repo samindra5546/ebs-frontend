@@ -1,22 +1,22 @@
 // External Import
-import React from 'react'
+import React from "react";
 
-import { useForm } from 'react-hook-form'
+import { useForm } from "react-hook-form";
 // import { yupResolver } from "@hookform/resolvers/yup";
 
 // Internal Import
-import { yupResolver } from '@hookform/resolvers/yup'
-import * as yup from 'yup'
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
 
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster'
-import { API } from '../../../api/endpoints'
-import usePost from '../../../hooks/use-post.hook'
-import usePut from '../../../hooks/use-put.hook'
+import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
+import { API } from "../../../api/endpoints";
+import usePost from "../../../hooks/use-post.hook";
+import usePut from "../../../hooks/use-put.hook";
 
 const schema = yup.object().shape({
-  date: yup.number().required('Fiscal Year is required'),
+  date: yup.number().required("Fiscal Year is required"),
   day: yup.array().min(1).of(yup.string().required()),
-})
+});
 
 export const CreateorUpdateWeekend = ({
   closebtn,
@@ -27,7 +27,7 @@ export const CreateorUpdateWeekend = ({
   setEditId,
   handleEdit,
 }) => {
-  const dayList = ['Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu']
+  const dayList = ["Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu"];
   // All Function
   const {
     register,
@@ -43,40 +43,40 @@ export const CreateorUpdateWeekend = ({
       day: edititem && edititem?.map((day) => day?.weekEndDay),
       date: edititem && edititem && edititem[0]?.financialYearId,
     },
-  })
+  });
 
   // weekend create mutation
   const onSuccess = (message) => {
-    notifySuccess(message)
-    reset()
-    Rfetech()
-    closebtn()
-  }
+    notifySuccess(message);
+    reset();
+    Rfetech();
+    closebtn();
+  };
 
   //post weekend
-  const apiEndpoint = API.AddWeekend
-  const { mutate } = usePost(apiEndpoint, onSuccess)
+  const apiEndpoint = API.AddWeekend;
+  const { mutate } = usePost(apiEndpoint, onSuccess);
 
   //update weekend
-  const weekendapiEndpoint = API.getupdateWeekend
+  const weekendapiEndpoint = API.getupdateWeekend;
   const { mutate: wekkendUpdate, isLoading: Isloading } = usePut(
     weekendapiEndpoint,
-    onSuccess
-  )
+    onSuccess,
+  );
 
   const onSubmit = (data) => {
     const payload = data?.day?.map((item) => ({
       financialYearId: data?.date,
       weekEndDay: item,
-      branchCode: '',
-    }))
+      branchCode: "",
+    }));
 
-    if (title !== 'Edit' || edititem.length < 1) {
-      mutate(payload)
+    if (title !== "Edit" || edititem.length < 1) {
+      mutate(payload);
     } else {
-      wekkendUpdate(payload)
+      wekkendUpdate(payload);
     }
-  }
+  };
 
   return (
     <div className="card-body">
@@ -91,14 +91,14 @@ export const CreateorUpdateWeekend = ({
                 </label>
                 <div className="col-lg-6">
                   <select
-                    {...register('date')}
+                    {...register("date")}
                     className="form-control"
                     name="date"
                     onChange={(e) => {
-                      const selectedName = e.target.value
-                      if (title == 'Edit') {
+                      const selectedName = e.target.value;
+                      if (title == "Edit") {
                         // setEditId(selectedName);
-                        handleEdit(selectedName)
+                        handleEdit(selectedName);
                       }
                     }}
                   >
@@ -117,9 +117,11 @@ export const CreateorUpdateWeekend = ({
           </div>
           <fieldset
             className="border rounded"
-            style={{ marginBottom: '2%', paddingLeft: '2%' }}
+            style={{ marginBottom: "2%", paddingLeft: "2%" }}
           >
-            <legend className="float-none w-auto">{'Weekend Info'}</legend>
+            <legend className="float-none w-auto fs-4 fw-bold">
+              {"Weekend Info"}
+            </legend>
             <div className="row pb-2">
               <div className="col-lg-2 ">
                 <label className="col-form-label" htmlFor="weekend">
@@ -134,11 +136,11 @@ export const CreateorUpdateWeekend = ({
                     <input
                       key={i}
                       type="checkbox"
-                      name={'day'}
-                      {...register('day')}
+                      name={"day"}
+                      {...register("day")}
                       value={item}
                     />
-                    <label style={{ paddingLeft: '2px' }}>{item}</label>
+                    <label style={{ paddingLeft: "2px" }}>{item}</label>
                   </div>
                 ))}
               </div>
@@ -150,12 +152,12 @@ export const CreateorUpdateWeekend = ({
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <button type="submit" className="btn btn-primary mt-2">
-              {title === 'Edit' && edititem?.length > 0 ? 'Update' : 'Submit'}
+              {title === "Edit" && edititem?.length > 0 ? "Update" : "Submit"}
             </button>
             <button
               className="btn btn-danger mt-2"
               onClick={() => reset()}
-              disabled={title === 'Edit' ? true : false}
+              disabled={title === "Edit" ? true : false}
             >
               Clear
             </button>
@@ -163,5 +165,5 @@ export const CreateorUpdateWeekend = ({
         </form>
       </div>
     </div>
-  )
-}
+  );
+};

@@ -43,7 +43,9 @@ const CreateLedgerReport = ({ fields }) => {
                     className="border rounded"
                     style={{ marginBottom: "2%", paddingLeft: "2%" }}
                   >
-                    <legend className="float-none w-auto">{item?.title}</legend>
+                    <legend className="float-none w-auto fs-4 fw-bold">
+                      {item?.title}
+                    </legend>
 
                     {item?.name === "GlDetails" ? (
                       <div className="row">

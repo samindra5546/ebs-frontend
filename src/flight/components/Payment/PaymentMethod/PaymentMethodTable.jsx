@@ -135,7 +135,7 @@ const PaymentMethodTable = ({
               onDragEnd={handleDragEnd}
             >
               <SortableContext
-                items={allPaymentMethods?.data}
+                items={allPaymentMethods?.data ?? []}
                 strategy={verticalListSortingStrategy}
               >
                 {allPaymentMethods?.data?.map((paymentMethod = {}, i) => (
