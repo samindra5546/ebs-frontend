@@ -122,7 +122,7 @@ const TransactionReportPreview = () => {
       </div>
 
       <div ref={reportRef} className="bg-white rounded px-3 py-4">
-        {data?.data?.length > 0 &&
+        {data?.data?.length > 0 ? (
           data?.data?.map((voucher, index) => {
             const { totalDrAmount, totalCrAmount } = totalDrCrAmount(
               voucher?.transactionDetails,
@@ -219,7 +219,31 @@ const TransactionReportPreview = () => {
                   </Table>
                 </div>
               );
-          })}
+          })
+        ) : (
+          <Table className=" table-hover table-responsive">
+            <thead className="thead-white "></thead>
+            <thead>
+              <tr className="fs-4 fw-bold text-center">
+                <td colSpan={3} className="text-center">
+                  Transaction Report
+                </td>
+              </tr>
+              <tr className="fs-4 fw-bold text-center">
+                <td colSpan={3} className="text-center">
+                  {dateFormatter(queryParams?.fromDate)}
+                  &emsp; To &emsp;
+                  {dateFormatter(queryParams?.toDate)}
+                </td>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td className="text-danger text-center">No Data Found</td>
+              </tr>
+            </tbody>
+          </Table>
+        )}
       </div>
     </div>
   );
