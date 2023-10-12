@@ -9,12 +9,13 @@ import mutationToaster from "../../../utils/mutationToaster";
 import TourImageDropzone from "../dynamic-image-table/TourImageDropzone";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import PackageCategoryTable from "./PackageCategoryTable";
+import { useTourQuery } from "../../tour-api/tourQueryClient";
 
 export const PackageCategorySetup = () => {
   const inputFormRef = useRef(null);
   const [packageCategoryId, setPackageCategoryId] = useState("");
   const [bannerSingleData, setBannerSingleData] = useState({});
-  const [showCategoryList, setShowCategoryList] = useState(false);
+  const [showCategoryList, setShowCategoryList] = useState(true);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
@@ -24,10 +25,9 @@ export const PackageCategorySetup = () => {
     data: allPackageCategory = {},
     isLoading: packageCategoryLoading,
     refetch,
-  } = useQuery(
-    [
-      `http://localhost:8089/api/v1/packageCategories/getAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
-    ],
+  } = useTourQuery(
+    "package_category_list",
+    `/packageCategories/getAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     {
       onSuccess: (data) => {
         rollbackPageByRecords(data.content);
@@ -39,11 +39,12 @@ export const PackageCategorySetup = () => {
   const { mutate: addPackageCategoryMutate, isLoading: addPackageCategoryLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(tourBackEnd.post(`http://localhost:8089/api/v1/packageCategories`,payload)),
+        mutationToaster(tourBackEnd.post(`/packageCategories`,payload)),
       {
         onSuccess: () => {
           reset();
           refetch();
+          setShowCategoryList(true)
         },
       },
     );
@@ -52,12 +53,13 @@ export const PackageCategorySetup = () => {
   const { isLoading: packageCategoryUpdateLoading, mutate: packageCategoryUpdateMutate } =
     useMutation(
       (payload) =>
-        mutationToaster(tourBackEnd.put("http://localhost:8089/api/v1/packageCategories", payload)),
+        mutationToaster(tourBackEnd.put("/packageCategories", payload)),
       {
         onSuccess: () => {
           setPackageCategoryId("");
-          refetch();
+          setShowCategoryList(true);
           reset();
+          refetch();
         },
       },
     );
@@ -70,25 +72,23 @@ export const PackageCategorySetup = () => {
         .required("Category Name is required"),
       image: yup
         .mixed()
-        .test("fileSize", "Maximum file size 3MB", (value) => {
-          return value?.size <= 3000000;
-        })
         .test(
           "fileDimension",
           "Image should be width 100px and height 100px",
-          async (value) => await packageCategoryImageDimensionChecker(100, 100, value),
+          (value) => packageCategoryImageDimensionChecker(100, 100, value),
         )
         .required("Image is required"),
     })
     .required();
 
-  const packageCategoryImageDimensionChecker = async (w = 0, h = 0, image = "") => {
-    if (image) {
-      let img = new Image();
+  const packageCategoryImageDimensionChecker = (w = 0, h = 0, image = "") => {
+    let img = new Image();
+    if (image instanceof File) {
       img.src = URL.createObjectURL(image);
-      await img.decode();
-      return img.width <= w && img.height <= h;
+    }else{
+      img.src = image;
     }
+    return img.width <= w && img.height <= h;
   };
 
   // hook form
@@ -109,21 +109,31 @@ export const PackageCategorySetup = () => {
     },
   });
 
-  const handleFormSubmit = (data) => {
-    console.log(data)
+  const handleFormSubmit = async (data) => {
     const formData = new FormData();
     formData.append("categoryName", data.categoryName);
     formData.append("description", data?.description);
     formData.append("isActive", data.isActive);
     formData.append("isApplicableForHajjUmrah", data.isApplicableForHajjUmrah);
 
-    if (typeof data.image === "object") {
-      formData.append("file", data.image);
-    } else {
-      formData.append("file", null);
+    if (data?.image instanceof File) {
+      formData.append("file", data?.image);
     }
-
-    console.log(formData);
+    else{
+      try {
+        const response = await fetch(data?.image);
+        const blob = await response.blob();
+        const urlObj = new URL(data?.image);
+        const fileName = urlObj.pathname.split("/").pop();
+        const existingFile = new File([blob], fileName, {
+          type: "image/webp",
+        });
+        formData.append("file", existingFile);
+        setValue("file",existingFile);
+      } catch (error) {
+        console.error("Error fetching the image:", error);
+      }
+    }
 
     if (!packageCategoryId) {
       // top package category add mutation
@@ -141,12 +151,12 @@ export const PackageCategorySetup = () => {
     setValue("description", data?.description);
     setValue("isApplicableForHajjUmrah", data?.isApplicableForHajjUmrah);
     setValue("isActive", data?.isActive);
+    setValue("image",data?.iconPath);
 
     setFocus("categoryName");
   };
 
   const packageCategoryUpdateHandler = (data) => {
-    console.log(data)
     setShowCategoryList(false)
     clearErrors();
     setPackageCategoryId(data?.id);
@@ -388,7 +398,7 @@ export const PackageCategorySetup = () => {
                               <TourImageDropzone
                                 control={control}
                                 lenghtInfo={"(Width: 100px X Height: 100px)"}
-                                aspectRatioInfo={"350/150"}
+                                aspectRatioInfo={"100/100"}
                                 // widthInfo={"350px"}
                                 registerName={"image"}
                                 registerpath={(v) =>
