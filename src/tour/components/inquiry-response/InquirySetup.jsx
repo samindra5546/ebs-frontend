@@ -39,14 +39,14 @@ const InquirySetup = () => {
 		data: allInquiryIdList
 	} = useTourQuery(
 		'inquiry-list',
-		`/tourInquiryResponses/inquiryNumber/list`
+		`/tourInquiryResponses/inquiryNumber/list`,
 
 		// {
-		//   onSuccess: ({ data = {} }) => {
-		//     rollbackPageByRecords(data?.totalElements);
-		//
-		//   },
-		// },
+		// 	onSuccess: ({ allInquiryIdList = {} }) => {
+		// 		rollbackPageByRecords(allInquiryIdList?.totalElements)
+				
+		// 	}
+		// }
 	)
 
 	// inquiryResponseById
@@ -65,16 +65,16 @@ const InquirySetup = () => {
 
 	const setSelectedIdFunc = (testId) => {
 		console.log(testId)
-		setSelectedInquiryId(testId.value)
-		inquiryResponseRefetch()
+		// setSelectedInquiryId(testId.value)
+		// inquiryResponseRefetch()
 
-		setValue('requirement', inquiryResponseByIdData?.requirement)
-		setValue('email', inquiryResponseByIdData?.email)
+		// setValue('requirement', inquiryResponseByIdData?.requirement)
+		// setValue('email', inquiryResponseByIdData?.email)
 	}
 
 	// console.log(selectedInquiryId)
 
-	console.log({ inquiryResponseByIdData })
+	console.log({ allInquiryIdList })
 
 	return (
 		<>
@@ -110,13 +110,12 @@ const InquirySetup = () => {
 												<div className="col-lg-4">
 													<Controller
 														control={control}
-														name={`pointsOfInterests`}
+														name={`inquiry-list`}
 														render={({ field, fieldState: { error } }) => (
 															<>
 																<select
 																	className={`form-select border-light ${error?.message ? 'border-danger' : ''}`}
-																	id="imagePosition-id"
-																	name="imagePosition"
+																	id="inquiry-list"
 																	onChange={setSelectedIdFunc(field)}
 																	{...field}>
 																	<option value={''} hidden>
@@ -172,13 +171,13 @@ const InquirySetup = () => {
 											<div className="row">
 												<div className="col-xl-6">
 													<div className="form-group mb-1 row">
-														<label className="col-lg-4 col-form-label" htmlFor="latitude">
+														<label className="col-lg-4 col-form-label" htmlFor="inquiryNumber">
 															Customer Phone
 															<span className="text-danger ps-1">*</span>
 														</label>
 														<div className="col-lg-8 pt-1">
-															<p type="text" placeholder="Enter description" {...register('description')}>
-																sdcs
+															<p type="text" placeholder="Enter description" {...register('inquiryNumber')}>
+																{inquiryResponseByIdData?.inquiryNumber}
 															</p>
 														</div>
 													</div>
@@ -194,8 +193,8 @@ const InquirySetup = () => {
 															<span className="text-danger ps-1">*</span>
 														</label>
 														<div className="col-lg-8 pt-1">
-															<p type="text" placeholder="Enter description" {...register('description')}>
-																sdcs
+															<p type="text" placeholder="Enter description" {...register('dateOfInquiry')}>
+																{inquiryResponseByIdData?.dateOfInquiry}
 															</p>
 														</div>
 													</div>
@@ -211,7 +210,7 @@ const InquirySetup = () => {
 															<span className="text-danger ps-1">*</span>
 														</label>
 														<div className="col-lg-8 pt-1">
-															<p type="text" placeholder="Enter description" {...register('description')}>
+															<p type="text" placeholder="Enter description" {...register('responseDate')}>
 																sdcs
 															</p>
 														</div>
@@ -228,12 +227,7 @@ const InquirySetup = () => {
 															<span className="text-danger ps-1">*</span>
 														</label>
 														<div className="col-lg-8">
-															<input
-																type="text"
-																className="form-control border-light"
-																placeholder="Enter Response"
-																{...register('locationMapLink')}
-															/>
+															<input type="text" className="form-control border-light" placeholder="Enter Response" {...register('responseText')} />
 															{errors && <p className="text-danger m-0"> {errors?.locationMapLink?.message}</p>}
 														</div>
 													</div>
@@ -255,9 +249,9 @@ const InquirySetup = () => {
 																id={name}
 																placeholder=""
 																// min={min}
-																{...(register && name && register(name))}
+																{...register('nextReminderDate')}
 															/>
-															{errors && <p className="text-danger m-0">{errors?.[name]?.message}</p>}
+															{errors && <p className="text-danger m-0">{errors?.nextReminderDate?.message}</p>}
 														</div>
 													</div>
 												</div>
@@ -278,7 +272,7 @@ const InquirySetup = () => {
 																	name="val-inquiryType"
 																	value="TOUR_SPECIFIC"
 																	className="align-middle"
-																	{...register('inquiryType')}
+																	{...register('inquiryStatus')}
 																	onClick={() => setIsTourSpecificTourinquery(true)}
 																/>
 																<span className="px-2">Reminder</span>
@@ -289,7 +283,7 @@ const InquirySetup = () => {
 																	name="val-inquiryType"
 																	value="GENERAL"
 																	className="align-middle"
-																	{...register('inquiryType')}
+																	{...register('inquiryStatus')}
 																	onClick={() => setIsTourSpecificTourinquery(false)}
 																/>
 																<span className="px-2">Close Inquiry</span>
