@@ -8,6 +8,8 @@ import { refundPolicyNames } from './mockData/mockData'
 import { TourSmallTextDisplay } from './tour-small-text-display.component'
 import { TourSmallInput } from './tour-small-input.component'
 import { getPackageBookingForm, getTravelersArray } from './package-booking-form-state'
+import { useWatch } from 'react-hook-form'
+import { TourSmallCounter } from './tour-small-counter.component'
 
 // TODO - Add this component to the navigation menu
 // TODO - Booking date is expected to be handled in the server. So not rendering any fields right now.
@@ -31,7 +33,9 @@ const PackageBooking = () => {
     // }
   })
 
-  const [travelerPanelOpenStatus, setTravelerPanelOpenStatus] = useState(true)
+  const [travelerAddPanelOpenStatus, setTravelerAddPanelOpenStatus] = useState(false)
+  const [travelerInfoPanelOpenStatus, setTravelerInfoPanelOpenStatus] = useState(true)
+  const formWatch = useWatch({ control })
 
   return (
     <div>
@@ -139,38 +143,21 @@ const PackageBooking = () => {
                   {/* TODO - add travelers information adding functionality */}
                   {/* TODO - Implement the functionality of "Add Another
                   Customer" in the "Customer Information" card. */}
-                  {/* <div className="form-group mb-3 row">
-                    <label
-                      className="col-lg-2 col-form-label"
-                      htmlFor="noOfTravelers"
-                    >
+                  <div className="form-group mb-3 row">
+                    <label className="col-lg-2 col-form-label" htmlFor="noOfTravelers">
                       Number of Travelers
                       <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-9">
-                      <select
-                        className="form-select"
-                        id={name}
-                        name={name}
-                        {...(register && name && register(name))}
-                      >
-                        <option value={0} hidden>
-                          Select one
-                        </option>
-
-                        {items?.map(({ name, id }) => (
-                          <option value={id} key={id}>
-                            {name}
-                          </option>
-                        ))}
-                      </select>
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors?.[name]?.message}
-                        </p>
-                      )}
+                      <div
+                        className="form-control d-flex align-items-center user-select-none"
+                        role="button"
+                        onClick={() => setTravelerAddPanelOpenStatus((prev) => !prev)}>
+                        <span className="text-muted fs-6">{formWatch?.travelerInformation?.length}</span>
+                      </div>
+                      {errors && <p className="text-danger m-0">{errors?.['noOfTravelers']?.message}</p>}
                     </div>
-                  </div> */}
+                  </div>
                 </div>
               </div>
             </div>
@@ -178,17 +165,39 @@ const PackageBooking = () => {
         </div>
       </div>
 
+      {/* Add Traveler Section */}
+      {travelerAddPanelOpenStatus && (
+        <div className="card">
+          <div className="card-body">
+            <form onSubmit={onSubmit}>
+              <div className="form-validation">
+                <div className="row fs-5">
+                  <div className="col-xl-12 d-flex justify-content-between">
+                    <p>Adult (Age above 12 years)</p>
+                    <TourSmallCounter formWatch={formWatch} travelerType={1} append={append} remove={remove} />
+                  </div>
+                  <div className="col-xl-12 d-flex justify-content-between">
+                    <p>Child (Age below 12 years)</p>
+                    <TourSmallCounter formWatch={formWatch} travelerType={2} append={append} remove={remove} />
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* Section 5 */}
-      <div className="card overflow-hidden" style={{ ...(travelerPanelOpenStatus ? { height: 'auto' } : { height: '74px' }) }}>
+      <div className="card overflow-hidden" style={{ ...(travelerInfoPanelOpenStatus ? { height: 'auto' } : { height: '74px' }) }}>
         <div className="card-header d-flex justify-content-between gap-2">
           <h4 className="card-title">Travelers Information</h4>
           <div className="form-check form-switch">
             <input
-              defaultChecked={travelerPanelOpenStatus}
+              defaultChecked={travelerInfoPanelOpenStatus}
               className="form-check-input"
               type="checkbox"
               role="switch"
-              onChange={() => setTravelerPanelOpenStatus((prev) => !prev)}
+              onChange={() => setTravelerInfoPanelOpenStatus((prev) => !prev)}
             />
           </div>
         </div>

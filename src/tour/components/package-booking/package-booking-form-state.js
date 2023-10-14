@@ -1,6 +1,6 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useForm, useFieldArray } from "react-hook-form";
-import * as yup from "yup";
+import { yupResolver } from '@hookform/resolvers/yup'
+import { useForm, useFieldArray } from 'react-hook-form'
+import * as yup from 'yup'
 
 function getPackageBookingFormSchema() {
   return yup.object().shape({
@@ -9,17 +9,16 @@ function getPackageBookingFormSchema() {
     discountPercentage: yup.number().required(), // Discount in Percentage
     isHajjUmrahPackage: yup.boolean().required(), // Is Hajj/Umrah
     inquiryLocation: yup.string().required(),
-    journeyDate: "2023-10-10", // Journey Date
+    journeyDate: '2023-10-10', // Journey Date
     locationId: yup.number().required(), // Tour Location
     noOfNights: yup.number().required(), // No. of Nights
     noOfDays: yup.number().required(), // No. of Days
-    noOfTravellers: yup.number().required(), // Number of Travelers
     noOfAdults: yup.number().required(), // Taken from the panel that's expanded when "Number of Travelers" dropdown is clicked
     noOfChilds: yup.number().required(), // Same as noOfAdults
     noOfInfants: yup.number().required(), // Same as noOfAdults
     packageCode: yup.string().required(), // Tour Code
     packageName: yup.string().required(), // Tour Name
-    packageMode: yup.string().oneOf(["NIGHT_STAY"]).required(), // Package Mode - ENUM in the backend, has to be dropdown, not text
+    packageMode: yup.string().oneOf(['NIGHT_STAY']).required(), // Package Mode - ENUM in the backend, has to be dropdown, not text
     packageBookingMethod: yup.number().required(), // Custom / Existing / Modify - need to be sure about its dependencies
     paymentInstruction: yup.string().notRequired(), // Payment Instruction
     salesChannel: yup.number().required(), // FrontOffice, BackOffice, Agent - not present in the page - need to be sure about its dependencies
@@ -42,6 +41,8 @@ function getPackageBookingFormSchema() {
     // booking policy
     refundPolicyId: yup.number().notRequired(), // Refund Policy
     otherPolicy: yup.string().notRequired(), // Other Policy
+    noOfTravelers: yup.number().notOneOf([0]).required(), // Number of Travelers
+    // TODO - check if noOfTravelers shows error if its count is zero
 
     // travelers information
     travelerInformation: yup.array().of(
@@ -53,8 +54,8 @@ function getPackageBookingFormSchema() {
         travelerAge: yup.number().required(),
         // travelerType is not rendered in the page. it's for keeping track only.
         // 1 for adult, 2 for child
-        travelerType: yup.number().oneOf([1, 2]).notRequired(),
-      }),
+        travelerType: yup.number().oneOf([1, 2]).notRequired()
+      })
     ),
 
     // payment details
@@ -67,54 +68,55 @@ function getPackageBookingFormSchema() {
      * My Form Fields End
      */
 
-    travelMode: yup.string().oneOf(["WITH_FLIGHT"]).required(), // Travel Mode - same as packageMode
-    tourDirection: yup.string().oneOf(["IN_BOUND"]).required(), // Tour Direction - same as packageMode
+    travelMode: yup.string().oneOf(['WITH_FLIGHT']).required(), // Travel Mode - same as packageMode
+    tourDirection: yup.string().oneOf(['IN_BOUND']).required(), // Tour Direction - same as packageMode
     tourPackageId: yup.number().required(), // Package Type
     tourInquiryId: yup.number().required(), // Request ID
     tourDescription: yup.string().required(), // Tour Description
     totalPaid: yup.number().required(), // display text - Show the "Total Package Sales Price after discount" here until accounting module is integrated
-    totalDue: yup.number().required(), // display text - Show the "Total Package Sales Price after discount" here until accounting module is integrated
-  });
+    totalDue: yup.number().required() // display text - Show the "Total Package Sales Price after discount" here until accounting module is integrated
+  })
 }
 
 export function getPackageBookingForm() {
   return useForm({
-    mode: "all",
+    mode: 'all',
     resolver: yupResolver(getPackageBookingFormSchema()),
     defaultValues: {
       travelerInformation: [
-        {
-          travelerName: "Shourov",
-          travelerType: 1,
-        },
-        {
-          travelerName: "Yeasir",
-          travelerType: 1,
-        },
-        {
-          travelerName: "Foisal",
-          travelerAge: 12,
-          travelerType: 2,
-        },
-        {
-          travelerName: "Arafat",
-          travelerType: 1,
-        },
-        {
-          travelerName: "Emon",
-          travelerAge: 8,
-          travelerType: 2,
-        },
+        // {
+        //   travelerName: 'Shourov',
+        //   travelerType: 1
+        // },
+        // {
+        //   travelerName: 'Yeasir',
+        //   travelerType: 1
+        // },
+        // {
+        //   travelerName: 'Foisal',
+        //   travelerAge: 12,
+        //   travelerType: 2
+        // },
+        // {
+        //   travelerName: 'Arafat',
+        //   travelerType: 1
+        // },
+        // {
+        //   travelerName: 'Emon',
+        //   travelerAge: 8,
+        //   travelerType: 2
+        // }
       ],
-    },
-  });
+      noOfTravelers: 0
+    }
+  })
 }
 
 export function getTravelersArray(formControl) {
   return useFieldArray({
-    name: "travelerInformation",
-    control: formControl,
-  });
+    name: 'travelerInformation',
+    control: formControl
+  })
 }
 
 export function setPackageBookingForm(data, setValue, setFocus) {
