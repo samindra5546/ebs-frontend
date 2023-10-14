@@ -7,9 +7,10 @@ import { AppDateInput, AppSelect } from '../../../admin/Components/Common/FormCo
 import { refundPolicyNames } from './mockData/mockData'
 import { TourSmallTextDisplay } from './tour-small-text-display.component'
 import { TourSmallInput } from './tour-small-input.component'
-import { getPackageBookingForm, getTravelersArray } from './package-booking-form-state'
+import { getAdultsArray, getChildrenArray, getPackageBookingForm } from './package-booking-form-state'
 import { useWatch } from 'react-hook-form'
 import { TourSmallCounter } from './tour-small-counter.component'
+import { PackageBookingTraveler } from './package-booking-traveler.component'
 
 // TODO - Add this component to the navigation menu
 // TODO - Booking date is expected to be handled in the server. So not rendering any fields right now.
@@ -20,7 +21,8 @@ const PackageBooking = () => {
   const inputFormRef = useRef(null)
   const { control, handleSubmit, reset, setValue, setFocus, register, errors, getValues, formState, watch } = getPackageBookingForm()
 
-  const { fields: travelers, append, remove } = getTravelersArray(control)
+  const { fields: adults, append: appendAdult, remove: removeAdult } = getAdultsArray(control)
+  const { fields: children, append: appendChild, remove: removeChild } = getChildrenArray(control)
 
   const onSubmit = handleSubmit((data) => {
     console.log(data)
@@ -153,7 +155,7 @@ const PackageBooking = () => {
                         className="form-control d-flex align-items-center user-select-none"
                         role="button"
                         onClick={() => setTravelerAddPanelOpenStatus((prev) => !prev)}>
-                        <span className="text-muted fs-6">{formWatch?.travelerInformation?.length}</span>
+                        <span className="text-muted fs-6">{formWatch?.adultInformation?.length + formWatch?.childInformation?.length}</span>
                       </div>
                       {errors && <p className="text-danger m-0">{errors?.['noOfTravelers']?.message}</p>}
                     </div>
@@ -174,11 +176,11 @@ const PackageBooking = () => {
                 <div className="row fs-5">
                   <div className="col-xl-12 d-flex justify-content-between">
                     <p>Adult (Age above 12 years)</p>
-                    <TourSmallCounter formWatch={formWatch} travelerType={1} append={append} remove={remove} />
+                    <TourSmallCounter travelerSchemaName="adultInformation" formWatch={formWatch} append={appendAdult} remove={removeAdult} />
                   </div>
                   <div className="col-xl-12 d-flex justify-content-between">
                     <p>Child (Age below 12 years)</p>
-                    <TourSmallCounter formWatch={formWatch} travelerType={2} append={append} remove={remove} />
+                    <TourSmallCounter travelerSchemaName="childInformation" formWatch={formWatch} append={appendChild} remove={removeChild} />
                   </div>
                 </div>
               </div>
@@ -202,87 +204,30 @@ const PackageBooking = () => {
           </div>
         </div>
 
-        {travelers
-          // .slice()
-          // .sort((a, b) => (a.travelerType > b.travelerType ? 1 : -1))
-          .map((traveler, index, mainArr) => {
-            return (
-              <Fragment key={traveler.id}>
-                {index !== 0 && <hr />}
-                <div className="card-body">
-                  <div className="d-flex justify-content-between align-items-center pb-4">
-                    <p className="mb-0" style={{ fontSize: '1rem' }}>
-                      <strong>
-                        {traveler.travelerType !== 2
-                          ? `#Adult - ${
-                              mainArr
-                                .filter((travelerInternal) => {
-                                  return travelerInternal.travelerType !== 2
-                                })
-                                .indexOf(traveler) + 1
-                            }`
-                          : `#Child - ${
-                              mainArr
-                                .filter((travelerInternal) => {
-                                  return travelerInternal.travelerType === 2
-                                })
-                                .indexOf(traveler) + 1
-                            }`}
-                      </strong>
-                    </p>
-                    <button className="btn btn-danger shadow btn-xs sharp" onClick={() => remove(index)}>
-                      <i className="fa fa-trash"></i>
-                    </button>
-                  </div>
-                  <form onSubmit={onSubmit}>
-                    <div className="form-validation">
-                      <div className="row">
-                        <div className="col-xl-6">
-                          <AppInput
-                            name={`travelerInformation.${index}.travelerName`}
-                            label="Name"
-                            placeholder="Traveler name here"
-                            register={register}
-                            errors={errors}
-                          />
-                          <AppInput
-                            name={`travelerInformation.${index}.travelerMobileNumber`}
-                            label="Mobile Number"
-                            placeholder="Traveler mobile number here"
-                            register={register}
-                            errors={errors}
-                          />
-                          <AppInput
-                            name={`travelerInformation.${index}.travelerEmailAddress`}
-                            label="Email Address"
-                            placeholder="Traveler email address here"
-                            register={register}
-                            errors={errors}
-                          />
-                        </div>
-                        <div className="col-xl-6">
-                          <AppInput
-                            name={`travelerInformation.${index}.travelerAge`}
-                            label="Age"
-                            placeholder="Traveler age here"
-                            register={register}
-                            errors={errors}
-                          />
-                          <AppInput
-                            name={`travelerInformation.${index}.travelerNidCardNumber`}
-                            label="NID Card Number"
-                            placeholder="Traveler NID card number here"
-                            register={register}
-                            errors={errors}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </form>
-                </div>
-              </Fragment>
-            )
-          })}
+        {adults.map((traveler, index, mainArr) => (
+          <PackageBookingTraveler
+            label="Adult"
+            inputName="adultInformation"
+            key={index}
+            traveler={traveler}
+            index={index}
+            mainArr={mainArr}
+            removeFunction={removeAdult}
+            onSubmit={onSubmit}
+          />
+        ))}
+        {children.map((traveler, index, mainArr) => (
+          <PackageBookingTraveler
+            label="Child"
+            inputName="childInformation"
+            key={index}
+            traveler={traveler}
+            index={index}
+            mainArr={mainArr}
+            removeFunction={removeChild}
+            onSubmit={onSubmit}
+          />
+        ))}
       </div>
 
       {/* Section 6 */}

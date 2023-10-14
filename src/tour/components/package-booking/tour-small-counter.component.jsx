@@ -1,31 +1,31 @@
 import React from 'react'
 
-export const TourSmallCounter = ({ formWatch, travelerType, append, remove }) => {
-  const handleAdd = (travelerType) => {
-    const travelerInfo = {
-      travelerType: travelerType
-    }
-
-    console.log('📢[tour-small-counter.component.jsx:17]: travelerInfo: ', travelerInfo)
-    const appendVal = append(travelerInfo)
-    console.log('📢[tour-small-counter.component.jsx:11]: appendVal: ', appendVal)
-    console.log('📢[tour-small-counter.component.jsx:18]: formWatch: ', formWatch)
+export const TourSmallCounter = ({ formWatch, travelerSchemaName, append, remove }) => {
+  const handleAdd = () => {
+    append({})
   }
 
-  // const handleRemove = (travelerType) => {
-  //   console.log(travelerType)
-  // }
+  const handleRemove = () => {
+    const indexToRemove = formWatch?.[travelerSchemaName]?.length - 1
+    indexToRemove >= 0 && remove(indexToRemove)
+  }
 
   return (
     <div className="d-flex gap-3">
-      {/* <div>
-        <button className="btn btn-primary shadow btn-xs sharp btn-circle" onClick={() => handleRemove(travelerType)}>
+      <div>
+        <button
+          className={`btn btn-primary shadow btn-xs sharp btn-circle ${formWatch?.[travelerSchemaName].length <= 0 && 'disabled'}`}
+          onClick={handleRemove}>
           <i className="fa-solid fa-minus" />
         </button>
-      </div> */}
-      <div>{formWatch?.travelerInformation?.filter((traveler) => traveler?.travelerType === travelerType).length}</div>
+      </div>
+      <div className="user-select-none">
+        {formWatch?.[travelerSchemaName]?.length > 0 && formWatch?.[travelerSchemaName]?.length < 10
+          ? `0${formWatch?.[travelerSchemaName]?.length}`
+          : formWatch?.[travelerSchemaName]?.length}
+      </div>
       <div>
-        <button className="btn btn-primary shadow btn-xs sharp btn-circle" onClick={() => handleAdd(travelerType)}>
+        <button className={`btn btn-primary shadow btn-xs sharp btn-circle`} onClick={handleAdd}>
           <i className="fa-solid fa-plus" />
         </button>
       </div>
