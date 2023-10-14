@@ -1,10 +1,46 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Table } from 'react-bootstrap'
 import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
 import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
 import TableLoaderSkeleton from '../../../admin/Components/SharedLayouts/TableLoaderSkeleton'
+import Swal from 'sweetalert2'
+import { handleOnErrorValidationMessage } from '../../../helper/validationMessageHandler'
+import { declineConfirmation } from '../../../helper/declineConfirmation'
+import { useMutation } from '@tanstack/react-query'
+import globalAxiosInstance from '../../../helper/axiosInterceptor'
+import Loader from '../../../admin/Components/SharedLayouts/Loader'
 
 export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLoading, page, size, refetch }) => {
+	const [generalInquiryId, setGeneralInquiryId] = useState(null)
+
+	const { mutate: generalInquiryDeclineMutate, isLoading: generalInquiryDeclineLoading } = useMutation(
+		() => globalAxiosInstance.patch(`http://localhost:8089/api/v1/tourInquiries/decline/${generalInquiryId}`),
+		{
+			enabled: !!generalInquiryId,
+			onSuccess: () => {
+				Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success')
+				refetch()
+			},
+			onError: handleOnErrorValidationMessage
+		}
+	)
+	const generalInquiryDeclineHandler = (id) => {
+		if (id) {
+			declineConfirmation().then((result) => {
+				if (result.isConfirmed) {
+					setGeneralInquiryId(id)
+					generalInquiryDeclineMutate()
+				}
+			})
+		}
+	}
+	const customerTypes = {
+		Reminder: 'New',
+		Pending: 'Lead',
+		Declined: 'Closed',
+		Closed: 'Closed',
+		Booked: 'Booked'
+	}
 	return (
 		<>
 			<Table responsive className="primary-table-bordered table-bordered">
@@ -42,6 +78,9 @@ export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLo
 						</th>
 						<th scope="col" className="text-left">
 							Customer Type
+						</th>
+						<th scope="col" className="text-left">
+							Actions
 						</th>
 						<th scope="col" className="text-left">
 							Status
@@ -85,7 +124,21 @@ export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLo
 										<td className="text-left">{preferredJourneyDate}</td>
 										<td className="text-left">{nextReminderDate ? nextReminderDate : 'Not Set yet.'}</td>
 										<td className="text-left">{requirement}</td>
-										<td className="text-left">{inquiryStatus === 'Reminder' ? 'New' : 'Pending'}</td>
+										<td className="text-left">{customerTypes[inquiryStatus]}</td>
+										<td>
+											{Boolean(generalInquiryDeclineLoading && generalInquiryId === id) ? (
+												<Loader roleDeleteLoading />
+											) : (
+												<button
+													className="btn btn-danger shadow sharp"
+													disabled={inquiryStatus === 'Declined'}
+													onClick={() => {
+														generalInquiryDeclineHandler(id)
+													}}>
+													Decline
+												</button>
+											)}
+										</td>
 										<td className="text-left">{inquiryStatus}</td>
 									</tr>
 								)

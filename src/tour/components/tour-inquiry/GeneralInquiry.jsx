@@ -24,7 +24,7 @@ export const GeneralInquiry = () => {
 
 	return (
 		<Fragment>
-			<PageTitle activeMenu="Refund Policy" motherMenu="Tour Configuration" pageContent="Refund Policy" />
+			<PageTitle activeMenu="General Inquiries" motherMenu="Tour Inquiry" pageContent="General Inquiries" />
 			<div className="d-flex justify-content-end"></div>
 			<div className="row">
 				<div className="col-lg-12">
@@ -39,6 +39,7 @@ export const GeneralInquiry = () => {
 								allGeneralInquiriesLoading={allGenericInquiriesLoading}
 								page={page}
 								size={size}
+								refetch={refetch}
 							/>
 						</div>
 					</div>
