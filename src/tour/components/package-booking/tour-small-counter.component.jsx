@@ -14,7 +14,7 @@ export const TourSmallCounter = ({ formWatch, travelerSchemaName, append, remove
     <div className="d-flex gap-3">
       <div>
         <button
-          className={`btn btn-primary shadow btn-xs sharp btn-circle ${formWatch?.[travelerSchemaName].length <= 0 && 'disabled'}`}
+          className={`btn btn-primary shadow btn-xs sharp btn-circle ${formWatch?.[travelerSchemaName]?.length <= 0 && 'disabled'}`}
           onClick={handleRemove}>
           <i className="fa-solid fa-minus" />
         </button>

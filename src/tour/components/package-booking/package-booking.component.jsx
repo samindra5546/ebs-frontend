@@ -205,28 +205,124 @@ const PackageBooking = () => {
         </div>
 
         {adults.map((traveler, index, mainArr) => (
-          <PackageBookingTraveler
-            label="Adult"
-            inputName="adultInformation"
-            key={index}
-            traveler={traveler}
-            index={index}
-            mainArr={mainArr}
-            removeFunction={removeAdult}
-            onSubmit={onSubmit}
-          />
+          <Fragment key={traveler.id}>
+            {index !== 0 && <hr />}
+            <div className="card-body">
+              <div className="d-flex justify-content-between align-items-center pb-4">
+                <p className="mb-0" style={{ fontSize: '1rem' }}>
+                  <strong>#Adult - {mainArr.indexOf(traveler) + 1}</strong>
+                </p>
+                <button className="btn btn-danger shadow btn-xs sharp" onClick={() => removeAdult(index)}>
+                  <i className="fa fa-trash"></i>
+                </button>
+              </div>
+              <form onSubmit={onSubmit}>
+                <div className="form-validation">
+                  <div className="row">
+                    <div className="col-xl-6">
+                      <AppInput
+                        name={`adultInformation.${index}.name`}
+                        label="Name"
+                        placeholder="Traveler name here"
+                        register={register}
+                        errors={errors}
+                      />
+                      <AppInput
+                        name={`adultInformation.${index}.mobileNumber`}
+                        label="Mobile Number"
+                        placeholder="Traveler mobile number here"
+                        register={register}
+                        errors={errors}
+                      />
+                      <AppInput
+                        name={`adultInformation.${index}.emailAddress`}
+                        label="Email Address"
+                        placeholder="Traveler email address here"
+                        register={register}
+                        errors={errors}
+                      />
+                    </div>
+                    <div className="col-xl-6">
+                      <AppInput
+                        name={`adultInformation.${index}.age`}
+                        label="Age"
+                        placeholder="Traveler age here"
+                        register={register}
+                        errors={errors}
+                      />
+                      <AppInput
+                        name={`adultInformation.${index}.nidCardNumber`}
+                        label="NID Card Number"
+                        placeholder="Traveler NID card number here"
+                        register={register}
+                        errors={errors}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </Fragment>
         ))}
         {children.map((traveler, index, mainArr) => (
-          <PackageBookingTraveler
-            label="Child"
-            inputName="childInformation"
-            key={index}
-            traveler={traveler}
-            index={index}
-            mainArr={mainArr}
-            removeFunction={removeChild}
-            onSubmit={onSubmit}
-          />
+          <Fragment key={traveler.id}>
+            {index !== 0 && <hr />}
+            <div className="card-body">
+              <div className="d-flex justify-content-between align-items-center pb-4">
+                <p className="mb-0" style={{ fontSize: '1rem' }}>
+                  <strong>#Child - {mainArr.indexOf(traveler) + 1}</strong>
+                </p>
+                <button className="btn btn-danger shadow btn-xs sharp" onClick={() => removeChild(index)}>
+                  <i className="fa fa-trash"></i>
+                </button>
+              </div>
+              <form onSubmit={onSubmit}>
+                <div className="form-validation">
+                  <div className="row">
+                    <div className="col-xl-6">
+                      <AppInput
+                        name={`childInformation.${index}.name`}
+                        label="Name"
+                        placeholder="Traveler name here"
+                        register={register}
+                        errors={errors}
+                      />
+                      <AppInput
+                        name={`childInformation.${index}.mobileNumber`}
+                        label="Mobile Number"
+                        placeholder="Traveler mobile number here"
+                        register={register}
+                        errors={errors}
+                      />
+                      <AppInput
+                        name={`childInformation.${index}.emailAddress`}
+                        label="Email Address"
+                        placeholder="Traveler email address here"
+                        register={register}
+                        errors={errors}
+                      />
+                    </div>
+                    <div className="col-xl-6">
+                      <AppInput
+                        name={`childInformation.${index}.age`}
+                        label="Age"
+                        placeholder="Traveler age here"
+                        register={register}
+                        errors={errors}
+                      />
+                      <AppInput
+                        name={`childInformation.${index}.nidCardNumber`}
+                        label="NID Card Number"
+                        placeholder="Traveler NID card number here"
+                        register={register}
+                        errors={errors}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </Fragment>
         ))}
       </div>
 

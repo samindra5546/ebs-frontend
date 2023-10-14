@@ -86,30 +86,7 @@ export function getPackageBookingForm() {
     mode: 'all',
     resolver: yupResolver(getPackageBookingFormSchema()),
     defaultValues: {
-      adultInformation: [
-        // {
-        //   travelerName: 'Shourov',
-        //   travelerType: 1
-        // },
-        // {
-        //   travelerName: 'Yeasir',
-        //   travelerType: 1
-        // },
-        // {
-        //   travelerName: 'Foisal',
-        //   travelerAge: 12,
-        //   travelerType: 2
-        // },
-        // {
-        //   travelerName: 'Arafat',
-        //   travelerType: 1
-        // },
-        // {
-        //   travelerName: 'Emon',
-        //   travelerAge: 8,
-        //   travelerType: 2
-        // }
-      ],
+      adultInformation: [],
       childInformation: [],
       noOfTravelers: 0
     }
