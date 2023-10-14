@@ -20,7 +20,10 @@ const tourQueryClient = new QueryClient({
   },
 });
 
-export const useTourQuery = (queryKey, apiEndPoint, options = {}, transformData = () => {}) =>
+export const useTourQuery = (queryKey, apiEndPoint, 
+  // options = {}, 
+  // transformData = () => {}
+  ) =>
   useQuery(
     [queryKey],
     async () => {
@@ -29,11 +32,11 @@ export const useTourQuery = (queryKey, apiEndPoint, options = {}, transformData 
     },
 
     {
-      ...options,
-      select: transformData,
-      refetchOnMount: false,
-      refetchOnReconnect: false,
-      refetchOnWindowFocus: false,
+      // ...options,
+      // select: transformData,
+      // refetchOnMount: false,
+      // refetchOnReconnect: false,
+      // refetchOnWindowFocus: false,
     },
   );
 

@@ -35,19 +35,12 @@ const InquirySetup = () => {
 	// get all Inquiry ID list
 	const {
 		isLoading: allLocationLoading,
+		isSuccess: idListIsSucces,
 		refetch,
 		data: allInquiryIdList
-	} = useTourQuery(
-		'inquiry-list',
-		`/tourInquiryResponses/inquiryNumber/list`,
+	} = useTourQuery('inquiry-list', `/tourInquiryResponses/inquiryNumber/list`)
 
-		// {
-		// 	onSuccess: ({ allInquiryIdList = {} }) => {
-		// 		rollbackPageByRecords(allInquiryIdList?.totalElements)
-				
-		// 	}
-		// }
-	)
+	console.log(idListIsSucces && allInquiryIdList)
 
 	// inquiryResponseById
 	const {
