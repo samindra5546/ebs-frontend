@@ -1,4 +1,4 @@
-export const onProduction = import.meta.env.PROD;
+export const onProduction = import.meta.env.PROD
 
 // BACKEND URLs
 /**
@@ -10,8 +10,8 @@ export const onProduction = import.meta.env.PROD;
  * 
 **/
 // const PROD_API = "http://192.168.168.169:8089/api/v1";
-const PROD_API = "http://192.168.168.60:8089/api/v1";
-const DEV_API = import.meta.env.TOUR_BASE_URL ?? PROD_API;
+const PROD_API = 'http://192.168.168.95:8089/api/v1'
+const DEV_API = import.meta.env.TOUR_BASE_URL ?? PROD_API
 
 // #### THIS IS FOR TEMPORARY
-export const TOUR_BASE_URL = DEV_API; //---for development server build -----////
+export const TOUR_BASE_URL = DEV_API //---for development server build -----////

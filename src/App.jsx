@@ -33,6 +33,7 @@ import PackageTagSetup from './tour/pages/PackageTagSetup'
 import RefundPolicySetup from './tour/pages/RefundPolicySetup'
 import TourDashboard from './tour/pages/TourDashboard'
 import GenericInquirySetup from './tour/pages/GenericInquiriesSetup'
+import BookedPackage from './tour/pages/BookedPackage'
 
 const PendingManualRefund = lazy(() => import('./admin/Components/ActionCenter/PendingManualRefund/PendingManualRefund'))
 const ReissueReport = lazy(() => import('./admin/Pages/Reports/ReissueReport'))
@@ -456,6 +457,10 @@ const MainApp = () => {
 						{
 							path: 'tour-dashboard',
 							element: <TourDashboard />
+						},
+						{
+							path: 'booked-package',
+							element: <BookedPackage />
 						},
 
 						// not found page
