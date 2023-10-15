@@ -130,7 +130,7 @@ const B2CService = () => {
             )
             .required("Icon is required");
         } else {
-          return yup.string().notRequired();
+          return yup.string().required();
         }
       }),
       backgroundImage: yup.lazy((value) => {
@@ -152,7 +152,7 @@ const B2CService = () => {
             )
             .required("Background image is required");
         } else {
-          return yup.string().notRequired();
+          return yup.string().required();
         }
       }),
     })
