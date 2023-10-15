@@ -3,21 +3,27 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import { useConfigurationContext } from "../../../../context/ConfigurationProvider";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import { imageDimensionChecker } from "../../../helpers/utilities";
+import useUrlPagination from "../../../hooks/useUrlPagination";
 import ImageDropzone from "../../Common/ImageDropzone";
 import CustomLoader from "../../SharedLayouts/CustomLoader";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import HeroBannerTable from "./HeroBannerTable";
-import useUrlPagination from "../../../hooks/useUrlPagination";
 
 const HeroBanner = () => {
   const inputFormRef = useRef(null);
   const [heroBannerId, setHeroBannerId] = useState("");
   const [heroBannerSingleData, setHeroBannerSingleData] = useState({});
-
   const { page, size } = useUrlPagination();
+  const { ImageConfiguration = {} } = useConfigurationContext();
+
+  const HeroBannerImageUrlWidthForWeb =
+    ImageConfiguration?.HeroBannerImageUrlWidthForWeb;
+  const HeroBannerImageUrlHeightForWeb =
+    ImageConfiguration?.HeroBannerImageUrlHeightForWeb;
 
   // get all platform types
   const { data: { data: platformTypes = [] } = {} } = useQuery([
@@ -82,8 +88,13 @@ const HeroBanner = () => {
         })
         .test(
           "fileDimension",
-          "Image should be width 1920px and height 456px",
-          async (value) => await imageDimensionChecker(1920, 456, value),
+          `Image should be width ${HeroBannerImageUrlWidthForWeb}px and height ${HeroBannerImageUrlHeightForWeb}px`,
+          async (value) =>
+            await imageDimensionChecker(
+              HeroBannerImageUrlWidthForWeb,
+              HeroBannerImageUrlHeightForWeb,
+              value,
+            ),
         )
         .required("Image is required"),
     })
@@ -109,8 +120,13 @@ const HeroBanner = () => {
             })
             .test(
               "fileDimension",
-              "Image should be width 1920px and height 456px",
-              async (value) => await imageDimensionChecker(1920, 456, value),
+              `Image should be width ${HeroBannerImageUrlWidthForWeb}px and height ${HeroBannerImageUrlHeightForWeb}px`,
+              async (value) =>
+                await imageDimensionChecker(
+                  HeroBannerImageUrlWidthForWeb,
+                  HeroBannerImageUrlHeightForWeb,
+                  value,
+                ),
             )
             .required("Image is required");
         } else {
@@ -383,9 +399,11 @@ const HeroBanner = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={"(Width: 1920px X Height: 456px)"}
-                            aspectRatioInfo={"350/150"}
-                            // widthInfo={"350px"}
+                            lenghtInfo={`(Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`}
+                            aspectRatioInfo={
+                              HeroBannerImageUrlWidthForWeb /
+                              HeroBannerImageUrlHeightForWeb
+                            }
                             registerName={"image"}
                           />
                           {heroBannerId && (
@@ -436,5 +454,3 @@ const HeroBanner = () => {
 };
 
 export default HeroBanner;
-
-

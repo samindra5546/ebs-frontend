@@ -4,21 +4,25 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
-import useUrlPagination from "../../hooks/useUrlPagination";
+import { useConfigurationContext } from "../../../context/ConfigurationProvider";
+import ImageDropzone from "../../components/Common/ImageDropzone";
+import TableSearchBar from "../../components/Common/TableComponents/TableSearchBar";
+import HotDealsTable from "../../components/Features/HotDeals/HotDealsTable";
+import PageTitle from "../../components/SharedLayouts/PageTitle";
+import { imageDimensionChecker } from "../../helpers/utilities";
 import useFlightCreate from "../../hooks/useFlightCreate";
 import useFlightUpdate from "../../hooks/useFlightUpdate";
-import PageTitle from "../../components/SharedLayouts/PageTitle";
-import TableSearchBar from "../../components/Common/TableComponents/TableSearchBar";
-import ImageDropzone from "../../components/Common/ImageDropzone";
-import HotDealsTable from "../../components/Features/HotDeals/HotDealsTable";
-import { imageDimensionChecker } from "../../helpers/utilities";
+import useUrlPagination from "../../hooks/useUrlPagination";
 
 const HotDeals = () => {
   const [hotDealsId, setHotDealsId] = useState(null);
   const inputFormRef = useRef(null);
-
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
+  const { ImageConfiguration = {} } = useConfigurationContext();
+
+  const HotDealImageWidth = ImageConfiguration?.HotDealImageWidth;
+  const HotDealImageWidthHeight = ImageConfiguration?.HotDealImageWidthHeight;
 
   const {
     isLoading: allHotDealsLoading,
@@ -91,8 +95,13 @@ const HotDeals = () => {
         })
         .test(
           "fileDimension",
-          "Image should be width 622px and height 200px",
-          async (value) => await imageDimensionChecker(622, 200, value),
+          `Image should be width ${HotDealImageWidth}px and height ${HotDealImageWidthHeight}px`,
+          async (value) =>
+            await imageDimensionChecker(
+              HotDealImageWidth,
+              HotDealImageWidthHeight,
+              value,
+            ),
         )
         .required("Image is required"),
     })
@@ -126,8 +135,13 @@ const HotDeals = () => {
             })
             .test(
               "fileDimension",
-              "Image should be width 622px and height 200px",
-              async (value) => await imageDimensionChecker(622, 200, value),
+              `Image should be width ${HotDealImageWidth}px and height ${HotDealImageWidthHeight}px`,
+              async (value) =>
+                await imageDimensionChecker(
+                  HotDealImageWidth,
+                  HotDealImageWidthHeight,
+                  value,
+                ),
             )
             .required("Image is required");
         } else {
@@ -466,8 +480,10 @@ const HotDeals = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={"(Width: 622px X Height: 200px)"}
-                            aspectRatioInfo={"622/200"}
+                            lenghtInfo={`(Width: ${HotDealImageWidth}px X Height: ${HotDealImageWidthHeight}px)`}
+                            aspectRatioInfo={
+                              HotDealImageWidth / HotDealImageWidthHeight
+                            }
                             registerName={"image"}
                           />
                           {hotDealsSingleData?.imageUrl && (
@@ -514,4 +530,3 @@ const HotDeals = () => {
 };
 
 export default HotDeals;
-

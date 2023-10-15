@@ -4,23 +4,33 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
+import { useConfigurationContext } from "../../../context/ConfigurationProvider";
+import ImageDropzone from "../../components/Common/ImageDropzone";
+import TableSearchBar from "../../components/Common/TableComponents/TableSearchBar";
+import B2CServiceTable from "../../components/Features/B2CService/B2CServiceTable";
 import PageTitle from "../../components/SharedLayouts/PageTitle";
+import { imageDimensionChecker } from "../../helpers/utilities";
+import useFlightCreate from "../../hooks/useFlightCreate";
 import useFlightUpdate from "../../hooks/useFlightUpdate";
 import useUrlPagination from "../../hooks/useUrlPagination";
-import TableSearchBar from "../../components/Common/TableComponents/TableSearchBar";
-import useFlightCreate from "../../hooks/useFlightCreate";
-import ImageDropzone from "../../components/Common/ImageDropzone";
-import B2CServiceTable from "../../components/Features/B2CService/B2CServiceTable";
-import { imageDimensionChecker } from "../../helpers/utilities";
 
 const B2CService = () => {
   const [b2cServiceId, setB2cServiceId] = useState("");
   const inputFormRef = useRef(null);
-
-  // getting B2CService data
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
+  const { ImageConfiguration = {} } = useConfigurationContext();
 
+  const B2CServiceIconUrlImageUrlWidth =
+    ImageConfiguration?.B2CServiceIconUrlImageUrlWidth;
+  const B2CServiceIconUrlImageUrlHeight =
+    ImageConfiguration?.B2CServiceIconUrlImageUrlHeight;
+  const B2CServiceBackgroundUrlImageUrlWidth =
+    ImageConfiguration?.B2CServiceBackgroundUrlImageUrlWidth;
+  const B2CServiceBackgroundUrlImageUrlHeight =
+    ImageConfiguration?.B2CServiceBackgroundUrlImageUrlHeight;
+
+  // getting B2CService data
   const {
     isLoading: allB2CServiceLoading,
     refetch,
@@ -110,8 +120,13 @@ const B2CService = () => {
             })
             .test(
               "fileDimension",
-              "Logo should be width 622px and height 200px",
-              async (value) => await imageDimensionChecker(622, 200, value),
+              `Image should be width ${B2CServiceIconUrlImageUrlWidth}px and height ${B2CServiceIconUrlImageUrlHeight}px`,
+              async (value) =>
+                await imageDimensionChecker(
+                  B2CServiceIconUrlImageUrlWidth,
+                  B2CServiceIconUrlImageUrlHeight,
+                  value,
+                ),
             )
             .required("Icon is required");
         } else {
@@ -127,8 +142,13 @@ const B2CService = () => {
             })
             .test(
               "fileDimension",
-              "Logo should be width 622px and height 200px",
-              async (value) => await imageDimensionChecker(622, 200, value),
+              `Image should be width ${B2CServiceBackgroundUrlImageUrlWidth}px and height ${B2CServiceBackgroundUrlImageUrlHeight}px`,
+              async (value) =>
+                await imageDimensionChecker(
+                  B2CServiceBackgroundUrlImageUrlWidth,
+                  B2CServiceBackgroundUrlImageUrlHeight,
+                  value,
+                ),
             )
             .required("Background image is required");
         } else {
@@ -248,7 +268,7 @@ const B2CService = () => {
                             id="val-b2c-service-name"
                             name="val-b2c-service-name"
                             placeholder="Enter B2C service name"
-                            autocomplete="on"
+                            autoComplete="on"
                             {...register("name")}
                           />
                           {errors && (
@@ -299,8 +319,11 @@ const B2CService = () => {
                         <div className="col-lg-7">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={"(Width: 24px X Height: 24px)"}
-                            aspectRatioInfo={622 / 200}
+                            lenghtInfo={`(Width: ${B2CServiceIconUrlImageUrlWidth}px X Height: ${B2CServiceIconUrlImageUrlHeight}px)`}
+                            aspectRatioInfo={
+                              B2CServiceIconUrlImageUrlWidth /
+                              B2CServiceIconUrlImageUrlHeight
+                            }
                             registerName={"iconImage"}
                           />
                         </div>
@@ -373,8 +396,11 @@ const B2CService = () => {
                         <div className="col-lg-7">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={"(Width: 40px X Height: 40px)"}
-                            aspectRatioInfo={622 / 200}
+                            lenghtInfo={`(Width: ${B2CServiceBackgroundUrlImageUrlWidth}px X Height: ${B2CServiceBackgroundUrlImageUrlHeight}px)`}
+                            aspectRatioInfo={
+                              B2CServiceBackgroundUrlImageUrlWidth /
+                              B2CServiceBackgroundUrlImageUrlHeight
+                            }
                             registerName={"backgroundImage"}
                           />
                         </div>

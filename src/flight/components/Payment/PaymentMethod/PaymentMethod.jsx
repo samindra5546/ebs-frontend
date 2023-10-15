@@ -4,19 +4,26 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
+import { useConfigurationContext } from "../../../../context/ConfigurationProvider";
 import { imageDimensionChecker } from "../../../helpers/utilities";
+import useFlightCreate from "../../../hooks/useFlightCreate";
+import useFlightUpdate from "../../../hooks/useFlightUpdate";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import ImageDropzone from "../../Common/ImageDropzone";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import PaymentMethodTable from "./PaymentMethodTable";
-import useFlightCreate from "../../../hooks/useFlightCreate";
-import useFlightUpdate from "../../../hooks/useFlightUpdate";
 
 const PaymentMethod = () => {
   const [paymentMethodId, setPaymentMethodId] = useState("");
   const { page, size, setPage, setSize } = useUrlPagination();
   const [singlePaymentMethod, setSinglePaymentMethod] = useState({});
   const inputFormRef = useRef(null);
+  const { ImageConfiguration = {} } = useConfigurationContext();
+
+  const PaymentMethodImageUrlWidth =
+    ImageConfiguration?.PaymentMethodImageUrlWidth;
+  const PaymentMethodImageUrlHeight =
+    ImageConfiguration?.PaymentMethodImageUrlHeight;
 
   const {
     data: allPaymentMethods = {},
@@ -62,8 +69,13 @@ const PaymentMethod = () => {
         })
         .test(
           "fileDimension",
-          "Logo should be width 40px and height 40px",
-          async (value) => await imageDimensionChecker(40, 40, value),
+          `Image should be width ${PaymentMethodImageUrlWidth}px and height ${PaymentMethodImageUrlHeight}px`,
+          async (value) =>
+            await imageDimensionChecker(
+              PaymentMethodImageUrlWidth,
+              PaymentMethodImageUrlHeight,
+              value,
+            ),
         )
         .required("Logo is required"),
     })
@@ -87,23 +99,28 @@ const PaymentMethod = () => {
         )
         .required("Channel number required"),
       isCash: yup.string().trim().required("Is Card is required"),
-      // logo: yup.lazy((value) => {
-      //   if (typeof value === "object") {
-      //     return yup
-      //       .mixed()
-      //       .test("fileSize", "Maximum file size 3MB", (value) => {
-      //         return value?.size <= 3000000;
-      //       })
-      //       .test(
-      //         "fileDimension",
-      //         "Logo should be width 40px and height 40px",
-      //         async (value) => await imageDimensionChecker(40, 40, value),
-      //       )
-      //       .required("Image is required");
-      //   } else {
-      //     return yup.string().notRequired();
-      //   }
-      // }),
+      logo: yup.lazy((value) => {
+        if (typeof value === "object") {
+          return yup
+            .mixed()
+            .test("fileSize", "Maximum file size 3MB", (value) => {
+              return value?.size <= 3000000;
+            })
+            .test(
+              "fileDimension",
+              `Image should be width ${PaymentMethodImageUrlWidth}px and height ${PaymentMethodImageUrlHeight}px`,
+              async (value) =>
+                await imageDimensionChecker(
+                  PaymentMethodImageUrlWidth,
+                  PaymentMethodImageUrlHeight,
+                  value,
+                ),
+            )
+            .required("Image is required");
+        } else {
+          return yup.string().notRequired();
+        }
+      }),
     })
     .required();
 
@@ -161,7 +178,7 @@ const PaymentMethod = () => {
     formData.append("cardChannel", data.cardChannel);
     formData.append("isCash", data.isCash);
     formData.append("isActive", data.isActive);
-      formData.append("isBank", data.isBank);
+    formData.append("isBank", data.isBank);
     if (typeof data.logo === "object") {
       formData.append("logo", data.logo);
     } else {
@@ -393,8 +410,11 @@ const PaymentMethod = () => {
                         <div className="col-lg-7">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={"(Width: 40px X Height: 40px)"}
-                            aspectRatioInfo={1}
+                            lenghtInfo={`(Width: ${PaymentMethodImageUrlWidth}px X Height: ${PaymentMethodImageUrlHeight}px)`}
+                            aspectRatioInfo={
+                              PaymentMethodImageUrlWidth /
+                              PaymentMethodImageUrlHeight
+                            }
                             registerName={"logo"}
                           />
                         </div>

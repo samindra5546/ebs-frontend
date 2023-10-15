@@ -36,7 +36,7 @@ const ImageDropzone = ({
                   style: {
                     aspectRatio: aspectRatioInfo,
                     width: widthInfo,
-                    maxHeight: 200,
+                    // maxHeight: 200,
                   },
                 })}
               >

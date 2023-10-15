@@ -1,0 +1,20 @@
+{
+  "ImageConfiguration": {
+    "TopAirlineImageUrlWidth": "240",
+    "TopAirlineImageUrlHeight": "88",
+    "BannerImageUrlWidth": "662",
+    "BannerImageUrlHeight": "200",
+    "PaymentMethodImageUrlWidth": "40",
+    "PaymentMethodImageUrlHeight": "40",
+    "HeroBannerImageUrlWidthForWeb": "1920",
+    "HeroBannerImageUrlHeightForWeb": "456",
+    "HeroBannerImageUrlWidthForMobile": "1920",
+    "HeroBannerImageUrlHeightForMobile": "456",
+    "B2CServiceIconUrlImageUrlWidth": "622",
+    "B2CServiceIconUrlImageUrlHeight": "200",
+    "B2CServiceBackgroundUrlImageUrlWidth": "622",
+    "B2CServiceBackgroundUrlImageUrlHeight": "200",
+    "HotDealImageWidth": "622",
+    "HotDealImageWidthHeight": "200"
+  }
+}
