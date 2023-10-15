@@ -32,7 +32,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
 
   useEffect(() => {
     setTicketPrice(refundInvoice?.totalCustomerReceivable);
-  }, [ticketPrice]);
+  }, [refundInvoice]);
 
   useEffect(() => {
     setGrandTotal(
@@ -58,7 +58,12 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
     );
 
   const onSubmit = () => {
-    if (serviceCharge < 0 || othersCharge < 0 || penalty < 0) {
+    if (
+      serviceCharge < 0 ||
+      othersCharge < 0 ||
+      penalty < 0 ||
+      grandTotal < 0
+    ) {
       return notifyError("Charge amount can't be negative");
     }
     refundInvoiceAddMutate({
