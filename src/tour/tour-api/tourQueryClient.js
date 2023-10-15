@@ -20,7 +20,7 @@ const tourQueryClient = new QueryClient({
   },
 });
 
-export const useTourQuery = (queryKey, apiEndPoint, options = {}, transformData = () => {}) =>
+export const useTourQuery = (queryKey, apiEndPoint, options = {}, transformData = () => {}, onSuccess, onError) =>
   useQuery(
     [queryKey],
     async () => {
@@ -30,6 +30,8 @@ export const useTourQuery = (queryKey, apiEndPoint, options = {}, transformData 
 
     {
       ...options,
+      onSuccess,
+      onError,
       select: transformData,
       refetchOnMount: false,
       refetchOnReconnect: false,
@@ -38,18 +40,35 @@ export const useTourQuery = (queryKey, apiEndPoint, options = {}, transformData 
   );
 
 export const useTourPost = (queryKey, apiEndPoint, options = {}, { onSuccess, onError }) =>
-  useMutation(queryKey, (payload) => mutationToaster(tourBackEnd.post(apiEndPoint, payload, options)), { onSuccess, onError });
+  useMutation({
+    queryKey,
+    queryFn: (payload) => mutationToaster(tourBackEnd.post(apiEndPoint, payload, options)),
+    onSuccess,
+    onError,
+  });
 
 export const useTourPut = (queryKey, apiEndPoint, options = {}, { onSuccess, onError }) =>
-  useMutation(queryKey, (payload) => mutationToaster(tourBackEnd.put(apiEndPoint, payload, options)), { onSuccess, onError });
+  useMutation({
+    queryKey,
+    queryFn: (payload) => mutationToaster(tourBackEnd.put(apiEndPoint, payload, options)),
+    onSuccess,
+    onError,
+  });
 
 export const useTourPatch = (queryKey, apiEndPoint, options = {}, { onSuccess, onError }) =>
-  useMutation(queryKey, (payload) => mutationToaster(tourBackEnd.patch(apiEndPoint, payload, options)), {
+  useMutation({
+    queryKey,
+    queryFn: (payload) => mutationToaster(tourBackEnd.patch(apiEndPoint, payload, options)),
     onSuccess,
     onError,
   });
 
 export const useTourDelete = (queryKey, apiEndPoint, options = {}, { onSuccess, onError }) =>
-  useMutation(queryKey, () => mutationToaster(tourBackEnd.delete(apiEndPoint, options)), { onSuccess, onError });
+  useMutation({
+    queryKey,
+    queryFn: () => mutationToaster(tourBackEnd.delete(apiEndPoint, options)),
+    onSuccess,
+    onError,
+  });
 
 export default tourQueryClient;
