@@ -1,4 +1,3 @@
-import moment from "moment";
 import { AiFillEye } from "react-icons/ai";
 import { Link, useLocation } from "react-router-dom";
 import CustomTable from "../../Common/TableComponents/CustomTable";
@@ -43,7 +42,7 @@ const ReissueRequestsTable = ({
       field: "issueDate",
       headerName: "Issue Date & Time",
       renderCell: ({ value }) => {
-        return value ? moment(value).format("DD MMM, YYYY - hh:mm a") : null;
+        return value ? prettyDateTime(value, true) : null;
       },
     },
     {

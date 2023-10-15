@@ -1,8 +1,8 @@
 import html2pdf from "html2pdf.js";
 
 const PDF_OPTIONS = {
-  margin: [20, 0],
-  image: { type: "jpeg", quality: 0.98 },
+  margin: [10, -3, 0, 0],
+  image: { type: "jpeg", quality: 0.9 },
   html2canvas: { scale: 4, letterRendering: true },
   jsPDF: {
     unit: "pt",
@@ -25,7 +25,10 @@ export const exportPdfToBase64Async = async (printRef = null) => {
     .from(element)
     .outputPdf("datauristring");
 
-  return pdf.replace(/^data:application\/pdf;base64,/, "");
+  return pdf.replace(
+    /^data:application\/pdf;filename=generated.pdf;base64,/,
+    "",
+  );
 };
 
 export const exportPdfAndSaveAsync = async (printRef = null, fileName) => {

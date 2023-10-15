@@ -61,6 +61,7 @@ export const CheapestFlightTable = ({
     {
       field: "startFromAmount",
       headerName: "Start Fare Amount",
+      renderCell: ({ value }) => value?.toLocaleString("en-IN") ?? 0,
     },
     {
       field: "isActive",

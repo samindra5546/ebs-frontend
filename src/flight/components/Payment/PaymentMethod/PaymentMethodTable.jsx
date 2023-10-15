@@ -10,9 +10,9 @@ import Swal from "sweetalert2";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import PaymentMethodDraggableItem from "./PaymentMethodDraggableItem";
+import useFlightDelete from "../../../hooks/useFlightDelete";
 
 const PaymentMethodTable = ({
   allPaymentMethods,
@@ -26,27 +26,23 @@ const PaymentMethodTable = ({
   const [paymentMethodId, setPaymentMethodId] = useState("");
 
   // organization Delete mutation
-  const { mutate: paymentMethodDeleteMutate } = useMutation(
-    () => flightAPI.delete(`/api/PaymentMethod/Delete/${paymentMethodId}`),
-
-    {
-      enabled: !!paymentMethodId,
-      onSuccess: (response) => {
-        Swal.fire("Deleted!", `${response.data.message}`, "success");
-        refetch();
-        reset();
-        setPaymentMethodId("");
-        setPaymentMethodIdfromParent("");
-      },
-      onError: handleOnErrorValidationMessage,
+  const { mutate: paymentMethodDeleteMutate } = useFlightDelete({
+    endpoint: "/api/PaymentMethod/Delete",
+    enabled: !!paymentMethodId,
+    onSuccess: (response) => {
+      Swal.fire("Deleted!", `${response.data.message}`, "success");
+      refetch();
+      reset();
+      setPaymentMethodId("");
+      setPaymentMethodIdfromParent("");
     },
-  );
+  });
   const paymentMethodDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setPaymentMethodId(id);
-          paymentMethodDeleteMutate();
+          paymentMethodDeleteMutate(id);
         }
       });
     }
@@ -116,10 +112,16 @@ const PaymentMethodTable = ({
               Channel
             </th>
             <th scope="col" className="">
+             Card Channel
+            </th>
+            <th scope="col" className="">
               Priority
             </th>
             <th scope="col" className="">
-              IsCard
+              IsCash
+            </th>
+            <th scope="col" className="">
+              IsBank
             </th>
             <th scope="col" className="">
               Status
@@ -139,7 +141,7 @@ const PaymentMethodTable = ({
               onDragEnd={handleDragEnd}
             >
               <SortableContext
-                items={allPaymentMethods?.data}
+                items={allPaymentMethods?.data ?? []}
                 strategy={verticalListSortingStrategy}
               >
                 {allPaymentMethods?.data?.map((paymentMethod = {}, i) => (

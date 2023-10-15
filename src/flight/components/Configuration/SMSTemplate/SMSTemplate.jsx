@@ -1,14 +1,14 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import SMSTemplateTable from "./SMSTemplateTable";
+import useFlightCreate from "../../../hooks/useFlightCreate";
+import useFlightUpdate from "../../../hooks/useFlightUpdate";
 
 const SMSTemplate = () => {
   const inputFormRef = useRef(null);
@@ -86,32 +86,26 @@ const SMSTemplate = () => {
 
   // Add Mutation
   const { mutate: addSMSTemplateMutation, isLoading: addSMSTemplateLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.post("/api/SMSTemplate/Add", payload)),
-      {
-        onSuccess: () => {
-          refetch();
-          reset();
-        },
+    useFlightCreate({
+      endpoint: "/api/SMSTemplate/Add",
+      onSuccess: () => {
+        refetch();
+        reset();
       },
-    );
+    });
 
   // Update Mutation
   const {
     mutate: updateSMSlTemplateMutation,
     isLoading: updateSMSlTemplateLoading,
-  } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.put("/api/SMSTemplate/Update", payload)),
-    {
-      onSuccess: () => {
-        setSMSTemplateUpdate(null);
-        refetch();
-        reset();
-      },
+  } = useFlightUpdate({
+    endpoint: "/api/SMSTemplate/Update",
+    onSuccess: () => {
+      setSMSTemplateUpdate(null);
+      refetch();
+      reset();
     },
-  );
+  });
 
   const formSubmitHandler = (data) => {
     if (!smsTemplateUpdate?.id) {
@@ -164,7 +158,7 @@ const SMSTemplate = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {!!smsTemplateUpdate?.id ? "Update" : "Create"} SMS Template
+                {smsTemplateUpdate?.id ? "Update" : "Create"} SMS Template
               </h4>
             </div>
             <div className="card-body">

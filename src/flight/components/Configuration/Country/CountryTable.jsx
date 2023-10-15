@@ -1,15 +1,13 @@
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 
-import { useMutation } from "@tanstack/react-query";
 import Swal from "sweetalert2";
-import flightAPI from "../../../helpers/flightAPI";
 import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import useFlightDelete from "../../../hooks/useFlightDelete";
 
 const CountryTable = ({
   data,
@@ -22,23 +20,20 @@ const CountryTable = ({
   const [countryId, setCountryId] = useState("");
 
   // service Delete mutation
-  const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
-    () => flightAPI.delete(`/api/Country/Delete/${countryId}`),
-    {
-      onSuccess: () => {
-        Swal.fire("Deleted!", "Entry has been deleted.", "success");
-        refetch();
-      },
-      onError: handleOnErrorValidationMessage,
+  const { mutate: deleteMutate, isLoading: deleteLoading } = useFlightDelete({
+    endpoint: "/api/Country/Delete",
+    onSuccess: () => {
+      Swal.fire("Deleted!", "Entry has been deleted.", "success");
+      refetch();
     },
-  );
+  });
 
   const deleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setCountryId(id);
-          deleteMutate();
+          deleteMutate(id);
         }
       });
     }
@@ -82,7 +77,7 @@ const CountryTable = ({
                         >
                           <i className="fas fa-pencil-alt"></i>
                         </button>
-                        {Boolean(deleteLoading && countryId === id) ? (
+                        {deleteLoading && countryId === id ? (
                           <Loader deleteLoading />
                         ) : (
                           <button

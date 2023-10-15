@@ -1,13 +1,12 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import NotificationsTable from "./PushNotificationTable";
+import useFlightUpdate from "../../../hooks/useFlightUpdate";
 
 const Notifications = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -36,16 +35,12 @@ const Notifications = () => {
   );
 
   // push notifications update mutation
-  const { mutate: pushNotificationUpdateMutate } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.put("/api/PushNotification/Update", payload)),
-
-    {
-      onSuccess: () => {
-        refetch();
-      },
+  const { mutate: pushNotificationUpdateMutate } = useFlightUpdate({
+    endpoint: "/api/PushNotification/Update",
+    onSuccess: () => {
+      refetch();
     },
-  );
+  });
 
   const pushNotificationUpdateHandler = (id) => {
     pushNotificationUpdateMutate({

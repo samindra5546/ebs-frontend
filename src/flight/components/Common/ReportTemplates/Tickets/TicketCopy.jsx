@@ -3,6 +3,7 @@ import { forwardRef, useMemo } from "react";
 import Barcode from "react-barcode";
 import ETicketLogo from "../../../../../images/report/e-ticket.png";
 import FirstTripLogo from "../../../../../images/ticket/FirstTrip_Ticket_Logo.png";
+import { getPassengerType } from "../../../../helpers/utilities";
 
 const TicketCopy = ({ ticketData = {} }, ref) => {
   return useMemo(
@@ -85,7 +86,9 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
                     <td className="border-right-dashed bottom-semicircle-border">
                       {passenger?.name}
                     </td>
-                    <td className="text-center">{passenger?.type}</td>
+                    <td className="text-center">
+                      {getPassengerType(passenger?.type)}
+                    </td>
                     <td className="text-center">{passenger?.phone}</td>
                     <td className="text-center">
                       {passenger?.eTicketNumber ?? "N/A"}
@@ -162,25 +165,28 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
                       {flight?.originCity} ({flight?.originAirportCode})
                     </td>
                     <td>{flight?.travelTime}</td>
-                    <td>
-                      <b>{flight?.flightNumber}</b>
+                    <td className="fw-bold fs-12">
+                      {flight?.airlineCode} - {flight?.flightNumber} <br />
+                      {flight?.cabinClass}
+                      {!!flight?.bookingClass && " - " + flight?.bookingClass}
+                      <br />
                     </td>
                     <td rowSpan={2}>
                       {!!flight?.adultBaggageAmount && (
-                        <span>
+                        <span className="text-nowrap">
                           <b>Adult: </b>
                           {`${flight?.adultBaggageAmount} ${flight?.adultBaggageUnit}`}
                         </span>
                       )}
                       {!!flight?.childBaggageAmount && (
-                        <span>
+                        <span className="text-nowrap">
                           <br />
                           <b>Child: </b>
                           {`${flight?.childBaggageAmount} ${flight?.childBaggageUnit}`}
                         </span>
                       )}
                       {!!flight?.infantBaggageAmount && (
-                        <span>
+                        <span className="text-nowrap">
                           <br />
                           <b>Infant: </b>
                           {`${flight?.infantBaggageAmount} ${flight?.infantBaggageUnit}`}
@@ -196,14 +202,12 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
                     </td>
                     <td>
                       &nbsp;&nbsp;&nbsp;
-                      <span className="text-accent">Arrival :</span>
+                      <span className="text-accent">Arrival: </span>
                       {flight?.destinationCity} (
                       {flight?.destinationAirportCode})
                     </td>
                     <td></td>
-                    <td>
-                      <small className="fw-bold">{flight?.airlineModel}</small>
-                    </td>
+                    <td className="fw-bold fs-12">{flight?.airlineModel}</td>
                     <td></td>
                   </tr>
                 </tbody>

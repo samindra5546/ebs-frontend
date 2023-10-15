@@ -1,9 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import moment from "moment";
 import React, { Fragment } from "react";
 import { AiFillEye } from "react-icons/ai";
 import { Link, useLocation } from "react-router-dom";
-import { prettyDateTime } from "../../../../utilities/dateFormatter";
+import {
+  dateFormatter,
+  prettyDateTime,
+  timeFormatter,
+} from "../../../../utilities/dateFormatter";
 import { convertToTitleCase } from "../../../../utilities/helperUtils";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import CustomTable from "../../Common/TableComponents/CustomTable";
@@ -46,8 +49,8 @@ const ReIssuedTickets = () => {
       renderCell: ({ value }) => {
         return (
           <>
-            {value && moment(value).format("DD-MM-YYYY")} <br />
-            {value && moment(value).format("HH:mm")}
+            {value && dateFormatter(value)} <br />
+            {value && timeFormatter(value)}
           </>
         );
       },
@@ -160,7 +163,7 @@ const ReIssuedTickets = () => {
     <Fragment>
       <PageTitle
         activeMenu={"Re-Issued Tickets"}
-        motherMenu={"Bookings And Tickets"}
+        motherMenu={"Action Center"}
       />
       <div className="col-lg-12">
         <div className="card">

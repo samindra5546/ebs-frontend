@@ -103,7 +103,6 @@ const dynamicMarkupSchema = yup.object().shape({
         : schema.notRequired(),
     ),
   markupType: yup.string().oneOf(["F", "P"], "Markup type is required"),
-  // markupValue: yup.number().typeError("Markup Value is required"),
   markupValue: yup
     .string()
     .test("isValue", "Value type is not selected", (value, context) => {
@@ -135,38 +134,6 @@ const dynamicMarkupSchema = yup.object().shape({
         return true;
       },
     ),
-  discountType: yup.string().oneOf(["F", "P"], "Discount type is required"),
-  discountValue: yup
-    .string()
-    .test("isValue", "Value type is not selected", (value, context) => {
-      return !!context.parent.discountType;
-    })
-    .test(
-      "greaterThanZero",
-      "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
-      (value, context) => {
-        // Check the condition based on type
-        if (context.parent.discountType === "P") {
-          return (
-            parseInt(value) > 0 &&
-            parseInt(value) <= 100 &&
-            value.match(/^\d+(?:\.\d{1,2})?$/)
-          );
-        }
-        return true;
-      },
-    )
-    .test(
-      "2DigitAndMax16Num",
-      "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
-      (value, context) => {
-        // Check the condition based on type
-        if (context.parent.discountType === "F") {
-          return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
-        }
-        return true;
-      },
-    ),
   validFrom: yup
     .date()
     .typeError("Valid from date must be a valid date")
@@ -191,24 +158,6 @@ const DynamicMarkup = () => {
   // page and size for pagination
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-
-  const [activeFields, setActiveFields] = useState({
-    "airlines-switch": true,
-    "airport-switch": true,
-    "city-switch": true,
-    "country-switch": true,
-  });
-
-  const isFieldActive = (fieldName) => {
-    return !!activeFields[fieldName];
-  };
-
-  const toggleActiveField = (fieldName, value = null) => {
-    setActiveFields((prev) => ({
-      ...prev,
-      [fieldName]: value ? value : !activeFields[fieldName],
-    }));
-  };
 
   const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
     mode: "all",
@@ -238,39 +187,19 @@ const DynamicMarkup = () => {
   );
 
   const setFormValues = () => {
-    // check airlines flag
-    if (dynamicMarkupForUpdate?.airlineFlag !== "None") {
-      toggleActiveField("airlines-switch", true);
-    }
-    // check trip type flag
-    if (dynamicMarkupForUpdate?.tripTypes?.length) {
-      toggleActiveField("tripTypes-switch", true);
-    }
-    // check cabin class flag
-    if (dynamicMarkupForUpdate?.cabinClasses?.length) {
-      toggleActiveField("cabinClasses-switch", true);
-    }
-    // check airport flag
-    if (
-      dynamicMarkupForUpdate?.originAirportFlag !== "None" ||
-      dynamicMarkupForUpdate?.destinationAirportFlag !== "None"
-    ) {
-      toggleActiveField("airport-switch", true);
-    }
-    // check city flag
-    if (
-      dynamicMarkupForUpdate?.originCityFlag !== "None" ||
-      dynamicMarkupForUpdate?.destinationCityFlag !== "None"
-    ) {
-      toggleActiveField("city-switch", true);
-    }
-    // check country flag
-    if (
-      dynamicMarkupForUpdate?.originCountryFlag !== "None" ||
-      dynamicMarkupForUpdate?.destinationCountryFlag !== "None"
-    ) {
-      toggleActiveField("country-switch", true);
-    }
+    const { dynamicMarkupRBDs, ...restrictionData } = dynamicMarkupForUpdate;
+
+    Object.entries(restrictionData).forEach(([key, value]) => {
+      setValue(key, value);
+    });
+
+    setValue(
+      "dynamicMarkupRBDs",
+      dynamicMarkupRBDs?.map((item) => ({
+        value: item?.rbd,
+        label: item?.rbd,
+      })),
+    );
 
     Object.entries(dynamicMarkupForUpdate).forEach(([key, value]) => {
       setValue(key, value);
@@ -312,26 +241,23 @@ const DynamicMarkup = () => {
     },
   );
 
-  const handleFormSubmit = (data) => {
+  const handleFormSubmit = ({ validFrom, validTo, ...restData }) => {
+    const payload = {
+      ...restData,
+      validFrom: moment(validFrom).format("YYYY-MM-DDTHH:mm"),
+      validTo: moment(validTo).format("YYYY-MM-DDTHH:mm"),
+    };
+
     if (markupForUpdateId) {
-      markupUpdate({
-        ...data,
-        validFrom: moment(data.validFrom).format("YYYY-MM-DDTHH:mm"),
-        validTo: moment(data.validTo).format("YYYY-MM-DDTHH:mm"),
-      });
+      markupUpdate(payload);
     } else {
-      markupSubmission({
-        ...data,
-        validFrom: moment(data.validFrom).format("YYYY-MM-DDTHH:mm"),
-        validTo: moment(data.validTo).format("YYYY-MM-DDTHH:mm"),
-      });
+      markupSubmission(payload);
     }
   };
 
   const handleReset = (clearForm = true) => {
     if (clearForm) {
       reset();
-      setActiveFields({});
       setMarkupForUpdateId(null);
     } else {
       setFormValues();
@@ -381,8 +307,8 @@ const DynamicMarkup = () => {
               <TripDetailsInputs
                 control={control}
                 defaultFlagType="All"
-                toggleActiveField={toggleActiveField}
-                isFieldActive={isFieldActive}
+                toggleActiveField={() => {}}
+                isFieldActive={() => true}
                 loadTripTypeAndCabinOptions={true}
               />
 

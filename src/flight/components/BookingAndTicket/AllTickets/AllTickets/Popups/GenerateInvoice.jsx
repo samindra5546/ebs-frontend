@@ -1,9 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Modal } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import { useParams } from "react-router-dom";
-import { notifyError } from "../../../../SharedLayouts/Toaster";
 import CustomInvoice from "../../../Invoices/CustomInvoice";
 import ReIssueInvoice from "../../../Invoices/ReIssueInvoice";
 import RefundInvoice from "../../../Invoices/RefundInvoice";
@@ -12,26 +10,6 @@ const GenerateInvoice = ({ modalShow, setModalShow, refetchAllInvoices }) => {
   const [invoiceType, setInvoiceType] = useState(null);
   const { register, handleSubmit, reset } = useForm();
   const { bookingId } = useParams();
-
-  const {
-    data: { data: reIssueInvoice = {} } = {},
-    isLoading: isLoadingReIssueInvoice,
-  } = useQuery([`/api/AllTicket/GetInvoiceInfoForReissue/${bookingId}`], {
-    enabled: !!bookingId && invoiceType === 1,
-    onError: (err) => {
-      notifyError(err?.response?.data?.message);
-    },
-  });
-
-  const {
-    data: { data: refundInvoice = {} } = {},
-    isLoading: isLoadingRefundInvoice,
-  } = useQuery([`/api/AllTicket/GetInvoiceInfoForCancel/${bookingId}`], {
-    enabled: !!bookingId && invoiceType === 2,
-    onError: (err) => {
-      notifyError(err?.response?.data?.message);
-    },
-  });
 
   const onSubmit = (data) => {
     setInvoiceType(parseInt(data.invoiceType));
@@ -88,29 +66,29 @@ const GenerateInvoice = ({ modalShow, setModalShow, refetchAllInvoices }) => {
           </div>
         </form>
 
-        {invoiceType === 1 && !isLoadingReIssueInvoice && (
-          <ReIssueInvoice
-            data={reIssueInvoice}
-            setModalShow={setModalShow}
-            refetchAllInvoices={refetchAllInvoices}
-          />
-        )}
+        <div className="ticket-generate-container">
+          {invoiceType === 1 && (
+            <ReIssueInvoice
+              setModalShow={setModalShow}
+              refetchAllInvoices={refetchAllInvoices}
+            />
+          )}
 
-        {invoiceType === 2 && !isLoadingRefundInvoice && (
-          <RefundInvoice
-            data={refundInvoice}
-            setModalShow={setModalShow}
-            refetchAllInvoices={refetchAllInvoices}
-          />
-        )}
+          {invoiceType === 2 && (
+            <RefundInvoice
+              setModalShow={setModalShow}
+              refetchAllInvoices={refetchAllInvoices}
+            />
+          )}
 
-        {invoiceType === 3 && (
-          <CustomInvoice
-            bookingId={bookingId}
-            setModalShow={setModalShow}
-            refetchAllInvoices={refetchAllInvoices}
-          />
-        )}
+          {invoiceType === 3 && (
+            <CustomInvoice
+              bookingId={bookingId}
+              setModalShow={setModalShow}
+              refetchAllInvoices={refetchAllInvoices}
+            />
+          )}
+        </div>
       </Modal.Body>
     </Modal>
   );

@@ -1,17 +1,14 @@
-import moment from "moment";
 import React from "react";
 import { Table } from "react-bootstrap";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import TablePagination from "../../Common/TableComponents/TablePagination";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
 
 const NotificationsTable = ({
   allPushNotifications,
   page,
-  setPage,
   size,
-  setSize,
   pushNotificationUpdateHandler,
   allPushNotificationsLoading,
 }) => {
@@ -56,11 +53,8 @@ const NotificationsTable = ({
                     </th>
                     <td>{bookingId}</td>
                     <td>{message}</td>
-                    <td> {moment(sendTime).format("DD-MM-YYYY - h:mm A")}</td>
-                    <td>
-                      {readTime &&
-                        moment(readTime).format("DD-MM-YYYY - h:mm A")}
-                    </td>
+                    <td> {prettyDateTime(sendTime)}</td>
+                    <td>{prettyDateTime(readTime)}</td>
                   </tr>
                 );
               })

@@ -1,12 +1,13 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
+import { useConfigurationContext } from "../../../../context/ConfigurationProvider";
 import { imageDimensionChecker } from "../../../helpers/utilities";
+import useFlightCreate from "../../../hooks/useFlightCreate";
+import useFlightUpdate from "../../../hooks/useFlightUpdate";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import ImageDropzone from "../../Common/ImageDropzone";
 import PageTitle from "../../SharedLayouts/PageTitle";
@@ -17,6 +18,12 @@ const PaymentMethod = () => {
   const { page, size, setPage, setSize } = useUrlPagination();
   const [singlePaymentMethod, setSinglePaymentMethod] = useState({});
   const inputFormRef = useRef(null);
+  const { ImageConfiguration = {} } = useConfigurationContext();
+
+  const PaymentMethodImageUrlWidth =
+    ImageConfiguration?.PaymentMethodImageUrlWidth;
+  const PaymentMethodImageUrlHeight =
+    ImageConfiguration?.PaymentMethodImageUrlHeight;
 
   const {
     data: allPaymentMethods = {},
@@ -46,14 +53,15 @@ const PaymentMethod = () => {
       channel: yup
         .string()
         .test("channel", "Channel number must be greater then 0 ", (value) => {
-          return parseInt(value) > 0;
-        })
-        .matches(
-          /^(?!0\d)\d{1,3}$/,
-          "Maximum number limit 3 digit and no decimal number",
-        )
-        .required("Channel number required"),
-      isCard: yup.string().trim().required("Is Card is required"),
+          return value ? parseInt(value) > 0 : true;
+        }),
+      cardChannel: yup
+        .string()
+        .test("channel", "Channel number must be greater then 0 ", (value) => {
+          return value ? parseInt(value) > 0 : true;
+        }),
+      isCash: yup.string().trim().required("Is Card is required"),
+      isBank: yup.string().trim().required("Is Bank is required"),
       logo: yup
         .mixed()
         .test("fileSize", "Maximum file size 3MB", (value) => {
@@ -61,8 +69,13 @@ const PaymentMethod = () => {
         })
         .test(
           "fileDimension",
-          "Logo should be width 40px and height 40px",
-          async (value) => await imageDimensionChecker(40, 40, value),
+          `Image should be width ${PaymentMethodImageUrlWidth}px and height ${PaymentMethodImageUrlHeight}px`,
+          async (value) =>
+            await imageDimensionChecker(
+              PaymentMethodImageUrlWidth,
+              PaymentMethodImageUrlHeight,
+              value,
+            ),
         )
         .required("Logo is required"),
     })
@@ -85,7 +98,7 @@ const PaymentMethod = () => {
           "Maximum number limit 3 digit and no decimal number",
         )
         .required("Channel number required"),
-      isCard: yup.string().trim().required("Is Card is required"),
+      isCash: yup.string().trim().required("Is Card is required"),
       logo: yup.lazy((value) => {
         if (typeof value === "object") {
           return yup
@@ -95,8 +108,13 @@ const PaymentMethod = () => {
             })
             .test(
               "fileDimension",
-              "Logo should be width 40px and height 40px",
-              async (value) => await imageDimensionChecker(40, 40, value),
+              `Image should be width ${PaymentMethodImageUrlWidth}px and height ${PaymentMethodImageUrlHeight}px`,
+              async (value) =>
+                await imageDimensionChecker(
+                  PaymentMethodImageUrlWidth,
+                  PaymentMethodImageUrlHeight,
+                  value,
+                ),
             )
             .required("Image is required");
         } else {
@@ -110,33 +128,28 @@ const PaymentMethod = () => {
   const {
     mutate: paymentMethodAddMutate,
     isLoading: paymentMethodCreationLoading,
-  } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.post("/api/PaymentMethod/Add", payload)),
-    {
-      onSuccess: () => {
-        reset();
-        refetch();
-      },
+  } = useFlightCreate({
+    endpoint: "/api/PaymentMethod/Add",
+    isMultiPart: true,
+    onSuccess: () => {
+      reset();
+      refetch();
     },
-  );
+  });
 
   // payment method update mutation
   const {
     mutate: paymentMethodUpdateMutate,
     isLoading: paymentMethodUpdateLoading,
-  } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.put("/api/PaymentMethod/Update", payload)),
-
-    {
-      onSuccess: () => {
-        refetch();
-        reset();
-        setPaymentMethodId("");
-      },
+  } = useFlightUpdate({
+    isMultiPart: true,
+    endpoint: "/api/PaymentMethod/Update",
+    onSuccess: () => {
+      refetch();
+      reset();
+      setPaymentMethodId("");
     },
-  );
+  });
 
   // payment method submit form
   const {
@@ -162,8 +175,10 @@ const PaymentMethod = () => {
     const formData = new FormData();
     formData.append("name", data.name);
     formData.append("channel", data.channel);
-    formData.append("isCard", data.isCard);
+    formData.append("cardChannel", data.cardChannel);
+    formData.append("isCash", data.isCash);
     formData.append("isActive", data.isActive);
+    formData.append("isBank", data.isBank);
     if (typeof data.logo === "object") {
       formData.append("logo", data.logo);
     } else {
@@ -183,8 +198,10 @@ const PaymentMethod = () => {
     setValue("name", data.name);
     setValue("logo", data.logoUrl);
     setValue("channel", data.channel);
-    setValue("isCard", data.isCard);
+    setValue("cardChannel", data.cardChannel);
+    setValue("isCash", data.isCash);
     setValue("isActive", data.isActive);
+    setValue("isBank", data.isBank);
 
     setFocus("name");
     window.scrollTo({
@@ -252,7 +269,6 @@ const PaymentMethod = () => {
                           htmlFor="val-channel"
                         >
                           Channel
-                          <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -273,9 +289,32 @@ const PaymentMethod = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="isCard"
+                          htmlFor="val-card-channel"
                         >
-                          Is Card
+                          Card Channel
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="number"
+                            className="form-control"
+                            id="val-card-channel"
+                            name="val-card-channel"
+                            placeholder="Enter card channel"
+                            {...register("cardChannel")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.cardChannel?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="isCash"
+                        >
+                          Is Cash
                         </label>
                         <div className="col-lg-6">
                           <div className="form-check form-switch">
@@ -283,18 +322,48 @@ const PaymentMethod = () => {
                               className="form-check-input"
                               type="checkbox"
                               role="switch"
-                              id="isCard"
-                              {...register("isCard")}
+                              id="isCash"
+                              {...register("isCash")}
                             />
                             <label
                               className="form-check-label"
-                              htmlFor="isCard"
+                              htmlFor="isCash"
                             >
                               Yes
                             </label>
                             {errors && (
                               <p className="text-danger m-0">
-                                {errors.isCard?.message}
+                                {errors.isCash?.message}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="isBank"
+                        >
+                          Is Bank
+                        </label>
+                        <div className="col-lg-6">
+                          <div className="form-check form-switch">
+                            <input
+                              className="form-check-input"
+                              type="checkbox"
+                              role="switch"
+                              id="isBank"
+                              {...register("isBank")}
+                            />
+                            <label
+                              className="form-check-label"
+                              htmlFor="isBank"
+                            >
+                              Yes
+                            </label>
+                            {errors && (
+                              <p className="text-danger m-0">
+                                {errors.isBank?.message}
                               </p>
                             )}
                           </div>
@@ -341,19 +410,13 @@ const PaymentMethod = () => {
                         <div className="col-lg-7">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={"(Width: 40px X Height: 40px)"}
-                            aspectRatioInfo={1}
+                            lenghtInfo={`(Width: ${PaymentMethodImageUrlWidth}px X Height: ${PaymentMethodImageUrlHeight}px)`}
+                            aspectRatioInfo={
+                              PaymentMethodImageUrlWidth /
+                              PaymentMethodImageUrlHeight
+                            }
                             registerName={"logo"}
                           />
-                          {singlePaymentMethod?.logoUrl && paymentMethodId && (
-                            <a
-                              href={singlePaymentMethod?.logoUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              Click to view
-                            </a>
-                          )}
                         </div>
                       </div>
                     </div>

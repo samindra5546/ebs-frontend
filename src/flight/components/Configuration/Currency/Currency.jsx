@@ -1,18 +1,17 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import Select from "react-select";
 import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import CurrencyTable from "./CurrencyTable";
+import useFlightCreate from "../../../hooks/useFlightCreate";
+import useFlightUpdate from "../../../hooks/useFlightUpdate";
 
 const Currency = () => {
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -47,30 +46,24 @@ const Currency = () => {
 
   // Add Mutation
   const { mutate: addCurrencyMutation, isLoading: addCurrencyLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.post("/api/Currency/Add", payload)),
-      {
-        onSuccess: () => {
-          refetch();
-          reset();
-        },
+    useFlightCreate({
+      endpoint: "/api/Currency/Add",
+      onSuccess: () => {
+        refetch();
+        reset();
       },
-    );
+    });
 
   // Update Mutation
   const { mutate: updateCurrencyMutation, isLoading: updateCurrencyLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.put("/api/Currency/Update", payload)),
-      {
-        onSuccess: () => {
-          setCurrencyUpdate(null);
-          refetch();
-          reset();
-        },
+    useFlightUpdate({
+      endpoint: "/api/Currency/Update",
+      onSuccess: () => {
+        setCurrencyUpdate(null);
+        refetch();
+        reset();
       },
-    );
+    });
 
   // Currency validation schema
   const currencySchema = yup
@@ -100,7 +93,6 @@ const Currency = () => {
     setValue,
     setFocus,
     reset,
-    clearErrors,
     formState: { errors },
   } = useForm({
     mode: "all",
@@ -143,7 +135,7 @@ const Currency = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {!!currencyUpdate?.id ? "Update" : "Add"} Currency
+                {currencyUpdate?.id ? "Update" : "Add"} Currency
               </h4>
             </div>
             <div className="card-body">

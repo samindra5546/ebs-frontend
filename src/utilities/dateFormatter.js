@@ -3,12 +3,9 @@ import moment from "moment";
 export const dateFormatter = (date) => {
   return date && moment(date).format("YYYY-MM-DD");
 };
-export const dateTimeFormatter = (date) => {
-  return date && moment(date).format("YYYY-MM-DD, h:mm A");
-};
 
 export const timeFormatter = (date) => {
-  return date && moment(date).format("hh:mm:ss");
+  return date && moment(date).format("HH:mm");
 };
 
 export const prettyDateTime = (date, descriptive = false) => {
@@ -20,10 +17,10 @@ export const prettyDateTime = (date, descriptive = false) => {
   }
 
   if (descriptive) {
-    return momentDate.format("DD MMM, YYYY - hh:mm a");
+    return momentDate.format("DD MMM, YYYY - HH:mm");
   }
 
-  return momentDate.format("DD-MM-YYYY - h:mm A");
+  return momentDate.format("DD-MM-YYYY - HH:mm");
 };
 
 export const getCurrentDateTime = () => {

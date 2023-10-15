@@ -1,14 +1,12 @@
-import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Table } from "react-bootstrap";
 import Swal from "sweetalert2";
-import flightAPI from "../../helpers/flightAPI";
 import { deleteConfirmation } from "../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../helpers/validationMessageHandler";
 import TablePagination from "../Common/TableComponents/TablePagination";
 import Loader from "../SharedLayouts/Loader";
 import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
+import useFlightDelete from "../../hooks/useFlightDelete";
 
 const CurrenyConversionTable = ({
   allCurrencyConversionData,
@@ -25,27 +23,24 @@ const CurrenyConversionTable = ({
   const {
     mutate: currencyConvDeleteMutate,
     isLoading: currencyConvDeleteLoading,
-  } = useMutation(
-    () => flightAPI.delete(`/api/CurrencyConversion/Delete/${currencyConId}`),
-    {
-      enabled: !!currencyConId,
-      onSuccess: (response) => {
-        Swal.fire("Deleted!", `${response.data.message}`, "success");
-        refetch();
-        reset();
-        // setCurrencyConIdFromParent("");
-        setCurrencyConId("");
-      },
-      onError: handleOnErrorValidationMessage,
+  } = useFlightDelete({
+    endpoint: "/api/CurrencyConversion/Delete",
+    enabled: !!currencyConId,
+    onSuccess: (response) => {
+      Swal.fire("Deleted!", `${response.data.message}`, "success");
+      refetch();
+      reset();
+      // setCurrencyConIdFromParent("");
+      setCurrencyConId("");
     },
-  );
+  });
 
   const currencyConvDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setCurrencyConId(id);
-          currencyConvDeleteMutate();
+          currencyConvDeleteMutate(id);
         }
       });
     }
@@ -90,7 +85,7 @@ const CurrenyConversionTable = ({
                       </th>
                       <td>{fromCurrencyName}</td>
                       <td>{toCurrencyName}</td>
-                      <td>{rate}</td>
+                      <td>{rate.toLocaleString("en-IN")}</td>
                       <td>
                         <div className="d-flex gap-1 justify-content-center">
                           <button
@@ -99,9 +94,7 @@ const CurrenyConversionTable = ({
                           >
                             <i className="fas fa-pencil-alt"></i>
                           </button>
-                          {Boolean(
-                            currencyConvDeleteLoading && currencyConId === id,
-                          ) ? (
+                          {currencyConvDeleteLoading && currencyConId === id ? (
                             <Loader />
                           ) : (
                             <button

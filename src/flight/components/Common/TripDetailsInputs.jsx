@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import MultiRbdController from "./DynamicSelection/MultiRbdController";
 import MultiSelectController from "./TripDetailsInputs/MultiSelectController";
 import MultiSelectControllerWithFlag from "./TripDetailsInputs/MultiSelectControllerWithFlag";
 
@@ -126,6 +127,40 @@ const TripDetailsInputs = ({
             listOptions={cabinClassesOptions}
             isActive={
               isFieldActive("cabinClasses-switch") ||
+              loadTripTypeAndCabinOptions
+            }
+          />
+        </div>
+      </div>
+
+      {/* rbd class */}
+      <div className="form-group mb-3 row">
+        <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
+          {!loadTripTypeAndCabinOptions && (
+            <input
+              className="form-check-input mb-2"
+              type="checkbox"
+              name="bookingRestrictionRBDs-switch"
+              id="bookingRestrictionRBDs-switch"
+              checked={
+                isFieldActive("bookingRestrictionRBDs-switch") ||
+                loadTripTypeAndCabinOptions
+              }
+              onChange={() =>
+                toggleActiveField("bookingRestrictionRBDs-switch")
+              }
+            />
+          )}
+          <label htmlFor="bookingRestrictionRBDs-switch" className={`mb-1`}>
+            RBD
+          </label>
+        </div>
+        <div className="col-lg-8">
+          <MultiRbdController
+            control={control}
+            listFieldName="rbds"
+            isActive={
+              isFieldActive("bookingRestrictionRBDs-switch") ||
               loadTripTypeAndCabinOptions
             }
           />

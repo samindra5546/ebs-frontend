@@ -6,6 +6,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import * as yup from "yup";
 import flightAPI from "../../../../helpers/flightAPI";
 import mutationToaster from "../../../../helpers/mutationToaster";
+import FormFieldClear from "../../../Common/FormFieldClear";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import SplitTicketItem from "./SplitTicketItem";
 import splitTicketHelper from "./splitTicketHelper";
@@ -14,10 +15,9 @@ const SplitTicket = () => {
   const { bookingId } = useParams();
   const navigate = useNavigate();
 
-  const [splitTicketSize, setSplitTicketSize] = useState(0);
+  const [splitTicketSize, setSplitTicketSize] = useState(1);
   const { ticketsState, splitTicketdispatch } = splitTicketHelper();
   const [orginalTicket, setOrginalTicket] = useState({});
-  // const [bookingId, setBookingId] = useState(0);
 
   const { isLoading: ticketsDataLoading } = useQuery(
     [
@@ -27,6 +27,7 @@ const SplitTicket = () => {
     ],
     {
       cacheTime: 0,
+      retry: false,
       onSuccess: (data) => {
         // setBookingId(data?.data?.passengersInfoSplitETicket[0]?.bookingId);
         setFormValue(data.data);
@@ -44,6 +45,7 @@ const SplitTicket = () => {
               supplierPnr: data.data.supplierPnr,
               platformFee: data.data.platformFee,
               passengers: data.data?.passengersInfoSplitETicket,
+              nextAction: "1",
             },
             table_index: "0",
           },
@@ -72,18 +74,18 @@ const SplitTicket = () => {
     .required();
   // useForm for splitSize
   const {
-    register,
+    register: splitFormRegister,
     handleSubmit,
     formState: { errors },
+    reset: splitSizeReset,
   } = useForm({
     mode: "all",
     resolver: yupResolver(schema),
   });
   const onSubmit = (data) => {
-    setSplitTicketSize(data.splitSize);
+    // setSplitTicketSize(data.splitSize);
     splitTicketdispatch({
       type: "SET_SPLIT_SIZE",
-      // payload: data.splitSize,
       payload: {
         splitSize: data.splitSize,
       },
@@ -136,6 +138,7 @@ const SplitTicket = () => {
     control: splitTicketControl,
     handleSubmit: splitTicketHandleSubmit,
     setValue,
+    reset: tableDataReset,
   } = useForm({
     mode: "all",
     resolver: yupResolver(splitTicketSchema),
@@ -146,6 +149,7 @@ const SplitTicket = () => {
     setValue(`table_data.${0}.supplierPnr`, data.airlinePnr);
     setValue(`table_data.${0}.airlinePnr`, data.supplierPnr);
     setValue(`table_data.${0}.passengers`, data.passengersInfoSplitETicket);
+    setValue(`table_data.${0}.nextAction`, "1");
   };
 
   const onSubmitSplitTicket = () => {
@@ -179,6 +183,7 @@ const SplitTicket = () => {
           supplierPnr: orginalTicket.supplierPnr,
           platformFee: orginalTicket.platformFee,
           passengers: orginalTicket?.passengersInfoSplitETicket,
+          nextAction: "1",
         },
         table_index: "0",
       },
@@ -189,7 +194,7 @@ const SplitTicket = () => {
     <Fragment>
       <PageTitle
         activeMenu="All Tickets"
-        motherMenu="Bookings And Tickets"
+        motherMenu="Action Center"
         subMenus={["Invoice Registry", "Split Ticket"]}
         isBack={true}
       />
@@ -210,22 +215,24 @@ const SplitTicket = () => {
                     Split into:
                     <span className="text-danger">&nbsp;*</span>
                   </label>
-                  <div className="col-lg-4">
-                    <input
-                      type="number"
-                      className="form-control"
-                      id="val-splitSize"
-                      name="val-splitSize"
-                      placeholder="Number of tickets"
-                      {...register("splitSize")}
-                    />
+                  <div className="col-lg-4 ">
+                    <div className="d-flex align-items-center gap-2 position-relative z-index-2">
+                      <input
+                        type="number"
+                        className="form-control"
+                        id="val-splitSize"
+                        name="val-splitSize"
+                        placeholder="Number of tickets"
+                        {...splitFormRegister("splitSize")}
+                      />
+                    </div>
                     {errors && (
                       <p className="text-danger m-0">
                         {errors.splitSize?.message}
                       </p>
                     )}
                   </div>
-                  <div className="col-lg-2">
+                  <div className="col-lg-2 d-flex gap-2">
                     <button
                       type="submit"
                       className="btn btn-primary "
@@ -233,6 +240,12 @@ const SplitTicket = () => {
                     >
                       Apply
                     </button>
+                    <FormFieldClear
+                      setState={setSplitTicketSize}
+                      dispatch={splitTicketdispatch}
+                      reset={splitSizeReset}
+                      tableReset={tableDataReset}
+                    />
                   </div>
                 </div>
               </form>
@@ -259,7 +272,7 @@ const SplitTicket = () => {
           <div className="col-lg-2 mx-auto">
             <button
               className="btn btn-primary w-100 mx-auto"
-              disabled={splitTicektAddLoading}
+              disabled={splitTicektAddLoading || ticketsState.split_size <= 1}
             >
               {splitTicektAddLoading ? "Saving..." : "Save"}
             </button>
