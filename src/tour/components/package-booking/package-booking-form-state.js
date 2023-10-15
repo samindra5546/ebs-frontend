@@ -3,16 +3,23 @@ import { useForm, useFieldArray } from 'react-hook-form'
 import * as yup from 'yup'
 
 function getPackageBookingFormSchema() {
-  const travelerSchema = yup.array().of(
+  const adultSchema = yup.array().of(
     yup.object().shape({
       name: yup.string().required(),
       mobileNumber: yup.string().required(),
       emailAddress: yup.string().email().required(),
       nidCardNumber: yup.string().required(),
-      age: yup.number().required()
-      // travelerType is not rendered in the page. it's for keeping track only.
-      // 1 for adult, 2 for child
-      // travelerType: yup.number().oneOf([1, 2]).notRequired()
+      age: yup.number().min(1, 'Minimum age is 1').required('Age is required')
+    })
+  )
+
+  const childSchema = yup.array().of(
+    yup.object().shape({
+      name: yup.string().required(),
+      mobileNumber: yup.string().required(),
+      emailAddress: yup.string().email().required(),
+      nidCardNumber: yup.string().required(),
+      age: yup.number().min(1, 'Minimum age is 1').max(12, 'Maximum age is 12').required('Age is required')
     })
   )
 
@@ -48,7 +55,7 @@ function getPackageBookingFormSchema() {
     invoiceAddress: yup.string().required(), // Invoice Address
     bookingDate: yup.date().required(),
     mobileNumber: yup.string().required(), // Mobile Number
-    bookingEmail: yup.string().email().required(), // Booking Email
+    bookingEmail: yup.string().email('Email is not properly formatted').required(), // Booking Email
     bookingName: yup.string().required(), // Booking Name
 
     // booking policy
@@ -58,8 +65,8 @@ function getPackageBookingFormSchema() {
     // TODO - check if noOfTravelers shows error if its count is zero
 
     // travelers information
-    adultInformation: travelerSchema,
-    childInformation: travelerSchema,
+    adultInformation: adultSchema,
+    childInformation: childSchema,
 
     // payment details
     packageCostPrice: yup.number().required(),

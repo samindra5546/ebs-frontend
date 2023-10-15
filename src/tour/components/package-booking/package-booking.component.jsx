@@ -4,13 +4,12 @@ import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import { AppInput } from '../../../admin/Components/Common/FormComponents/AppInput'
 import { DevTool } from '@hookform/devtools'
 import { AppDateInput, AppSelect } from '../../../admin/Components/Common/FormComponents'
-import { refundPolicyNames } from './mockData/mockData'
+import { childAges, refundPolicyNames } from './mockData/mockData'
 import { TourSmallTextDisplay } from './tour-small-text-display.component'
 import { TourSmallInput } from './tour-small-input.component'
 import { getAdultsArray, getChildrenArray, getPackageBookingForm } from './package-booking-form-state'
 import { useWatch } from 'react-hook-form'
 import { TourSmallCounter } from './tour-small-counter.component'
-import { PackageBookingTraveler } from './package-booking-traveler.component'
 
 // TODO - Add this component to the navigation menu
 // TODO - Booking date is expected to be handled in the server. So not rendering any fields right now.
@@ -19,7 +18,17 @@ import { PackageBookingTraveler } from './package-booking-traveler.component'
 
 const PackageBooking = () => {
   const inputFormRef = useRef(null)
-  const { control, handleSubmit, reset, setValue, setFocus, register, errors, getValues, formState, watch } = getPackageBookingForm()
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setValue,
+    setFocus,
+    register,
+    getValues,
+    formState: { errors },
+    watch
+  } = getPackageBookingForm()
 
   const { fields: adults, append: appendAdult, remove: removeAdult } = getAdultsArray(control)
   const { fields: children, append: appendChild, remove: removeChild } = getChildrenArray(control)
@@ -151,6 +160,7 @@ const PackageBooking = () => {
                       <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-9">
+                      {/* TODO - Add a arrow down button in this field */}
                       <div
                         className="form-control d-flex align-items-center user-select-none"
                         role="button"
@@ -178,9 +188,35 @@ const PackageBooking = () => {
                     <p>Adult (Age above 12 years)</p>
                     <TourSmallCounter travelerSchemaName="adultInformation" formWatch={formWatch} append={appendAdult} remove={removeAdult} />
                   </div>
-                  <div className="col-xl-12 d-flex justify-content-between">
-                    <p>Child (Age below 12 years)</p>
-                    <TourSmallCounter travelerSchemaName="childInformation" formWatch={formWatch} append={appendChild} remove={removeChild} />
+                  <div className="col-xl-12">
+                    <div className="d-flex justify-content-between">
+                      <p>Child (Age below 12 years)</p>
+                      <TourSmallCounter travelerSchemaName="childInformation" formWatch={formWatch} append={appendChild} remove={removeChild} />
+                    </div>
+                    <div className="d-flex gap-2">
+                      {children.map((child, index) => {
+                        const ageValue = getValues(`childInformation.${index}.age`)
+
+                        return (
+                          <div key={child.id}>
+                            <select className="form-select" onChange={(e) => setValue(`childInformation.${index}.age`, e.target.value)}>
+                              <option value={0} hidden>
+                                {`Child ${index + 1 > 0 && index + 1 < 10 ? `0${index + 1}` : index + 1}`}
+                              </option>
+
+                              {childAges?.map(({ id, age, ageText }) => {
+                                return (
+                                  <option value={age} key={id} selected={age === Number(ageValue)}>
+                                    {ageText}
+                                  </option>
+                                )
+                              })}
+                            </select>
+                            {errors && <p className="text-danger m-0">{errors?.[`childInformation.${index}.age`]?.message}</p>}
+                          </div>
+                        )
+                      })}
+                    </div>
                   </div>
                 </div>
               </div>
