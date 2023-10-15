@@ -37,14 +37,14 @@ export const useTourQuery = (queryKey, apiEndPoint, options = {}, transformData 
     },
   );
 
-export const useTourPost = (queryKey, apiEndPoint, payload, options = {}, { onSuccess, onError }) =>
-  useMutation(queryKey, () => mutationToaster(tourBackEnd.post(apiEndPoint, payload, options)), { onSuccess, onError });
+export const useTourPost = (queryKey, apiEndPoint, options = {}, { onSuccess, onError }) =>
+  useMutation(queryKey, (payload) => mutationToaster(tourBackEnd.post(apiEndPoint, payload, options)), { onSuccess, onError });
 
-export const useTourPut = (queryKey, apiEndPoint, payload, options = {}, { onSuccess, onError }) =>
-  useMutation(queryKey, () => mutationToaster(tourBackEnd.put(apiEndPoint, payload, options)), { onSuccess, onError });
+export const useTourPut = (queryKey, apiEndPoint, options = {}, { onSuccess, onError }) =>
+  useMutation(queryKey, (payload) => mutationToaster(tourBackEnd.put(apiEndPoint, payload, options)), { onSuccess, onError });
 
-export const useTourPatch = (queryKey, apiEndPoint, payload, options = {}, { onSuccess, onError }) =>
-  useMutation(queryKey, () => mutationToaster(tourBackEnd.patch(apiEndPoint, payload, options)), {
+export const useTourPatch = (queryKey, apiEndPoint, options = {}, { onSuccess, onError }) =>
+  useMutation(queryKey, (payload) => mutationToaster(tourBackEnd.patch(apiEndPoint, payload, options)), {
     onSuccess,
     onError,
   });
