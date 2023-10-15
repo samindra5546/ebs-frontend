@@ -1,6 +1,7 @@
 import moment from "moment";
 import { Table } from "react-bootstrap";
 import { FaAvianex } from "react-icons/fa";
+import { getPassengerType } from "../../../../helpers/utilities";
 import CustomerInfo from "../Components/CustomerInfo";
 import HeaderInfo from "../Components/HeaderInfo";
 import InvoiceTitleHeader from "../Components/InvoiceTitleHeader";
@@ -110,7 +111,9 @@ const TicketInvoice = ({ invoiceData = {} }) => {
               <tbody>
                 {invoiceData?.passengersInfo?.map((passenger) => (
                   <tr key={passenger?.id}>
-                    <td className="text-center">{passenger?.type}</td>
+                    <td className="text-center">
+                      {getPassengerType(passenger?.type)}
+                    </td>
                     <td className="text-center">
                       {passenger?.baseSellingPrice?.toLocaleString("en-IN") ??
                         0}

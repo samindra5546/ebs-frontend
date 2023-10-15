@@ -1,3 +1,5 @@
+import { getPassengerType } from "../../../helpers/utilities";
+
 const FareDetails = ({ ticket = {} }) => {
   return (
     <div className=" table-responsive">
@@ -16,7 +18,7 @@ const FareDetails = ({ ticket = {} }) => {
             return (
               <tr className="" key={index}>
                 <td>{index + 1}</td>
-                <td>{fare?.type}</td>
+                <td>{getPassengerType(fare?.type)}</td>
                 <td>{fare?.baseSellingPrice?.toLocaleString("en-IN") ?? 0}</td>
                 <td>{fare?.taxSellingPrice?.toLocaleString("en-IN") ?? 0}</td>
                 <td>{fare?.ait?.toLocaleString("en-IN") ?? 0}</td>

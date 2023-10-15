@@ -27,3 +27,21 @@ export const getMenuActionPath = () => {
   const pathSegments = cleanedPathname?.split("/");
   return pathSegments[0] || "";
 };
+
+export const getPassengerType = (passengerType) => {
+  switch (passengerType?.toUpperCase()) {
+    case "ADT":
+      return "Adult";
+    case "INF":
+      return "Infant";
+    case "INS":
+      return "Infant";
+    case "CNN":
+      return "Child";
+    case "CHD":
+      return "Child";
+
+    default:
+      return passengerType?.toUpperCase();
+  }
+};

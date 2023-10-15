@@ -3,6 +3,7 @@ import { forwardRef, useMemo } from "react";
 import Barcode from "react-barcode";
 import ETicketLogo from "../../../../../images/report/e-ticket.png";
 import FirstTripLogo from "../../../../../images/ticket/FirstTrip_Ticket_Logo.png";
+import { getPassengerType } from "../../../../helpers/utilities";
 
 const TicketCopy = ({ ticketData = {} }, ref) => {
   return useMemo(
@@ -85,7 +86,9 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
                     <td className="border-right-dashed bottom-semicircle-border">
                       {passenger?.name}
                     </td>
-                    <td className="text-center">{passenger?.type}</td>
+                    <td className="text-center">
+                      {getPassengerType(passenger?.type)}
+                    </td>
                     <td className="text-center">{passenger?.phone}</td>
                     <td className="text-center">
                       {passenger?.eTicketNumber ?? "N/A"}
