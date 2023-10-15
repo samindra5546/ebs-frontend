@@ -23,6 +23,14 @@ const PaymentTableRows = ({
     },
   );
 
+  // {
+  //   couponId: 59,
+  //   paymentMethodId: 15,
+  //   paymentMethodName: 'Debit/Credit',
+  //   paymentMethodCardInformationId: 41,
+  //   paymentMethodBankInformationId: 2
+  // }
+
   useEffect(() => {
     if (paymentMethodTypeDetails?.id) {
       setValue(
@@ -42,12 +50,12 @@ const PaymentTableRows = ({
     }
   }, [paymentMethodTypeDetails]);
 
-  useEffect(() => {
-    setValue(
-      `couponPaymentMethods.${index}.paymentMethodCardInformationId`,
-      "",
-    );
-  }, [watch(`couponPaymentMethods.${index}.paymentMethodBankInformationId`)]);
+  // useEffect(() => {
+  //   setValue(
+  //     `couponPaymentMethods.${index}.paymentMethodCardInformationId`,
+  //     "",
+  //   );
+  // }, [watch(`couponPaymentMethods.${index}.paymentMethodBankInformationId`)]);
 
   //.........getting  payment Method card information data.........//
   const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery(
@@ -56,6 +64,7 @@ const PaymentTableRows = ({
     ],
     { cacheTime: 0, enabled: !!paymentMethodTypeDetails?.isBank },
   );
+
   //.........getting  card information data.........//
   const { data: { data: paymentMethodCardInfo = [] } = {} } = useQuery(
     [
