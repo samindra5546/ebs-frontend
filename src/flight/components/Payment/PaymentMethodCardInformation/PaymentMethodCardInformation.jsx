@@ -18,6 +18,8 @@ const PaymentMethodCardInformation = () => {
   const [paymentMethodCardInfoUpdate, setPaymentMethodCardInfoUpdate] =
     useState("");
 
+  const [paymentSingleBankInfo, setPaymentSingleBankInfo] = useState(null);
+
   //getting currency data
   const {
     refetch,
@@ -34,9 +36,9 @@ const PaymentMethodCardInformation = () => {
     },
   );
 
-  //getting payment Method Type data
-  const { data: { data: paymentMethodTypeData = [] } = {} } = useQuery([
-    "/api/PaymentMethod/DropdownForCardTypePaymentMethods",
+  //getting payment Method bank info data
+  const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery([
+    "/api/PaymentMethodBankInformation/DropdownForPaymentMethodBankInformation",
   ]);
 
   // Add Mutation
@@ -66,7 +68,7 @@ const PaymentMethodCardInformation = () => {
 
   // payment method card info validation schema
   //paymentMethodType
-  let paymentMethodType = paymentMethodTypeData?.map(
+  let paymentMethodBank = paymentSingleBankInfo?.map(
     (item = {}) => `${item?.id}`,
   );
   const paymentMethodCardInfoSchema = yup
@@ -75,7 +77,7 @@ const PaymentMethodCardInformation = () => {
       name: yup.string().trim().required("Name is required"),
       paymentMethodId: yup
         .mixed()
-        .oneOf(paymentMethodType ?? [], "Choose a payment method")
+        .oneOf(paymentMethodBank ?? [], "Choose a payment method")
         .required(),
       channel: yup
         .string()
@@ -97,11 +99,27 @@ const PaymentMethodCardInformation = () => {
     setValue,
     setFocus,
     reset,
+    watch,
     formState: { errors },
   } = useForm({
     mode: "all",
     resolver: yupResolver(paymentMethodCardInfoSchema),
   });
+
+  const paymentMethodBankInfoId = watch("paymentMethodBankInfo");
+  //getting payment Method bank info data
+  const { data } = useQuery(
+    [
+      `/api/PaymentMethodCardInformation/DropdownForPaymentCardInfo/${paymentMethodBankInfoId}`,
+    ],
+
+    {
+      enabled: !!paymentMethodBankInfoId,
+      onSuccess: () => {
+        setPaymentSingleBankInfo(data);
+      },
+    },
+  );
 
   const formSubmitHandler = (data) => {
     if (!paymentMethodCardInfoUpdate?.id) {
@@ -136,7 +154,7 @@ const PaymentMethodCardInformation = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Payment Bank information"
+        activeMenu="Payment Card information"
         motherMenu="Configuration"
       />
 
@@ -147,7 +165,7 @@ const PaymentMethodCardInformation = () => {
             <div className="card-header">
               <h4 className="card-title">
                 {paymentMethodCardInfoUpdate?.id ? "Update" : "Create"} Payment
-                Bank info
+                Card info
               </h4>
             </div>
             <div className="card-body">
@@ -191,7 +209,7 @@ const PaymentMethodCardInformation = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-payment-method-id"
                         >
-                          Payment method
+                          Payment Method Bank Info
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -199,12 +217,12 @@ const PaymentMethodCardInformation = () => {
                             className="form-select"
                             id="val-payment-method-id"
                             name="val-payment-method-id"
-                            {...register("paymentMethodId")}
+                            {...register("paymentMethodBankInfo")}
                           >
                             <option value={""} hidden>
                               Select one
                             </option>
-                            {paymentMethodTypeData?.map(
+                            {paymentMethodBankInfo?.map(
                               ({ name = "", id = "" }) => (
                                 <option value={id} key={id}>
                                   {name}
@@ -214,7 +232,7 @@ const PaymentMethodCardInformation = () => {
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors?.paymentMethodId?.message}
+                              {errors?.paymentMethodBankInfo?.message}
                             </p>
                           )}
                         </div>
@@ -367,7 +385,7 @@ const PaymentMethodCardInformation = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title col-lg-8">
-                Payment Bank Information list
+                Payment Card Information list
               </h4>
               <TableSearchBar />
             </div>

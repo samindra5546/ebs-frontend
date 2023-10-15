@@ -112,10 +112,16 @@ const PaymentMethodTable = ({
               Channel
             </th>
             <th scope="col" className="">
+             Card Channel
+            </th>
+            <th scope="col" className="">
               Priority
             </th>
             <th scope="col" className="">
-              IsCard
+              IsCash
+            </th>
+            <th scope="col" className="">
+              IsBank
             </th>
             <th scope="col" className="">
               Status
