@@ -3,21 +3,20 @@ import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar'
 import useUrlPagination from '../../../hooks/useUrlPagination'
 import { GeneralInquiryTable } from './GeneralInquiryTable'
-import { useTourQuery } from '../../tour-api/tourQueryClient'
+import { useQuery } from '@tanstack/react-query'
 
 export const GeneralInquiry = () => {
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination()
 	const {
-		data: genericInquiries,
+		data: genericInquiries = {},
 		isLoading: allGenericInquiriesLoading,
 		refetch: refetch
-	} = useTourQuery(
-		'tour_inquiries',
-		`/tourInquiries?page=${page}&size=${size}`,
+	} = useQuery(
+		[`http://localhost:8089/api/v1/tourInquiries?page=${page}&size=${size}`],
 
 		{
 			onSuccess: ({ data = {} }) => {
-				rollbackPageByRecords(data?.totalRecords)
+				rollbackPageByRecords(data?.content)
 			}
 		}
 	)
@@ -39,6 +38,8 @@ export const GeneralInquiry = () => {
 								allGeneralInquiriesLoading={allGenericInquiriesLoading}
 								page={page}
 								size={size}
+								setPage={setPage}
+								setSize={setSize}
 								refetch={refetch}
 							/>
 						</div>
