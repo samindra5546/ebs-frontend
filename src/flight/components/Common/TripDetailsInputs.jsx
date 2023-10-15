@@ -152,13 +152,13 @@ const TripDetailsInputs = ({
             />
           )}
           <label htmlFor="bookingRestrictionRBDs-switch" className={`mb-1`}>
-            RBDs
+            RBD
           </label>
         </div>
         <div className="col-lg-8">
           <MultiRbdController
             control={control}
-            listFieldName="bookingRestrictionRBDs"
+            listFieldName="rbds"
             isActive={
               isFieldActive("bookingRestrictionRBDs-switch") ||
               loadTripTypeAndCabinOptions

@@ -135,8 +135,10 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
                     {prettyDateTime(flight?.arivalDate, true)}
                   </td>
                   <td>
-                    {flight?.AirlineCode}-{flight?.flightNumber} <br />
-                    {flight?.cabinClassName} <br />
+                    {flight?.airlineCode} - {flight?.flightNumber} <br />
+                    {flight?.cabinClassName}
+                    {!!flight?.bookingClass && " - " + flight?.bookingClass}
+                    <br />
                     {flight?.airlineModel}
                   </td>
                   <td>{flight?.travelTime}</td>

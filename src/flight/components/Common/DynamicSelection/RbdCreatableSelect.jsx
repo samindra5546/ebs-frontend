@@ -20,11 +20,11 @@ const RbdCreatableSelect = ({
         classNamePrefix="select"
         placeholder="Type to create new"
         isDisabled={disabledStatus}
-        noOptionsMessage={() => ""}
-        getOptionValue={({ rbd }) => rbd}
-        getOptionLabel={({ rbd }) => rbd}
+        noOptionsMessage={(input) => (!input ? "" : "Type to create new")}
+        getOptionValue={({ name }) => name}
+        getOptionLabel={({ name }) => name}
         getNewOptionData={(value) => ({
-          rbd: value,
+          name: value,
           __isNew__: true,
         })}
         {...field}

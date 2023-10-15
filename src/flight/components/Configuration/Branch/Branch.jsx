@@ -247,15 +247,15 @@ const Branch = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-modulename"
+                          htmlFor="val-organizationId"
                         >
                           Organization Name
                         </label>
                         <div className="col-lg-6">
                           <select
                             className="form-select"
-                            id="val-skill"
-                            name="val-skill"
+                            id="val-organizationId"
+                            name="val-organizationId"
                             {...register("organizationId")}
                             onChange={(e) => setOrgId(e.target.value)}
                           >
@@ -273,7 +273,7 @@ const Branch = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-modulename"
+                          htmlFor="val-companyId"
                         >
                           Company Name
                           <span className="text-danger">&nbsp;*</span>
@@ -281,8 +281,8 @@ const Branch = () => {
                         <div className="col-lg-6">
                           <select
                             className="form-select"
-                            id="val-skill"
-                            name="val-skill"
+                            id="val-companyId"
+                            name="val-companyId"
                             {...register("companyId")}
                           >
                             <option value={""} hidden>

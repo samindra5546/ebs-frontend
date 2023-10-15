@@ -1,5 +1,6 @@
 import { lazy } from "@loadable/component";
 import B2CService from "./pages/Features/B2CService";
+
 /**
 Always convert imports to lazy imports
 **/
@@ -11,6 +12,7 @@ const PaymentMethodBankInformation = lazy(() =>
 );
 const HotDeals = lazy(() => import("./pages/Features/HotDeals"));
 const SpecialOffer = lazy(() => import("./pages/Features/SpecialOffer"));
+const HolidayPackages = lazy(() => import("./pages/Features/HolidayPackages"));
 const FailedAutoTickets = lazy(() =>
   import("./components/ActionCenter/FailedAutoTickets/FailedAutoTickets"),
 );
@@ -479,6 +481,10 @@ const FlightRoutes = [
   {
     path: "special-offers",
     element: <SpecialOffer />,
+  },
+  {
+    path: "holiday-packages",
+    element: <HolidayPackages />,
   },
 ];
 

@@ -1,8 +1,8 @@
 import { Controller } from "react-hook-form";
 import { getCurrentDateTime } from "../../../utilities/dateFormatter";
+import DatePickerController from "./DatePickerController";
 
 const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
-  const validFromDate = watch("validFrom");
   return (
     <div className="row">
       <div className="col-xl-6">
@@ -12,29 +12,15 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
             <span className="text-danger">&nbsp;*</span>
           </label>
           <div className="col-lg-6">
-            <Controller
+            <DatePickerController
+              id="val-validFrom"
+              name={"validFrom"}
               control={control}
-              name="validFrom"
-              defaultValue={""}
-              render={({ field, fieldState: { error } }) => (
-                <>
-                  <input
-                    id="val-validFrom"
-                    type="datetime-local"
-                    min={
-                      !updateHanderData.id
-                        ? getCurrentDateTime
-                        : updateHanderData.validFrom
-                    }
-                    className="form-control"
-                    {...field}
-                  />
-
-                  {!!error && (
-                    <p className="text-danger m-0">{error?.message}</p>
-                  )}
-                </>
-              )}
+              min={
+                !updateHanderData?.id
+                  ? getCurrentDateTime()
+                  : updateHanderData?.validFrom
+              }
             />
           </div>
         </div>
@@ -45,25 +31,11 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
             <span className="text-danger">&nbsp;*</span>
           </label>
           <div className="col-lg-6">
-            <Controller
+            <DatePickerController
+              id="val-validTo"
+              name={"validTo"}
               control={control}
-              name="validTo"
-              defaultValue={""}
-              render={({ field, fieldState: { error } }) => (
-                <>
-                  <input
-                    id="val-validTo"
-                    type="datetime-local"
-                    className="form-control"
-                    min={validFromDate}
-                    {...field}
-                  />
-
-                  {!!error && (
-                    <p className="text-danger m-0">{error?.message}</p>
-                  )}
-                </>
-              )}
+              min={watch("validFrom")}
             />
           </div>
         </div>
@@ -76,25 +48,12 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
             Activation Start
           </label>
           <div className="col-lg-6">
-            <Controller
+            <DatePickerController
+              id="val-activationStart"
+              name={"activationStart"}
               control={control}
-              name="activationStart"
-              defaultValue={""}
-              render={({ field, fieldState: { error } }) => (
-                <>
-                  <input
-                    id="val-activationStart"
-                    type="datetime-local"
-                    min={validFromDate}
-                    className="form-control"
-                    {...field}
-                  />
-
-                  {!!error && (
-                    <p className="text-danger m-0">{error?.message}</p>
-                  )}
-                </>
-              )}
+              min={watch("validFrom")}
+              max={watch("validTo")}
             />
           </div>
         </div>
@@ -107,25 +66,12 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
             Activation End
           </label>
           <div className="col-lg-6">
-            <Controller
+            <DatePickerController
+              id="val-activationEnd"
+              name={"activationEnd"}
               control={control}
-              name="activationEnd"
-              defaultValue={""}
-              render={({ field, fieldState: { error } }) => (
-                <>
-                  <input
-                    id="val-activationEnd"
-                    type="datetime-local"
-                    min={validFromDate}
-                    className="form-control"
-                    {...field}
-                  />
-
-                  {!!error && (
-                    <p className="text-danger m-0">{error?.message}</p>
-                  )}
-                </>
-              )}
+              min={watch("activationStart")}
+              max={watch("validTo")}
             />
           </div>
         </div>
