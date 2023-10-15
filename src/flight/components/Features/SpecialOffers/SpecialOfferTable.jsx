@@ -10,19 +10,19 @@ import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
 
-const SpecialOffersTable = ({
+const SpecialOfferTable = ({
   data,
   dataLoading,
-  updateHandler,
   page,
   size,
   refetch,
+  setSpecialOfferId: setSpecialOfferIdFromParent,
 }) => {
-  const [specialOffersId, setSpecialOffersId] = useState("");
+  const [SpecialOfferId, setSpecialOfferId] = useState("");
 
   // Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
-    () => flightAPI.delete(`/api/SpecialOffers/Delete/${specialOffersId}`),
+    () => flightAPI.delete(`/api/SpecialOffer/Delete/${SpecialOfferId}`),
     {
       onSuccess: () => {
         Swal.fire("Deleted!", "Entry has been deleted.", "success");
@@ -36,7 +36,7 @@ const SpecialOffersTable = ({
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          setSpecialOffersId(id);
+          setSpecialOfferId(id);
           deleteMutate();
         }
       });
@@ -58,13 +58,16 @@ const SpecialOffersTable = ({
               Description
             </th>
             <th scope="col" className="">
+              Code
+            </th>
+            <th scope="col" className="">
               Platform Type
             </th>
             <th scope="col" className="">
-              Image
+              Web URL
             </th>
             <th scope="col" className="">
-              Web URL
+              Image
             </th>
             <th scope="col" className="">
               Is Trending
@@ -86,9 +89,10 @@ const SpecialOffersTable = ({
                   id,
                   name,
                   description,
+                  serviceName,
                   platformType,
                   webUrl,
-                  imageUrl,
+                  image,
                   isTrending,
                 } = item;
 
@@ -99,10 +103,11 @@ const SpecialOffersTable = ({
                     </th>
                     <td>{name}</td>
                     <td>{description}</td>
+                    <td>{serviceName}</td>
                     <td>{platformType}</td>
                     <td>{webUrl}</td>
                     <td>
-                      <img src={imageUrl} alt="" />
+                      <img src={image} alt="" height={40} />
                     </td>
                     <td>
                       {isTrending ? (
@@ -118,12 +123,12 @@ const SpecialOffersTable = ({
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
-                          onClick={() => updateHandler(item)}
+                          onClick={() => setSpecialOfferIdFromParent(id)}
                           className="btn btn-primary shadow btn-xs sharp me-1"
                         >
                           <i className="fas fa-pencil-alt"></i>
                         </button>
-                        {deleteLoading && specialOffersId === id ? (
+                        {deleteLoading && SpecialOfferId === id ? (
                           <Loader deleteLoading />
                         ) : (
                           <button
@@ -153,6 +158,5 @@ const SpecialOffersTable = ({
   );
 };
 
-export default SpecialOffersTable;
-
+export default SpecialOfferTable;
 
