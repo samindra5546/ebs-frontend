@@ -10,6 +10,8 @@
     "HeroBannerImageUrlHeightForWeb": "456",
     "HeroBannerImageUrlWidthForMobile": "1920",
     "HeroBannerImageUrlHeightForMobile": "456",
+    "HeroBannerAdsUrlWidth": "622",
+    "HeroBannerAdsUrlHeight": "200",
     "B2CServiceIconUrlImageUrlWidth": "622",
     "B2CServiceIconUrlImageUrlHeight": "200",
     "B2CServiceBackgroundUrlImageUrlWidth": "622",

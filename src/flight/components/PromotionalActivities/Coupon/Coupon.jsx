@@ -119,25 +119,18 @@ const Coupon = () => {
             .trim()
             .required("Payment Method is required"),
           isCardType: yup.string().notRequired(),
+          paymentMethodBankInformationId: yup
+            .string()
+            .when("isCardType", (isCardType, schema) =>
+              isCardType[0] === "true"
+                ? schema.required("Payment Bank is required")
+                : schema.notRequired(),
+            ),
           paymentMethodCardInformationId: yup
             .string()
             .when("isCardType", (isCardType, schema) =>
               isCardType[0] === "true"
                 ? schema.required("Payment Card is required")
-                : schema.notRequired(),
-            ),
-          brandType: yup
-            .string()
-            .when("isCardType", (isCardType, schema) =>
-              isCardType[0] === "true"
-                ? schema.required("Brand is required")
-                : schema.notRequired(),
-            ),
-          cardType: yup
-            .string()
-            .when("isCardType", (isCardType, schema) =>
-              isCardType[0] === "true"
-                ? schema.required("Card Type is required")
                 : schema.notRequired(),
             ),
         }),

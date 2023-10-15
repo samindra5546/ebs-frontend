@@ -61,6 +61,7 @@ const HeroBannerTable = ({
             <th scope="col">Header Text</th>
             <th scope="col">Header Sub Text</th>
             <th scope="col">Image</th>
+            <th scope="col">Home Ads Url</th>
             <th scope="col">platform Name</th>
             <th scope="col">Status</th>
             <th scope="col" className="text-center" style={{ width: "5%" }}>
@@ -82,6 +83,7 @@ const HeroBannerTable = ({
                   subText = "",
                   platformName = "",
                   imageUrl = "",
+                  homeAdsUrl = "",
                   isActive = "",
                 } = item;
                 return (
@@ -94,7 +96,22 @@ const HeroBannerTable = ({
                     <td>
                       <div className="">
                         <img
-                          src={imageUrl ?? "https://via.placeholder.com/150x40"}
+                          src={
+                            imageUrl ?? "https://via.placeholder.com/1920x456"
+                          }
+                          alt=""
+                          className="rounded d-block"
+                          width={"100px"}
+                          height={"40px"}
+                        />
+                      </div>
+                    </td>
+                    <td>
+                      <div className="">
+                        <img
+                          src={
+                            homeAdsUrl ?? "https://via.placeholder.com/1920x456"
+                          }
                           alt=""
                           className="rounded d-block"
                           width={"100px"}
