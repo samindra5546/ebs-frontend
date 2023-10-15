@@ -2,13 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import tourBackEnd from './tourAxiosInstance';
 import mutationToaster from '../../utils/mutationToaster';
 
-export const useTourQuery = (
-  queryKey,
-  apiEndPoint,
-  options = {},
-  transformResponse = () => {},
-  { onSuccess, onError },
-) =>
+export const useTourQuery = (queryKey, apiEndPoint, options = {}) =>
   useQuery(
     [queryKey],
     async () => {
@@ -18,43 +12,20 @@ export const useTourQuery = (
 
     {
       ...options,
-      onSuccess,
-      onError,
-      select: transformResponse,
       refetchOnMount: false,
       refetchOnReconnect: false,
       refetchOnWindowFocus: false,
     },
   );
 
-export const useTourPost = (queryKey, apiEndPoint, config = {}, { onSuccess, onError }) =>
-  useMutation({
-    queryKey,
-    queryFn: (payload) => mutationToaster(tourBackEnd.post(apiEndPoint, payload, config)),
-    onSuccess,
-    onError,
-  });
+export const useTourPost = (apiEndPoint, options = {}, config) =>
+  useMutation((payload) => mutationToaster(tourBackEnd.post(apiEndPoint, payload, config)), { ...options });
 
-export const useTourPut = (queryKey, apiEndPoint, config = {}, { onSuccess, onError }) =>
-  useMutation({
-    queryKey,
-    queryFn: (payload) => mutationToaster(tourBackEnd.put(apiEndPoint, payload, config)),
-    onSuccess,
-    onError,
-  });
+export const useTourPut = (apiEndPoint, options, config = {}) =>
+  useMutation((payload) => mutationToaster(tourBackEnd.put(apiEndPoint, payload, config)), { ...options });
 
-export const useTourPatch = (queryKey, apiEndPoint, config = {}, { onSuccess, onError }) =>
-  useMutation({
-    queryKey,
-    queryFn: (payload) => mutationToaster(tourBackEnd.patch(apiEndPoint, payload, config)),
-    onSuccess,
-    onError,
-  });
+export const useTourPatch = (apiEndPoint, options, config = {}) =>
+  useMutation((payload) => mutationToaster(tourBackEnd.patch(apiEndPoint, payload, config)), { ...options });
 
-export const useTourDelete = (queryKey, apiEndPoint, config = {}, { onSuccess, onError }) =>
-  useMutation({
-    queryKey,
-    queryFn: () => mutationToaster(tourBackEnd.delete(apiEndPoint, config)),
-    onSuccess,
-    onError,
-  });
+export const useTourDelete = (apiEndPoint, options, config = {}) =>
+  useMutation(() => mutationToaster(tourBackEnd.delete(apiEndPoint, config)), { ...options });
