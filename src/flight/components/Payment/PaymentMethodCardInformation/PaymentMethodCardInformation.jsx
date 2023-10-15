@@ -9,16 +9,16 @@ import PageTitle from "../../SharedLayouts/PageTitle";
 import PaymentMethodCardInformationTable from "./PaymentMethodCardInformationTable";
 import useFlightUpdate from "../../../hooks/useFlightUpdate";
 import useFlightCreate from "../../../hooks/useFlightCreate";
+import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
 
 const PaymentMethodCardInformation = () => {
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [paymentMethodCardInfoUpdate, setPaymentMethodCardInfoUpdate] =
-    useState("");
+  const [cardInfoId, setCardInfoId] = useState(null);
 
-  //getting currency data
+  //getting all data
   const {
     refetch,
     isLoading: paymentMethodCardInfoAllLoading,
@@ -34,10 +34,21 @@ const PaymentMethodCardInformation = () => {
     },
   );
 
-  //getting payment Method Type data
-  const { data: { data: paymentMethodTypeData = [] } = {} } = useQuery([
-    "/api/PaymentMethod/DropdownForCardTypePaymentMethods",
-  ]);
+  //getting Single Data
+  const { refetch: cardInfoSingleRefetch } = useQuery(
+    [`/api/PaymentMethodCardInformation/Get/${cardInfoId}`],
+
+    {
+      enabled: !!cardInfoId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        selectForUpdateHandler(data);
+      },
+      onError: () => {
+        handleOnErrorValidationMessage;
+      },
+    },
+  );
 
   // Add Mutation
   const {
@@ -58,25 +69,50 @@ const PaymentMethodCardInformation = () => {
   } = useFlightUpdate({
     endpoint: "/api/PaymentMethodCardInformation/Update",
     onSuccess: () => {
-      setPaymentMethodCardInfoUpdate(null);
+      setCardInfoId(null);
       refetch();
       reset();
     },
   });
 
   // payment method card info validation schema
+
+  //getting payment Method bank info data
+  const { data: { data: paymentMethodBank = [] } = {} } = useQuery([
+    "/api/PaymentMethodBankInformation/DropdownForPaymentMethodBankInformation",
+  ]);
   //paymentMethodType
-  let paymentMethodType = paymentMethodTypeData?.map(
+  let paymentMethodBankData = paymentMethodBank?.map(
     (item = {}) => `${item?.id}`,
   );
+  //getting payment Method bank info data
+  const { data: { data: brandTypeData = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForBrandTypes",
+  ]);
+  //paymentMethodType
+  let brandType = brandTypeData?.map((item = {}) => `${item?.id}`);
+  //getting payment Method bank info data
+  const { data: { data: cardTypeData = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForCardTypes",
+  ]);
+  //paymentMethodType
+  let cardType = cardTypeData?.map((item = {}) => `${item?.id}`);
   const paymentMethodCardInfoSchema = yup
     .object()
     .shape({
       name: yup.string().trim().required("Name is required"),
-      paymentMethodId: yup
+      paymentMethodBankInformationId: yup
         .mixed()
-        .oneOf(paymentMethodType ?? [], "Choose a payment method")
-        .required(),
+        .oneOf(paymentMethodBankData ?? [], "Choose a payment method")
+        .required("Payment method bank information is required"),
+      brandType: yup
+        .mixed()
+        .oneOf(brandType ?? [], "Choose a brand type")
+        .required("Brand type is required"),
+      cardType: yup
+        .mixed()
+        .oneOf(cardType ?? [], "Choose a card type")
+        .required("Card type is required"),
       channel: yup
         .string()
         .test("channel", "Channel number must be greater then 0 ", (value) => {
@@ -87,6 +123,21 @@ const PaymentMethodCardInformation = () => {
           "Maximum number limit 3 digit and no decimal number",
         )
         .required("Channel number required"),
+      cardChannel: yup
+        .string()
+        .test(
+          "cardChannel",
+          "Card channel number must be greater then 0 ",
+          (value) => {
+            return parseInt(value) > 0;
+          },
+        )
+        .matches(
+          /^(?!0\d)\d{1,3}$/,
+          "Maximum number limit 3 digit and no decimal number",
+        )
+        .required("Card channel number required"),
+      bin: yup.string().trim().required("BIN is required"),
     })
     .required();
 
@@ -97,6 +148,7 @@ const PaymentMethodCardInformation = () => {
     setValue,
     setFocus,
     reset,
+    clearErrors,
     formState: { errors },
   } = useForm({
     mode: "all",
@@ -104,11 +156,11 @@ const PaymentMethodCardInformation = () => {
   });
 
   const formSubmitHandler = (data) => {
-    if (!paymentMethodCardInfoUpdate?.id) {
+    if (!cardInfoId) {
       paymentMethodCardInfoMutate({ ...data });
     } else {
       updatePaymentMethodCardInfoMutation({
-        ...paymentMethodCardInfoUpdate,
+        ...cardInfoId,
         ...data,
       });
     }
@@ -116,14 +168,22 @@ const PaymentMethodCardInformation = () => {
 
   const setFormData = (data) => {
     setValue("name", data?.name);
-    setValue("paymentMethodId", `${data?.paymentMethodId}`);
+    setValue(
+      "paymentMethodBankInformationId",
+      `${data?.paymentMethodBankInformationId}`,
+    );
     setValue("channel", data?.channel);
+    setValue("cardChannel", data?.cardChannel);
+    setValue("brandType", `${data?.brandType}`);
+    setValue("cardType", `${data?.cardType}`);
+    setValue("bin", data?.bin);
     // setValue("isDefault", data?.isDefault);
     setValue("isActive", data?.isActive);
   };
 
   const selectForUpdateHandler = (data) => {
-    setPaymentMethodCardInfoUpdate(data);
+    clearErrors();
+    // setPaymentMethodCardInfoUpdate(data);
     setFormData(data);
 
     setFocus("name");
@@ -136,7 +196,7 @@ const PaymentMethodCardInformation = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Payment Bank information"
+        activeMenu="Payment Card information"
         motherMenu="Configuration"
       />
 
@@ -146,8 +206,7 @@ const PaymentMethodCardInformation = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {paymentMethodCardInfoUpdate?.id ? "Update" : "Create"} Payment
-                Bank info
+                {cardInfoId ? "Update" : "Create"} Payment Card info
               </h4>
             </div>
             <div className="card-body">
@@ -191,7 +250,7 @@ const PaymentMethodCardInformation = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-payment-method-id"
                         >
-                          Payment method
+                          Payment Bank
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -199,12 +258,12 @@ const PaymentMethodCardInformation = () => {
                             className="form-select"
                             id="val-payment-method-id"
                             name="val-payment-method-id"
-                            {...register("paymentMethodId")}
+                            {...register("paymentMethodBankInformationId")}
                           >
                             <option value={""} hidden>
                               Select one
                             </option>
-                            {paymentMethodTypeData?.map(
+                            {paymentMethodBank?.map(
                               ({ name = "", id = "" }) => (
                                 <option value={id} key={id}>
                                   {name}
@@ -214,11 +273,12 @@ const PaymentMethodCardInformation = () => {
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors?.paymentMethodId?.message}
+                              {errors?.paymentMethodBankInformationId?.message}
                             </p>
                           )}
                         </div>
                       </div>
+
                       {/* channel  input */}
                       <div className="form-group mb-3 row">
                         <label
@@ -244,38 +304,124 @@ const PaymentMethodCardInformation = () => {
                           )}
                         </div>
                       </div>
-
-                      {/* payment method card default Status  */}
-                      {/* <div className="form-group mb-3 row align-items-center">
+                      {/* card channel  input */}
+                      <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-default"
+                          htmlFor="val-cardChannel"
                         >
-                          Default
+                          Card Channel
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              id="default"
-                              className="form-check-input"
-                              role="switch"
-                              type="checkbox"
-                              {...register("isDefault")}
-                            />
-                            <label
-                              htmlFor="default"
-                              className="form-check-label"
-                            >
-                              Is Default
-                            </label>
-                          </div>
+                          <input
+                            type="number"
+                            className="form-control"
+                            id="val-cardChannel"
+                            name="val-cardChannel"
+                            placeholder="Enter card channel number"
+                            {...register("cardChannel")}
+                          />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.isDefault?.message}
+                              {errors.cardChannel?.message}
                             </p>
                           )}
                         </div>
-                      </div> */}
+                      </div>
+                    </div>
+                    <div className="col-xl-6">
+                      {/* brand type input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-brand-type-id"
+                        >
+                          Brand Type
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <select
+                            className="form-select"
+                            id="val-brand-type-id"
+                            name="val-brand-type-id"
+                            {...register("brandType")}
+                          >
+                            <option value={""} hidden>
+                              Select one
+                            </option>
+                            {brandTypeData?.map(({ name = "", id = "" }) => (
+                              <option value={id} key={id}>
+                                {name}
+                              </option>
+                            ))}
+                          </select>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors?.brandType?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* card type input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-card-type-id"
+                        >
+                          Card Type
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <select
+                            className="form-select"
+                            id="val-card-type-id"
+                            name="val-card-type-id"
+                            {...register("cardType")}
+                          >
+                            <option value={""} hidden>
+                              Select one
+                            </option>
+                            {cardTypeData?.map(({ name = "", id = "" }) => (
+                              <option value={id} key={id}>
+                                {name}
+                              </option>
+                            ))}
+                          </select>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors?.cardType?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* bin input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-bin"
+                        >
+                          BIN
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-bin"
+                            name="val-bin"
+                            placeholder="Enter bin"
+                            {...register("bin")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.bin?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
                       {/* payment method card Status  */}
                       <div className="form-group mb-3 row align-items-center">
                         <label
@@ -307,10 +453,12 @@ const PaymentMethodCardInformation = () => {
                           )}
                         </div>
                       </div>
+                    </div>
+                    <div className="col-xl-6">
                       {/* action buttons */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!paymentMethodCardInfoUpdate?.id ? (
+                          {!cardInfoId ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
@@ -331,12 +479,12 @@ const PaymentMethodCardInformation = () => {
                                 : "Update"}
                             </button>
                           )}
-                          {paymentMethodCardInfoUpdate?.id && (
+                          {cardInfoId && (
                             <button
                               type="button"
                               className="btn btn-info"
                               onClick={() => {
-                                setFormData(paymentMethodCardInfoUpdate);
+                                cardInfoSingleRefetch();
                               }}
                             >
                               Reset
@@ -346,13 +494,11 @@ const PaymentMethodCardInformation = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setPaymentMethodCardInfoUpdate({});
+                              cardInfoId(null);
                             }}
                             className="btn btn-danger"
                           >
-                            {paymentMethodCardInfoUpdate?.id
-                              ? "Cancel"
-                              : "Reset"}
+                            {cardInfoId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
@@ -367,7 +513,7 @@ const PaymentMethodCardInformation = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title col-lg-8">
-                Payment Bank Information list
+                Payment Card Information list
               </h4>
               <TableSearchBar />
             </div>
@@ -379,8 +525,8 @@ const PaymentMethodCardInformation = () => {
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                updateHandler={selectForUpdateHandler}
                 refetch={refetch}
+                setCardInfoId={setCardInfoId}
               />
             </div>
           </div>

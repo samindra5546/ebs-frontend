@@ -1,4 +1,4 @@
-import { dateTimeFormatter } from "../../../../utilities/dateFormatter";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
 
 const PassengerDetails = ({ passengers = [] }) => {
   return (
@@ -23,7 +23,7 @@ const PassengerDetails = ({ passengers = [] }) => {
                 <td>{passenger?.eTicketNumber || "N/A"}</td>
                 <td>
                   {passenger?.ticketIssueDate
-                    ? dateTimeFormatter(passenger?.ticketIssueDate)
+                    ? prettyDateTime(passenger?.ticketIssueDate)
                     : "N/A"}
                 </td>
               </tr>

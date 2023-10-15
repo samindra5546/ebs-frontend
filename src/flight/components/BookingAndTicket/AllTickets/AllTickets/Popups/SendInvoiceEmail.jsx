@@ -43,7 +43,7 @@ const SendInvoiceEmail = ({
   } = useQuery([`/api/AllTicket/GetEmailReceiverInforForETicket/${bookingId}`]);
 
   useEffect(() => {
-    if (emailConfigs) {
+    if (emailConfigs?.subject) {
       reset({
         to: emailConfigs?.to?.map((mail) => ({ value: mail, label: mail })),
         cc: emailConfigs?.cc?.map((mail) => ({ value: mail, label: mail })),

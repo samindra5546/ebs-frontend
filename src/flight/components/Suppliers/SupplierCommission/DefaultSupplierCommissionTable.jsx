@@ -94,7 +94,7 @@ const DefaultSupplierCommissionTable = ({
                     </th>
                     <td>{supplierName}</td>
                     <td>{commissionType === "F" ? "Flat" : "Percentage"}</td>
-                    <td>{commissionValue}</td>
+                    <td>{commissionValue?.toLocaleString("en-IN")}</td>
 
                     <td>
                       <div className="d-flex gap-1 justify-content-center">

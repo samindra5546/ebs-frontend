@@ -1,7 +1,7 @@
-import moment from "moment";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Swal from "sweetalert2";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
 import useFlightUpdate from "../../../hooks/useFlightUpdate";
 import TicketActionModal from "./TicketActions/TicketActionModal";
 
@@ -107,7 +107,7 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
         <table className="table table-borderless table-information">
           <tbody className="">
             <tr className="title">
-              {!!currentTicket && <th></th>}
+              {/* {!!currentTicket && <th></th>} */}
               <th>Departure</th>
               <th>Arrival</th>
               <th>Flight Number</th>
@@ -117,45 +117,47 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
             {flights?.map((flight, idx) => {
               return (
                 <tr className="data" key={idx}>
-                  {!!currentTicket && (
+                  {/* {!!currentTicket && (
                     <td>
                       <input type="checkbox" name="" id="" />
                     </td>
-                  )}
+                  )} */}
                   <td>
                     {flight?.originAirportCode} ({flight?.originCity},
                     {flight?.originCountry}) <br /> {flight?.originAirportName}{" "}
                     <br />
-                    {moment(flight?.depatureDate).format("DD MMM YYYY hh:mm a")}
+                    {prettyDateTime(flight?.depatureDate, true)}
                   </td>
                   <td>
                     {flight?.destinationAirportCode} ({flight?.destinationCity},
                     {flight?.destinationCountry}) <br />{" "}
                     {flight?.destinationAirportName} <br />
-                    {moment(flight?.arivalDate).format("DD MMM YYYY hh:mm a")}
+                    {prettyDateTime(flight?.arivalDate, true)}
                   </td>
                   <td>
-                    {flight?.flightNumber} <br />
-                    {flight?.cabinClassName} <br />
+                    {flight?.airlineCode} - {flight?.flightNumber} <br />
+                    {flight?.cabinClassName}
+                    {!!flight?.bookingClass && " - " + flight?.bookingClass}
+                    <br />
                     {flight?.airlineModel}
                   </td>
                   <td>{flight?.travelTime}</td>
                   <td>
                     {!!flight?.adultBaggageAmount && (
-                      <span>
+                      <span className="text-nowrap">
                         <b>Adult: </b>
                         {`${flight?.adultBaggageAmount} ${flight?.adultBaggageUnit}`}
                       </span>
                     )}
                     {!!flight?.childBaggageAmount && (
-                      <span>
+                      <span className="text-nowrap">
                         <br />
                         <b>Child: </b>
                         {`${flight?.childBaggageAmount} ${flight?.childBaggageUnit}`}
                       </span>
                     )}
                     {!!flight?.infantBaggageAmount && (
-                      <span>
+                      <span className="text-nowrap">
                         <br />
                         <b>Infant: </b>
                         {`${flight?.infantBaggageAmount} ${flight?.infantBaggageUnit}`}

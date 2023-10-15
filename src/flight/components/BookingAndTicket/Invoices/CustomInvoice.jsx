@@ -9,8 +9,11 @@ const CustomInvoice = ({
   setModalShow,
   refetchAllInvoices = console.log,
 }) => {
-  const [othersCharge, setOthersCharge] = useState(0);
+  const [othersChargeState, setOthersChargeState] = useState();
   const [remarks, setRemarks] = useState("");
+
+  // ensure int is provided | fix nan issue
+  const othersCharge = isNaN(othersChargeState) ? 0 : othersChargeState;
 
   // refundinvoice create mutation
   const { mutate: customInvoiceAddMutate, isLoading: refundLoading } =
@@ -69,9 +72,9 @@ const CustomInvoice = ({
                 className="form-control text-center table-input"
                 type="number"
                 min={0}
-                value={othersCharge}
+                value={othersChargeState}
                 onChange={(e) =>
-                  setOthersCharge(
+                  setOthersChargeState(
                     isNaN(parseInt(e.target.value))
                       ? 0
                       : parseInt(e.target.value),

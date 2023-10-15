@@ -1,9 +1,9 @@
-import moment from "moment";
 import React from "react";
 import { AiFillEye } from "react-icons/ai";
 import { Link, useLocation } from "react-router-dom";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
+import { prettyDateTime } from "../../../../utilities/dateFormatter";
 
 const PendingManualTicketTable = ({
   allPendingManualTicketData,
@@ -42,7 +42,7 @@ const PendingManualTicketTable = ({
       field: "bookingDate",
       headerName: "Booking date & time",
       renderCell: ({ value }) => {
-        return value ? moment(value).format("DD MMM, YYYY - hh:mm a") : null;
+        return value ? prettyDateTime(value, true) : null;
       },
     },
     {
@@ -54,7 +54,7 @@ const PendingManualTicketTable = ({
     {
       field: "flightDate",
       renderCell: ({ value }) => {
-        return value ? moment(value).format("DD MMM, YYYY - hh:mm a") : null;
+        return value ? prettyDateTime(value, true) : null;
       },
     },
     {

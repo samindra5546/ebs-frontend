@@ -1,27 +1,25 @@
 import React, { Fragment, useState } from "react";
 import { Table } from "react-bootstrap";
 
-import { useMutation } from "@tanstack/react-query";
 import Swal from "sweetalert2";
-import flightAPI from "../../../helpers/flightAPI";
 import {
   defaultConfirmation,
   deleteConfirmation,
 } from "../../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import useFlightDelete from "../../../hooks/useFlightDelete";
+import useFlightUpdate from "../../../hooks/useFlightUpdate";
 
 const PaymentMethodCardInformationTable = ({
   data,
   dataLoading,
-  updateHandler,
   page,
   size,
   refetch,
+  setCardInfoId: setCardInfoIdFromParent,
 }) => {
   const [paymentMethodCardInfoId, setPaymentMethodCardInfoId] = useState("");
 
@@ -33,23 +31,16 @@ const PaymentMethodCardInformationTable = ({
       refetch();
       setPaymentMethodCardInfoId("");
     },
-    onError: handleOnErrorValidationMessage,
   });
   // PaymentMethodCardInformation default mutation
-  const { mutate: defaultMutate } = useMutation(
-    () =>
-      flightAPI.put(
-        `/api/PaymentMethodCardInformation/updateIsDefaultProperty?id=${paymentMethodCardInfoId}`,
-      ),
-    {
-      onSuccess: () => {
-        Swal.fire("Default!", "Entry has been default.", "success");
-        refetch();
-        setPaymentMethodCardInfoId("");
-      },
-      onError: handleOnErrorValidationMessage,
+  const { mutate: defaultMutate } = useFlightUpdate({
+    endpoint: `/api/PaymentMethodCardInformation/updateIsDefaultProperty?id=${paymentMethodCardInfoId}`,
+    onSuccess: () => {
+      Swal.fire("Default!", "Entry has been default.", "success");
+      refetch();
+      setPaymentMethodCardInfoId("");
     },
-  );
+  });
 
   const deleteHandler = (id) => {
     if (id) {
@@ -81,8 +72,11 @@ const PaymentMethodCardInformationTable = ({
               SL
             </th>
             <th scope="col">Name</th>
-            <th scope="col">Method Name</th>
-            <th scope="col">channel</th>
+            <th scope="col">Bank Method Name</th>
+            <th scope="col">Channel</th>
+            <th scope="col">Card Channel</th>
+            <th scope="col">Brand Type</th>
+            <th scope="col">Card Type</th>
             <th scope="col">Default</th>
             <th scope="col">Status</th>
             <th scope="col" className="text-center" style={{ width: "5%" }}>
@@ -101,8 +95,11 @@ const PaymentMethodCardInformationTable = ({
                 const {
                   id = "",
                   name = "",
-                  paymentMethodName = "",
+                  paymentMethodBankInformationName = "",
                   channel = "",
+                  cardChannel = "",
+                  brandType = "",
+                  cardType = "",
                   isDefault = false,
                   isActive = false,
                 } = item;
@@ -112,8 +109,11 @@ const PaymentMethodCardInformationTable = ({
                       {(page - 1) * size + (idx + 1)}
                     </th>
                     <td>{name}</td>
-                    <td>{paymentMethodName}</td>
+                    <td>{paymentMethodBankInformationName}</td>
                     <td>{channel}</td>
+                    <td>{cardChannel}</td>
+                    <td>{brandType}</td>
+                    <td>{cardType}</td>
 
                     <td>
                       {isDefault ? (
@@ -151,7 +151,7 @@ const PaymentMethodCardInformationTable = ({
                           <i className="fa-solid fa-gear"></i>
                         </button>
                         <button
-                          onClick={() => updateHandler(item)}
+                          onClick={() => setCardInfoIdFromParent(id)}
                           className="btn btn-primary shadow btn-xs sharp me-1"
                         >
                           <i className="fas fa-pencil-alt"></i>

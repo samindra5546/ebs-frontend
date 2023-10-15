@@ -10,7 +10,6 @@ import Swal from "sweetalert2";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import PaymentMethodDraggableItem from "./PaymentMethodDraggableItem";
 import useFlightDelete from "../../../hooks/useFlightDelete";
@@ -37,7 +36,6 @@ const PaymentMethodTable = ({
       setPaymentMethodId("");
       setPaymentMethodIdfromParent("");
     },
-    onError: handleOnErrorValidationMessage,
   });
   const paymentMethodDeleteHandler = (id) => {
     if (id) {
@@ -114,10 +112,16 @@ const PaymentMethodTable = ({
               Channel
             </th>
             <th scope="col" className="">
+             Card Channel
+            </th>
+            <th scope="col" className="">
               Priority
             </th>
             <th scope="col" className="">
-              IsCard
+              IsCash
+            </th>
+            <th scope="col" className="">
+              IsBank
             </th>
             <th scope="col" className="">
               Status
@@ -137,7 +141,7 @@ const PaymentMethodTable = ({
               onDragEnd={handleDragEnd}
             >
               <SortableContext
-                items={allPaymentMethods?.data}
+                items={allPaymentMethods?.data ?? []}
                 strategy={verticalListSortingStrategy}
               >
                 {allPaymentMethods?.data?.map((paymentMethod = {}, i) => (

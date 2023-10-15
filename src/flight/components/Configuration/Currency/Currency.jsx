@@ -1,11 +1,9 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import Select from "react-select";
 import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
@@ -137,7 +135,7 @@ const Currency = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {!!currencyUpdate?.id ? "Update" : "Add"} Currency
+                {currencyUpdate?.id ? "Update" : "Add"} Currency
               </h4>
             </div>
             <div className="card-body">

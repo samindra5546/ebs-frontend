@@ -1,14 +1,14 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import flightAPI from "../../helpers/flightAPI";
-import mutationToaster from "../../helpers/mutationToaster";
 import useUrlPagination from "../../hooks/useUrlPagination";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
 import RolesTable from "./RolesTable";
+import useFlightCreate from "../../hooks/useFlightCreate";
+import useFlightUpdate from "../../hooks/useFlightUpdate";
 
 const Roles = () => {
   const [roleId, setRoleId] = useState("");
@@ -47,29 +47,22 @@ const Roles = () => {
     .required();
 
   // role create mutation
-  const { mutate: roleAddMutate, isLoading: roleLoading } = useMutation(
-    (payload) => mutationToaster(flightAPI.post("/api/Role/Add", payload)),
-
-    {
-      onSuccess: () => {
-        reset();
-        refetch();
-      },
+  const { mutate: roleAddMutate, isLoading: roleLoading } = useFlightCreate({
+    endpoint: "/api/Role/Add",
+    onSuccess: () => {
+      reset();
+      refetch();
     },
-  );
+  });
   // role update mutation
-  const { mutate: roleUpdateMutate, isLoading: roleUpdateLoading } =
-    useMutation(
-      (payload) => mutationToaster(flightAPI.put("/api/Role/Update", payload)),
-
-      {
-        onSuccess: () => {
-          refetch();
-          reset();
-          setRoleId("");
-        },
-      },
-    );
+  const { mutate: roleUpdateMutate } = useFlightUpdate({
+    endpoint: "/api/Role/Update",
+    onSuccess: () => {
+      refetch();
+      reset();
+      setRoleId("");
+    },
+  });
 
   // role submit form
   const {

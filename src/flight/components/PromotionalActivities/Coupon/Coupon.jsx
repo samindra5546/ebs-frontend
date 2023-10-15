@@ -1,12 +1,13 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import moment from "moment";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import { getCurrentDateTime } from "../../../../utilities/dateFormatter";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import useUrlPagination from "../../../hooks/useUrlPagination";
+import DatePickerController from "../../Common/DatePickerController";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import CouponTable from "./CouponTable";
 import PaymentTable from "./PaymentTable";
@@ -118,25 +119,18 @@ const Coupon = () => {
             .trim()
             .required("Payment Method is required"),
           isCardType: yup.string().notRequired(),
+          paymentMethodBankInformationId: yup
+            .string()
+            .when("isCardType", (isCardType, schema) =>
+              isCardType[0] === "true"
+                ? schema.required("Payment Bank is required")
+                : schema.notRequired(),
+            ),
           paymentMethodCardInformationId: yup
             .string()
             .when("isCardType", (isCardType, schema) =>
               isCardType[0] === "true"
                 ? schema.required("Payment Card is required")
-                : schema.notRequired(),
-            ),
-          brandType: yup
-            .string()
-            .when("isCardType", (isCardType, schema) =>
-              isCardType[0] === "true"
-                ? schema.required("Brand is required")
-                : schema.notRequired(),
-            ),
-          cardType: yup
-            .string()
-            .when("isCardType", (isCardType, schema) =>
-              isCardType[0] === "true"
-                ? schema.required("Card Type is required")
                 : schema.notRequired(),
             ),
         }),
@@ -188,7 +182,6 @@ const Coupon = () => {
 
   // form submit handler
   const onSubmit = (data) => {
-    // console.log(data);
     if (!couponForUpdate?.id) {
       couponCreateMutate(data);
     } else {
@@ -234,6 +227,8 @@ const Coupon = () => {
     setValue("validFrom", data.validFrom);
     setValue("validTo", data.validTo);
     setValue("validTo", data.validTo);
+    setValue("activationStart", data.activationStart);
+    setValue("activationEnd", data.activationEnd);
     setValue("description", data.description);
     setValue("couponPaymentMethods", data.couponPaymentMethods);
     clearErrors();
@@ -249,8 +244,6 @@ const Coupon = () => {
       top: inputFormRef.current?.offsetTop,
     });
   };
-
-  const validFrom = watch("validFrom");
 
   return (
     <Fragment>
@@ -427,26 +420,16 @@ const Coupon = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <input
+                          <DatePickerController
                             id="val-validFrom"
-                            type="datetime-local"
+                            name={"validFrom"}
+                            control={control}
                             min={
                               !couponForUpdate?.id
-                                ? moment(
-                                    new Date().toLocaleString([], {
-                                      timeZone: "Asia/Dhaka",
-                                    }),
-                                  ).format("YYYY-MM-DDTHH:mm")
+                                ? getCurrentDateTime()
                                 : couponForUpdate?.validFrom
                             }
-                            className="form-control"
-                            {...register("validFrom")}
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.validFrom?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                       {/* valid To input */}
@@ -459,18 +442,48 @@ const Coupon = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <input
+                          <DatePickerController
                             id="val-validTo"
-                            type="datetime-local"
-                            min={validFrom}
-                            className="form-control"
-                            {...register("validTo")}
+                            name={"validTo"}
+                            control={control}
+                            min={watch("validFrom")}
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.validTo?.message}
-                            </p>
-                          )}
+                        </div>
+                      </div>
+                      {/* Activation start date input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-activationStart"
+                        >
+                          Activation Start
+                        </label>
+                        <div className="col-lg-6">
+                          <DatePickerController
+                            id="val-activationStart"
+                            name={"activationStart"}
+                            control={control}
+                            min={getCurrentDateTime()}
+                            max={watch("validTo")}
+                          />
+                        </div>
+                      </div>
+                      {/* Activation end date input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-activationEnd"
+                        >
+                          Activation End
+                        </label>
+                        <div className="col-lg-6">
+                          <DatePickerController
+                            id="val-activationEnd"
+                            name={"activationEnd"}
+                            control={control}
+                            min={watch("activationStart")}
+                            max={watch("validTo")}
+                          />
                         </div>
                       </div>
                       {/* Description input */}

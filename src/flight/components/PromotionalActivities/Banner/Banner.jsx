@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import { useConfigurationContext } from "../../../../context/ConfigurationProvider";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import { imageDimensionChecker } from "../../../helpers/utilities";
@@ -15,6 +16,11 @@ const Banner = () => {
   const inputFormRef = useRef(null);
   const [bannerId, setBannerId] = useState("");
   const [bannerSingleData, setBannerSingleData] = useState({});
+  const { ImageConfiguration = {} } = useConfigurationContext();
+
+  const BannerImageUrlWidth = ImageConfiguration?.BannerImageUrlWidth;
+  const BannerImageUrlHeight = ImageConfiguration?.BannerImageUrlHeight;
+
   //getting all Banners
   const {
     data: bannerData = {},
@@ -68,8 +74,13 @@ const Banner = () => {
         })
         .test(
           "fileDimension",
-          "Image should be width 662px and height 200px",
-          async (value) => await imageDimensionChecker(662, 200, value),
+          `Image should be width ${BannerImageUrlWidth}px and height ${BannerImageUrlHeight}px`,
+          async (value) =>
+            await imageDimensionChecker(
+              BannerImageUrlWidth,
+              BannerImageUrlHeight,
+              value,
+            ),
         )
         .required("Image is required"),
     })
@@ -92,8 +103,13 @@ const Banner = () => {
             })
             .test(
               "fileDimension",
-              "Image should be width 662px and height 200px",
-              async (value) => await imageDimensionChecker(662, 200, value),
+              `Image should be width ${BannerImageUrlWidth}px and height ${BannerImageUrlHeight}px`,
+              async (value) =>
+                await imageDimensionChecker(
+                  BannerImageUrlWidth,
+                  BannerImageUrlHeight,
+                  value,
+                ),
             )
             .required("Image is required");
         } else {
@@ -329,9 +345,10 @@ const Banner = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={"(Width: 662px X Height: 200px)"}
-                            aspectRatioInfo={"350/150"}
-                            // widthInfo={"350px"}
+                            lenghtInfo={`(Width: ${BannerImageUrlWidth}px X Height: ${BannerImageUrlHeight}px)`}
+                            aspectRatioInfo={
+                              BannerImageUrlWidth / BannerImageUrlHeight
+                            }
                             registerName={"image"}
                           />
                           {bannerSingleData?.imageUrl && (

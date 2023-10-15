@@ -1,6 +1,5 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useQuery } from "@tanstack/react-query";
-import moment from "moment";
 import React, { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
@@ -337,18 +336,14 @@ const TicketImportByPNR = ({
                           {flight?.originAirportCode} ({flight?.originCity},
                           {flight?.originCountry}) <br />
                           {flight?.originAirportName} <br />
-                          {moment(flight?.depatureDate).format(
-                            "DD MMM YYYY hh:mm a",
-                          )}
+                          {prettyDateTime(flight?.depatureDate, true)}
                         </td>
                         <td>
                           {flight?.destinationAirportCode} (
                           {flight?.destinationCity},{flight?.destinationCountry}
                           ) <br />
                           {flight?.destinationAirportName} <br />
-                          {moment(flight?.arivalDate).format(
-                            "DD MMM YYYY hh:mm a",
-                          )}
+                          {prettyDateTime(flight?.arivalDate)}
                         </td>
                         <td>
                           {flight?.flightNumber} <br />

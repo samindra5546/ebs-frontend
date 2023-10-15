@@ -1,4 +1,3 @@
-import moment from "moment";
 import { AiFillEye } from "react-icons/ai";
 import { Link, useLocation } from "react-router-dom";
 import { convertToTitleCase } from "../../../../utilities/helperUtils";
@@ -42,7 +41,7 @@ const FailedPaymentsTable = ({
       field: "bookingDate",
       headerName: "Booking date & time",
       renderCell: ({ value }) => {
-        return value ? moment(value).format("DD MMM, YYYY - hh:mm a") : null;
+        return value ? prettyDateTime(value, true) : null;
       },
     },
     {

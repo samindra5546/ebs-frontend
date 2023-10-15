@@ -1,16 +1,16 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import PasswordHideShow from "../../Common/PasswordHideShow";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError } from "../../SharedLayouts/Toaster";
 import UserTable from "./UserTable";
+import useFlightCreate from "../../../hooks/useFlightCreate";
+import useFlightUpdate from "../../../hooks/useFlightUpdate";
 
 const Users = () => {
   const [userId, setUserId] = useState("");
@@ -98,27 +98,23 @@ const Users = () => {
     .required();
 
   // user create mutation
-  const { mutate: userAddMutate, isLoading: userLoading } = useMutation(
-    (payload) => mutationToaster(flightAPI.post("/api/User/Add", payload)),
-    {
+  const { mutate: userAddMutate, isLoading: userLoading } = useFlightCreate({
+    endpoint: "/api/User/Add",
+    onSuccess: () => {
+      refetch();
+      reset();
+    },
+  });
+  // user update mutation
+  const { mutate: userUpdateMutate, isLoading: userUpdateLoading } =
+    useFlightUpdate({
+      endpoint: "/api/User/Update",
       onSuccess: () => {
+        setUserId("");
         refetch();
         reset();
       },
-    },
-  );
-  // user update mutation
-  const { mutate: userUpdateMutate, isLoading: userUpdateLoading } =
-    useMutation(
-      (payload) => mutationToaster(flightAPI.put("/api/User/Update", payload)),
-      {
-        onSuccess: () => {
-          setUserId("");
-          refetch();
-          reset();
-        },
-      },
-    );
+    });
 
   // user submit form
   const {
@@ -434,6 +430,8 @@ const Users = () => {
                 setSize={setSize}
                 userUpdateHandler={userUpdateHandler}
                 refetch={refetch}
+                reset={reset}
+                setUserId={setUserId}
               />
             </div>
           </div>

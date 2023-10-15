@@ -132,7 +132,9 @@ const SplitTicketItem = ({
                           <option value="" hidden>
                             Select an option
                           </option>
-                          <option value="1">No Change</option>
+                          <option value="1" hidden={table_index > 0}>
+                            No Change
+                          </option>
                           <option value="2">Re-Issue</option>
                           <option value="3">Refund</option>
                         </select>
