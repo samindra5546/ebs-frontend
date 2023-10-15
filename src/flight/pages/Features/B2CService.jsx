@@ -115,7 +115,7 @@ const B2CService = () => {
             )
             .required("Icon is required");
         } else {
-          return yup.string().notRequired();
+          return yup.string().required();
         }
       }),
       backgroundImage: yup.lazy((value) => {
@@ -132,7 +132,7 @@ const B2CService = () => {
             )
             .required("Background image is required");
         } else {
-          return yup.string().notRequired();
+          return yup.string().required();
         }
       }),
     })
@@ -248,7 +248,7 @@ const B2CService = () => {
                             id="val-b2c-service-name"
                             name="val-b2c-service-name"
                             placeholder="Enter B2C service name"
-                            autocomplete="on"
+                            autoComplete="on"
                             {...register("name")}
                           />
                           {errors && (

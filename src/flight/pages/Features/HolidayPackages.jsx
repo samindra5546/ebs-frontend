@@ -117,7 +117,7 @@ const HolidayPackages = () => {
             )
             .required("Image is required");
         } else {
-          return yup.string().notRequired();
+          return yup.string().required();
         }
       }),
     })
@@ -231,7 +231,7 @@ const HolidayPackages = () => {
                             id="val-holiday-packages-name"
                             name="val-holiday-packages-name"
                             placeholder="Enter Holiday Packages Name"
-                            autocomplete="on"
+                            autoComplete="on"
                             {...register("name")}
                           />
                           {errors && (
