@@ -6,10 +6,10 @@ import { useNavigate, useParams } from "react-router-dom";
 import * as yup from "yup";
 import flightAPI from "../../../../helpers/flightAPI";
 import mutationToaster from "../../../../helpers/mutationToaster";
+import FormFieldClear from "../../../Common/FormFieldClear";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import SplitTicketItem from "./SplitTicketItem";
 import splitTicketHelper from "./splitTicketHelper";
-import FormFieldClear from "../../../Common/FormFieldClear";
 
 const SplitTicket = () => {
   const { bookingId } = useParams();
@@ -194,7 +194,7 @@ const SplitTicket = () => {
     <Fragment>
       <PageTitle
         activeMenu="All Tickets"
-        motherMenu="Bookings And Tickets"
+        motherMenu="Action Center"
         subMenus={["Invoice Registry", "Split Ticket"]}
         isBack={true}
       />

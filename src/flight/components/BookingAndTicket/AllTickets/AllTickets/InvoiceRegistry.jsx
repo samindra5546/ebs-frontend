@@ -22,7 +22,7 @@ const InvoiceRegistry = () => {
     <>
       <PageTitle
         activeMenu={dynamicActiveMenu || "All Tickets"}
-        motherMenu="Bookings And Tickets"
+        motherMenu="Action Center"
         subMenus={["Invoice Registry"]}
         isBack={true}
       />

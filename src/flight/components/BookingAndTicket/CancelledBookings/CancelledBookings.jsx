@@ -2,16 +2,16 @@ import { useQuery } from "@tanstack/react-query";
 import React, { Fragment } from "react";
 import { AiFillEye } from "react-icons/ai";
 import { Link } from "react-router-dom";
+import {
+  dateFormatter,
+  timeFormatter,
+} from "../../../../utilities/dateFormatter";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import ReactPagination from "../../SharedLayouts/ReactPagination";
 import { notifyError } from "../../SharedLayouts/Toaster";
-import {
-  dateFormatter,
-  timeFormatter,
-} from "../../../../utilities/dateFormatter";
 
 const columns = [
   {
@@ -178,7 +178,7 @@ const CancelledBookings = () => {
     <Fragment>
       <PageTitle
         activeMenu={"Cancelled Bookings"}
-        motherMenu={"Bookings And Tickets"}
+        motherMenu={"Action Center"}
       />
       <div className="col-lg-12">
         <div className="card">

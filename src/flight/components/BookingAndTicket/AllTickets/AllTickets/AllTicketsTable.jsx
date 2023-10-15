@@ -183,7 +183,7 @@ const AllTicketsTable = () => {
     <div className="all-ticket-page-container">
       <PageTitle
         activeMenu="All Tickets"
-        motherMenu="Bookings And Tickets"
+        motherMenu="Action Center"
       ></PageTitle>
 
       <div className="col-lg-12">

@@ -163,7 +163,7 @@ const ReIssuedTickets = () => {
     <Fragment>
       <PageTitle
         activeMenu={"Re-Issued Tickets"}
-        motherMenu={"Bookings And Tickets"}
+        motherMenu={"Action Center"}
       />
       <div className="col-lg-12">
         <div className="card">
