@@ -4,6 +4,7 @@ import { Table } from "react-bootstrap";
 import { useFieldArray } from "react-hook-form";
 import { useQuery } from "@tanstack/react-query";
 import useUrlPagination from "../../../hooks/useUrlPagination";
+import { useTourQuery } from "../../tour-api/tourQueryClient";
 
 function ImageTable({
   control,
@@ -25,8 +26,8 @@ function ImageTable({
     isLoading: allImagePositionsLoading,
     data: allImagePosition = [],
     refetch,
-  } = useQuery(
-    [`http://localhost:8089/api/v1/locations/position/dropDown`],
+  } = useTourQuery("image-positions",
+    `/locations/position/dropDown`,
 
     {
       onSuccess: (data) => {

@@ -6,7 +6,7 @@ import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import * as yup from 'yup'
 import mutationToaster from '../../../utils/mutationToaster'
 import InquiryHistoryList from './InquiryHistoryList'
-import { useTourQuery } from '../../tour-api/tourQueryClient'
+import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient'
 import formatDate from '../common/dateFormatter'
 import moment from 'moment'
 
@@ -14,6 +14,7 @@ const InquirySetup = () => {
 	const [showInquiryList, setShowInquiryList] = useState(true)
 	const [selectedInquiryId, setSelectedInquiryId] = useState(null)
 	const [inquirySetupId, setInquirySetupId] = useState(true)
+	const [responseStatusbyId, setResponseStatusbyId] = useState(2)
 	const inputFormRef = useRef(null)
 
 	//
@@ -38,7 +39,7 @@ const InquirySetup = () => {
 	const {
 		isLoading: allLocationLoading,
 		isSuccess: idListIsSucces,
-		refetch,
+		refetch : inquiryRefetch,
 		data: allInquiryIdList
 	} = useTourQuery(['inquiry-list'], `/tourInquiryResponses/inquiryNumber/list`)
 
@@ -50,11 +51,7 @@ const InquirySetup = () => {
 	} = useTourQuery(
 		['inquiryResponseById', selectedInquiryId],
 		`/tourInquiryResponses/tourInquiry?id=${selectedInquiryId}`,
-		{
-			onSuccess: () => {
-				setValue('responseDate', inquiryResponseByIdData?.responseDate)	
-			}
-		},
+
 		{
 			enabled: !!selectedInquiryId
 		}
@@ -73,14 +70,24 @@ const InquirySetup = () => {
 		}
 	)
 
-	// console.log({ inquiryHistoryListById })
+		//submit response
+	  const { mutate: inquiryResponseAdd, isLoading: inquiryResponseAddLoading } = useTourPost('/tourInquiryResponses', {
+			onSuccess: () => {
+				reset()
+				inquiryRefetch()
+			},
+			onError: (v) => console.log(v)
+		})
+
+	console.log({ inquiryResponseByIdData })
 
 	const onSubmit = (data) => {
-		console.log('Submitted data:', data)
-	}
+		console.log({data})
+		const { responseText, responseDate, inquiryStatus, nextReminderDate, tourInquiryId } = data
 
-	const testFunc = () => {
-		console.log('')
+		const newObject = { responseText, responseDate, inquiryStatus, nextReminderDate, tourInquiryId }
+
+		inquiryResponseAdd(newObject)
 	}
 
 	const nowDateTime = moment(new Date().toLocaleString([], { timeZone: 'Asia/Dhaka' })).format('YYYY-MM-DDTHH:mm')
@@ -207,7 +214,7 @@ const InquirySetup = () => {
 																		Response Date
 																	</label>
 																	<div className="col-lg-8 pt-1">
-																		<p type="text" placeholder="Enter description" {...register('responseDate')} defaultValue={''}>
+																		<p type="text" placeholder="Enter description">
 																			{formatDate(inquiryResponseByIdData?.responseDate)}
 																		</p>
 																	</div>
@@ -275,10 +282,13 @@ const InquirySetup = () => {
 																				defaultChecked
 																				type="radio"
 																				name="val-inquiryType"
-																				value="TOUR_SPECIFIC"
+																				value={2}
 																				className="align-middle"
 																				{...register('inquiryStatus')}
-																				onClick={() => setIsTourSpecificTourinquery(true)}
+																				// onSelect={() => {
+																				// 	// setResponseStatusbyId(2)
+																				// 	setValue('inquiryStatus', 5)
+																				// }}
 																			/>
 																			<span className="px-2">Reminder</span>
 																		</p>
@@ -286,10 +296,13 @@ const InquirySetup = () => {
 																			<input
 																				type="radio"
 																				name="val-inquiryType"
-																				value="GENERAL"
+																				value={5}
 																				className="align-middle"
 																				{...register('inquiryStatus')}
-																				onClick={() => setIsTourSpecificTourinquery(false)}
+																				// onSelect={() => {
+																				// 	// setResponseStatusbyId(5)
+																				// 	setValue('inquiryStatus', 5)
+																				// }}
 																			/>
 																			<span className="px-2">Close Inquiry</span>
 																		</p>
@@ -300,13 +313,15 @@ const InquirySetup = () => {
 													</div>
 													<div className="d-flex justify-content-end">
 														<button
+															onClick={() => {
+																setValue('responseDate', inquiryResponseByIdData?.responseDate)
+															}}
 															type="submit"
 															style={{
 																backgroundColor: '#362465',
 																marginRight: '5px'
 															}}
-															className="btn btn-success "
-															onClick={testFunc}>
+															className="btn btn-success ">
 															Save Response
 														</button>
 													</div>
