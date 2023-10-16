@@ -3,24 +3,20 @@ import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar'
 import useUrlPagination from '../../../hooks/useUrlPagination'
 import { GeneralInquiryTable } from './GeneralInquiryTable'
-import { useQuery } from '@tanstack/react-query'
+import { useTourQuery } from '../../tour-api/tourQueryClient'
 
 export const GeneralInquiry = () => {
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination()
+
 	const {
-		data: genericInquiries = {},
+		data: genericInquiries,
 		isLoading: allGenericInquiriesLoading,
 		refetch: refetch
-	} = useQuery(
-		[`http://localhost:8089/api/v1/tourInquiries?page=${page}&size=${size}`],
-
-		{
-			onSuccess: ({ data = {} }) => {
-				rollbackPageByRecords(data?.content)
-			}
+	} = useTourQuery([`general-inquiry`, page, size], `/tourInquiries?page=${page}&size=${size}`, {
+		onSuccess: (data) => {
+			rollbackPageByRecords(data?.content)
 		}
-	)
-
+	})
 	return (
 		<Fragment>
 			<PageTitle activeMenu="General Inquiries" motherMenu="Tour Inquiry" pageContent="General Inquiries" />

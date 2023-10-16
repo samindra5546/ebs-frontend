@@ -142,7 +142,12 @@ export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLo
 				)}
 			</Table>
 
-			<TablePagination totalPages={allGeneralInquiries?.totalPages} totalRecords={allGeneralInquiries?.totalElements} />
+			<TablePagination
+				totalPages={allGeneralInquiries?.totalPages}
+				totalRecords={allGeneralInquiries?.totalElements}
+				setPage={setPage}
+				setSize={setSize}
+			/>
 		</>
 	)
 }
