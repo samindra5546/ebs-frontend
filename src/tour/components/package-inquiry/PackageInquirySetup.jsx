@@ -126,6 +126,10 @@ export const PackageInquirySetup = () => {
 		if (inquiryType === "2") {
 			data.locationId = locationId;
 			data.packageId = packageId;
+			data.journeyDestination = null;
+		} else {
+			data.locationId = null;
+			data.packageId = null;
 		}
 		if (isCreate) {
 			piCreateMutation(data)
@@ -512,15 +516,14 @@ export const PackageInquirySetup = () => {
 							<div className="col-lg-12 p-0 text-end">
 								<button
 									type="reset"
-									className="btn btn-danger"
-									style={{marginRight:15+'px'}}
+									className="btn btn-danger me-4"
 									onClick={() => {
 										reset();
 										setFormValues(initialFormValues);
 										updateInquiryType("2");
 										setIsTourSpecificInquiry(true);
 										setIsCreate(true);
-										typeaheadRef.current.clear();
+										typeaheadRef.current?.clear();
 									}}
 								>
 									Reset
