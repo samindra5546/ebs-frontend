@@ -3,7 +3,7 @@ import { Table } from 'react-bootstrap'
 import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
 import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
 
-const BookedPackageTable = ({ allBookedPackage, allBookedPackageLoading, page, setPage, size, setSize, refetch, reset }) => {
+const BookedPackageTable = ({ allBookedPackage, allBookedPackageFilter, allBookedPackageLoading, page, setPage, size, setSize, refetch, reset }) => {
 	return (
 		<div className="table-container">
 			{Boolean(allBookedPackageLoading) ? (
@@ -21,6 +21,20 @@ const BookedPackageTable = ({ allBookedPackage, allBookedPackageLoading, page, s
 							<th scope="col">Personal Info</th>
 							<th scope="col">Date of Booking</th>
 							<th scope="col">Booking ID</th>
+							<th scope="col">Mobile</th>
+							<th scope="col">Tour Code</th>
+							<th scope="col">Package Name</th>
+							<th scope="col">Location</th>
+							<th scope="col">Date of Travel</th>
+							<th scope="col">Tour Duration</th>
+							<th scope="col">Package Price</th>
+							<th scope="col">Package Price (Per Person)</th>
+							<th scope="col">Total Paid</th>
+							<th scope="col">Due Amount</th>
+							<th scope="col" colSpan="3">
+								Action
+							</th>
+							<th scope="col">Status</th>
 						</tr>
 					</thead>
 
@@ -29,14 +43,40 @@ const BookedPackageTable = ({ allBookedPackage, allBookedPackageLoading, page, s
 							<TableEmptyMessage />
 						) : (
 							allBookedPackage?.content?.map((item, idx) => {
-								const { id, inquiryNumber, name, bookingDate, bookingNumber } = item
+								// allBookedPackageFilter?.map((item, idx) => {
 								return (
 									<tr key={idx}>
 										<th className="text-center">{(page - 1) * size + (idx + 1)}</th>
-										<td>{inquiryNumber}</td>
-										<td>{name}</td>
-										<td>{bookingDate}</td>
-										<td>{bookingNumber}</td>
+										<td>{item.inquiryNumber}</td>
+										<td>{item.name}</td>
+										<td>{item.bookingDate}</td>
+										<td>{item.bookingNumber}</td>
+										<td>{item.mobileNumber}</td>
+										<td>{item.packageCode}</td>
+										<td>{item.packageName}</td>
+										<td>{item.location}</td>
+										<td>{item.journeyDate}</td>
+										<td>{item.noOfDays}</td>
+										<td>{item.packageSalesPrice}</td>
+										<td>{item.packageSalesPrice}</td>
+										<td>{item.totalPaid}</td>
+										<td>{item.totalDue}</td>
+										<td>
+											<a href="#" className="btn btn-link underline">
+												<u>Change Package</u>
+											</a>
+										</td>
+										<td>
+											<a href="#" className="btn btn-link">
+												<u>Resend Mail</u>
+											</a>
+										</td>
+										<td>
+											<a href="#" className="btn btn-link">
+												<u>Cancel</u>
+											</a>
+										</td>
+										<td>{item.paymentStatus}</td>
 									</tr>
 								)
 							})

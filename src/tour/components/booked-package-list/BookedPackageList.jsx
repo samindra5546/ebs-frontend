@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import useUrlPagination from '../../../hooks/useUrlPagination'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
@@ -12,11 +12,25 @@ export const BookedPackageList = () => {
 		data: allBookedPackage = {},
 		isLoading: allBookedPackageLoading,
 		refetch
-	} = useTourQuery('booked_package_list', `/tourBookings?pageNumber=${page}&pageSize=${size}`, {
-		onSuccess: (data) => {
-			rollbackPageByRecords(data.content)
-		}
+	} = useTourQuery('booked_package_list', `/tourBookings?pageNumber=${page}&pageSize=${size}`, {})
+
+	console.log('Response------', allBookedPackage?.content)
+
+	let allBookedPackageFilter = allBookedPackage?.content?.filter((obj) => {
+		return obj.id === 4
 	})
+
+	console.log('Filter--------', allBookedPackageFilter)
+
+	const [currentRadioValue, setCurrentRadioValue] = useState('Tour Package')
+
+	const handleRadioChange = (e) => {
+		setCurrentRadioValue(e.target.value)
+
+		console.log('currentRadioValue IN---', currentRadioValue)
+	}
+
+	console.log('currentRadioValue', currentRadioValue)
 
 	return (
 		<div>
@@ -28,9 +42,35 @@ export const BookedPackageList = () => {
 						<div className="card-header d-flex justify-content-between gap-2">
 							<h4 className="card-title">Booked Package List</h4>
 						</div>
-						<div className="card-body">
+						<div className="card-body" style={{ paddingTop: '10px' }}>
+							<div className="mb-2">
+								<input
+									className="mt-2"
+									type="radio"
+									name="isHajjOrUmrah"
+									value="Tour Package"
+									onChange={handleRadioChange}
+									checked={currentRadioValue === 'Tour Package'}
+								/>
+								<label className="ms-2 me-3">
+									<b>Tour Package</b>
+								</label>
+
+								<input
+									className="mt-2"
+									type="radio"
+									name="isHajjOrUmrah"
+									value="Hajj Package"
+									onChange={handleRadioChange}
+									checked={currentRadioValue === 'Hajj Package'}
+								/>
+								<label className="ms-2">
+									<b>Hajj Package</b>
+								</label>
+							</div>
 							<BookedPackageTable
 								allBookedPackage={allBookedPackage}
+								allBookedPackageFilter={allBookedPackageFilter}
 								allBookedPackageLoading={allBookedPackageLoading}
 								page={page}
 								setPage={setPage}
