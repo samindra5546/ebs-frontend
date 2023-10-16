@@ -4,10 +4,10 @@ import React, { useRef, useState } from "react";
 import { Form, Card, Button } from "react-bootstrap";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import * as yup from "yup";
+import MyJoditEditor from "../hook-form-components/MyJoditEditor";
 
 const StepTwo = ({
   nextStep,
-  handleFormData,
   prevStep,
   formData,
   setFormData,
@@ -23,21 +23,45 @@ const StepTwo = ({
   //organization create schema
   const packageStepTwoSchema = yup
     .object({
-      inclusion: yup
-        .string()
-        .trim()
-        .required("Inclusion required")
-        .max(200, "Inclusion should be less than 200 characters"),
+      adultMin: yup
+        .number().typeError("must be number field!")
+        .required("Adult minimum age required"),
+      adultMax: yup
+        .number().typeError("must be number field!")
+        .required("Adult maximum age required"),
+      childMin: yup
+        .number().typeError("must be number field!")
+        .required("Child minimum age required"),
+      childMax: yup
+        .number().typeError("must be number field!")
+        .required("Child maximum age required"),
+      infantMin: yup
+        .number().typeError("must be number field!")
+        .required("Infant minimum age required"),
+      infantMax: yup
+        .number().typeError("must be number field!")
+        .required("Infant maximum age required"),
+
       packageOverview: yup
         .string()
         .trim()
-        .required("Overview required")
+        .max(200, "Overview should be less than 200 characters"),
+      inclusion: yup
+        .string()
+        .trim()
         .max(200, "Inclusion should be less than 200 characters"),
       exclusion: yup
         .string()
         .trim()
-        .required("Exclusion required")
         .max(200, "Exclusion should be less than 200 characters"),
+      additionalNote: yup
+        .string()
+        .trim()
+        .max(200, "Additional note should be less than 200 characters"),
+      disclaimer: yup
+        .string()
+        .trim()
+        .max(200, "Disclaimer should be less than 200 characters"),
     })
     .required();
 
@@ -55,7 +79,7 @@ const StepTwo = ({
     control,
   } = useForm({
     mode: "all",
-    // resolver: yupResolver(packageStepTwoSchema),
+    resolver: yupResolver(packageStepTwoSchema),
     defaultValues: formData,
   });
 
@@ -103,11 +127,9 @@ const StepTwo = ({
     //   disclaimer: disclaimerEditorData,
     // });
 
-    console.log({ data });
+    console.log(" *************************** step 2 data: ",  data );
 
     setFormData((prev) => ({ ...prev, stepTwo: data }));
-
-    console.log("st-------------2", formData);
 
     nextStep();
   };
@@ -124,21 +146,9 @@ const StepTwo = ({
                 <div className="form-group mb-3">
                   <label className="col-form-label">
                     Overview
-                    <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="mb-5">
-                    <JoditEditor
-                      config={{
-                        minHeight: 200,
-                        uploader: {
-                          insertImageAsBase64URI: true,
-                        },
-                      }}
-                      value={packageOverviewEditorData}
-                      onBlur={(newContent) =>
-                        handleEditorPackageOverview(newContent)
-                      }
-                    />
+                    <MyJoditEditor value={formData?.packageOverview ?? ""} control={control} name="packageOverview" />
                     {errors && (
                       <p className="text-danger m-0">
                         {errors.packageOverview?.message}
@@ -154,19 +164,9 @@ const StepTwo = ({
                 <div className="form-group mb-3">
                   <label className="col-form-label">
                     Inclusion
-                    <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="">
-                    <JoditEditor
-                      config={{
-                        minHeight: 200,
-                        uploader: {
-                          insertImageAsBase64URI: true,
-                        },
-                      }}
-                      value={formData?.inclusion}
-                      onBlur={(newContent) => handleEditorInclusion(newContent)}
-                    />
+                  <MyJoditEditor value={formData?.inclusion ?? ""} control={control} name="inclusion" />
                     {errors && (
                       <p className="text-danger m-0">
                         {errors.inclusion?.message}
@@ -182,19 +182,9 @@ const StepTwo = ({
                 <div className="form-group mb-3">
                   <label className="col-form-label">
                     Exclusion
-                    <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="">
-                    <JoditEditor
-                      config={{
-                        minHeight: 200,
-                        uploader: {
-                          insertImageAsBase64URI: true,
-                        },
-                      }}
-                      value={formData?.exclusion}
-                      onBlur={(newContent) => handleEditorExclusion(newContent)}
-                    />
+                    <MyJoditEditor value={formData?.exclusion ?? ""} control={control} name="exclusion" />
                     {errors && (
                       <p className="text-danger m-0">
                         {errors.exclusion?.message}
@@ -210,21 +200,9 @@ const StepTwo = ({
                 <div className="form-group mb-3">
                   <label className="col-form-label">
                     Travel Tips
-                    <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="">
-                    <JoditEditor
-                      config={{
-                        minHeight: 200,
-                        uploader: {
-                          insertImageAsBase64URI: true,
-                        },
-                      }}
-                      value={formData?.travelTips}
-                      onBlur={(newContent) =>
-                        handleEditorTravelTips(newContent)
-                      }
-                    />
+                    <MyJoditEditor value={formData?.travelTips ?? ""} control={control} name="travelTips" />
                     {errors && (
                       <p className="text-danger m-0">
                         {errors.travelTips?.message}
@@ -240,21 +218,9 @@ const StepTwo = ({
                 <div className="form-group mb-3">
                   <label className="col-form-label">
                     Additional Note
-                    <span className="text-danger ps-1"></span>
                   </label>
                   <div className="">
-                    <JoditEditor
-                      config={{
-                        minHeight: 200,
-                        uploader: {
-                          insertImageAsBase64URI: true,
-                        },
-                      }}
-                      value={formData?.additionalInformation}
-                      onBlur={(newContent) =>
-                        handleEditorAdditionalNote(newContent)
-                      }
-                    />
+                    <MyJoditEditor value={formData?.inclusion ?? ""} control={control} name="additionalNote" />
                     {errors && (
                       <p className="text-danger m-0">
                         {errors.additionalNote?.message}
@@ -270,21 +236,9 @@ const StepTwo = ({
                 <div className="form-group mb-3">
                   <label className="col-form-label">
                     Disclaimer
-                    <span className="text-danger ps-1"></span>
                   </label>
                   <div className="">
-                    <JoditEditor
-                      config={{
-                        minHeight: 200,
-                        uploader: {
-                          insertImageAsBase64URI: true,
-                        },
-                      }}
-                      value={formData?.disclaimer}
-                      onBlur={(newContent) =>
-                        handleEditorDisclaimer(newContent)
-                      }
-                    />
+                    <MyJoditEditor value={formData?.disclaimer ?? ""} control={control} name="disclaimer" />
                     {errors && (
                       <p className="text-danger m-0">
                         {errors.disclaimer?.message}
