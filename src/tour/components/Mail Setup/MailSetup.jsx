@@ -21,9 +21,6 @@ const MailSetup = () => {
 	const [emailTemplateUpdate, setEmailTemplateUpdate] = useState('')
 	const [alignmentsetup, setAlignmentsetup] = useState(0)
 
-	
-	
-
 	//getting email template data
 	const {
 		refetch,
@@ -244,7 +241,6 @@ const MailSetup = () => {
 											<div className="form-group mb-3 row">
 												<div className="col-lg-12">
 													<RichTextEditor
-														myfunct={Func_a}
 														mailFormatVal={mailFormatVal}
 														setMailFormatVal={setMailFormatVal}
 														editorData={editorData}

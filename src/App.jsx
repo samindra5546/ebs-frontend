@@ -88,7 +88,7 @@ const ErrorComponent = lazy(() => import('./admin/Pages/Error/ErrorComponent'))
 const HomePage = lazy(() => import('./admin/Pages/Home/HomePage'))
 
 // general module
-const Airlines = lazy(() => import('./admin/Components//Airlines/Airlines'))
+//const Airlines = lazy(() => import('./admin/Components//Airlines/Airlines'))
 
 // Promotional Activities module
 const Campaign = lazy(() => import('./admin/Components/PromotionalActivities/Campaign/Campaign'))
@@ -206,10 +206,10 @@ const MainApp = () => {
 							path: 'branch',
 							element: <Branch />
 						},
-						{
-							path: 'airlines',
-							element: <Airlines />
-						},
+						// {
+						// 	path: 'airlines',
+						// 	element: <Airlines />
+						// },
 						{
 							path: 'supplier',
 							element: <Supplier />
