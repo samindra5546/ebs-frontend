@@ -54,7 +54,7 @@ function getPackageBookingFormSchema() {
     // booking information
     tourCode: yup.string().required(),
     tourName: yup.string().required(),
-    tourLocation: yup.string().required(),
+    tourLocation: yup.number().required(),
     tourDirection: yup.string().required(),
     travelMode: yup.string().required(),
     packageMode: yup.string().required(),

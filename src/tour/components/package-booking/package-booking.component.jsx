@@ -4,7 +4,7 @@ import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import { AppInput } from '../../../admin/Components/Common/FormComponents/AppInput'
 import { DevTool } from '@hookform/devtools'
 import { AppDateInput, AppSelect } from '../../../admin/Components/Common/FormComponents'
-import { childAges, refundPolicyNames } from './mockData/mockData'
+import { childAges, packageModes, refundPolicyNames, tourDirections, travelModes } from './mockData/mockData'
 import { TourSmallTextDisplay } from './tour-small-text-display.component'
 import { TourSmallInput } from './tour-small-input.component'
 import { getAdultsArray, getChildrenArray, getPackageBookingForm } from './package-booking-form-state'
@@ -24,9 +24,7 @@ const PackageBooking = () => {
   const location = useLocation()
   const searchParams = new URLSearchParams(location.search)
   const inquiryId = searchParams.get('inquiryId')
-  // console.log('📢[package-booking.component.jsx:27]: inquiryId: ', inquiryId)
   const bookingId = searchParams.get('bookingId')
-  // console.log('📢[package-booking.component.jsx:29]: bookingId: ', bookingId)
 
   const [tourInquirySearchTerm, setTourInquirySearchTerm] = useState('')
   const [tourBookingSearchTerm, setTourBookingSearchTerm] = useState('')
@@ -65,16 +63,17 @@ const PackageBooking = () => {
   const [travelerInfoPanelOpenStatus, setTravelerInfoPanelOpenStatus] = useState(true)
   const formWatch = useWatch({ control })
 
-  // this uses client search
+  // this uses client side search
   const [packageDropdown, setPackageDropdown] = useState([])
   useTourQuery(['tour-packages'], '/tourPackages/packagesForInquiry', {
     onSuccess: (data) => {
+      console.log('📢[package-booking.component.jsx:70]: data: ', data)
       const arr = data?.map((tourPackage) => ({ label: tourPackage?.packageNameCode, value: tourPackage?.packageId }))
       setPackageDropdown(arr)
     }
   })
 
-  // this uses debounced search
+  // this uses debounced server-side search
   const [tourInquiryDropdown, setTourInquiryDropdown] = useState([])
   useTourQuery(
     ['tour-inquiries', debouncedTourInquirySearchTerm],
@@ -87,11 +86,11 @@ const PackageBooking = () => {
     }
   )
 
-  // this uses debounced search
+  // this uses debounced server-side search
   const [bookingDropdown, setBookingDropdown] = useState([])
   useTourQuery(
     ['tour-bookings', debouncedTourBookingSearchTerm],
-    `/tourBookings/bookingNumber/list${debouncedTourBookingSearchTerm && `?inquiryNumber=${debouncedTourBookingSearchTerm}`}`,
+    `/tourBookings/bookingNumber/list${debouncedTourBookingSearchTerm && `?bookingNumber=${debouncedTourBookingSearchTerm}`}`,
     {
       onSuccess: (data) => {
         const arr = data?.map((booking) => ({ label: booking?.displayName || booking?.name, value: booking?.id }))
@@ -100,6 +99,26 @@ const PackageBooking = () => {
     }
   )
 
+  // this is invoked by query parameter "bookingId"
+  // TODO - populate booking data
+  useTourQuery(['booking-form-data', bookingId], `/tourBookings/${bookingId}`, {
+    onSuccess: (data) => {
+      // console.log('📢[package-booking.component.jsx:105]: data: ', data)
+    },
+    enabled: !!bookingId
+  })
+
+  // data for locations dropdown
+  const [locations, setLocations] = useState([])
+  useTourQuery(['locations'], `/locations?pageNumber=1&pageSize=1000000`, {
+    onSuccess: (data) => {
+      const arr = data?.content?.map((location) => ({ id: location.id, name: location?.locationName }))
+      setLocations(arr)
+    },
+    enabled: !!bookingId
+  })
+
+  // custom styles for react-select component
   const reactSelectStyles = {
     control: (styles) => ({
       ...styles,
@@ -115,6 +134,7 @@ const PackageBooking = () => {
     singleValue: (styles) => ({ ...styles })
   }
 
+  // whenever an adult or child is added, noOfTravelers gets updated
   useEffect(() => {
     setValue('noOfTravelers', formWatch?.adultInformation?.length + formWatch?.childInformation?.length)
   }, [formWatch?.adultInformation?.length, formWatch?.childInformation?.length])
@@ -284,9 +304,50 @@ const PackageBooking = () => {
                     </div>
                   </div>
 
-                  {/* <AppInput name={} /> */}
+                  <AppSelect
+                    items={locations}
+                    name="tourLocation"
+                    label="Tour Location"
+                    placeholder="Select tour location"
+                    isRequired
+                    register={register}
+                    errors={errors}
+                  />
+
+                  <AppSelect
+                    items={travelModes}
+                    name="travelMode"
+                    label="Travel Mode"
+                    placeholder="Select travel mode"
+                    isRequired
+                    register={register}
+                    errors={errors}
+                  />
+                  {/* <AppSelect items={} name="" label="" placeholder="" isRequired register={register} errors={errors} /> */}
+
+                  {/* <AppInput name="" label="" placeholder="" isRequired register={register} errors={errors} /> */}
                 </div>
-                <div className="col-lg-6">C2 - Input Form Groups</div>
+                <div className="col-lg-6">
+                  <AppInput name="tourName" label="Tour Name" placeholder="Enter tour name" isRequired register={register} errors={errors} />
+                  <AppSelect
+                    items={tourDirections}
+                    name="tourDirection"
+                    label="Tour Direction"
+                    placeholder="Select tour direction"
+                    isRequired
+                    register={register}
+                    errors={errors}
+                  />
+                  <AppSelect
+                    items={packageModes}
+                    name="packageMode"
+                    label="Package Mode"
+                    placeholder="Select package mode"
+                    isRequired
+                    register={register}
+                    errors={errors}
+                  />
+                </div>
                 <div className="col-xl-12">
                   {/* TODO - add travelers information adding functionality */}
                   {/* TODO - Implement the functionality of "Add Another
