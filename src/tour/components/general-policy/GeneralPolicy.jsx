@@ -1,6 +1,5 @@
-import React, { Fragment, useRef, useState } from 'react'
+import React, { Fragment, useState } from 'react'
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
-import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar'
 
 import * as yup from 'yup'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -9,14 +8,14 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import useUrlPagination from '../../../hooks/useUrlPagination'
 import mutationToaster from '../../../utils/mutationToaster'
 import { tourBackEnd } from '../../tour-api/tourAxiosInstance'
-import { toast } from 'react-toastify'
+
 import GeneralPolicyTable from './GeneralPolicyTable'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 
 const GeneralPolicy = () => {
 	const [editingDisabled, setEditing] = useState(true)
 	const [submittingDisabled, setSubmiting] = useState(true)
-	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination()
+	const { rollbackPageByRecords } = useUrlPagination()
 	const [generalPolicyId, setGeneralPolicyId] = useState()
 
 	const [isEditable, setIsEditable] = useState(false)
@@ -69,7 +68,7 @@ const GeneralPolicy = () => {
 	)
 
 	//update general policy
-	const { isLoading: gpUpdateLoading, mutate: gpUpdateMutate } = useMutation(
+	const { mutate: gpUpdateMutate } = useMutation(
 		(payload) => mutationToaster(tourBackEnd.put('http://192.168.168.60:8089/api/v1/generalPolicies', payload)),
 		{
 			onSuccess: () => {
@@ -81,7 +80,6 @@ const GeneralPolicy = () => {
 	)
 
 	const onSubmit = (data) => {
-		console.log(data)
 		setIsEditable((state) => !state)
 		// reset();
 		if (generalPolicyId) {
