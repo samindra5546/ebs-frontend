@@ -7,6 +7,7 @@ import { useMutation } from "@tanstack/react-query";
 import { deleteConfirmation } from "../../../helper/deleteConfirmation";
 import tourAxiosInstance from "../../tour-api/tourAxiosInstance";
 import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
+import { useTourDelete } from "../../tour-api/tourQueryClient";
 
 const LocationListsTable = ({
   data,
@@ -22,11 +23,10 @@ const LocationListsTable = ({
   const [locationId, setLocationId] = useState("");
 
   // // location Delete mutation
-  const { mutate: locDeleteMutate, isLoading: locDeleteLoading } = useMutation(
-    () =>
-      tourAxiosInstance.delete(
-        `http://localhost:8089/api/v1/locations/${locationId}`,
-      ),
+  const { mutate: locDeleteMutate, isLoading: locDeleteLoading } = useTourDelete(
+    
+        `/locations/${locationId}`,
+      
     {
       // enabled: !!childPolicyId,
       onSuccess: () => {

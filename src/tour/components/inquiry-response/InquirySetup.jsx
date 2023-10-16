@@ -111,171 +111,180 @@ const InquirySetup = () => {
 												</div>
 											</div>
 										</div>
-										<div className="col-xl-12">
-											<div className="form-group mb-1 row">
-												<label htmlFor="description" className="col-lg-2 col-sm-6 col-form-label">
-													Inquiry Description
-												</label>
-												<div className="col-lg-8 pt-1">
-													<p type="text" {...register('requirement')} defaultValue={''}>
-														{inquiryResponseByIdData?.requirement}
-													</p>
-												</div>
-											</div>
-										</div>
-										<div className="col-xl-12">
-											<div className="row">
-												<div className="col-xl-6">
-													<div className="form-group mb-1 row">
-														<label className="col-lg-4 col-form-label" htmlFor="latitude">
-															Customer Email
-														</label>
-														<div className="col-lg-8 pt-1">
-															<p type="text" placeholder="Enter description" {...register('email')}>
-																{inquiryResponseByIdData?.email}
-															</p>
-														</div>
-													</div>
-												</div>
-											</div>
-										</div>
-										<div className="col-xl-12">
-											<div className="row">
-												<div className="col-xl-6">
-													<div className="form-group mb-1 row">
-														<label className="col-lg-4 col-form-label" htmlFor="inquiryNumber">
-															Customer Phone
-														</label>
-														<div className="col-lg-8 pt-1">
-															<p type="text" placeholder="Enter description" {...register('inquiryNumber')}>
-																{inquiryResponseByIdData?.inquiryNumber}
-															</p>
-														</div>
-													</div>
-												</div>
-											</div>
-										</div>
-										<div className="col-xl-12">
-											<div className="row">
-												<div className="col-xl-6">
-													<div className="form-group mb-1 row">
-														<label className="col-lg-4 col-form-label" htmlFor="latitude">
-															Inquiry Date
-														</label>
-														<div className="col-lg-8 pt-1">
-															<p type="text" placeholder="Enter description" {...register('dateOfInquiry')}>
-																{formatDate(inquiryResponseByIdData?.dateOfInquiry)}
-															</p>
-														</div>
-													</div>
-												</div>
-											</div>
-										</div>
-										<div className="col-xl-12">
-											<div className="row">
-												<div className="col-xl-6">
-													<div className="form-group mb-1 row">
-														<label className="col-lg-4 col-form-label" htmlFor="latitude">
-															Response Date
-														</label>
-														<div className="col-lg-8 pt-1">
-															<p type="text" placeholder="Enter description" {...register('responseDate')} defaultValue={''}>
-																{formatDate(inquiryResponseByIdData?.responseDate)}
-															</p>
-														</div>
-													</div>
-												</div>
-											</div>
-										</div>
-										<div className="col-xl-12">
-											<div className="row">
+
+										{selectedInquiryId && (
+											<>
 												<div className="col-xl-12">
-													<div className="form-group mb-3 row">
-														<label className="col-sm-4 col-lg-2 col-form-label" htmlFor="locationMapLink">
-															Response Text
+													<div className="form-group mb-1 row">
+														<label htmlFor="description" className="col-lg-2 col-sm-6 col-form-label">
+															Inquiry Description
 														</label>
-														<div className="col-lg-8">
-															<input type="text" className="form-control border-light" placeholder="Enter Response" {...register('responseText')} />
-															{errors && <p className="text-danger m-0"> {errors?.locationMapLink?.message}</p>}
-														</div>
-													</div>
-												</div>
-											</div>
-										</div>
-										<div className="col-xl-12">
-											<div className="row">
-												<div className="col-xl-6">
-													<div className="form-group mb-3 row">
-														<label htmlFor="localLanguage" className="col-lg-4 col-form-label">
-															Next Reminder Date
-														</label>
-
-														<div className="col-lg-8">
-															<input
-																type="date"
-																className="form-control border-light"
-																id={name}
-																placeholder=""
-																// min={min}
-																{...register('nextReminderDate')}
-															/>
-															{errors && <p className="text-danger m-0">{errors?.nextReminderDate?.message}</p>}
-														</div>
-													</div>
-												</div>
-											</div>
-										</div>
-										<div className="col-xl-12">
-											<div className="row">
-												<div className="col-xl-6">
-													<div className="form-group mb-3 row d-flex align-items-center">
-														<label className="col-lg-4 col-form-label" htmlFor="isActive">
-															Status
-														</label>
-														<div className="col-lg-8">
-															<p className="d-inline-block mb-0">
-																<input
-																	defaultChecked
-																	type="radio"
-																	name="val-inquiryType"
-																	value="TOUR_SPECIFIC"
-																	className="align-middle"
-																	{...register('inquiryStatus')}
-																	onClick={() => setIsTourSpecificTourinquery(true)}
-																/>
-																<span className="px-2">Reminder</span>
-															</p>
-															<p className="d-inline-block mb-0">
-																<input
-																	type="radio"
-																	name="val-inquiryType"
-																	value="GENERAL"
-																	className="align-middle"
-																	{...register('inquiryStatus')}
-																	onClick={() => setIsTourSpecificTourinquery(false)}
-																/>
-																<span className="px-2">Close Inquiry</span>
+														<div className="col-lg-8 pt-1">
+															<p type="text" {...register('requirement')} defaultValue={''}>
+																{inquiryResponseByIdData?.requirement}
 															</p>
 														</div>
 													</div>
 												</div>
-											</div>
-										</div>
+												<div className="col-xl-12">
+													<div className="row">
+														<div className="col-xl-6">
+															<div className="form-group mb-1 row">
+																<label className="col-lg-4 col-form-label" htmlFor="latitude">
+																	Customer Email
+																</label>
+																<div className="col-lg-8 pt-1">
+																	<p type="text" placeholder="Enter description" {...register('email')}>
+																		{inquiryResponseByIdData?.email}
+																	</p>
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+												<div className="col-xl-12">
+													<div className="row">
+														<div className="col-xl-6">
+															<div className="form-group mb-1 row">
+																<label className="col-lg-4 col-form-label" htmlFor="inquiryNumber">
+																	Customer Phone
+																</label>
+																<div className="col-lg-8 pt-1">
+																	<p type="text" placeholder="Enter description" {...register('inquiryNumber')}>
+																		{inquiryResponseByIdData?.inquiryNumber}
+																	</p>
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+												<div className="col-xl-12">
+													<div className="row">
+														<div className="col-xl-6">
+															<div className="form-group mb-1 row">
+																<label className="col-lg-4 col-form-label" htmlFor="latitude">
+																	Inquiry Date
+																</label>
+																<div className="col-lg-8 pt-1">
+																	<p type="text" placeholder="Enter description" {...register('dateOfInquiry')}>
+																		{formatDate(inquiryResponseByIdData?.dateOfInquiry)}
+																	</p>
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+												<div className="col-xl-12">
+													<div className="row">
+														<div className="col-xl-6">
+															<div className="form-group mb-1 row">
+																<label className="col-lg-4 col-form-label" htmlFor="latitude">
+																	Response Date
+																</label>
+																<div className="col-lg-8 pt-1">
+																	<p type="text" placeholder="Enter description" {...register('responseDate')} defaultValue={''}>
+																		{formatDate(inquiryResponseByIdData?.responseDate)}
+																	</p>
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+												<div className="col-xl-12">
+													<div className="row">
+														<div className="col-xl-12">
+															<div className="form-group mb-3 row">
+																<label className="col-sm-4 col-lg-2 col-form-label" htmlFor="locationMapLink">
+																	Response Text
+																</label>
+																<div className="col-lg-8">
+																	<input
+																		type="text"
+																		className="form-control border-light"
+																		placeholder="Enter Response"
+																		{...register('responseText')}
+																	/>
+																	{errors && <p className="text-danger m-0"> {errors?.locationMapLink?.message}</p>}
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+												<div className="col-xl-12">
+													<div className="row">
+														<div className="col-xl-6">
+															<div className="form-group mb-3 row">
+																<label htmlFor="localLanguage" className="col-lg-4 col-form-label">
+																	Next Reminder Date
+																</label>
 
-										<div className="d-flex justify-content-end">
-											<button
-												type="button"
-												style={{
-													backgroundColor: '#362465',
-													marginRight: '5px'
-												}}
-												className="btn btn-success "
-												onClick={() => {
-													// append({});
-												}}>
-												Save Response
-											</button>
-										</div>
+																<div className="col-lg-8">
+																	<input
+																		type="date"
+																		className="form-control border-light"
+																		id={name}
+																		placeholder=""
+																		// min={min}
+																		{...register('nextReminderDate')}
+																	/>
+																	{errors && <p className="text-danger m-0">{errors?.nextReminderDate?.message}</p>}
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+												<div className="col-xl-12">
+													<div className="row">
+														<div className="col-xl-6">
+															<div className="form-group mb-3 row d-flex align-items-center">
+																<label className="col-lg-4 col-form-label" htmlFor="isActive">
+																	Status
+																</label>
+																<div className="col-lg-8">
+																	<p className="d-inline-block mb-0">
+																		<input
+																			defaultChecked
+																			type="radio"
+																			name="val-inquiryType"
+																			value="TOUR_SPECIFIC"
+																			className="align-middle"
+																			{...register('inquiryStatus')}
+																			onClick={() => setIsTourSpecificTourinquery(true)}
+																		/>
+																		<span className="px-2">Reminder</span>
+																	</p>
+																	<p className="d-inline-block mb-0">
+																		<input
+																			type="radio"
+																			name="val-inquiryType"
+																			value="GENERAL"
+																			className="align-middle"
+																			{...register('inquiryStatus')}
+																			onClick={() => setIsTourSpecificTourinquery(false)}
+																		/>
+																		<span className="px-2">Close Inquiry</span>
+																	</p>
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+												<div className="d-flex justify-content-end">
+													<button
+														type="button"
+														style={{
+															backgroundColor: '#362465',
+															marginRight: '5px'
+														}}
+														className="btn btn-success "
+														onClick={() => {
+															// append({});
+														}}>
+														Save Response
+													</button>
+												</div>
+											</>
+										)}
 									</div>
 								</div>
 							</div>
@@ -283,8 +292,11 @@ const InquirySetup = () => {
 					</div>
 				</div>
 			</Fragment>
+
 			<Fragment>
-				<InquiryHistoryList dataLoading={false} data={inquiryHistoryListById} />
+				<div className="card">
+					<InquiryHistoryList dataLoading={false} data={inquiryHistoryListById} />
+				</div>
 			</Fragment>
 		</>
 	)
