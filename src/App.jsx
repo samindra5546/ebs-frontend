@@ -27,6 +27,7 @@ import FlownTicketPnr from "./admin/Pages/Reports/FlownTicketPnr";
 import RefundReport from "./admin/Pages/Reports/RefundReport";
 import Package from "./tour/pages/package/Package";
 import ChildPolicy from "./tour/pages/ChildPolicy";
+import GeneralPolicy from "../src/tour/components/general-policy/GeneralPolicy";
 import PackageCategory from "./tour/pages/PackageCategory";
 import PackageTagSetup from "./tour/pages/PackageTagSetup";
 import RefundPolicySetup from "./tour/pages/RefundPolicySetup";
@@ -536,6 +537,10 @@ const MainApp = () => {
               element: <ChildPolicy />,
             },
 
+            {
+              path: "general-policy",
+              element: <GeneralPolicy />,
+            },
             // tour package imorts
 
             {
