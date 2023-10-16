@@ -24,23 +24,16 @@ function getPackageBookingFormSchema() {
   )
 
   return yup.object().shape({
-    activityDuration: yup.number().required(), // Activity Duration - (hours count) - In figma, it is Date, but in the backend, it is a number
     defaultMarkup: yup.number().required(), // Default Markup %
     discountPercentage: yup.number().required(), // Discount in Percentage
-    isHajjUmrahPackage: yup.boolean().required(), // Is Hajj/Umrah
     inquiryLocation: yup.string().required(),
-    journeyDate: '2023-10-10', // Journey Date
     locationId: yup.number().required(), // Tour Location
-    noOfNights: yup.number().required(), // No. of Nights
-    noOfDays: yup.number().required(), // No. of Days
     noOfAdults: yup.number().required(), // Taken from the panel that's expanded when "Number of Travelers" dropdown is clicked
     noOfChilds: yup.number().required(), // Same as noOfAdults
     noOfInfants: yup.number().required(), // Same as noOfAdults
     packageCode: yup.string().required(), // Tour Code
     packageName: yup.string().required(), // Tour Name
-    packageMode: yup.string().oneOf(['NIGHT_STAY']).required(), // Package Mode - ENUM in the backend, has to be dropdown, not text
     packageBookingMethod: yup.number().required(), // Custom / Existing / Modify - need to be sure about its dependencies
-    paymentInstruction: yup.string().notRequired(), // Payment Instruction
     salesChannel: yup.number().required(), // FrontOffice, BackOffice, Agent - not present in the page - need to be sure about its dependencies
 
     /**
@@ -48,8 +41,8 @@ function getPackageBookingFormSchema() {
      */
 
     // search info
-    inquiryId: yup.string().required(),
-    bookingId: yup.string().required(),
+    inquiryId: yup.string().notRequired(),
+    bookingId: yup.string().notRequired(),
 
     // booking customer info
     invoiceAddress: yup.string().required(), // Invoice Address
@@ -58,31 +51,45 @@ function getPackageBookingFormSchema() {
     bookingEmail: yup.string().email('Email is not properly formatted').required(), // Booking Email
     bookingName: yup.string().required(), // Booking Name
 
+    // booking information
+    tourCode: yup.string().required(),
+    tourName: yup.string().required(),
+    tourLocation: yup.string().required(),
+    tourDirection: yup.string().required(),
+    travelMode: yup.string().required(),
+    packageMode: yup.string().required(),
+    packageFor: yup.string().required(),
+    noOfNights: yup.number().required(),
+    noOfDays: yup.number().required(),
+    activityDuration: yup.number().required(),
+    journeyDate: yup.date().required(),
+    isHajjUmrah: yup.boolean().notRequired(),
+    tourDescription: yup.string().required(),
+    paymentInstruction: yup.string().notRequired(),
+    remarks: yup.string().notRequired(),
+    noOfTravelers: yup.number().notOneOf([0], 'Number of travelers should not be zero').required(), // Number of Travelers
+    // TODO - check if noOfTravelers shows error if its count is zero
+
     // booking policy
     refundPolicyId: yup.number().notRequired(), // Refund Policy
     otherPolicy: yup.string().notRequired(), // Other Policy
-    noOfTravelers: yup.number().notOneOf([0]).required(), // Number of Travelers
-    // TODO - check if noOfTravelers shows error if its count is zero
 
     // travelers information
     adultInformation: adultSchema,
     childInformation: childSchema,
 
     // payment details
-    packageCostPrice: yup.number().required(),
-    currentMarkup: yup.number().required(), // Current Markup
-    totalPackageSalesPrice: yup.number().required(), // Package Cost Price - packageNetPrice * number of tourists
-    discountInPercentage: yup.number().required(),
+    packageCostPrice: yup.number().typeError('Package cost price is required').required('Package cost price is required'),
+    currentMarkup: yup.number().typeError('Current markup is required').required('Current markup is required'), // Current Markup
+    totalPackageSalesPrice: yup.number().typeError('Total package sales price is required').required('Total package sales price is required'), // Package Cost Price - packageNetPrice * number of tourists
+    discountInPercentage: yup.number().typeError('Discount is required').required('Discount is required'),
 
     /**
      * My Form Fields End
      */
 
-    travelMode: yup.string().oneOf(['WITH_FLIGHT']).required(), // Travel Mode - same as packageMode
-    tourDirection: yup.string().oneOf(['IN_BOUND']).required(), // Tour Direction - same as packageMode
     tourPackageId: yup.number().required(), // Package Type
     tourInquiryId: yup.number().required(), // Request ID
-    tourDescription: yup.string().required(), // Tour Description
     totalPaid: yup.number().required(), // display text - Show the "Total Package Sales Price after discount" here until accounting module is integrated
     totalDue: yup.number().required() // display text - Show the "Total Package Sales Price after discount" here until accounting module is integrated
   })

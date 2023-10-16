@@ -1,4 +1,4 @@
-import React, { Fragment, useRef, useState } from 'react'
+import React, { Fragment, useEffect, useRef, useState } from 'react'
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 
 import { AppInput } from '../../../admin/Components/Common/FormComponents/AppInput'
@@ -8,8 +8,10 @@ import { childAges, refundPolicyNames } from './mockData/mockData'
 import { TourSmallTextDisplay } from './tour-small-text-display.component'
 import { TourSmallInput } from './tour-small-input.component'
 import { getAdultsArray, getChildrenArray, getPackageBookingForm } from './package-booking-form-state'
-import { useWatch } from 'react-hook-form'
+import { Controller, useWatch } from 'react-hook-form'
 import { TourSmallCounter } from './tour-small-counter.component'
+import { useTourQuery } from '../../tour-api/tourQueryClient'
+import Select from 'react-select'
 
 // TODO - Add this component to the navigation menu
 // TODO - Booking date is expected to be handled in the server. So not rendering any fields right now.
@@ -48,6 +50,56 @@ const PackageBooking = () => {
   const [travelerInfoPanelOpenStatus, setTravelerInfoPanelOpenStatus] = useState(true)
   const formWatch = useWatch({ control })
 
+  const [packageDropdown, setPackageDropdown] = useState([])
+  useTourQuery('tour-packages', '/tourPackages?PageNumber=1&PageSize=100000000', {
+    onSuccess: (data) => {
+      data?.content?.forEach((tourPackage, index) => {
+        setPackageDropdown((prev) => [
+          ...prev,
+          // TODO - waiting for a dropdown API, or will need an id with the response
+          { label: tourPackage?.packageName + ' | ' + tourPackage?.packageCode, value: tourPackage?.packageCode + index }
+        ])
+      })
+    }
+  })
+
+  const [tourInquiryDropdown, setTourInquiryDropdown] = useState([])
+  useTourQuery('tour-inquiries', '/tourInquiryResponses/inquiryNumber/list', {
+    onSuccess: (data) => {
+      data?.forEach((tourInquiry) => {
+        setTourInquiryDropdown((prev) => [...prev, { label: tourInquiry?.displayName || tourInquiry?.name, value: tourInquiry?.id }])
+      })
+    }
+  })
+
+  const [bookingDropdown, setBookingDropdown] = useState([])
+  useTourQuery('tour-bookings', '/tourBookings/bookingNumber/list', {
+    onSuccess: (data) => {
+      data?.forEach((booking) => {
+        setBookingDropdown((prev) => [...prev, { label: booking?.displayName || booking?.name, value: booking?.id }])
+      })
+    }
+  })
+
+  const reactSelectStyles = {
+    control: (styles) => ({
+      ...styles,
+      border: '1px solid #9568ff',
+      '&:hover': { border: '1px solid #9568ff' },
+      borderRadius: '0.625rem',
+      height: '38px',
+      boxSizing: 'content-box'
+    }),
+    option: (styles) => ({ ...styles }),
+    input: (styles) => ({ ...styles }),
+    placeholder: (styles) => ({ ...styles }),
+    singleValue: (styles) => ({ ...styles })
+  }
+
+  useEffect(() => {
+    setValue('noOfTravelers', formWatch?.adultInformation?.length + formWatch?.childInformation?.length)
+  }, [formWatch?.adultInformation?.length, formWatch?.childInformation?.length])
+
   return (
     <div>
       <PageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
@@ -62,10 +114,61 @@ const PackageBooking = () => {
             <div className="form-validation">
               <div className="row">
                 <div className="col-xl-6">
-                  <AppInput isRequired name="inquiryId" label="Inquiry ID" placeholder="Inquiry ID here" register={register} errors={errors} />
+                  <div className="form-group mb-3 row">
+                    <label className="col-lg-4 col-form-label" htmlFor="tourCode">
+                      Inquiry ID
+                    </label>
+
+                    <div className="col-lg-6">
+                      <Controller
+                        control={control}
+                        name="inquiryId"
+                        render={({ field: { onChange, name, onBlur, ref, value } }) => (
+                          <Select
+                            value={tourInquiryDropdown.find((c) => c.value === value)}
+                            options={tourInquiryDropdown}
+                            ref={ref}
+                            onChange={(val) => onChange(val.value)}
+                            name={name}
+                            onBlur={onBlur}
+                            styles={reactSelectStyles}
+                            components={{
+                              IndicatorSeparator: () => null
+                            }}
+                          />
+                        )}
+                      />
+                      {errors && <p className="text-danger m-0">{errors?.['inquiryId']?.message}</p>}
+                    </div>
+                  </div>
                 </div>
                 <div className="col-xl-6">
-                  <AppInput isRequired name="bookingId" label="Booking ID" placeholder="Booking ID here" register={register} errors={errors} />
+                  <div className="form-group mb-3 row">
+                    <label className="col-lg-4 col-form-label" htmlFor="tourCode">
+                      Booking ID
+                    </label>
+                    <div className="col-lg-6">
+                      <Controller
+                        control={control}
+                        name="bookingId"
+                        render={({ field: { onChange, name, onBlur, ref, value } }) => (
+                          <Select
+                            value={bookingDropdown.find((c) => c.value === value)}
+                            options={bookingDropdown}
+                            ref={ref}
+                            onChange={(val) => onChange(val.value)}
+                            name={name}
+                            onBlur={onBlur}
+                            styles={reactSelectStyles}
+                            components={{
+                              IndicatorSeparator: () => null
+                            }}
+                          />
+                        )}
+                      />
+                      {errors && <p className="text-danger m-0">{errors?.['bookingId']?.message}</p>}
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -120,36 +223,38 @@ const PackageBooking = () => {
           <form onSubmit={onSubmit}>
             <div className="form-validation">
               <div className="row">
-                <div className="col-xl-6">C1 - Input Form Groups</div>
-                <div className="col-lg-6">C2 - Input Form Groups</div>
-              </div>
-            </div>
-          </form>
-        </div>
-      </div>
+                <div className="col-xl-6">
+                  <div className="form-group mb-3 row">
+                    <label className="col-lg-4 col-form-label" htmlFor="tourCode">
+                      Tour Code
+                      <span className="text-danger">&nbsp;*</span>
+                    </label>
+                    <div className="col-lg-6">
+                      <Controller
+                        control={control}
+                        name="tourCode"
+                        render={({ field: { onChange, name, onBlur, ref, value } }) => (
+                          <Select
+                            value={packageDropdown.find((c) => c.value === value)}
+                            options={packageDropdown}
+                            ref={ref}
+                            onChange={(val) => onChange(val.value)}
+                            name={name}
+                            onBlur={onBlur}
+                            styles={reactSelectStyles}
+                            components={{
+                              IndicatorSeparator: () => null
+                            }}
+                          />
+                        )}
+                      />
+                      {errors && <p className="text-danger m-0">{errors?.['tourCode']?.message}</p>}
+                    </div>
+                  </div>
 
-      {/* Section 4 */}
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Booking Policy</h4>
-        </div>
-        <div className="card-body">
-          <form onSubmit={onSubmit}>
-            <div className="form-validation">
-              <div className="row">
-                <div className="col-xl-6">
-                  <AppSelect
-                    items={refundPolicyNames}
-                    name="refundPolicyId"
-                    label="Refund Policy"
-                    placeholder="Select Item"
-                    register={register}
-                    errors={errors}
-                  />
+                  {/* <AppInput name={} /> */}
                 </div>
-                <div className="col-xl-6">
-                  <AppInput name="otherPolicy" label="Other Policy" placeholder="Other policy here" register={register} errors={errors} />
-                </div>
+                <div className="col-lg-6">C2 - Input Form Groups</div>
                 <div className="col-xl-12">
                   {/* TODO - add travelers information adding functionality */}
                   {/* TODO - Implement the functionality of "Add Another
@@ -204,6 +309,7 @@ const PackageBooking = () => {
                                 {`Child ${index + 1 > 0 && index + 1 < 10 ? `0${index + 1}` : index + 1}`}
                               </option>
 
+                              {/* TODO - Replace this mock data with server response */}
                               {childAges?.map(({ id, age, ageText }) => {
                                 return (
                                   <option value={age} key={id} selected={age === Number(ageValue)}>
@@ -225,7 +331,7 @@ const PackageBooking = () => {
         </div>
       )}
 
-      {/* Section 5 */}
+      {/* Section 4 */}
       <div className="card overflow-hidden" style={{ ...(travelerInfoPanelOpenStatus ? { height: 'auto' } : { height: '74px' }) }}>
         <div className="card-header d-flex justify-content-between gap-2">
           <h4 className="card-title">Travelers Information</h4>
@@ -248,7 +354,7 @@ const PackageBooking = () => {
                 <p className="mb-0" style={{ fontSize: '1rem' }}>
                   <strong>#Adult - {mainArr.indexOf(traveler) + 1}</strong>
                 </p>
-                <button className="btn btn-danger shadow btn-xs sharp" onClick={() => removeAdult(index)}>
+                <button type="button" className="btn btn-danger shadow btn-xs sharp" onClick={() => removeAdult(index)}>
                   <i className="fa fa-trash"></i>
                 </button>
               </div>
@@ -308,7 +414,7 @@ const PackageBooking = () => {
                 <p className="mb-0" style={{ fontSize: '1rem' }}>
                   <strong>#Child - {mainArr.indexOf(traveler) + 1}</strong>
                 </p>
-                <button className="btn btn-danger shadow btn-xs sharp" onClick={() => removeChild(index)}>
+                <button type="button" className="btn btn-danger shadow btn-xs sharp" onClick={() => removeChild(index)}>
                   <i className="fa fa-trash"></i>
                 </button>
               </div>
@@ -360,6 +466,35 @@ const PackageBooking = () => {
             </div>
           </Fragment>
         ))}
+      </div>
+
+      {/* Section 5 */}
+      <div className="card">
+        <div className="card-header">
+          <h4 className="card-title">Booking Policy</h4>
+        </div>
+        <div className="card-body">
+          <form onSubmit={onSubmit}>
+            <div className="form-validation">
+              <div className="row">
+                <div className="col-xl-6">
+                  {/* TODO - replace this refundPolicyNames mockdata with api response */}
+                  <AppSelect
+                    items={refundPolicyNames}
+                    name="refundPolicyId"
+                    label="Refund Policy"
+                    placeholder="Select Item"
+                    register={register}
+                    errors={errors}
+                  />
+                </div>
+                <div className="col-xl-6">
+                  <AppInput name="otherPolicy" label="Other Policy" placeholder="Other policy here" register={register} errors={errors} />
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
       </div>
 
       {/* Section 6 */}

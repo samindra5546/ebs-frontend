@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react'
 
 export const TourSmallInput = ({ name, label, register, errors }) => {
   return (
@@ -8,19 +8,10 @@ export const TourSmallInput = ({ name, label, register, errors }) => {
           {label}
         </label>
       </div>
-      <div
-        className="col-3 d-flex align-items-center justify-content-end"
-        style={{ fontSize: "1rem" }}
-      >
-        <input
-          type="text"
-          className="form-control"
-          id={name}
-          name={name}
-          {...register(name)}
-        />
+      <div className="col-3" style={{ fontSize: '1rem' }}>
+        <input type="text" className="form-control" id={name} name={name} {...register(name)} />
         {errors && <p className="text-danger m-0">{errors?.[name]?.message}</p>}
       </div>
     </div>
-  );
-};
+  )
+}
