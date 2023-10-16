@@ -25,9 +25,14 @@ import ChangeDefaultPassword from "./admin/Pages/Auth/ChangeDefaultPassword";
 import Overview from "./admin/Pages/Overview/Overview";
 import FlownTicketPnr from "./admin/Pages/Reports/FlownTicketPnr";
 import RefundReport from "./admin/Pages/Reports/RefundReport";
+import Package from "./tour/pages/package/Package";
 import ChildPolicy from "./tour/pages/ChildPolicy";
 import { LocationSetup } from "./tour/components/location";
 import GeneralPolicy from "../src/tour/components/general-policy/GeneralPolicy";
+import PackageCategory from "./tour/pages/PackageCategory";
+import PackageTagSetup from "./tour/pages/PackageTagSetup";
+import RefundPolicySetup from "./tour/pages/RefundPolicySetup";
+import GenericInquirySetup from "./tour/pages/GenericInquiriesSetup";
 
 const PendingManualRefund = lazy(() =>
   import(
@@ -286,6 +291,14 @@ const MainApp = () => {
               element: <Company />,
             },
             {
+              path: "refund-policy",
+              element: <RefundPolicySetup />,
+            },
+            {
+              path: "general-inquiry",
+              element: <GenericInquirySetup />,
+            },
+            {
               path: "branch",
               element: <Branch />,
             },
@@ -515,6 +528,10 @@ const MainApp = () => {
               element: <PendingManualRefund />,
             },
             {
+              path: "package",
+              element: <Package />,
+            },
+            {
               path: "child-policy",
               element: <ChildPolicy />,
             },
@@ -528,6 +545,15 @@ const MainApp = () => {
             {
               path: "location",
               element: <LocationSetup />,
+            },
+            {
+              path: "package-tag",
+              element: <PackageTagSetup />,
+            },
+
+            {
+              path: "package-category",
+              element: <PackageCategory />,
             },
 
             // not found page
