@@ -20,11 +20,24 @@ const Package = () => {
   const COLOR_CODE = '#362465';
 
   const [formData, setFormData] = useState({
-    stepOne: {},
+    stepOne: {
+      image: [{}]
+    },
     stepTwo: {},
-    stepThree: {},
-    stepFour: {},
+    stepThree: {
+      itineraries: [
+        {
+          imageList: [{}]
+        }
+      ]
+    },
+    stepFour: {
+      netPrice: 0,
+      currentMarkup: 0,
+      discount: 0
+    },
   });
+  console.log("🚀 ~ file: Package.jsx:30 ~ Package ~ formData:", formData)
 
   const StepCountComponent = () => {
     return (
@@ -104,13 +117,17 @@ const Package = () => {
     setStep((current) => current - 1);
   };
 
+  const getFormStateValue = ( {step, key} ) => {
+    return formData?.[step]?.[key]
+  }
+
   let jsxStep;
 
   switch (step) {
     case 1:
       jsxStep = (
         <div>
-          <StepOne nextStep={nextStep} formData={formData} setFormData={setFormData} />
+          <StepOne nextStep={nextStep} formData={formData.stepOne} setFormData={setFormData} />
         </div>
       );
 
@@ -118,7 +135,7 @@ const Package = () => {
     case 2:
       jsxStep = (
         <div>
-          <StepTwo nextStep={nextStep} prevStep={prevStep} formData={formData.stepTwo} setFormData={setFormData} />
+          <StepTwo nextStep={nextStep} prevStep={prevStep} formData={formData.stepTwo} setFormData={setFormData} getFormStateValue={getFormStateValue} />
         </div>
       );
 
@@ -126,7 +143,7 @@ const Package = () => {
     case 3:
       jsxStep = (
         <div>
-          <StepThree nextStep={nextStep} prevStep={prevStep} formData={formData.stepThree} setFormData={setFormData} />
+          <StepThree nextStep={nextStep} prevStep={prevStep} formData={formData.stepThree} setFormData={setFormData} getFormStateValue={getFormStateValue} />
         </div>
       );
 
@@ -134,7 +151,7 @@ const Package = () => {
     case 4:
       jsxStep = (
         <div>
-          <StepFour nextStep={nextStep} prevStep={prevStep} formData={formData.stepFour} setFormData={setFormData} />
+          <StepFour nextStep={nextStep} prevStep={prevStep} formData={formData.stepFour} setFormData={setFormData} getFormStateValue={getFormStateValue} />
         </div>
       );
 

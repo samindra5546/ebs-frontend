@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Button } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
@@ -15,6 +15,15 @@ const StepFour = ({
   formData,
   setFormData,
 }) => {
+  const [calcValue, setCalValue] = useState({
+    netPrice: 0,
+    salePrice: 0,
+    discountPrice: 0
+  })
+
+  console.log("🚀 ~ file: StepFour.jsx:23 ~ calcValue:", calcValue)
+
+
   const org_schema = yup
     .object({
       // inclusion: yup
@@ -49,11 +58,13 @@ const StepFour = ({
   const onSubmit = (data) => {
     // setFormData({ ...formData, ...data });
 
+    console.log("step 4 data: ", data);
+
     setFormData((prev) => ({ ...prev, StepFour: data }));
 
     console.log("st-------------4", formData);
 
-    const { stepOne, stepTwo, stepThree, stepFour } = formData;
+    // const { stepOne, stepTwo, stepThree, stepFour } = formData;
 
     console.log("st-------------Allllllll----", formData);
 
@@ -220,44 +231,85 @@ const StepFour = ({
 
   console.log("dataGeneralPolicy", dataGeneralPolicy);
 
-  function calculate() {
-    var netPrice = document.getElementById("netPrice").value;
-    // var defaultMarkupPer = document.getElementById("defaultMarkupPer").value;
-    var defaultMarkupPer =
-      document.getElementById("defaultMarkupPer").innerText;
-    var priceDefaultMarkup = (document.getElementById(
-      "priceDefaultMarkup",
-    ).innerText =
-      (parseInt(defaultMarkupPer) / 100) * parseInt(netPrice) +
-      parseInt(netPrice));
+  // function calculate() {
+  //   var netPrice = document.getElementById("netPrice").value;
+  //   // var defaultMarkupPer = document.getElementById("defaultMarkupPer").value;
+  //   var defaultMarkupPer =
+  //     document.getElementById("defaultMarkupPer").innerText;
+  //   var priceDefaultMarkup = (document.getElementById(
+  //     "priceDefaultMarkup",
+  //   ).innerText =
+  //     (parseInt(defaultMarkupPer) / 100) * parseInt(netPrice) +
+  //     parseInt(netPrice));
 
-    console.log("Package Price (Default Markup) :", priceDefaultMarkup);
+  //   console.log("Package Price (Default Markup) :", priceDefaultMarkup);
 
-    var currentMarkupPer = document.getElementById("currentMarkupPer").value;
+  //   var currentMarkupPer = document.getElementById("currentMarkupPer").value;
 
-    console.log("currentMarkupPer", currentMarkupPer);
+  //   console.log("currentMarkupPer", currentMarkupPer);
 
-    var packageSalesPriceWeb = (document.getElementById(
-      "packageSalesPriceWeb",
-    ).innerText =
-      (parseInt(currentMarkupPer) / 100) * parseInt(netPrice) +
-      parseInt(netPrice));
+  //   var packageSalesPriceWeb = (document.getElementById(
+  //     "packageSalesPriceWeb",
+  //   ).innerText =
+  //     (parseInt(currentMarkupPer) / 100) * parseInt(netPrice) +
+  //     parseInt(netPrice));
 
-    console.log("Package Sales Price (Web) :", packageSalesPriceWeb);
+  //   console.log("Package Sales Price (Web) :", packageSalesPriceWeb);
 
-    var discountWeb = document.getElementById("discountWeb").value;
+  //   var discountWeb = document.getElementById("discountWeb").value;
 
-    console.log("discountWeb", discountWeb);
+  //   console.log("discountWeb", discountWeb);
 
-    var discountedPriceWeb = (document.getElementById(
-      "discountedPriceWeb",
-    ).innerText =
-      parseInt(priceDefaultMarkup) +
-      parseInt(packageSalesPriceWeb) -
-      parseInt(discountWeb));
+  //   var discountedPriceWeb = (document.getElementById(
+  //     "discountedPriceWeb",
+  //   ).innerText =
+  //     parseInt(priceDefaultMarkup) +
+  //     parseInt(packageSalesPriceWeb) -
+  //     parseInt(discountWeb));
 
-    console.log("discountedPriceWeb", discountedPriceWeb);
+  //   console.log("discountedPriceWeb", discountedPriceWeb);
+  // }
+  const netVal = watch("netPrice")
+  const currentMarkup = watch("currentMarkup")
+  const discount = watch("discount")
+
+  const calculate = () => {
+    const net = Number(netVal)
+    const current = Number(currentMarkup)
+    const dis = Number(discount)
+
+    console.log({net, current, dis});
+    
+    const _net = net ? net + net * 0.15 : 0
+    const _current = current ? net + net * current / 100 : 0
+
+    setCalValue({
+      netPrice: _net,
+      salePrice:  _current,
+      discountPrice: dis && current ? _current - _current * dis / 100 : dis && !current ? _net - _net * dis / 100 : _net 
+    })
   }
+
+  useEffect(() => {
+    calculate()
+  }, [netVal, currentMarkup, discount])
+
+  //   if(net) {
+  //     setCalValue(prevState => ({...prevState, netPrice: net + (net * 0.15)}))
+  //   }
+    
+  //   if(current) {
+  //     setCalValue(prevState => ({...prevState, salePrice: net + (net * current / 100)}))
+  //   }
+    
+  //   if(dis) {
+  //     if(current) {
+  //       setCalValue(prevState => ({...prevState, discountPrice: prevState.salePrice - (prevState.salePrice * dis / 100)}))
+  //     } else {
+  //       setCalValue(prevState => ({...prevState, discountPrice: prevState.netPrice - (prevState.netPrice * dis / 100)}))
+  //     }
+  //   }
+  // }
 
   return (
     <>
@@ -267,7 +319,6 @@ const StepFour = ({
             <div className="form-group mb-3">
               <label className="col-lg-12 col-form-label">
                 Refund Policy
-                <span className="text-danger ps-1">*</span>
               </label>
               <div className="row">
                 <div className="col-lg-12">
@@ -302,7 +353,6 @@ const StepFour = ({
             <div className="form-group mb-3">
               <label className="col-lg-12 col-form-label">
                 Child Policy
-                <span className="text-danger ps-1">*</span>
               </label>
               <div className="row">
                 <div className="col-lg-12">
@@ -332,7 +382,6 @@ const StepFour = ({
             <div className="form-group mb-3">
               <label className="col-lg-12 col-form-label">
                 Other Policy
-                <span className="text-danger ps-1">*</span>
               </label>
               <div className="row">
                 <div className="col-lg-12">
@@ -359,17 +408,18 @@ const StepFour = ({
             <div className="form-group mb-3">
               <label className="col-lg-12 col-form-label">
                 Cancellation cancellationText
-                <span className="text-danger ps-1">*</span>
               </label>
               <div className="row">
                 <div className="col-lg-12">
-                  <input
+                  <textarea
+                    rows={3}
                     name="cancellationText"
                     className="form-control"
+                    style={{height: "unset !important", minHeight: "auto"}}
                     // defaultValue={formData.cancellationText}
                     placeholder="cancellationText"
                     {...register("cancellationText")}
-                  ></input>
+                  ></textarea>
                   {errors && (
                     <p className="text-danger m-0">
                       {errors.cancellationText?.message}
@@ -387,49 +437,57 @@ const StepFour = ({
         <div>
           <div className="row">
             <div className="offset-lg-6 col-lg-6 card border py-2">
-              <div className="d-flex justify-content-between">
-                <h4>Package Net Price :</h4>
-                <input type="text" id="netPrice" onKeyUp={calculate} />
+              <div className="row">
+                <h4 className="col-6">Package Net Price :</h4>
+                <div className="col-6">
+                <input {...register("netPrice")} type="text" id="netPrice" className="form-control text-end" />
+                </div>
               </div>
 
-              <div className="d-flex justify-content-between mt-2">
-                <h4>Default Mark Up% :</h4>
+              <div className="row mt-2">
+                <h4 className="col-6">Default Mark Up% :</h4>
                 {/* <input
                   type="text"
                   id="defaultMarkupPer"
                   onKeyUp={calculate}
                 /> */}
 
-                <h4>
+                <h4 className="col-6 text-end">
                   <span id="defaultMarkupPer">
-                    {dataGeneralPolicy?.defaultMarkup}
+                   {dataGeneralPolicy?.defaultMarkup}
                   </span>{" "}
                   %
                 </h4>
               </div>
 
-              <div className="d-flex justify-content-between mt-2">
-                <h4>Package Price (Default Markup) :</h4>
-                <h4>
-                  <span id="priceDefaultMarkup"></span> BDT
+              <div className="row mt-2">
+                <h4 className="col-6">Package Price (Default Markup) :</h4>
+                <h4 className="col-6 text-end">
+                  {/* <span id="priceDefaultMarkup"></span> BDT */}
+                  {calcValue.netPrice.toFixed(2)} BDT
                 </h4>
               </div>
 
-              <div className="d-flex justify-content-between mt-2">
-                <h4>Current Markup :</h4>
-                <input type="text" id="currentMarkupPer" onKeyUp={calculate} />
+              <div className="row mt-2">
+                <h4 className="col-6">Current Markup :</h4>
+                <div className="col-6">
+                <input {...register("currentMarkup")} defaultValue={formData.currentMarkup} className="text-end form-control" type="text" id="currentMarkupPer" />
+                </div>
               </div>
 
-              <div className="d-flex justify-content-between mt-2">
-                <h4>Package Sales Price (Web) :</h4>
-                <h4>
-                  <span id="packageSalesPriceWeb"></span> BDT
+              <div className="row mt-2">
+                <h4 className="col-6">Package Sales Price (Web) :</h4>
+                <h4 className="col-6 text-end">
+                  {/* <span id="packageSalesPriceWeb"></span> BDT */}
+                  {calcValue.salePrice.toFixed(2)} BDT
                 </h4>
               </div>
 
-              <div className="d-flex justify-content-between">
-                <h4>Discount in Web :</h4>
-                <input type="text" id="discountWeb" onKeyUp={calculate} />
+              <div className="row">
+                <h4 className="col-6">Discount in Web :</h4>
+                <div className="col-6">
+                  <input {...register("discount")} defaultValue={formData.discount} type="text" id="discountWeb" className="text-end form-control" />
+                </div>
               </div>
 
               <hr />
@@ -437,7 +495,8 @@ const StepFour = ({
               <div className="d-flex justify-content-between">
                 <h4>Discounted Package Sales Price (Web) :</h4>
                 <h4>
-                  <span id="discountedPriceWeb"></span> BDT
+                  {/* <span id="discountedPriceWeb"></span> BDT */}
+                  {calcValue.discountPrice.toFixed(2)} BDT
                 </h4>
               </div>
             </div>
@@ -464,4 +523,4 @@ const StepFour = ({
   );
 };
 
-export default StepFour;
+export default StepFour

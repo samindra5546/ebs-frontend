@@ -13,10 +13,11 @@ function PackageImageTable({
   setValue,
   packageContent = [],
   index,
+  name = "image"
 }) {
   const { fields, append, remove } = useFieldArray({
     control,
-    name: `image`,
+    name: name,
   });
 
   const { rollbackPageByRecords } = useUrlPagination();

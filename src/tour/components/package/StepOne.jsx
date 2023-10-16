@@ -11,7 +11,6 @@ import { useQueries } from '@tanstack/react-query';
 import { BrochureUpload } from './BrochureUpload';
 
 const StepOne = ({ nextStep, formData, setFormData }) => {
-  const { stepOne: stepOneFormData } = formData;
   const [countryId, setCountryId] = useState(null);
   //package create schema
   const packageStepOneSchema = yup
@@ -61,8 +60,10 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
   } = useForm({
     mode: 'all',
     resolver: yupResolver(packageStepOneSchema),
-    defaultValues: stepOneFormData,
+    defaultValues: formData,
   });
+
+  console.log("step one debug: onChange values: ", getValues());
 
   const {
     isSuccess: isSuccessTourDirectionList,
@@ -165,6 +166,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
   } = useTourQuery('location_list', `/locations?pageNumber=1&pageSize=500`);
 
   const onSubmit = (data) => {
+    console.log("************** step one data: ", data);
     setFormData((prev) => ({ ...prev, stepOne: data }));
 
     nextStep();
@@ -550,12 +552,21 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                     <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-12">
-                    <Select
-                      {...register('selectionOfDays')}
-                      isMulti
-                      options={optionsTourDay}
-                      className="basic-multi-select"
-                    />
+                    <Controller
+                      name='selectionOfDays'
+                      control={control}
+                      defaultValue={null}
+                      render={({ field }) => (
+                        <Select
+                        {...field}
+                          isMulti
+                          options={optionsTourDay}
+                          className="basic-multi-select"
+                        />
+                      )}
+                    >
+
+                    </Controller>
                     {errors && <p className="text-danger m-0">{errors.selectionOfDays?.message}</p>}
                   </div>
                 </div>

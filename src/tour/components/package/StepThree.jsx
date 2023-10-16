@@ -1,19 +1,24 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { useState } from "react";
 import { Button } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import JoditEditor from "jodit-react";
+import PackageImageTable from "./PackageImageTable";
+import ItineraryItem from "./ItineraryItem";
 
 const StepThree = ({
   nextStep,
-  handleFormData,
   prevStep,
   formData,
   setFormData,
+  getFormStateValue
 }) => {
   const [isItineraryShown, setIsItineraryShown] = useState(false);
+
+  const totalDays =  useMemo(() => getFormStateValue({step: "stepOne", key: "noOfDays"}), [])
+  console.log("🚀 ~ file: StepThree.jsx:19 ~ totalDays:", totalDays)
 
   const checkboxHandler = () => {
     setIsItineraryShown(!isItineraryShown);
@@ -44,21 +49,24 @@ const StepThree = ({
     watch,
     formState: { errors },
     control,
+    getValues
   } = useForm({
     mode: "all",
     resolver: yupResolver(org_schema),
-    defaultValues: { formData },
+    defaultValues: formData,
   });
+
+  console.log("test in step 3: ", getValues());
 
   const onSubmit = (data) => {
     // setFormData({ ...formData, ...data });
+    console.log(" *************************** step 3 data: ",  data );
 
     // console.log("data", data);
     // console.log("formData", formData);
 
     setFormData((prev) => ({ ...prev, stepTwo: data }));
 
-    console.log("st-------------3", formData);
     nextStep();
   };
 
@@ -88,129 +96,7 @@ const StepThree = ({
             {isItineraryShown && (
               <div>
                 <hr />
-                <div className="row">
-                  <div className="col-lg-6">
-                    <div className="form-group mb-3 row">
-                      <label className="col-form-label">
-                        Select Day
-                        <span className="text-danger ps-1">*</span>
-                      </label>
-                      <div className="col-lg-12">
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="Select Day"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="col-lg-6">
-                    <div className="form-group mb-3 row">
-                      <label className="col-form-label">
-                        Itinerary Tittle
-                        <span className="text-danger ps-1">*</span>
-                      </label>
-                      <div className="col-lg-12">
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="Enter Tour Code"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="row">
-                  <div className="col-lg-6">
-                    <div className="form-group mb-3">
-                      <label className="col-lg-12 col-form-label">
-                        Element
-                        <span className="text-danger ps-1">*</span>
-                      </label>
-                      <div className="row">
-                        <div className="col-lg-12">
-                          <select name="adultMin" className="form-select">
-                            <option value="">Min</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.adultMin?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="col-lg-6">
-                    <div className="form-group mb-3">
-                      <label className="col-lg-12 col-form-label">
-                        Start
-                        <span className="text-danger ps-1">*</span>
-                      </label>
-                      <div className="row">
-                        <div className="col-lg-6">
-                          <input
-                            type="date"
-                            className="form-control"
-                            placeholder="From"
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.sFrom?.message}
-                            </p>
-                          )}
-                        </div>
-
-                        <div className="col-lg-6">
-                          <input
-                            type="date"
-                            className="form-control"
-                            placeholder="To"
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.sTo?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="row">
-                  <div className="col-lg-12">
-                    <div className="form-group mb-3">
-                      <label className="col-form-label">
-                        Itinerary Description
-                        <span className="text-danger ps-1">*</span>
-                      </label>
-                      <div className="">
-                        <JoditEditor
-                          // ref={editor}
-                          config={{
-                            minHeight: 200,
-                            uploader: {
-                              insertImageAsBase64URI: true,
-                            },
-                          }}
-                          value=""
-                          // onBlur={(newContent) => handleEditorChange(newContent)}
-                        />
-                        {errors && (
-                          <p className="text-danger m-0">
-                            {errors.itineraryDes?.message}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <ItineraryItem control={control} register={register} setValue={setValue} totalDays={totalDays} watch={watch} />
               </div>
             )}
           </div>
