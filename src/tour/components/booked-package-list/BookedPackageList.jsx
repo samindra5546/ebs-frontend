@@ -14,7 +14,7 @@ export const BookedPackageList = () => {
 		isLoading: allBookedPackageLoading,
 		refetch
 	} = useTourQuery(
-		'booked_package_list' + isHajjUmrahPackage,
+		['booked_package_list' + isHajjUmrahPackage, page, size],
 		`/tourBookings?pageNumber=${page}&pageSize=${size}&isHajjUmrahPackage=${isHajjUmrahPackage}`,
 		{}
 	)
@@ -44,9 +44,10 @@ export const BookedPackageList = () => {
 									value="false"
 									onChange={handleRadioChange}
 									checked={isHajjUmrahPackage === 'false'}
+									style={{ height: '20px', width: '20px' }}
 								/>
 								<label className="ms-2 me-3">
-									<b>Tour Package</b>
+									<span style={{ fontSize: '18px' }}>Tour Package</span>
 								</label>
 
 								<input
@@ -56,9 +57,10 @@ export const BookedPackageList = () => {
 									value="true"
 									onChange={handleRadioChange}
 									checked={isHajjUmrahPackage === 'true'}
+									style={{ height: '20px', width: '20px' }}
 								/>
 								<label className="ms-2">
-									<b>Hajj Package</b>
+									<span style={{ fontSize: '18px' }}>Hajj Package</span>
 								</label>
 							</div>
 							<BookedPackageTable

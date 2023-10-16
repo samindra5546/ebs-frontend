@@ -2,6 +2,7 @@ import Loader from '../../../admin/Components/SharedLayouts/Loader'
 import { Table } from 'react-bootstrap'
 import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
 import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
+import { Link } from 'react-router-dom'
 
 const BookedPackageTable = ({ allBookedPackage, allBookedPackageFilter, allBookedPackageLoading, page, setPage, size, setSize, refetch, reset }) => {
 	return (
@@ -59,9 +60,9 @@ const BookedPackageTable = ({ allBookedPackage, allBookedPackageFilter, allBooke
 										<td>{item.totalPaid}</td>
 										<td>{item.totalDue}</td>
 										<td>
-											<a href="#" className="btn btn-link underline">
+											<Link to={`/package-booking?bookingId=${item?.id}`} className="btn btn-link underline">
 												<u>Change Package</u>
-											</a>
+											</Link>
 										</td>
 										<td>
 											<a href="#" className="btn btn-link">
@@ -69,7 +70,12 @@ const BookedPackageTable = ({ allBookedPackage, allBookedPackageFilter, allBooke
 											</a>
 										</td>
 										<td>
-											<a href="#" className="btn btn-link">
+											<a
+												href="#"
+												onClick={() => {
+													window.confirm('Do you want to cancel this booking?')
+												}}
+												className="btn btn-link">
 												<u>Cancel</u>
 											</a>
 										</td>
