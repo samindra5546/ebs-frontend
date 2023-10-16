@@ -7,8 +7,8 @@ import CustomLoading from "../../SharedLayouts/CustomLoading";
 import { notifyError } from "../../SharedLayouts/Toaster";
 
 const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
-  const [baseFare, setBaseFare] = useState(0);
-  const [tax, setTax] = useState(0);
+  const [baseFareState, setBaseFareState] = useState(0);
+  const [taxState, setTaxState] = useState(0);
   const [penaltyState, setPenaltyState] = useState();
   const [serviceChargeState, setServiceChargeState] = useState();
   const [othersChargeState, setOthersChargeState] = useState();
@@ -18,6 +18,8 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   const { bookingId } = useParams();
 
   // ensure int is provided | fix nan issue
+  const baseFare = isNaN(baseFareState) ? 0 : baseFareState;
+  const tax = isNaN(taxState) ? 0 : taxState;
   const penalty = isNaN(penaltyState) ? 0 : penaltyState;
   const serviceCharge = isNaN(serviceChargeState) ? 0 : serviceChargeState;
   const othersCharge = isNaN(othersChargeState) ? 0 : othersChargeState;
@@ -33,10 +35,10 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
 
   useEffect(() => {
     if (reIssueInvoice?.basePurchasePrice) {
-      setBaseFare(reIssueInvoice?.basePurchasePrice);
+      setBaseFareState(reIssueInvoice?.basePurchasePrice);
     }
     if (reIssueInvoice?.taxPurchasePrice) {
-      setTax(reIssueInvoice?.taxPurchasePrice);
+      setTaxState(reIssueInvoice?.taxPurchasePrice);
     }
   }, [reIssueInvoice]);
 
@@ -79,8 +81,19 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
       othersCharge < 0 ||
       penalty < 0
     ) {
-      return notifyError("Charge amount can't be negative");
+      return notifyError("Charge amounts can't be negative");
     }
+
+    if (
+      isNaN(baseFareState) ||
+      isNaN(taxState) ||
+      isNaN(serviceChargeState) ||
+      isNaN(othersChargeState) ||
+      isNaN(penaltyState)
+    ) {
+      return notifyError("Charge amounts must be numerical values");
+    }
+
     reIssueInvoiceAddMutate({
       bookingId: parseInt(reIssueInvoice?.bookingId),
       newBasePurchasePrice: baseFare,
@@ -137,7 +150,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
                 type="number"
                 value={baseFare}
                 min={0}
-                onChange={(e) => setBaseFare(parseInt(e.target.value))}
+                onChange={(e) => setBaseFareState(e.target.value)}
               />
             </td>
             <td>
@@ -146,7 +159,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
                 type="number"
                 value={tax}
                 min={0}
-                onChange={(e) => setTax(parseInt(e.target.value))}
+                onChange={(e) => setTaxState(e.target.value)}
               />
             </td>
             <td className="text-center">
