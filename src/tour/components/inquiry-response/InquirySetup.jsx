@@ -8,10 +8,11 @@ import useUrlPagination from '../../../hooks/useUrlPagination'
 import mutationToaster from '../../../utils/mutationToaster'
 import InquiryHistoryList from './InquiryHistoryList'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
+import formatDate from '../common/dateFormatter'
 
 const InquirySetup = () => {
 	const [showInquiryList, setShowInquiryList] = useState(true)
-	const [selectedInquiryId, setSelectedInquiryId] = useState('')
+	const [selectedInquiryId, setSelectedInquiryId] = useState(null)
 	const [inquirySetupId, setInquirySetupId] = useState(true)
 	const inputFormRef = useRef(null)
 
@@ -38,36 +39,33 @@ const InquirySetup = () => {
 		isSuccess: idListIsSucces,
 		refetch,
 		data: allInquiryIdList
-	} = useTourQuery('inquiry-list', `/tourInquiryResponses/inquiryNumber/list`)
+	} = useTourQuery(['inquiry-list'], `/tourInquiryResponses/inquiryNumber/list`)
 
-	console.log(idListIsSucces && allInquiryIdList)
+	// console.log(idListIsSucces && allInquiryIdList)
 
 	// inquiryResponseById
 	const {
 		isLoading: inquiryResponseLoading,
 		refetch: inquiryResponseRefetch,
 		data: inquiryResponseByIdData
-	} = useTourQuery('inquiryResponseById', `/tourInquiryResponses/tourInquiry?id=${selectedInquiryId}`, { enabled: !!selectedInquiryId })
+	} = useTourQuery(['inquiryResponseById', selectedInquiryId], `/tourInquiryResponses/tourInquiry?id=${selectedInquiryId}`, {
+		enabled: !!selectedInquiryId
+	})
 
-	// TourinquiryResponseById
-	// const {
-	// 	isLoading: tourInquiryResponseLoading,
-	// 	refetch: tourInquiryResponseRefetch,
-	// 	data: tourInquiryResponseByIdData
-	// } = useTourQuery('inquiryResponseById', `/tourInquiryResponses/tourInquiry?id=${selectedInquiryId}`, { enabled: !!selectedInquiryId })
+	// TourinquiryResponseListById
+	const {
+		isLoading: tourInquiryResponseLoading,
+		refetch: tourInquiryResponseRefetch,
+		data: inquiryHistoryListById
+	} = useTourQuery(
+		['inquiryHistoryListById', selectedInquiryId],
+		`/tourInquiryResponses/inquiryId?inquiryId=${selectedInquiryId}&pageNumber=1&pageSize=10`,
+		{
+			enabled: !!selectedInquiryId
+		}
+	)
 
-	const setSelectedIdFunc = (testId) => {
-		console.log(testId)
-		// setSelectedInquiryId(testId.value)
-		// inquiryResponseRefetch()
-
-		// setValue('requirement', inquiryResponseByIdData?.requirement)
-		// setValue('email', inquiryResponseByIdData?.email)
-	}
-
-	// console.log(selectedInquiryId)
-
-	console.log({ allInquiryIdList })
+	console.log({ inquiryHistoryListById })
 
 	return (
 		<>
@@ -101,33 +99,15 @@ const InquirySetup = () => {
 													<span className="text-danger ps-1">*</span>
 												</label>
 												<div className="col-lg-4">
-													<Controller
-														control={control}
-														name={`inquiry-list`}
-														render={({ field, fieldState: { error } }) => (
-															<>
-																<select
-																	className={`form-select border-light ${error?.message ? 'border-danger' : ''}`}
-																	id="inquiry-list"
-																	onChange={setSelectedIdFunc(field)}
-																	{...field}>
-																	<option value={''} hidden>
-																		Select one
-																	</option>
-																	{allInquiryIdList?.map(({ name = '', id = '', displayName = '' }) => (
-																		<option value={id} key={id}>
-																			{displayName}
-																		</option>
-																	))}
-																</select>
-															</>
-														)}
-													/>
-													{/* {errors && (
-                            <p className="text-danger m-0">
-                              {errors?.locationName?.message}
-                            </p>
-                          )} */}
+													<select {...register('inquiry-list')} onChange={(e) => setSelectedInquiryId(e.target.value)} className="form-select">
+														<option value="">--Select--</option>
+														{allInquiryIdList?.map(({ name = '', id = '', displayName = '' }) => (
+															<option value={id} key={id}>
+																{displayName}
+															</option>
+														))}
+													</select>
+													{errors && <p className="text-danger m-0">{errors.countryId?.message}</p>}
 												</div>
 											</div>
 										</div>
@@ -137,7 +117,7 @@ const InquirySetup = () => {
 													Inquiry Description
 												</label>
 												<div className="col-lg-8 pt-1">
-													<p type="text" {...register('requirement')}>
+													<p type="text" {...register('requirement')} defaultValue={''}>
 														{inquiryResponseByIdData?.requirement}
 													</p>
 												</div>
@@ -149,7 +129,6 @@ const InquirySetup = () => {
 													<div className="form-group mb-1 row">
 														<label className="col-lg-4 col-form-label" htmlFor="latitude">
 															Customer Email
-															<span className="text-danger ps-1">*</span>
 														</label>
 														<div className="col-lg-8 pt-1">
 															<p type="text" placeholder="Enter description" {...register('email')}>
@@ -166,7 +145,6 @@ const InquirySetup = () => {
 													<div className="form-group mb-1 row">
 														<label className="col-lg-4 col-form-label" htmlFor="inquiryNumber">
 															Customer Phone
-															<span className="text-danger ps-1">*</span>
 														</label>
 														<div className="col-lg-8 pt-1">
 															<p type="text" placeholder="Enter description" {...register('inquiryNumber')}>
@@ -183,11 +161,10 @@ const InquirySetup = () => {
 													<div className="form-group mb-1 row">
 														<label className="col-lg-4 col-form-label" htmlFor="latitude">
 															Inquiry Date
-															<span className="text-danger ps-1">*</span>
 														</label>
 														<div className="col-lg-8 pt-1">
 															<p type="text" placeholder="Enter description" {...register('dateOfInquiry')}>
-																{inquiryResponseByIdData?.dateOfInquiry}
+																{formatDate(inquiryResponseByIdData?.dateOfInquiry)}
 															</p>
 														</div>
 													</div>
@@ -200,11 +177,10 @@ const InquirySetup = () => {
 													<div className="form-group mb-1 row">
 														<label className="col-lg-4 col-form-label" htmlFor="latitude">
 															Response Date
-															<span className="text-danger ps-1">*</span>
 														</label>
 														<div className="col-lg-8 pt-1">
-															<p type="text" placeholder="Enter description" {...register('responseDate')}>
-																sdcs
+															<p type="text" placeholder="Enter description" {...register('responseDate')} defaultValue={''}>
+																{formatDate(inquiryResponseByIdData?.responseDate)}
 															</p>
 														</div>
 													</div>
@@ -215,9 +191,8 @@ const InquirySetup = () => {
 											<div className="row">
 												<div className="col-xl-12">
 													<div className="form-group mb-3 row">
-														<label className="col-lg-2 col-form-label" htmlFor="locationMapLink">
+														<label className="col-sm-4 col-lg-2 col-form-label" htmlFor="locationMapLink">
 															Response Text
-															<span className="text-danger ps-1">*</span>
 														</label>
 														<div className="col-lg-8">
 															<input type="text" className="form-control border-light" placeholder="Enter Response" {...register('responseText')} />
@@ -309,7 +284,7 @@ const InquirySetup = () => {
 				</div>
 			</Fragment>
 			<Fragment>
-				<InquiryHistoryList dataLoading={false} data="" />
+				<InquiryHistoryList dataLoading={false} data={inquiryHistoryListById} />
 			</Fragment>
 		</>
 	)

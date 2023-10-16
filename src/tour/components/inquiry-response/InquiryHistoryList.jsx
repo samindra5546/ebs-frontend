@@ -8,15 +8,16 @@ import { deleteConfirmation } from '../../../helper/deleteConfirmation'
 import tourAxiosInstance from '../../tour-api/tourAxiosInstance'
 import { handleOnErrorValidationMessage } from '../../../helper/validationMessageHandler'
 import TableLoaderSkeleton from '../../../admin/Components/SharedLayouts/TableLoaderSkeleton'
+import formatDate from '../common/dateFormatter'
 
 const InquiryHistoryList = ({
 	data,
-	dataLoading
+	dataLoading,
 	//   updateHandler,
-	//   page,
+	  page,
 	//   setSize,
 	//   setPage,
-	//   size,
+	  size,
 	//   refetch,
 	//   reset,
 }) => {
@@ -51,7 +52,7 @@ const InquiryHistoryList = ({
 	//     }
 	//   };
 
-	const locationData = data?.content
+	const historyData = data?.content
 
 	return (
 		<>
@@ -71,12 +72,11 @@ const InquiryHistoryList = ({
 							<th scope="col" className="w-25">
 								Next Reminder Date
 							</th>
-						
+
 							<th scope="col" className="w-25">
 								Status
 							</th>
 
-						
 							{/* <th scope="col" className="text-center" style={{ width: '5%' }}>
 								Action
 							</th> */}
@@ -86,19 +86,17 @@ const InquiryHistoryList = ({
 						<TableLoaderSkeleton rowCount={size} />
 					) : (
 						<tbody>
-							{!locationData?.length ? (
+							{!historyData?.length ? (
 								<TableEmptyMessage />
 							) : (
-								locationData?.map((item, idx) => {
+								historyData?.map((item, idx) => {
 									return (
 										<tr key={idx}>
 											<th className="text-center">{(page - 1) * size + (idx + 1)}</th>
-											<td>{item?.locationName}</td>
-											<td>{item.description}</td>
-											<td>{item?.latitude}</td>
-											<td>{item?.longitude}</td>
-											<td>{item?.weather}</td>
-							
+											<td>{formatDate(item?.responseDate)}</td>
+											<td>{item?.responseText}</td>
+											<td>{formatDate(item?.nextReminderDate)}</td>
+
 											{/* <td>{"description"}</td> */}
 
 											{/* <td>
@@ -123,7 +121,6 @@ const InquiryHistoryList = ({
 						</tbody>
 					)}
 				</Table>
-
 				<TablePagination totalPages={data?.totalPages} totalRecords={data?.totalElements} />
 			</Fragment>
 		</>
