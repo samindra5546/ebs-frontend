@@ -28,7 +28,6 @@ const BookedPackageTable = ({ allBookedPackage, allBookedPackageFilter, allBooke
 							<th scope="col">Date of Travel</th>
 							<th scope="col">Tour Duration</th>
 							<th scope="col">Package Price</th>
-							<th scope="col">Package Price (Per Person)</th>
 							<th scope="col">Total Paid</th>
 							<th scope="col">Due Amount</th>
 							<th scope="col" colSpan="3">
@@ -43,7 +42,6 @@ const BookedPackageTable = ({ allBookedPackage, allBookedPackageFilter, allBooke
 							<TableEmptyMessage />
 						) : (
 							allBookedPackage?.content?.map((item, idx) => {
-								// allBookedPackageFilter?.map((item, idx) => {
 								return (
 									<tr key={idx}>
 										<th className="text-center">{(page - 1) * size + (idx + 1)}</th>
@@ -57,7 +55,6 @@ const BookedPackageTable = ({ allBookedPackage, allBookedPackageFilter, allBooke
 										<td>{item.location}</td>
 										<td>{item.journeyDate}</td>
 										<td>{item.noOfDays}</td>
-										<td>{item.packageSalesPrice}</td>
 										<td>{item.packageSalesPrice}</td>
 										<td>{item.totalPaid}</td>
 										<td>{item.totalDue}</td>

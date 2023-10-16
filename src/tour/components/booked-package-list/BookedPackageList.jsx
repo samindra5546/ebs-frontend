@@ -6,31 +6,24 @@ import BookedPackageTable from './BookedPackageTable'
 
 export const BookedPackageList = () => {
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination()
+	const [isHajjUmrahPackage, setIsHajjUmrahPackage] = useState('false')
 
 	//getting all Banners
 	const {
 		data: allBookedPackage = {},
 		isLoading: allBookedPackageLoading,
 		refetch
-	} = useTourQuery('booked_package_list', `/tourBookings?pageNumber=${page}&pageSize=${size}`, {})
-
-	console.log('Response------', allBookedPackage?.content)
-
-	let allBookedPackageFilter = allBookedPackage?.content?.filter((obj) => {
-		return obj.id === 4
-	})
-
-	console.log('Filter--------', allBookedPackageFilter)
-
-	const [currentRadioValue, setCurrentRadioValue] = useState('Tour Package')
+	} = useTourQuery(
+		'booked_package_list' + isHajjUmrahPackage,
+		`/tourBookings?pageNumber=${page}&pageSize=${size}&isHajjUmrahPackage=${isHajjUmrahPackage}`,
+		{}
+	)
 
 	const handleRadioChange = (e) => {
-		setCurrentRadioValue(e.target.value)
-
-		console.log('currentRadioValue IN---', currentRadioValue)
+		setIsHajjUmrahPackage(e.target.value)
 	}
 
-	console.log('currentRadioValue', currentRadioValue)
+	// console.log('isHajjUmrahPackage', isHajjUmrahPackage)
 
 	return (
 		<div>
@@ -48,9 +41,9 @@ export const BookedPackageList = () => {
 									className="mt-2"
 									type="radio"
 									name="isHajjOrUmrah"
-									value="Tour Package"
+									value="false"
 									onChange={handleRadioChange}
-									checked={currentRadioValue === 'Tour Package'}
+									checked={isHajjUmrahPackage === 'false'}
 								/>
 								<label className="ms-2 me-3">
 									<b>Tour Package</b>
@@ -60,9 +53,9 @@ export const BookedPackageList = () => {
 									className="mt-2"
 									type="radio"
 									name="isHajjOrUmrah"
-									value="Hajj Package"
+									value="true"
 									onChange={handleRadioChange}
-									checked={currentRadioValue === 'Hajj Package'}
+									checked={isHajjUmrahPackage === 'true'}
 								/>
 								<label className="ms-2">
 									<b>Hajj Package</b>
@@ -70,7 +63,6 @@ export const BookedPackageList = () => {
 							</div>
 							<BookedPackageTable
 								allBookedPackage={allBookedPackage}
-								allBookedPackageFilter={allBookedPackageFilter}
 								allBookedPackageLoading={allBookedPackageLoading}
 								page={page}
 								setPage={setPage}
