@@ -4,26 +4,20 @@ import TablePagination from '../../../admin/Components/Common/TableComponents/Ta
 import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
 import TableLoaderSkeleton from '../../../admin/Components/SharedLayouts/TableLoaderSkeleton'
 import Swal from 'sweetalert2'
-import { handleOnErrorValidationMessage } from '../../../helper/validationMessageHandler'
 import { declineConfirmation } from '../../../helper/declineConfirmation'
-import { useMutation } from '@tanstack/react-query'
-import globalAxiosInstance from '../../../helper/axiosInterceptor'
 import Loader from '../../../admin/Components/SharedLayouts/Loader'
+import { useTourPatch } from '../../tour-api/tourQueryClient'
 
-export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLoading, page, size, refetch }) => {
+export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLoading, page, size, setPage, setSize, refetch }) => {
 	const [generalInquiryId, setGeneralInquiryId] = useState(null)
 
-	const { mutate: generalInquiryDeclineMutate, isLoading: generalInquiryDeclineLoading } = useMutation(
-		() => globalAxiosInstance.patch(`http://localhost:8089/api/v1/tourInquiries/decline/${generalInquiryId}`),
-		{
-			enabled: !!generalInquiryId,
-			onSuccess: () => {
-				Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success')
-				refetch()
-			},
-			onError: handleOnErrorValidationMessage
+	const { mutate: generalInquiryDeclineMutate, isLoading: generalInquiryDeclineLoading } = useTourPatch(`tourInquiries/decline/${generalInquiryId}`, {
+		onSuccess: () => {
+			Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success')
+			refetch()
+			setGeneralInquiryId(null)
 		}
-	)
+	})
 	const generalInquiryDeclineHandler = (id) => {
 		if (id) {
 			declineConfirmation().then((result) => {
