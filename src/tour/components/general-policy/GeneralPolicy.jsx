@@ -2,7 +2,7 @@ import React, { Fragment, useState } from 'react'
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 
 import * as yup from 'yup'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import useUrlPagination from '../../../hooks/useUrlPagination'
@@ -20,7 +20,7 @@ const GeneralPolicy = () => {
 
 	const [isEditable, setIsEditable] = useState(false)
 
-	const cpSchema = yup
+	const gpSchema = yup
 		.object({
 			defaultMarkup: yup
 				.number()
@@ -41,23 +41,11 @@ const GeneralPolicy = () => {
 		formState: { errors }
 	} = useForm({
 		mode: 'all',
-		resolver: yupResolver(cpSchema)
+		resolver: yupResolver(gpSchema)
 	})
 
-	const setFormValues = (data) => {
-		clearErrors()
-		setValue('percentageDetails', data.percentageDetails)
-
-		setFocus('defaultMarkup')
-	}
-
 	//get all general policies
-	const {
-		isLoading: allPoliciesLoading,
-		refetch,
-		data: allGeneralPolicies,
-		isSuccess
-	} = useTourQuery(
+	const { refetch, data: allGeneralPolicies } = useTourQuery(
 		[`/generalPolicies`],
 
 		{
@@ -70,6 +58,7 @@ const GeneralPolicy = () => {
 	//update general policy
 	const { mutate: gpUpdateMutate } = useMutation(
 		(payload) => mutationToaster(tourBackEnd.put('http://192.168.168.60:8089/api/v1/generalPolicies', payload)),
+
 		{
 			onSuccess: () => {
 				refetch()
@@ -81,13 +70,10 @@ const GeneralPolicy = () => {
 
 	const onSubmit = (data) => {
 		setIsEditable((state) => !state)
-		// reset();
+	
 		if (generalPolicyId) {
 			gpUpdateMutate({ id: generalPolicyId, ...data })
-			// } else {
-			//   gpAddMutate({
-			//     ...data,
-			//   });
+		
 		}
 	}
 
@@ -98,7 +84,7 @@ const GeneralPolicy = () => {
 		setValue('defaultMarkup', item.defaultMarkup)
 	}
 
-	console.log({ allGeneralPolicies })
+
 
 	return (
 		<Fragment>
