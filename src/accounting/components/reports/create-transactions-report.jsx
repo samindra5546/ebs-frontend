@@ -67,6 +67,7 @@ const CreateTransactionReport = ({ fields }) => {
   const getItemFromParentGlTable = (obj) => {
     obj?.accountNo && setValue("accountNo", obj?.accountNo);
   };
+
   return (
     <div>
       <div className="card-body">
