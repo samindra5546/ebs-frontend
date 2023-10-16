@@ -8,9 +8,11 @@ import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { useDropzone } from 'react-dropzone';
 import PackageTourImageDropzone from './PackageTourImageDropzone';
 import { useQueries } from '@tanstack/react-query';
+import { BrochureUpload } from './BrochureUpload';
 
 const StepOne = ({ nextStep, formData, setFormData }) => {
   const { stepOne: stepOneFormData } = formData;
+  const [countryId, setCountryId] = useState(null);
   //package create schema
   const packageStepOneSchema = yup
     .object({
@@ -24,15 +26,15 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
         .trim()
         .required('Package Name required')
         .max(200, 'Package Name should be less than 200 characters'),
-      locationId: yup.string().trim().required('Location Tour For required'),
+      locationId: yup.string().trim().required('Location required'),
       tourDirection: yup.string().trim().required('Tour Direction required'),
       // countryId: yup.string().trim().required("Country required"),
       // cityId: yup.string().trim().required("City required"),
-      packageCategory: yup.string().trim().required('packageCategory required'),
+      packageCategory: yup.string().trim().required('Package Category required'),
       // packageTag: yup.string().trim().required("packageTag required"),
-      suitableFor: yup.string().trim().required('suitableFor required'),
+      suitableFor: yup.string().trim().required('Suitable For required'),
       travelMode: yup.string().trim().required('Travel Mode required'),
-      packageMode: yup.string().trim().required('packageMode required'),
+      packageMode: yup.string().trim().required('Package Mode required'),
       noOfNights: yup.string().min(0, 'Minimum value should be 0 Nights ').trim().required('No Of  Nights required'),
       noOfDays: yup.number().min(0, 'Minimum value should be 0 Days ').required('No Of Days required'),
       // packageStartDate: yup.string().trim().required("Start date required"),
@@ -62,10 +64,6 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     defaultValues: stepOneFormData,
   });
 
-  const handleGetValues = (value) => {
-    console.log({ value });
-  };
-
   const {
     isSuccess: isSuccessTourDirectionList,
     isLoading: isLoadingTourDirectionList,
@@ -81,8 +79,6 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     error: errorCountryList,
     data: dataCountryList,
   } = useTourQuery('country_list', `/tourCountries`);
-
-  const countryId = dataCountryList?.find((country) => country.id === getValues('countryId'));
 
   const {
     isSuccess: isSuccessCityList,
@@ -280,7 +276,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                     <span className="text-danger ps-1"></span>
                   </label>
                   <div className="col-lg-12">
-                    <select {...register('countryId')} className="form-select">
+                    <select
+                      {...register('countryId')}
+                      onChange={(e) => setCountryId(e.target.value)}
+                      className="form-select"
+                    >
                       <option value="">--Select--</option>
                       {dataCountryList?.map((country, index) => {
                         return (
@@ -667,19 +667,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                   <div
                     className="col-lg-12"
                     style={{
-                      aspectRatio: '350/150',
-                      width: '350px',
+                      width: '550px',
                       maxHeight: 200,
                     }}
                   >
-                    <PackageTourImageDropzone
-                      control={control}
-                      lengthInfo={'(Width: 240px X Height: 88px)'}
-                      aspectRatioInfo={'350/150'}
-                      widthInfo={'350px'}
-                      registerName={`brochure`}
-                      setValue={setValue}
-                    />
+                    <BrochureUpload control={control} />
                   </div>
                 </div>
               </div>
