@@ -1,14 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { useMutation, useQuery } from '@tanstack/react-query'
 import React, { Fragment, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import * as yup from 'yup'
 import useUrlPagination from '../../../hooks/useUrlPagination'
-import mutationToaster from '../../../utils/mutationToaster'
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import LocationListsTable from './LocationListsTable'
 import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component'
-import tourBackEnd from '../../tour-api/tourAxiosInstance'
 import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryClient'
 
 export const LocationSetup = () => {
@@ -72,15 +69,11 @@ export const LocationSetup = () => {
 			onSuccess: ({ data = {} }) => {
 				rollbackPageByRecords(data?.totalElements)
 
-				// if (locationData?.length >= 1) {
-				//   // setAddPoi(true);
-				//   // setShowLocationList(true);
-				// }
+			
 			}
 		}
 	)
 
-	// const locationData = allLocationList?.content;
 
 	//location create schema
 	const locationSetupScheme = yup
