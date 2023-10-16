@@ -61,7 +61,7 @@ function ImageTable({
         })}
       </div>
 
-      <div>
+      <div className="d-flex justify-content-end">
         <button
           type="button"
           style={{ background: "#EAE0FF" }}
@@ -73,8 +73,6 @@ function ImageTable({
           + Add Image
         </button>
       </div>
-
-      
     </div>
   );
 }
