@@ -12,6 +12,8 @@ import { Controller, useWatch } from 'react-hook-form'
 import { TourSmallCounter } from './tour-small-counter.component'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 import Select from 'react-select'
+import { useDebounce } from '../../hooks/useDebounce'
+import { useLocation } from 'react-router-dom'
 
 // TODO - Add this component to the navigation menu
 // TODO - Booking date is expected to be handled in the server. So not rendering any fields right now.
@@ -19,6 +21,19 @@ import Select from 'react-select'
 // TODO - Add a "Back to List View" button to the top right
 
 const PackageBooking = () => {
+  const location = useLocation()
+  const searchParams = new URLSearchParams(location.search)
+  const inquiryId = searchParams.get('inquiryId')
+  // console.log('📢[package-booking.component.jsx:27]: inquiryId: ', inquiryId)
+  const bookingId = searchParams.get('bookingId')
+  // console.log('📢[package-booking.component.jsx:29]: bookingId: ', bookingId)
+
+  const [tourInquirySearchTerm, setTourInquirySearchTerm] = useState('')
+  const [tourBookingSearchTerm, setTourBookingSearchTerm] = useState('')
+
+  const debouncedTourInquirySearchTerm = useDebounce(tourInquirySearchTerm, 500)
+  const debouncedTourBookingSearchTerm = useDebounce(tourBookingSearchTerm, 500)
+
   const inputFormRef = useRef(null)
   const {
     control,
@@ -50,36 +65,40 @@ const PackageBooking = () => {
   const [travelerInfoPanelOpenStatus, setTravelerInfoPanelOpenStatus] = useState(true)
   const formWatch = useWatch({ control })
 
+  // this uses client search
   const [packageDropdown, setPackageDropdown] = useState([])
-  useTourQuery('tour-packages', '/tourPackages?PageNumber=1&PageSize=100000000', {
+  useTourQuery(['tour-packages'], '/tourPackages/packagesForInquiry', {
     onSuccess: (data) => {
-      data?.content?.forEach((tourPackage, index) => {
-        setPackageDropdown((prev) => [
-          ...prev,
-          // TODO - waiting for a dropdown API, or will need an id with the response
-          { label: tourPackage?.packageName + ' | ' + tourPackage?.packageCode, value: tourPackage?.packageCode + index }
-        ])
-      })
+      const arr = data?.map((tourPackage) => ({ label: tourPackage?.packageNameCode, value: tourPackage?.packageId }))
+      setPackageDropdown(arr)
     }
   })
 
+  // this uses debounced search
   const [tourInquiryDropdown, setTourInquiryDropdown] = useState([])
-  useTourQuery('tour-inquiries', '/tourInquiryResponses/inquiryNumber/list', {
-    onSuccess: (data) => {
-      data?.forEach((tourInquiry) => {
-        setTourInquiryDropdown((prev) => [...prev, { label: tourInquiry?.displayName || tourInquiry?.name, value: tourInquiry?.id }])
-      })
+  useTourQuery(
+    ['tour-inquiries', debouncedTourInquirySearchTerm],
+    `/tourInquiryResponses/inquiryNumber/list${debouncedTourInquirySearchTerm && `?inquiryNumber=${debouncedTourInquirySearchTerm}`}`,
+    {
+      onSuccess: (data) => {
+        const arr = data?.map((tourInquiry) => ({ label: tourInquiry?.displayName || tourInquiry?.name, value: tourInquiry?.id }))
+        setTourInquiryDropdown(arr)
+      }
     }
-  })
+  )
 
+  // this uses debounced search
   const [bookingDropdown, setBookingDropdown] = useState([])
-  useTourQuery('tour-bookings', '/tourBookings/bookingNumber/list', {
-    onSuccess: (data) => {
-      data?.forEach((booking) => {
-        setBookingDropdown((prev) => [...prev, { label: booking?.displayName || booking?.name, value: booking?.id }])
-      })
+  useTourQuery(
+    ['tour-bookings', debouncedTourBookingSearchTerm],
+    `/tourBookings/bookingNumber/list${debouncedTourBookingSearchTerm && `?inquiryNumber=${debouncedTourBookingSearchTerm}`}`,
+    {
+      onSuccess: (data) => {
+        const arr = data?.map((booking) => ({ label: booking?.displayName || booking?.name, value: booking?.id }))
+        setBookingDropdown(arr)
+      }
     }
-  })
+  )
 
   const reactSelectStyles = {
     control: (styles) => ({
@@ -115,7 +134,7 @@ const PackageBooking = () => {
               <div className="row">
                 <div className="col-xl-6">
                   <div className="form-group mb-3 row">
-                    <label className="col-lg-4 col-form-label" htmlFor="tourCode">
+                    <label className="col-lg-4 col-form-label" htmlFor="inquiryId">
                       Inquiry ID
                     </label>
 
@@ -125,10 +144,18 @@ const PackageBooking = () => {
                         name="inquiryId"
                         render={({ field: { onChange, name, onBlur, ref, value } }) => (
                           <Select
+                            inputId="inquiryId"
                             value={tourInquiryDropdown.find((c) => c.value === value)}
                             options={tourInquiryDropdown}
                             ref={ref}
-                            onChange={(val) => onChange(val.value)}
+                            onInputChange={(val) => {
+                              setTourInquirySearchTerm(val)
+                            }}
+                            onChange={(val) => {
+                              console.log('Value Changed!')
+                              console.log('📢[package-booking.component.jsx:182]: val.value: ', val.value)
+                              onChange(val.value)
+                            }}
                             name={name}
                             onBlur={onBlur}
                             styles={reactSelectStyles}
@@ -144,7 +171,7 @@ const PackageBooking = () => {
                 </div>
                 <div className="col-xl-6">
                   <div className="form-group mb-3 row">
-                    <label className="col-lg-4 col-form-label" htmlFor="tourCode">
+                    <label className="col-lg-4 col-form-label" htmlFor="bookingId">
                       Booking ID
                     </label>
                     <div className="col-lg-6">
@@ -153,9 +180,13 @@ const PackageBooking = () => {
                         name="bookingId"
                         render={({ field: { onChange, name, onBlur, ref, value } }) => (
                           <Select
+                            inputId="bookingId"
                             value={bookingDropdown.find((c) => c.value === value)}
                             options={bookingDropdown}
                             ref={ref}
+                            onInputChange={(val) => {
+                              setTourBookingSearchTerm(val)
+                            }}
                             onChange={(val) => onChange(val.value)}
                             name={name}
                             onBlur={onBlur}
@@ -235,6 +266,7 @@ const PackageBooking = () => {
                         name="tourCode"
                         render={({ field: { onChange, name, onBlur, ref, value } }) => (
                           <Select
+                            inputId="tourCode"
                             value={packageDropdown.find((c) => c.value === value)}
                             options={packageDropdown}
                             ref={ref}
