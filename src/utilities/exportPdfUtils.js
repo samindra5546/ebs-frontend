@@ -2,8 +2,9 @@ import html2pdf from "html2pdf.js";
 
 const PDF_OPTIONS = {
   margin: [10, -3, 0, 0],
-  image: { type: "jpeg", quality: 0.9 },
-  html2canvas: { scale: 4, letterRendering: true },
+  image: { type: "jpeg", quality: 0.98 },
+  // html2canvas: { scale: 4, letterRendering: true },
+  html2canvas: { dpi: 192, letterRendering: true },
   jsPDF: {
     unit: "pt",
     format: "a4",
@@ -13,7 +14,7 @@ const PDF_OPTIONS = {
     avoid: ".break-avoid",
     mode: ["avoid-all", "css", "legacy"],
     before: ".beforeClass",
-    after: ["#after1", "#after2"],
+    after: ["#after1", "#after2", ".afterClass"],
   },
 };
 
