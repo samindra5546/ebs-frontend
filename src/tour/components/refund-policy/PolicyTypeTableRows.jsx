@@ -1,17 +1,9 @@
-import React from "react";
-import { Controller } from "react-hook-form";
-import { useQuery } from "@tanstack/react-query";
+import React from 'react';
+import { Controller } from 'react-hook-form';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
 
-export const PolicyTypeTableRows = ({
-  index,
-  disableDelete = true,
-  control,
-  remove,
-  errors,
-}) => {
-  const { data: policyTypes } = useQuery([
-    "http://localhost:8089/api/v1/refundPolicies/policyTypes",
-  ]);
+export const PolicyTypeTableRows = ({ index, disableDelete = true, control, remove, errors }) => {
+  const { data: policyTypes } = useTourQuery('policyTypes', '/refundPolicies/policyTypes');
   return (
     <tr key={index}>
       <td>
@@ -36,9 +28,7 @@ export const PolicyTypeTableRows = ({
                 ))}
               </select>
               {!!error && (
-                <p className="text-danger m-0 error-message">
-                  {errors?.policyMethods[index]?.policyTypeId?.message}
-                </p>
+                <p className="text-danger m-0 error-message">{errors?.policyMethods[index]?.policyTypeId?.message}</p>
               )}
             </>
           )}
@@ -50,16 +40,9 @@ export const PolicyTypeTableRows = ({
           name={`policyMethods.${index}.percentage`}
           render={({ field, fieldState: { error } }) => (
             <>
-              <input
-                type="number"
-                name={`policyMethods.${index}.percentage`}
-                className="form-control"
-                {...field}
-              />
+              <input type="number" name={`policyMethods.${index}.percentage`} className="form-control" {...field} />
               {!!error && (
-                <p className="text-danger m-0 error-message">
-                  {errors?.policyMethods[index]?.percentage?.message}
-                </p>
+                <p className="text-danger m-0 error-message">{errors?.policyMethods[index]?.percentage?.message}</p>
               )}
             </>
           )}
@@ -71,16 +54,9 @@ export const PolicyTypeTableRows = ({
           name={`policyMethods.${index}.priorDays`}
           render={({ field, fieldState: { error } }) => (
             <>
-              <input
-                type="number"
-                name={`policyMethods.${index}.priorDays`}
-                className="form-control"
-                {...field}
-              />
+              <input type="number" name={`policyMethods.${index}.priorDays`} className="form-control" {...field} />
               {!!error && (
-                <p className="text-danger m-0 error-message">
-                  {errors?.policyMethods[index]?.priorDays?.message}
-                </p>
+                <p className="text-danger m-0 error-message">{errors?.policyMethods[index]?.priorDays?.message}</p>
               )}
             </>
           )}
@@ -92,27 +68,16 @@ export const PolicyTypeTableRows = ({
           name={`policyMethods.${index}.adjustmentDays`}
           render={({ field, fieldState: { error } }) => (
             <>
-              <input
-                name={`policyMethods.${index}.adjustmentDays`}
-                type="number"
-                className="form-control"
-                {...field}
-              />
+              <input name={`policyMethods.${index}.adjustmentDays`} type="number" className="form-control" {...field} />
               {!!error && (
-                <p className="text-danger m-0 error-message">
-                  {errors?.policyMethods[index]?.adjustmentDays?.message}
-                </p>
+                <p className="text-danger m-0 error-message">{errors?.policyMethods[index]?.adjustmentDays?.message}</p>
               )}
             </>
           )}
         />
       </td>
       <td className="text-center">
-        <button
-          className="btn btn-danger"
-          disabled={disableDelete}
-          onClick={() => remove(index)}
-        >
+        <button className="btn btn-danger" disabled={disableDelete} onClick={() => remove(index)}>
           <i className="fa fa-trash"></i>
         </button>
       </td>
