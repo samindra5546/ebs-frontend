@@ -19,6 +19,7 @@ import useExcelDownload from '../../hooks/use-download-excel'
 import useGET from '../../hooks/use-get.hook'
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance'
 import formatDate from '../../utils/formatDate'
+import { formatDatewithMonth } from '../../../utilities/dateFormatter'
 const searchFields = [
   {
     label: 'Description',
@@ -59,7 +60,7 @@ function CashFlowStatement() {
       key: 'setupDate',
       render: (value) => {
         if (value) {
-          return formatDate(value)
+          return formatDatewithMonth(value);
         }
       },
     },

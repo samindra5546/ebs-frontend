@@ -20,6 +20,7 @@ import CommonModal from '../../components/common/CommonModal'
 import useDelete from '../../hooks/use-delete'
 import useExcelDownload from '../../hooks/use-download-excel'
 import formatDate from '../../utils/formatDate'
+import { formatDatewithMonth } from '../../../utilities/dateFormatter'
 
 const HolidaySetup = () => {
   // All Use State .......
@@ -71,7 +72,7 @@ const HolidaySetup = () => {
       key: 'holidayStartDate',
       render: (value) => {
         if (value) {
-          return formatDate(value)
+          return formatDatewithMonth(value);
         }
       },
     },
@@ -81,7 +82,7 @@ const HolidaySetup = () => {
       key: 'holidayEndDate',
       render: (value) => {
         if (value) {
-          return formatDate(value)
+          return formatDatewithMonth(value);
         }
       },
     },

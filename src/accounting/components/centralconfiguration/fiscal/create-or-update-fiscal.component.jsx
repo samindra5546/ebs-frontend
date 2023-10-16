@@ -246,9 +246,9 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                             onChange(date);
                             handleFromDateChange(date);
                           }}
-                          dateFormat="yyyy-MM-dd"
+                          dateFormat="dd-MMM-yyyy"
                           className="form-control"
-                          placeholderText="yyyy-MM-dd"
+                          placeholderText="dd-MMM-yyyy"
                           disabled={
                             data?.hasDependency === false ||
                             data?.totalRows <= 1
@@ -282,9 +282,9 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                       <DatePicker
                         selected={value && new Date(value)}
                         onChange={(date) => rest.onChange(date)}
-                        dateFormat="yyyy-MM-dd"
+                        dateFormat="dd-MMM-yyyy"
                         className="form-control"
-                        placeholderText="yyyy-MM-dd"
+                        placeholderText="dd-MMM-yyyy"
                         disabled={data?.hasDependency ? true : false}
                       />
                     )}
