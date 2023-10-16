@@ -136,12 +136,11 @@ const TransactionReportPreview = () => {
             );
             if (index < 10)
               return (
-                <div key={index}>
-                  <Table
-                    className={`table-hover table-responsive ${
-                      queryParams?.pageWiseVoucher ? "beforeClass" : ""
-                    }`}
-                  >
+                <div
+                  key={index}
+                  className={queryParams?.pageWiseVoucher ? "afterClass" : ""}
+                >
+                  <Table className={`table-hover table-responsive `}>
                     <thead className="thead-white "></thead>
                     <thead>
                       <tr className="fs-4 fw-bold text-center">
