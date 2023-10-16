@@ -21,13 +21,8 @@ const MailSetup = () => {
 	const [emailTemplateUpdate, setEmailTemplateUpdate] = useState('')
 	const [alignmentsetup, setAlignmentsetup] = useState(0)
 
-	// useState to modify one var if there is a click on richtext editor field
-
-	// to pass prop from child to parent we are using the below function
-
-	function Func_a() {
-		setAlignmentsetup(alignmentsetup + 1)
-	}
+	
+	
 
 	//getting email template data
 	const {
@@ -152,7 +147,7 @@ const MailSetup = () => {
 
 			//..start
 
-			let modifiedString = editorData + textToCopy
+			let modifiedString = editorData.trim() + textToCopy.trim()
 
 			//..end
 
