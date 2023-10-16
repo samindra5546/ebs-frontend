@@ -7,10 +7,11 @@ import Swal from 'sweetalert2'
 import { declineConfirmation } from '../../../helper/declineConfirmation'
 import Loader from '../../../admin/Components/SharedLayouts/Loader'
 import { useTourPatch } from '../../tour-api/tourQueryClient'
+import { useNavigate } from 'react-router-dom'
 
 export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLoading, page, size, setPage, setSize, refetch }) => {
+	const navigate = useNavigate()
 	const [generalInquiryId, setGeneralInquiryId] = useState(null)
-
 	const { mutate: generalInquiryDeclineMutate, isLoading: generalInquiryDeclineLoading } = useTourPatch(`tourInquiries/decline/${generalInquiryId}`, {
 		onSuccess: () => {
 			Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success')
@@ -28,6 +29,14 @@ export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLo
 			})
 		}
 	}
+
+	const bookingButtonHandler = () => {
+		navigate(`/package-booking`)
+	}
+	const responseButtonHandler = () => {
+		navigate('/response')
+	}
+
 	const customerTypes = {
 		Reminder: 'New',
 		Pending: 'Lead',
@@ -116,21 +125,29 @@ export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLo
 										<td className="text-left">{inquiryLocation}</td>
 										<td className="text-left">{customerLocation}</td>
 										<td className="text-left">{preferredJourneyDate}</td>
-										<td className="text-left">{nextReminderDate ? nextReminderDate : 'Not Set yet.'}</td>
+										<td className="text-left">{nextReminderDate}</td>
 										<td className="text-left">{requirement}</td>
 										<td className="text-left">{customerTypes[inquiryStatus]}</td>
 										<td>
 											{Boolean(generalInquiryDeclineLoading && generalInquiryId === id) ? (
 												<Loader roleDeleteLoading />
 											) : (
-												<button
-													className="btn btn-danger shadow sharp"
-													disabled={inquiryStatus === 'Declined'}
-													onClick={() => {
-														generalInquiryDeclineHandler(id)
-													}}>
-													Decline
-												</button>
+												<>
+													<button className="btn btn-success shadow sharp m-1" disabled={inquiryStatus === 'Declined'} onClick={bookingButtonHandler}>
+														Booking
+													</button>
+													<button className="btn btn-info shadow sharp m-1" disabled={inquiryStatus === 'Declined'} onClick={responseButtonHandler}>
+														Response
+													</button>
+													<button
+														className="btn btn-danger shadow sharp"
+														disabled={inquiryStatus === 'Declined'}
+														onClick={() => {
+															generalInquiryDeclineHandler(id)
+														}}>
+														Decline
+													</button>
+												</>
 											)}
 										</td>
 										<td className="text-left">{inquiryStatus}</td>
