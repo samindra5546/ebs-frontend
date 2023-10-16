@@ -36,14 +36,17 @@ const ImageDropzone = ({
                   style: {
                     aspectRatio: aspectRatioInfo,
                     width: widthInfo,
-                    // maxHeight: 200,
                   },
                 })}
               >
                 <input {...getInputProps()} />
-                {!value ? (
-                  <div className="dropzone__selector">
-                    <p className="text-primary ">Drag and drop image here...</p>
+                <div
+                  className={`dropzone__selector ${
+                    value ? "dropzone__selector__hidden" : ""
+                  }`}
+                >
+                  <p className="text-primary ">Drag and drop image here...</p>
+                  {lenghtInfo && (
                     <p
                       className="text-primary "
                       style={{
@@ -53,16 +56,18 @@ const ImageDropzone = ({
                     >
                       {lenghtInfo}
                     </p>
+                  )}
 
-                    <button
-                      type="button"
-                      onClick={open}
-                      className="btn btn-primary my-3 choose-image-dzone-btn"
-                    >
-                      Choose image
-                    </button>
-                  </div>
-                ) : (
+                  <button
+                    type="button"
+                    onClick={open}
+                    className="btn btn-primary my-2 dropzone__selector__btn"
+                  >
+                    Choose image
+                  </button>
+                </div>
+
+                {!!value && (
                   <div className="dropzone__preview ">
                     <img
                       src={
