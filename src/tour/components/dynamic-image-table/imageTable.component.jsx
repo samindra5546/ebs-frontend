@@ -1,18 +1,11 @@
-import React from "react";
-import ImageTableRows from "./image-table-rows.component";
-import { Table } from "react-bootstrap";
-import { useFieldArray } from "react-hook-form";
-import { useQuery } from "@tanstack/react-query";
-import useUrlPagination from "../../../hooks/useUrlPagination";
+import React from 'react';
+import ImageTableRows from './image-table-rows.component';
+import { Table } from 'react-bootstrap';
+import { useFieldArray } from 'react-hook-form';
+import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryClient';
+import useUrlPagination from '../../../hooks/useUrlPagination';
 
-function ImageTable({
-  control,
-  watch,
-  setValue,
-  pointsOfInterestContents = [],
-  index: parentIndex,
-  register,
-}) {
+function ImageTable({ control, watch, setValue, pointsOfInterestContents = [], index: parentIndex, register }) {
   const { fields, append, remove } = useFieldArray({
     control,
     name: `pointsOfInterests.${parentIndex}.pointsOfInterestContents`,
@@ -25,8 +18,9 @@ function ImageTable({
     isLoading: allImagePositionsLoading,
     data: allImagePosition = [],
     refetch,
-  } = useQuery(
-    [`http://localhost:8089/api/v1/locations/position/dropDown`],
+  } = useTourQuery(
+    [`/locations/position/dropDown`],
+    `/locations/position/dropDown`,
 
     {
       onSuccess: (data) => {
@@ -64,7 +58,7 @@ function ImageTable({
       <div className="d-flex justify-content-end">
         <button
           type="button"
-          style={{ background: "#EAE0FF" }}
+          style={{ background: '#EAE0FF' }}
           className="btn"
           onClick={() => {
             append({});
