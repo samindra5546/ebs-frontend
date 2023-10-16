@@ -57,7 +57,7 @@ const InquiryHistoryList = ({
 	return (
 		<>
 			<Fragment>
-				<Table responsive className="primary-table-bordered table-bordered">
+				<Table responsive className="primary-table-bordered table-bordered mt-2">
 					<thead className="thead-primary">
 						<tr>
 							<th scope="col" className="text-center" style={{ width: '3%' }}>
@@ -97,7 +97,17 @@ const InquiryHistoryList = ({
 											<td>{item?.responseText}</td>
 											<td>{formatDate(item?.nextReminderDate)}</td>
 
-											{/* <td>{"description"}</td> */}
+											<td>
+												{item?.inquiryStatus===5 ? (
+													<div className="d-flex align-items-center">
+														<i className="fa  me-1"></i> Closing
+													</div>
+												) : (
+													<div className="d-flex align-items-center">
+														<i className="fa me-1"></i> Reminder
+													</div>
+												)}
+											</td>
 
 											{/* <td>
 												<div className="d-flex gap-1 justify-content-center">

@@ -3,7 +3,6 @@ import tourBackEnd from './tourAxiosInstance'
 import mutationToaster from '../../utils/mutationToaster'
 
 export const useTourQuery = (queryKey, apiEndPoint, options = {}) => {
-	console.log({ queryKey })
 	return useQuery(
 		[queryKey],
 		async () => {
