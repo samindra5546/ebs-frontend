@@ -1,14 +1,9 @@
 import React, { Fragment, useState } from 'react';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-
 import * as yup from 'yup';
-import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import useUrlPagination from '../../../hooks/useUrlPagination';
-import mutationToaster from '../../../utils/mutationToaster';
-import { tourBackEnd } from '../../tour-api/tourAxiosInstance';
-
 import GeneralPolicyTable from './GeneralPolicyTable';
 import { useTourQuery, useTourPut } from '../../tour-api/tourQueryClient';
 
@@ -47,6 +42,7 @@ const GeneralPolicy = () => {
   //get all general policies
   const { refetch, data: allGeneralPolicies } = useTourQuery(
     [`/generalPolicies`],
+    `/generalPolicies`,
 
     {
       onSuccess: ({ data = {} }) => {
