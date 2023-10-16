@@ -43,22 +43,29 @@ const TransactionReportPreview = () => {
     const transformProperties = (obj) => {
       return {
         "Account No": obj?.accountNo,
-        "Account Name": obj?.accountName,
+        "Account Name": obj?.chartofAccountAccName,
         "Dr. Amount":
-          obj?.parentAccountBalance > 0
-            ? formatter.format(obj?.parentAccountBalance)
-            : 0,
+          obj?.drCrAmount > 0
+            ? formatter.format(obj?.drCrAmount)
+            : formatter.format(0),
         "Cr. Amount":
-          obj?.parentAccountBalance < 0
-            ? formatter.format(Math.abs(obj?.parentAccountBalance))
-            : 0,
+          obj?.drCrAmount < 0
+            ? formatter.format(Math.abs(obj?.drCrAmount))
+            : formatter.format(0),
+        "Account Particular": obj?.accountParticular,
+        "Branch Name": obj?.branchName,
+        "Branch Code": obj?.branchCode,
+        "Transaction No.": obj?.transactionNo,
+        "Transaction Date": dateFormatter(obj?.transDate),
+        "Value Date": dateFormatter(obj?.clearingDate),
       };
     };
     exportToExcel(
-      data?.data?.chartofAccountTree,
-      "Financial Report",
+      data?.data,
+      "Transaction Report",
       setIsLoading,
       transformProperties,
+      true,
     );
   };
   const headingsVoucherDetails = [
@@ -127,10 +134,14 @@ const TransactionReportPreview = () => {
             const { totalDrAmount, totalCrAmount } = totalDrCrAmount(
               voucher?.transactionDetails,
             );
-            if (index < 20)
+            if (index < 10)
               return (
                 <div key={index}>
-                  <Table className=" table-hover table-responsive">
+                  <Table
+                    className={`table-hover table-responsive ${
+                      queryParams?.pageWiseVoucher ? "beforeClass" : ""
+                    }`}
+                  >
                     <thead className="thead-white "></thead>
                     <thead>
                       <tr className="fs-4 fw-bold text-center">

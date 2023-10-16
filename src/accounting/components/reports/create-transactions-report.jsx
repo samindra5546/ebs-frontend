@@ -80,7 +80,7 @@ const CreateTransactionReport = ({ fields }) => {
                     className="border rounded"
                     style={{ marginBottom: "2%", paddingLeft: "2%" }}
                   >
-                    <legend className="float-none w-auto fs-4 fw-bold">
+                    <legend className="float-none w-auto fs-6 fw-bold">
                       {item?.title}
                     </legend>
 
@@ -168,7 +168,7 @@ const CreateTransactionReport = ({ fields }) => {
               ))}
             </Row>
 
-            <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
+            <div className="d-flex align-items-center justify-content-center pt-1 gap-3">
               <Button type="submit" variant="primary" className="mt-2">
                 preview
               </Button>
