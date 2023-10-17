@@ -1,118 +1,170 @@
-import { useMutation } from "@tanstack/react-query";
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
-import Swal from "sweetalert2";
-import globalAxiosInstance from "../../../helper/axiosInterceptor";
-import { deleteConfirmation } from "../../../helper/deleteConfirmation";
-import { handleOnErrorValidationMessage } from "../../../helper/validationMessageHandler";
-import TablePagination from "../../../admin/Components/Common/TableComponents/TablePagination";
-import Loader from "../../../admin/Components/SharedLayouts/Loader";
-import TableEmptyMessage from "../../../admin/Components/SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../../../admin/Components/SharedLayouts/TableLoaderSkeleton";
-import { dateFormatter } from "../../../utils/dateFormatter";
+import React, { useState } from 'react'
+import { Table } from 'react-bootstrap'
+import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
+import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
+import TableLoaderSkeleton from '../../../admin/Components/SharedLayouts/TableLoaderSkeleton'
+import Swal from 'sweetalert2'
+import { declineConfirmation } from '../../../helper/declineConfirmation'
+import Loader from '../../../admin/Components/SharedLayouts/Loader'
+import { useTourPatch } from '../../tour-api/tourQueryClient'
+import { useNavigate } from 'react-router-dom'
 
-export const GeneralInquiryTable = ({
-  allGeneralInquiries,
-  allGeneralInquiriesLoading,
-  page,
-  size,
-  refetch
-}) => {
-  return (
-    <>
-      <Table responsive className="primary-table-bordered table-bordered">
-        <thead className="thead-primary">
-          <tr>
-            <th scope="col" className="text-center" style={{ width: "3%" }}>
-              SL No
-            </th>
-            <th scope="col" className="w-25 text-center">
-              Inquiry ID
-            </th>
-            <th scope="col" className="w-25 text-center">
-              Personal Info
-            </th>
-            <th scope="col" className="w-25 text-center">
-              Date of Inquiry
-            </th>
-            <th scope="col" className="w-25 text-center">
-              Mobile
-            </th>
-            <th scope="col" className="w-25 text-center">
-              Destination
-            </th>
-            <th scope="col" className="w-25 text-center">
-              Leaving from
-            </th>
-            <th scope="col" className="">
-              Preferred Date
-            </th>
-            <th scope="col" className="">
-              Next Reminder Date
-            </th>
-            <th scope="col" className="text-center">
-              Requirement
-            </th>
-            <th scope="col" className="text-center">
-              Customer Type
-            </th>
-            <th scope="col" className="text-center">
-              Status
-            </th>
-          </tr>
-        </thead>
-        {allGeneralInquiriesLoading ? (
-          <TableLoaderSkeleton rowCount={size} />
-        ) : (
-          <tbody>
-            {!allGeneralInquiries?.content ? (
-              <TableEmptyMessage />
-            ) : (
-              allGeneralInquiries?.content?.map((item, index) => {
-                const {
-                  id,
-                  name,
-                  inquiryId,
-                  email,
-                  dateOfInquiry,
-                  mobileNumber,
-                  inquiryLocation,
-                  customerLocation,
-                  preferredJourneyDate,
-                  nextReminderDate,
-                  inquiryType,
-                  inquiryStatus,
-                } = item;
-                return (
-                  <tr key={index}>
-                    <th className="text-center">
-                      {(page - 1) * size + (index + 1)}
-                    </th>
-                    <td className="text-center">{inquiryId}</td>
-                    <td className="text-center">
-                      <p>{name}</p> <br/>
-                      <p>{email}</p>
-                    </td>
-                    <td className="text-center">{dateOfInquiry}</td>
-                    <td className="text-center">{mobileNumber}</td>
-                    <td className="text-center">{inquiryLocation}</td>
-                    <td className="text-center">{customerLocation}</td>
-                    <td className="text-center">{preferredJourneyDate}</td>
-                    <td className="text-center">{nextReminderDate}</td>
-                    <td className="text-center">{inquiryType}</td>
-                    <td className="text-center">{inquiryStatus}</td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        )}
-      </Table>
+export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLoading, page, size, setPage, setSize, refetch }) => {
+	const navigate = useNavigate()
+	const [generalInquiryId, setGeneralInquiryId] = useState(null)
+	const { mutate: generalInquiryDeclineMutate, isLoading: generalInquiryDeclineLoading } = useTourPatch(`tourInquiries/decline/${generalInquiryId}`, {
+		onSuccess: () => {
+			Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success')
+			refetch()
+			setGeneralInquiryId(null)
+		}
+	})
+	const generalInquiryDeclineHandler = (id) => {
+		if (id) {
+			declineConfirmation().then((result) => {
+				if (result.isConfirmed) {
+					setGeneralInquiryId(id)
+					generalInquiryDeclineMutate()
+				}
+			})
+		}
+	}
 
-      <TablePagination
-        totalPages={allGeneralInquiries?.totalPages}
-        totalRecords={allGeneralInquiries?.totalElements}
-      />
-    </>
-  );
-};
+	const bookingButtonHandler = () => {
+		navigate(`/package-booking`)
+	}
+	const responseButtonHandler = () => {
+		navigate('/response')
+	}
+
+	const customerTypes = {
+		Reminder: 'New',
+		Pending: 'Lead',
+		Declined: 'Closed',
+		Closed: 'Closed',
+		Booked: 'Booked'
+	}
+	return (
+		<>
+			<Table responsive className="primary-table-bordered table-bordered">
+				<thead className="thead-primary">
+					<tr>
+						<th scope="col" className="text-left" style={{ width: '3%' }}>
+							SL No
+						</th>
+						<th scope="col" className="w-25 text-left">
+							Inquiry ID
+						</th>
+						<th scope="col" className="w-25 text-left">
+							Personal Info
+						</th>
+						<th scope="col" className="w-25 text-left">
+							Date of Inquiry
+						</th>
+						<th scope="col" className="w-25 text-left">
+							Mobile
+						</th>
+						<th scope="col" className="w-25 text-left">
+							Destination
+						</th>
+						<th scope="col" className="w-25 text-left">
+							Leaving from
+						</th>
+						<th scope="col" className="">
+							Preferred Date
+						</th>
+						<th scope="col" className="">
+							Next Reminder Date
+						</th>
+						<th scope="col" className="text-left">
+							Requirement
+						</th>
+						<th scope="col" className="text-left">
+							Customer Type
+						</th>
+						<th scope="col" className="text-left">
+							Actions
+						</th>
+						<th scope="col" className="text-left">
+							Status
+						</th>
+					</tr>
+				</thead>
+				{allGeneralInquiriesLoading ? (
+					<TableLoaderSkeleton rowCount={size} />
+				) : (
+					<tbody>
+						{!allGeneralInquiries?.content ? (
+							<TableEmptyMessage />
+						) : (
+							allGeneralInquiries?.content?.map((item, index) => {
+								const {
+									id,
+									name,
+									inquiryNumber,
+									email,
+									dateOfInquiry,
+									mobileNumber,
+									inquiryLocation,
+									customerLocation,
+									preferredJourneyDate,
+									requirement,
+									nextReminderDate,
+									inquiryStatus
+								} = item
+								return (
+									<tr key={index}>
+										<th className="text-left">{(page - 1) * size + (index + 1)}</th>
+										<td className="text-left">{inquiryNumber}</td>
+										<td className="text-left">
+											<span>{name}</span> <br />
+											<span style={{ color: '#999999' }}>{email}</span>
+										</td>
+										<td className="text-left">{dateOfInquiry}</td>
+										<td className="text-left">{mobileNumber}</td>
+										<td className="text-left">{inquiryLocation}</td>
+										<td className="text-left">{customerLocation}</td>
+										<td className="text-left">{preferredJourneyDate}</td>
+										<td className="text-left">{nextReminderDate}</td>
+										<td className="text-left">{requirement}</td>
+										<td className="text-left">{customerTypes[inquiryStatus]}</td>
+										<td>
+											{Boolean(generalInquiryDeclineLoading && generalInquiryId === id) ? (
+												<Loader roleDeleteLoading />
+											) : (
+												<>
+													<button className="btn btn-success shadow sharp m-1" disabled={inquiryStatus === 'Declined'} onClick={bookingButtonHandler}>
+														Booking
+													</button>
+													<button className="btn btn-info shadow sharp m-1" disabled={inquiryStatus === 'Declined'} onClick={responseButtonHandler}>
+														Response
+													</button>
+													<button
+														className="btn btn-danger shadow sharp"
+														disabled={inquiryStatus === 'Declined'}
+														onClick={() => {
+															generalInquiryDeclineHandler(id)
+														}}>
+														Decline
+													</button>
+												</>
+											)}
+										</td>
+										<td className="text-left">{inquiryStatus}</td>
+									</tr>
+								)
+							})
+						)}
+					</tbody>
+				)}
+			</Table>
+
+			<TablePagination
+				totalPages={allGeneralInquiries?.totalPages}
+				totalRecords={allGeneralInquiries?.totalElements}
+				setPage={setPage}
+				setSize={setSize}
+			/>
+		</>
+	)
+}
