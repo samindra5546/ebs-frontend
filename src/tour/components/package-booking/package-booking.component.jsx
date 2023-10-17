@@ -3,17 +3,20 @@ import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 
 import { AppInput } from '../../../admin/Components/Common/FormComponents/AppInput'
 import { DevTool } from '@hookform/devtools'
-import { AppDateInput, AppSelect } from '../../../admin/Components/Common/FormComponents'
-import { childAges, packageModes, refundPolicyNames, tourDirections, travelModes } from './mockData/mockData'
+import { AppDateInput, AppSelect, AppSwitch } from '../../../admin/Components/Common/FormComponents'
+import { childAges, packageModes, refundPolicyNames } from './mockData/mockData'
 import { TourSmallTextDisplay } from './tour-small-text-display.component'
 import { TourSmallInput } from './tour-small-input.component'
-import { getAdultsArray, getChildrenArray, getPackageBookingForm } from './package-booking-form-state'
+import { getAdultsArray, getChildrenArray, getPackageBookingForm, setPackageBookingForm } from './package-booking-form-state'
 import { Controller, useWatch } from 'react-hook-form'
 import { TourSmallCounter } from './tour-small-counter.component'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 import Select from 'react-select'
 import { useDebounce } from '../../hooks/useDebounce'
 import { useLocation } from 'react-router-dom'
+import { AppSelectControlled } from '../common/app-select-controlled.component'
+import { dateFormatter } from '../../../utils/dateFormatter'
+import { AppTextarea } from '../common/app-textarea.component'
 
 // TODO - Add this component to the navigation menu
 // TODO - Booking date is expected to be handled in the server. So not rendering any fields right now.
@@ -99,11 +102,17 @@ const PackageBooking = () => {
     }
   )
 
+  // sets value to the bookingId or inquiryId input field
+  useEffect(() => {
+    bookingId && setValue('bookingId', Number(bookingId))
+    inquiryId && setValue('inquiryId', Number(inquiryId))
+  }, [bookingId, inquiryId])
+
   // this is invoked by query parameter "bookingId"
   // TODO - populate booking data
-  useTourQuery(['booking-form-data', bookingId], `/tourBookings/${bookingId}`, {
+  const { data: bookingFormData } = useTourQuery(['booking-form-data', bookingId], `/tourBookings/${bookingId}`, {
     onSuccess: (data) => {
-      // console.log('📢[package-booking.component.jsx:105]: data: ', data)
+      setPackageBookingForm(data, setValue, getValues)
     },
     enabled: !!bookingId
   })
@@ -114,8 +123,34 @@ const PackageBooking = () => {
     onSuccess: (data) => {
       const arr = data?.content?.map((location) => ({ id: location.id, name: location?.locationName }))
       setLocations(arr)
-    },
-    enabled: !!bookingId
+    }
+  })
+
+  // data for tour directions
+  const [tourDirections, setTourDirections] = useState([])
+  useTourQuery(['tour-directions'], `/tourPackages/tourDirections`, {
+    onSuccess: (data) => {
+      const arr = data?.map((location) => ({ id: location.name, name: location?.value }))
+      setTourDirections(arr)
+    }
+  })
+
+  // data for travel modes
+  const [travelModes, setTravelModes] = useState([])
+  useTourQuery(['travel-modes'], `/tourPackages/travelModes`, {
+    onSuccess: (data) => {
+      const arr = data?.map((location) => ({ id: location.name, name: location?.value }))
+      setTravelModes(arr)
+    }
+  })
+
+  // data for travel modes
+  const [packageModes, setPackageModes] = useState([])
+  useTourQuery(['package-modes'], `/tourPackages/packageModes`, {
+    onSuccess: (data) => {
+      const arr = data?.map((location) => ({ id: location.name, name: location?.value }))
+      setPackageModes(arr)
+    }
   })
 
   // custom styles for react-select component
@@ -198,7 +233,7 @@ const PackageBooking = () => {
                       <Controller
                         control={control}
                         name="bookingId"
-                        render={({ field: { onChange, name, onBlur, ref, value } }) => (
+                        render={({ field: { onChange, onBlur, ref, value } }) => (
                           <Select
                             inputId="bookingId"
                             value={bookingDropdown.find((c) => c.value === value)}
@@ -208,7 +243,6 @@ const PackageBooking = () => {
                               setTourBookingSearchTerm(val)
                             }}
                             onChange={(val) => onChange(val.value)}
-                            name={name}
                             onBlur={onBlur}
                             styles={reactSelectStyles}
                             components={{
@@ -281,6 +315,7 @@ const PackageBooking = () => {
                       <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-6">
+                      {/* TODO - use error from render function prop -> fieldState: {error} */}
                       <Controller
                         control={control}
                         name="tourCode"
@@ -304,6 +339,7 @@ const PackageBooking = () => {
                     </div>
                   </div>
 
+                  {/* TODO - use react-select and also enable custom options */}
                   <AppSelect
                     items={locations}
                     name="tourLocation"
@@ -314,11 +350,29 @@ const PackageBooking = () => {
                     errors={errors}
                   />
 
-                  <AppSelect
+                  <AppSelectControlled
                     items={travelModes}
                     name="travelMode"
                     label="Travel Mode"
                     placeholder="Select travel mode"
+                    isRequired
+                    control={control}
+                  />
+
+                  <AppInput name="packageFor" label="Package For" placeholder="Enter package for" isRequired register={register} errors={errors} />
+                  {/* Make number of days auto count for number of nights */}
+                  <AppInput
+                    name="noOfNights"
+                    label="No. of Nights"
+                    placeholder="Enter the number of nights"
+                    isRequired
+                    register={register}
+                    errors={errors}
+                  />
+                  <AppInput
+                    name="activityDuration"
+                    label="Activity Duration"
+                    placeholder="Enter the activity duration"
                     isRequired
                     register={register}
                     errors={errors}
@@ -329,29 +383,67 @@ const PackageBooking = () => {
                 </div>
                 <div className="col-lg-6">
                   <AppInput name="tourName" label="Tour Name" placeholder="Enter tour name" isRequired register={register} errors={errors} />
-                  <AppSelect
+
+                  <AppSelectControlled
                     items={tourDirections}
                     name="tourDirection"
                     label="Tour Direction"
                     placeholder="Select tour direction"
                     isRequired
-                    register={register}
-                    errors={errors}
+                    control={control}
                   />
-                  <AppSelect
+
+                  <AppSelectControlled
                     items={packageModes}
                     name="packageMode"
                     label="Package Mode"
                     placeholder="Select package mode"
+                    isRequired
+                    control={control}
+                  />
+
+                  <AppSwitch name="isHajjUmrah" label="Is Hajj/Umrah" register={register} />
+                  <AppInput
+                    name="noOfDays"
+                    label="No. of Days"
+                    placeholder="Enter the number of days"
+                    isRequired
+                    register={register}
+                    errors={errors}
+                  />
+
+                  <AppDateInput
+                    name="journeyDate"
+                    label="Journey Date"
+                    placeholder="Enter journey date"
+                    min={dateFormatter(new Date())}
                     isRequired
                     register={register}
                     errors={errors}
                   />
                 </div>
                 <div className="col-xl-12">
-                  {/* TODO - add travelers information adding functionality */}
-                  {/* TODO - Implement the functionality of "Add Another
-                  Customer" in the "Customer Information" card. */}
+                  <AppTextarea
+                    name="tourDescription"
+                    label="Tour Description"
+                    placeholder="Enter tour description"
+                    rows={5}
+                    isRequired
+                    twoColumns
+                    control={control}
+                  />
+
+                  <AppInput
+                    name="paymentInstruction"
+                    label="Payment Instruction"
+                    placeholder="Enter payment instruction"
+                    twoColumns
+                    register={register}
+                    errors={errors}
+                  />
+
+                  <AppInput name="remarks" label="Remarks" placeholder="Enter remarks" twoColumns register={register} errors={errors} />
+
                   <div className="form-group mb-3 row">
                     <label className="col-lg-2 col-form-label" htmlFor="noOfTravelers">
                       Number of Travelers
@@ -606,15 +698,15 @@ const PackageBooking = () => {
 
                     <TourSmallInput name="packageCostPrice" label="Package Cost Price :" register={register} errors={errors} />
 
-                    <TourSmallTextDisplay label="Default Markup% :" value={2} appendix="%" />
+                    <TourSmallTextDisplay label="Default Markup% :" value={getValues('defaultMarkup')} appendix="%" />
 
                     <TourSmallTextDisplay label="Package Price (Default Markup) :" value={12240} currency="BDT" />
 
                     <TourSmallInput name="currentMarkup" label="Current Markup :" register={register} errors={errors} />
 
                     <TourSmallInput name="totalPackageSalesPrice" label="Total Package Sales Price :" register={register} errors={errors} />
-
-                    <TourSmallInput name="discountInPercentage" label="Discount In Percentage :" register={register} errors={errors} />
+                    {/* TODO - put the radio buttons as shown in figma */}
+                    <TourSmallInput name="discount" label="Discount :" register={register} errors={errors} />
 
                     <TourSmallTextDisplay label="Total Package Sales Price after discount :" value={12000} currency="BDT" />
                   </div>
@@ -622,9 +714,9 @@ const PackageBooking = () => {
                   <hr className="w-100" />
 
                   <div className="col-12">
-                    <TourSmallTextDisplay label="Total Paid :" value={35000} currency="BDT" />
+                    <TourSmallTextDisplay label="Total Paid :" value={getValues('totalPaid')} currency="BDT" />
 
-                    <TourSmallTextDisplay label="Total Due :" value={65000} currency="BDT" />
+                    <TourSmallTextDisplay label="Total Due :" value={getValues('totalDue')} currency="BDT" />
                   </div>
                 </div>
               </div>

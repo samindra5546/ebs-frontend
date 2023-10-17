@@ -24,7 +24,6 @@ function getPackageBookingFormSchema() {
   )
 
   return yup.object().shape({
-    defaultMarkup: yup.number().required(), // Default Markup %
     discountPercentage: yup.number().required(), // Discount in Percentage
     inquiryLocation: yup.string().required(),
     locationId: yup.number().required(), // Tour Location
@@ -41,8 +40,8 @@ function getPackageBookingFormSchema() {
      */
 
     // search info
-    inquiryId: yup.string().notRequired(),
-    bookingId: yup.string().notRequired(),
+    inquiryId: yup.number().notRequired(),
+    bookingId: yup.number().notRequired(),
 
     // booking customer info
     invoiceAddress: yup.string().required(), // Invoice Address
@@ -55,14 +54,14 @@ function getPackageBookingFormSchema() {
     tourCode: yup.string().required(),
     tourName: yup.string().required(),
     tourLocation: yup.number().required(),
-    tourDirection: yup.string().required(),
-    travelMode: yup.string().required(),
-    packageMode: yup.string().required(),
+    tourDirection: yup.string().oneOf(['IN_BOUND', 'OUT_BOUND']).notOneOf([0]).required(),
+    travelMode: yup.string().oneOf(['WITH_FLIGHT', 'WITHOUT_FLIGHT']).notOneOf([0]).required(),
+    packageMode: yup.string().oneOf(['NIGHT_STAY', 'ACTIVITY_BASED']).notOneOf([0]).required(),
     packageFor: yup.string().required(),
-    noOfNights: yup.number().required(),
-    noOfDays: yup.number().required(),
-    activityDuration: yup.number().required(),
-    journeyDate: yup.date().required(),
+    noOfNights: yup.number().typeError('Number of nights is required').required('Number of nights is required'),
+    noOfDays: yup.number().typeError('Number of days is required').required('Number of days is required'),
+    activityDuration: yup.number().typeError('Activity duration is required').required('Activity duration is required'),
+    journeyDate: yup.date().typeError('Journey date is required').required('Journey date is required'),
     isHajjUmrah: yup.boolean().notRequired(),
     tourDescription: yup.string().required(),
     paymentInstruction: yup.string().notRequired(),
@@ -81,8 +80,12 @@ function getPackageBookingFormSchema() {
     // payment details
     packageCostPrice: yup.number().typeError('Package cost price is required').required('Package cost price is required'),
     currentMarkup: yup.number().typeError('Current markup is required').required('Current markup is required'), // Current Markup
+    defaultMarkup: yup.number().typeError('Default markup is required').required('Default markup is required'), // Current Markup
     totalPackageSalesPrice: yup.number().typeError('Total package sales price is required').required('Total package sales price is required'), // Package Cost Price - packageNetPrice * number of tourists
-    discountInPercentage: yup.number().typeError('Discount is required').required('Discount is required'),
+    discount: yup.number().typeError('Discount is required').required('Discount is required'),
+
+    // payment section
+    totalDue: yup.number().required(), // display text - Show the "Total Package Sales Price after discount" here until accounting module is integrated
 
     /**
      * My Form Fields End
@@ -90,8 +93,7 @@ function getPackageBookingFormSchema() {
 
     tourPackageId: yup.number().required(), // Package Type
     tourInquiryId: yup.number().required(), // Request ID
-    totalPaid: yup.number().required(), // display text - Show the "Total Package Sales Price after discount" here until accounting module is integrated
-    totalDue: yup.number().required() // display text - Show the "Total Package Sales Price after discount" here until accounting module is integrated
+    totalPaid: yup.number().required() // display text - Show the "Total Package Sales Price after discount" here until accounting module is integrated
   })
 }
 
@@ -121,8 +123,49 @@ export function getChildrenArray(formControl) {
   })
 }
 
-export function setPackageBookingForm(data, setValue, setFocus) {
-  // set values
+export function setPackageBookingForm(data, setValue, getValues, setFocus) {
+  // search info
+  // if not already set
+  const inquiryFieldValueExists = !!getValues('inquiryId')
+  const bookingFieldValueExists = !!getValues('bookingId')
+  !inquiryFieldValueExists && setValue('inquiryId', data?.tourInquiryId)
+  // TODO - tourInquiryId as a key, is confirmed in the response, but tourBookingId is not confirmed yet
+  !bookingFieldValueExists && setValue('bookingId', data?.tourBookingId)
+
+  // booking customer info
+  setValue('bookingName', data?.name)
+  setValue('bookingEmail', data?.email)
+  setValue('invoiceAddress', data?.address)
+  // TODO - have to bring bookingDate in the api response and set it
+  setValue('mobileNumber', data?.mobileNumber)
+
+  // booking information
+  // TODO - tourCode
+  // TODO - tourLocation
+  setValue('travelMode', data?.travelMode)
+  setValue('noOfNights', data?.noOfNights)
+  setValue('activityDuration', data?.activityDuration)
+
+  setValue('tourName', data?.packageName)
+  setValue('tourDirection', data?.tourDirection)
+  setValue('packageMode', data?.packageMode)
+  setValue('isHajjUmrah', data?.isHajjUmrahPackage)
+  setValue('noOfDays', data?.noOfDays)
+  setValue('journeyDate', data?.journeyDate)
+
+  setValue('tourDescription', data?.tourDescription)
+  setValue('paymentInstruction', data?.paymentInstruction)
+
+  // booking policy
+  // TODO - have to fetch refund policy and set data
+  setValue('otherPolicy', data?.otherPolicy)
+
+  // payment section
+  setValue('totalPaid', data?.totalPaid)
+  setValue('totalDue', data?.totalDue)
+  setValue('currentMarkup', data?.currentMarkup)
+  setValue('defaultMarkup', data?.defaultMarkup)
+  setValue('discount', data?.discountPercentage)
 }
 
 /* name: yup
