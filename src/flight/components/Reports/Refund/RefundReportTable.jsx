@@ -19,8 +19,8 @@ const RefundReportTable = ({ allRefundReportData, allRefundReportLoading }) => {
             <td colSpan={2}></td>
             <td className="frozen-column"></td>
             <td colSpan={4}></td>
-            <td colSpan={2}>Booking Date &amp; Date</td>
-            <td colSpan={2}>Issue Date &amp; Date</td>
+            <td colSpan={2}>Booking Date &amp; Time</td>
+            <td colSpan={2}>Issue Date &amp; Time</td>
             <td colSpan={3}>Route</td>
             <td colSpan={2}>All Departures</td>
             <td colSpan={2}>All Arrivals</td>
