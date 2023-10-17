@@ -13,7 +13,7 @@ const InquirySetup = () => {
 	const [showInquiryList, setShowInquiryList] = useState(true)
 	const [selectedInquiryId, setSelectedInquiryId] = useState(null)
 	const [inquirySetupId, setInquirySetupId] = useState(false)
-	const [responseStatusbyId, setResponseStatusbyId] = useState(2)
+	const [responseStatusbyId, setResponseStatusbyId] = useState(true)
 	const inputFormRef = useRef(null)
 
 	//
@@ -54,6 +54,8 @@ const InquirySetup = () => {
 			enabled: !!selectedInquiryId,
 			onSuccess: (data) => {
 				setValue('responseDate', data?.responseDate)
+				setValue('inquiryStatus', data?.inquiryStatus)
+				setResponseStatusbyId(data?.inquiryStatus === 5)
 			}
 		}
 	)
@@ -90,6 +92,8 @@ const InquirySetup = () => {
 	}
 
 	const nowDateTime = moment(new Date().toLocaleString([], { timeZone: 'Asia/Dhaka' })).format('YYYY-MM-DDTHH:mm')
+
+	console.log({ inquiryResponseByIdData })
 
 	return (
 		<>
@@ -230,9 +234,9 @@ const InquirySetup = () => {
 																	</label>
 																	<div className="col-lg-8">
 																		<input
-																			onChange={(e) => {
-																				console.log(e)
-																			}}
+																			// onChange={(e) => {
+																			// 	console.log(e)
+																			// }}
 																			type="text"
 																			className="form-control border-light"
 																			placeholder="Enter Response"
@@ -275,33 +279,24 @@ const InquirySetup = () => {
 																	<label className="col-lg-4 col-form-label" htmlFor="isActive">
 																		Status
 																	</label>
-																	<div className="col-lg-8">
+																	<div onChange={() => setResponseStatusbyId((state) => !state)} className="col-lg-8">
 																		<p className="d-inline-block mb-0">
 																			<input
-																				defaultChecked
 																				type="radio"
-																				name="val-inquiryType"
+																				checked={!responseStatusbyId}
 																				value={2}
-																				className="align-middle"
-																				{...register('inquiryStatus')}
-																				// onSelect={() => {
-																				// 	// setResponseStatusbyId(2)
-																				// 	setValue('inquiryStatus', 5)
-																				// }}
+																				className=" align-middle"
+																				{...register('inquiryStatus', { valueAsNumber: true })}
 																			/>
 																			<span className="px-2">Reminder</span>
 																		</p>
 																		<p className="d-inline-block mb-0">
 																			<input
+																				checked={responseStatusbyId}
 																				type="radio"
-																				name="val-inquiryType"
 																				value={5}
 																				className="align-middle"
-																				{...register('inquiryStatus')}
-																				// onSelect={() => {
-																				// 	// setResponseStatusbyId(5)
-																				// 	setValue('inquiryStatus', 5)
-																				// }}
+																				{...register('inquiryStatus', { valueAsNumber: true })}
 																			/>
 																			<span className="px-2">Close Inquiry</span>
 																		</p>

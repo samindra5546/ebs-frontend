@@ -4,8 +4,6 @@ import TablePagination from '../../../admin/Components/Common/TableComponents/Ta
 import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
 import Swal from 'sweetalert2'
 import { useMutation } from '@tanstack/react-query'
-import { deleteConfirmation } from '../../../helper/deleteConfirmation'
-import tourAxiosInstance from '../../tour-api/tourAxiosInstance'
 import { handleOnErrorValidationMessage } from '../../../helper/validationMessageHandler'
 import TableLoaderSkeleton from '../../../admin/Components/SharedLayouts/TableLoaderSkeleton'
 import formatDate from '../common/dateFormatter'
@@ -14,43 +12,14 @@ const InquiryHistoryList = ({
 	data,
 	dataLoading,
 	//   updateHandler,
-	  page,
+	page,
 	//   setSize,
 	//   setPage,
-	  size,
+	size
 	//   refetch,
 	//   reset,
 }) => {
 	const [locationId, setLocationId] = useState('')
-
-	// // location Delete mutation
-	//   const { mutate: locDeleteMutate, isLoading: locDeleteLoading } = useMutation(
-	//     () =>
-	//       tourAxiosInstance.delete(
-	//         `http://localhost:8089/api/v1/locations/${locationId}`,
-	//       ),
-	//     {
-	//       // enabled: !!childPolicyId,
-	//       onSuccess: () => {
-	//         Swal.fire("Deleted!", "Location Deleted Successfully", "success");
-	//         refetch();
-	//         reset();
-	//         setLocationId("");
-	//       },
-	//     },
-	//   );
-
-	//   const deleteHandler = (item) => {
-	//     const locationId = item?.id;
-	//     if (locationId) {
-	//       deleteConfirmation().then((result) => {
-	//         if (result.isConfirmed) {
-	//           setLocationId(locationId);
-	//           locDeleteMutate();
-	//         }
-	//       });
-	//     }
-	//   };
 
 	const historyData = data?.content
 
@@ -98,7 +67,7 @@ const InquiryHistoryList = ({
 											<td>{formatDate(item?.nextReminderDate)}</td>
 
 											<td>
-												{item?.inquiryStatus===5 ? (
+												{item?.inquiryStatus === 5 ? (
 													<div className="d-flex align-items-center">
 														<i className="fa  me-1"></i> Closing
 													</div>
