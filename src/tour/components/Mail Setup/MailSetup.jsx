@@ -19,7 +19,7 @@ const MailSetup = () => {
 	const [mailFormatVal, setMailFormatVal] = useState('')
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination()
 	const [emailTemplateUpdate, setEmailTemplateUpdate] = useState('')
-	const [alignmentsetup, setAlignmentsetup] = useState(0)
+	const[showForm,setShowForm]=useState(true);
 
 	//getting email template data
 	const {
@@ -72,12 +72,12 @@ const MailSetup = () => {
 	const { mutate: addEmailTemplateMutation, isLoading: addEmailTemplateLoading } = useMutation(
 		(payload) => mutationToaster(globalAxiosInstance.post('/api/EmailTemplate/Add', payload)),
 		{
-			onSuccess: () => {
-				refetch()
-				setEditorData('')
-				reset()
-			}
+		onSuccess: () => {
+			refetch()
+			setEditorData('')
+			reset()
 		}
+	}
 	)
 
 	// Update Mutation
@@ -134,7 +134,7 @@ const MailSetup = () => {
 
 	const handleCopy = async (text) => {
 		try {
-			console.log(alignmentsetup)
+
 			const textToCopy = text
 			await navigator.clipboard.writeText(textToCopy)
 			setMailFormatVal(textToCopy)
