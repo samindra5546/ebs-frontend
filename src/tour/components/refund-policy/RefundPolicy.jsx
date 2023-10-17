@@ -34,7 +34,7 @@ export const RefundPolicy = () => {
 		isLoading: allRefundPoliciesLoading,
 		refetch: refetch
 	} = useTourQuery(
-		[`refund-policy`, page, size],
+		['refund-policy', page, size],
 		`/refundPolicies?page=${page}&size=${size}&search=${searchParam}`,
 
 		{
@@ -45,7 +45,7 @@ export const RefundPolicy = () => {
 	)
 
 	//refund policy create schema
-	const refundPolicy_scheme = yup
+	const refundPolicy_schema = yup
 		.object({
 			name: yup.string().trim().required('Policy Name is required'),
 			description: yup.string().trim(),
@@ -132,7 +132,7 @@ export const RefundPolicy = () => {
 		formState: { errors }
 	} = useForm({
 		mode: 'all',
-		resolver: yupResolver(refundPolicy_scheme),
+		resolver: yupResolver(refundPolicy_schema),
 		defaultValues: initialFormData
 	})
 
@@ -216,7 +216,7 @@ export const RefundPolicy = () => {
 								<div className="form-validation">
 									<form className="form-valide" action="#" method="post" onSubmit={handleSubmit(onSubmit)}>
 										<div className="row">
-											<div className="col-xl-8">
+											<div className="col-xl-12">
 												<div className="form-group mb-3 row">
 													<label className="col-lg-4 col-form-label" htmlFor="val-policy-name">
 														Refund Policy Name

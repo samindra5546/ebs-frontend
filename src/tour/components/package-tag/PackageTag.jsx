@@ -14,7 +14,7 @@ import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryC
 export const PackageTag = () => {
   const [packageTagId, setPackageTagId] = useState('');
   const [isActive, setIsActive] = useState(true);
-  const [showTagList, setShowTagList] = useState(false);
+  const [showTagList, setShowTagList] = useState(true);
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination();
