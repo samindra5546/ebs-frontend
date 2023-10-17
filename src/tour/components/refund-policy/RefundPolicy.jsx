@@ -216,7 +216,7 @@ export const RefundPolicy = () => {
 								<div className="form-validation">
 									<form className="form-valide" action="#" method="post" onSubmit={handleSubmit(onSubmit)}>
 										<div className="row">
-											<div className="col-xl-8">
+											<div className="col-xl-12">
 												<div className="form-group mb-3 row">
 													<label className="col-lg-4 col-form-label" htmlFor="val-policy-name">
 														Refund Policy Name
