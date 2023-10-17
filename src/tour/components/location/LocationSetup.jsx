@@ -68,12 +68,9 @@ export const LocationSetup = () => {
 		{
 			onSuccess: ({ data = {} }) => {
 				rollbackPageByRecords(data?.totalElements)
-
-			
 			}
 		}
 	)
-
 
 	//location create schema
 	const locationSetupScheme = yup
@@ -448,16 +445,20 @@ export const LocationSetup = () => {
 								</button>
 							)}
 							{locationSetupId && (
-								<button type="button" className="btn btn-info">
+								<button
+									type="button"
+									className="btn btn-info"
+									onClick={() => {
+										reset()
+									}}>
 									Reset
 								</button>
 							)}
 							<button
 								type="button"
-								// onClick={() => {
-								//   reset();
-								//   setRefundPolicyId("");
-								// }}
+								onClick={() => {
+									locationSetupId ? setShowLocationList(true) : reset()
+								}}
 								className="btn btn-danger">
 								{locationSetupId ? 'Cancel' : 'Reset'}
 							</button>

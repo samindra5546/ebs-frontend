@@ -51,7 +51,10 @@ const InquirySetup = () => {
 		`/tourInquiryResponses/tourInquiry?id=${selectedInquiryId}`,
 
 		{
-			enabled: !!selectedInquiryId
+			enabled: !!selectedInquiryId,
+			onSuccess: (data) => {
+				setValue('responseDate', data?.responseDate)
+			}
 		}
 	)
 
@@ -76,8 +79,6 @@ const InquirySetup = () => {
 		},
 		onError: (v) => console.log(v)
 	})
-
-	console.log({ inquiryResponseByIdData })
 
 	const onSubmit = (data) => {
 		console.log({ data })
@@ -311,9 +312,6 @@ const InquirySetup = () => {
 													</div>
 													<div className="d-flex justify-content-end">
 														<button
-															onClick={() => {
-																setValue('responseDate', inquiryResponseByIdData?.responseDate)
-															}}
 															type="submit"
 															style={{
 																backgroundColor: '#362465',
