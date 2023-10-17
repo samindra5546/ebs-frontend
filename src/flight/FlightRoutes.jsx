@@ -5,6 +5,13 @@ import B2CService from "./pages/Features/B2CService";
 Always convert imports to lazy imports
 **/
 //#region Components Lazy Imports
+
+// ---- Admin Panel
+// -- Admin
+const Organization = lazy(() =>
+  import("./pages/AdminPanel/Admin/Organization"),
+);
+
 const PaymentMethodBankInformation = lazy(() =>
   import(
     "./components/Payment/PaymentMethodBankInformation/PaymentMethodBankInformation"
@@ -167,9 +174,6 @@ const Modules = lazy(() => import("./components/Security/Modules"));
 const Services = lazy(() => import("./components/Security/Services"));
 
 // configuration module
-const Organization = lazy(() =>
-  import("./components/Configuration/Organization/Organization"),
-);
 const Company = lazy(() =>
   import("./components/Configuration/Company/Company"),
 );
