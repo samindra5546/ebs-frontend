@@ -8,6 +8,7 @@ import CommonTable from '../../components/common/CommonTable'
 import useExcelDownload from '../../hooks/use-download-excel'
 import useGET from '../../hooks/use-get.hook'
 import formatDate from '../../utils/formatDate'
+import { formatDatewithTime } from '../../../utilities/dateFormatter'
 
 const searchFields = [
   {
@@ -59,11 +60,11 @@ const CurrencyRate = () => {
       label: 'Date',
       className: 'w-25',
       key: 'rateForDate',
-      // render: (value) => {
-      //   if (value) {
-      //     return formatDate(value)
-      //   }
-      // },
+      render: (value) => {
+        if (value) {
+          return formatDatewithTime(value);
+        }
+      },
     },
     { label: 'Buy Rate', className: 'w-25', key: 'rateAtBuy' },
     { label: 'Sale Rate', className: 'w-25', key: 'rateAtSale' },

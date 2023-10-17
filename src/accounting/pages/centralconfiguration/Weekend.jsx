@@ -58,7 +58,7 @@ const Weekend = () => {
 
   // Get fetch dropdownyear
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.fiscaldropdownyear
+    API.fiscaldropdownyear + "?isActive=true"
   )
 
   localStorage.setItem('bgcolor', 'red')
