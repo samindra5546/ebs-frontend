@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { Controller } from "react-hook-form";
 
 //import component
@@ -495,7 +495,7 @@ export const AutoComplete = ({
 }) => {
   const elementRef = useRef(null);
   const [onFocus, setOnFocus] = useState(false);
-  // const inputRef = useRef('')
+  const inputRef = useRef("");
   const handleClickOutside = () => {
     setOnFocus(false);
   };
@@ -507,17 +507,27 @@ export const AutoComplete = ({
       control={control}
       render={({ field: { value, onChange, ...rest } }) => {
         const { data, isLoading } = useGET(
-          asyncOptionsUrl + value,
+          asyncOptionsUrl + inputRef?.current?.value,
           null,
-          options ? false : Boolean(value),
+          options ? false : Boolean(inputRef?.current?.value),
         );
         const optionList = options
           ? options?.filter((option) =>
               option[dataLabel]
+                ?.toString()
                 ?.toLowerCase()
-                .includes(value?.toLowerCase() ?? ""),
+                .includes(
+                  inputRef?.current?.value?.toString()?.toLowerCase() ?? "",
+                ),
             )
-          : data?.data ?? [];
+          : data?.data?.filter((option) =>
+              option[dataLabel]
+                ?.toString()
+                ?.toLowerCase()
+                .includes(
+                  inputRef?.current?.value?.toString()?.toLowerCase() ?? "",
+                ),
+            );
         // transform option data
         const _options = optionList?.map((option) => ({
           label: option[dataLabel] ?? "",
@@ -525,11 +535,12 @@ export const AutoComplete = ({
         }));
 
         // onClick account info set to func getSelectedValue
-        useMemo(() => {
-          if (data?.data && data?.data?.length === 1 && value) {
-            getSelectedValue && getSelectedValue(data?.data[0]);
-          }
-        }, [value, data?.data?.length]);
+        // useMemo(() => {
+        //   if (data?.data && data?.data?.length === 1 && value) {
+        //     getSelectedValue && getSelectedValue(data?.data[0]);
+        //   }
+        // }, [value, data?.data?.length]);
+
         const handleOnChange = (selected) => {
           onChange(selected?.value); // Update the form field value with the selected option
 
@@ -554,6 +565,7 @@ export const AutoComplete = ({
         const _handleInputChange = (e) => {
           const selectedValue = e.target.value;
           onChange(selectedValue);
+
           if (inputDisable && selectedValue) {
             // Check if the selected value is in the available options
             if (
@@ -573,10 +585,11 @@ export const AutoComplete = ({
             );
           }
         };
+        console.log(inputRef?.current?.value, value, optionList, _options);
         return (
           <div style={{ position: "relative", width: "100%" }} ref={elementRef}>
             <Form.Control
-              // ref={inputRef}
+              ref={inputRef}
               autoComplete="off"
               as="input"
               type="text"

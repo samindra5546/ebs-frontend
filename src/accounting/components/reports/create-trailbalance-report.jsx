@@ -8,7 +8,7 @@ import TrailBalanceReportSchema from "../centralconfiguration/validation/trailba
 import CommonInputFields from "../common/CommonInputFields";
 const CreateTrailbalanceReport = ({ fields }) => {
   const { userData } = useUserContext();
-  console.log("userData", userData);
+
   const {
     register,
     handleSubmit,

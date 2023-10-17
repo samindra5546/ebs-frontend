@@ -1,167 +1,167 @@
-import { Fragment, useState } from 'react';
-import Tab from 'react-bootstrap/Tab';
-import Tabs from 'react-bootstrap/Tabs';
-import { MdModeEditOutline } from 'react-icons/md';
+import { Fragment, useState } from "react";
+import Tab from "react-bootstrap/Tab";
+import Tabs from "react-bootstrap/Tabs";
+import { MdModeEditOutline } from "react-icons/md";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 
 import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
 
-import { API } from '../../api/endpoints';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonTable from '../../components/common/CommonTable';
-import CreateVoucherEntry from '../../components/voucher/voucherEntry/CreateVoucherEntry';
-import useExcelDownload from '../../hooks/use-download-excel';
-import useGET from '../../hooks/use-get.hook';
-import formatDate from '../../utils/formatDate';
+import { API } from "../../api/endpoints";
+import CommonCardHeader from "../../components/common/CommonCardHeader";
+import CommonFilterFields from "../../components/common/CommonFilterFields";
+import CommonTable from "../../components/common/CommonTable";
+import CreateVoucherEntry from "../../components/voucher/voucherEntry/CreateVoucherEntry";
+import useExcelDownload from "../../hooks/use-download-excel";
+import useGET from "../../hooks/use-get.hook";
+import formatDate from "../../utils/formatDate";
 
 const searchFields = [
   {
-    label: 'Transaction Number',
-    name: 'TransNo',
-    type: 'text',
-    placeholder: 'Enter Transaction Number',
+    label: "Transaction Number",
+    name: "TransNo",
+    type: "text",
+    placeholder: "Enter Transaction Number",
   },
   {
-    label: 'Transaction Date',
-    name: 'TransDate',
-    type: 'date',
-    placeholder: 'Enter Transaction Date',
+    label: "Transaction Date",
+    name: "TransDate",
+    type: "date",
+    placeholder: "Enter Transaction Date",
   },
   {
-    label: 'Clearing  Date',
-    name: 'ClearingDate',
-    type: 'date',
-    placeholder: 'Enter Clearing Date',
+    label: "Clearing  Date",
+    name: "ClearingDate",
+    type: "date",
+    placeholder: "Enter Clearing Date",
   },
   {
-    label: 'General Particular',
-    name: 'GenParticular',
-    type: 'text',
-    placeholder: 'Enter GenParticular ',
+    label: "General Particular",
+    name: "GenParticular",
+    type: "text",
+    placeholder: "Enter GenParticular ",
   },
-]
+];
 
 const headings = [
-  { label: 'TXN No', className: 'w-25', key: 'transNo' },
+  { label: "TXN No", className: "w-25", key: "transNo" },
   {
-    label: 'TXN Date',
-    className: 'w-25',
-    key: 'transDate',
+    label: "TXN Date",
+    className: "w-25",
+    key: "transDate",
     render: (value) => formatDate(value),
   },
   {
-    label: 'Clearing Date',
-    className: 'w-25',
-    key: 'clearingDate',
+    label: "Clearing Date",
+    className: "w-25",
+    key: "clearingDate",
     render: (value) => formatDate(value),
   },
-  { label: 'General Particular', className: 'w-25', key: 'genParticular' },
-]
+  { label: "General Particular", className: "w-25", key: "genParticular" },
+];
 
 const reviewHeadings = [
-  { label: 'TXN No', className: 'w-25', key: 'transNo' },
+  { label: "TXN No", className: "w-25", key: "transNo" },
   {
-    label: 'TXN Date',
-    className: 'w-25',
-    key: 'transDate',
+    label: "TXN Date",
+    className: "w-25",
+    key: "transDate",
     render: (value) => formatDate(value),
   },
   {
-    label: 'Clearing Date',
-    className: 'w-25',
-    key: 'clearingDate',
+    label: "Clearing Date",
+    className: "w-25",
+    key: "clearingDate",
     render: (value) => formatDate(value),
   },
-  { label: 'General Particular', className: 'w-25', key: 'genParticular' },
-  { label: 'Review Comment', className: 'w-25', key: 'reviewComment' },
-]
+  { label: "General Particular", className: "w-25", key: "genParticular" },
+  { label: "Review Comment", className: "w-25", key: "reviewComment" },
+];
 
 function VoucherEntry() {
-  const [key, setKey] = useState('unpostedTab')
+  const [key, setKey] = useState("unpostedTab");
 
-  const [searchValues, setSearchValues] = useState({})
-  const [searchlayout, setSearchLayout] = useState(false)
-  const [addbtn, setAddBtn] = useState(false)
-  const [editData, setEditData] = useState({})
-  const [page, setPage] = useState(1)
-  const [size, setSize] = useState(20)
+  const [searchValues, setSearchValues] = useState({});
+  const [searchlayout, setSearchLayout] = useState(false);
+  const [addbtn, setAddBtn] = useState(true);
+  const [editData, setEditData] = useState({});
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
 
   const handleAddBtn = () => {
-    setAddBtn(true)
-  }
+    setAddBtn(true);
+  };
 
   const { data, isLoading, isError, error, refetch } = useGET(
-    (key === 'unpostedTab'
+    (key === "unpostedTab"
       ? API.GetAllTransaction
-      : key === 'postedTab'
+      : key === "postedTab"
       ? API.GetPostedList
       : API.GetAllReviewTransaction) +
       `PageNumber=${page}&PageSize=${size}&IsBranchWise=true&IsUserWise=true`,
-    searchValues
-  )
+    searchValues,
+  );
 
-  const alltransaction = API.AllTransactionExport
-  const allreview = API.AllReviewExport
-  const postedexport = API.PostedVoucherExport
+  const alltransaction = API.AllTransactionExport;
+  const allreview = API.AllReviewExport;
+  const postedexport = API.PostedVoucherExport;
 
-  const { downloadExcel, isLoading: excelLoading } = useExcelDownload()
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
   const handleExport = () => {
     const apiEndpoint =
-      key === 'unpostedTab'
+      key === "unpostedTab"
         ? alltransaction
-        : key === 'postedTab'
+        : key === "postedTab"
         ? postedexport
-        : allreview
+        : allreview;
     const fileName =
-      key === 'unpostedTab'
-        ? 'UnpostedData'
-        : key === 'postedTab'
-        ? 'PostedData'
-        : 'ReviewedData'
+      key === "unpostedTab"
+        ? "UnpostedData"
+        : key === "postedTab"
+        ? "PostedData"
+        : "ReviewedData";
     const searchValue = {
       ...searchValues,
       IsBranchWise: true,
       IsUserWise: true,
-    }
-    downloadExcel(apiEndpoint, searchValue, fileName)
-  }
+    };
+    downloadExcel(apiEndpoint, searchValue, fileName);
+  };
 
   const handleCloseBtn = () => {
-    setAddBtn(false)
-    setEditData({})
-  }
+    setAddBtn(false);
+    setEditData({});
+  };
 
   const handleCloseForm = () => {
-    console.log('CLOSE ')
-    setAddBtn(false)
-    setEditData(null)
-  }
+    console.log("CLOSE ");
+    setAddBtn(false);
+    setEditData(null);
+  };
 
   const fetchEditData = async (id) => {
-    const path = `${API.GetPrePostingTransactionById}/${id}`
+    const path = `${API.GetPrePostingTransactionById}/${id}`;
     try {
-      const response = await accountingAxiosInstance.get(path)
-      setEditData(response?.data?.data)
+      const response = await accountingAxiosInstance.get(path);
+      setEditData(response?.data?.data);
     } catch (error) {
-      throw new Error('Error fetching data from API')
+      throw new Error("Error fetching data from API");
     }
-  }
+  };
 
   const handleEdit = (item) => {
-    setAddBtn(true)
-    fetchEditData(item?.id)
-  }
+    setAddBtn(true);
+    fetchEditData(item?.id);
+  };
 
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
-      bgColor: 'btn-primary',
-      tooltip: 'Edit',
+      bgColor: "btn-primary",
+      tooltip: "Edit",
     },
-  ]
+  ];
 
   return (
     <Fragment>
@@ -174,7 +174,7 @@ function VoucherEntry() {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Voucher Entry List'}
+              title={"Voucher Entry List"}
               setSearchLayout={setSearchLayout}
               searchlayout={searchlayout}
               addbtn={addbtn}
@@ -204,7 +204,7 @@ function VoucherEntry() {
                   defaultActiveKey="unpostedTab"
                   id="uncontrolled-tab-example"
                   className="mb-3"
-                  style={{ fontWeight: 'bold', fontSize: '15px' }}
+                  style={{ fontWeight: "bold", fontSize: "15px" }}
                   onSelect={(k) => setKey(k)}
                 >
                   <Tab eventKey="unpostedTab" title="Unposted List">
@@ -253,7 +253,7 @@ function VoucherEntry() {
         </div>
       </div>
     </Fragment>
-  )
+  );
 }
 
-export default VoucherEntry
+export default VoucherEntry;

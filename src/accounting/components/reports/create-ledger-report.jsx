@@ -31,7 +31,7 @@ const CreateLedgerReport = ({ fields }) => {
     resolver: yupResolver(LedgerReportSchema),
     defaultValues: {
       DateFilter: "vd",
-      GLType: "p",
+      GLType: "c",
       fromDate: new Date(),
       toDate: new Date(),
     },
