@@ -45,7 +45,7 @@ export const RefundPolicy = () => {
 	)
 
 	//refund policy create schema
-	const refundPolicy_scheme = yup
+	const refundPolicy_schema = yup
 		.object({
 			name: yup.string().trim().required('Policy Name is required'),
 			description: yup.string().trim(),
@@ -132,7 +132,7 @@ export const RefundPolicy = () => {
 		formState: { errors }
 	} = useForm({
 		mode: 'all',
-		resolver: yupResolver(refundPolicy_scheme),
+		resolver: yupResolver(refundPolicy_schema),
 		defaultValues: initialFormData
 	})
 

@@ -3,7 +3,7 @@ import { Controller } from 'react-hook-form'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 
 export const PolicyTypeTableRows = ({ index, disableDelete = true, control, remove, errors }) => {
-	const { data: policyTypes } = useTourQuery('policyTypes', '/refundPolicies/policyTypes')
+	const { data: policyTypes } = useTourQuery(['policyTypes'], '/refundPolicies/policyTypes')
 	return (
 		<tr key={index}>
 			<td>
