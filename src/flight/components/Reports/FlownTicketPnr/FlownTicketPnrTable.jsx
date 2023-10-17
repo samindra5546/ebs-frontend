@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Fragment } from "react";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import {
@@ -14,7 +14,7 @@ const FlownTicketPnrTable = ({
 }) => {
   const { page, size } = useUrlPagination();
   return (
-    <>
+    <Fragment>
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary text-center">
           <tr style={{ whiteSpace: "nowrap", fontWeight: "bold" }}>
@@ -119,7 +119,7 @@ const FlownTicketPnrTable = ({
         totalPages={allFlownTicketPnrData?.totalPages}
         totalRecords={allFlownTicketPnrData?.totalRecords}
       />
-    </>
+    </Fragment>
   );
 };
 
