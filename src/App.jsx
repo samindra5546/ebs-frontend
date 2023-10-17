@@ -27,11 +27,13 @@ import FlownTicketPnr from "./admin/Pages/Reports/FlownTicketPnr";
 import RefundReport from "./admin/Pages/Reports/RefundReport";
 import Package from "./tour/pages/package/Package";
 import ChildPolicy from "./tour/pages/ChildPolicy";
-import { LocationSetup } from "./tour/components/location";
+import GeneralPolicy from "../src/tour/components/general-policy/GeneralPolicy";
 import PackageCategory from "./tour/pages/PackageCategory";
 import PackageTagSetup from "./tour/pages/PackageTagSetup";
 import RefundPolicySetup from "./tour/pages/RefundPolicySetup";
 import PackageInquiry from "./tour/pages/PackageInquiry";
+import Location from "./tour/pages/Location";
+import InquiryResponse from "./tour/pages/InquiryResponse";
 import GenericInquirySetup from "./tour/pages/GenericInquiriesSetup";
 
 const PendingManualRefund = lazy(() =>
@@ -532,11 +534,15 @@ const MainApp = () => {
               element: <ChildPolicy />,
             },
 
+            {
+              path: "general-policy",
+              element: <GeneralPolicy />,
+            },
             // tour package imorts
 
             {
               path: "location",
-              element: <LocationSetup />,
+              element: <Location />,
             },
             {
               path: "package-tag",
@@ -550,6 +556,10 @@ const MainApp = () => {
             {
               path: "package-inquiry",
               element: <PackageInquiry />,
+            },
+            {
+              path: "inquiry-setup",
+              element: <InquiryResponse />,
             },
 
             // not found page

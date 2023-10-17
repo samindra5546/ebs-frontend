@@ -71,8 +71,8 @@ const TourImageDropzone = ({
 											alt=""
 											style={{
 												aspectRatio: aspectRatioInfo,
-												width: imageWidth ?? 555,
-												height: imageHeight ?? 200,
+												width: '100%',
+												height: '100%',
 												objectFit: 'contain'
 											}}
 										/>
