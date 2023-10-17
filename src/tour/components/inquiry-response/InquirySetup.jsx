@@ -16,7 +16,13 @@ const InquirySetup = () => {
 	const [responseStatusbyId, setResponseStatusbyId] = useState(true)
 	const inputFormRef = useRef(null)
 
-	//
+	//location create schema
+	const inquiryResponseSchema = yup
+		.object({
+			responseText: yup.string('Please enter a valid response text').trim().required('Response Text is required.')
+		})
+		.required()
+
 	// Location submit form
 	const {
 		register,
@@ -29,8 +35,8 @@ const InquirySetup = () => {
 		watch,
 		formState: { errors }
 	} = useForm({
-		mode: 'all'
-		// resolver: yupResolver(locationSetupScheme),
+		mode: 'all',
+		resolver: yupResolver(inquiryResponseSchema)
 		// defaultValues: initialFormData,
 	})
 
@@ -242,7 +248,7 @@ const InquirySetup = () => {
 																			placeholder="Enter Response"
 																			{...register('responseText')}
 																		/>
-																		{/* {errors && <p className="text-danger m-0"> {errors?.locationMapLink?.message}</p>} */}
+																		{errors && <p className="text-danger m-0">{errors?.responseText?.message}</p>}
 																	</div>
 																</div>
 															</div>
