@@ -21,13 +21,7 @@ const PaymentTable = ({
           <th>Payment method </th>
           <th>Payment bank </th>
           <th>Payment card </th>
-          {/* <th>Brand Type</th>
-          <th>Card Type</th> */}
-          <th
-            style={{
-              width: "5%",
-            }}
-          >
+          <th className="w-5">
             <div>
               <button
                 type="button"
