@@ -335,7 +335,7 @@ export const CustomDate = ({ name, control, placeholder, ...props }) => {
             onChange={(value) =>
               onChange(value ? formatDate(value) : undefined)
             }
-            dateFormat={"dd-MMM-yyyy"}
+            dateFormat={"dd MMM, yyyy"}
             placeholderText={placeholder}
             className="form-control input-datepicker cursor-pointer "
           />
