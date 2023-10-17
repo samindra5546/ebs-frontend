@@ -1,19 +1,12 @@
-import React from "react";
-import { Table } from "react-bootstrap";
-import { useFieldArray } from "react-hook-form";
-import { useQuery } from "@tanstack/react-query";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import PackageImageTableRows from "./PackageImageRow.component";
+import React from 'react';
+import { Table } from 'react-bootstrap';
+import { useFieldArray } from 'react-hook-form';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import PackageImageTableRows from './PackageImageRow.component';
 
-const TAUSHIK_BHAI_API = "http://192.168.168.144:8089/api/v1";
 
-function PackageImageTable({
-  control,
-  watch,
-  setValue,
-  packageContent = [],
-  index,
-}) {
+function PackageImageTable({ control, watch, setValue, packageContent = [], index }) {
   const { fields, append, remove } = useFieldArray({
     control,
     name: `image`,
@@ -26,8 +19,9 @@ function PackageImageTable({
     isLoading: allImagePositionsLoading,
     data: allImagePosition = [],
     refetch,
-  } = useQuery(
-    [`${TAUSHIK_BHAI_API}/locations/position/dropDown`],
+  } = useTourQuery(
+    [`image_position_dropdown`],
+    `/locations/position/dropDown`,
 
     {
       onSuccess: (data) => {
@@ -49,7 +43,7 @@ function PackageImageTable({
             <th>Status</th>
             <th
               style={{
-                width: "5%",
+                width: '5%',
               }}
             >
               <div>
