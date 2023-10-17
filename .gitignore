@@ -24,7 +24,7 @@ build
 *.sln
 *.sw?
 
-*.env
+
 *build.rar
 *build*.zip
 /.vs
