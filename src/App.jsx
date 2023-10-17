@@ -27,10 +27,12 @@ import FlownTicketPnr from './admin/Pages/Reports/FlownTicketPnr'
 import RefundReport from './admin/Pages/Reports/RefundReport'
 import Package from './tour/pages/package/Package'
 import ChildPolicy from './tour/pages/ChildPolicy'
-import { LocationSetup } from './tour/components/location'
+import GeneralPolicy from '../src/tour/components/general-policy/GeneralPolicy'
 import PackageCategory from './tour/pages/PackageCategory'
 import PackageTagSetup from './tour/pages/PackageTagSetup'
 import RefundPolicySetup from './tour/pages/RefundPolicySetup'
+import Location from './tour/pages/Location'
+import InquiryResponse from './tour/pages/InquiryResponse'
 import GenericInquirySetup from './tour/pages/GenericInquiriesSetup'
 
 const PendingManualRefund = lazy(() => import('./admin/Components/ActionCenter/PendingManualRefund/PendingManualRefund'))
@@ -116,363 +118,371 @@ const AirTicketingReport = lazy(() => import('./admin/Components/Reports/AirTick
 const RouteWiseReport = lazy(() => import('./admin/Components/Reports/RouteWise/RouteWiseReport'))
 
 const MainApp = () => {
-	// const { user_loading } = useUser();
+  // const { user_loading } = useUser();
 
-	const router = createBrowserRouter([
-		{
-			path: '/',
-			element: <AppOutlets />,
-			children: [
-				//auth
-				{
-					path: 'login',
-					element: <AuthOutlets />,
-					children: [
-						{
-							path: '',
-							element: <Login />
-						}
-					]
-				},
+  const router = createBrowserRouter([
+    {
+      path: '/',
+      element: <AppOutlets />,
+      children: [
+        //auth
+        {
+          path: 'login',
+          element: <AuthOutlets />,
+          children: [
+            {
+              path: '',
+              element: <Login />
+            }
+          ]
+        },
 
-				//change default password
-				{
-					path: 'change-default-password',
-					element: <RequiredPassOutlets />,
-					children: [
-						//change default password
-						{
-							path: '',
-							element: <ChangeDefaultPassword />
-						}
-					]
-				},
+        //change default password
+        {
+          path: 'change-default-password',
+          element: <RequiredPassOutlets />,
+          children: [
+            //change default password
+            {
+              path: '',
+              element: <ChangeDefaultPassword />
+            }
+          ]
+        },
 
-				// main layout
-				{
-					path: '',
-					element: <MainOutlets />,
-					children: [
-						{
-							path: '',
-							element: <HomePage />
-						},
-						{
-							path: 'change-password',
-							element: <ChangePassword />
-						},
-						{
-							path: 'overview',
-							element: <Overview />
-						},
-						{
-							path: 'roles',
-							element: <Roles />
-						},
-						{
-							path: 'module',
-							element: <Modules />
-						},
-						{
-							path: 'service',
-							element: <Services />
-						},
-						{
-							path: 'users',
-							element: <Users />
-						},
-						{
-							path: 'role-wise-menu',
-							element: <RoleWiseMenu />
-						},
-						{
-							path: 'organization',
-							element: <Organization />
-						},
-						{
-							path: 'company',
-							element: <Company />
-						},
-						{
-							path: 'refund-policy',
-							element: <RefundPolicySetup />
-						},
-						{
-							path: 'general-inquiry',
-							element: <GenericInquirySetup />
-						},
-						{
-							path: 'branch',
-							element: <Branch />
-						},
-						{
-							path: 'airlines',
-							element: <Airlines />
-						},
-						{
-							path: 'supplier',
-							element: <Supplier />
-						},
-						{
-							path: 'supplier-type',
-							element: <SupplierType />
-						},
-						{
-							path: 'default-supplier-commission',
-							element: <SupplierCommission />
-						},
-						{
-							path: 'dynamic-supplier-commission',
-							element: <DynamicSupplierCommision />
-						},
-						{
-							path: 'default-markup',
-							element: <DefaultMarkup />
-						},
-						{
-							path: 'dynamic-markup',
-							element: <DynamicMarkup />
-						},
-						{
-							path: 'payment-method',
-							element: <PaymentMethod />
-						},
-						{
-							path: 'payment-method-card-information',
-							element: <PaymentMethodCardInformation />
-						},
-						{
-							path: 'campaign',
-							element: <Campaign />
-						},
-						{
-							path: 'coupon',
-							element: <Coupon />
-						},
-						{
-							path: 'top-airlines',
-							element: <TopAirlines />
-						},
-						{
-							path: 'currency',
-							element: <Currency />
-						},
-						{
-							path: 'country',
-							element: <Country />
-						},
-						{
-							path: 'currency-conversion',
-							element: <CurrencyConversion />
-						},
-						{
-							path: 'menu',
-							element: <Menus />
-						},
-						{
-							path: 'banner',
-							element: <Banner />
-						},
-						{
-							path: 'special-coupon',
-							element: <SpecialCoupon />
-						},
-						{
-							path: 'booking-restrictions',
-							element: <BookingRestrictions />
-						},
-						{
-							path: 'push-notification',
-							element: <Notifications />
-						},
-						{
-							path: 'notification-setup',
-							element: <NotificationSetup />
-						},
-						{
-							path: 'charge-management',
-							element: <ChargeManagement />
-						},
-						{
-							path: 'email-template',
-							element: <EmailTemplate />
-						},
-						{
-							path: 'sms-template',
-							element: <SMSTemplate />
-						},
+        // main layout
+        {
+          path: '',
+          element: <MainOutlets />,
+          children: [
+            {
+              path: '',
+              element: <HomePage />
+            },
+            {
+              path: 'change-password',
+              element: <ChangePassword />
+            },
+            {
+              path: 'overview',
+              element: <Overview />
+            },
+            {
+              path: 'roles',
+              element: <Roles />
+            },
+            {
+              path: 'module',
+              element: <Modules />
+            },
+            {
+              path: 'service',
+              element: <Services />
+            },
+            {
+              path: 'users',
+              element: <Users />
+            },
+            {
+              path: 'role-wise-menu',
+              element: <RoleWiseMenu />
+            },
+            {
+              path: 'organization',
+              element: <Organization />
+            },
+            {
+              path: 'company',
+              element: <Company />
+            },
+            {
+              path: 'refund-policy',
+              element: <RefundPolicySetup />
+            },
+            {
+              path: 'general-inquiry',
+              element: <GenericInquirySetup />
+            },
+            {
+              path: 'branch',
+              element: <Branch />
+            },
+            {
+              path: 'airlines',
+              element: <Airlines />
+            },
+            {
+              path: 'supplier',
+              element: <Supplier />
+            },
+            {
+              path: 'supplier-type',
+              element: <SupplierType />
+            },
+            {
+              path: 'default-supplier-commission',
+              element: <SupplierCommission />
+            },
+            {
+              path: 'dynamic-supplier-commission',
+              element: <DynamicSupplierCommision />
+            },
+            {
+              path: 'default-markup',
+              element: <DefaultMarkup />
+            },
+            {
+              path: 'dynamic-markup',
+              element: <DynamicMarkup />
+            },
+            {
+              path: 'payment-method',
+              element: <PaymentMethod />
+            },
+            {
+              path: 'payment-method-card-information',
+              element: <PaymentMethodCardInformation />
+            },
+            {
+              path: 'campaign',
+              element: <Campaign />
+            },
+            {
+              path: 'coupon',
+              element: <Coupon />
+            },
+            {
+              path: 'top-airlines',
+              element: <TopAirlines />
+            },
+            {
+              path: 'currency',
+              element: <Currency />
+            },
+            {
+              path: 'country',
+              element: <Country />
+            },
+            {
+              path: 'currency-conversion',
+              element: <CurrencyConversion />
+            },
+            {
+              path: 'menu',
+              element: <Menus />
+            },
+            {
+              path: 'banner',
+              element: <Banner />
+            },
+            {
+              path: 'special-coupon',
+              element: <SpecialCoupon />
+            },
+            {
+              path: 'booking-restrictions',
+              element: <BookingRestrictions />
+            },
+            {
+              path: 'push-notification',
+              element: <Notifications />
+            },
+            {
+              path: 'notification-setup',
+              element: <NotificationSetup />
+            },
+            {
+              path: 'charge-management',
+              element: <ChargeManagement />
+            },
+            {
+              path: 'email-template',
+              element: <EmailTemplate />
+            },
+            {
+              path: 'sms-template',
+              element: <SMSTemplate />
+            },
 
-						{
-							path: 'all-tickets',
-							element: <AllTicketsTable />
-						},
-						{
-							path: 'invoice-registry/:bookingId',
-							element: <InvoiceRegistry />
-						},
-						{
-							path: 'invoice-registry/:bookingId/split-ticket',
-							element: <SplitTicket />
-						},
-						{
-							path: 'auto-issued-tickets',
-							element: <AutoIssuedTickets />
-						},
-						{
-							path: 'auto-issued-tickets',
-							element: <AutoIssuedTickets />
-						},
-						{
-							path: 'cancelled-tickets',
-							element: <CancelledTickets />
-						},
-						{
-							path: 'reissued-tickets',
-							element: <ReIssuedTickets />
-						},
-						{
-							path: 'invalid-tickets',
-							element: <InvalidTickets />
-						},
-						{
-							path: 'refunded-tickets',
-							element: <RefundedTickets />
-						},
-						{
-							path: 'void-tickets',
-							element: <VoidTickets />
-						},
-						{
-							path: 'cancelled-bookings',
-							element: <CancelledBookings />
-						},
-						{
-							path: 'failed-auto-tickets',
-							element: <FailedAutoTickets />
-						},
-						{
-							path: 'refund-requests',
-							element: <RefundRequests />
-						},
-						{
-							path: 'reissue-requests',
-							element: <ReissueRequests />
-						},
-						{
-							path: 'failed-payments',
-							element: <FailedPayments />
-						},
-						{
-							path: 'failed-bookings',
-							element: <FailedBooking />
-						},
-						{
-							path: 'expired-bookings',
-							element: <ExpiredBookings />
-						},
-						{
-							path: 'cheapest-flight',
-							element: <CheapestFlight />
-						},
-						{
-							path: 'void-report',
-							element: <VoidReport />
-						},
-						{
-							path: 'sales-flight',
-							element: <SalesFlight />
-						},
-						{
-							path: 'flown-ticket-pnr',
-							element: <FlownTicketPnr />
-						},
-						{
-							path: 'reissue-report',
-							element: <ReissueReport />
-						},
-						{
-							path: 'refund-report',
-							element: <RefundReport />
-						},
-						{
-							path: 'air-ticketing',
-							element: <AirTicketingReport />
-						},
-						{
-							path: 'route-wise-report',
-							element: <RouteWiseReport />
-						},
-						{
-							path: 'supplier-wise-report',
-							element: <SupplierWiseReport />
-						},
-						{
-							path: 'booking-ratio-report',
-							element: <BookingRatioReport />
-						},
-						{
-							path: 'purchase-report',
-							element: <PurchaseReport />
-						},
-						{
-							path: 'refund-report-customer',
-							element: <RefundReportCustomer />
-						},
-						{
-							path: 'ticket-moderation',
-							element: <TicketModeration />
-						},
-						{
-							path: 'pending-manual-ticket',
-							element: <PendingManualTicket />
-						},
-						{
-							path: 'pending-manual-refund',
-							element: <PendingManualRefund />
-						},
-						{
-							path: 'package',
-							element: <Package />
-						},
-						{
-							path: 'child-policy',
-							element: <ChildPolicy />
-						},
+            {
+              path: 'all-tickets',
+              element: <AllTicketsTable />
+            },
+            {
+              path: 'invoice-registry/:bookingId',
+              element: <InvoiceRegistry />
+            },
+            {
+              path: 'invoice-registry/:bookingId/split-ticket',
+              element: <SplitTicket />
+            },
+            {
+              path: 'auto-issued-tickets',
+              element: <AutoIssuedTickets />
+            },
+            {
+              path: 'auto-issued-tickets',
+              element: <AutoIssuedTickets />
+            },
+            {
+              path: 'cancelled-tickets',
+              element: <CancelledTickets />
+            },
+            {
+              path: 'reissued-tickets',
+              element: <ReIssuedTickets />
+            },
+            {
+              path: 'invalid-tickets',
+              element: <InvalidTickets />
+            },
+            {
+              path: 'refunded-tickets',
+              element: <RefundedTickets />
+            },
+            {
+              path: 'void-tickets',
+              element: <VoidTickets />
+            },
+            {
+              path: 'cancelled-bookings',
+              element: <CancelledBookings />
+            },
+            {
+              path: 'failed-auto-tickets',
+              element: <FailedAutoTickets />
+            },
+            {
+              path: 'refund-requests',
+              element: <RefundRequests />
+            },
+            {
+              path: 'reissue-requests',
+              element: <ReissueRequests />
+            },
+            {
+              path: 'failed-payments',
+              element: <FailedPayments />
+            },
+            {
+              path: 'failed-bookings',
+              element: <FailedBooking />
+            },
+            {
+              path: 'expired-bookings',
+              element: <ExpiredBookings />
+            },
+            {
+              path: 'cheapest-flight',
+              element: <CheapestFlight />
+            },
+            {
+              path: 'void-report',
+              element: <VoidReport />
+            },
+            {
+              path: 'sales-flight',
+              element: <SalesFlight />
+            },
+            {
+              path: 'flown-ticket-pnr',
+              element: <FlownTicketPnr />
+            },
+            {
+              path: 'reissue-report',
+              element: <ReissueReport />
+            },
+            {
+              path: 'refund-report',
+              element: <RefundReport />
+            },
+            {
+              path: 'air-ticketing',
+              element: <AirTicketingReport />
+            },
+            {
+              path: 'route-wise-report',
+              element: <RouteWiseReport />
+            },
+            {
+              path: 'supplier-wise-report',
+              element: <SupplierWiseReport />
+            },
+            {
+              path: 'booking-ratio-report',
+              element: <BookingRatioReport />
+            },
+            {
+              path: 'purchase-report',
+              element: <PurchaseReport />
+            },
+            {
+              path: 'refund-report-customer',
+              element: <RefundReportCustomer />
+            },
+            {
+              path: 'ticket-moderation',
+              element: <TicketModeration />
+            },
+            {
+              path: 'pending-manual-ticket',
+              element: <PendingManualTicket />
+            },
+            {
+              path: 'pending-manual-refund',
+              element: <PendingManualRefund />
+            },
+            {
+              path: 'package',
+              element: <Package />
+            },
+            {
+              path: 'child-policy',
+              element: <ChildPolicy />
+            },
 
-						// tour package imorts
+            {
+              path: 'general-policy',
+              element: <GeneralPolicy />
+            },
+            // tour package imorts
 
-						{
-							path: 'location',
-							element: <LocationSetup />
-						},
-						{
-							path: 'package-tag',
-							element: <PackageTagSetup />
-						},
+            {
+              path: 'location',
+              element: <Location />
+            },
+            {
+              path: 'package-tag',
+              element: <PackageTagSetup />
+            },
 
-						{
-							path: 'package-category',
-							element: <PackageCategory />
-						},
+            {
+              path: 'package-category',
+              element: <PackageCategory />
+            },
+            {
+              path: 'inquiry-setup',
+              element: <InquiryResponse />
+            },
 
-						{
-							path: 'package-booking',
-							element: <PackageBooking />
-						},
+            {
+              path: 'package-booking',
+              element: <PackageBooking />
+            },
 
-						// not found page
-						{
-							path: '*',
-							element: <ErrorComponent />
-						}
-					]
-				}
-			],
-			errorElement: onProduction && <Error404 />
-		}
-	])
+            // not found page
+            {
+              path: '*',
+              element: <ErrorComponent />
+            }
+          ]
+        }
+      ],
+      errorElement: onProduction && <Error404 />
+    }
+  ])
 
-	return <RouterProvider router={router} />
+  return <RouterProvider router={router} />
 }
 
 export default MainApp

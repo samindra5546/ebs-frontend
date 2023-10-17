@@ -25,7 +25,7 @@ export const PackageCategorySetup = () => {
     isLoading: packageCategoryLoading,
     refetch,
   } = useTourQuery(
-    'package_category_list',
+    ['package_category_list', searchParam, page, size],
     `/packageCategories/getAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     {
       onSuccess: (data) => {
