@@ -1,6 +1,5 @@
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import { yupResolver } from '@hookform/resolvers/yup'
-import { useMutation, useQuery } from '@tanstack/react-query'
 import React, { Fragment, useRef, useState } from 'react'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import * as yup from 'yup'
@@ -13,7 +12,7 @@ import moment from 'moment'
 const InquirySetup = () => {
 	const [showInquiryList, setShowInquiryList] = useState(true)
 	const [selectedInquiryId, setSelectedInquiryId] = useState(null)
-	const [inquirySetupId, setInquirySetupId] = useState(true)
+	const [inquirySetupId, setInquirySetupId] = useState(false)
 	const [responseStatusbyId, setResponseStatusbyId] = useState(2)
 	const inputFormRef = useRef(null)
 
@@ -38,8 +37,7 @@ const InquirySetup = () => {
 	// get all Inquiry ID list
 	const {
 		isLoading: allLocationLoading,
-		isSuccess: idListIsSucces,
-		refetch : inquiryRefetch,
+		refetch: inquiryRefetch,
 		data: allInquiryIdList
 	} = useTourQuery(['inquiry-list'], `/tourInquiryResponses/inquiryNumber/list`)
 
@@ -60,7 +58,7 @@ const InquirySetup = () => {
 	// TourinquiryResponseListById
 	const {
 		isLoading: tourInquiryResponseLoading,
-		refetch: tourInquiryResponseRefetch,
+		refetch: responseHistoryRefetch,
 		data: inquiryHistoryListById
 	} = useTourQuery(
 		['inquiryHistoryListById', selectedInquiryId],
@@ -70,19 +68,19 @@ const InquirySetup = () => {
 		}
 	)
 
-		//submit response
-	  const { mutate: inquiryResponseAdd, isLoading: inquiryResponseAddLoading } = useTourPost('/tourInquiryResponses', {
-			onSuccess: () => {
-				reset()
-				inquiryRefetch()
-			},
-			onError: (v) => console.log(v)
-		})
+	//submit response
+	const { mutate: inquiryResponseAdd, isLoading: inquiryResponseAddLoading } = useTourPost('/tourInquiryResponses', {
+		onSuccess: () => {
+			responseHistoryRefetch()
+			reset()
+		},
+		onError: (v) => console.log(v)
+	})
 
 	console.log({ inquiryResponseByIdData })
 
 	const onSubmit = (data) => {
-		console.log({data})
+		console.log({ data })
 		const { responseText, responseDate, inquiryStatus, nextReminderDate, tourInquiryId } = data
 
 		const newObject = { responseText, responseDate, inquiryStatus, nextReminderDate, tourInquiryId }
@@ -183,7 +181,7 @@ const InquirySetup = () => {
 																	</label>
 																	<div className="col-lg-8 pt-1">
 																		<p type="text" placeholder="Enter description" {...register('inquiryNumber')}>
-																			{inquiryResponseByIdData?.inquiryNumber}
+																			{inquiryResponseByIdData?.mobileNumber}
 																		</p>
 																	</div>
 																</div>
