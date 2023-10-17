@@ -1,14 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { Fragment, useRef, useState } from 'react';
+import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import useUrlPagination from '../../../hooks/useUrlPagination';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar';
 import PackageTagTables from './PackageTagTables';
-import mutationToaster from '../../../utils/mutationToaster';
-import tourBackEnd from '../../tour-api/tourAxiosInstance';
 import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryClient';
 
 export const PackageTag = () => {
@@ -50,6 +47,10 @@ export const PackageTag = () => {
     },
   );
 
+  const { data: tagIdentifierList } = useTourQuery('tag_identifier', `/tourIdentifiers`);
+
+  const tagIdentifierNameList = tagIdentifierList?.map(item => item?.name);
+
   const packageTagSchema = yup
     .object({
       tagName: yup
@@ -57,6 +58,10 @@ export const PackageTag = () => {
         .trim()
         .required('Package tag name is required')
         .max(20, "Tag name shouldn't be larger than 20 characters"),
+      policyTypeField: yup
+        .mixed()
+        .oneOf(tagIdentifierNameList ?? [], 'Select a tag identifier')
+        .required('Tag identifier is required'),
       tagDescription: yup.string().trim().nullable().max(255, 'Description should be less than 255 characters'),
       colorCode: yup.string().trim().required('Color code is required'),
     })
@@ -193,6 +198,29 @@ export const PackageTag = () => {
                               {...register('tagDescription')}
                             ></textarea>
                             {errors && <p className="text-danger m-0">{errors.tagDescription?.message}</p>}
+                          </div>
+                        </div>
+                        <div className="form-group mb-3 row">
+                          <label className="col-lg-4 col-form-label" htmlFor="tagIdentifier">
+                            Policy Type
+                            <span className="text-danger">&nbsp;*</span>
+                          </label>
+                          <div className="col-lg-6">
+                            <select
+                              className="form-select"
+                              defaultValue={''}
+                              {...register('tagIdentifier')}
+                            >
+                              <option value={''} hidden>
+                                Select a tag identifier
+                              </option>
+                              {tagIdentifierList?.map((item) => (
+                                <option key={item.name} value={item.id}>
+                                  {item.name}
+                                </option>
+                              ))}
+                            </select>
+                            {errors && <p className="text-danger m-0">{errors.tagIdentifier?.message}</p>}
                           </div>
                         </div>
                       </div>
