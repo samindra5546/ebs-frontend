@@ -12,7 +12,7 @@ const StepFour = ({ prevStep, formData, setFormData, handleFormSubmission }) => 
 		isSuccess,
 		data: responseData
 	} = useTourPost('/tourPackages', {
-		onSuccess: () => console.log('sucess')
+		onSuccess: () => handleFormSubmission()
 	})
 	const { stepFour: stepFourDefaultData } = formData
 	const [calcValue, setCalValue] = useState({
@@ -107,10 +107,6 @@ const StepFour = ({ prevStep, formData, setFormData, handleFormSubmission }) => 
 			})
 
 		await submitForm(reqFormData)
-		if (isSuccess) {
-			handleFormSubmission()
-			console.log({ responseData })
-		}
 	}
 
 	const {
