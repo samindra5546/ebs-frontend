@@ -111,8 +111,6 @@ const MailSetup = () => {
 
 				body: editorData
 			})
-
-			setShowForm(false)
 		}
 	}
 
@@ -162,7 +160,7 @@ const MailSetup = () => {
 	return (
 		<Fragment>
 			<PageTitle activeMenu="Mail Setup" motherMenu="Policy" />
-			<p class="h3">Mail Setup</p>
+			<p class="h3 mb-3">Mail Setup</p>
 			<div className="row">
 				{isFormVisible ? (
 					<div className="col-lg-12">
@@ -311,6 +309,9 @@ const MailSetup = () => {
 										className="btn btn-success mb-3"
 										onClick={() => {
 											setShowForm(true)
+											setFormData("")
+											setEditorData("")
+											
 										}}>
 										Add mail event
 									</button>
