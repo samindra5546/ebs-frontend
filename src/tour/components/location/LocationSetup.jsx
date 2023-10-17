@@ -132,7 +132,6 @@ export const LocationSetup = () => {
   };
 
   const onSubmit = (data) => {
-    console.log({ data });
     const { imageList = [], ...rest } = data;
     const arrayOfObjects = imageList?.reduce((result, innerArray) => {
       return result.concat(innerArray);

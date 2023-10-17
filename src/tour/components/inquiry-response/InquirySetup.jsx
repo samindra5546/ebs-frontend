@@ -8,6 +8,7 @@ import InquiryHistoryList from './InquiryHistoryList'
 import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient'
 import formatDate from '../common/dateFormatter'
 import moment from 'moment'
+import useUrlPagination from '../../../hooks/useUrlPagination'
 
 const InquirySetup = () => {
 	const [showInquiryList, setShowInquiryList] = useState(true)
@@ -15,6 +16,9 @@ const InquirySetup = () => {
 	const [inquirySetupId, setInquirySetupId] = useState(false)
 	const [responseStatusbyId, setResponseStatusbyId] = useState(true)
 	const inputFormRef = useRef(null)
+
+	//pagination
+	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination()
 
 	//location create schema
 	const inquiryResponseSchema = yup
@@ -66,16 +70,19 @@ const InquirySetup = () => {
 		}
 	)
 
-	// TourinquiryResponseListById
+	// TourinquiryResponseHistoryListById
 	const {
 		isLoading: tourInquiryResponseLoading,
 		refetch: responseHistoryRefetch,
 		data: inquiryHistoryListById
 	} = useTourQuery(
-		['inquiryHistoryListById', selectedInquiryId],
-		`/tourInquiryResponses/inquiryId?inquiryId=${selectedInquiryId}&pageNumber=1&pageSize=10`,
+		['inquiryHistoryListById', selectedInquiryId,page,size],
+		`/tourInquiryResponses/inquiryId?inquiryId=${selectedInquiryId}&pageNumber=${page}&pageSize=${size}`,
 		{
-			enabled: !!selectedInquiryId
+			enabled: !!selectedInquiryId,
+			onSuccess: ({ data = {} }) => {
+				rollbackPageByRecords(data?.totalElements)
+			}
 		}
 	)
 
@@ -84,22 +91,17 @@ const InquirySetup = () => {
 		onSuccess: () => {
 			responseHistoryRefetch()
 			reset()
-		},
-		onError: (v) => console.log(v)
+		}
 	})
 
 	const onSubmit = (data) => {
-		console.log({ data })
 		const { responseText, responseDate, inquiryStatus, nextReminderDate, tourInquiryId } = data
-
 		const newObject = { responseText, responseDate, inquiryStatus, nextReminderDate, tourInquiryId }
-
 		inquiryResponseAdd(newObject)
 	}
 
-	const nowDateTime = moment(new Date().toLocaleString([], { timeZone: 'Asia/Dhaka' })).format('YYYY-MM-DDTHH:mm')
 
-	console.log({ inquiryResponseByIdData })
+	const nowDateTime = moment(new Date().toLocaleString([], { timeZone: 'Asia/Dhaka' })).format('YYYY-MM-DDTHH:mm')
 
 	return (
 		<>
@@ -240,9 +242,6 @@ const InquirySetup = () => {
 																	</label>
 																	<div className="col-lg-8">
 																		<input
-																			// onChange={(e) => {
-																			// 	console.log(e)
-																			// }}
 																			type="text"
 																			className="form-control border-light"
 																			placeholder="Enter Response"
@@ -335,7 +334,7 @@ const InquirySetup = () => {
 
 			<Fragment>
 				<div className="card mt-5">
-					<InquiryHistoryList dataLoading={false} data={inquiryHistoryListById} />
+					<InquiryHistoryList dataLoading={false} data={inquiryHistoryListById} page={page} size={size} />
 				</div>
 			</Fragment>
 		</>

@@ -3,7 +3,6 @@ import { Table } from 'react-bootstrap'
 import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
 import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
 import Swal from 'sweetalert2'
-import { useMutation } from '@tanstack/react-query'
 import { handleOnErrorValidationMessage } from '../../../helper/validationMessageHandler'
 import TableLoaderSkeleton from '../../../admin/Components/SharedLayouts/TableLoaderSkeleton'
 import formatDate from '../common/dateFormatter'
@@ -11,17 +10,12 @@ import formatDate from '../common/dateFormatter'
 const InquiryHistoryList = ({
 	data,
 	dataLoading,
-	//   updateHandler,
 	page,
-	//   setSize,
-	//   setPage,
 	size
-	//   refetch,
 	//   reset,
 }) => {
-	const [locationId, setLocationId] = useState('')
 
-	const historyData = data?.content
+
 
 	return (
 		<>
@@ -55,10 +49,10 @@ const InquiryHistoryList = ({
 						<TableLoaderSkeleton rowCount={size} />
 					) : (
 						<tbody>
-							{!historyData?.length ? (
+							{!data?.content?.length ? (
 								<TableEmptyMessage />
 							) : (
-								historyData?.map((item, idx) => {
+								data?.content?.map((item, idx) => {
 									return (
 										<tr key={idx}>
 											<th className="text-center">{(page - 1) * size + (idx + 1)}</th>
