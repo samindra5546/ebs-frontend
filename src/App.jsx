@@ -297,6 +297,10 @@ const MainApp = () => {
               element: <RefundPolicySetup />,
             },
             {
+              path: "general-inquiry",
+              element: <GenericInquirySetup />,
+            },
+            {
               path: "branch",
               element: <Branch />,
             },
