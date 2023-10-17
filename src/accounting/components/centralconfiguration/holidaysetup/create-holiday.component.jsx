@@ -27,6 +27,8 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
   const [fiscalYearId, setFiscalId] = useState(""); // for fiscal year Id
   const [validationErrors, setValidationErrors] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [date,setDate] = useState(); 
+  console.log("Date : ", date);
 
   // For Form Data ....
   const [formData, setFormData] = useState([]);
@@ -38,8 +40,13 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
       const response = await accountingAxiosInstance.get(
         API.GetHolidayYearById + fid,
       );
+      console.log("response: ====>", response);
+      setDate({
+        startDate: response?.data?.data?.financialYearStartDate,
+        endDate: response?.data?.data?.financialYearEndDate,
+      });
 
-      const data = await response?.data?.data;
+      const data = await response?.data?.data?.holidayList;
       const newData = data?.map((item) => {
         return {
           ...item,
@@ -236,6 +243,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
     if (startDate > endDate) {
       return "End Date must be later than Start Date";
     }
+    
     return "";
   };
 
@@ -398,10 +406,12 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                           return newFormData;
                                         });
                                       }}
-                                      dateFormat="yyyy-MM-dd"
+                                      dateFormat="dd-MMM-yyyy"
                                       className="form-control"
                                       placeholderText="Select Start Date"
                                       autoComplete="off"
+                                      minDate={new Date(date?.startDate)} // Set the minimum date
+                                      maxDate={new Date(date?.endDate)}
                                     />
                                   )}
                                 />
@@ -458,10 +468,12 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                           return newFormData;
                                         });
                                       }}
-                                      dateFormat="yyyy-MM-dd"
+                                      dateFormat="dd-MMM-yyyy"
                                       className="form-control"
                                       placeholderText="Select End Date"
                                       autoComplete="off"
+                                      minDate={new Date(date?.startDate)} // Set the minimum date
+                                      maxDate={new Date(date?.endDate)}
                                     />
                                   )}
                                 />

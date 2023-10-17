@@ -20,6 +20,7 @@ import formatDate from "../../../utils/formatDate";
 import { AutoComplete } from "../../common/CommonInputFields";
 import SearchModal from "../../common/SearchModal";
 import CommonDataLoader from "../../common/CommonDataLoader";
+import { formatDatewithMonth } from "../../../../utilities/dateFormatter";
 
 export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   // All Use State ...
@@ -46,8 +47,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       toDateWithOneYear.setDate(toDateWithOneYear.getDate() - 1); // Subtract 1 day
       setValue("toDate", toDateWithOneYear);
       const StartDate = new Date(date);
-      const formattedFromDate = formatDate(StartDate);
-      const formattedToDate = formatDate(toDateWithOneYear);
+      const formattedFromDate = formatDatewithMonth(StartDate);
+      const formattedToDate = formatDatewithMonth(toDateWithOneYear);
       setValue("name", `${formattedFromDate} to ${formattedToDate}`);
     } else {
       setValue("toDate", null);
@@ -87,7 +88,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     fromDate: data ? new Date(data.fromDate) : null,
     toDate: data ? new Date(data.toDate) : null,
     retainedEarningGlcodeName: data ? data?.retainedEarningGlcodeName : null,
-    chartofAccountId : data?.setChartOfIdchartofAccountId || null,
+    chartofAccountId: data?.setChartOfIdchartofAccountId || null,
   };
 
   // here use React.Hook.UseForm  *************
@@ -97,6 +98,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     control,
     setValue,
     setFocus,
+    watch,
     formState: { errors },
   } = useForm({
     resolver: id ? null : yupResolver(FiscalValidationSchema),
@@ -111,6 +113,26 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   } = useGET(API.GetLastYear);
 
   console.log("LastYear Data ", lastYearData);
+ 
+  const handleEndDateChange = useCallback((date) => {
+    const endDate = new Date(date);
+    const formattedEndDate = formatDatewithMonth(endDate);
+
+    if (data?.fromDate) {
+      const formattedFromDate = formatDatewithMonth(data?.fromDate);
+      setValue("name", `${formattedFromDate} to ${formattedEndDate}`);
+    } else if (lastYearData?.fromDate) {
+      const formattedFromDate = formatDatewithMonth(lastYearData?.fromDate);
+      setValue("name", `${formattedFromDate} to ${formattedEndDate}`);
+    } else {
+      const fromDate = watch("fromDate");
+      const endDate = watch("toDate");
+      setValue(
+        "name",
+        `${formatDatewithMonth(fromDate)} to ${formatDatewithMonth(endDate)}`,
+      );
+    }
+  }, []);
 
   useEffect(() => {
     if (lastYearData) {
@@ -125,8 +147,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
 
       setValue("fromDate", lastYearToDate);
       setValue("toDate", newToDate);
-      const formattedFromDate = formatDate(lastYearToDate);
-      const formattedToDate = formatDate(newToDate);
+      const formattedFromDate = formatDatewithMonth(lastYearToDate);
+      const formattedToDate = formatDatewithMonth(newToDate);
       setValue("name", `${formattedFromDate} to ${formattedToDate}`);
       setValue(
         "retainedEarningGlcode",
@@ -148,7 +170,6 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     console.log("GLCODE : ", selectedOption.id);
     setValue("retainedEarningGlcodeName", selectedGLName); // Set the value of the input field
     setChartOfId(selectedOption.id);
-
   };
 
   // Set Form Values Effect
@@ -187,6 +208,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     refetch();
     reset();
     closebtn();
+    handleClear();
   };
 
   // API Endpoints
@@ -218,7 +240,6 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     } else {
       submitOrEditFiscalYear(payload);
     }
-    handleClear();
   };
 
   return (
@@ -281,7 +302,10 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                     render={({ field: { value, ...rest } }) => (
                       <DatePicker
                         selected={value && new Date(value)}
-                        onChange={(date) => rest.onChange(date)}
+                        onChange={(date) => {
+                          rest.onChange(date);
+                          handleEndDateChange(date); // Call handleFromDateChange to update the name field
+                        }}
                         dateFormat="dd-MMM-yyyy"
                         className="form-control"
                         placeholderText="dd-MMM-yyyy"
@@ -289,6 +313,9 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                       />
                     )}
                   />
+                  {errors && (
+                    <p className="text-danger m-0">{errors.toDate?.message}</p>
+                  )}
                 </div>
               </div>
             </div>
