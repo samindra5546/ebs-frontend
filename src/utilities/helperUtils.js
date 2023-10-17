@@ -15,3 +15,10 @@ export const convertHyphenatedToTitleCase = (inputString = "") => {
       return firstLetter.toUpperCase();
     });
 };
+
+export const scrollToTopOnAction = () => {
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth",
+  });
+};

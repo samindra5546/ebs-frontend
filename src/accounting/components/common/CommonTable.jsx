@@ -3,6 +3,7 @@ import { Table } from "react-bootstrap";
 
 import ReactPagination from "../../../flight/components/SharedLayouts/ReactPagination";
 import TableLoaderSkeleton from "../../../flight/components/SharedLayouts/TableLoaderSkeleton";
+import { scrollToTopOnAction } from "../../../utilities/helperUtils";
 import CommonTooltip from "./CommonTooltip";
 
 const CommonTable = ({
@@ -75,7 +76,10 @@ const CommonTable = ({
                           <CommonTooltip key={index} text={action.tooltip}>
                             <button
                               key={index}
-                              onClick={() => action.handler(item)}
+                              onClick={() => {
+                                action.handler(item);
+                                scrollToTopOnAction();
+                              }}
                               className={` btn  shadow btn-xs sharp me-1 ${action.bgColor}`}
                               style={{ backgroundColor: action.bgColor }} // Set the background color
                             >

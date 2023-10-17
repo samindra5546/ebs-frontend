@@ -11,6 +11,7 @@ import { API } from "../../../api/endpoints";
 import useGET from "../../../hooks/use-get.hook";
 import usePost from "../../../hooks/use-post.hook";
 import accountingAxiosInstance from "../../../utils/accountingAxiosInstance";
+import { allowOnlyNumber } from "../../../utils/commonFunc";
 import formatDate from "../../../utils/formatDate";
 import numberToWordsBD from "../../../utils/numberToWordsBD";
 import VoucherEnterSchema from "../../centralconfiguration/validation/VocherEnterSchema";
@@ -382,7 +383,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                             <div className="col-md-1 pe-0">
                               <CommonInputFields
                                 errors={errors}
-                                type={"text"}
+                                type={"number"}
                                 name={`transactionDetailsGlobals.${index}.drAmount`}
                                 disabled={watch(
                                   `transactionDetailsGlobals.${index}.crAmount`,
@@ -393,7 +394,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                             <div className="col-md-1 pe-0">
                               <CommonInputFields
                                 errors={errors}
-                                type={"text"}
+                                type={"number"}
                                 name={`transactionDetailsGlobals.${index}.crAmount`}
                                 disabled={watch(
                                   `transactionDetailsGlobals.${index}.drAmount`,
@@ -440,7 +441,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                       <div className="col-1 ms-1 pe-0 ps-4">
                         <CommonInputFields
                           errors={errors}
-                          type={"text"}
+                          type={"number"}
                           name={`totalDrAmount`}
                           control={control}
                           disabled={true}
@@ -454,7 +455,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                       <div className="col-1 ms-1 pe-0 ps-4">
                         <CommonInputFields
                           errors={errors}
-                          type={"text"}
+                          type={"number"}
                           name={`totalCrAmount`}
                           control={control}
                           disabled={true}
