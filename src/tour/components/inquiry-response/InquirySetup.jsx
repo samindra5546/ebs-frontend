@@ -280,7 +280,7 @@ const InquirySetup = () => {
 																		Status
 																	</label>
 																	<div onChange={() => setResponseStatusbyId((state) => !state)} className="col-lg-8">
-																		<p className="d-inline-block mb-0">
+																		<p className="d-inline-block mb-0 ">
 																			<input
 																				type="radio"
 																				checked={!responseStatusbyId}
@@ -290,7 +290,7 @@ const InquirySetup = () => {
 																			/>
 																			<span className="px-2">Reminder</span>
 																		</p>
-																		<p className="d-inline-block mb-0">
+																		<p className="d-inline-block mb-0 mx-3">
 																			<input
 																				checked={responseStatusbyId}
 																				type="radio"
