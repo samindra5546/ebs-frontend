@@ -18,11 +18,15 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   const { bookingId } = useParams();
 
   // ensure int is provided | fix nan issue
-  const baseFare = isNaN(baseFareState) ? 0 : baseFareState;
-  const tax = isNaN(taxState) ? 0 : taxState;
-  const penalty = isNaN(penaltyState) ? 0 : penaltyState;
-  const serviceCharge = isNaN(serviceChargeState) ? 0 : serviceChargeState;
-  const othersCharge = isNaN(othersChargeState) ? 0 : othersChargeState;
+  const baseFare = isNaN(baseFareState) ? 0 : parseInt(baseFareState);
+  const tax = isNaN(taxState) ? 0 : parseInt(taxState);
+  const penalty = isNaN(penaltyState) ? 0 : parseInt(penaltyState);
+  const serviceCharge = isNaN(serviceChargeState)
+    ? 0
+    : parseInt(serviceChargeState);
+  const othersCharge = isNaN(othersChargeState)
+    ? 0
+    : parseInt(othersChargeState);
 
   const {
     data: { data: reIssueInvoice = {} } = {},
@@ -51,12 +55,9 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   }, [reIssueInvoice, baseFare, tax]);
 
   useEffect(() => {
-    const baseFareAdjustment = baseFare - reIssueInvoice?.basePurchasePrice;
-    const taxAdjustment = tax - reIssueInvoice?.taxPurchasePrice;
-    const priceAdjustment = baseFareAdjustment + taxAdjustment;
-
-    setPriceAdjustment(priceAdjustment < 0 ? 0 : priceAdjustment);
-  }, [reIssueInvoice, baseFare, tax]);
+    const newAdjustmentPrice = websitePrice - reIssueInvoice?.websitePrice;
+    setPriceAdjustment(newAdjustmentPrice > 0 ? newAdjustmentPrice : 0);
+  }, [websitePrice]);
 
   // refundinvoice create mutation
   const { mutate: reIssueInvoiceAddMutate, isLoading: refundLoading } =
