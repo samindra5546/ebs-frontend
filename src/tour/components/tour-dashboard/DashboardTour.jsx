@@ -25,13 +25,31 @@ export const DashboardTour = () => {
 	return (
 		<div className="row">
 			<div className="col-lg-4">
-				<CardComponent name="General Inquiry" tourCount={objGeneralInquiryTour?.count ?? 0} hajjCount={objGeneralInquiryHajj?.count ?? 0} />
+				<CardComponent
+					name="General Inquiry"
+					tourCount={objGeneralInquiryTour?.count ?? 0}
+					hajjCount={objGeneralInquiryHajj?.count ?? 0}
+					tourLink="#"
+					hajjLink="#"
+				/>
 			</div>
 			<div className="col-lg-4">
-				<CardComponent name="Tour Package Inquiry" tourCount={objTourInquiryTour?.count ?? 0} hajjCount={objTourInquiryHajj?.count ?? 0} />
+				<CardComponent
+					name="Tour Package Inquiry"
+					tourCount={objTourInquiryTour?.count ?? 0}
+					hajjCount={objTourInquiryHajj?.count ?? 0}
+					tourLink="#"
+					hajjLink="#"
+				/>
 			</div>
 			<div className="col-lg-4">
-				<CardComponent name="Booked Package" tourCount={objBookedPackageTour?.count ?? 0} hajjCount={objBookedPackageHajj?.count ?? 0} />
+				<CardComponent
+					name="Booked Package"
+					tourCount={objBookedPackageTour?.count ?? 0}
+					hajjCount={objBookedPackageHajj?.count ?? 0}
+					tourLink="/booked-package?isHajjUmrahPackage=false"
+					hajjLink="/booked-package?isHajjUmrahPackage=true"
+				/>
 			</div>
 		</div>
 	)

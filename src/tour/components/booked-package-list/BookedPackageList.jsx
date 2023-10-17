@@ -3,10 +3,18 @@ import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import useUrlPagination from '../../../hooks/useUrlPagination'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 import BookedPackageTable from './BookedPackageTable'
+import { useLocation } from 'react-router-dom'
 
 export const BookedPackageList = () => {
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination()
-	const [isHajjUmrahPackage, setIsHajjUmrahPackage] = useState('false')
+	const search = useLocation().search
+	let paramHajj = new URLSearchParams(search).get('isHajjUmrahPackage')
+	console.log('URLSearchParams', paramHajj)
+
+	if (paramHajj == null) {
+		paramHajj = 'false'
+	}
+	const [isHajjUmrahPackage, setIsHajjUmrahPackage] = useState(paramHajj)
 
 	//getting all Banners
 	const {

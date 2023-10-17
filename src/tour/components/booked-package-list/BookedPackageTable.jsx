@@ -3,6 +3,7 @@ import { Table } from 'react-bootstrap'
 import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
 import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
 import { Link } from 'react-router-dom'
+import { dateFormatter, prettyDateTime } from '../../../utils/dateFormatter'
 
 const BookedPackageTable = ({ allBookedPackage, allBookedPackageFilter, allBookedPackageLoading, page, setPage, size, setSize, refetch, reset }) => {
 	return (
@@ -48,13 +49,13 @@ const BookedPackageTable = ({ allBookedPackage, allBookedPackageFilter, allBooke
 										<th className="text-center">{(page - 1) * size + (idx + 1)}</th>
 										<td>{item.inquiryNumber}</td>
 										<td>{item.name}</td>
-										<td>{item.bookingDate}</td>
+										<td>{prettyDateTime(item.bookingDate)} </td>
 										<td>{item.bookingNumber}</td>
 										<td>{item.mobileNumber}</td>
 										<td>{item.packageCode}</td>
 										<td>{item.packageName}</td>
 										<td>{item.location}</td>
-										<td>{item.journeyDate}</td>
+										<td>{prettyDateTime(item.journeyDate)}</td>
 										<td>{item.noOfDays}</td>
 										<td>{item.packageSalesPrice}</td>
 										<td>{item.totalPaid}</td>
