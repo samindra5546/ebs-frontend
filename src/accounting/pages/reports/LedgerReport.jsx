@@ -50,7 +50,7 @@ const fields = [
       },
       {
         value: "c",
-        label: "Subsiriary Gl",
+        label: "Subsidiary Gl",
       },
     ],
   },
