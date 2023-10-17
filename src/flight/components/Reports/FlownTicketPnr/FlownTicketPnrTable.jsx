@@ -26,7 +26,6 @@ const FlownTicketPnrTable = ({
             <td colSpan={3}>Route</td>
             <td colSpan={2}>All Departures</td>
             <td colSpan={2}>All Arrivals</td>
-            <td colSpan={17}></td>
           </tr>
           <tr>
             <th>SL</th>
