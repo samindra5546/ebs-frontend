@@ -24,7 +24,6 @@ export const CreateorUpdateWeekend = ({
   Rfetech,
   edititem,
   title,
-  setEditId,
   handleEdit,
 }) => {
   const dayList = ["Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu"];
@@ -32,10 +31,7 @@ export const CreateorUpdateWeekend = ({
   const {
     register,
     handleSubmit,
-    setValue,
-    setFocus,
     reset,
-    clearErrors,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(schema),

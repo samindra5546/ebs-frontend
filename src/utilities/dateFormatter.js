@@ -43,3 +43,19 @@ export const getSubtractedDate = (days) => {
 export const fromDateTime = moment(new Date()).format("YYYY-MM-DDT00:00:00");
 
 export const toDateTime = moment(new Date()).format("YYYY-MM-DDT23:59:59");
+
+
+
+export const formatDatewithMonth = (date) => {
+  if (!date) return "";
+
+  // Use the desired format string to format the date
+  return moment(date).format("DD MMM, YYYY");
+};
+
+export const formatDatewithTime = (date) => {
+  if (!date) return "";
+
+  // Use the desired format string to format the date
+  return moment(date).format("DD MMM, YYYY, T-HH:MM");
+};

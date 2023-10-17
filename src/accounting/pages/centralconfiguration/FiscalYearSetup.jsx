@@ -23,6 +23,7 @@ import CommonTooltip from '../../components/common/CommonTooltip';
 import useExcelDownload from '../../hooks/use-download-excel';
 import formatDate from '../../utils/formatDate';
 import RetainedList from '../../components/centralconfiguration/fiscal/RetainedList';
+import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 
 const FiscalYearSetup = () => {
   // All Use State .......
@@ -41,22 +42,22 @@ const FiscalYearSetup = () => {
   const headings = [
     { label: 'Financial Year Name', className: 'w-25 ', key: 'name' },
     {
-      label: 'StartDate',
+      label: 'Start Date',
       className: 'w-25',
       key: 'fromDate',
       render: (value) => {
         if (value) {
-          return formatDate(value)
+          return formatDatewithMonth(value);
         }
       },
     },
     {
-      label: 'EndDate',
+      label: 'End Date',
       className: 'w-25',
       key: 'toDate',
       render: (value) => {
         if (value) {
-          return formatDate(value)
+          return formatDatewithMonth(value);
         }
       },
     },
