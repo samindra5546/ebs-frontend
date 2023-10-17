@@ -7,9 +7,8 @@ import { useLocation } from 'react-router-dom'
 
 export const BookedPackageList = () => {
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination()
-	const search = useLocation().search
+	let search = useLocation().search
 	let paramHajj = new URLSearchParams(search).get('isHajjUmrahPackage')
-	console.log('URLSearchParams', paramHajj)
 
 	if (paramHajj == null) {
 		paramHajj = 'false'
@@ -29,9 +28,11 @@ export const BookedPackageList = () => {
 
 	const handleRadioChange = (e) => {
 		setIsHajjUmrahPackage(e.target.value)
-	}
 
-	// console.log('isHajjUmrahPackage', isHajjUmrahPackage)
+		const url = new URL(window.location.href)
+		url.searchParams.set('isHajjUmrahPackage', e.target.value)
+		window.history.pushState({ path: url.href }, '', url.href)
+	}
 
 	return (
 		<div>

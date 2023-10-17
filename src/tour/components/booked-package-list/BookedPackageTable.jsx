@@ -33,7 +33,7 @@ const BookedPackageTable = ({ allBookedPackage, allBookedPackageFilter, allBooke
 							<th scope="col">Total Paid</th>
 							<th scope="col">Due Amount</th>
 							<th scope="col" colSpan="3">
-								Action
+								<center>Action</center>
 							</th>
 							<th scope="col">Status</th>
 						</tr>
