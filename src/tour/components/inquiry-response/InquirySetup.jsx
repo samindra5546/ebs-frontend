@@ -9,6 +9,7 @@ import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient'
 import formatDate from '../common/dateFormatter'
 import moment from 'moment'
 import useUrlPagination from '../../../hooks/useUrlPagination'
+import { getCurrentDateTime } from '../../../utils/dateFormatter'
 
 const InquirySetup = () => {
 	const [showInquiryList, setShowInquiryList] = useState(true)
@@ -99,9 +100,6 @@ const InquirySetup = () => {
 		const newObject = { responseText, responseDate, inquiryStatus, nextReminderDate, tourInquiryId }
 		inquiryResponseAdd(newObject)
 	}
-
-
-	const nowDateTime = moment(new Date().toLocaleString([], { timeZone: 'Asia/Dhaka' })).format('YYYY-MM-DDTHH:mm')
 
 	return (
 		<>
@@ -265,10 +263,10 @@ const InquirySetup = () => {
 																		<Controller
 																			control={control}
 																			name="nextReminderDate"
-																			defaultValue={nowDateTime}
+																			defaultValue={getCurrentDateTime}
 																			render={({ field, fieldState: { error } }) => (
 																				<>
-																					<input id="val-validFrom" type="datetime-local" min={nowDateTime} className="form-control" {...field} />
+																					<input id="val-validFrom" type="datetime-local" min={getCurrentDateTime} className="form-control" {...field} />
 																				</>
 																			)}
 																		/>
