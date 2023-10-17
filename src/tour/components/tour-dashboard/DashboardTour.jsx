@@ -11,46 +11,32 @@ export const DashboardTour = () => {
 		data: dataDashboard
 	} = useTourQuery('dashboard', `/dashboards`)
 
-	console.log('dataDashboard', dataDashboard)
+	// console.log('dataDashboard', dataDashboard)
 
-	let objGeneralInquiryTour = dataDashboard?.generalInquiry?.find((o) => o.type == 'TourPackage')
-	let objGeneralInquiryHajj = dataDashboard?.generalInquiry?.find((o) => o.type == 'HajjUmrah')
-
-	let objTourInquiryTour = dataDashboard?.tourInquiry?.find((o) => o.type == 'TourPackage')
-	let objTourInquiryHajj = dataDashboard?.tourInquiry?.find((o) => o.type == 'HajjUmrah')
-
-	let objBookedPackageTour = dataDashboard?.bookedPackage?.find((o) => o.type == 'TourPackage')
-	let objBookedPackageHajj = dataDashboard?.bookedPackage?.find((o) => o.type == 'HajjUmrah')
+	const CardTitle = {
+		generalInquiry: { name: 'General Inquiry', tourLink: '#', hajjLink: '#' },
+		tourInquiry: { name: 'Tour Package Inquiry', tourLink: '#', hajjLink: '#' },
+		bookedPackage: {
+			name: 'Booked Package',
+			tourLink: '/booked-package?isHajjUmrahPackage=false',
+			hajjLink: '/booked-package?isHajjUmrahPackage=true'
+		}
+	}
 
 	return (
 		<div className="row">
-			<div className="col-lg-4">
-				<CardComponent
-					name="General Inquiry"
-					tourCount={objGeneralInquiryTour?.count ?? 0}
-					hajjCount={objGeneralInquiryHajj?.count ?? 0}
-					tourLink="#"
-					hajjLink="#"
-				/>
-			</div>
-			<div className="col-lg-4">
-				<CardComponent
-					name="Tour Package Inquiry"
-					tourCount={objTourInquiryTour?.count ?? 0}
-					hajjCount={objTourInquiryHajj?.count ?? 0}
-					tourLink="#"
-					hajjLink="#"
-				/>
-			</div>
-			<div className="col-lg-4">
-				<CardComponent
-					name="Booked Package"
-					tourCount={objBookedPackageTour?.count ?? 0}
-					hajjCount={objBookedPackageHajj?.count ?? 0}
-					tourLink="/booked-package?isHajjUmrahPackage=false"
-					hajjLink="/booked-package?isHajjUmrahPackage=true"
-				/>
-			</div>
+			{dataDashboard &&
+				Object.entries(dataDashboard).map(([key, item]) => (
+					<div className="col-lg-4" key={key}>
+						<CardComponent
+							name={CardTitle[key].name}
+							tourCount={item?.filter((o) => o?.type == 'TourPackage').map((f) => f?.count)[0]}
+							hajjCount={item?.filter((o) => o?.type == 'HajjUmrah').map((f) => f?.count)[0]}
+							tourLink={CardTitle[key].tourLink}
+							hajjLink={CardTitle[key].hajjLink}
+						/>
+					</div>
+				))}
 		</div>
 	)
 }
