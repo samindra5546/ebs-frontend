@@ -1,22 +1,28 @@
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import { yupResolver } from '@hookform/resolvers/yup'
-import { useMutation, useQuery } from '@tanstack/react-query'
 import React, { Fragment, useRef, useState } from 'react'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import * as yup from 'yup'
 import mutationToaster from '../../../utils/mutationToaster'
 import InquiryHistoryList from './InquiryHistoryList'
-import { useTourQuery } from '../../tour-api/tourQueryClient'
+import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient'
 import formatDate from '../common/dateFormatter'
 import moment from 'moment'
 
 const InquirySetup = () => {
 	const [showInquiryList, setShowInquiryList] = useState(true)
 	const [selectedInquiryId, setSelectedInquiryId] = useState(null)
-	const [inquirySetupId, setInquirySetupId] = useState(true)
+	const [inquirySetupId, setInquirySetupId] = useState(false)
+	const [responseStatusbyId, setResponseStatusbyId] = useState(true)
 	const inputFormRef = useRef(null)
 
-	//
+	//location create schema
+	const inquiryResponseSchema = yup
+		.object({
+			responseText: yup.string('Please enter a valid response text').trim().required('Response Text is required.')
+		})
+		.required()
+
 	// Location submit form
 	const {
 		register,
@@ -29,16 +35,15 @@ const InquirySetup = () => {
 		watch,
 		formState: { errors }
 	} = useForm({
-		mode: 'all'
-		// resolver: yupResolver(locationSetupScheme),
+		mode: 'all',
+		resolver: yupResolver(inquiryResponseSchema)
 		// defaultValues: initialFormData,
 	})
 
 	// get all Inquiry ID list
 	const {
 		isLoading: allLocationLoading,
-		isSuccess: idListIsSucces,
-		refetch,
+		refetch: inquiryRefetch,
 		data: allInquiryIdList
 	} = useTourQuery(['inquiry-list'], `/tourInquiryResponses/inquiryNumber/list`)
 
@@ -50,20 +55,21 @@ const InquirySetup = () => {
 	} = useTourQuery(
 		['inquiryResponseById', selectedInquiryId],
 		`/tourInquiryResponses/tourInquiry?id=${selectedInquiryId}`,
+
 		{
-			onSuccess: () => {
-				setValue('responseDate', inquiryResponseByIdData?.responseDate)	
+			enabled: !!selectedInquiryId,
+			onSuccess: (data) => {
+				setValue('responseDate', data?.responseDate)
+				setValue('inquiryStatus', data?.inquiryStatus)
+				setResponseStatusbyId(data?.inquiryStatus === 5)
 			}
-		},
-		{
-			enabled: !!selectedInquiryId
 		}
 	)
 
 	// TourinquiryResponseListById
 	const {
 		isLoading: tourInquiryResponseLoading,
-		refetch: tourInquiryResponseRefetch,
+		refetch: responseHistoryRefetch,
 		data: inquiryHistoryListById
 	} = useTourQuery(
 		['inquiryHistoryListById', selectedInquiryId],
@@ -73,17 +79,27 @@ const InquirySetup = () => {
 		}
 	)
 
-	// console.log({ inquiryHistoryListById })
+	//submit response
+	const { mutate: inquiryResponseAdd, isLoading: inquiryResponseAddLoading } = useTourPost('/tourInquiryResponses', {
+		onSuccess: () => {
+			responseHistoryRefetch()
+			reset()
+		},
+		onError: (v) => console.log(v)
+	})
 
 	const onSubmit = (data) => {
-		console.log('Submitted data:', data)
-	}
+		console.log({ data })
+		const { responseText, responseDate, inquiryStatus, nextReminderDate, tourInquiryId } = data
 
-	const testFunc = () => {
-		console.log('')
+		const newObject = { responseText, responseDate, inquiryStatus, nextReminderDate, tourInquiryId }
+
+		inquiryResponseAdd(newObject)
 	}
 
 	const nowDateTime = moment(new Date().toLocaleString([], { timeZone: 'Asia/Dhaka' })).format('YYYY-MM-DDTHH:mm')
+
+	console.log({ inquiryResponseByIdData })
 
 	return (
 		<>
@@ -176,7 +192,7 @@ const InquirySetup = () => {
 																	</label>
 																	<div className="col-lg-8 pt-1">
 																		<p type="text" placeholder="Enter description" {...register('inquiryNumber')}>
-																			{inquiryResponseByIdData?.inquiryNumber}
+																			{inquiryResponseByIdData?.mobileNumber}
 																		</p>
 																	</div>
 																</div>
@@ -207,7 +223,7 @@ const InquirySetup = () => {
 																		Response Date
 																	</label>
 																	<div className="col-lg-8 pt-1">
-																		<p type="text" placeholder="Enter description" {...register('responseDate')} defaultValue={''}>
+																		<p type="text" placeholder="Enter description">
 																			{formatDate(inquiryResponseByIdData?.responseDate)}
 																		</p>
 																	</div>
@@ -224,15 +240,15 @@ const InquirySetup = () => {
 																	</label>
 																	<div className="col-lg-8">
 																		<input
-																			onChange={(e) => {
-																				console.log(e)
-																			}}
+																			// onChange={(e) => {
+																			// 	console.log(e)
+																			// }}
 																			type="text"
 																			className="form-control border-light"
 																			placeholder="Enter Response"
 																			{...register('responseText')}
 																		/>
-																		{/* {errors && <p className="text-danger m-0"> {errors?.locationMapLink?.message}</p>} */}
+																		{errors && <p className="text-danger m-0">{errors?.responseText?.message}</p>}
 																	</div>
 																</div>
 															</div>
@@ -269,27 +285,24 @@ const InquirySetup = () => {
 																	<label className="col-lg-4 col-form-label" htmlFor="isActive">
 																		Status
 																	</label>
-																	<div className="col-lg-8">
-																		<p className="d-inline-block mb-0">
+																	<div onChange={() => setResponseStatusbyId((state) => !state)} className="col-lg-8">
+																		<p className="d-inline-block mb-0 ">
 																			<input
-																				defaultChecked
 																				type="radio"
-																				name="val-inquiryType"
-																				value="TOUR_SPECIFIC"
-																				className="align-middle"
-																				{...register('inquiryStatus')}
-																				onClick={() => setIsTourSpecificTourinquery(true)}
+																				checked={!responseStatusbyId}
+																				value={2}
+																				className=" align-middle"
+																				{...register('inquiryStatus', { valueAsNumber: true })}
 																			/>
 																			<span className="px-2">Reminder</span>
 																		</p>
-																		<p className="d-inline-block mb-0">
+																		<p className="d-inline-block mb-0 mx-3">
 																			<input
+																				checked={responseStatusbyId}
 																				type="radio"
-																				name="val-inquiryType"
-																				value="GENERAL"
+																				value={5}
 																				className="align-middle"
-																				{...register('inquiryStatus')}
-																				onClick={() => setIsTourSpecificTourinquery(false)}
+																				{...register('inquiryStatus', { valueAsNumber: true })}
 																			/>
 																			<span className="px-2">Close Inquiry</span>
 																		</p>
@@ -305,8 +318,7 @@ const InquirySetup = () => {
 																backgroundColor: '#362465',
 																marginRight: '5px'
 															}}
-															className="btn btn-success "
-															onClick={testFunc}>
+															className="btn btn-success ">
 															Save Response
 														</button>
 													</div>
