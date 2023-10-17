@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Button, Col, Row, Table } from "react-bootstrap";
 import { useFieldArray, useForm } from "react-hook-form";
 import { BiSearch } from "react-icons/bi";
-import { MdRemoveCircle } from "react-icons/md";
+import { MdAddCircle, MdRemoveCircle } from "react-icons/md";
 import { toast } from "react-toastify";
 import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
 import { API } from "../../../api/endpoints";
@@ -275,7 +275,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
               </legend>
               {item?.name === "voucherDetails" && (
                 <>
-                  <div className="d-flex justify-content-end me-4">
+                  {/* <div className="d-flex justify-content-end me-4">
                     <Button
                       variant="success"
                       style={{ width: "150px" }}
@@ -294,7 +294,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                     >
                       Add More
                     </Button>
-                  </div>
+                  </div> */}
                   <div className="row" style={{ padding: "20px" }}>
                     <Table
                       responsive
@@ -305,10 +305,10 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                           <th className="" style={{ maxWidth: "2rem" }}>
                             SL
                           </th>
-                          <th className="col-md-3">Account No. </th>
-                          <th className="col-md-2">Account Name</th>
-                          <th className="col-md-2">Dr. Amount</th>
-                          <th className="col-md-2">Cr. Amount</th>
+                          <th className="col-md-2">Account No. </th>
+                          <th className="col-md-5">Account Name</th>
+                          <th className="col-md-1">Dr. Amt</th>
+                          <th className="col-md-1">Cr. Amt</th>
                           <th className="col-md-2">Particulars</th>
                         </tr>
                       </thead>
@@ -322,7 +322,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                               {index + 1}
                             </div>
 
-                            <div className="col-md-3 pe-0">
+                            <div className="col-md-2 pe-0">
                               <div className="position-relative">
                                 <CommonInputFields
                                   errors={errors}
@@ -370,7 +370,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                               )}
                             </div>
 
-                            <div className="col-md-2 pe-0">
+                            <div className="col-md-5 pe-0">
                               <CommonInputFields
                                 errors={errors}
                                 type={"text"}
@@ -379,7 +379,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                 disabled={true}
                               />
                             </div>
-                            <div className="col-md-2 pe-0">
+                            <div className="col-md-1 pe-0">
                               <CommonInputFields
                                 errors={errors}
                                 type={"text"}
@@ -390,7 +390,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                 control={control}
                               />
                             </div>
-                            <div className="col-md-2 pe-0">
+                            <div className="col-md-1 pe-0">
                               <CommonInputFields
                                 errors={errors}
                                 type={"text"}
@@ -434,8 +434,10 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                       })}
                     </div>
                     <div className="row">
-                      <div className="col-5 text-end">Total Amount:</div>
-                      <div className="col-2" style={{ marginLeft: -15 }}>
+                      <div className="col-7 text-end fs-4 fw-bold  ">
+                        Total Amount:
+                      </div>
+                      <div className="col-1 ms-1 pe-0 ps-4">
                         <CommonInputFields
                           errors={errors}
                           type={"text"}
@@ -449,7 +451,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                           }
                         />
                       </div>
-                      <div className="col-2">
+                      <div className="col-1 ms-1 pe-0 ps-4">
                         <CommonInputFields
                           errors={errors}
                           type={"text"}
@@ -462,6 +464,37 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                               : totalDrCrAmount()?.totalCrAmount
                           }
                         />
+                      </div>
+                      <div className="col-2"></div>
+                      <div style={{ maxWidth: "2rem" }}>
+                        <Button
+                          type="button"
+                          style={{
+                            justifyContent: "center",
+                            alignItems: "center",
+                            display: "flex",
+                          }}
+                          variant="none"
+                          onClick={() => {
+                            append({
+                              serialNo: fields?.length + 1,
+                              accountNo: "",
+                              accName: "",
+                              drAmount: "",
+                              crAmount: "",
+                              accountParticular: "",
+                              chartofAccountId: 0,
+                            });
+                          }}
+                        >
+                          <MdAddCircle
+                            style={{
+                              width: "30px",
+                              height: "30px",
+                              color: "green",
+                            }}
+                          />
+                        </Button>
                       </div>
                     </div>
                   </div>
