@@ -4,18 +4,18 @@ import MyJoditEditor from '../hook-form-components/MyJoditEditor'
 import PackageImageTable from './PackageImageTable'
 
 const ItineraryItem = ({ control, setValue, watch, register, totalDays }) => {
-  console.log({value: totalDays, type: typeof totalDays});
+	console.log({ value: totalDays, type: typeof totalDays })
 	const { fields, append, remove } = useFieldArray({
 		control,
 		name: 'itineraries'
 	})
 	return (
-		<div className=''>
+		<div className="">
 			{fields.length &&
 				fields.map((item, index) => {
 					return (
-						<section key={item.id} className='card shadow-sm rounded my-5'>
-              <h3>Itinerary {index + 1 < 10 ? `0${index+1}` : index + 1 }</h3>
+						<section key={item.id} className="card shadow-sm rounded my-5">
+							<h3>Itinerary {index + 1 < 10 ? `0${index + 1}` : index + 1}</h3>
 							<div className="row">
 								<div className="col-lg-6">
 									<div className="form-group mb-3 row">
@@ -99,7 +99,7 @@ const ItineraryItem = ({ control, setValue, watch, register, totalDays }) => {
 											<span className="text-danger ps-1">*</span>
 										</label>
 										<div className="">
-                      <MyJoditEditor control={control} name={`itineraries.${index}.itineraryDes`} />
+											<MyJoditEditor control={control} name={`itineraries.${index}.itineraryDes`} />
 											{/* {errors && <p className="text-danger m-0">{errors.itineraryDes?.message}</p>} */}
 										</div>
 									</div>
@@ -111,9 +111,11 @@ const ItineraryItem = ({ control, setValue, watch, register, totalDays }) => {
 						</section>
 					)
 				})}
-        <div className='d-flex justify-content-end'>
-        <button className='btn btn-primary' type='button' onClick={() => append()} disabled={!totalDays || fields.length == parseInt(totalDays)}>Add Itinerary</button>
-        </div>
+			<div className="d-flex justify-content-end">
+				<button className="btn btn-primary" type="button" onClick={() => append()}>
+					Add Itinerary
+				</button>
+			</div>
 		</div>
 	)
 }
