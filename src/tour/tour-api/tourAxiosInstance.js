@@ -5,7 +5,7 @@ import { getAccessToken, getRefreshToken, setAccessToken } from '../../helper/lo
 
 const globalAxiosInstance = axios.create({ baseURL: BASE_URL });
 export const basicAxiosInstance = axios.create({ baseURL: BASE_URL });
-export const tourBackEnd = axios.create({ baseURL: `${TOUR_BASE_URL}/api/v1` });
+export const tourBackEnd = axios.create({ baseURL: TOUR_BASE_URL });
 
 // request interceptor
 tourBackEnd.interceptors.request.use(
