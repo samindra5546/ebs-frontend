@@ -24,11 +24,15 @@ export const PackageTag = () => {
     isLoading: allPackageTagLoading,
     data: allPackageTag = {},
     refetch,
-  } = useTourQuery('packageTags', `/packageTags?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`, {
-    onSuccess: (data) => {
-      rollbackPageByRecords(data?.totalRecords);
+  } = useTourQuery(
+    ['packageTags', page, size],
+    `/packageTags?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+    {
+      onSuccess: (data) => {
+        rollbackPageByRecords(data?.totalElements);
+      },
     },
-  });
+  );
 
   // package tag create mutation
   const { mutate: packageTagCreateMutate, isLoading: packageTagCreateLoading } = useTourPost('/packageTags', {
