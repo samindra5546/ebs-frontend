@@ -493,4 +493,4 @@ const MainApp = () => {
 	return <RouterProvider router={router} />
 }
 
-export default MainApp
+export default MainApp;

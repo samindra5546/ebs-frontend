@@ -63,7 +63,7 @@ const InquiryHistoryList = ({
 											<td>
 												{item?.inquiryStatus === 5 ? (
 													<div className="d-flex align-items-center">
-														<i className="fa  me-1"></i> Closing
+														<i className="fa  me-1"></i> Closed
 													</div>
 												) : (
 													<div className="d-flex align-items-center">
