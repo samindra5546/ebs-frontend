@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import * as yup from 'yup'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient'
+import FormLabel from '../common/FormLabel'
 
 const StepFour = ({ prevStep, formData, setFormData, handleFormSubmission }) => {
 	const {
@@ -154,7 +155,7 @@ const StepFour = ({ prevStep, formData, setFormData, handleFormSubmission }) => 
 				<div className="row">
 					<div className="col-lg-6">
 						<div className="form-group mb-3">
-							<label className="col-lg-12 col-form-label">Refund Policy</label>
+							<FormLabel title="Refund Policy" />
 							<div className="row">
 								<div className="col-lg-12">
 									<select
@@ -179,7 +180,7 @@ const StepFour = ({ prevStep, formData, setFormData, handleFormSubmission }) => 
 
 					<div className="col-lg-6">
 						<div className="form-group mb-3">
-							<label className="col-lg-12 col-form-label">Child Policy</label>
+							<FormLabel title="Child Policy" />
 							<div className="row">
 								<div className="col-lg-12">
 									<select
@@ -201,7 +202,7 @@ const StepFour = ({ prevStep, formData, setFormData, handleFormSubmission }) => 
 				<div className="row">
 					<div className="col-lg-12">
 						<div className="form-group mb-3">
-							<label className="col-lg-12 col-form-label">Other Policy</label>
+							<FormLabel title="Other Policy" />
 							<div className="row">
 								<div className="col-lg-12">
 									<input
@@ -221,7 +222,7 @@ const StepFour = ({ prevStep, formData, setFormData, handleFormSubmission }) => 
 				<div className="row">
 					<div className="col-lg-12">
 						<div className="form-group mb-3">
-							<label className="col-lg-12 col-form-label">Cancellation cancellationText</label>
+							<FormLabel title="Cancellation cancellationText" />
 							<div className="row">
 								<div className="col-lg-12">
 									<textarea

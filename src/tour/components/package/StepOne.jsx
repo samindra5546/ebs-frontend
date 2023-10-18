@@ -1,13 +1,10 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import React, { useCallback, useState } from 'react'
+import React, { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import * as yup from 'yup'
 import Select from 'react-select'
 import PackageImageTable from './PackageImageTable'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
-import { useDropzone } from 'react-dropzone'
-import PackageTourImageDropzone from './PackageTourImageDropzone'
-import { useQueries } from '@tanstack/react-query'
 import { BrochureUpload } from './BrochureUpload'
 import FormLabel from '../common/FormLabel'
 
@@ -20,8 +17,6 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 			packageName: yup.string().trim().required('Package Name required').max(200, 'Package Name should be less than 200 characters'),
 			locationId: yup.number().typeError('Select a location').required('Location required'),
 			tourDirection: yup.string().trim().required('Tour Direction required'),
-			// countryId: yup.string().trim().required("Country required"),
-			// cityId: yup.string().trim().required("City required"),
 			packageCategory: yup
 				.array()
 				.of(
@@ -40,7 +35,6 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 				)
 				.required()
 				.min(1, 'Minimum 1 package tag required'),
-			// packageTag: yup.string().trim().required("packageTag required"),
 			suitableFor: yup.string().trim().required('Suitable For required'),
 			travelMode: yup.string().trim().required('Travel Mode required'),
 			packageMode: yup.string().trim().required('Package Mode required'),
@@ -55,7 +49,6 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 			noOfDays: yup
 				.string()
 				.optional()
-				// .typeError('No Of Days must be a number')
 				.when('packageMode', {
 					is: (v) => v == 'NIGHT_STAY',
 					then: (schema) => schema.min(0, 'Minimum value should be 0 Days ').required('No Of Days required')
@@ -69,24 +62,6 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 					then: (schema) => schema.min(0, 'Minimum value should be 0 hour ').required('Duration required')
 				}),
 			salesChannel: yup.number().optional().typeError('Select a sales channel')
-			// image: yup
-			// 	.array()
-			// 	.of(
-			// 		yup.object().shape({
-			// 			file: yup.,
-			// 			position: yup.string(),
-			// 			isActive: yup.boolean()
-			// 		})
-			// 	)
-			// 	.min(1, 'At least one image record is required')
-
-			// packageStartDate: yup.string().trim().required("Start date required"),
-			// packageEndDate: yup.string().trim().required("End date required"),
-
-			// selectionOfDays: yup
-			//   .string()
-			//   .trim()
-			//   .required("Selection Of Days required"),
 		})
 		.required()
 
@@ -207,7 +182,6 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 		error: errorLocationList,
 		data: dataLocationList
 	} = useTourQuery('location_list', `/locations?pageNumber=1&pageSize=500`)
-	console.log('🚀 ~ file: StepOne.jsx:190 ~ StepOne ~ dataLocationList:', dataLocationList)
 
 	const onSubmit = (data) => {
 		console.log('************** step one data: ', data)

@@ -85,17 +85,6 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 	}
 
 	const onSubmit = (data) => {
-		// setFormData({
-		//   ...formData,
-		//   ...data,
-		//   packageOverview: packageOverviewEditorData,
-		//   inclusion: inclusionEditorData,
-		//   exclusion: exclusionEditorData,
-		//   travelTips: travelTipsEditorData,
-		//   additionalInformation: additionalNoteEditorData,
-		//   disclaimer: disclaimerEditorData,
-		// });
-
 		console.log(' *************************** step 2 data: ', data)
 
 		setFormData((prev) => ({ ...prev, stepTwo: data }))
@@ -113,7 +102,7 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 						<div className="row">
 							<div className="col-lg-12">
 								<div className="form-group mb-3">
-									<label className="col-form-label">Overview</label>
+									<FormLabel title="Overview" />
 									<div className="mb-5">
 										<MyJoditEditor value={formData?.packageOverview ?? ''} control={control} name="packageOverview" />
 										{errors && <p className="text-danger m-0">{errors.packageOverview?.message}</p>}
@@ -125,7 +114,7 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 						<div className="row">
 							<div className="col-lg-12">
 								<div className="form-group mb-3">
-									<label className="col-form-label">Inclusion</label>
+									<FormLabel title="Inclusion" />
 									<div className="">
 										<MyJoditEditor value={formData?.inclusion ?? ''} control={control} name="inclusion" />
 										{errors && <p className="text-danger m-0">{errors.inclusion?.message}</p>}
@@ -137,7 +126,7 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 						<div className="row">
 							<div className="col-lg-12">
 								<div className="form-group mb-3">
-									<label className="col-form-label">Exclusion</label>
+									<FormLabel title="Exclusion" />
 									<div className="">
 										<MyJoditEditor value={formData?.exclusion ?? ''} control={control} name="exclusion" />
 										{errors && <p className="text-danger m-0">{errors.exclusion?.message}</p>}
@@ -149,7 +138,7 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 						<div className="row">
 							<div className="col-lg-12">
 								<div className="form-group mb-3">
-									<label className="col-form-label">Travel Tips</label>
+									<FormLabel title="Travel Tips" />
 									<div className="">
 										<MyJoditEditor value={formData?.travelTips ?? ''} control={control} name="travelTips" />
 										{errors && <p className="text-danger m-0">{errors.travelTips?.message}</p>}
@@ -161,7 +150,7 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 						<div className="row">
 							<div className="col-lg-12">
 								<div className="form-group mb-3">
-									<label className="col-form-label">Additional Note</label>
+									<FormLabel title="Additional Note" />
 									<div className="">
 										<MyJoditEditor value={formData?.inclusion ?? ''} control={control} name="additionalNote" />
 										{errors && <p className="text-danger m-0">{errors.additionalNote?.message}</p>}
@@ -173,7 +162,7 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 						<div className="row">
 							<div className="col-lg-12">
 								<div className="form-group mb-3">
-									<label className="col-form-label">Disclaimer</label>
+									<FormLabel title="Disclaimer" />
 									<div className="">
 										<MyJoditEditor value={formData?.disclaimer ?? ''} control={control} name="disclaimer" />
 										{errors && <p className="text-danger m-0">{errors.disclaimer?.message}</p>}
@@ -191,10 +180,7 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 						<div className="row">
 							<div className="col-lg-4">
 								<div className="form-group mb-3">
-									<label className="col-lg-12 col-form-label">
-										Number of Customer (Adult)
-										<span className="text-danger ps-1">*</span>
-									</label>
+									<FormLabel title="Number of Customer (Adult)" required />
 									<div className="row">
 										<div className="col-lg-6">
 											<input
@@ -225,10 +211,7 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 
 							<div className="col-lg-4">
 								<div className="form-group mb-3">
-									<label className="col-lg-12 col-form-label">
-										Number of Customer (Child)
-										<span className="text-danger ps-1">*</span>
-									</label>
+									<FormLabel title="Number of Customer (Child)" required />
 									<div className="row">
 										<div className="col-lg-6">
 											<input
@@ -259,10 +242,7 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 
 							<div className="col-lg-4">
 								<div className="form-group mb-3">
-									<label className="col-lg-12 col-form-label">
-										Number of Customer (Infant)
-										<span className="text-danger ps-1">*</span>
-									</label>
+									<FormLabel title="Number of Customer (Infant)" required />
 									<div className="row">
 										<div className="col-lg-6">
 											<input

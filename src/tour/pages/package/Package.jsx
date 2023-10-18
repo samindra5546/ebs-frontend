@@ -25,9 +25,7 @@ const Package = () => {
 			packageBookingMethod: 1,
 			image: [{}]
 		},
-		stepTwo: {
-			suitableCustomerNumber: 0
-		},
+		stepTwo: {},
 		stepThree: {
 			itineraries: [
 				{
