@@ -42,7 +42,7 @@ function PointsOfInterest({
         <button
         
           type="button"
-          style={{ backgroundColor: "#362465", marginRight: "5px" , marginRight:"2rem" }}
+          style={{ backgroundColor: "#362465" , marginRight:"2rem" }}
           className="btn btn-success "
           onClick={() => {
             append({});
