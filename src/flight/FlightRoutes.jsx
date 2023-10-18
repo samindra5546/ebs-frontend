@@ -1,5 +1,6 @@
 import { lazy } from "@loadable/component";
 import B2CService from "./pages/Features/B2CService";
+import TicketIssueReport from "./components/Reports/TicketIssueReport/TicketIssueReport";
 
 /**
 Always convert imports to lazy imports
@@ -419,7 +420,7 @@ const FlightRoutes = [
     element: <SalesFlight />,
   },
   {
-    path: "flown-ticket-pnr",
+    path: "flown-ticket-report",
     element: <FlownTicketPnr />,
   },
   {
@@ -433,6 +434,10 @@ const FlightRoutes = [
   {
     path: "air-ticketing",
     element: <AirTicketingReport />,
+  },
+  {
+    path: "ticket-issue-report",
+    element: <TicketIssueReport />,
   },
   {
     path: "route-wise-report",
