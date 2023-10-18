@@ -1,5 +1,6 @@
 import { lazy } from "@loadable/component";
 import B2CService from "./pages/Features/B2CService";
+import AirlinesWiseSalesReports from "./pages/Reports/AirlinesWiseSalesReports";
 
 /**
 Always convert imports to lazy imports
@@ -485,6 +486,10 @@ const FlightRoutes = [
   {
     path: "holiday-packages",
     element: <HolidayPackages />,
+  },
+  {
+    path: "airlines-wise-sales",
+    element: <AirlinesWiseSalesReports />,
   },
 ];
 
