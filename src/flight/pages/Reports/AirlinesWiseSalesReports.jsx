@@ -85,27 +85,18 @@ const AirlinesWiseSalesReports = () => {
       filterTypeId = null,
     } = data;
 
-    const tripTypeList = tripTypeIds?.map((item) => {
-      return item.id;
-    });
-    const flightTypeList = flightTypeIds?.map((item) => {
-      return item.id;
-    });
-    const airlinesIdList = airlinesIds?.map((item) => {
-      return item.id;
-    });
+    const payload = {
+      pageNumber: 1,
+      pageSize: 1,
+      fromDate,
+      toDate,
+      tripTypeIds: tripTypeIds.map((item) => item.id),
+      flightTypeIds: flightTypeIds.map((item) => item.id),
+      filterTypeId: filterTypeId ? parseInt(filterTypeId) : null,
+      airlineIds: airlinesIds.map((item) => item.id),
+    };
 
     if (fromDate && toDate) {
-      const payload = {
-        pageNumber: 1,
-        pageSize: 1,
-        fromDate: fromDate,
-        toDate: toDate,
-        tripTypeIds: tripTypeList,
-        flightTypeIds: flightTypeList,
-        filterTypeId: filterTypeId ? parseInt(filterTypeId) : null,
-        airlineIds: airlinesIdList,
-      };
       setDonwloadPayload(payload);
       allAirlinesReportsDataMutate(payload);
     }

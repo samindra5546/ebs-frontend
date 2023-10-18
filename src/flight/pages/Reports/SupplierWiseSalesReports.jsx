@@ -85,27 +85,18 @@ const SuppliersWiseSalesReports = () => {
       filterTypeId = null,
     } = data;
 
-    const tripTypeList = tripTypeIds?.map((item) => {
-      return item.id;
-    });
-    const flightTypeList = flightTypeIds?.map((item) => {
-      return item.id;
-    });
-    const suppliersIdList = supplierIds?.map((item) => {
-      return item.id;
-    });
+    const payload = {
+      pageNumber: 1,
+      pageSize: 1,
+      fromDate,
+      toDate,
+      tripTypeIds: tripTypeIds.map((item) => item.id),
+      flightTypeIds: flightTypeIds.map((item) => item.id),
+      supplierIds: supplierIds.map((item) => item.id),
+      filterTypeId: filterTypeId ? parseInt(filterTypeId) : null,
+    };
 
     if (fromDate && toDate) {
-      const payload = {
-        pageNumber: 1,
-        pageSize: 1,
-        fromDate: fromDate,
-        toDate: toDate,
-        tripTypeIds: tripTypeList,
-        flightTypeIds: flightTypeList,
-        filterTypeId: filterTypeId ? parseInt(filterTypeId) : null,
-        supplierIds: suppliersIdList,
-      };
       setDonwloadPayload(payload);
       allSuppliersReportsDataMutate(payload);
     }
