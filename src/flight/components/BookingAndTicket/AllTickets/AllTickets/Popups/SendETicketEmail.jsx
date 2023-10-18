@@ -36,8 +36,9 @@ const SendETicketEmail = ({
 
   const {
     data: { data: emailConfigs = {} } = {},
+    error: emailError = {},
     isLoading: emailConfigsLoading,
-  } = useQuery([`/api/AllTicket/GetEmailReceiverInforForETicket/${bookingId}`]);
+  } = useQuery([`/api/AllTicket/GetEmailReceiverInfoForTicket/${bookingId}`]);
 
   useEffect(() => {
     if (emailConfigs?.subject) {
@@ -98,16 +99,26 @@ const SendETicketEmail = ({
             </Nav>
             <Tab.Content>
               <Tab.Pane eventKey={""}>
-                <form
-                  className="form-valide"
-                  onSubmit={handleSubmit(handleEmailSend)}
-                >
-                  <EmailConfigurations
-                    reset={reset}
-                    control={control}
-                    isLoading={isMailSending}
-                  />
-                </form>
+                {emailConfigs?.subject ? (
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(handleEmailSend)}
+                  >
+                    <EmailConfigurations
+                      reset={reset}
+                      control={control}
+                      isLoading={isMailSending}
+                    />
+                  </form>
+                ) : (
+                  <div className="text-center mt-5">
+                    <h4>
+                      <i className="fa fa-exclamation-triangle text-warning me-2 fs-3" />
+                      {emailError?.response?.data?.message ??
+                        "Email template not found, Please set the template."}
+                    </h4>
+                  </div>
+                )}
               </Tab.Pane>
               <Tab.Pane eventKey={"ticket"}>
                 <div className="d-flex justify-content-center modal-eticket-container">

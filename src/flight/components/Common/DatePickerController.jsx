@@ -42,6 +42,7 @@ const DatePickerController = ({
             <DatePicker
               block
               size="lg"
+              editable={false}
               placeholder="DD MMM, YYYY - HH:MM"
               classPrefix="date-picker"
               format="dd MMM, yyyy - HH:mm"

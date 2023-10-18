@@ -16,7 +16,6 @@ const SendInvoiceEmail = ({
   open = false,
   handleClose = console.log,
   bookingInvoiceId,
-  bookingId = null,
   invoiceTypeId = { invoiceTypeId },
 }) => {
   const [isMailSending, setIsMailSending] = useState(false);
@@ -40,7 +39,10 @@ const SendInvoiceEmail = ({
   const {
     data: { data: emailConfigs = {} } = {},
     isLoading: emailConfigsLoading,
-  } = useQuery([`/api/AllTicket/GetEmailReceiverInforForETicket/${bookingId}`]);
+    error: emailError = {},
+  } = useQuery([
+    `/api/AllTicket/GetEmailReceiverInfoForInvoice/${bookingInvoiceId}`,
+  ]);
 
   useEffect(() => {
     if (emailConfigs?.subject) {
@@ -115,16 +117,26 @@ const SendInvoiceEmail = ({
           ) : (
             <Tab.Content className="pt-4">
               <Tab.Pane eventKey={""}>
-                <form
-                  className="form-valide"
-                  onSubmit={handleSubmit(handleEmailSend)}
-                >
-                  <EmailConfigurations
-                    reset={reset}
-                    control={control}
-                    isLoading={isMailSending}
-                  />
-                </form>
+                {emailConfigs?.subject ? (
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(handleEmailSend)}
+                  >
+                    <EmailConfigurations
+                      reset={reset}
+                      control={control}
+                      isLoading={isMailSending}
+                    />
+                  </form>
+                ) : (
+                  <div className="text-center mt-5">
+                    <h4>
+                      <i className="fa fa-exclamation-triangle text-warning me-2 fs-3" />
+                      {emailError?.response?.data?.message ??
+                        "Email template not found, Please set the template."}
+                    </h4>
+                  </div>
+                )}
               </Tab.Pane>
               <Tab.Pane eventKey={"ticket"}>
                 <DynamicInvoiceByType

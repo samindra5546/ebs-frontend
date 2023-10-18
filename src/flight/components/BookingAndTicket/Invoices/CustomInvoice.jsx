@@ -34,6 +34,11 @@ const CustomInvoice = ({
     if (othersCharge < 0) {
       return notifyError("Charge amount can't be negative");
     }
+
+    if (isNaN(othersChargeState)) {
+      return notifyError("Charge amounts must be numerical values");
+    }
+
     customInvoiceAddMutate({
       bookingId: parseInt(bookingId),
       otherCharge: othersCharge,

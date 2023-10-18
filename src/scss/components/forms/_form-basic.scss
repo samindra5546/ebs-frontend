@@ -375,7 +375,9 @@
 
 .search-input {
   position: relative;
+  min-width: 300px !important;
 }
+
 .search-close {
   font-size: 25px;
   position: absolute;

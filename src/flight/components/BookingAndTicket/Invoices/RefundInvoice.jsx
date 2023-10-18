@@ -66,6 +66,15 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
     ) {
       return notifyError("Charge amount can't be negative");
     }
+
+    if (
+      isNaN(serviceChargeState) ||
+      isNaN(othersChargeState) ||
+      isNaN(penaltyState)
+    ) {
+      return notifyError("Charge amounts must be numerical values");
+    }
+
     refundInvoiceAddMutate({
       bookingId: parseInt(refundInvoice?.bookingId),
       airlineCharge: penalty,
