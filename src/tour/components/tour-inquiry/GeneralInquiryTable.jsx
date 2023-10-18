@@ -19,11 +19,12 @@ export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLo
 			setGeneralInquiryId(null)
 		}
 	})
-	const generalInquiryDeclineHandler = (id) => {
-		if (id) {
+	const generalInquiryDeclineHandler = (tourInquiryId) => {
+		console.log(tourInquiryId)
+		if (tourInquiryId) {
 			declineConfirmation().then((result) => {
 				if (result.isConfirmed) {
-					setGeneralInquiryId(id)
+					setGeneralInquiryId(tourInquiryId)
 					generalInquiryDeclineMutate()
 				}
 			})
@@ -34,9 +35,8 @@ export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLo
 		navigate(`/package-booking`)
 	}
 	const responseButtonHandler = (rowData) => {
-		 navigate('/inquiry-setup', { state: {selectedData : rowData.id} })
+		navigate('/inquiry-setup', { state: { selectedData: rowData.tourInquiryId } })
 	}
-
 
 	const customerTypes = {
 		Reminder: 'New',
@@ -100,7 +100,7 @@ export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLo
 						) : (
 							allGeneralInquiries?.content?.map((item, index) => {
 								const {
-									id,
+									tourInquiryId,
 									name,
 									inquiryNumber,
 									email,
@@ -130,24 +130,24 @@ export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLo
 										<td className="text-left">{requirement}</td>
 										<td className="text-left">{customerTypes[inquiryStatus]}</td>
 										<td>
-											{Boolean(generalInquiryDeclineLoading && generalInquiryId === id) ? (
+											{Boolean(generalInquiryDeclineLoading && generalInquiryId === tourInquiryId) ? (
 												<Loader roleDeleteLoading />
 											) : (
 												<>
 													<button className="btn btn-success shadow sharp m-1" disabled={inquiryStatus === 'Declined'} onClick={bookingButtonHandler}>
 														Booking
 													</button>
-													<button className="btn btn-info shadow sharp m-1"
-													//  disabled={inquiryStatus === 'Declined'} 
-													 onClick={()=>responseButtonHandler(item)}
-													 >
+													<button
+														className="btn btn-info shadow sharp m-1"
+														//  disabled={inquiryStatus === 'Declined'}
+														onClick={() => responseButtonHandler(item)}>
 														Response
 													</button>
 													<button
 														className="btn btn-danger shadow sharp"
 														disabled={inquiryStatus === 'Declined'}
 														onClick={() => {
-															generalInquiryDeclineHandler(id)
+															generalInquiryDeclineHandler(tourInquiryId)
 														}}>
 														Decline
 													</button>

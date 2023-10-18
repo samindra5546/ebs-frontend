@@ -25,6 +25,7 @@ const InquirySetup = () => {
 
 	useEffect(() => {
 		setSelectedInquiryId(stateData?.selectedData)
+		setValue('tourInquiryId', stateData?.selectedData)
 	}, [])
 
 	//pagination
@@ -105,6 +106,7 @@ const InquirySetup = () => {
 	})
 
 	const onSubmit = (data) => {
+		console.log({data})
 		const { responseText, responseDate, inquiryStatus, nextReminderDate, tourInquiryId } = data
 		const newObject = { responseText, responseDate, inquiryStatus, nextReminderDate, tourInquiryId }
 		inquiryResponseAdd(newObject)
@@ -145,13 +147,10 @@ const InquirySetup = () => {
 													<div className="col-lg-4">
 														<select
 															value={selectedInquiryId}
-															// defaultChecked={test}
 															{...register('inquiry-list')}
 															onChange={(e) => {
 																setSelectedInquiryId(e.target.value)
 																setValue('tourInquiryId', e.target.value)
-
-																// changeValue(e.target.value)
 															}}
 															className="form-select">
 															<option>--Select--</option>
