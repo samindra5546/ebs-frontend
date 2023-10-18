@@ -18,13 +18,30 @@ const Package = () => {
   ]);
 
   const COLOR_CODE = '#362465';
-
-  const [formData, setFormData] = useState({
-    stepOne: {},
-    stepTwo: {},
-    stepThree: {},
+  const DEFAULT_FORM_DATA = {
+    stepOne: {
+      packageBookingMethod: 1,
+      image: [{}],
+    },
+    stepTwo: {
+      suitableCustomerNumber: 0,
+    },
+    stepThree: {
+      itineraries: [
+        {
+          imageList: [{}],
+        },
+      ],
+    },
     stepFour: {},
-  });
+  };
+
+  const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
+
+  const handleFormSubmission = () => {
+    setFormData(DEFAULT_FORM_DATA);
+    setStep(1);
+  };
 
   const StepCountComponent = () => {
     return (
@@ -94,8 +111,6 @@ const Package = () => {
     );
   };
 
-  console.log('firstformData', formData);
-
   const nextStep = () => {
     setStep((current) => current + 1);
   };
@@ -104,49 +119,43 @@ const Package = () => {
     setStep((current) => current - 1);
   };
 
-  let jsxStep;
+  const getFormStateValue = ({ step, key }) => {
+    return formData?.[step]?.[key];
+  };
 
-  switch (step) {
-    case 1:
-      jsxStep = (
-        <div>
-          <StepOne nextStep={nextStep} formData={formData} setFormData={setFormData} />
-        </div>
-      );
+  const stepForms = [
+    <StepOne key={0} nextStep={nextStep} formData={formData.stepOne} setFormData={setFormData} />,
+    <StepTwo
+      key={1}
+      nextStep={nextStep}
+      prevStep={prevStep}
+      formData={formData.stepTwo}
+      setFormData={setFormData}
+      getFormStateValue={getFormStateValue}
+    />,
+    <StepThree
+      key={2}
+      nextStep={nextStep}
+      prevStep={prevStep}
+      formData={formData.stepThree}
+      setFormData={setFormData}
+      getFormStateValue={getFormStateValue}
+    />,
+    <StepFour
+      key={3}
+      nextStep={nextStep}
+      prevStep={prevStep}
+      formData={formData}
+      setFormData={setFormData}
+      getFormStateValue={getFormStateValue}
+      handleFormSubmission={handleFormSubmission}
+    />,
+    <Final key={4} formData={formData} prevStep={prevStep} />,
+  ];
 
-      break;
-    case 2:
-      jsxStep = (
-        <div>
-          <StepTwo nextStep={nextStep} prevStep={prevStep} formData={formData.stepTwo} setFormData={setFormData} />
-        </div>
-      );
-
-      break;
-    case 3:
-      jsxStep = (
-        <div>
-          <StepThree nextStep={nextStep} prevStep={prevStep} formData={formData.stepThree} setFormData={setFormData} />
-        </div>
-      );
-
-      break;
-    case 4:
-      jsxStep = (
-        <div>
-          <StepFour nextStep={nextStep} prevStep={prevStep} formData={formData.stepFour} setFormData={setFormData} />
-        </div>
-      );
-
-      break;
-    default:
-      jsxStep = (
-        <div>
-          <Final formData={formData} prevStep={prevStep} />
-        </div>
-      );
-      break;
-  }
+  const StepFormComponent = () => {
+    return stepForms[step - 1];
+  };
 
   return (
     <Fragment>
@@ -159,8 +168,7 @@ const Package = () => {
         </div>
         <StepCountComponent />
       </div>
-
-      <div>{jsxStep}</div>
+      <StepFormComponent />
     </Fragment>
   );
 };
