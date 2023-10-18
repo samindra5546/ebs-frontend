@@ -16,7 +16,6 @@ const SendInvoiceEmail = ({
   open = false,
   handleClose = console.log,
   bookingInvoiceId,
-  bookingId = null,
   invoiceTypeId = { invoiceTypeId },
 }) => {
   const [isMailSending, setIsMailSending] = useState(false);
@@ -41,7 +40,9 @@ const SendInvoiceEmail = ({
     data: { data: emailConfigs = {} } = {},
     isLoading: emailConfigsLoading,
     error: emailError = {},
-  } = useQuery([`/api/AllTicket/GetEmailReceiverInforForETicket/${bookingId}`]);
+  } = useQuery([
+    `/api/AllTicket/GetEmailReceiverInfoForInvoice/${bookingInvoiceId}`,
+  ]);
 
   useEffect(() => {
     if (emailConfigs?.subject) {

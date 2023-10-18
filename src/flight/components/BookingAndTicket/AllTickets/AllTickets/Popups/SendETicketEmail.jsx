@@ -38,7 +38,7 @@ const SendETicketEmail = ({
     data: { data: emailConfigs = {} } = {},
     error: emailError = {},
     isLoading: emailConfigsLoading,
-  } = useQuery([`/api/AllTicket/GetEmailReceiverInforForETicket/${bookingId}`]);
+  } = useQuery([`/api/AllTicket/GetEmailReceiverInfoForTicket/${bookingId}`]);
 
   useEffect(() => {
     if (emailConfigs?.subject) {
