@@ -3,6 +3,7 @@ import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import useUrlPagination from '../../../hooks/useUrlPagination'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 import PackageListTable from './PackageListTable'
+import { Link } from 'react-router-dom'
 
 export const ListPackage = () => {
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination()
@@ -23,6 +24,9 @@ export const ListPackage = () => {
 					<div className="card">
 						<div className="card-header d-flex justify-content-between gap-2">
 							<h4 className="card-title">Package List</h4>
+							<Link to={'/package'}>
+								<button className="btn btn-secondary px-5 py-4">Create</button>
+							</Link>
 						</div>
 						<div className="card-body" style={{ paddingTop: '10px' }}>
 							<PackageListTable

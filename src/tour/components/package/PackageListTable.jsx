@@ -30,6 +30,7 @@ const PackageListTable = ({ allPackage, allPackageLoading, page, setPage, size, 
 							<th scope="col">Is Hajj/Umrah</th>
 							<th scope="col">Sales Channel</th>
 							<th scope="col">Status</th>
+							<th scope="col">Action</th>
 						</tr>
 					</thead>
 
@@ -70,6 +71,9 @@ const PackageListTable = ({ allPackage, allPackageLoading, page, setPage, size, 
 										<td>
 											<span style={{ color: '#009D81' }}>{item.isActive == true && 'Active'}</span>
 											<span style={{ color: '#FF2E74' }}>{item.isActive == false && 'Inactive'}</span>
+										</td>
+										<td>
+											<button className="btn btn-primary">Edit</button>
 										</td>
 									</tr>
 								)
