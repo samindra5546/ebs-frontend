@@ -29,7 +29,7 @@ export const PackageCategorySetup = () => {
     `/packageCategories/getAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     {
       onSuccess: (data) => {
-        rollbackPageByRecords(data.content);
+        rollbackPageByRecords(data?.totalElements);
       },
     },
   );
