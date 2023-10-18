@@ -6,8 +6,10 @@ import StepOne from '../../components/package/StepOne'
 import StepThree from '../../components/package/StepThree'
 import StepFour from '../../components/package/StepFour'
 import { OverlayTrigger, Tooltip } from 'react-bootstrap'
+import { useNavigate } from 'react-router-dom'
 
 const Package = () => {
+	const navigate = useNavigate()
 	const inputFormRef = useRef(null)
 	const [step, setStep] = useState(1)
 	const [stepData, setStepdata] = useState([
@@ -23,9 +25,7 @@ const Package = () => {
 			packageBookingMethod: 1,
 			image: [{}]
 		},
-		stepTwo: {
-			suitableCustomerNumber: 0
-		},
+		stepTwo: {},
 		stepThree: {
 			itineraries: [
 				{
@@ -41,6 +41,7 @@ const Package = () => {
 	const handleFormSubmission = () => {
 		setFormData(DEFAULT_FORM_DATA)
 		setStep(1)
+		navigate('/package')
 	}
 
 	const StepCountComponent = () => {
@@ -107,8 +108,6 @@ const Package = () => {
 		)
 	}
 
-	console.log('firstformData', formData)
-
 	const nextStep = () => {
 		setStep((current) => current + 1)
 	}
@@ -121,67 +120,38 @@ const Package = () => {
 		return formData?.[step]?.[key]
 	}
 
-	let jsxStep
+	const stepForms = [
+		<StepOne key={0} nextStep={nextStep} formData={formData.stepOne} setFormData={setFormData} />,
+		<StepTwo
+			key={1}
+			nextStep={nextStep}
+			prevStep={prevStep}
+			formData={formData.stepTwo}
+			setFormData={setFormData}
+			getFormStateValue={getFormStateValue}
+		/>,
+		<StepThree
+			key={2}
+			nextStep={nextStep}
+			prevStep={prevStep}
+			formData={formData.stepThree}
+			setFormData={setFormData}
+			getFormStateValue={getFormStateValue}
+		/>,
+		<StepFour
+			key={3}
+			nextStep={nextStep}
+			prevStep={prevStep}
+			formData={formData}
+			setFormData={setFormData}
+			getFormStateValue={getFormStateValue}
+			handleFormSubmission={handleFormSubmission}
+		/>,
+		<Final key={4} formData={formData} prevStep={prevStep} />
+	]
 
-	switch (step) {
-		case 1:
-			jsxStep = (
-				<div>
-					<StepOne nextStep={nextStep} formData={formData.stepOne} setFormData={setFormData} />
-				</div>
-			)
-
-			break
-		case 2:
-			jsxStep = (
-				<div>
-					<StepTwo
-						nextStep={nextStep}
-						prevStep={prevStep}
-						formData={formData.stepTwo}
-						setFormData={setFormData}
-						getFormStateValue={getFormStateValue}
-					/>
-				</div>
-			)
-
-			break
-		case 3:
-			jsxStep = (
-				<div>
-					<StepThree
-						nextStep={nextStep}
-						prevStep={prevStep}
-						formData={formData.stepThree}
-						setFormData={setFormData}
-						getFormStateValue={getFormStateValue}
-					/>
-				</div>
-			)
-
-			break
-		case 4:
-			jsxStep = (
-				<div>
-					<StepFour
-						nextStep={nextStep}
-						prevStep={prevStep}
-						formData={formData}
-						setFormData={setFormData}
-						getFormStateValue={getFormStateValue}
-						handleFormSubmission={handleFormSubmission}
-					/>
-				</div>
-			)
-
-			break
-		default:
-			jsxStep = (
-				<div>
-					<Final formData={formData} prevStep={prevStep} />
-				</div>
-			)
-			break
+	const StepFormComponent = () => {
+		return stepForms[step - 1]
 	}
 
 	return (
@@ -195,8 +165,7 @@ const Package = () => {
 				</div>
 				<StepCountComponent />
 			</div>
-
-			<div>{jsxStep}</div>
+			<StepFormComponent />
 		</Fragment>
 	)
 }

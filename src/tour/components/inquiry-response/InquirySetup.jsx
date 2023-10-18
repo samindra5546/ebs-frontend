@@ -1,15 +1,15 @@
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import { yupResolver } from '@hookform/resolvers/yup'
-import React, { Fragment, useRef, useState } from 'react'
+import React, { Fragment, useEffect, useRef, useState } from 'react'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import * as yup from 'yup'
 import mutationToaster from '../../../utils/mutationToaster'
 import InquiryHistoryList from './InquiryHistoryList'
 import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient'
 import formatDate from '../common/dateFormatter'
-import moment from 'moment'
 import useUrlPagination from '../../../hooks/useUrlPagination'
 import { getCurrentDateTime } from '../../../utils/dateFormatter'
+import { useLocation } from 'react-router-dom'
 
 const InquirySetup = () => {
 	const [showInquiryList, setShowInquiryList] = useState(true)
@@ -18,13 +18,26 @@ const InquirySetup = () => {
 	const [responseStatusbyId, setResponseStatusbyId] = useState(true)
 	const inputFormRef = useRef(null)
 
+	//getting the state value from general inquiry list
+	const location = useLocation()
+	const stateData = location?.state
+
+	useEffect(() => {
+		setSelectedInquiryId(stateData?.selectedData)
+		setValue('tourInquiryId', stateData?.selectedData)
+	}, [])
+
 	//pagination
-	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination()
+	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+		useUrlPagination()
 
 	//location create schema
 	const inquiryResponseSchema = yup
 		.object({
-			responseText: yup.string('Please enter a valid response text').trim().required('Response Text is required.')
+			responseText: yup
+				.string('Please enter a valid response text')
+				.trim()
+				.required('Response Text is required.')
 		})
 		.required()
 
@@ -77,7 +90,7 @@ const InquirySetup = () => {
 		refetch: responseHistoryRefetch,
 		data: inquiryHistoryListById
 	} = useTourQuery(
-		['inquiryHistoryListById', selectedInquiryId,page,size],
+		['inquiryHistoryListById', selectedInquiryId, page, size],
 		`/tourInquiryResponses/inquiryId?inquiryId=${selectedInquiryId}&pageNumber=${page}&pageSize=${size}`,
 		{
 			enabled: !!selectedInquiryId,
@@ -88,23 +101,40 @@ const InquirySetup = () => {
 	)
 
 	//submit response
-	const { mutate: inquiryResponseAdd, isLoading: inquiryResponseAddLoading } = useTourPost('/tourInquiryResponses', {
-		onSuccess: () => {
-			responseHistoryRefetch()
-			reset()
-		}
-	})
+	const { mutate: inquiryResponseAdd, isLoading: inquiryResponseAddLoading } =
+		useTourPost('/tourInquiryResponses', {
+			onSuccess: () => {
+				responseHistoryRefetch()
+				reset()
+			}
+		})
 
 	const onSubmit = (data) => {
-		const { responseText, responseDate, inquiryStatus, nextReminderDate, tourInquiryId } = data
-		const newObject = { responseText, responseDate, inquiryStatus, nextReminderDate, tourInquiryId }
+		const {
+			responseText,
+			responseDate,
+			inquiryStatus,
+			nextReminderDate,
+			tourInquiryId
+		} = data
+		const newObject = {
+			responseText,
+			responseDate,
+			inquiryStatus,
+			nextReminderDate,
+			tourInquiryId
+		}
 		inquiryResponseAdd(newObject)
 	}
 
 	return (
 		<>
 			<PageTitle
-				activeMenu={!!showInquiryList ? `Package Inquiry List` : 'Package Inquiry Response'}
+				activeMenu={
+					!!showInquiryList
+						? `Package Inquiry List`
+						: 'Package Inquiry Response'
+				}
 				motherMenu="Package"
 				pageContent="Inquiry Setup"
 			/>
@@ -121,7 +151,9 @@ const InquirySetup = () => {
 						<div className="col-lg-12">
 							<div className="card">
 								<div className="card-header">
-									<h4 className="card-title">{inquirySetupId ? 'Update' : 'Add'} Inquiry</h4>
+									<h4 className="card-title">
+										{inquirySetupId ? 'Update' : 'Add'} Inquiry
+									</h4>
 								</div>
 
 								<div className="card-body">
@@ -129,39 +161,52 @@ const InquirySetup = () => {
 										<div className="row">
 											<div className="col-xl-12">
 												<div className="form-group mb-3 row">
-													<label htmlFor="locationName" className="col-lg-2 col-form-label">
+													<label
+														htmlFor="inquiry-list"
+														className="col-md-4 col-lg-2 col-sm-6 col-form-label">
 														Inquiry Id
 														<span className="text-danger ps-1">*</span>
 													</label>
 													<div className="col-lg-4">
 														<select
+															value={selectedInquiryId}
 															{...register('inquiry-list')}
 															onChange={(e) => {
 																setSelectedInquiryId(e.target.value)
 																setValue('tourInquiryId', e.target.value)
 															}}
 															className="form-select">
-															<option value="">--Select--</option>
-															{allInquiryIdList?.map(({ name = '', id = '', displayName = '' }) => (
-																<option value={id} key={id}>
-																	{displayName}
-																</option>
-															))}
+															<option>--Select--</option>
+															{allInquiryIdList?.map(
+																({ name = '', id = '', displayName = '' }) => (
+																	<option value={id} key={id}>
+																		{displayName}
+																	</option>
+																)
+															)}
 														</select>
-														{errors && <p className="text-danger m-0">{errors.countryId?.message}</p>}
+														{errors && (
+															<p className="text-danger m-0">
+																{errors.countryId?.message}
+															</p>
+														)}
 													</div>
 												</div>
 											</div>
-
 											{selectedInquiryId && (
 												<>
 													<div className="col-xl-12">
 														<div className="form-group mb-1 row">
-															<label htmlFor="description" className="col-lg-2 col-sm-6 col-form-label">
+															<label
+																htmlFor="requirement"
+																className="col-lg-2 col-sm-6 col-form-label">
 																Inquiry Description
 															</label>
 															<div className="col-lg-8 pt-1">
-																<p type="text" {...register('requirement')} defaultValue={''}>
+																<p
+																	type="text"
+																	{...register('requirement')}
+																	defaultValue={''}>
 																	{inquiryResponseByIdData?.requirement}
 																</p>
 															</div>
@@ -171,11 +216,16 @@ const InquirySetup = () => {
 														<div className="row">
 															<div className="col-xl-6">
 																<div className="form-group mb-1 row">
-																	<label className="col-lg-4 col-form-label" htmlFor="latitude">
+																	<label
+																		className="col-lg-4 col-form-label"
+																		htmlFor="email">
 																		Customer Email
 																	</label>
 																	<div className="col-lg-8 pt-1">
-																		<p type="text" placeholder="Enter description" {...register('email')}>
+																		<p
+																			type="text"
+																			placeholder="Enter description"
+																			{...register('email')}>
 																			{inquiryResponseByIdData?.email}
 																		</p>
 																	</div>
@@ -187,11 +237,16 @@ const InquirySetup = () => {
 														<div className="row">
 															<div className="col-xl-6">
 																<div className="form-group mb-1 row">
-																	<label className="col-lg-4 col-form-label" htmlFor="inquiryNumber">
+																	<label
+																		className="col-lg-4 col-form-label"
+																		htmlFor="inquiryNumber">
 																		Customer Phone
 																	</label>
 																	<div className="col-lg-8 pt-1">
-																		<p type="text" placeholder="Enter description" {...register('inquiryNumber')}>
+																		<p
+																			type="text"
+																			placeholder="Enter description"
+																			{...register('inquiryNumber')}>
 																			{inquiryResponseByIdData?.mobileNumber}
 																		</p>
 																	</div>
@@ -203,12 +258,19 @@ const InquirySetup = () => {
 														<div className="row">
 															<div className="col-xl-6">
 																<div className="form-group mb-1 row">
-																	<label className="col-lg-4 col-form-label" htmlFor="latitude">
+																	<label
+																		className="col-lg-4 col-form-label"
+																		htmlFor="dateOfInquiry">
 																		Inquiry Date
 																	</label>
 																	<div className="col-lg-8 pt-1">
-																		<p type="text" placeholder="Enter description" {...register('dateOfInquiry')}>
-																			{formatDate(inquiryResponseByIdData?.dateOfInquiry)}
+																		<p
+																			type="text"
+																			placeholder="Enter description"
+																			{...register('dateOfInquiry')}>
+																			{formatDate(
+																				inquiryResponseByIdData?.dateOfInquiry
+																			)}
 																		</p>
 																	</div>
 																</div>
@@ -219,12 +281,18 @@ const InquirySetup = () => {
 														<div className="row">
 															<div className="col-xl-6">
 																<div className="form-group mb-1 row">
-																	<label className="col-lg-4 col-form-label" htmlFor="latitude">
+																	<label
+																		className="col-lg-4 col-form-label"
+																		htmlFor="responseDate">
 																		Response Date
 																	</label>
 																	<div className="col-lg-8 pt-1">
-																		<p type="text" placeholder="Enter description">
-																			{formatDate(inquiryResponseByIdData?.responseDate)}
+																		<p
+																			type="text"
+																			placeholder="Enter description">
+																			{formatDate(
+																				inquiryResponseByIdData?.responseDate
+																			)}
 																		</p>
 																	</div>
 																</div>
@@ -235,8 +303,11 @@ const InquirySetup = () => {
 														<div className="row">
 															<div className="col-xl-12">
 																<div className="form-group mb-3 row">
-																	<label className="col-sm-4 col-lg-2 col-form-label" htmlFor="locationMapLink">
+																	<label
+																		className="col-md-4 col-lg-2 col-sm-6 col-form-label"
+																		htmlFor="responseText">
 																		Response Text
+																		<span className="text-danger ps-1">*</span>
 																	</label>
 																	<div className="col-lg-8">
 																		<input
@@ -245,7 +316,11 @@ const InquirySetup = () => {
 																			placeholder="Enter Response"
 																			{...register('responseText')}
 																		/>
-																		{errors && <p className="text-danger m-0">{errors?.responseText?.message}</p>}
+																		{errors && (
+																			<p className="text-danger m-0">
+																				{errors?.responseText?.message}
+																			</p>
+																		)}
 																	</div>
 																</div>
 															</div>
@@ -255,7 +330,9 @@ const InquirySetup = () => {
 														<div className="row">
 															<div className="col-xl-6">
 																<div className="form-group mb-3 row">
-																	<label htmlFor="localLanguage" className="col-lg-4 col-form-label">
+																	<label
+																		htmlFor="nextReminderDate"
+																		className="col-lg-4 col-form-label">
 																		Next Reminder Date
 																	</label>
 
@@ -264,9 +341,18 @@ const InquirySetup = () => {
 																			control={control}
 																			name="nextReminderDate"
 																			defaultValue={getCurrentDateTime}
-																			render={({ field, fieldState: { error } }) => (
+																			render={({
+																				field,
+																				fieldState: { error }
+																			}) => (
 																				<>
-																					<input id="val-validFrom" type="datetime-local" min={getCurrentDateTime} className="form-control" {...field} />
+																					<input
+																						id="val-validFrom"
+																						type="datetime-local"
+																						min={getCurrentDateTime}
+																						className="form-control"
+																						{...field}
+																					/>
 																				</>
 																			)}
 																		/>
@@ -279,17 +365,25 @@ const InquirySetup = () => {
 														<div className="row">
 															<div className="col-xl-6">
 																<div className="form-group mb-3 row d-flex align-items-center">
-																	<label className="col-lg-4 col-form-label" htmlFor="isActive">
+																	<label
+																		className="col-lg-4 col-form-label"
+																		htmlFor="inquiryStatus">
 																		Status
 																	</label>
-																	<div onChange={() => setResponseStatusbyId((state) => !state)} className="col-lg-8">
+																	<div
+																		onChange={() =>
+																			setResponseStatusbyId((state) => !state)
+																		}
+																		className="col-lg-8">
 																		<p className="d-inline-block mb-0 ">
 																			<input
 																				type="radio"
 																				checked={!responseStatusbyId}
 																				value={2}
 																				className=" align-middle"
-																				{...register('inquiryStatus', { valueAsNumber: true })}
+																				{...register('inquiryStatus', {
+																					valueAsNumber: true
+																				})}
 																			/>
 																			<span className="px-2">Reminder</span>
 																		</p>
@@ -299,9 +393,13 @@ const InquirySetup = () => {
 																				type="radio"
 																				value={5}
 																				className="align-middle"
-																				{...register('inquiryStatus', { valueAsNumber: true })}
+																				{...register('inquiryStatus', {
+																					valueAsNumber: true
+																				})}
 																			/>
-																			<span className="px-2">Close Inquiry</span>
+																			<span className="px-2">
+																				Close Inquiry
+																			</span>
 																		</p>
 																	</div>
 																</div>
@@ -320,7 +418,7 @@ const InquirySetup = () => {
 														</button>
 													</div>
 												</>
-											)}
+											)}{' '}
 										</div>
 									</div>
 								</div>
@@ -332,7 +430,12 @@ const InquirySetup = () => {
 
 			<Fragment>
 				<div className="card mt-5">
-					<InquiryHistoryList dataLoading={false} data={inquiryHistoryListById} page={page} size={size} />
+					<InquiryHistoryList
+						dataLoading={false}
+						data={inquiryHistoryListById}
+						page={page}
+						size={size}
+					/>
 				</div>
 			</Fragment>
 		</>
