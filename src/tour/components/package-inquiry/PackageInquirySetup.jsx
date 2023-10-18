@@ -3,19 +3,34 @@ import PageTitle from "../../../admin/Components/SharedLayouts/PageTitle";
 import * as yup from "yup";
 import {useForm} from "react-hook-form";
 import {yupResolver} from "@hookform/resolvers/yup";
-import {Typeahead} from "react-bootstrap-typeahead";
 import 'react-bootstrap-typeahead/css/Typeahead.css';
 import {useTourPost, useTourPut, useTourQuery} from "../../tour-api/tourQueryClient";
+import Select from "react-select";
 
 export const PackageInquirySetup = () => {
 	const inputFormRef = useRef(null);
 	const typeaheadRef = useRef(null);
+	const inquiryNumberRef = useRef(null);
 	const [isTourSpecificInquiry, setIsTourSpecificInquiry] = useState(true);
 	const [savedInquiryId, setSavedInquiryId] = useState('');
 	const [packageId, setPackageId] = useState('');
 	const [locationId, setLocationId] = useState('');
 	const [isCreate, setIsCreate] = useState(true);
 	const [inquiryType, setInquiryType] = useState("2");
+
+	const customReactSelectStyles = {
+		control: (defaultStyles) => ({
+			...defaultStyles,
+			padding: "0 !important",
+			fontSize: "1rem",
+			fontWeight: "400",
+			lineHeight: "1.5",
+			color: "#212529",
+			backgroundColor: "#fff",
+			border: "1px solid #9568ff !important",
+			borderRadius: "0.625rem",
+		})
+	};
 
 	const updateInquiryType = (type) => {
 		setInquiryType(type);
@@ -24,12 +39,10 @@ export const PackageInquirySetup = () => {
 
 	const piSchema = yup
 		.object({
-			inquiryNumber: yup
-				.string(),
 			customerName: yup
 				.string()
 				.trim()
-				.required("This field is required"),
+				.required("Name is required"),
 			customerEmail: yup
 				.string().nullable()
 				.trim()
@@ -37,27 +50,27 @@ export const PackageInquirySetup = () => {
 			customerMobile: yup
 				.string()
 				.trim()
-				.required("This field is required"),
+				.required("Mobile number is required"),
 			customerNeed: yup
 				.string().nullable(),
 			isHajjUmrah: yup
 				.boolean(),
 			journeyDate: yup
 				.string()
-				.required("This field is required"),
+				.required("Date is required"),
 			inquiryType: yup
 				.string(),
 			packageId: yup
 				.string().nullable()
 				.when("inquiryType", {
 					is: "2",
-					then: () => yup.string().required("This field is required")
+					then: () => yup.string().required("Package is required")
 				}),
 			locationId: yup
 				.string().nullable()
 				.when("inquiryType", {
 					is: "2",
-					then: () => yup.string().required("This field is required")
+					then: () => yup.string().required("Location is required")
 				}),
 			journeySource: yup
 				.string().nullable(),
@@ -69,13 +82,12 @@ export const PackageInquirySetup = () => {
 				.string().nullable()
 				.when("inquiryType", {
 					is: "1",
-					then: () => yup.string().required("This field is required")
+					then: () => yup.string().required("Location is required")
 				}),
 		})
 		.required();
 
 	const initialFormValues = {
-		inquiryNumber: "",
 		inquiryType: "2",
 		customerName: "",
 		customerEmail: "",
@@ -131,6 +143,7 @@ export const PackageInquirySetup = () => {
 			data.locationId = null;
 			data.packageId = null;
 		}
+		console.log(data)
 		if (isCreate) {
 			piCreateMutation(data)
 		} else {
@@ -138,21 +151,22 @@ export const PackageInquirySetup = () => {
 		}
 	};
 
-	const { data: packageDropdownList } =
-		useTourQuery("package_search_list", `/tourPackages/packagesForInquiry`);
+	const { data: packageList } =
+		useTourQuery(["package_search_list"], `/tourPackages/packagesForInquiry`);
+
+	const packageDropdownList = packageList?.map(item => ({label: item.packageNameCode, value: item}));
 
 	const handleDropdownChange = (selectedPackage) => {
-		const selectedPackageItem = selectedPackage[0];
-		setLocationId(selectedPackageItem?.locationId);
-		setPackageId(selectedPackageItem?.packageId);
-		setValue("packageId", selectedPackageItem?.packageNameCode);
-		setValue("locationId", selectedPackageItem?.locationName);
+		const selectedPackageItem = selectedPackage?.value;
+		setLocationId(selectedPackageItem.locationId);
+		setPackageId(selectedPackageItem.packageId);
+		setValue("packageId", selectedPackageItem.packageNameCode);
+		setValue("locationId", selectedPackageItem.locationName);
 		clearErrors(["packageId", "locationId"]);
 	}
 
 	const setFormValues = (data) => {
 		clearErrors();
-		setValue("inquiryNumber", data.inquiryNumber);
 		setValue("customerName", data.customerName);
 		setValue("customerEmail", data.customerEmail);
 		setValue("customerMobile", data.customerMobile);
@@ -164,6 +178,7 @@ export const PackageInquirySetup = () => {
 		setValue("journeyDate", data.journeyDate);
 		setValue("locationId", data.locationName);
 		setValue("packageId", data.packageName);
+		inquiryNumberRef.current.value = data.inquiryNumber;
 	};
 
 	return (
@@ -349,13 +364,12 @@ export const PackageInquirySetup = () => {
 													<span className="text-danger">&nbsp;*</span>
 												</label>
 												<div className="col-lg-8">
-													<Typeahead
-														id="basic-typeahead-single"
-														labelKey='packageNameCode'
+													<Select
+														ref={typeaheadRef}
 														onChange={handleDropdownChange}
 														options={packageDropdownList ? packageDropdownList : []}
 														placeholder="Search a package"
-														ref={typeaheadRef}
+														styles={customReactSelectStyles}
 													/>
 													{errors && (
 														<p className="text-danger m-0">
@@ -375,11 +389,13 @@ export const PackageInquirySetup = () => {
 											</label>
 											<div className="col-lg-8">
 												<input
+													ref={inquiryNumberRef}
 													disabled
+													id="inquiryNumber"
+													name="inquiryNumber"
 													type="text"
 													className="form-control"
 													placeholder="---------------"
-													{...register("inquiryNumber")}
 												/>
 											</div>
 										</div>

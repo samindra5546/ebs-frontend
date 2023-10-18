@@ -51,7 +51,6 @@
     "react-bootstrap": "^2.6.0",
     "react-bootstrap-daterangepicker": "^8.0.0",
     "react-bootstrap-pagination-control": "^1.0.5",
-    "react-bootstrap-typeahead": "^6.2.3",
     "react-chartjs-2": "^5.0.1",
     "react-color": "^2.19.3",
     "react-confirm-alert": "^3.0.6",
