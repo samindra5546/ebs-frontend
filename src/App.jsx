@@ -36,39 +36,110 @@ import InquiryResponse from './tour/pages/InquiryResponse'
 import GenericInquirySetup from './tour/pages/GenericInquiriesSetup'
 import TourDashboard from './tour/pages/TourDashboard'
 import BookedPackage from './tour/pages/BookedPackage'
+import PackageList from './tour/components/package/PackageList'
 
-const PendingManualRefund = lazy(() => import('./admin/Components/ActionCenter/PendingManualRefund/PendingManualRefund'))
+const PendingManualRefund = lazy(() =>
+	import(
+		'./admin/Components/ActionCenter/PendingManualRefund/PendingManualRefund'
+	)
+)
 const ReissueReport = lazy(() => import('./admin/Pages/Reports/ReissueReport'))
-const TicketModeration = lazy(() => import('./admin/Components/ActionCenter/TicketModeration/TicketModeration'))
-const PendingManualTicket = lazy(() => import('./admin/Components/ActionCenter/PendingManualTicket/PendingManualTicket'))
-const RefundReportCustomer = lazy(() => import('./admin/Pages/Reports/RefundReportCustomer'))
-const PurchaseReport = lazy(() => import('./admin/Pages/Reports/PurchaseReport'))
-const BookingRatioReport = lazy(() => import('./admin/Pages/Reports/BookingRatioReport'))
-const SupplierWiseReport = lazy(() => import('./admin/Pages/Reports/SupplierWiseReport'))
+const TicketModeration = lazy(() =>
+	import('./admin/Components/ActionCenter/TicketModeration/TicketModeration')
+)
+const PendingManualTicket = lazy(() =>
+	import(
+		'./admin/Components/ActionCenter/PendingManualTicket/PendingManualTicket'
+	)
+)
+const RefundReportCustomer = lazy(() =>
+	import('./admin/Pages/Reports/RefundReportCustomer')
+)
+const PurchaseReport = lazy(() =>
+	import('./admin/Pages/Reports/PurchaseReport')
+)
+const BookingRatioReport = lazy(() =>
+	import('./admin/Pages/Reports/BookingRatioReport')
+)
+const SupplierWiseReport = lazy(() =>
+	import('./admin/Pages/Reports/SupplierWiseReport')
+)
 const SalesFlight = lazy(() => import('./admin/Pages/Reports/SalesFlight'))
-const VoidTickets = lazy(() => import('./admin/Components/BookingAndTicket/VoidTickets/VoidTickets'))
-const RefundedTickets = lazy(() => import('./admin/Components/BookingAndTicket/RefundedTickets/RefundedTickets'))
-const CancelledTickets = lazy(() => import('./admin/Components/BookingAndTicket/CancelledTickets/CancelledTickets'))
-const InvalidTickets = lazy(() => import('./admin/Components/BookingAndTicket/InvalidTickets/InvalidTickets'))
-const ReIssuedTickets = lazy(() => import('./admin/Components/BookingAndTicket/ReIssuedTickets/ReIssuedTickets'))
-const AutoIssuedTickets = lazy(() => import('./admin/Components/BookingAndTicket/AutoIssuedTickets/AutoIssuedTickets'))
-const DynamicMarkup = lazy(() => import('./admin/Components/Markup/DynamicMarkup/DynamicMarkup'))
-const PaymentMethodCardInformation = lazy(() => import('./admin/Components/Payment/PaymentMethodCardInformation/PaymentMethodCardInformation'))
-const Banner = lazy(() => import('./admin/Components/PromotionalActivities/Banner/Banner'))
-const SpecialCoupon = lazy(() => import('./admin/Components/SpecialCoupon/SpecialCoupon'))
+const VoidTickets = lazy(() =>
+	import('./admin/Components/BookingAndTicket/VoidTickets/VoidTickets')
+)
+const RefundedTickets = lazy(() =>
+	import('./admin/Components/BookingAndTicket/RefundedTickets/RefundedTickets')
+)
+const CancelledTickets = lazy(() =>
+	import(
+		'./admin/Components/BookingAndTicket/CancelledTickets/CancelledTickets'
+	)
+)
+const InvalidTickets = lazy(() =>
+	import('./admin/Components/BookingAndTicket/InvalidTickets/InvalidTickets')
+)
+const ReIssuedTickets = lazy(() =>
+	import('./admin/Components/BookingAndTicket/ReIssuedTickets/ReIssuedTickets')
+)
+const AutoIssuedTickets = lazy(() =>
+	import(
+		'./admin/Components/BookingAndTicket/AutoIssuedTickets/AutoIssuedTickets'
+	)
+)
+const DynamicMarkup = lazy(() =>
+	import('./admin/Components/Markup/DynamicMarkup/DynamicMarkup')
+)
+const PaymentMethodCardInformation = lazy(() =>
+	import(
+		'./admin/Components/Payment/PaymentMethodCardInformation/PaymentMethodCardInformation'
+	)
+)
+const Banner = lazy(() =>
+	import('./admin/Components/PromotionalActivities/Banner/Banner')
+)
+const SpecialCoupon = lazy(() =>
+	import('./admin/Components/SpecialCoupon/SpecialCoupon')
+)
 const ChangePassword = lazy(() => import('./admin/Pages/Auth/ChangePassword'))
 const Menus = lazy(() => import('./admin/Components/Configuration/Menu/Menus'))
-const Coupon = lazy(() => import('./admin/Components/PromotionalActivities/Coupon/Coupon'))
-const CurrencyConversion = lazy(() => import('./admin/Components/Currency Conversion/CurrencyConversion'))
-const BookingRestrictions = lazy(() => import('./admin/Components/Restrictions/BookingRestrictions/BookingRestrictions'))
-const DefaultMarkup = lazy(() => import('./admin/Components/Markup/Default Markup/DefaultMarkup'))
-const PaymentMethod = lazy(() => import('./admin/Components/Payment/PaymentMethod/PaymentMethod'))
-const TopAirlines = lazy(() => import('./admin/Components/PromotionalActivities/TopAirlines/TopAirlines'))
-const RoleWiseMenu = lazy(() => import('./admin/Components/Security/RoleWiseMenu/RoleWiseMenu'))
-const Notifications = lazy(() => import('./admin/Components/Notifications/PushNotification/PushNotification'))
-const NotificationSetup = lazy(() => import('./admin/Components/Notifications/NotificationSetup/NotificationSetup'))
-const Supplier = lazy(() => import('./admin/Components/Suppliers/Supplier/Supplier'))
-const SupplierCommission = lazy(() => import('./admin/Components/Suppliers/SupplierCommission/DefaultSupplierCommission'))
+const Coupon = lazy(() =>
+	import('./admin/Components/PromotionalActivities/Coupon/Coupon')
+)
+const CurrencyConversion = lazy(() =>
+	import('./admin/Components/Currency Conversion/CurrencyConversion')
+)
+const BookingRestrictions = lazy(() =>
+	import(
+		'./admin/Components/Restrictions/BookingRestrictions/BookingRestrictions'
+	)
+)
+const DefaultMarkup = lazy(() =>
+	import('./admin/Components/Markup/Default Markup/DefaultMarkup')
+)
+const PaymentMethod = lazy(() =>
+	import('./admin/Components/Payment/PaymentMethod/PaymentMethod')
+)
+const TopAirlines = lazy(() =>
+	import('./admin/Components/PromotionalActivities/TopAirlines/TopAirlines')
+)
+const RoleWiseMenu = lazy(() =>
+	import('./admin/Components/Security/RoleWiseMenu/RoleWiseMenu')
+)
+const Notifications = lazy(() =>
+	import('./admin/Components/Notifications/PushNotification/PushNotification')
+)
+const NotificationSetup = lazy(() =>
+	import('./admin/Components/Notifications/NotificationSetup/NotificationSetup')
+)
+const Supplier = lazy(() =>
+	import('./admin/Components/Suppliers/Supplier/Supplier')
+)
+const SupplierCommission = lazy(() =>
+	import(
+		'./admin/Components/Suppliers/SupplierCommission/DefaultSupplierCommission'
+	)
+)
 
 //outlets
 const AuthOutlets = lazy(() => import('./admin/Outlets/AuthOutlets'))
@@ -89,10 +160,14 @@ const ErrorComponent = lazy(() => import('./admin/Pages/Error/ErrorComponent'))
 const HomePage = lazy(() => import('./admin/Pages/Home/HomePage'))
 
 // general module
-const Airlines = lazy(() => import('./admin/Components/General/Airlines/Airlines'))
+const Airlines = lazy(() =>
+	import('./admin/Components/General/Airlines/Airlines')
+)
 
 // Promotional Activities module
-const Campaign = lazy(() => import('./admin/Components/PromotionalActivities/Campaign/Campaign'))
+const Campaign = lazy(() =>
+	import('./admin/Components/PromotionalActivities/Campaign/Campaign')
+)
 
 // security module
 const Roles = lazy(() => import('./admin/Components/Security/Roles'))
@@ -101,21 +176,43 @@ const Modules = lazy(() => import('./admin/Components/Security/Modules'))
 const Services = lazy(() => import('./admin/Components/Security/Services'))
 
 // configuration module
-const Organization = lazy(() => import('./admin/Components/Configuration/Organization/Organization'))
-const Company = lazy(() => import('./admin/Components/Configuration/Company/Company'))
-const Branch = lazy(() => import('./admin/Components/Configuration/Branch/Branch'))
-const Currency = lazy(() => import('./admin/Components/Configuration/Currency/Currency'))
-const Country = lazy(() => import('./admin/Components/Configuration/Country/Country'))
+const Organization = lazy(() =>
+	import('./admin/Components/Configuration/Organization/Organization')
+)
+const Company = lazy(() =>
+	import('./admin/Components/Configuration/Company/Company')
+)
+const Branch = lazy(() =>
+	import('./admin/Components/Configuration/Branch/Branch')
+)
+const Currency = lazy(() =>
+	import('./admin/Components/Configuration/Currency/Currency')
+)
+const Country = lazy(() =>
+	import('./admin/Components/Configuration/Country/Country')
+)
 
-const SupplierType = lazy(() => import('./admin/Components/Configuration/SupplierType/SupplierTypes'))
+const SupplierType = lazy(() =>
+	import('./admin/Components/Configuration/SupplierType/SupplierTypes')
+)
 
-const CheapestFlight = lazy(() => import('./admin/Components/PromotionalActivities/CheapestFlight/CheapestFlight'))
+const CheapestFlight = lazy(() =>
+	import(
+		'./admin/Components/PromotionalActivities/CheapestFlight/CheapestFlight'
+	)
+)
 
 // reports
 
-const VoidReport = lazy(() => import('./admin/Components/Reports/Void/VoidReport'))
-const AirTicketingReport = lazy(() => import('./admin/Components/Reports/AirTicketing/AirTicketingReport'))
-const RouteWiseReport = lazy(() => import('./admin/Components/Reports/RouteWise/RouteWiseReport'))
+const VoidReport = lazy(() =>
+	import('./admin/Components/Reports/Void/VoidReport')
+)
+const AirTicketingReport = lazy(() =>
+	import('./admin/Components/Reports/AirTicketing/AirTicketingReport')
+)
+const RouteWiseReport = lazy(() =>
+	import('./admin/Components/Reports/RouteWise/RouteWiseReport')
+)
 
 const MainApp = () => {
 	// const { user_loading } = useUser();
@@ -434,6 +531,10 @@ const MainApp = () => {
 						},
 						{
 							path: 'package',
+							element: <PackageList />
+						},
+						{
+							path: 'package-creation',
 							element: <Package />
 						},
 						{
@@ -452,8 +553,8 @@ const MainApp = () => {
 							path: 'general-policy',
 							element: <GeneralPolicy />
 						},
-
 						// tour package imorts
+
 						{
 							path: 'location',
 							element: <Location />
@@ -462,6 +563,7 @@ const MainApp = () => {
 							path: 'package-tag',
 							element: <PackageTagSetup />
 						},
+
 						{
 							path: 'package-category',
 							element: <PackageCategory />

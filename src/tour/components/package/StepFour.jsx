@@ -1,467 +1,337 @@
-import React from "react";
-import { Button } from "react-bootstrap";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import { yupResolver } from "@hookform/resolvers/yup";
-import axios from "axios";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import tourBackEnd from "../../tour-api/tourAxiosInstance";
-import { useTourQuery } from "../../tour-api/tourQueryClient";
+import React, { useEffect, useState } from 'react'
+import { Button } from 'react-bootstrap'
+import { useForm } from 'react-hook-form'
+import * as yup from 'yup'
+import { yupResolver } from '@hookform/resolvers/yup'
+import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient'
+import FormLabel from '../common/FormLabel'
 
-const StepFour = ({
-  nextStep,
-  handleFormData,
-  prevStep,
-  formData,
-  setFormData,
-}) => {
-  const org_schema = yup
-    .object({
-      // inclusion: yup
-      //   .string()
-      //   .trim()
-      //   .required("Inclusion required")
-      //   .max(200, "Inclusion should be less than 200 characters"),
-      // exclusion: yup
-      //   .string()
-      //   .trim()
-      //   .required("Exclusion required")
-      //   .max(200, "Exclusion should be less than 200 characters"),
-    })
-    .required();
+const StepFour = ({ prevStep, formData, setFormData, handleFormSubmission }) => {
+	const {
+		mutateAsync: submitForm,
+		isLoading,
+		isSuccess,
+		data: responseData
+	} = useTourPost('/tourPackages', {
+		onSuccess: () => handleFormSubmission()
+	})
+	const { stepFour: stepFourDefaultData } = formData
+	const [calcValue, setCalValue] = useState({
+		netPrice: 0,
+		salePrice: 0,
+		discountPrice: 0
+	})
 
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    clearErrors,
-    watch,
-    formState: { errors },
-    control,
-  } = useForm({
-    mode: "all",
-    resolver: yupResolver(org_schema),
-    defaultValues: { formData },
-  });
+	const stepFourSchema = yup
+		.object({
+			refundPolicyId: yup.number(),
+			netPrice: yup.number().required('Net price required!').min(1, 'Net price must positive number!'),
+			currentMarkup: yup.number().typeError('Current markup must be a number!'),
+			discount: yup.number().typeError('Discount must be a number!')
+		})
+		.required()
 
-  const onSubmit = (data) => {
-    // setFormData({ ...formData, ...data });
+	const {
+		register,
+		handleSubmit,
+		setValue,
+		watch,
+		formState: { errors }
+	} = useForm({
+		mode: 'all',
+		resolver: yupResolver(stepFourSchema),
+		defaultValues: stepFourDefaultData
+	})
 
-    setFormData((prev) => ({ ...prev, StepFour: data }));
+	const onSubmit = async (data) => {
+		setFormData((prev) => ({ ...prev, stepFour: data }))
 
-    console.log("st-------------4", formData);
+		const reqFormData = new FormData()
 
-    const { stepOne, stepTwo, stepThree, stepFour } = formData;
+		const { stepOne, stepTwo } = formData
 
-    console.log("st-------------Allllllll----", formData);
+		reqFormData.append('packageName', stepOne.packageName)
+		reqFormData.append('packageCode', stepOne.packageCode)
+		reqFormData.append('locationId', stepOne.locationId)
+		reqFormData.append('tourDirection', stepOne.tourDirection)
+		reqFormData.append('packageMode', stepOne.packageMode)
+		reqFormData.append('suitableFor', stepOne.suitableFor)
+		reqFormData.append('cancellationText', data.cancellationText)
+		reqFormData.append('travelMode', stepOne.travelMode)
+		reqFormData.append('packageBookingMethod', stepOne.packageBookingMethod)
+		reqFormData.append('activityDuration', 0)
+		reqFormData.append('noOfNights', stepOne.noOfNights)
+		reqFormData.append('noOfDays', stepOne.noOfDays)
+		reqFormData.append('salesChannel', stepOne.salesChannel)
+		reqFormData.append('netPrice', data.netPrice)
+		reqFormData.append('currentMarkUp', data.currentMarkup)
+		reqFormData.append('isGeneralDiscountApplicable', data.discount ? true : false)
+		reqFormData.append('isHajjUmrahPackage', stepOne.isHajjUmrahPackage)
+		reqFormData.append('generalDiscountPercentage', data.discount)
+		reqFormData.append(
+			'packageTagIds',
+			stepOne.packageTag?.map((tag) => tag.value)
+		)
+		reqFormData.append(
+			'packageCategoryIds',
+			stepOne.packageCategory?.map((category) => category.value)
+		)
+		reqFormData.append('packageOverview', stepTwo.packageOverview)
+		reqFormData.append('inclusion', stepTwo.inclusion)
+		reqFormData.append('exclusion', stepTwo.exclusion)
+		reqFormData.append('brochurePath', '')
+		reqFormData.append('refundPolicyId', data.refundPolicyId)
+		reqFormData.append('otherPolicy', data.otherPolicy)
+		reqFormData.append('adultMin', stepTwo.adultMin)
+		reqFormData.append('adultMax', stepTwo.adultMax)
+		reqFormData.append('childMin', stepTwo.childMin)
+		reqFormData.append('childMax', stepTwo.childMax)
+		reqFormData.append('infantMin', stepTwo.infantMin)
+		reqFormData.append('infantMax', stepTwo.infantMax)
+		reqFormData.append('noOfPeopleForDisplay', stepTwo.suitableCustomerNumber)
+		reqFormData.append('disclaimer', stepTwo.disclaimer)
+		reqFormData.append('travelTips', stepTwo.travelTips)
+		reqFormData.append('packageStartDate', stepOne.packageStartDate)
+		reqFormData.append('packageEndDate', stepOne.packageEndDate)
+		reqFormData.append('countryId', stepOne.countryId)
+		reqFormData.append('cityId', stepOne.cityId)
 
-    let obj = {};
-    // step 1
-    obj.packageCode = formData.packageCode;
-    obj.imageList = formData.imageList;
-    obj.packageName = formData.packageName;
-    obj.locationId = parseInt(formData.locationId);
-    obj.tourDirection = formData.tourDirection;
-    obj.countryId = formData.countryId;
-    obj.cityId = formData.cityId;
-    // missing
-    // obj.packageCategory = formData.packageCategory;
-    // obj.packageTag = formData.packageTag;
-    // obj.suitableFor = "FRIENDS";
-    obj.suitableFor = formData.suitableFor;
-    // obj.travelMode = "WITH_FLIGHT";
-    obj.travelMode = formData.travelMode;
-    // obj.packageMode = "NIGHT_STAY";
-    obj.packageMode = formData.packageMode;
-    // obj.noOfNights = 0;
-    obj.noOfNights = parseInt(formData.noOfNights);
-    // obj.noOfDays = 0;
-    obj.noOfDays = parseInt(formData.noOfDays);
-    // obj.packageStartDate = "2023-09-27";
-    obj.packageStartDate = formData.packageStartDate;
-    // obj.packageEndDate = "2023-10-27";
-    obj.packageEndDate = formData.packageEndDate;
-    // missing
-    // obj.selectionOfDays = formData.selectionOfDays;
-    obj.salesChannel = 0;
-    // obj.salesChannel = formData.salesChannel;
-    // obj.packageBookingSteps = "formData.packageBookingSteps"; // packageBookingMethod
-    obj.packageBookingSteps = formData.packageBookingSteps; // packageBookingMethod
-    // obj.isHajjUmrahPackage = true;
-    obj.isHajjUmrahPackage = formData.isHajjUmrahPackage;
-    // missing
-    // obj.status = formData.status;
+		stepOne.image?.length &&
+			stepOne.image?.map((image) => {
+				reqFormData.append('files', image?.file, image?.file?.name)
+			})
 
-    // step 2
-    // obj.packageOverview = "formData.packageOverview";
-    obj.packageOverview = formData.packageOverview;
-    // obj.inclusion = "formData.inclusion";
-    obj.inclusion = formData.inclusion;
-    // obj.exclusion = "formData.exclusion";
-    obj.exclusion = formData.exclusion;
-    // obj.travelTips = "formData.travelTips";
-    obj.travelTips = formData.travelTips;
-    // obj.additionalInformation = "formData.additionalInformation"; // additionalNote
-    obj.additionalInformation = formData.additionalInformation; // additionalNote
-    // obj.disclaimer = "formData.disclaimer";
-    obj.disclaimer = formData.disclaimer;
-    // obj.adultMin = 0;
-    obj.adultMin = parseInt(formData.adultMin);
-    // obj.adultMax = 0;
-    obj.adultMax = parseInt(formData.adultMax);
-    // obj.childMin = 0;
-    obj.childMin = parseInt(formData.childMin);
-    // obj.childMax = 0;
-    obj.childMax = parseInt(formData.childMax);
-    // obj.infantMin = 0;
-    obj.infantMin = parseInt(formData.infantMin);
-    // obj.infantMax = 0;
-    obj.infantMax = parseInt(formData.infantMax);
-    // missing
-    // obj.suitableCustomerNumber = formData.suitableCustomerNumber;
+		await submitForm(reqFormData)
+	}
 
-    // step 3     // itinerary
+	const {
+		isSuccess: isSuccessRefundPolicyList,
+		isLoading: isLoadingRefundPolicyList,
+		isError: isErrorRefundPolicyList,
+		error: errorRefundPolicyList,
+		data: dataRefundPolicyList
+	} = useTourQuery(['refund_policies'], `/refundPolicies?page=1&size=500`)
 
-    // step 4
-    // obj.refundPolicyId = 2;
-    obj.refundPolicyId = data.refundPolicyId;
-    // missing
-    // obj.childPolicy = "formData.childPolicy";
-    // obj.otherPolicy = "formData.otherPolicy";
-    obj.otherPolicy = data.otherPolicy;
-    // obj.cancellationText = "formData.cancellationText";
-    obj.cancellationText = data.cancellationText;
+	const {
+		isSuccess: isSuccessGeneralPolicy,
+		isLoading: isLoadingGeneralPolicy,
+		isError: isErrorGeneralPolicy,
+		error: errorGeneralPolicy,
+		data: dataGeneralPolicy
+	} = useTourQuery(['general_policy'], `/generalPolicies`)
 
-    // don't know
-    obj.activityDuration = 0;
-    // obj.activityDuration = formData.activityDuration;
-    obj.netPrice = 0;
-    // obj.netPrice = formData.netPrice;
-    obj.currentMarkUp = 0;
-    // obj.currentMarkUp = formData.currentMarkUp;
-    obj.isGeneralDiscountApplicable = true;
-    // obj.isGeneralDiscountApplicable = formData.isGeneralDiscountApplicable;
-    obj.generalDiscountPercentage = 0;
-    // obj.generalDiscountPercentage = formData.generalDiscountPercentage;
-    obj.facilityAtOnce = "formData.facilityAtOnce";
-    // obj.facilityAtOnce = formData.facilityAtOnce;
-    obj.brochurePath = "formData.brochurePath";
-    // obj.brochurePath = formData.brochurePath;
-    obj.noOfPeopleForDisplay = "formData.noOfPeopleForDisplay";
-    // obj.noOfPeopleForDisplay = formData.noOfPeopleForDisplay;
+	// }
+	const netVal = watch('netPrice')
+	const currentMarkup = watch('currentMarkup')
+	const discount = watch('discount')
 
-    console.log("-------obj------", obj);
+	const calculate = () => {
+		const net = Number(netVal)
+		const current = Number(currentMarkup)
+		const dis = Number(discount)
+		const defaultMarkup = dataGeneralPolicy?.defaultMarkup ? dataGeneralPolicy?.defaultMarkup / 100 : 0
 
-    function convertJsonToFormData(data) {
-      const { imageList, ...rest } = data;
-      let formDataTest = new FormData();
+		const _net = net ? net + net * Number(defaultMarkup) : 0
+		const _current = current ? net + (net * current) / 100 : 0
 
-      for (let key in rest) {
-        if (rest.hasOwnProperty(key)) {
-          formDataTest.append(key, rest[key]);
-        }
-      }
+		setCalValue({
+			netPrice: _net,
+			salePrice: _current,
+			discountPrice: dis && current ? _current - (_current * dis) / 100 : dis && !current ? _net - (_net * dis) / 100 : _net
+		})
+	}
 
-      [imageList].forEach((item) => {
-        formDataTest.append("files", item);
-      });
+	const handleBlurInput = (fieldName) => {
+		setValue(fieldName, '')
+	}
 
-      return formDataTest;
-    }
+	useEffect(() => {
+		calculate()
+	}, [netVal, currentMarkup, discount])
 
-    const formDataHello = convertJsonToFormData(obj);
-    // const formDataHello = convertJsonToFormData(JSON.parse(str));
+	return (
+		<>
+			<form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+				<div className="row">
+					<div className="col-lg-6">
+						<div className="form-group mb-3">
+							<FormLabel title="Refund Policy" />
+							<div className="row">
+								<div className="col-lg-12">
+									<select
+										name="refundPolicyId"
+										className="form-select"
+										// defaultValue={formData.refundPolicyId}
+										{...register('refundPolicyId')}>
+										<option value="1">--Select--</option>
+										{dataRefundPolicyList?.content?.map((refundPolicy, index) => {
+											return (
+												<option key={index} value={refundPolicy.id}>
+													{refundPolicy.name}
+												</option>
+											)
+										})}
+									</select>
+									{errors && <p className="text-danger m-0">{errors.refundPolicyId?.message}</p>}
+								</div>
+							</div>
+						</div>
+					</div>
 
-    console.log("formDataHello---------", formDataHello);
+					<div className="col-lg-6">
+						<div className="form-group mb-3">
+							<FormLabel title="Child Policy" />
+							<div className="row">
+								<div className="col-lg-12">
+									<select
+										name="childPolicyId"
+										className="form-select"
+										// defaultValue={formData.childPolicyId}
+										{...register('childPolicyId')}>
+										<option value="">Select</option>
+										<option value="childPolicy 1">childPolicy 1</option>
+										<option value="childPolicy 2">childPolicy 2</option>
+									</select>
+									{errors && <p className="text-danger m-0">{errors.childPolicyId?.message}</p>}
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
 
-    tourBackEnd
-      .post("http://192.168.168.60:8089/api/v1/tourPackages", formDataHello)
-      .then(function (response) {
-        console.log(response);
-      })
-      .catch(function (error) {
-        console.log(error);
-      });
+				<div className="row">
+					<div className="col-lg-12">
+						<div className="form-group mb-3">
+							<FormLabel title="Other Policy" />
+							<div className="row">
+								<div className="col-lg-12">
+									<input
+										name="otherPolicy"
+										className="form-control"
+										// defaultValue={formData.otherPolicy}
+										{...register('otherPolicy')}
+									/>
 
-    // nextStep();
-  };
+									{errors && <p className="text-danger m-0">{errors.otherPolicy?.message}</p>}
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
 
-  const {
-    isSuccess: isSuccessRefundPolicyList,
-    isLoading: isLoadingRefundPolicyList,
-    isError: isErrorRefundPolicyList,
-    error: errorRefundPolicyList,
-    data: dataRefundPolicyList,
-  } = useTourQuery("refund_policies", `/refundPolicies?page=1&size=500`);
+				<div className="row">
+					<div className="col-lg-12">
+						<div className="form-group mb-3">
+							<FormLabel title="Cancellation cancellationText" />
+							<div className="row">
+								<div className="col-lg-12">
+									<textarea
+										rows={3}
+										name="cancellationText"
+										className="form-control"
+										style={{ height: 'unset !important', minHeight: 'auto' }}
+										// defaultValue={formData.cancellationText}
+										placeholder="cancellationText"
+										{...register('cancellationText')}></textarea>
+									{errors && <p className="text-danger m-0">{errors.cancellationText?.message}</p>}
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
 
-  // useQuery(["refund_policies"], async () => {
-  //   const { data } = await tourBackEnd.get(
-  //     "http://192.168.168.60:8089/api/v1/refundPolicies?page=1&size=500",
-  //   );
-  //   return data.content;
-  // });
+				<h4 className="mt-3">Payment Details</h4>
+				<hr />
 
-  const {
-    isSuccess: isSuccessGeneralPolicy,
-    isLoading: isLoadingGeneralPolicy,
-    isError: isErrorGeneralPolicy,
-    error: errorGeneralPolicy,
-    data: dataGeneralPolicy,
-  } = useTourQuery("general_policy", `/generalPolicies`);
+				<div>
+					<div className="row">
+						<div className="offset-lg-6 col-lg-6 card border py-2">
+							<div className="row">
+								<div className="col-6">
+									<h4>
+										Package Net Price :<span className="text-danger ps-1">*</span>
+									</h4>
+									{errors && <p className="text-danger m-0">{errors.netPrice?.message}</p>}
+								</div>
+								<div className="col-6">
+									<input {...register('netPrice')} type="text" id="netPrice" className="form-control text-end" placeholder="0" />
+								</div>
+							</div>
 
-  // useQuery(["general_policy"], async () => {
-  //   const { data } = await tourBackEnd.get(
-  //     "http://192.168.168.60:8089/api/v1/generalPolicies",
-  //   );
-  //   return data;
-  // });
-
-  console.log("dataGeneralPolicy", dataGeneralPolicy);
-
-  function calculate() {
-    var netPrice = document.getElementById("netPrice").value;
-    // var defaultMarkupPer = document.getElementById("defaultMarkupPer").value;
-    var defaultMarkupPer =
-      document.getElementById("defaultMarkupPer").innerText;
-    var priceDefaultMarkup = (document.getElementById(
-      "priceDefaultMarkup",
-    ).innerText =
-      (parseInt(defaultMarkupPer) / 100) * parseInt(netPrice) +
-      parseInt(netPrice));
-
-    console.log("Package Price (Default Markup) :", priceDefaultMarkup);
-
-    var currentMarkupPer = document.getElementById("currentMarkupPer").value;
-
-    console.log("currentMarkupPer", currentMarkupPer);
-
-    var packageSalesPriceWeb = (document.getElementById(
-      "packageSalesPriceWeb",
-    ).innerText =
-      (parseInt(currentMarkupPer) / 100) * parseInt(netPrice) +
-      parseInt(netPrice));
-
-    console.log("Package Sales Price (Web) :", packageSalesPriceWeb);
-
-    var discountWeb = document.getElementById("discountWeb").value;
-
-    console.log("discountWeb", discountWeb);
-
-    var discountedPriceWeb = (document.getElementById(
-      "discountedPriceWeb",
-    ).innerText =
-      parseInt(priceDefaultMarkup) +
-      parseInt(packageSalesPriceWeb) -
-      parseInt(discountWeb));
-
-    console.log("discountedPriceWeb", discountedPriceWeb);
-  }
-
-  return (
-    <>
-      <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-        <div className="row">
-          <div className="col-lg-6">
-            <div className="form-group mb-3">
-              <label className="col-lg-12 col-form-label">
-                Refund Policy
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <div className="row">
-                <div className="col-lg-12">
-                  <select
-                    name="refundPolicyId"
-                    className="form-select"
-                    // defaultValue={formData.refundPolicyId}
-                    {...register("refundPolicyId")}
-                  >
-                    <option value="1">--Select--</option>
-                    {dataRefundPolicyList?.content?.map(
-                      (refundPolicy, index) => {
-                        return (
-                          <option key={index} value={refundPolicy.id}>
-                            {refundPolicy.name}
-                          </option>
-                        );
-                      },
-                    )}
-                  </select>
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.refundPolicyId?.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="col-lg-6">
-            <div className="form-group mb-3">
-              <label className="col-lg-12 col-form-label">
-                Child Policy
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <div className="row">
-                <div className="col-lg-12">
-                  <select
-                    name="childPolicyId"
-                    className="form-select"
-                    // defaultValue={formData.childPolicyId}
-                    {...register("childPolicyId")}
-                  >
-                    <option value="">Select</option>
-                    <option value="childPolicy 1">childPolicy 1</option>
-                    <option value="childPolicy 2">childPolicy 2</option>
-                  </select>
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.childPolicyId?.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="row">
-          <div className="col-lg-12">
-            <div className="form-group mb-3">
-              <label className="col-lg-12 col-form-label">
-                Other Policy
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <div className="row">
-                <div className="col-lg-12">
-                  <input
-                    name="otherPolicy"
-                    className="form-control"
-                    // defaultValue={formData.otherPolicy}
-                    {...register("otherPolicy")}
-                  />
-
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.otherPolicy?.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="row">
-          <div className="col-lg-12">
-            <div className="form-group mb-3">
-              <label className="col-lg-12 col-form-label">
-                Cancellation cancellationText
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <div className="row">
-                <div className="col-lg-12">
-                  <input
-                    name="cancellationText"
-                    className="form-control"
-                    // defaultValue={formData.cancellationText}
-                    placeholder="cancellationText"
-                    {...register("cancellationText")}
-                  ></input>
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.cancellationText?.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <h4 className="mt-3">Payment Details</h4>
-        <hr />
-
-        <div>
-          <div className="row">
-            <div className="offset-lg-6 col-lg-6 card border py-2">
-              <div className="d-flex justify-content-between">
-                <h4>Package Net Price :</h4>
-                <input type="text" id="netPrice" onKeyUp={calculate} />
-              </div>
-
-              <div className="d-flex justify-content-between mt-2">
-                <h4>Default Mark Up% :</h4>
-                {/* <input
+							<div className="row mt-2">
+								<h4 className="col-6">Default Mark Up% :</h4>
+								{/* <input
                   type="text"
                   id="defaultMarkupPer"
                   onKeyUp={calculate}
                 /> */}
 
-                <h4>
-                  <span id="defaultMarkupPer">
-                    {dataGeneralPolicy?.defaultMarkup}
-                  </span>{" "}
-                  %
-                </h4>
-              </div>
+								<h4 className="col-6 text-end">
+									<span id="defaultMarkupPer">{dataGeneralPolicy?.defaultMarkup}</span> %
+								</h4>
+							</div>
 
-              <div className="d-flex justify-content-between mt-2">
-                <h4>Package Price (Default Markup) :</h4>
-                <h4>
-                  <span id="priceDefaultMarkup"></span> BDT
-                </h4>
-              </div>
+							<div className="row mt-2">
+								<h4 className="col-6">Package Price (Default Markup) :</h4>
+								<h4 className="col-6 text-end">
+									{/* <span id="priceDefaultMarkup"></span> BDT */}
+									{calcValue.netPrice.toFixed(2)} BDT
+								</h4>
+							</div>
 
-              <div className="d-flex justify-content-between mt-2">
-                <h4>Current Markup :</h4>
-                <input type="text" id="currentMarkupPer" onKeyUp={calculate} />
-              </div>
+							<div className="row mt-2">
+								<h4 className="col-6">Current Markup :</h4>
+								<div className="col-6">
+									<input {...register('currentMarkup')} className="text-end form-control" type="text" id="currentMarkupPer" placeholder="0" />
+								</div>
+							</div>
 
-              <div className="d-flex justify-content-between mt-2">
-                <h4>Package Sales Price (Web) :</h4>
-                <h4>
-                  <span id="packageSalesPriceWeb"></span> BDT
-                </h4>
-              </div>
+							<div className="row mt-2">
+								<h4 className="col-6">Package Sales Price (Web) :</h4>
+								<h4 className="col-6 text-end">
+									{/* <span id="packageSalesPriceWeb"></span> BDT */}
+									{calcValue.salePrice.toFixed(2)} BDT
+								</h4>
+							</div>
 
-              <div className="d-flex justify-content-between">
-                <h4>Discount in Web :</h4>
-                <input type="text" id="discountWeb" onKeyUp={calculate} />
-              </div>
+							<div className="row">
+								<h4 className="col-6">Discount in Web :</h4>
+								<div className="col-6">
+									<input {...register('discount')} type="text" id="discountWeb" className="text-end form-control" placeholder="0" />
+								</div>
+							</div>
 
-              <hr />
+							<hr />
 
-              <div className="d-flex justify-content-between">
-                <h4>Discounted Package Sales Price (Web) :</h4>
-                <h4>
-                  <span id="discountedPriceWeb"></span> BDT
-                </h4>
-              </div>
-            </div>
-          </div>
-        </div>
+							<div className="d-flex justify-content-between">
+								<h4>Discounted Package Sales Price (Web) :</h4>
+								<h4>
+									{/* <span id="discountedPriceWeb"></span> BDT */}
+									{calcValue.discountPrice.toFixed(2)} BDT
+								</h4>
+							</div>
+						</div>
+					</div>
+				</div>
 
-        <div className="row">
-          <div className="col-xl-6">
-            <div className="form-group mb-3 row gap-2">
-              <div className="col-lg-8 ms-auto d-flex gap-1">
-                <Button variant="secondary" onClick={prevStep}>
-                  Previous
-                </Button>
+				<div className="row">
+					<div className="col-xl-6">
+						<div className="form-group mb-3 row gap-2">
+							<div className="col-lg-8 ms-auto d-flex gap-1">
+								<Button variant="secondary" onClick={prevStep} disabled={isLoading}>
+									Previous
+								</Button>
 
-                <Button variant="primary" type="submit">
-                  Submit
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </form>
-    </>
-  );
-};
+								<Button variant="primary" type="submit" disabled={isLoading}>
+									Submit
+								</Button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</form>
+		</>
+	)
+}
 
-export default StepFour;
+export default StepFour

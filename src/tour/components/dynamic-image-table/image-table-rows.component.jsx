@@ -1,7 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Controller } from "react-hook-form";
-import ImageDropzone from "../../../admin/Components/Common/ImageDropzone";
 import TourImageDropzone from "./TourImageDropzone";
 
 function ImageTableRows({
@@ -86,7 +84,7 @@ function ImageTableRows({
               <input
                 type="text"
                 className="form-control"
-                placeholder="Enter Name"
+                placeholder="Enter Video Link"
                 {...register(
                   `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`,
                 )}
