@@ -31,6 +31,7 @@ import GeneralPolicy from "../src/tour/components/general-policy/GeneralPolicy";
 import PackageCategory from "./tour/pages/PackageCategory";
 import PackageTagSetup from "./tour/pages/PackageTagSetup";
 import RefundPolicySetup from "./tour/pages/RefundPolicySetup";
+import PackageInquiry from "./tour/pages/PackageInquiry";
 import Location from "./tour/pages/Location";
 import InquiryResponse from "./tour/pages/InquiryResponse";
 import GenericInquirySetup from "./tour/pages/GenericInquiriesSetup";
@@ -555,6 +556,10 @@ const MainApp = () => {
             {
               path: "package-category",
               element: <PackageCategory />,
+            },
+            {
+              path: "package-inquiry",
+              element: <PackageInquiry />,
             },
             {
               path: "inquiry-setup",

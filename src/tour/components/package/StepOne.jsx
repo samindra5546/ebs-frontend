@@ -1,17 +1,13 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import Select from 'react-select';
 import PackageImageTable from './PackageImageTable';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
-import { useDropzone } from 'react-dropzone';
-import PackageTourImageDropzone from './PackageTourImageDropzone';
-import { useQueries } from '@tanstack/react-query';
 import { BrochureUpload } from './BrochureUpload';
 
 const StepOne = ({ nextStep, formData, setFormData }) => {
-  const { stepOne: stepOneFormData } = formData;
   const [countryId, setCountryId] = useState(null);
   //package create schema
   const packageStepOneSchema = yup
@@ -26,17 +22,46 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
         .trim()
         .required('Package Name required')
         .max(200, 'Package Name should be less than 200 characters'),
-      locationId: yup.string().trim().required('Location required'),
+      locationId: yup.number().typeError('Select a location').required('Location required'),
       tourDirection: yup.string().trim().required('Tour Direction required'),
       // countryId: yup.string().trim().required("Country required"),
       // cityId: yup.string().trim().required("City required"),
-      packageCategory: yup.string().trim().required('Package Category required'),
+      packageCategory: yup
+        .array()
+        .of(
+          yup.object().shape({
+            value: yup.number().required('Minimum 1 package category required'),
+          }),
+        )
+        .required()
+        .min(1, 'Minimum 1 package category required'),
+      packageTag: yup
+        .array()
+        .of(
+          yup.object().shape({
+            value: yup.number().required('Minimum 1 package tag required'),
+          }),
+        )
+        .required()
+        .min(1, 'Minimum 1 package tag required'),
       // packageTag: yup.string().trim().required("packageTag required"),
       suitableFor: yup.string().trim().required('Suitable For required'),
       travelMode: yup.string().trim().required('Travel Mode required'),
       packageMode: yup.string().trim().required('Package Mode required'),
       noOfNights: yup.string().min(0, 'Minimum value should be 0 Nights ').trim().required('No Of  Nights required'),
       noOfDays: yup.number().min(0, 'Minimum value should be 0 Days ').required('No Of Days required'),
+      salesChannel: yup.number().optional().typeError('Select a sales channel'),
+      // image: yup
+      // 	.array()
+      // 	.of(
+      // 		yup.object().shape({
+      // 			file: yup.,
+      // 			position: yup.string(),
+      // 			isActive: yup.boolean()
+      // 		})
+      // 	)
+      // 	.min(1, 'At least one image record is required')
+
       // packageStartDate: yup.string().trim().required("Start date required"),
       // packageEndDate: yup.string().trim().required("End date required"),
 
@@ -51,9 +76,6 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     register,
     handleSubmit,
     setValue,
-    setFocus,
-    reset,
-    clearErrors,
     watch,
     control,
     getValues,
@@ -61,8 +83,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
   } = useForm({
     mode: 'all',
     resolver: yupResolver(packageStepOneSchema),
-    defaultValues: stepOneFormData,
+    defaultValues: formData,
   });
+  console.log('🚀 ~ file: StepOne.jsx:82 ~ StepOne ~ errors:', errors);
+
+  console.log('step one debug: onChange values: ', getValues());
 
   const {
     isSuccess: isSuccessTourDirectionList,
@@ -70,7 +95,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorTourDirectionList,
     error: errorTourDirectionList,
     data: dataTourDirectionList,
-  } = useTourQuery('tour_direction_list', `/tourPackages/tourDirections`);
+  } = useTourQuery(['tour_direction_list'], `/tourPackages/tourDirections`);
 
   const {
     isSuccess: isSuccessCountryList,
@@ -78,7 +103,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorCountryList,
     error: errorCountryList,
     data: dataCountryList,
-  } = useTourQuery('country_list', `/tourCountries`);
+  } = useTourQuery(['country_list'], `/tourCountries`);
 
   const {
     isSuccess: isSuccessCityList,
@@ -97,7 +122,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorPackageCategoryList,
     error: errorPackageCategoryList,
     data: dataPackageCategoryList,
-  } = useTourQuery('package_category_list', `/packageCategories`);
+  } = useTourQuery(['package_category_list'], `/packageCategories`);
 
   const {
     isSuccess: isSuccessPackageTagList,
@@ -105,7 +130,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorPackageTagList,
     error: errorPackageTagList,
     data: dataPackageTagList,
-  } = useTourQuery('package_tag_list', `/packageTags?PageNumber=1&PageSize=500`);
+  } = useTourQuery(['package_tag_list'], `/packageTags?PageNumber=1&PageSize=500`);
 
   const {
     isSuccess: isSuccessTourDayList,
@@ -113,7 +138,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorTourDayList,
     error: errorTourDayList,
     data: dataTourDayList,
-  } = useTourQuery('tour_days_list', `/tourPackages/tourDays`);
+  } = useTourQuery(['tour_days_list'], `/tourPackages/tourDays`);
 
   const optionsTourDay = [];
 
@@ -130,7 +155,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorSuitableForList,
     error: errorSuitableForList,
     data: dataSuitableForList,
-  } = useTourQuery('suitable_for_list', `/tourPackages/suitableFor`);
+  } = useTourQuery(['suitable_for_list'], `/tourPackages/suitableFor`);
 
   const {
     isSuccess: isSuccessTravelModeList,
@@ -138,7 +163,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorTravelModeList,
     error: errorTravelModeList,
     data: dataTravelModeList,
-  } = useTourQuery('travel_mode_list', `/tourPackages/travelModes`);
+  } = useTourQuery(['travel_mode_list'], `/tourPackages/travelModes`);
 
   const {
     isSuccess: isSuccessPackageModeList,
@@ -146,7 +171,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorPackageModeList,
     error: errorPackageModeList,
     data: dataPackageModeList,
-  } = useTourQuery('package_mode_list', `/tourPackages/packageModes`);
+  } = useTourQuery(['package_mode_list'], `/tourPackages/packageModes`);
 
   const {
     isSuccess: isSuccessSalesChannelList,
@@ -154,7 +179,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorSalesChannelList,
     error: errorSalesChannelList,
     data: dataSalesChannelList,
-  } = useTourQuery('sales_channel_list', `/tourPackages/salesChannels`);
+  } = useTourQuery(['sales_channel_list'], `/tourPackages/salesChannels`);
 
   const {
     isSuccess: isSuccessLocationList,
@@ -162,11 +187,10 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
     isError: isErrorLocationList,
     error: errorLocationList,
     data: dataLocationList,
-  } = useTourQuery('location_list', `/locations?pageNumber=1&pageSize=500`);
+  } = useTourQuery(['location_list'], `/locations?pageNumber=1&pageSize=500`);
 
   const onSubmit = (data) => {
     setFormData((prev) => ({ ...prev, stepOne: data }));
-
     nextStep();
   };
 
@@ -324,17 +348,25 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                     <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-12">
-                    <select name="packageCategory" className="form-select" {...register('packageCategory')}>
-                      <option value="">--Select--</option>
-                      {dataPackageCategoryList?.map((packageCategory, index) => {
-                        return (
-                          <option key={index} value={packageCategory.id}>
-                            {packageCategory.categoryName}
-                          </option>
-                        );
-                      })}
-                    </select>
-                    {errors && <p className="text-danger m-0">{errors.packageCategory?.message}</p>}
+                    <Controller
+                      control={control}
+                      name={'packageCategory'}
+                      render={({ field: { onChange, value }, formState: { errors } }) => (
+                        <>
+                          <Select
+                            isMulti
+                            onChange={onChange}
+                            options={dataPackageCategoryList?.map((item, i) => ({
+                              id: item?.id,
+                              value: item?.id,
+                              label: item?.categoryName,
+                            }))}
+                            className="basic-multi-select"
+                          />
+                          {errors && <p className="text-danger m-0">{errors.packageCategory?.message}</p>}
+                        </>
+                      )}
+                    />
                   </div>
                 </div>
               </div>
@@ -550,12 +582,14 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                     <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-12">
-                    <Select
-                      {...register('selectionOfDays')}
-                      isMulti
-                      options={optionsTourDay}
-                      className="basic-multi-select"
-                    />
+                    <Controller
+                      name="selectionOfDays"
+                      control={control}
+                      defaultValue={null}
+                      render={({ field }) => (
+                        <Select {...field} isMulti options={optionsTourDay} className="basic-multi-select" />
+                      )}
+                    ></Controller>
                     {errors && <p className="text-danger m-0">{errors.selectionOfDays?.message}</p>}
                   </div>
                 </div>
@@ -574,7 +608,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
                       <option value="">--Select--</option>
                       {dataSalesChannelList?.map((salesChannel, index) => {
                         return (
-                          <option key={index} value={salesChannel.name}>
+                          <option key={index} value={salesChannel.intValue}>
                             {salesChannel.value}
                           </option>
                         );
@@ -587,29 +621,31 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 
               <div className="col-lg-3">
                 <div className="form-group mb-3 row">
-                  <label className="col-lg-12 col-form-label">
-                    Package Booking Method
-                    <span className="text-danger ps-1">*</span>
-                  </label>
-                  <div className="col-lg-8">
+                  <h3>Package Booking Method</h3>
+                  <div className="form-check form-check-inline">
                     <input
-                      {...register('packageBookingSteps')}
-                      className="mt-2"
+                      className="form-check-input"
                       type="radio"
-                      name="packageBookingSteps"
-                      value="Send Inquiry"
+                      {...register('packageBookingSteps')}
+                      id="inlineRadio1"
+                      value={1}
                     />
-                    <label className="ms-2 me-3">Send Inquiry</label>
-
+                    <label className="form-check-label" htmlFor="inlineRadio1">
+                      Send Inquiry
+                    </label>
+                  </div>
+                  <div className="form-check form-check-inline">
                     <input
-                      {...register('packageBookingSteps')}
-                      className="mt-2"
+                      className="form-check-input"
                       type="radio"
-                      name="packageBookingSteps"
-                      value="Booking"
+                      {...register('packageBookingMethod')}
+                      id="inlineRadio1"
+                      value={2}
                     />
-                    <label className="ms-2">Booking</label>
-                    {errors && <p className="text-danger m-0">{errors.packageBookingSteps?.message}</p>}
+                    <label className="form-check-label" htmlFor="inlineRadio2">
+                      Booking
+                    </label>
+                    {errors && <p className="text-danger m-0">{errors.packageBookingMethod?.message}</p>}
                   </div>
                 </div>
               </div>
@@ -654,7 +690,8 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
         <div className="card">
           <div className="card-body">
             <div>
-              <PackageImageTable control={control} setValue={setValue} watch={watch} packageContent={{}} />
+              <PackageImageTable control={control} setValue={setValue} watch={watch} packageContent={{}} name="image" />
+              {errors?.image?.length && <p className="text-danger mb-3">Upload minimum 1 image</p>}
             </div>
 
             <div className="row">

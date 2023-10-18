@@ -132,7 +132,6 @@ export const LocationSetup = () => {
   };
 
   const onSubmit = (data) => {
-    console.log({ data });
     const { imageList = [], ...rest } = data;
     const arrayOfObjects = imageList?.reduce((result, innerArray) => {
       return result.concat(innerArray);
@@ -477,50 +476,53 @@ export const LocationSetup = () => {
 
               {/* fragment for points of interest */}
 
-              {addPoi && (
-                <div className="form-group mb-3 row mt-2">
-                  <PointsOfInterest
-                    errors={errors}
-                    register={register}
-                    setValue={setValue}
-                    watch={watch}
-                    control={control}
-                    pointsOfInterests={firstEmptyRow}
-                  />
-                </div>
-              )}
-            </div>
-          </Fragment>
-          <div className="form-group mb-3 row gap-2">
-            <div className="col-lg-8 ms-auto d-flex gap-1">
-              {!locationSetupId ? (
-                <button type="submit" className="btn btn-primary">
-                  Save
-                </button>
-              ) : (
-                <button type="submit" className="btn btn-primary">
-                  Update
-                </button>
-              )}
-              {locationSetupId && (
-                <button type="button" className="btn btn-info">
-                  Reset
-                </button>
-              )}
-              <button
-                type="button"
-                // onClick={() => {
-                //   reset();
-                //   setRefundPolicyId("");
-                // }}
-                className="btn btn-danger"
-              >
-                {locationSetupId ? 'Cancel' : 'Reset'}
-              </button>
-            </div>
-          </div>
-        </form>
-      )}
-    </>
-  );
-};
+							{addPoi && (
+								<div className="form-group mb-3 row mt-2">
+									<PointsOfInterest
+										errors={errors}
+										register={register}
+										setValue={setValue}
+										watch={watch}
+										control={control}
+										pointsOfInterests={firstEmptyRow}
+									/>
+								</div>
+							)}
+						</div>
+					</Fragment>
+					<div className="form-group mb-3 row gap-2">
+						<div className="col-lg-8 ms-auto d-flex gap-1">
+							{!locationSetupId ? (
+								<button type="submit" className="btn btn-primary">
+									Save
+								</button>
+							) : (
+								<button type="submit" className="btn btn-primary">
+									Update
+								</button>
+							)}
+							{locationSetupId && (
+								<button
+									type="button"
+									className="btn btn-info"
+									onClick={() => {
+										reset()
+									}}>
+									Reset
+								</button>
+							)}
+							<button
+								type="button"
+								onClick={() => {
+									locationSetupId ? setShowLocationList(true) : reset()
+								}}
+								className="btn btn-danger">
+								{locationSetupId ? 'Cancel' : 'Reset'}
+							</button>
+						</div>
+					</div>
+				</form>
+			)}
+		</>
+	)
+}
