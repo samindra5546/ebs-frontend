@@ -14,7 +14,6 @@ import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryC
 export const PackageCategorySetup = () => {
   const inputFormRef = useRef(null);
   const [packageCategoryId, setPackageCategoryId] = useState('');
-  const [bannerSingleData, setBannerSingleData] = useState({});
   const [showCategoryList, setShowCategoryList] = useState(true);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination();
@@ -171,7 +170,6 @@ export const PackageCategorySetup = () => {
     setShowCategoryList(false);
     clearErrors();
     setPackageCategoryId(data?.id);
-    setBannerSingleData(data);
     setFormValues(data);
 
     setFocus('name');
@@ -180,6 +178,9 @@ export const PackageCategorySetup = () => {
       top: inputFormRef.current?.offsetTop,
     });
   };
+
+                          //TODO : Change this to single Image  Dropzone
+
 
   return (
     <div>
@@ -247,8 +248,6 @@ export const PackageCategorySetup = () => {
                             <input
                               type="text"
                               className="form-control"
-                              id="val-category-name"
-                              name="val-category-name"
                               placeholder="Type Category name"
                               {...register('categoryName')}
                             />
@@ -263,7 +262,6 @@ export const PackageCategorySetup = () => {
                           <div className="col-lg-6">
                             <textarea
                               className="form-txtarea form-control"
-                              id="val-category-description"
                               rows="4"
                               placeholder="Message"
                               {...register('description')}
@@ -279,7 +277,6 @@ export const PackageCategorySetup = () => {
                           <div className="col-lg-6">
                             <div className="form-check form-switch">
                               <input
-                                id="val-isHajjUmrah"
                                 role="switch"
                                 className="form-check-input"
                                 type="checkbox"
@@ -300,7 +297,6 @@ export const PackageCategorySetup = () => {
                           <div className="col-lg-6">
                             <div className="form-check form-switch">
                               <input
-                                id="isActive"
                                 role="switch"
                                 className="form-check-input"
                                 type="checkbox"
@@ -357,6 +353,7 @@ export const PackageCategorySetup = () => {
                             Category Icon
                             <span className="text-danger">&nbsp;*</span>
                           </label>
+
                           <div className="col-lg-8">
                             <TourImageDropzone
                               control={control}
