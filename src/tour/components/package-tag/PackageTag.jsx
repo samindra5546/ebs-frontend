@@ -21,7 +21,7 @@ export const PackageTag = () => {
     isLoading: allPackageTagLoading,
     data: allPackageTag = {},
     refetch,
-  } = useTourQuery('packageTags', `/packageTags?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`, {
+  } = useTourQuery(['packageTags', page, size], `/packageTags?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`, {
     onSuccess: (data) => {
       rollbackPageByRecords(data?.totalRecords);
     },
@@ -47,9 +47,7 @@ export const PackageTag = () => {
     },
   );
 
-  const { data: tagIdentifierList } = useTourQuery('tag_identifier', `/tourIdentifiers`);
-
-  const tagIdentifierNameList = tagIdentifierList?.map(item => item?.name);
+  const { data: tagIdentifierList } = useTourQuery(['tag_identifier'], `/tourIdentifiers`);
 
   const packageTagSchema = yup
     .object({
@@ -58,11 +56,8 @@ export const PackageTag = () => {
         .trim()
         .required('Package tag name is required')
         .max(20, "Tag name shouldn't be larger than 20 characters"),
-      policyTypeField: yup
-        .mixed()
-        .oneOf(tagIdentifierNameList ?? [], 'Select a tag identifier')
-        .required('Tag identifier is required'),
-      tagDescription: yup.string().trim().nullable().max(255, 'Description should be less than 255 characters'),
+      tagIdentifierId: yup.mixed().nullable(),
+      tagDescription: yup.string().trim().nullable().max(500, 'Description should not be more than 500 characters'),
       colorCode: yup.string().trim().required('Color code is required'),
     })
     .required();
@@ -101,6 +96,7 @@ export const PackageTag = () => {
   const setFormValues = (data) => {
     setValue('tagName', data?.tagName);
     setValue('tagDescription', data?.tagDescription);
+    setValue('tagIdentifierId', data?.tagIdentifierId);
     setValue('colorCode', data?.colorCode);
     setValue('isNextTripTag', data?.isNextTripTag);
     setValue('isApplicableForHajjUmrah', data?.isApplicableForHajjUmrah);
@@ -109,6 +105,10 @@ export const PackageTag = () => {
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop,
     });
+  };
+
+  const packageTagListTableHideHandler = () => {
+    setShowTagList(false);
   };
 
   return (
@@ -123,8 +123,8 @@ export const PackageTag = () => {
       <div className="d-flex justify-content-end">
         <button
           type="button"
-          style={{ backgroundColor: '#362465', marginRight: '5px' }}
-          className="btn btn-success mb-3"
+          style={{ backgroundColor: '#362465', marginRight: '5px', color: '#fff' }}
+          className="btn mb-4"
           onClick={() => {
             setShowTagList(!showTagList);
           }}
@@ -154,6 +154,7 @@ export const PackageTag = () => {
                   refetch={refetch}
                   reset={reset}
                   packageTagId={packageTagId}
+                  packageTagListTableHideHandler={packageTagListTableHideHandler}
                 />
               </div>
             </div>
@@ -201,26 +202,25 @@ export const PackageTag = () => {
                           </div>
                         </div>
                         <div className="form-group mb-3 row">
-                          <label className="col-lg-4 col-form-label" htmlFor="tagIdentifier">
-                            Policy Type
-                            <span className="text-danger">&nbsp;*</span>
+                          <label className="col-lg-4 col-form-label" htmlFor="tagIdentifierId">
+                            Tag Identifier
                           </label>
                           <div className="col-lg-6">
                             <select
                               className="form-select"
-                              defaultValue={''}
-                              {...register('tagIdentifier')}
+                              defaultValue=""
+                              {...register('tagIdentifierId')}
                             >
-                              <option value={''} hidden>
+                              <option value="">
                                 Select a tag identifier
                               </option>
                               {tagIdentifierList?.map((item) => (
-                                <option key={item.name} value={item.id}>
+                                <option key={item.id} value={item.id}>
                                   {item.name}
                                 </option>
                               ))}
                             </select>
-                            {errors && <p className="text-danger m-0">{errors.tagIdentifier?.message}</p>}
+                            {errors && <p className="text-danger m-0">{errors.tagIdentifierId?.message}</p>}
                           </div>
                         </div>
                       </div>

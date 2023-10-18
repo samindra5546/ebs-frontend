@@ -24,9 +24,8 @@ export const ChildPolicySetup = () => {
     data: allChildPolicy,
     isLoading: allChildPolicyLoading,
     refetch,
-  } = useTourQuery('childPolicies', `/childPolicies?page=${page}&size=${size}&search=${searchParam}`, {
+  } = useTourQuery(['childPolicies', page, size], `/childPolicies?page=${page}&size=${size}&search=${searchParam}`, {
     onSuccess: (data) => {
-      console.log(data);
       rollbackPageByRecords(data?.totalElements);
     },
   });
