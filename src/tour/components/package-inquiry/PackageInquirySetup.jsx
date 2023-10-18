@@ -3,7 +3,6 @@ import PageTitle from "../../../admin/Components/SharedLayouts/PageTitle";
 import * as yup from "yup";
 import {useForm} from "react-hook-form";
 import {yupResolver} from "@hookform/resolvers/yup";
-import 'react-bootstrap-typeahead/css/Typeahead.css';
 import {useTourPost, useTourPut, useTourQuery} from "../../tour-api/tourQueryClient";
 import Select from "react-select";
 
