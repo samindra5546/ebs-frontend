@@ -3,6 +3,7 @@ import { Table } from 'react-bootstrap'
 import { useFieldArray } from 'react-hook-form'
 import useUrlPagination from '../../../hooks/useUrlPagination'
 import PackageImageTableRows from './PackageImageRow.component'
+import { useTourQuery } from '../../tour-api/tourQueryClient'
 
 
 function PackageImageTable({ control, watch, setValue, packageContent = [], index, name = 'image' }) {
