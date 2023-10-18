@@ -33,9 +33,10 @@ export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLo
 	const bookingButtonHandler = () => {
 		navigate(`/package-booking`)
 	}
-	const responseButtonHandler = () => {
-		navigate('/response')
+	const responseButtonHandler = (rowData) => {
+		 navigate('/inquiry-setup', { state: {selectedData : rowData.id} })
 	}
+
 
 	const customerTypes = {
 		Reminder: 'New',
@@ -136,7 +137,10 @@ export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLo
 													<button className="btn btn-success shadow sharp m-1" disabled={inquiryStatus === 'Declined'} onClick={bookingButtonHandler}>
 														Booking
 													</button>
-													<button className="btn btn-info shadow sharp m-1" disabled={inquiryStatus === 'Declined'} onClick={responseButtonHandler}>
+													<button className="btn btn-info shadow sharp m-1"
+													//  disabled={inquiryStatus === 'Declined'} 
+													 onClick={()=>responseButtonHandler(item)}
+													 >
 														Response
 													</button>
 													<button

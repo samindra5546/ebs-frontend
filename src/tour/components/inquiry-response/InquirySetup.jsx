@@ -1,15 +1,15 @@
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import { yupResolver } from '@hookform/resolvers/yup'
-import React, { Fragment, useRef, useState } from 'react'
+import React, { Fragment, useEffect, useRef, useState } from 'react'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import * as yup from 'yup'
 import mutationToaster from '../../../utils/mutationToaster'
 import InquiryHistoryList from './InquiryHistoryList'
 import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient'
 import formatDate from '../common/dateFormatter'
-import moment from 'moment'
 import useUrlPagination from '../../../hooks/useUrlPagination'
 import { getCurrentDateTime } from '../../../utils/dateFormatter'
+import { useLocation } from 'react-router-dom'
 
 const InquirySetup = () => {
 	const [showInquiryList, setShowInquiryList] = useState(true)
@@ -17,6 +17,15 @@ const InquirySetup = () => {
 	const [inquirySetupId, setInquirySetupId] = useState(false)
 	const [responseStatusbyId, setResponseStatusbyId] = useState(true)
 	const inputFormRef = useRef(null)
+
+
+	//getting the state value from general inquiry list
+	const location = useLocation()
+	const stateData = location?.state
+
+	useEffect(() => {
+		setSelectedInquiryId(stateData?.selectedData)
+	}, [])
 
 	//pagination
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination()
@@ -77,7 +86,7 @@ const InquirySetup = () => {
 		refetch: responseHistoryRefetch,
 		data: inquiryHistoryListById
 	} = useTourQuery(
-		['inquiryHistoryListById', selectedInquiryId,page,size],
+		['inquiryHistoryListById', selectedInquiryId, page, size],
 		`/tourInquiryResponses/inquiryId?inquiryId=${selectedInquiryId}&pageNumber=${page}&pageSize=${size}`,
 		{
 			enabled: !!selectedInquiryId,
@@ -129,19 +138,23 @@ const InquirySetup = () => {
 										<div className="row">
 											<div className="col-xl-12">
 												<div className="form-group mb-3 row">
-													<label htmlFor="locationName" className="col-lg-2 col-form-label">
+													<label htmlFor="locationName" className="col-md-4 col-lg-2 col-sm-6 col-form-label">
 														Inquiry Id
 														<span className="text-danger ps-1">*</span>
 													</label>
 													<div className="col-lg-4">
 														<select
+															value={selectedInquiryId}
+															// defaultChecked={test}
 															{...register('inquiry-list')}
 															onChange={(e) => {
 																setSelectedInquiryId(e.target.value)
 																setValue('tourInquiryId', e.target.value)
+
+																// changeValue(e.target.value)
 															}}
 															className="form-select">
-															<option value="">--Select--</option>
+															<option>--Select--</option>
 															{allInquiryIdList?.map(({ name = '', id = '', displayName = '' }) => (
 																<option value={id} key={id}>
 																	{displayName}
@@ -152,7 +165,6 @@ const InquirySetup = () => {
 													</div>
 												</div>
 											</div>
-
 											{selectedInquiryId && (
 												<>
 													<div className="col-xl-12">
@@ -235,8 +247,9 @@ const InquirySetup = () => {
 														<div className="row">
 															<div className="col-xl-12">
 																<div className="form-group mb-3 row">
-																	<label className="col-sm-4 col-lg-2 col-form-label" htmlFor="locationMapLink">
+																	<label className="col-md-4 col-lg-2 col-sm-6 col-form-label" htmlFor="locationMapLink">
 																		Response Text
+																		<span className="text-danger ps-1">*</span>
 																	</label>
 																	<div className="col-lg-8">
 																		<input
@@ -266,7 +279,13 @@ const InquirySetup = () => {
 																			defaultValue={getCurrentDateTime}
 																			render={({ field, fieldState: { error } }) => (
 																				<>
-																					<input id="val-validFrom" type="datetime-local" min={getCurrentDateTime} className="form-control" {...field} />
+																					<input
+																						id="val-validFrom"
+																						type="datetime-local"
+																						min={getCurrentDateTime}
+																						className="form-control"
+																						{...field}
+																					/>
 																				</>
 																			)}
 																		/>
@@ -320,7 +339,7 @@ const InquirySetup = () => {
 														</button>
 													</div>
 												</>
-											)}
+											)}{' '}
 										</div>
 									</div>
 								</div>
