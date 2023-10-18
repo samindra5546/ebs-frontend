@@ -63,10 +63,7 @@ const HolidayPackages = () => {
     },
   );
   //getting Single Data
-  const {
-    data: { data: holidayPackageSingleData = {} } = {},
-    refetch: singleDataRefetch,
-  } = useQuery(
+  const { refetch: singleDataRefetch } = useQuery(
     [`/api/HolidayPackage/Get/${holidayPackageId}`],
 
     {
@@ -95,7 +92,7 @@ const HolidayPackages = () => {
         .max(200, "Holiday packages name should be less than 200 characters"),
       webUrl: yup.string().required("URL is required"),
       description: yup.string().required("Description is required"),
-      code: yup
+      serviceCode: yup
         .mixed()
         .oneOf(serviceCodeData ?? [], "Choose a service")
         .required(),
@@ -181,7 +178,7 @@ const HolidayPackages = () => {
     clearErrors();
     setValue("id", data.id);
     setValue("name", data.name);
-    setValue("code", `${data.code}`);
+    setValue("serviceCode", `${data.serviceCode}`);
     setValue("platformType", `${data.platformType}`);
     setValue("webUrl", data.webUrl);
     setValue("description", data.description);
@@ -245,7 +242,7 @@ const HolidayPackages = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-from-code"
+                          htmlFor="val-from-serviceCode"
                         >
                           Service
                           <span className="text-danger">&nbsp;*</span>
@@ -253,10 +250,10 @@ const HolidayPackages = () => {
                         <div className="col-lg-6">
                           <select
                             className="form-select"
-                            id="val-from-code"
-                            name="val-from-code"
+                            id="val-from-serviceCode"
+                            name="val-from-serviceCode"
                             // disabled={!!singleCurrencyCon?.id}
-                            {...register("code")}
+                            {...register("serviceCode")}
                           >
                             <option hidden>Please select service</option>
                             {serviceCode?.map(({ name, id }) => (
@@ -267,7 +264,7 @@ const HolidayPackages = () => {
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.code?.message}
+                              {errors.serviceCode?.message}
                             </p>
                           )}
                         </div>
@@ -451,3 +448,4 @@ const HolidayPackages = () => {
 };
 
 export default HolidayPackages;
+
