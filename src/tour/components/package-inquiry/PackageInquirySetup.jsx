@@ -1,103 +1,92 @@
-import React, {Fragment, useRef, useState} from "react";
-import PageTitle from "../../../admin/Components/SharedLayouts/PageTitle";
-import * as yup from "yup";
-import {useForm} from "react-hook-form";
-import {yupResolver} from "@hookform/resolvers/yup";
-import {useTourPost, useTourPut, useTourQuery} from "../../tour-api/tourQueryClient";
-import Select from "react-select";
+import React, { Fragment, useRef, useState } from 'react'
+import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
+import * as yup from 'yup'
+import { useForm } from 'react-hook-form'
+import { yupResolver } from '@hookform/resolvers/yup'
+import 'react-bootstrap-typeahead/css/Typeahead.css'
+import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryClient'
+import Select from 'react-select'
 
 export const PackageInquirySetup = () => {
-	const inputFormRef = useRef(null);
-	const typeaheadRef = useRef(null);
-	const inquiryNumberRef = useRef(null);
-	const [isTourSpecificInquiry, setIsTourSpecificInquiry] = useState(true);
-	const [savedInquiryId, setSavedInquiryId] = useState('');
-	const [packageId, setPackageId] = useState('');
-	const [locationId, setLocationId] = useState('');
-	const [isCreate, setIsCreate] = useState(true);
-	const [inquiryType, setInquiryType] = useState("2");
+	const inputFormRef = useRef(null)
+	const typeaheadRef = useRef(null)
+	const inquiryNumberRef = useRef(null)
+	const [isTourSpecificInquiry, setIsTourSpecificInquiry] = useState(true)
+	const [savedInquiryId, setSavedInquiryId] = useState('')
+	const [packageId, setPackageId] = useState('')
+	const [locationId, setLocationId] = useState('')
+	const [isCreate, setIsCreate] = useState(true)
+	const [inquiryType, setInquiryType] = useState('2')
 
 	const customReactSelectStyles = {
 		control: (defaultStyles) => ({
 			...defaultStyles,
-			padding: "0 !important",
-			fontSize: "1rem",
-			fontWeight: "400",
-			lineHeight: "1.5",
-			color: "#212529",
-			backgroundColor: "#fff",
-			border: "1px solid #9568ff !important",
-			borderRadius: "0.625rem",
+			padding: '0 !important',
+			fontSize: '1rem',
+			fontWeight: '400',
+			lineHeight: '1.5',
+			color: '#212529',
+			backgroundColor: '#fff',
+			border: '1px solid #9568ff !important',
+			borderRadius: '0.625rem'
 		})
-	};
+	}
 
 	const updateInquiryType = (type) => {
-		setInquiryType(type);
-		setValue('inquiryType', type);
-	};
+		setInquiryType(type)
+		setValue('inquiryType', type)
+	}
 
 	const piSchema = yup
 		.object({
-			customerName: yup
-				.string()
-				.trim()
-				.required("Name is required"),
-			customerEmail: yup
-				.string().nullable()
-				.trim()
-				.email("Must be a valid email address"),
-			customerMobile: yup
-				.string()
-				.trim()
-				.required("Mobile number is required"),
-			customerNeed: yup
-				.string().nullable(),
-			isHajjUmrah: yup
-				.boolean(),
-			journeyDate: yup
-				.string()
-				.required("Date is required"),
-			inquiryType: yup
-				.string(),
+			customerName: yup.string().trim().required('Name is required'),
+			customerEmail: yup.string().nullable().trim().email('Must be a valid email address'),
+			customerMobile: yup.string().trim().required('Mobile number is required'),
+			customerNeed: yup.string().nullable(),
+			isHajjUmrah: yup.boolean(),
+			journeyDate: yup.string().required('Date is required'),
+			inquiryType: yup.string(),
 			packageId: yup
-				.string().nullable()
-				.when("inquiryType", {
-					is: "2",
-					then: () => yup.string().required("Package is required")
+				.string()
+				.nullable()
+				.when('inquiryType', {
+					is: '2',
+					then: () => yup.string().required('Package is required')
 				}),
 			locationId: yup
-				.string().nullable()
-				.when("inquiryType", {
-					is: "2",
-					then: () => yup.string().required("Location is required")
+				.string()
+				.nullable()
+				.when('inquiryType', {
+					is: '2',
+					then: () => yup.string().required('Location is required')
 				}),
-			journeySource: yup
-				.string().nullable(),
-				// .when("inquiryType", {
-				// 	is: "1",
-				// 	then: () => yup.string().required("This field is required")
-				// }),
+			journeySource: yup.string().nullable(),
+			// .when("inquiryType", {
+			// 	is: "1",
+			// 	then: () => yup.string().required("This field is required")
+			// }),
 			journeyDestination: yup
-				.string().nullable()
-				.when("inquiryType", {
-					is: "1",
-					then: () => yup.string().required("Location is required")
-				}),
+				.string()
+				.nullable()
+				.when('inquiryType', {
+					is: '1',
+					then: () => yup.string().required('Location is required')
+				})
 		})
-		.required();
+		.required()
 
 	const initialFormValues = {
-		inquiryType: "2",
-		customerName: "",
-		customerEmail: "",
-		customerMobile: "",
-		customerNeed: "",
+		inquiryType: '2',
+		customerName: '',
+		customerEmail: '',
+		customerMobile: '',
+		customerNeed: '',
 		isHajjUmrah: false,
-		journeySource: "",
-		journeyDestination: "",
+		journeySource: '',
+		journeyDestination: '',
 		packageId: null,
 		locationId: null
-	};
+	}
 
 	const {
 		register,
@@ -107,180 +96,122 @@ export const PackageInquirySetup = () => {
 		clearErrors,
 		formState: { errors }
 	} = useForm({
-		mode: "all",
+		mode: 'all',
 		resolver: yupResolver(piSchema),
-		defaultValues : initialFormValues
-	});
+		defaultValues: initialFormValues
+	})
 
-	const { mutate: piCreateMutation } = useTourPost(
-		`/packageInquiries`,
-		{
-			onSuccess:  (response) => {
-				setFormValues(response.data);
-				setIsCreate(false);
-				setSavedInquiryId(response.data.id);
-			}
+	const { mutate: piCreateMutation } = useTourPost(`/packageInquiries`, {
+		onSuccess: (response) => {
+			setFormValues(response.data)
+			setIsCreate(false)
+			setSavedInquiryId(response.data.id)
 		}
-	);
+	})
 
-	const { mutate: piUpdateMutate } = useTourPut(
-		`/packageInquiries/${savedInquiryId}`,
-		{
-			onSuccess: (response) => {
-				setFormValues(response.data);
-				setIsCreate(false);
-			},
+	const { mutate: piUpdateMutate } = useTourPut(`/packageInquiries/${savedInquiryId}`, {
+		onSuccess: (response) => {
+			setFormValues(response.data)
+			setIsCreate(false)
 		}
-	);
+	})
 
 	const onSubmit = (data) => {
-		if (inquiryType === "2") {
-			data.locationId = locationId;
-			data.packageId = packageId;
-			data.journeyDestination = null;
+		if (inquiryType === '2') {
+			data.locationId = locationId
+			data.packageId = packageId
+			data.journeyDestination = null
 		} else {
-			data.locationId = null;
-			data.packageId = null;
+			data.locationId = null
+			data.packageId = null
 		}
 		console.log(data)
 		if (isCreate) {
 			piCreateMutation(data)
 		} else {
-			piUpdateMutate(data);
+			piUpdateMutate(data)
 		}
-	};
+	}
 
-	const { data: packageList } =
-		useTourQuery(["package_search_list"], `/tourPackages/packagesForInquiry`);
+	const { data: packageList } = useTourQuery(['package_search_list'], `/tourPackages/packagesForInquiry`)
 
-	const packageDropdownList = packageList?.map(item => ({label: item.packageNameCode, value: item}));
+	const packageDropdownList = packageList?.map((item) => ({ label: item.packageNameCode, value: item }))
 
 	const handleDropdownChange = (selectedPackage) => {
-		const selectedPackageItem = selectedPackage?.value;
-		setLocationId(selectedPackageItem.locationId);
-		setPackageId(selectedPackageItem.packageId);
-		setValue("packageId", selectedPackageItem.packageNameCode);
-		setValue("locationId", selectedPackageItem.locationName);
-		clearErrors(["packageId", "locationId"]);
+		const selectedPackageItem = selectedPackage?.value
+		setLocationId(selectedPackageItem.locationId)
+		setPackageId(selectedPackageItem.packageId)
+		setValue('packageId', selectedPackageItem.packageNameCode)
+		setValue('locationId', selectedPackageItem.locationName)
+		clearErrors(['packageId', 'locationId'])
 	}
 
 	const setFormValues = (data) => {
-		clearErrors();
-		setValue("customerName", data.customerName);
-		setValue("customerEmail", data.customerEmail);
-		setValue("customerMobile", data.customerMobile);
-		setValue("inquiryType", data.inquiryType);
-		setValue("isHajjUmrah", data.isHajjUmrah);
-		setValue("customerNeed", data.customerNeed);
-		setValue("journeySource", data.journeySource);
-		setValue("journeyDestination", data.journeyDestination);
-		setValue("journeyDate", data.journeyDate);
-		setValue("locationId", data.locationName);
-		setValue("packageId", data.packageName);
-		inquiryNumberRef.current.value = data.inquiryNumber;
-	};
+		clearErrors()
+		setValue('customerName', data.customerName)
+		setValue('customerEmail', data.customerEmail)
+		setValue('customerMobile', data.customerMobile)
+		setValue('inquiryType', data.inquiryType)
+		setValue('isHajjUmrah', data.isHajjUmrah)
+		setValue('customerNeed', data.customerNeed)
+		setValue('journeySource', data.journeySource)
+		setValue('journeyDestination', data.journeyDestination)
+		setValue('journeyDate', data.journeyDate)
+		setValue('locationId', data.locationName)
+		setValue('packageId', data.packageName)
+		inquiryNumberRef.current.value = data.inquiryNumber
+	}
 
 	return (
 		<Fragment>
 			<div ref={inputFormRef} />
 
-			<PageTitle
-				activeMenu="Package Inquiry"
-				motherMenu="Package"
-				pageContent="Package Inquiry"
-			/>
+			<PageTitle activeMenu="Package Inquiry" motherMenu="Package" pageContent="Package Inquiry" />
 
-			<form
-				className="form-valide"
-				action="#"
-				method="post"
-				onSubmit={handleSubmit(onSubmit)}
-			>
-
+			<form className="form-valide" action="#" method="post" onSubmit={handleSubmit(onSubmit)}>
 				<div className="row">
 					<div className="col-lg-12">
 						<div className="card">
 							<div className="card-header">
-								<h4 className="card-title">
-									Customer Information
-								</h4>
+								<h4 className="card-title">Customer Information</h4>
 							</div>
 							<div className="card-body">
 								<div className="row">
 									<div className="col-xl-8">
 										<div className="form-group mb-3 row">
-											<label
-												className="col-lg-4 col-form-label"
-												htmlFor="customerName"
-											>
+											<label className="col-lg-4 col-form-label" htmlFor="customerName">
 												Customer Name
 												<span className="text-danger">&nbsp;*</span>
 											</label>
 											<div className="col-lg-8">
-												<input
-													type="text"
-													className="form-control"
-													placeholder="Enter Customer Name"
-													{...register("customerName")}
-												/>
-												{errors && (
-													<p className="text-danger m-0">
-														{errors.customerName?.message}
-													</p>
-												)}
+												<input type="text" className="form-control" placeholder="Enter Customer Name" {...register('customerName')} />
+												{errors && <p className="text-danger m-0">{errors.customerName?.message}</p>}
 											</div>
 										</div>
 
 										<div className="form-group mb-3 row">
-											<label
-												className="col-lg-4 col-form-label"
-												htmlFor="customerMobile"
-											>
+											<label className="col-lg-4 col-form-label" htmlFor="customerMobile">
 												Mobile Number
 												<span className="text-danger">&nbsp;*</span>
 											</label>
 											<div className="col-lg-8">
-												<input
-													type="text"
-													className="form-control"
-													placeholder="Enter Mobile Number"
-													{...register("customerMobile")}
-												/>
-												{errors && (
-													<p className="text-danger m-0">
-														{errors.customerMobile?.message}
-													</p>
-												)}
+												<input type="text" className="form-control" placeholder="Enter Mobile Number" {...register('customerMobile')} />
+												{errors && <p className="text-danger m-0">{errors.customerMobile?.message}</p>}
 											</div>
 										</div>
 
 										<div className="form-group mb-3 row">
-											<label
-												className="col-lg-4 col-form-label"
-												htmlFor="customerEmail"
-											>
+											<label className="col-lg-4 col-form-label" htmlFor="customerEmail">
 												Email Address
 											</label>
 											<div className="col-lg-8">
-												<input
-													type="text"
-													className="form-control"
-													placeholder="Enter Email Address"
-													{...register("customerEmail")}
-												/>
-												{errors && (
-													<p className="text-danger m-0">
-														{errors.customerEmail?.message}
-													</p>
-												)}
+												<input type="text" className="form-control" placeholder="Enter Email Address" {...register('customerEmail')} />
+												{errors && <p className="text-danger m-0">{errors.customerEmail?.message}</p>}
 											</div>
 										</div>
 
 										<div className="form-group mb-3 row d-flex align-items-center">
-											<label
-												className="col-lg-4 col-form-label"
-												htmlFor="inquiryType"
-											>
+											<label className="col-lg-4 col-form-label" htmlFor="inquiryType">
 												Inquiry Type
 												<span className="text-danger">&nbsp;*</span>
 											</label>
@@ -289,10 +220,10 @@ export const PackageInquirySetup = () => {
 													<input
 														disabled={!isCreate}
 														type="radio"
-														checked={inquiryType === "2"}
+														checked={inquiryType === '2'}
 														className="align-middle"
 														onClick={() => {
-															updateInquiryType("2")
+															updateInquiryType('2')
 															setIsTourSpecificInquiry(true)
 														}}
 													/>
@@ -303,9 +234,9 @@ export const PackageInquirySetup = () => {
 														disabled={!isCreate}
 														type="radio"
 														className="align-middle"
-														checked={inquiryType === "1"}
+														checked={inquiryType === '1'}
 														onClick={() => {
-															updateInquiryType("1")
+															updateInquiryType('1')
 															setIsTourSpecificInquiry(false)
 														}}
 													/>
@@ -315,10 +246,7 @@ export const PackageInquirySetup = () => {
 										</div>
 
 										<div className="form-group mb-3 row">
-											<label
-												className="col-lg-4 col-form-label"
-												htmlFor="isHajjUmrah"
-											>
+											<label className="col-lg-4 col-form-label" htmlFor="isHajjUmrah">
 												Hajj/Umrah
 												<span className="text-danger">&nbsp;*</span>
 											</label>
@@ -329,13 +257,12 @@ export const PackageInquirySetup = () => {
 													className="form-check-input align-bottom"
 													role="switch"
 													type="checkbox"
-													{...register("isHajjUmrah")}
+													{...register('isHajjUmrah')}
 												/>
 												<span className="px-3">Yes</span>
 											</div>
 										</div>
 									</div>
-
 								</div>
 							</div>
 						</div>
@@ -346,19 +273,14 @@ export const PackageInquirySetup = () => {
 					<div className="col-lg-12">
 						<div className="card">
 							<div className="card-header">
-								<h4 className="card-title">
-									{isTourSpecificInquiry ? 'Tour Package' : 'Customize Package'}
-								</h4>
+								<h4 className="card-title">{isTourSpecificInquiry ? 'Tour Package' : 'Customize Package'}</h4>
 							</div>
 							<div className="card-body">
 								<div className="row">
 									<div className="col-xl-8">
 										{isTourSpecificInquiry && (
 											<div className="form-group mb-3 row">
-												<label
-													className="col-lg-4 col-form-label"
-													htmlFor="packageId"
-												>
+												<label className="col-lg-4 col-form-label" htmlFor="packageId">
 													Package Name/Code
 													<span className="text-danger">&nbsp;*</span>
 												</label>
@@ -370,20 +292,13 @@ export const PackageInquirySetup = () => {
 														placeholder="Search a package"
 														styles={customReactSelectStyles}
 													/>
-													{errors && (
-														<p className="text-danger m-0">
-															{errors.packageId?.message}
-														</p>
-													)}
+													{errors && <p className="text-danger m-0">{errors.packageId?.message}</p>}
 												</div>
 											</div>
 										)}
 
 										<div className="form-group mb-3 row">
-											<label
-												className="col-lg-4 col-form-label"
-												htmlFor="inquiryNumber"
-											>
+											<label className="col-lg-4 col-form-label" htmlFor="inquiryNumber">
 												Inquiry ID
 											</label>
 											<div className="col-lg-8">
@@ -401,105 +316,55 @@ export const PackageInquirySetup = () => {
 
 										{isTourSpecificInquiry && (
 											<div className="form-group mb-3 row">
-												<label
-													className="col-lg-4 col-form-label"
-													htmlFor="locationId"
-												>
+												<label className="col-lg-4 col-form-label" htmlFor="locationId">
 													Location
 													<span className="text-danger">&nbsp;*</span>
 												</label>
 												<div className="col-lg-8">
-													<input
-														type="text"
-														className="form-control"
-														placeholder="Write tour location"
-														{...register("locationId")}
-													/>
-													{errors && (
-														<p className="text-danger m-0">
-															{errors.locationId?.message}
-														</p>
-													)}
+													<input type="text" className="form-control" placeholder="Write tour location" {...register('locationId')} />
+													{errors && <p className="text-danger m-0">{errors.locationId?.message}</p>}
 												</div>
 											</div>
 										)}
 
 										<div className="form-group mb-3 row">
-											<label
-												className="col-lg-4 col-form-label"
-												htmlFor="journeyDate"
-											>
+											<label className="col-lg-4 col-form-label" htmlFor="journeyDate">
 												When you want to go
 												<span className="text-danger">&nbsp;*</span>
 											</label>
 											<div className="col-lg-8">
-												<input
-													type="datetime-local"
-													className="form-control"
-													{...register("journeyDate")}
-												/>
-												{errors && (
-													<p className="text-danger m-0">
-														{errors.journeyDate?.message}
-													</p>
-												)}
+												<input type="datetime-local" className="form-control" {...register('journeyDate')} />
+												{errors && <p className="text-danger m-0">{errors.journeyDate?.message}</p>}
 											</div>
 										</div>
 
 										{!isTourSpecificInquiry && (
 											<div className="form-group mb-3 row">
-												<label
-													className="col-lg-4 col-form-label"
-													htmlFor="journeySource"
-												>
+												<label className="col-lg-4 col-form-label" htmlFor="journeySource">
 													Where you leaving from
 												</label>
 												<div className="col-lg-8">
-													<input
-														type="text"
-														className="form-control"
-														placeholder="Write customer location"
-														{...register("journeySource")}
-													/>
-													{errors && (
-														<p className="text-danger m-0">
-															{errors.journeySource?.message}
-														</p>
-													)}
+													<input type="text" className="form-control" placeholder="Write customer location" {...register('journeySource')} />
+													{errors && <p className="text-danger m-0">{errors.journeySource?.message}</p>}
 												</div>
 											</div>
 										)}
 
 										{!isTourSpecificInquiry && (
 											<div className="form-group mb-3 row">
-												<label
-													className="col-lg-4 col-form-label"
-													htmlFor="journeyDestination"
-												>
+												<label className="col-lg-4 col-form-label" htmlFor="journeyDestination">
 													Location
 													<span className="text-danger">&nbsp;*</span>
 												</label>
 												<div className="col-lg-8">
-													<input
-														type="text"
-														className="form-control"
-														placeholder="Writie tour location"
-														{...register("journeyDestination")}
-													/>
-													{errors && (
-														<p className="text-danger m-0">
-															{errors.journeyDestination?.message}
-														</p>
-													)}
+													<input type="text" className="form-control" placeholder="Writie tour location" {...register('journeyDestination')} />
+													{errors && <p className="text-danger m-0">{errors.journeyDestination?.message}</p>}
 												</div>
 											</div>
 										)}
 
 										<div className="form-group mb-3 row">
-											<label
-												className="col-lg-4 col-form-label"
-												htmlFor="customerNeed"
-											>
+											<label className="col-lg-4 col-form-label" htmlFor="customerNeed">
 												Customer need in brief
 											</label>
 											<div className="col-lg-8">
@@ -508,17 +373,11 @@ export const PackageInquirySetup = () => {
 													className="form-txtarea form-control"
 													rows="4"
 													placeholder="Write Overview Here"
-													{...register("customerNeed")}
-												></textarea>
-												{errors && (
-													<p className="text-danger m-0">
-														{errors.customerNeed?.message}
-													</p>
-												)}
+													{...register('customerNeed')}></textarea>
+												{errors && <p className="text-danger m-0">{errors.customerNeed?.message}</p>}
 											</div>
 										</div>
 									</div>
-
 								</div>
 							</div>
 						</div>
@@ -533,21 +392,17 @@ export const PackageInquirySetup = () => {
 									type="reset"
 									className="btn btn-danger me-4"
 									onClick={() => {
-										reset();
-										setFormValues(initialFormValues);
-										updateInquiryType("2");
-										setIsTourSpecificInquiry(true);
-										setIsCreate(true);
-										typeaheadRef.current?.clear();
-									}}
-								>
+										reset()
+										setFormValues(initialFormValues)
+										updateInquiryType('2')
+										setIsTourSpecificInquiry(true)
+										setIsCreate(true)
+										typeaheadRef.current?.clear()
+									}}>
 									Reset
 								</button>
 
-								<button
-									type="submit"
-									className="btn btn-primary"
-								>
+								<button type="submit" className="btn btn-primary">
 									{isCreate ? 'Save Inquiry' : 'Update Inquiry'}
 								</button>
 							</div>
@@ -555,7 +410,6 @@ export const PackageInquirySetup = () => {
 					</div>
 				</div>
 			</form>
-
 		</Fragment>
-	);
+	)
 }
