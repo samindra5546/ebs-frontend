@@ -19,7 +19,7 @@ export const PackageCategorySetup = () => {
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination();
 
-  //getting all Banners
+  //getting all package categories
   const {
     data: allPackageCategory = {},
     isLoading: packageCategoryLoading,
@@ -69,14 +69,39 @@ export const PackageCategorySetup = () => {
     })
     .required();
 
-  const packageCategoryImageDimensionChecker = (w = 0, h = 0, image = '') => {
-    let img = new Image();
-    if (image instanceof File) {
+  const packageCategoryUpdateSchema = yup
+      .object()
+      .shape({
+        categoryName: yup
+            .string()
+            .required('Category Name is required'),
+        image: yup.lazy((value) => {
+          if (typeof value === "object") {
+            return yup
+                .mixed()
+                .test("fileSize", "Maximum file size 3MB", (value) => {
+                  return value?.size <= 3000000;
+                })
+                .test(
+                    "fileDimension",
+                    "Image should be width 100px and height 100px",
+                    async (value) => await packageCategoryImageDimensionChecker(100, 100, value),
+                )
+                .required("Image is required");
+          } else {
+            return yup.string().notRequired();
+          }
+        }),
+      })
+      .required();
+
+  const packageCategoryImageDimensionChecker = async(w = 0, h = 0, image = '') => {
+    if (image) {
+      let img = new Image();
       img.src = URL.createObjectURL(image);
-    } else {
-      img.src = image;
+      await img.decode();
+      return img.width <= w && img.height <= h;
     }
-    return img.width <= w && img.height <= h;
   };
 
   // hook form
@@ -91,7 +116,7 @@ export const PackageCategorySetup = () => {
     formState: { errors },
   } = useForm({
     mode: 'all',
-    resolver: yupResolver(PackageCategorySchema),
+    resolver: yupResolver(packageCategoryId ? packageCategoryUpdateSchema: PackageCategorySchema),
     defaultValues: {
       image: undefined,
     },
@@ -123,12 +148,11 @@ export const PackageCategorySetup = () => {
     }
 
     if (!packageCategoryId) {
-      // top package category add mutation
-      console.log('in add category mutation');
+      // package category add mutation
       addPackageCategoryMutate(formData);
     } else {
       formData.append('id', packageCategoryId);
-      // top banner update mutation
+      // package category update mutation
       packageCategoryUpdateMutate(formData);
     }
   };
@@ -336,7 +360,7 @@ export const PackageCategorySetup = () => {
                           <div className="col-lg-8">
                             <TourImageDropzone
                               control={control}
-                              lenghtInfo={'(Width: 100px X Height: 100px)'}
+                              lenghtInfo={`(Width: 100px X Height: 100px)`}
                               aspectRatioInfo={'100/100'}
                               // widthInfo={"350px"}
                               registerName={'image'}
@@ -345,11 +369,7 @@ export const PackageCategorySetup = () => {
                                 'image/svg': ['.svg'],
                               }}
                             />
-                            {bannerSingleData?.iconPath && (
-                              <a href={bannerSingleData?.iconPath} target="_blank" rel="noopener noreferrer">
-                                Click to view
-                              </a>
-                            )}
+                            <p className="text-primary font-weight-bolder">Use Only SVG Image</p>
                           </div>
                         </div>
                       </div>
