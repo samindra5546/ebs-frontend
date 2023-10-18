@@ -5,6 +5,7 @@ import { Form, Card, Button } from 'react-bootstrap'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import * as yup from 'yup'
 import MyJoditEditor from '../hook-form-components/MyJoditEditor'
+import FormLabel from '../common/FormLabel'
 
 const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 	console.log('s2 formData', formData)
@@ -24,13 +25,13 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 			childMax: yup.number().typeError('must be number field!').required('Child maximum age required'),
 			infantMin: yup.number().typeError('must be number field!').required('Infant minimum age required'),
 			infantMax: yup.number().typeError('must be number field!').required('Infant maximum age required'),
-			suitableCustomerNumber: yup.number().optional().typeError('Must be a number'),
+			suitableCustomerNumber: yup.string().optional().typeError('Must be a string'),
 
-			packageOverview: yup.string().trim().max(200, 'Overview should be less than 200 characters'),
-			inclusion: yup.string().trim().max(200, 'Inclusion should be less than 200 characters'),
-			exclusion: yup.string().trim().max(200, 'Exclusion should be less than 200 characters'),
-			additionalNote: yup.string().trim().max(200, 'Additional note should be less than 200 characters'),
-			disclaimer: yup.string().trim().max(200, 'Disclaimer should be less than 200 characters')
+			packageOverview: yup.string().trim(),
+			inclusion: yup.string().trim(),
+			exclusion: yup.string().trim(),
+			additionalNote: yup.string(),
+			disclaimer: yup.string()
 		})
 		.required()
 
@@ -196,20 +197,26 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 									</label>
 									<div className="row">
 										<div className="col-lg-6">
-											<select name="adultMin" className="form-select" defaultValue={formData?.adultMin} {...register('adultMin')}>
-												<option value="">Min</option>
-												<option value="1">1</option>
-												<option value="2">2</option>
-											</select>
+											<input
+												type="number"
+												min={0}
+												className="form-control"
+												defaultValue={formData.adultMin}
+												{...register('adultMin')}
+												placeholder="Min"
+											/>
 											{errors && <p className="text-danger m-0">{errors.adultMin?.message}</p>}
 										</div>
 
 										<div className="col-lg-6">
-											<select name="adultMax" className="form-select" defaultValue={formData?.adultMax} {...register('adultMax')}>
-												<option value="">Max</option>
-												<option value="1">1</option>
-												<option value="2">2</option>
-											</select>
+											<input
+												type="number"
+												min={0}
+												className="form-control"
+												defaultValue={formData.adultMax}
+												{...register('adultMax')}
+												placeholder="Max"
+											/>
 											{errors && <p className="text-danger m-0">{errors.adultMax?.message}</p>}
 										</div>
 									</div>
@@ -224,20 +231,26 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 									</label>
 									<div className="row">
 										<div className="col-lg-6">
-											<select name="childMin" className="form-select" defaultValue={formData?.childMin} {...register('childMin')}>
-												<option value="">Min</option>
-												<option value="1">1</option>
-												<option value="2">2</option>
-											</select>
+											<input
+												type="number"
+												min={0}
+												className="form-control"
+												defaultValue={formData.childMin}
+												{...register('childMin')}
+												placeholder="Min"
+											/>
 											{errors && <p className="text-danger m-0">{errors.childMin?.message}</p>}
 										</div>
 
 										<div className="col-lg-6">
-											<select name="childMax" className="form-select" defaultValue={formData?.childMax} {...register('childMax')}>
-												<option value="">Max</option>
-												<option value="1">1</option>
-												<option value="2">2</option>
-											</select>
+											<input
+												type="number"
+												min={0}
+												className="form-control"
+												defaultValue={formData.childMax}
+												{...register('childMax')}
+												placeholder="Max"
+											/>
 											{errors && <p className="text-danger m-0">{errors.childMax?.message}</p>}
 										</div>
 									</div>
@@ -252,20 +265,26 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 									</label>
 									<div className="row">
 										<div className="col-lg-6">
-											<select name="infantMin" className="form-select" defaultValue={formData?.infantMin} {...register('infantMin')}>
-												<option value="">Min</option>
-												<option value="1">1</option>
-												<option value="2">2</option>
-											</select>
+											<input
+												type="number"
+												min={0}
+												className="form-control"
+												defaultValue={formData.infantMin}
+												{...register('infantMin')}
+												placeholder="Min"
+											/>
 											{errors && <p className="text-danger m-0">{errors.infantMin?.message}</p>}
 										</div>
 
 										<div className="col-lg-6">
-											<select name="infantMax" className="form-select" defaultValue={formData?.infantMax} {...register('infantMax')}>
-												<option value="">Max</option>
-												<option value="1">1</option>
-												<option value="2">2</option>
-											</select>
+											<input
+												type="number"
+												min={0}
+												className="form-control"
+												defaultValue={formData.infantMax}
+												{...register('infantMax')}
+												placeholder="Max"
+											/>
 											{errors && <p className="text-danger m-0">{errors.infantMax?.message}</p>}
 										</div>
 									</div>
@@ -276,23 +295,16 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 						<div className="row">
 							<div className="col-lg-6">
 								<div className="form-group mb-3">
-									<label className="col-lg-12 col-form-label">
-										Suitable Customer Number
-										<span className="text-danger ps-1">*</span>
-									</label>
+									<FormLabel required title="Suitable Customer Number" />
 									<div className="row">
 										<div className="col-lg-6">
-											<input {...register('suitableCustomerNumber')} type="text" className="form-control" />
-											{/* <select
-                        name="suitableCustomerNumber"
-                        className="form-select"
-                        defaultValue={formData?.suitableCustomerNumber}
-                        {...register("suitableCustomerNumber")}
-                      >
-                        <option value="">Suitable Customer Number</option>
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                      </select> */}
+											<input
+												type="text"
+												className="form-control"
+												defaultValue={formData.suitableCustomerNumber}
+												{...register('suitableCustomerNumber')}
+												placeholder="Suitable Customer Number"
+											/>
 											{errors && <p className="text-danger m-0">{errors.adultMin?.message}</p>}
 										</div>
 									</div>
