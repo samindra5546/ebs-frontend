@@ -13,7 +13,6 @@ import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryC
 
 export const PackageTag = () => {
   const [packageTagId, setPackageTagId] = useState('');
-  const [isActive, setIsActive] = useState(true);
   const [showTagList, setShowTagList] = useState(true);
   const inputFormRef = useRef(null);
 
@@ -39,6 +38,7 @@ export const PackageTag = () => {
     onSuccess: () => {
       reset();
       refetch();
+      setShowTagList(true);
     },
   });
 
@@ -47,9 +47,10 @@ export const PackageTag = () => {
     '/packageTags/updatePackageTag',
     {
       onSuccess: () => {
-        refetch();
-        reset();
         setPackageTagId('');
+        setShowTagList(true);
+        reset();
+        refetch();
       },
     },
   );
@@ -77,6 +78,9 @@ export const PackageTag = () => {
   } = useForm({
     mode: 'all',
     resolver: yupResolver(packageTagSchema),
+    defaultValues:{
+      isActive: true
+    }
   });
 
   const onSubmit = (data) => {
@@ -94,6 +98,7 @@ export const PackageTag = () => {
   const packageTagUpdateHandler = (data) => {
     clearErrors();
     setPackageTagId(data?.id);
+    setShowTagList(false);
     setFormValues(data);
   };
 
@@ -103,7 +108,7 @@ export const PackageTag = () => {
     setValue('colorCode', data?.colorCode);
     setValue('isNextTripTag', data?.isNextTripTag);
     setValue('isApplicableForHajjUmrah', data?.isApplicableForHajjUmrah);
-    setIsActive(data?.isActive);
+    setValue('isActive',data?.isActive);
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop,
@@ -269,8 +274,7 @@ export const PackageTag = () => {
                                 className="form-check-input"
                                 role="switch"
                                 type="checkbox"
-                                checked={isActive}
-                                onClick={() => setIsActive((isActive) => !isActive)}
+                                defaultValue={true}
                                 {...register('isActive')}
                               />
                               <label htmlFor="val-isActive" className="form-check-label">

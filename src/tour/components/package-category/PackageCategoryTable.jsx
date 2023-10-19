@@ -57,19 +57,19 @@ const PackageCategoryTable = ({
         <Table responsive className="primary-table-bordered table-bordered">
           <thead className="thead-primary">
             <tr>
-              <th scope="col" className="text-center sticky-col-left" style={{ width: '4%' }}>
-                SL
+              <th scope="col" className="text-center sticky-col-left" style={{width: '4%'}}>
+                SL No
               </th>
               {/*<th scope="col" style={{ width: "10%" }}>*/}
               {/*  Image*/}
               {/*</th>*/}
-              <th scope="col">Category Name</th>
-              <th scope="col">Category Description</th>
-              <th scope="col">Icon Path</th>
-              <th scope="col" style={{ width: '10%' }}>
+              <th scope="col" style={{width: '10%'}}>Category Name</th>
+              <th scope="col" style={{width: '15%'}}>Category Description</th>
+              <th scope="col" style={{width: '5%'}}>Icon</th>
+              <th scope="col" style={{ width: '5%' }}>
                 Is Hajj/Umrah
               </th>
-              <th scope="col" style={{ width: '10%' }}>
+              <th scope="col" style={{ width: '5%' }}>
                 Status
               </th>
               <th scope="col" className="text-center sticky-col-right" style={{ width: '5%' }}>
@@ -89,7 +89,15 @@ const PackageCategoryTable = ({
                     <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
                     <td>{categoryName}</td>
                     <td>{description}</td>
-                    <td>{iconPath}</td>
+                    <td>
+                      <img
+                          src={iconPath}
+                          alt="image"
+                          width={50}
+                          height={50}
+                      />
+                      {/*{iconPath}*/}
+                    </td>
                     <td>
                       {isApplicableForHajjUmrah ? (
                         <div className="d-flex align-items-center">

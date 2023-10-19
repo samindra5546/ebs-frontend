@@ -54,14 +54,14 @@ const PackageTagTables = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: '3%' }}>
-              SL
+            <th scope="col" className="text-center" style={{ width: '4%' }}>
+              SL No
             </th>
-            <th scope="col">Tag Name</th>
-            <th scope="col">Tag Description</th>
+            <th scope="col">Package Tag Name</th>
+            <th scope="col">Package Tag Description</th>
             <th scope="col">Color Code</th>
             <th scope="col">Next Trip Tag</th>
-            <th scope="col">Applicable For Hajj and Umrah</th>
+            <th scope="col">Is Hajj/Umrah</th>
             <th scope="col">Status</th>
             <th scope="col" className="text-center" style={{ width: '5%' }}>
               Action

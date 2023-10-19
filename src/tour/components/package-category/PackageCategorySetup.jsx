@@ -4,12 +4,10 @@ import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-import tourBackEnd from '../../tour-api/tourAxiosInstance';
-import mutationToaster from '../../../utils/mutationToaster';
-import TourImageDropzone from '../dynamic-image-table/TourImageDropzone';
 import useUrlPagination from '../../../hooks/useUrlPagination';
 import PackageCategoryTable from './PackageCategoryTable';
 import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryClient';
+import {PackageImageDropZone} from "./PackageImageDropZone";
 
 export const PackageCategorySetup = () => {
   const inputFormRef = useRef(null);
@@ -118,6 +116,7 @@ export const PackageCategorySetup = () => {
     resolver: yupResolver(packageCategoryId ? packageCategoryUpdateSchema: PackageCategorySchema),
     defaultValues: {
       image: undefined,
+      isActive: true
     },
   });
 
@@ -300,7 +299,7 @@ export const PackageCategorySetup = () => {
                                 role="switch"
                                 className="form-check-input"
                                 type="checkbox"
-                                defaultChecked={true}
+                                defaultValue={true}
                                 {...register('isActive')}
                               />
                               <label htmlFor="isActive" className="form-check-label">
@@ -355,18 +354,14 @@ export const PackageCategorySetup = () => {
                           </label>
 
                           <div className="col-lg-8">
-                            <TourImageDropzone
+                            <PackageImageDropZone
                               control={control}
                               lenghtInfo={`(Width: 100px X Height: 100px)`}
                               aspectRatioInfo={'100/100'}
                               // widthInfo={"350px"}
                               registerName={'image'}
                               registerpath={(v) => setValue(`image.path`, v?.path)}
-                              acceptType={{
-                                'image/svg': ['.svg'],
-                              }}
                             />
-                            <p className="text-primary font-weight-bolder">Use Only SVG Image</p>
                           </div>
                         </div>
                       </div>
