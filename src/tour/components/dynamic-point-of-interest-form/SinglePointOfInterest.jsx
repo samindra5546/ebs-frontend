@@ -43,7 +43,7 @@ function SinglePointOfInterest({
 										<input
 											type="text"
 											className="form-control"
-											placeholder="Enter Name"
+											placeholder="Points Of Interest Name Here"
 											{...register(`pointsOfInterests.${index}.poiName`)}
 										/>
 										{/* {errors && (
@@ -67,7 +67,7 @@ function SinglePointOfInterest({
 											rows={3}
 											type="text"
 											className="form-txtarea form-control"
-											placeholder="Enter Description"
+											placeholder="Write Point Of Interests Description Here"
 											{...register(`pointsOfInterests.${index}.description`)}
 										/>
 										{/* {errors && (

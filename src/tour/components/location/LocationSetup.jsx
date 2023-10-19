@@ -46,21 +46,34 @@ export const LocationSetup = () => {
 			'/locations',
 
 			{
-				onSuccess: () => {
-					setShowLocationList(true)
-					reset()
-					refetch()
+				onSuccess: (data) => {
+
+
+					// setShowLocationList(true)
+					// reset()
+					// refetch()
 				}
 			}
 		)
 
 	// location update mutation
-	const { mutate: locationUpdateMutate, isLoading: packageTagUpdateLoading } =
+	const { mutate: locationUpdateMutate, isLoading: packageTagUpdateLoading , data : postedResponse } =
 		useTourPut(`/locations/${locationSetupId}`, {
-			onSuccess: () => {
-				reset()
-				refetch()
-				setShowLocationList(true)
+			onSuccess: (data) => {
+
+           
+
+				// reset()
+				// refetch()
+				// setShowLocationList(true)
+
+
+
+
+
+
+
+        
 			}
 		})
 
@@ -283,29 +296,32 @@ export const LocationSetup = () => {
 						setAddPoi(false)
 						setLocationSetupId(false)
 						reset()
+						refetch()
 						setPage(1)
 						setSize(10)
 					}}>
 					{showLocationList ? 'Create' : 'Back To List View'}
 				</button>
 			</div>
-			<div className="d-flex justify-content-end mb-2">
+			{/* <div className="d-flex justify-content-end mb-2">
 				<TableSearchBar />
-			</div>
+			</div> */}
 
 			{showLocationList ? (
 				<div className="col-lg-12">
 					<div className="card">
-						<LocationListsTable
-							refetch={refetch}
-							setLocationSetupId={setLocationSetupId}
-							updateHandler={updateHandler}
-							data={allLocationList}
-							page={page}
-							setPage={setPage}
-							size={size}
-							setSize={setSize}
-						/>
+						<div className='card-body'>
+							<LocationListsTable
+								refetch={refetch}
+								setLocationSetupId={setLocationSetupId}
+								updateHandler={updateHandler}
+								data={allLocationList}
+								page={page}
+								setPage={setPage}
+								size={size}
+								setSize={setSize}
+							/>
+						</div>
 					</div>
 				</div>
 			) : (
