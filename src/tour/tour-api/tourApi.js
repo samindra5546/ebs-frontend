@@ -19,6 +19,9 @@ export const onProduction = import.meta.env.PROD
 // Me
 const PROD_API = 'http://localhost:8089/api/v1'
 
+// Server
+// const PROD_API = 'http://192.168.145.158:2005/api/v1'
+
 // const PROD_API = "http://192.168.168.60:8089/api/v1";
 const DEV_API = import.meta.env.TOUR_BASE_URL ?? PROD_API
 

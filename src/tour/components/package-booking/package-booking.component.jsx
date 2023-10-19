@@ -12,11 +12,14 @@ import { Controller, useWatch } from 'react-hook-form'
 import { TourSmallCounter } from './tour-small-counter.component'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 import Select from 'react-select'
+import CreatableSelect from 'react-select/creatable'
 import { useDebounce } from '../../hooks/useDebounce'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { AppSelectControlled } from '../common/app-select-controlled.component'
 import { dateFormatter } from '../../../utils/dateFormatter'
 import { AppTextarea } from '../common/app-textarea.component'
+import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component'
+import { SearchableSelect } from '../common/searchable-select.component'
 
 // TODO - Add this component to the navigation menu
 // TODO - Booking date is expected to be handled in the server. So not rendering any fields right now.
@@ -24,8 +27,11 @@ import { AppTextarea } from '../common/app-textarea.component'
 // TODO - Add a "Back to List View" button to the top right
 
 const PackageBooking = () => {
-  const location = useLocation()
-  const searchParams = new URLSearchParams(location.search)
+  // const location = useLocation()
+  // const searchParams = new URLSearchParams(location.search)
+
+  const [searchParams] = useSearchParams()
+
   const inquiryId = searchParams.get('inquiryId')
   const bookingId = searchParams.get('bookingId')
 
@@ -70,7 +76,6 @@ const PackageBooking = () => {
   const [packageDropdown, setPackageDropdown] = useState([])
   useTourQuery(['tour-packages'], '/tourPackages/packagesForInquiry', {
     onSuccess: (data) => {
-      console.log('📢[package-booking.component.jsx:70]: data: ', data)
       const arr = data?.map((tourPackage) => ({ label: tourPackage?.packageNameCode, value: tourPackage?.packageId }))
       setPackageDropdown(arr)
     }
@@ -153,22 +158,6 @@ const PackageBooking = () => {
     }
   })
 
-  // custom styles for react-select component
-  const reactSelectStyles = {
-    control: (styles) => ({
-      ...styles,
-      border: '1px solid #9568ff',
-      '&:hover': { border: '1px solid #9568ff' },
-      borderRadius: '0.625rem',
-      height: '38px',
-      boxSizing: 'content-box'
-    }),
-    option: (styles) => ({ ...styles }),
-    input: (styles) => ({ ...styles }),
-    placeholder: (styles) => ({ ...styles }),
-    singleValue: (styles) => ({ ...styles })
-  }
-
   // whenever an adult or child is added, noOfTravelers gets updated
   useEffect(() => {
     setValue('noOfTravelers', formWatch?.adultInformation?.length + formWatch?.childInformation?.length)
@@ -188,7 +177,16 @@ const PackageBooking = () => {
             <div className="form-validation">
               <div className="row">
                 <div className="col-xl-6">
-                  <div className="form-group mb-3 row">
+                  <SearchableSelect
+                    fieldName="inquiryId"
+                    label="Inquiry ID"
+                    items={tourInquiryDropdown}
+                    onInputChange={(val) => {
+                      setTourInquirySearchTerm(val)
+                    }}
+                    control={control}
+                  />
+                  {/* <div className="form-group mb-3 row">
                     <label className="col-lg-4 col-form-label" htmlFor="inquiryId">
                       Inquiry ID
                     </label>
@@ -197,35 +195,46 @@ const PackageBooking = () => {
                       <Controller
                         control={control}
                         name="inquiryId"
-                        render={({ field: { onChange, name, onBlur, ref, value } }) => (
-                          <Select
-                            inputId="inquiryId"
-                            value={tourInquiryDropdown.find((c) => c.value === value)}
-                            options={tourInquiryDropdown}
-                            ref={ref}
-                            onInputChange={(val) => {
-                              setTourInquirySearchTerm(val)
-                            }}
-                            onChange={(val) => {
-                              console.log('Value Changed!')
-                              console.log('📢[package-booking.component.jsx:182]: val.value: ', val.value)
-                              onChange(val.value)
-                            }}
-                            name={name}
-                            onBlur={onBlur}
-                            styles={reactSelectStyles}
-                            components={{
-                              IndicatorSeparator: () => null
-                            }}
-                          />
+                        render={({ field: { onChange, name, onBlur, ref, value }, fieldState }) => (
+                          <>
+                            <Select
+                              inputId="inquiryId"
+                              value={tourInquiryDropdown.find((c) => c.value === value)}
+                              options={tourInquiryDropdown}
+                              ref={ref}
+                              onInputChange={(val) => {
+                                setTourInquirySearchTerm(val)
+                              }}
+                              onChange={(val) => {
+                                // console.log('Value Changed!')
+                                // console.log('📢[package-booking.component.jsx:182]: val.value: ', val.value)
+                                onChange(val.value)
+                              }}
+                              name={name}
+                              onBlur={onBlur}
+                              styles={reactSelectStyles}
+                              components={{
+                                IndicatorSeparator: () => null
+                              }}
+                            />
+                            {fieldState?.error && <p className="text-danger m-0">{fieldState?.error?.message}</p>}
+                          </>
                         )}
                       />
-                      {errors && <p className="text-danger m-0">{errors?.['inquiryId']?.message}</p>}
                     </div>
-                  </div>
+                  </div> */}
                 </div>
                 <div className="col-xl-6">
-                  <div className="form-group mb-3 row">
+                  <SearchableSelect
+                    fieldName="bookingId"
+                    label="Booking ID"
+                    items={bookingDropdown}
+                    onInputChange={(val) => {
+                      setTourBookingSearchTerm(val)
+                    }}
+                    control={control}
+                  />
+                  {/* <div className="form-group mb-3 row">
                     <label className="col-lg-4 col-form-label" htmlFor="bookingId">
                       Booking ID
                     </label>
@@ -253,7 +262,7 @@ const PackageBooking = () => {
                       />
                       {errors && <p className="text-danger m-0">{errors?.['bookingId']?.message}</p>}
                     </div>
-                  </div>
+                  </div> */}
                 </div>
               </div>
             </div>
@@ -309,38 +318,42 @@ const PackageBooking = () => {
             <div className="form-validation">
               <div className="row">
                 <div className="col-xl-6">
-                  <div className="form-group mb-3 row">
+                  <SearchableCreatableSelect fieldName="tourCode" label="Tour Code" items={packageDropdown} control={control} />
+
+                  {/* <div className="form-group mb-3 row">
                     <label className="col-lg-4 col-form-label" htmlFor="tourCode">
                       Tour Code
                       <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-6">
-                      {/* TODO - use error from render function prop -> fieldState: {error} */}
                       <Controller
                         control={control}
                         name="tourCode"
-                        render={({ field: { onChange, name, onBlur, ref, value } }) => (
-                          <Select
-                            inputId="tourCode"
-                            value={packageDropdown.find((c) => c.value === value)}
-                            options={packageDropdown}
-                            ref={ref}
-                            onChange={(val) => onChange(val.value)}
-                            name={name}
-                            onBlur={onBlur}
-                            styles={reactSelectStyles}
-                            components={{
-                              IndicatorSeparator: () => null
-                            }}
-                          />
+                        render={({ field: { onChange, name, onBlur, ref, value }, fieldState }) => (
+                          <>
+                            <CreatableSelect
+                              inputId="tourCode"
+                              value={packageDropdown.find((c) => c.value === value)}
+                              options={packageDropdown}
+                              ref={ref}
+                              onChange={(val) => onChange(val.value)}
+                              name={name}
+                              onBlur={onBlur}
+                              styles={reactSelectStyles}
+                              components={{
+                                IndicatorSeparator: () => null
+                              }}
+                            />
+                            {fieldState?.error && <p className="text-danger m-0">{fieldState?.error?.message}</p>}
+                          </>
                         )}
                       />
-                      {errors && <p className="text-danger m-0">{errors?.['tourCode']?.message}</p>}
                     </div>
-                  </div>
+                  </div> */}
 
-                  {/* TODO - use react-select and also enable custom options */}
-                  <AppSelect
+                  <SearchableCreatableSelect fieldName="tourLocation" label="Tour Location" items={locations} control={control} />
+
+                  {/* <AppSelect
                     items={locations}
                     name="tourLocation"
                     label="Tour Location"
@@ -348,7 +361,7 @@ const PackageBooking = () => {
                     isRequired
                     register={register}
                     errors={errors}
-                  />
+                  /> */}
 
                   <AppSelectControlled
                     items={travelModes}
