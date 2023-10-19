@@ -205,7 +205,11 @@ export const RefundPolicy = () => {
 					<div className="col-lg-12">
 						<div className="card">
 							<div className="card-header d-flex justify-content-between gap-2">
-								<h4 className="card-title">Refund Policies List</h4>
+								<h1
+									className="card-title fw-bold fs-24"
+									style={{ color: '#362465' }}>
+									Refund Policy List
+								</h1>
 								<TableSearchBar />
 							</div>
 							<div className="card-body">
@@ -228,9 +232,11 @@ export const RefundPolicy = () => {
 					<div className="col-lg-12">
 						<div className="card">
 							<div className="card-header">
-								<h4 className="card-title">
+								<h1
+									className="card-title fw-bold fs-24"
+									style={{ color: '#362465' }}>
 									{refundPolicy.id ? 'Update' : 'Add'} Refund Policy
-								</h4>
+								</h1>
 							</div>
 							<div className="card-body">
 								<div className="form-validation">
