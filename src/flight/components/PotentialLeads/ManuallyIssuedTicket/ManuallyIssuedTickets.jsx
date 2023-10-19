@@ -27,7 +27,7 @@ const ManuallyIssuedTickets = () => {
     <Fragment>
       <PageTitle
         activeMenu="Manually Issued Tickets"
-        motherMenu="Action Center"
+        motherMenu="Booking & Tickets"
       />
       <div className="row">
         <div className="col-lg-12">
