@@ -2,7 +2,17 @@ import React from 'react'
 import { Controller } from 'react-hook-form'
 import PackageTourImageDropzone from './PackageTourImageDropzone'
 
-function PackageImageTableRows({ allImagePosition, index, disableDelete = true, control, remove, watch, setValue, image = [], name = 'image' }) {
+function PackageImageTableRows({
+	allImagePosition,
+	index,
+	disableDelete = true,
+	control,
+	remove,
+	watch,
+	setValue,
+	image = [],
+	name = 'image'
+}) {
 	return (
 		<tr key={index}>
 			<td>
@@ -22,7 +32,13 @@ function PackageImageTableRows({ allImagePosition, index, disableDelete = true, 
 					name={`${name}.${index}.position`}
 					render={({ field, fieldState: { error } }) => (
 						<>
-							<select className={`form-select ${error?.message ? 'border-danger' : ''}`} id="imagePosition-id" name="imagePosition" {...field}>
+							<select
+								className={`form-select ${
+									error?.message ? 'border-danger' : ''
+								}`}
+								id="imagePosition-id"
+								name={`${name}.${index}.imagePosition`}
+								{...field}>
 								<option value={''} hidden>
 									Select one
 								</option>
@@ -44,13 +60,23 @@ function PackageImageTableRows({ allImagePosition, index, disableDelete = true, 
 						control={control}
 						name={`${name}.${index}.isActive`}
 						render={({ field, fieldState: { error } }) => (
-							<input {...field} style={{ marginLeft: '-20px' }} className="form-check-input" type="checkbox" role="switch" id="isActive" />
+							<input
+								{...field}
+								style={{ marginLeft: '-20px' }}
+								className="form-check-input"
+								type="checkbox"
+								role="switch"
+								id="isActive"
+							/>
 						)}
 					/>
 				</div>
 			</td>
 			<td className="text-center">
-				<button className="btn btn-danger" disabled={disableDelete} onClick={() => remove(index)}>
+				<button
+					className="btn btn-danger"
+					disabled={disableDelete}
+					onClick={() => remove(index)}>
 					<i className="fa fa-trash"></i>
 				</button>
 			</td>
