@@ -13,7 +13,6 @@ import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryC
 
 export const PackageTag = () => {
   const [packageTagId, setPackageTagId] = useState('');
-  const [isActive, setIsActive] = useState(true);
   const [showTagList, setShowTagList] = useState(true);
   const inputFormRef = useRef(null);
 
@@ -39,6 +38,7 @@ export const PackageTag = () => {
     onSuccess: () => {
       reset();
       refetch();
+      setShowTagList(true);
     },
   });
 
@@ -47,9 +47,10 @@ export const PackageTag = () => {
     '/packageTags/updatePackageTag',
     {
       onSuccess: () => {
-        refetch();
-        reset();
         setPackageTagId('');
+        setShowTagList(true);
+        reset();
+        refetch();
       },
     },
   );
@@ -77,6 +78,9 @@ export const PackageTag = () => {
   } = useForm({
     mode: 'all',
     resolver: yupResolver(packageTagSchema),
+    defaultValues:{
+      isActive: true
+    }
   });
 
   const onSubmit = (data) => {
@@ -94,6 +98,7 @@ export const PackageTag = () => {
   const packageTagUpdateHandler = (data) => {
     clearErrors();
     setPackageTagId(data?.id);
+    setShowTagList(false);
     setFormValues(data);
   };
 
@@ -103,7 +108,7 @@ export const PackageTag = () => {
     setValue('colorCode', data?.colorCode);
     setValue('isNextTripTag', data?.isNextTripTag);
     setValue('isApplicableForHajjUmrah', data?.isApplicableForHajjUmrah);
-    setIsActive(data?.isActive);
+    setValue('isActive',data?.isActive);
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop,
@@ -113,31 +118,41 @@ export const PackageTag = () => {
   return (
     <Fragment>
       <div ref={inputFormRef} />
-      <PageTitle
-        activeMenu={showTagList ? `Package Tag List` : `Create Package Tag`}
-        motherMenu="Configuration"
-        pageContent={showTagList ? `Package Tag List` : `Create Package Tag`}
-      />
-
-      <div className="d-flex justify-content-end">
-        <button
-          type="button"
-          style={{ backgroundColor: '#362465', marginRight: '5px' }}
-          className="btn btn-success mb-3"
-          onClick={() => {
-            setShowTagList(!showTagList);
-          }}
-        >
-          {showTagList ? 'Add Package Tag' : 'Back To List'}
-        </button>
-      </div>
-
+        <div className="d-flex justify-content-between">
+            <PageTitle
+                activeMenu={showTagList ? `Package Tag List` : `Package Tag Setup`}
+                motherMenu="Configuration"
+                pageContent={showTagList ? `Package Tag List` : `Package Tag Setup`}
+            />
+            <div style={{alignSelf: "flex-end"}}>
+                <button
+                    type="button"
+                    style={
+                        showTagList
+                            ? { backgroundColor: '#362465', marginRight: '5px' }
+                            : {
+                                backgroundColor: '#EAE0FF',
+                                marginRight: '5px',
+                                color: '#362465',
+                                borderWidth: '2px',
+                                borderColor: '#362465'
+                            }
+                    }
+                    className="btn btn-success mb-3"
+                    onClick={() => {
+                        setShowTagList(!showTagList);
+                    }}
+                >
+                    {showTagList ? 'Create' : 'Back to List View'}
+                </button>
+            </div>
+        </div>
       <div className="row">
         {showTagList ? (
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header d-flex justify-content-between gap-2">
-                <h4 className="card-title">Package Tag List</h4>
+                <h1 className="fw-bold" style={{color: '#362465'}}>Package Tag List</h1>
                 <TableSearchBar />
               </div>
 
@@ -161,7 +176,7 @@ export const PackageTag = () => {
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header">
-                <h4 className="card-title">{packageTagId ? 'Update' : 'Create'} Package Tag</h4>
+                <h1 className="fw-bold" style={{color: '#362465'}}>Package Tag Setup</h1>
               </div>
               <div className="card-body">
                 <div className="form-validation">
@@ -269,8 +284,7 @@ export const PackageTag = () => {
                                 className="form-check-input"
                                 role="switch"
                                 type="checkbox"
-                                checked={isActive}
-                                onClick={() => setIsActive((isActive) => !isActive)}
+                                defaultValue={true}
                                 {...register('isActive')}
                               />
                               <label htmlFor="val-isActive" className="form-check-label">
