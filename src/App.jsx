@@ -28,6 +28,7 @@ import RefundReport from './admin/Pages/Reports/RefundReport';
 import PackageList from './tour/pages/package/PackageList';
 import BookedPackage from './tour/pages/BookedPackage';
 import TourDashboard from './tour/pages/TourDashboard';
+import TourPackageInquirySetup from "./tour/pages/TourPackageInquirySetup";
 
 const PendingManualRefund = lazy(() =>
   import('./admin/Components/ActionCenter/PendingManualRefund/PendingManualRefund'),
@@ -495,6 +496,10 @@ const MainApp = () => {
             {
               path: 'package-list',
               element: <PackageList />,
+            },
+            {
+              path: "tour-package-inquiry",
+              element: <TourPackageInquirySetup />,
             },
 
             // not found page
