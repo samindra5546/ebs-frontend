@@ -221,6 +221,9 @@ const InquiryResponse = lazy(() => import('./tour/pages/InquiryResponse'))
 const GenericInquirySetup = lazy(() =>
   import('./tour/pages/GenericInquiriesSetup')
 )
+const PackageBooking = lazy(() =>
+  import('./tour/components/package-booking/package-booking.component')
+)
 
 const MainApp = () => {
   // const { user_loading } = useUser();
@@ -585,6 +588,10 @@ const MainApp = () => {
             {
               path: 'package-list',
               element: <PackageList />
+            },
+            {
+              path: 'package-booking',
+              element: <PackageBooking />
             },
 
             // not found page

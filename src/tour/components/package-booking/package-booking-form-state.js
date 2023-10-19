@@ -19,7 +19,11 @@ function getPackageBookingFormSchema() {
       mobileNumber: yup.string().required(),
       emailAddress: yup.string().email().required(),
       nidCardNumber: yup.string().required(),
-      age: yup.number().min(1, 'Minimum age is 1').max(12, 'Maximum age is 12').required('Age is required')
+      age: yup
+        .number()
+        .min(1, 'Minimum age is 1')
+        .max(12, 'Maximum age is 12')
+        .required('Age is required')
     })
   )
 
@@ -47,26 +51,58 @@ function getPackageBookingFormSchema() {
     invoiceAddress: yup.string().required(), // Invoice Address
     bookingDate: yup.date().required(),
     mobileNumber: yup.string().required(), // Mobile Number
-    bookingEmail: yup.string().email('Email is not properly formatted').required(), // Booking Email
+    bookingEmail: yup
+      .string()
+      .email('Email is not properly formatted')
+      .required(), // Booking Email
     bookingName: yup.string().required(), // Booking Name
 
     // booking information
     tourCode: yup.string().required(),
     tourName: yup.string().required(),
-    tourLocation: yup.number().required(),
-    tourDirection: yup.string().oneOf(['IN_BOUND', 'OUT_BOUND']).notOneOf([0]).required(),
-    travelMode: yup.string().oneOf(['WITH_FLIGHT', 'WITHOUT_FLIGHT']).notOneOf([0]).required(),
-    packageMode: yup.string().oneOf(['NIGHT_STAY', 'ACTIVITY_BASED']).notOneOf([0]).required(),
+    tourLocation: yup.mixed().required(),
+    tourDirection: yup
+      .string()
+      .oneOf(['IN_BOUND', 'OUT_BOUND'])
+      .notOneOf([0])
+      .required(),
+    travelMode: yup
+      .string()
+      .oneOf(['WITH_FLIGHT', 'WITHOUT_FLIGHT'])
+      .notOneOf([0])
+      .required(),
+    packageMode: yup
+      .string()
+      .oneOf(['NIGHT_STAY', 'ACTIVITY_BASED'])
+      .notOneOf([0])
+      .required(),
     packageFor: yup.string().required(),
-    noOfNights: yup.number().typeError('Number of nights is required').required('Number of nights is required'),
-    noOfDays: yup.number().typeError('Number of days is required').required('Number of days is required'),
-    activityDuration: yup.number().typeError('Activity duration is required').required('Activity duration is required'),
-    journeyDate: yup.date().typeError('Journey date is required').required('Journey date is required'),
+    noOfNights: yup
+      .number()
+      .typeError('Invalid data')
+      .min(0, 'Minimum number of nights is 0')
+      .required('Number of nights is required'),
+    noOfDays: yup
+      .number()
+      .min(1, 'Minimum number of days is 1')
+      .typeError('Invalid data')
+      .required('Number of days is required'),
+    activityDuration: yup
+      .number()
+      .typeError('Activity duration is required')
+      .required('Activity duration is required'),
+    journeyDate: yup
+      .date()
+      .typeError('Journey date is required')
+      .required('Journey date is required'),
     isHajjUmrah: yup.boolean().notRequired(),
     tourDescription: yup.string().required(),
     paymentInstruction: yup.string().notRequired(),
     remarks: yup.string().notRequired(),
-    noOfTravelers: yup.number().notOneOf([0], 'Number of travelers should not be zero').required(), // Number of Travelers
+    noOfTravelers: yup
+      .number()
+      .notOneOf([0], 'Number of travelers should not be zero')
+      .required(), // Number of Travelers
     // TODO - check if noOfTravelers shows error if its count is zero
 
     // booking policy
@@ -78,11 +114,26 @@ function getPackageBookingFormSchema() {
     childInformation: childSchema,
 
     // payment details
-    packageCostPrice: yup.number().typeError('Package cost price is required').required('Package cost price is required'),
-    currentMarkup: yup.number().typeError('Current markup is required').required('Current markup is required'), // Current Markup
-    defaultMarkup: yup.number().typeError('Default markup is required').required('Default markup is required'), // Current Markup
-    totalPackageSalesPrice: yup.number().typeError('Total package sales price is required').required('Total package sales price is required'), // Package Cost Price - packageNetPrice * number of tourists
-    discount: yup.number().typeError('Discount is required').required('Discount is required'),
+    packageCostPrice: yup
+      .number()
+      .typeError('Package cost price is required')
+      .required('Package cost price is required'),
+    currentMarkup: yup
+      .number()
+      .typeError('Current markup is required')
+      .required('Current markup is required'), // Current Markup
+    defaultMarkup: yup
+      .number()
+      .typeError('Default markup is required')
+      .required('Default markup is required'), // Current Markup
+    totalPackageSalesPrice: yup
+      .number()
+      .typeError('Total package sales price is required')
+      .required('Total package sales price is required'), // Package Cost Price - packageNetPrice * number of tourists
+    discount: yup
+      .number()
+      .typeError('Discount is required')
+      .required('Discount is required'),
 
     // payment section
     totalDue: yup.number().required(), // display text - Show the "Total Package Sales Price after discount" here until accounting module is integrated
