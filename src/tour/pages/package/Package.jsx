@@ -22,6 +22,7 @@ const Package = () => {
   const COLOR_CODE = '#362465';
   const DEFAULT_FORM_DATA = {
     stepOne: {
+      status: true,
       packageBookingMethod: 1,
       image: [{}],
     },
@@ -35,8 +36,6 @@ const Package = () => {
     },
     stepFour: {},
   };
-
-  console.log('My Data');
 
   const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
 

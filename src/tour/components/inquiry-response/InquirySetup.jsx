@@ -14,7 +14,6 @@ import { useLocation } from 'react-router-dom'
 const InquirySetup = () => {
 	const [showInquiryList, setShowInquiryList] = useState(true)
 	const [selectedInquiryId, setSelectedInquiryId] = useState(null)
-	const [inquirySetupId, setInquirySetupId] = useState(false)
 	const [responseStatusbyId, setResponseStatusbyId] = useState(true)
 	const inputFormRef = useRef(null)
 
@@ -63,7 +62,7 @@ const InquirySetup = () => {
 		isLoading: allLocationLoading,
 		refetch: inquiryRefetch,
 		data: allInquiryIdList
-	} = useTourQuery(['inquiry-list'], `/tourInquiryResponses/inquiryNumber/list`)
+	} = useTourQuery(['inquiry_list'], `/tourInquiryResponses/inquiryNumber/list`)
 
 	// inquiryResponseById
 	const {
@@ -130,16 +129,12 @@ const InquirySetup = () => {
 	return (
 		<>
 			<PageTitle
-				activeMenu={
-					!!showInquiryList
-						? `Package Inquiry List`
-						: 'Package Inquiry Response'
-				}
+				activeMenu={'Package Inquiry Response'}
 				motherMenu="Package"
 				pageContent="Inquiry Setup"
 			/>
 
-			<div className="d-flex flex-lg-row flex-column justify-content-between px-4">
+			<div className="px-2">
 				<h3 className="">Package Inquiry Response</h3>
 			</div>
 
@@ -151,9 +146,7 @@ const InquirySetup = () => {
 						<div className="col-lg-12">
 							<div className="card">
 								<div className="card-header">
-									<h4 className="card-title">
-										{inquirySetupId ? 'Update' : 'Add'} Inquiry
-									</h4>
+									<h4 className="card-title">Package Inquiry Info</h4>
 								</div>
 
 								<div className="card-body">
@@ -162,7 +155,7 @@ const InquirySetup = () => {
 											<div className="col-xl-12">
 												<div className="form-group mb-3 row">
 													<label
-														htmlFor="inquiry-list"
+														htmlFor="inquiry_list"
 														className="col-md-4 col-lg-2 col-sm-6 col-form-label">
 														Inquiry Id
 														<span className="text-danger ps-1">*</span>
@@ -170,13 +163,13 @@ const InquirySetup = () => {
 													<div className="col-lg-4">
 														<select
 															value={selectedInquiryId}
-															{...register('inquiry-list')}
+															{...register('inquiry_list')}
 															onChange={(e) => {
 																setSelectedInquiryId(e.target.value)
 																setValue('tourInquiryId', e.target.value)
 															}}
 															className="form-select">
-															<option>--Select--</option>
+															<option>Select Inquiry ID</option>
 															{allInquiryIdList?.map(
 																({ name = '', id = '', displayName = '' }) => (
 																	<option value={id} key={id}>
@@ -187,7 +180,7 @@ const InquirySetup = () => {
 														</select>
 														{errors && (
 															<p className="text-danger m-0">
-																{errors.countryId?.message}
+																{errors?.inquiry_list?.message}
 															</p>
 														)}
 													</div>
@@ -208,6 +201,23 @@ const InquirySetup = () => {
 																	{...register('requirement')}
 																	defaultValue={''}>
 																	{inquiryResponseByIdData?.requirement}
+																</p>
+															</div>
+														</div>
+													</div>
+													<div className="col-xl-12">
+														<div className="form-group mb-1 row">
+															<label
+																htmlFor="requirement"
+																className="col-lg-2 col-sm-6 col-form-label">
+																Cusstomer Name
+															</label>
+															<div className="col-lg-8 pt-1">
+																<p
+																	type="text"
+																	{...register('name')}
+																	defaultValue={''}>
+																	{inquiryResponseByIdData?.name}
 																</p>
 															</div>
 														</div>
@@ -428,8 +438,12 @@ const InquirySetup = () => {
 				</form>
 			</Fragment>
 
+			<div className="px-2">
+				<h3>Inquiry History List</h3>
+			</div>
+
 			<Fragment>
-				<div className="card mt-5">
+				<div className="card">
 					<InquiryHistoryList
 						dataLoading={false}
 						data={inquiryHistoryListById}

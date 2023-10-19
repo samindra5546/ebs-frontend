@@ -1,4 +1,3 @@
-import { useMutation } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import TableLoaderSkeleton from '../../../admin/Components/SharedLayouts/TableLoaderSkeleton';
@@ -7,7 +6,6 @@ import Loader from '../../../admin/Components/SharedLayouts/Loader';
 import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination';
 import { deleteConfirmation } from '../../../helper/deleteConfirmation';
 import Swal from 'sweetalert2';
-import tourBackEnd from '../../tour-api/tourAxiosInstance';
 import { useTourDelete } from '../../tour-api/tourQueryClient';
 
 const PackageTagTables = ({
@@ -54,15 +52,14 @@ const PackageTagTables = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: '3%' }}>
-              SL
+            <th scope="col" className="text-center" style={{ width: '4%' }}>
+              SL No
             </th>
-            <th scope="col">Tag Name</th>
-            <th scope="col">Tag Description</th>
-            <th scope="col">Color Code</th>
-            <th scope="col">Next Trip Tag</th>
-            <th scope="col">Applicable For Hajj and Umrah</th>
-            <th scope="col">Status</th>
+            <th scope="col">Package Tag Name</th>
+            <th scope="col">Package Tag Description</th>
+            <th scope="col" className="text-center">Is Hajj/Umrah</th>
+            <th scope="col" className="text-center">Color Code</th>
+            <th scope="col" className="text-center">Status</th>
             <th scope="col" className="text-center" style={{ width: '5%' }}>
               Action
             </th>
@@ -83,39 +80,28 @@ const PackageTagTables = ({
                   <tr key={idx}>
                     <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
                     <td>{tagName}</td>
-                    <td>{tagDescription}</td>
+                    <td className='text-break' style={{ whiteSpace: 'pre-line' }}>{tagDescription}</td>
+                    <td className="text-center">
+                      {isApplicableForHajjUmrah ? (
+                        <div className="d-flex justify-content-center align-items-center">
+                          <i className="fa fa-circle text-success me-1"></i> Yes
+                        </div>
+                      ) : (
+                        <div className="d-flex justify-content-center align-items-center">
+                          <i className="fa fa-circle text-danger me-1"></i> No
+                        </div>
+                      )}
+                    </td>
                     <td className="text-center">
                       <input type="color" className="" disabled value={colorCode} />
                     </td>
-                    <td>
-                      {isNextTripTag ? (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i> Yes
-                        </div>
-                      ) : (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i> No
-                        </div>
-                      )}
-                    </td>
-                    <td>
-                      {isApplicableForHajjUmrah ? (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i> Yes
-                        </div>
-                      ) : (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i> No
-                        </div>
-                      )}
-                    </td>
-                    <td>
+                    <td className="text-center">
                       {isActive ? (
-                        <div className="d-flex align-items-center">
+                        <div className="d-flex justify-content-center align-items-center">
                           <i className="fa fa-circle text-success me-1"></i> Active
                         </div>
                       ) : (
-                        <div className="d-flex align-items-center">
+                        <div className="d-flex justify-content-center align-items-center">
                           <i className="fa fa-circle text-danger me-1"></i> Inactive
                         </div>
                       )}

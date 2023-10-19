@@ -13,9 +13,20 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 	//package create schema
 	const packageStepOneSchema = yup
 		.object({
-			packageCode: yup.string().trim().required('Package Code required').min(5, 'Package Code should be at least 5 characters'),
-			packageName: yup.string().trim().required('Package Name required').max(200, 'Package Name should be less than 200 characters'),
-			locationId: yup.number().typeError('Select a location').required('Location required'),
+			packageCode: yup
+				.string()
+				.trim()
+				.required('Tour code required')
+				.max(5, 'Tour code length must be less or equal to 5'),
+			packageName: yup
+				.string()
+				.trim()
+				.required('Package Name required')
+				.max(200, 'Package Name should be less than 200 characters'),
+			locationId: yup
+				.number()
+				.typeError('Location required')
+				.required('Location required'),
 			tourDirection: yup.string().trim().required('Tour Direction required'),
 			packageCategory: yup
 				.array()
@@ -44,24 +55,45 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 				// .typeError('No Of Nights must be a number')
 				.when('packageMode', {
 					is: (v) => v == 'NIGHT_STAY',
-					then: (schema) => schema.min(0, 'Minimum value should be 0 Nights ').required('No Of Nights required')
+					then: (schema) =>
+						schema
+							.min(0, 'Minimum value should be 0 Nights ')
+							.required('No Of Nights required')
 				}),
 			noOfDays: yup
 				.string()
 				.optional()
 				.when('packageMode', {
 					is: (v) => v == 'NIGHT_STAY',
-					then: (schema) => schema.min(0, 'Minimum value should be 0 Days ').required('No Of Days required')
+					then: (schema) =>
+						schema
+							.min(0, 'Minimum value should be 0 Days ')
+							.required('No Of Days required')
 				}),
 			activityDuration: yup
-				.number()
+				.string()
 				.optional()
-				.typeError('Duration must be a number')
 				.when('packageMode', {
 					is: (v) => v != 'NIGHT_STAY',
-					then: (schema) => schema.min(0, 'Minimum value should be 0 hour ').required('Duration required')
+					then: (schema) =>
+						schema
+							.min(0, 'Minimum value should be 0 hour ')
+							.required('Duration required')
 				}),
-			salesChannel: yup.number().optional().typeError('Select a sales channel')
+			selectionOfDays: yup
+				.array()
+				.of(
+					yup.object().shape({
+						label: yup.string(),
+						value: yup.string()
+					})
+				)
+				.min(1, 'Select at least one day'),
+			salesChannel: yup.number().optional().typeError('Select a sales channel'),
+			packageBookingMethod: yup
+				.number()
+				.typeError('Package booking method is required')
+				.required()
 		})
 		.required()
 
@@ -124,7 +156,10 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 		isError: isErrorPackageTagList,
 		error: errorPackageTagList,
 		data: dataPackageTagList
-	} = useTourQuery(['package_tag_list'], `/packageTags?PageNumber=1&PageSize=500`)
+	} = useTourQuery(
+		['package_tag_list'],
+		`/packageTags?PageNumber=1&PageSize=500`
+	)
 
 	const {
 		isSuccess: isSuccessTourDayList,
@@ -149,7 +184,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 		isError: isErrorSuitableForList,
 		error: errorSuitableForList,
 		data: dataSuitableForList
-	} = useTourQuery(['suitable_for_list'], `/tourPackages/suitableFor`)
+	} = useTourQuery(['suitable_for_list'], `/tourAudiences`)
+	console.log(
+		'🚀 ~ file: StepOne.jsx:176 ~ StepOne ~ dataSuitableForList:',
+		dataSuitableForList
+	)
 
 	const {
 		isSuccess: isSuccessTravelModeList,
@@ -202,7 +241,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 						<div className="row">
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<FormLabel required title="Package Code" />
+									<FormLabel required title="Tour Code" />
 									<div className="col-lg-12">
 										<input
 											type="text"
@@ -211,7 +250,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 											defaultValue={formData.packageCode}
 											{...register('packageCode')}
 										/>
-										{errors && <p className="text-danger m-0">{errors.packageCode?.message}</p>}
+										{errors && (
+											<p className="text-danger m-0">
+												{errors.packageCode?.message}
+											</p>
+										)}
 									</div>
 								</div>
 							</div>
@@ -227,7 +270,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 											defaultValue={formData.packageName}
 											{...register('packageName')}
 										/>
-										{errors && <p className="text-danger m-0">{errors.packageName?.message}</p>}
+										{errors && (
+											<p className="text-danger m-0">
+												{errors.packageName?.message}
+											</p>
+										)}
 									</div>
 								</div>
 							</div>
@@ -238,7 +285,10 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 								<div className="form-group mb-3 row">
 									<FormLabel required title="Location/Tour for" />
 									<div className="col-lg-12">
-										<select {...register('locationId')} defaultValue={formData.locationId} className="form-select">
+										<select
+											{...register('locationId')}
+											defaultValue={formData.locationId}
+											className="form-select">
 											<option value="">--Select--</option>
 											{dataLocationList?.content?.map((location, index) => {
 												return (
@@ -248,7 +298,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 												)
 											})}
 										</select>
-										{errors && <p className="text-danger m-0">{errors.locationId?.message}</p>}
+										{errors && (
+											<p className="text-danger m-0">
+												{errors.locationId?.message}
+											</p>
+										)}
 									</div>
 								</div>
 							</div>
@@ -257,7 +311,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 								<div className="form-group mb-3 row">
 									<FormLabel required title="Tour Direction" />
 									<div className="col-lg-12">
-										<select name="tourDirection" className="form-select" {...register('tourDirection')} defaultValue={formData.tourDirection}>
+										<select
+											name="tourDirection"
+											className="form-select"
+											{...register('tourDirection')}
+											defaultValue={formData.tourDirection}>
 											<option value="">--Select--</option>
 											{dataTourDirectionList?.map((tourDirection, index) => {
 												return (
@@ -267,7 +325,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 												)
 											})}
 										</select>
-										{errors && <p className="text-danger m-0">{errors.tourDirection?.message}</p>}
+										{errors && (
+											<p className="text-danger m-0">
+												{errors.tourDirection?.message}
+											</p>
+										)}
 									</div>
 								</div>
 							</div>
@@ -278,7 +340,10 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 								<div className="form-group mb-3 row">
 									<FormLabel title="Country" />
 									<div className="col-lg-12">
-										<select {...register('countryId')} onChange={(e) => setCountryId(e.target.value)} className="form-select">
+										<select
+											{...register('countryId')}
+											onChange={(e) => setCountryId(e.target.value)}
+											className="form-select">
 											<option value="">--Select--</option>
 											{dataCountryList?.map((country, index) => {
 												return (
@@ -288,7 +353,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 												)
 											})}
 										</select>
-										{errors && <p className="text-danger m-0">{errors.countryId?.message}</p>}
+										{errors && (
+											<p className="text-danger m-0">
+												{errors.countryId?.message}
+											</p>
+										)}
 									</div>
 								</div>
 							</div>
@@ -305,7 +374,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 												</option>
 											))}
 										</select>
-										{errors && <p className="text-danger m-0">{errors.cityId?.message}</p>}
+										{errors && (
+											<p className="text-danger m-0">
+												{errors.cityId?.message}
+											</p>
+										)}
 									</div>
 								</div>
 							</div>
@@ -319,20 +392,29 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 										<Controller
 											control={control}
 											name={'packageCategory'}
-											render={({ field: { onChange, value }, formState: { errors } }) => (
+											render={({
+												field: { onChange, value },
+												formState: { errors }
+											}) => (
 												<>
 													<Select
 														isMulti
 														onChange={onChange}
-														options={dataPackageCategoryList?.map((item, i) => ({
-															id: item?.id,
-															value: item?.id,
-															label: item?.categoryName
-														}))}
+														options={dataPackageCategoryList?.map(
+															(item, i) => ({
+																id: item?.id,
+																value: item?.id,
+																label: item?.categoryName
+															})
+														)}
 														defaultValue={formData?.packageCategory}
 														className="basic-multi-select"
 													/>
-													{errors && <p className="text-danger m-0">{errors.packageCategory?.message}</p>}
+													{errors && (
+														<p className="text-danger m-0">
+															{errors.packageCategory?.message}
+														</p>
+													)}
 												</>
 											)}
 										/>
@@ -347,20 +429,29 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 										<Controller
 											control={control}
 											name={'packageTag'}
-											render={({ field: { onChange, value }, formState: { errors } }) => (
+											render={({
+												field: { onChange, value },
+												formState: { errors }
+											}) => (
 												<>
 													<Select
 														isMulti
 														onChange={onChange}
-														options={dataPackageTagList?.content.map((item) => ({
-															id: item?.id,
-															value: item?.id,
-															label: item?.tagName
-														}))}
+														options={dataPackageTagList?.content.map(
+															(item) => ({
+																id: item?.id,
+																value: item?.id,
+																label: item?.tagName
+															})
+														)}
 														defaultValue={formData.packageTag}
 														className="basic-multi-select"
 													/>
-													{errors && <p className="text-danger m-0">{errors.packageTag?.message}</p>}
+													{errors && (
+														<p className="text-danger m-0">
+															{errors.packageTag?.message}
+														</p>
+													)}
 												</>
 											)}
 										/>
@@ -374,17 +465,25 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 								<div className="form-group mb-3 row">
 									<FormLabel title="Suitable For" required />
 									<div className="col-lg-12">
-										<select name="suitableFor" className="form-select" defaultValue={formData.suitableFor} {...register('suitableFor')}>
+										<select
+											name="suitableFor"
+											className="form-select"
+											defaultValue={formData.suitableFor}
+											{...register('suitableFor')}>
 											<option value="">--Select--</option>
-											{dataSuitableForList?.map((suitableFor, index) => {
+											{dataSuitableForList?.map((item, index) => {
 												return (
-													<option key={index} value={suitableFor.name}>
-														{suitableFor.value}
+													<option key={index} value={item.id}>
+														{item.name}
 													</option>
 												)
 											})}
 										</select>
-										{errors && <p className="text-danger m-0">{errors.suitableFor?.message}</p>}
+										{errors && (
+											<p className="text-danger m-0">
+												{errors.suitableFor?.message}
+											</p>
+										)}
 									</div>
 								</div>
 							</div>
@@ -393,7 +492,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 								<div className="form-group mb-3 row">
 									<FormLabel title="Travel Mode" required />
 									<div className="col-lg-12">
-										<select name="travelMode" className="form-select" defaultValue={formData.travelMode} {...register('travelMode')}>
+										<select
+											name="travelMode"
+											className="form-select"
+											defaultValue={formData.travelMode}
+											{...register('travelMode')}>
 											<option value="">--Select--</option>
 											{dataTravelModeList?.map((travelMode, index) => {
 												return (
@@ -403,7 +506,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 												)
 											})}
 										</select>
-										{errors && <p className="text-danger m-0">{errors.travelMode?.message}</p>}
+										{errors && (
+											<p className="text-danger m-0">
+												{errors.travelMode?.message}
+											</p>
+										)}
 									</div>
 								</div>
 							</div>
@@ -421,7 +528,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 								<div className="form-group mb-3 row">
 									<FormLabel title="Package Mode" required />
 									<div className="col-lg-12">
-										<select name="packageMode" className="form-select" defaultValue={formData.packageMode} {...register('packageMode')}>
+										<select
+											name="packageMode"
+											className="form-select"
+											defaultValue={formData.packageMode}
+											{...register('packageMode')}>
 											<option value="">--Select--</option>
 											{dataPackageModeList?.map((packageMode, index) => {
 												return (
@@ -431,7 +542,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 												)
 											})}
 										</select>
-										{errors && <p className="text-danger m-0">{errors.packageMode?.message}</p>}
+										{errors && (
+											<p className="text-danger m-0">
+												{errors.packageMode?.message}
+											</p>
+										)}
 									</div>
 								</div>
 							</div>
@@ -452,11 +567,18 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 															if (parseInt(e?.target?.value) < 0) {
 																setValue('noOfNights', 0)
 															}
-															setValue('noOfDays', parseInt(e?.target?.value) + 1)
+															setValue(
+																'noOfDays',
+																parseInt(e?.target?.value) + 1
+															)
 														}
 													})}
 												/>
-												{errors && <p className="text-danger m-0">{errors.noOfNights?.message}</p>}
+												{errors && (
+													<p className="text-danger m-0">
+														{errors.noOfNights?.message}
+													</p>
+												)}
 											</div>
 										</div>
 									</div>
@@ -478,7 +600,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 														}
 													})}
 												/>
-												{errors && <p className="text-danger m-0">{errors.noOfDays?.message}</p>}
+												{errors && (
+													<p className="text-danger m-0">
+														{errors.noOfDays?.message}
+													</p>
+												)}
 											</div>
 										</div>
 									</div>
@@ -497,9 +623,15 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 													defaultValue={formData?.activityDuration}
 													{...register('activityDuration')}
 												/>
-												<p className="fs-5 font-weight-bold m-0">{watch('activityDuration') > 1 ? 'hours' : 'hour'}</p>
+												<p className="fs-5 font-weight-bold m-0">
+													{watch('activityDuration') > 1 ? 'hours' : 'hour'}
+												</p>
 											</div>
-											{errors && <p className="text-danger m-0">{errors.activityDuration?.message}</p>}
+											{errors && (
+												<p className="text-danger m-0">
+													{errors.activityDuration?.message}
+												</p>
+											)}
 										</div>
 									</div>
 								</div>
@@ -512,13 +644,31 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 									<FormLabel title="Start" />
 									<div className="d-flex justify-content-between">
 										<div className="col-lg-5">
-											<input type="date" className="form-control" defaultValue={formData.packageStartDate} {...register('packageStartDate')} />
-											{errors && <p className="text-danger m-0">{errors.packageStartDate?.message}</p>}
+											<input
+												type="date"
+												className="form-control"
+												defaultValue={formData.packageStartDate}
+												{...register('packageStartDate')}
+											/>
+											{errors && (
+												<p className="text-danger m-0">
+													{errors.packageStartDate?.message}
+												</p>
+											)}
 										</div>
 
 										<div className="col-lg-5">
-											<input type="date" className="form-control" defaultValue={formData.packageEndDate} {...register('packageEndDate')} />
-											{errors && <p className="text-danger m-0">{errors.packageEndDate?.message}</p>}
+											<input
+												type="date"
+												className="form-control"
+												defaultValue={formData.packageEndDate}
+												{...register('packageEndDate')}
+											/>
+											{errors && (
+												<p className="text-danger m-0">
+													{errors.packageEndDate?.message}
+												</p>
+											)}
 										</div>
 									</div>
 								</div>
@@ -532,8 +682,19 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 											name="selectionOfDays"
 											control={control}
 											defaultValue={null}
-											render={({ field }) => <Select {...field} isMulti options={optionsTourDay} className="basic-multi-select" />}></Controller>
-										{errors && <p className="text-danger m-0">{errors.selectionOfDays?.message}</p>}
+											render={({ field }) => (
+												<Select
+													{...field}
+													isMulti
+													options={optionsTourDay}
+													className="basic-multi-select"
+												/>
+											)}></Controller>
+										{errors && (
+											<p className="text-danger m-0">
+												{errors.selectionOfDays?.message}
+											</p>
+										)}
 									</div>
 								</div>
 							</div>
@@ -544,7 +705,10 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 								<div className="form-group mb-3 row">
 									<FormLabel title="Sales Channel" required />
 									<div className="col-lg-12">
-										<select name="salesChannel" className="form-select" {...register('salesChannel')}>
+										<select
+											name="salesChannel"
+											className="form-select"
+											{...register('salesChannel')}>
 											<option value="">--Select--</option>
 											{dataSalesChannelList?.map((salesChannel, index) => {
 												return (
@@ -554,14 +718,18 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 												)
 											})}
 										</select>
-										{errors && <p className="text-danger m-0">{errors.salesChannel?.message}</p>}
+										{errors && (
+											<p className="text-danger m-0">
+												{errors.salesChannel?.message}
+											</p>
+										)}
 									</div>
 								</div>
 							</div>
 
 							<div className="col-lg-3">
 								<div className="form-group mb-3 row">
-									<FormLabel title="Package Booking Method" />
+									<FormLabel title="Package Booking Method" required />
 									<div className="d-flex gap-2">
 										<div className="form-check form-check-inline cursor-pointer">
 											<input
@@ -572,7 +740,9 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 												value={1}
 												defaultChecked={formData?.packageBookingMethod == 1}
 											/>
-											<label className="form-check-label" htmlFor="inlineRadio1">
+											<label
+												className="form-check-label"
+												htmlFor="inlineRadio1">
 												Send Inquiry
 											</label>
 										</div>
@@ -585,10 +755,16 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 												value={2}
 												defaultChecked={formData?.packageBookingMethod == 2}
 											/>
-											<label className="form-check-label" htmlFor="inlineRadio2">
+											<label
+												className="form-check-label"
+												htmlFor="inlineRadio2">
 												Booking
 											</label>
-											{errors && <p className="text-danger m-0">{errors.packageBookingMethod?.message}</p>}
+											{errors && (
+												<p className="text-danger m-0">
+													{errors.packageBookingMethod?.message}
+												</p>
+											)}
 										</div>
 									</div>
 								</div>
@@ -607,7 +783,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 											role="switch"
 											id="isActive"
 										/>
-										{errors && <p className="text-danger m-0">{errors.isHajjUmrahPackage?.message}</p>}
+										{errors && (
+											<p className="text-danger m-0">
+												{errors.isHajjUmrahPackage?.message}
+											</p>
+										)}
 									</div>
 								</div>
 							</div>
@@ -616,8 +796,19 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 								<div className="form-group mb-3 row">
 									<FormLabel title="Status" required />
 									<div className="col-lg-12 form-check form-switch">
-										<input style={{ marginLeft: '-20px' }} className="form-check-input" type="checkbox" role="switch" />
-										{errors && <p className="text-danger m-0">{errors.status?.message}</p>}
+										<input
+											{...register('status')}
+											style={{ marginLeft: '-20px' }}
+											className="form-check-input"
+											type="checkbox"
+											role="switch"
+											defaultValue={formData.status}
+										/>
+										{errors && (
+											<p className="text-danger m-0">
+												{errors.status?.message}
+											</p>
+										)}
 									</div>
 								</div>
 							</div>
@@ -628,8 +819,16 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 				<div className="card">
 					<div className="card-body">
 						<div>
-							<PackageImageTable control={control} setValue={setValue} watch={watch} packageContent={{}} name="image" />
-							{errors?.image?.length && <p className="text-danger mb-3">Upload minimum 1 image</p>}
+							<PackageImageTable
+								control={control}
+								setValue={setValue}
+								watch={watch}
+								packageContent={{}}
+								name="image"
+							/>
+							{errors?.image?.length && (
+								<p className="text-danger mb-3">Upload minimum 1 image</p>
+							)}
 						</div>
 
 						<div className="row">
@@ -655,10 +854,14 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 											type="text"
 											className="form-control"
 											placeholder="Enter Video Link"
-											defaultValue={formData.packageCode}
+											defaultValue={formData.videoLink}
 											{...register('videoLink')}
 										/>
-										{errors && <p className="text-danger m-0">{errors.videoLink?.message}</p>}
+										{errors && (
+											<p className="text-danger m-0">
+												{errors.videoLink?.message}
+											</p>
+										)}
 									</div>
 								</div>
 							</div>

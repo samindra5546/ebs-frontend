@@ -8,7 +8,11 @@ import useUrlPagination from '../../../hooks/useUrlPagination'
 import { PolicyTypeTable } from './PolicyTypeTable'
 
 import { RefundPolicyTable } from './RefundPolicyTable'
-import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryClient'
+import {
+	useTourPost,
+	useTourPut,
+	useTourQuery
+} from '../../tour-api/tourQueryClient'
 
 export const RefundPolicy = () => {
 	const [refundPolicy, setRefundPolicy] = useState({})
@@ -28,7 +32,8 @@ export const RefundPolicy = () => {
 		]
 	}
 
-	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination()
+	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+		useUrlPagination()
 	const {
 		data: allRefundPolicies,
 		isLoading: allRefundPoliciesLoading,
@@ -38,7 +43,7 @@ export const RefundPolicy = () => {
 		`/refundPolicies?page=${page}&size=${size}&search=${searchParam}`,
 
 		{
-			onSuccess: ({ data = {} }) => {
+			onSuccess: (data) => {
 				rollbackPageByRecords(data?.totalRecords)
 			}
 		}
@@ -49,6 +54,7 @@ export const RefundPolicy = () => {
 		.object({
 			name: yup.string().trim().required('Policy Name is required'),
 			description: yup.string().trim(),
+			status: yup.boolean(),
 			policyMethods: yup
 				.array()
 				.of(
@@ -72,7 +78,10 @@ export const RefundPolicy = () => {
 						priorDays: yup
 							.number()
 							.default(7)
-							.min(1, 'Minimum number of days for prior notice should be at least 1')
+							.min(
+								1,
+								'Minimum number of days for prior notice should be at least 1'
+							)
 							.max(365, 'Max Value 365')
 							.typeError('Please enter a numeric value.')
 							.required('Required')
@@ -96,27 +105,28 @@ export const RefundPolicy = () => {
 		setValue('id', data?.id)
 		setValue('name', data?.name)
 		setValue('description', data?.description)
+		setValue('status', data?.status)
 		setValue('policyMethods', data?.policyMethods)
 	}
 	// refund policy create mutation
-	const { mutate: refundPolicyCreate, isLoading: refundPolicyCreateLoading } = useTourPost('/refundPolicies', {
-		onSuccess: () => {
-			setRefundPolicy({})
-			setFormValues(initialFormData)
-			setShowTable(true)
-			reset()
-			refetch()
-		}
-	})
+	const { mutate: refundPolicyCreate, isLoading: refundPolicyCreateLoading } =
+		useTourPost('/refundPolicies', {
+			onSuccess: () => {
+				setFormValues(refundPolicy)
+				refetch()
+				clearErrors()
+			}
+		})
 
 	// refund policy update mutation
-	const { mutate: refundPolicyUpdateMutate, isLoading: refundPolicyUpdateLoading } = useTourPut('/refundPolicies', {
+	const {
+		mutate: refundPolicyUpdateMutate,
+		isLoading: refundPolicyUpdateLoading
+	} = useTourPut('/refundPolicies', {
 		onSuccess: () => {
-			setShowTable(true)
-			setRefundPolicy({})
-			setFormValues(initialFormData)
-			reset(initialFormData)
+			setFormValues(refundPolicy)
 			refetch()
+			clearErrors()
 		}
 	})
 
@@ -140,9 +150,11 @@ export const RefundPolicy = () => {
 		clearErrors()
 		if (!data?.id) {
 			if (data.policyMethods.length > 0) {
+				setRefundPolicy(data)
 				refundPolicyCreate(data)
 			}
 		} else {
+			setRefundPolicy(data)
 			refundPolicyUpdateMutate(data)
 		}
 	}
@@ -165,7 +177,11 @@ export const RefundPolicy = () => {
 	return (
 		<Fragment>
 			<div ref={inputFormRef} />
-			<PageTitle activeMenu="Refund Policy" motherMenu="Tour Configuration" pageContent="Refund Policy" />
+			<PageTitle
+				activeMenu="Refund Policy"
+				motherMenu="Tour Configuration"
+				pageContent="Refund Policy"
+			/>
 			<div className="d-flex justify-content-end">
 				<button
 					type="button"
@@ -176,8 +192,10 @@ export const RefundPolicy = () => {
 					}}
 					className="btn mb-4"
 					onClick={() => {
+						clearErrors()
 						setShowTable(!showTable)
 						setFormValues(initialFormData)
+						setRefundPolicy({})
 					}}>
 					{showTable ? 'Add Refund Policy' : 'Refund Policy List'}
 				</button>
@@ -210,15 +228,23 @@ export const RefundPolicy = () => {
 					<div className="col-lg-12">
 						<div className="card">
 							<div className="card-header">
-								<h4 className="card-title">{refundPolicy.id ? 'Update' : 'Add'} Refund Policy</h4>
+								<h4 className="card-title">
+									{refundPolicy.id ? 'Update' : 'Add'} Refund Policy
+								</h4>
 							</div>
 							<div className="card-body">
 								<div className="form-validation">
-									<form className="form-valide" action="#" method="post" onSubmit={handleSubmit(onSubmit)}>
+									<form
+										className="form-valide"
+										action="#"
+										method="post"
+										onSubmit={handleSubmit(onSubmit)}>
 										<div className="row">
 											<div className="col-xl-12">
 												<div className="form-group mb-3 row">
-													<label className="col-lg-4 col-form-label" htmlFor="val-policy-name">
+													<label
+														className="col-lg-4 col-form-label"
+														htmlFor="val-policy-name">
 														Refund Policy Name
 														<span className="text-danger ps-1">*</span>
 													</label>
@@ -231,11 +257,17 @@ export const RefundPolicy = () => {
 															placeholder="Enter policy name"
 															{...register('name')}
 														/>
-														{errors && <p className="text-danger m-0">{errors.name?.message}</p>}
+														{errors && (
+															<p className="text-danger m-0">
+																{errors.name?.message}
+															</p>
+														)}
 													</div>
 												</div>
 												<div className="form-group mb-3 row">
-													<label className="col-lg-4 col-form-label" htmlFor="val-description">
+													<label
+														className="col-lg-4 col-form-label"
+														htmlFor="val-description">
 														Description
 													</label>
 													<div className="col-lg-6">
@@ -246,7 +278,42 @@ export const RefundPolicy = () => {
 															rows="6"
 															placeholder="Add description...."
 															{...register('description')}></textarea>
-														{errors && <p className="text-danger m-0">{errors.description?.message}</p>}
+														{errors && (
+															<p className="text-danger m-0">
+																{errors.description?.message}
+															</p>
+														)}
+													</div>
+												</div>
+												<div className="form-group mb-3 row">
+													<label
+														className="col-lg-4 col-form-label"
+														htmlFor="val-status">
+														Status
+													</label>
+													<div className="col-lg-6">
+														<div className="form-check form-switch">
+															<input
+																defaultChecked={
+																	!!(refundPolicy && refundPolicy.status)
+																}
+																id="status"
+																className="form-check-input"
+																role="switch"
+																type="checkbox"
+																{...register('status')}
+															/>
+															<label
+																htmlFor="status"
+																className="form-check-label">
+																Active
+															</label>
+														</div>
+														{errors && (
+															<p className="text-danger m-0">
+																{errors.status?.message}
+															</p>
+														)}
 													</div>
 												</div>
 												<div>
@@ -255,12 +322,22 @@ export const RefundPolicy = () => {
 												<div className="form-group mb-3 row gap-2">
 													<div className="col-lg-8 ms-auto d-flex gap-1">
 														{!refundPolicy.id ? (
-															<button type="submit" className="btn btn-primary" disabled={refundPolicyCreateLoading}>
-																{refundPolicyCreateLoading ? `Saving...` : 'Save'}
+															<button
+																type="submit"
+																className="btn btn-primary"
+																disabled={refundPolicyCreateLoading}>
+																{refundPolicyCreateLoading
+																	? `Saving...`
+																	: 'Save'}
 															</button>
 														) : (
-															<button type="submit" className="btn btn-primary" disabled={refundPolicyUpdateLoading}>
-																{refundPolicyUpdateLoading ? 'Updating' : 'Update'}
+															<button
+																type="submit"
+																className="btn btn-primary"
+																disabled={refundPolicyUpdateLoading}>
+																{refundPolicyUpdateLoading
+																	? 'Updating'
+																	: 'Update'}
 															</button>
 														)}
 														{refundPolicy.id && (

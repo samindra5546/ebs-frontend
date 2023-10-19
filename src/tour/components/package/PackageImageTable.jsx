@@ -6,7 +6,14 @@ import PackageImageTableRows from './PackageImageRow.component'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 
 
-function PackageImageTable({ control, watch, setValue, packageContent = [], index, name = 'image' }) {
+function PackageImageTable({
+	control,
+	watch,
+	setValue,
+	packageContent = [],
+	index,
+	name = 'image'
+}) {
 	const { fields, append, remove } = useFieldArray({
 		control,
 		name
@@ -25,7 +32,7 @@ function PackageImageTable({ control, watch, setValue, packageContent = [], inde
 
 		{
 			onSuccess: (data) => {
-				rollbackPageByRecords(data?.totalRecords)
+				rollbackPageByRecords(data?.totalElements)
 			}
 		}
 	)
