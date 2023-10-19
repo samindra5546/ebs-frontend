@@ -8,6 +8,7 @@ import useUrlPagination from '../../../hooks/useUrlPagination';
 import PackageCategoryTable from './PackageCategoryTable';
 import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryClient';
 import {PackageImageDropZone} from "./PackageImageDropZone";
+import TableSearchBar from "../../../admin/Components/Common/TableComponents/TableSearchBar";
 
 export const PackageCategorySetup = () => {
   const inputFormRef = useRef(null);
@@ -184,31 +185,45 @@ export const PackageCategorySetup = () => {
   return (
     <div>
       <div ref={inputFormRef} />
-      <PageTitle
-        activeMenu={showCategoryList ? `Package Category List` : `Create Package Category`}
-        motherMenu="Configuration"
-        pageContent={showCategoryList ? `Package Category List` : `Create Package Category`}
-      />
-      <div className="d-flex justify-content-end">
-        <button
-          type="button"
-          style={{ backgroundColor: '#362465', color: '#ffffff', marginRight: '5px' }}
-          className="btn mb-4"
-          onClick={() => {
-            setShowCategoryList(!showCategoryList);
-            setPackageCategoryId('');
-            reset();
-          }}
-        >
-          {showCategoryList ? 'Add Package Category' : 'Show List'}
-        </button>
+      <div className="d-flex justify-content-between">
+        <PageTitle
+            activeMenu={showCategoryList ? `Category List` : `Package Category Setup`}
+            motherMenu="Configuration"
+            pageContent={showCategoryList ? `Category List` : `Package Category Setup`}
+        />
+        <div style={{alignSelf: "flex-end"}}>
+          <button
+              type="button"
+              style={
+                showCategoryList
+                    ? { backgroundColor: '#362465', marginRight: '5px' }
+                    : {
+                      backgroundColor: '#EAE0FF',
+                      marginRight: '5px',
+                      color: '#362465',
+                      borderWidth: '2px',
+                      borderColor: '#362465'
+                    }
+              }
+              className="btn btn-success mb-3"
+              onClick={() => {
+                setShowCategoryList(!showCategoryList);
+                setPackageCategoryId('');
+                reset();
+              }}
+          >
+            {showCategoryList ? 'Create' : 'Back to List View'}
+          </button>
+        </div>
       </div>
+
       <div className="row">
         {showCategoryList ? (
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header d-flex justify-content-between gap-2">
-                <h4 className="card-title">Package Category List</h4>
+                <h1 className="fw-bold" style={{color: '#362465'}}>Category List</h1>
+                <TableSearchBar />
               </div>
               <div className="card-body">
                 <PackageCategoryTable
@@ -230,7 +245,7 @@ export const PackageCategorySetup = () => {
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header">
-                <h4 className="card-title">{packageCategoryId ? 'Update' : 'Create'} Package Category</h4>
+                <h1 className="fw-bold" style={{color: '#362465'}}>Package Category Setup</h1>
               </div>
               <div className="card-body">
                 <div className="form-validation">
