@@ -40,8 +40,8 @@ export const TourPackageInquiry = () => {
                 <div className="col-lg-12">
                     <div className="card">
                         <div className="card-header d-flex justify-content-between gap-2">
-                            <h4 className="card-title">{isHajjUmrahPackage === 'false' ? `Tour Package Inquiry` : `Hajj Package Inquiry`}</h4>
-                            {/*<TableSearchBar />*/}
+                            <h1 className="fw-bold" style={{color: '#362465'}}>{isHajjUmrahPackage === 'false' ? `Tour Package Inquiry` : `Hajj Package Inquiry`}</h1>
+                            <TableSearchBar />
                         </div>
                         <div className="card-body">
                             <div className="mb-2">

@@ -8,6 +8,7 @@ import {useNavigate} from "react-router-dom";
 import {useTourPatch} from "../../tour-api/tourQueryClient";
 import Swal from "sweetalert2";
 import {declineConfirmation} from "../../../helper/declineConfirmation";
+import Loader from "../../../admin/Components/SharedLayouts/Loader";
 
 export const TourPackageInquiryTable = ({
                                             allPackageInquiries,
@@ -115,7 +116,7 @@ export const TourPackageInquiryTable = ({
                     ) : (
                         allPackageInquiries?.content?.map((item, index) => {
                             const {
-                                id,
+                                tourInquiryId,
                                 name,
                                 inquiryNumber,
                                 email,
@@ -150,12 +151,29 @@ export const TourPackageInquiryTable = ({
                                     <td className="text-center">{requirement}</td>
                                     <td className="text-center">{inquiryType}</td>
                                     <td className="text-center">
-                                        <div className="d-flex flex-row">
-                                            <div className="p-1 text-decoration-underline"><a href="#">Tour Booking</a></div>
-                                            <div className=""></div>
-                                            <div className="p-1 text-decoration-underline"><a href="#">Response</a></div>
-                                            <div className="p-1 text-decoration-underline"><a href="#">Decline</a></div>
-                                        </div>
+                                        {Boolean(tourPackageInquiryDeclineLoading && tourPackageInquiryId === tourInquiryId) ? (
+                                            <Loader roleDeleteLoading />
+                                        ) : (
+                                            <>
+                                                <button className="btn btn-success shadow sharp m-1" disabled={inquiryStatus === 'Declined'} onClick={bookingButtonHandler}>
+                                                    Tour Booking
+                                                </button>
+                                                <button
+                                                    className="btn btn-info shadow sharp m-1"
+                                                    //  disabled={inquiryStatus === 'Declined'}
+                                                    onClick={() => responseButtonHandler(item)}>
+                                                    Response
+                                                </button>
+                                                <button
+                                                    className="btn btn-danger shadow sharp"
+                                                    disabled={inquiryStatus === 'Declined'}
+                                                    onClick={() => {
+                                                        tourPackageInquiryDeclineHandler(tourInquiryId)
+                                                    }}>
+                                                    Decline
+                                                </button>
+                                            </>
+                                        )}
 
                                     </td>
                                     <td className="text-center">{inquiryStatus}</td>
