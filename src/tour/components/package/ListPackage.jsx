@@ -17,7 +17,11 @@ export const ListPackage = () => {
 	} = useTourQuery(
 		['package_list', page, size],
 		`/tourPackages?PageNumber=${page}&PageSize=${size}`,
-		{}
+		{
+			onSuccess: ({ data = {} }) => {
+				rollbackPageByRecords(data?.totalElements)
+			}
+		}
 	)
 
 	return (
