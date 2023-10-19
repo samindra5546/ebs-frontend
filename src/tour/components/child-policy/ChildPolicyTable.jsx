@@ -80,7 +80,7 @@ export const ChildPolicyTable = ({
                   <tr key={idx}>
                     <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
                     <td>{policyTitle}</td>
-                    <td>{policyDescription}</td>
+                    <td className='text-break' style={{ whiteSpace: 'pre-line' }}>{policyDescription}</td>
                     <td>{policyTypeValue}</td>
                     <td>{maxAge}</td>
                     <td>{feePercentage}%</td>

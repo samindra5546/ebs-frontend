@@ -7,6 +7,7 @@ import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import LocationListsTable from './LocationListsTable';
 import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
 import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryClient';
+import LocationImageTable from "../dynamic-image-table/LocationImageTable";
 
 export const LocationSetup = () => {
   const [addPoi, setAddPoi] = useState(false);
@@ -75,6 +76,8 @@ export const LocationSetup = () => {
     },
   );
 
+  const { data: tagIdentifierList } = useTourQuery(['tag_identifier'], `/tourIdentifiers`);
+
   //location create schema
   const locationSetupScheme = yup
     .object({
@@ -91,6 +94,8 @@ export const LocationSetup = () => {
         .required('please enter a location map link'),
       weather: yup.string('please put a valid weather inofrmation'),
       isActive: yup.boolean('status'),
+      sortOrder: yup.number().nullable().typeError("Must be a number").min(1, "Must be greater than 0"),
+      tagIdentifierId: yup.mixed().nullable(),
     })
     .required();
 
@@ -117,6 +122,7 @@ export const LocationSetup = () => {
 
     if (!!fileArray && Array.isArray(fileArray)) {
       const fetchPromises = fileArray.map(async (item) => {
+        console.log(item)
         const fileInputName = 'files';
 
         if (item.file instanceof File) {
@@ -133,6 +139,8 @@ export const LocationSetup = () => {
 
   const onSubmit = (data) => {
     const { imageList = [], ...rest } = data;
+    console.log("imageList")
+    console.log(imageList)
     const arrayOfObjects = imageList?.reduce((result, innerArray) => {
       return result.concat(innerArray);
     }, []);
@@ -423,6 +431,51 @@ export const LocationSetup = () => {
                           <div className="row">
                             <div className="col-xl-6">
                               <div className="form-group mb-3 row">
+                                <label className="col-lg-4 col-form-label" htmlFor="tagIdentifierId">
+                                  Tag Identifier
+                                </label>
+                                <div className="col-lg-6">
+                                  <select
+                                    className="form-select"
+                                    defaultValue=""
+                                    {...register('tagIdentifierId')}
+                                  >
+                                    <option value="">
+                                      Select a tag identifier
+                                    </option>
+                                    {tagIdentifierList?.map((item) => (
+                                      <option key={item.id} value={item.id}>
+                                        {item.name}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  {errors && <p className="text-danger m-0">{errors.tagIdentifierId?.message}</p>}
+                                </div>
+                              </div>
+                            </div>
+                            <div className="col-xl-6">
+                              <div className="form-group mb-3 row">
+                                <label className="col-lg-4 col-form-label" htmlFor="sortOrder">
+                                  Sort Order
+                                </label>
+                                <div className="col-lg-6">
+                                  <input
+                                    type="number"
+                                    step="1"
+                                    className="form-control"
+                                    placeholder="Enter sort order"
+                                    {...register('sortOrder')}
+                                  />
+                                  {errors && <p className="text-danger m-0">{errors.sortOrder?.message}</p>}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="col-xl-12">
+                          <div className="row">
+                            <div className="col-xl-6">
+                              <div className="form-group mb-3 row">
                                 <label className="col-lg-4 col-form-label" htmlFor="isActive">
                                   Status
                                 </label>
@@ -447,7 +500,21 @@ export const LocationSetup = () => {
                         </div>
                       </div>
 
-                      <hr />
+                      <div className="row">
+                        <div className="col-xl-12">
+                          <div className="form-group mb-3 row">
+                            <LocationImageTable
+                              register={register}
+                              // index={index}
+                              // errors={errors}
+                              setValue={setValue}
+                              watch={watch}
+                              control={control}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
                     </div>
                   </div>
                 </div>
