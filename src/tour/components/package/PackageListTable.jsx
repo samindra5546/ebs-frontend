@@ -24,9 +24,7 @@ const PackageListTable = ({ allPackage, allPackageLoading, page, setPage, size, 
 							<th scope="col">Package Category</th>
 							<th scope="col">Package Mode</th>
 							<th scope="col">Tour Mode</th>
-							<th scope="col">Activity Duration</th>
-							<th scope="col">No of Nights</th>
-							<th scope="col">No of Days</th>
+							<th scope="col">Duration</th>
 							<th scope="col">Is Hajj/Umrah</th>
 							<th scope="col">Sales Channel</th>
 							<th scope="col">Status</th>
@@ -49,9 +47,10 @@ const PackageListTable = ({ allPackage, allPackageLoading, page, setPage, size, 
 										<td>{item.category}</td>
 										<td>{item.packageMode}</td>
 										<td>{item.travelMode} </td>
-										<td>{item.activityDuration}</td>
-										<td>{item.activityDuration}</td>
-										<td>{item.activityDuration}</td>
+										<td>
+											{item.packageMode == 'Activity Based' && item.activityDuration + ' hr'}
+											{item.packageMode == 'Night Stay' && item.noOfNights + ' nights, ' + item.noOfDays + ' days'}
+										</td>
 										<td>
 											{item.isHajjUmrahPackage ? (
 												<div className="d-flex align-items-center">
