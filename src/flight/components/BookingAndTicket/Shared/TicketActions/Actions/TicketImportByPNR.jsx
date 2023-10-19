@@ -38,7 +38,7 @@ const TicketImportByPNR = ({
   const ticketInfoQuery_schema = yup
     .object({
       SupplierPnr: yup.string().trim().required(),
-      AirlineCode: yup.string().trim().required(),
+      AirlineCode: yup.string().trim().notRequired(),
       SupplierId: yup
         .number()
         .typeError()
