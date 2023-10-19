@@ -35,14 +35,6 @@ export const BookedPackageList = () => {
 		window.history.pushState({ path: url.href }, '', url.href)
 	}
 
-	const handleRadioChange2 = (val) => {
-		setIsHajjUmrahPackage(val)
-
-		const url = new URL(window.location.href)
-		url.searchParams.set('isHajjUmrahPackage', val)
-		window.history.pushState({ path: url.href }, '', url.href)
-	}
-
 	return (
 		<div>
 			<PageTitle
@@ -60,6 +52,7 @@ export const BookedPackageList = () => {
 						<div className="card-body" style={{ paddingTop: '10px' }}>
 							<div className="mb-2">
 								<input
+									id="tour"
 									className="mt-2"
 									type="radio"
 									name="isHajjOrUmrah"
@@ -68,13 +61,12 @@ export const BookedPackageList = () => {
 									checked={isHajjUmrahPackage === 'false'}
 									style={{ height: '20px', width: '20px' }}
 								/>
-								<label
-									className="ms-2 me-3"
-									onClick={() => handleRadioChange2('false')}>
+								<label htmlFor="tour" className="ms-2 me-3">
 									<span style={{ fontSize: '18px' }}>Tour Package</span>
 								</label>
 
 								<input
+									id="hajj"
 									className="mt-2"
 									type="radio"
 									name="isHajjOrUmrah"
@@ -83,9 +75,7 @@ export const BookedPackageList = () => {
 									checked={isHajjUmrahPackage === 'true'}
 									style={{ height: '20px', width: '20px' }}
 								/>
-								<label
-									className="ms-2"
-									onClick={() => handleRadioChange2('true')}>
+								<label htmlFor="hajj" className="ms-2">
 									<span style={{ fontSize: '18px' }}>Hajj Package</span>
 								</label>
 							</div>
