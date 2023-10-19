@@ -6,7 +6,8 @@ import BookedPackageTable from './BookedPackageTable'
 import { useLocation } from 'react-router-dom'
 
 export const BookedPackageList = () => {
-	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination()
+	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+		useUrlPagination()
 	let search = useLocation().search
 	let paramHajj = new URLSearchParams(search).get('isHajjUmrahPackage')
 
@@ -34,9 +35,21 @@ export const BookedPackageList = () => {
 		window.history.pushState({ path: url.href }, '', url.href)
 	}
 
+	const handleRadioChange2 = (val) => {
+		setIsHajjUmrahPackage(val)
+
+		const url = new URL(window.location.href)
+		url.searchParams.set('isHajjUmrahPackage', val)
+		window.history.pushState({ path: url.href }, '', url.href)
+	}
+
 	return (
 		<div>
-			<PageTitle activeMenu={`Booked Package List`} motherMenu="Configuration" pageContent={`Booked Package List`} />
+			<PageTitle
+				activeMenu={`Booked Package List`}
+				motherMenu="Configuration"
+				pageContent={`Booked Package List`}
+			/>
 			<div className="d-flex justify-content-end"></div>
 			<div className="row">
 				<div className="col-lg-12">
@@ -55,7 +68,9 @@ export const BookedPackageList = () => {
 									checked={isHajjUmrahPackage === 'false'}
 									style={{ height: '20px', width: '20px' }}
 								/>
-								<label className="ms-2 me-3">
+								<label
+									className="ms-2 me-3"
+									onClick={() => handleRadioChange2('false')}>
 									<span style={{ fontSize: '18px' }}>Tour Package</span>
 								</label>
 
@@ -68,7 +83,9 @@ export const BookedPackageList = () => {
 									checked={isHajjUmrahPackage === 'true'}
 									style={{ height: '20px', width: '20px' }}
 								/>
-								<label className="ms-2">
+								<label
+									className="ms-2"
+									onClick={() => handleRadioChange2('true')}>
 									<span style={{ fontSize: '18px' }}>Hajj Package</span>
 								</label>
 							</div>
