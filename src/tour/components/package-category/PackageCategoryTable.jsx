@@ -60,16 +60,13 @@ const PackageCategoryTable = ({
               <th scope="col" className="text-center sticky-col-left" style={{width: '4%'}}>
                 SL No
               </th>
-              {/*<th scope="col" style={{ width: "10%" }}>*/}
-              {/*  Image*/}
-              {/*</th>*/}
               <th scope="col" style={{width: '10%'}}>Category Name</th>
               <th scope="col" style={{width: '15%'}}>Category Description</th>
-              <th scope="col" style={{width: '5%'}}>Icon</th>
-              <th scope="col" style={{ width: '5%' }}>
+              <th scope="col" style={{width: '5%'}} className="text-center">Icon</th>
+              <th scope="col" style={{ width: '5%' }} className="text-center">
                 Is Hajj/Umrah
               </th>
-              <th scope="col" style={{ width: '5%' }}>
+              <th scope="col" style={{ width: '5%' }} className="text-center">
                 Status
               </th>
               <th scope="col" className="text-center sticky-col-right" style={{ width: '5%' }}>
@@ -89,33 +86,32 @@ const PackageCategoryTable = ({
                     <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
                     <td>{categoryName}</td>
                     <td>{description}</td>
-                    <td>
+                    <td className="text-center">
                       <img
                           src={iconPath}
                           alt="image"
-                          width={50}
-                          height={50}
+                          width={25}
+                          height={25}
                       />
-                      {/*{iconPath}*/}
                     </td>
-                    <td>
+                    <td className="text-center">
                       {isApplicableForHajjUmrah ? (
-                        <div className="d-flex align-items-center">
+                        <div className="d-flex justify-content-center align-items-center">
                           <i className="fa fa-circle text-success me-1"></i> Yes
                         </div>
                       ) : (
-                        <div className="d-flex align-items-center">
+                        <div className="d-flex justify-content-center align-items-center">
                           <i className="fa fa-circle text-danger me-1"></i> No
                         </div>
                       )}
                     </td>
-                    <td>
+                    <td className="text-center">
                       {isActive ? (
-                        <div className="d-flex align-items-center">
+                        <div className="d-flex justify-content-center align-items-center">
                           <i className="fa fa-circle text-success me-1"></i> Active
                         </div>
                       ) : (
-                        <div className="d-flex align-items-center">
+                        <div className="d-flex justify-content-center align-items-center">
                           <i className="fa fa-circle text-danger me-1"></i> Inactive
                         </div>
                       )}

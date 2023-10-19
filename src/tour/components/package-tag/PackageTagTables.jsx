@@ -59,10 +59,9 @@ const PackageTagTables = ({
             </th>
             <th scope="col">Package Tag Name</th>
             <th scope="col">Package Tag Description</th>
-            <th scope="col">Color Code</th>
-            <th scope="col">Next Trip Tag</th>
-            <th scope="col">Is Hajj/Umrah</th>
-            <th scope="col">Status</th>
+            <th scope="col" className="text-center">Is Hajj/Umrah</th>
+            <th scope="col" className="text-center">Color Code</th>
+            <th scope="col" className="text-center">Status</th>
             <th scope="col" className="text-center" style={{ width: '5%' }}>
               Action
             </th>
@@ -85,37 +84,26 @@ const PackageTagTables = ({
                     <td>{tagName}</td>
                     <td>{tagDescription}</td>
                     <td className="text-center">
+                      {isApplicableForHajjUmrah ? (
+                        <div className="d-flex justify-content-center align-items-center">
+                          <i className="fa fa-circle text-success me-1"></i> Yes
+                        </div>
+                      ) : (
+                        <div className="d-flex justify-content-center align-items-center">
+                          <i className="fa fa-circle text-danger me-1"></i> No
+                        </div>
+                      )}
+                    </td>
+                    <td className="text-center">
                       <input type="color" className="" disabled value={colorCode} />
                     </td>
-                    <td>
-                      {isNextTripTag ? (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i> Yes
-                        </div>
-                      ) : (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i> No
-                        </div>
-                      )}
-                    </td>
-                    <td>
-                      {isApplicableForHajjUmrah ? (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i> Yes
-                        </div>
-                      ) : (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i> No
-                        </div>
-                      )}
-                    </td>
-                    <td>
+                    <td className="text-center">
                       {isActive ? (
-                        <div className="d-flex align-items-center">
+                        <div className="d-flex justify-content-center align-items-center">
                           <i className="fa fa-circle text-success me-1"></i> Active
                         </div>
                       ) : (
-                        <div className="d-flex align-items-center">
+                        <div className="d-flex justify-content-center align-items-center">
                           <i className="fa fa-circle text-danger me-1"></i> Inactive
                         </div>
                       )}
