@@ -3,7 +3,16 @@ import { Table } from 'react-bootstrap'
 import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
 import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
 
-const PackageListTable = ({ allPackage, allPackageLoading, page, setPage, size, setSize, refetch, reset }) => {
+const PackageListTable = ({
+	allPackage,
+	allPackageLoading,
+	page,
+	setPage,
+	size,
+	setSize,
+	refetch,
+	reset
+}) => {
 	return (
 		<div className="table-container">
 			{Boolean(allPackageLoading) ? (
@@ -14,7 +23,10 @@ const PackageListTable = ({ allPackage, allPackageLoading, page, setPage, size, 
 				<Table responsive className="primary-table-bordered table-bordered">
 					<thead className="thead-primary">
 						<tr>
-							<th scope="col" className="text-center sticky-col-left" style={{ width: '4%' }}>
+							<th
+								scope="col"
+								className="text-center sticky-col-left"
+								style={{ width: '4%' }}>
 								SL No
 							</th>
 							<th scope="col">Tour Code</th>
@@ -39,7 +51,9 @@ const PackageListTable = ({ allPackage, allPackageLoading, page, setPage, size, 
 							allPackage?.content?.map((item, idx) => {
 								return (
 									<tr key={idx}>
-										<th className="text-center">{(page - 1) * size + (idx + 1)}</th>
+										<th className="text-center">
+											{(page - 1) * size + (idx + 1)}
+										</th>
 										<td>{item.packageCode}</td>
 										<td>{item.location}</td>
 										<td>{item.packageName}</td>
@@ -48,8 +62,10 @@ const PackageListTable = ({ allPackage, allPackageLoading, page, setPage, size, 
 										<td>{item.packageMode}</td>
 										<td>{item.travelMode} </td>
 										<td>
-											{item.packageMode == 'Activity Based' && item.activityDuration + ' hr'}
-											{item.packageMode == 'Night Stay' && item.noOfNights + ' nights, ' + item.noOfDays + ' days'}
+											{item.packageMode == 'Activity Based' &&
+												item.activityDuration + ' hr'}
+											{item.packageMode == 'Night Stay' &&
+												item.noOfNights + ' nights, ' + item.noOfDays + ' days'}
 										</td>
 										<td>
 											{item.isHajjUmrahPackage ? (
@@ -63,16 +79,27 @@ const PackageListTable = ({ allPackage, allPackageLoading, page, setPage, size, 
 											)}
 										</td>
 										<td>
-											{item.salesChannel == 1 && 'Front Office'} {item.salesChannel == 2 && 'Back Office'}
-											{item.salesChannel == 3 && 'Both'} {item.salesChannel == 4 && 'B2B'}
-											{item.salesChannel == 5 && 'Mobile'} {item.salesChannel == 6 && 'All'}
+											{item.salesChannel == 1 && 'Front Office'}{' '}
+											{item.salesChannel == 2 && 'Back Office'}
+											{item.salesChannel == 3 && 'Both'}{' '}
+											{item.salesChannel == 4 && 'B2B'}
+											{item.salesChannel == 5 && 'Mobile'}{' '}
+											{item.salesChannel == 6 && 'All'}
 										</td>
 										<td>
-											<span style={{ color: '#009D81' }}>{item.isActive == true && 'Active'}</span>
-											<span style={{ color: '#FF2E74' }}>{item.isActive == false && 'Inactive'}</span>
+											<span style={{ color: '#009D81' }}>
+												{item.isActive == true && 'Active'}
+											</span>
+											<span style={{ color: '#FF2E74' }}>
+												{item.isActive == false && 'Inactive'}
+											</span>
 										</td>
 										<td>
-											<button className="btn btn-primary">Edit</button>
+											<div class="d-flex gap-1 justify-content-center">
+												<button class="btn btn-primary shadow btn-xs sharp me-1">
+													<i class="fas fa-pencil-alt"></i>
+												</button>
+											</div>
 										</td>
 									</tr>
 								)
@@ -81,7 +108,10 @@ const PackageListTable = ({ allPackage, allPackageLoading, page, setPage, size, 
 					</tbody>
 				</Table>
 			)}
-			<TablePagination totalPages={allPackage?.totalPages} totalRecords={allPackage?.totalElements} />
+			<TablePagination
+				totalPages={allPackage?.totalPages}
+				totalRecords={allPackage?.totalElements}
+			/>
 		</div>
 	)
 }
