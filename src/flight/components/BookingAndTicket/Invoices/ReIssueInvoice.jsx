@@ -1,35 +1,42 @@
+import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { useParams } from "react-router-dom";
+import * as yup from "yup";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import CustomLoading from "../../SharedLayouts/CustomLoading";
 import { notifyError } from "../../SharedLayouts/Toaster";
 
-const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
-  const [baseFareState, setBaseFareState] = useState(0);
-  const [taxState, setTaxState] = useState(0);
-  const [penaltyState, setPenaltyState] = useState();
-  const [serviceChargeState, setServiceChargeState] = useState();
-  const [othersChargeState, setOthersChargeState] = useState();
-  const [websitePrice, setWebsitePrice] = useState(0);
-  const [priceAdjustment, setPriceAdjustment] = useState(0);
-  const [remarks, setRemarks] = useState("");
-  const { bookingId } = useParams();
+const reissueInvoiceSchema = yup
+  .object({
+    newBasePurchasePrice: yup.number().typeError().required(),
+    newTaxPurchasePrice: yup.number().typeError().required(),
+    airlineCharge: yup.number().typeError(),
+    serviceCharge: yup.number().typeError(),
+    otherCharge: yup.number().typeError(),
+    remarks: yup.string(),
+  })
+  .required();
 
-  // ensure int is provided | fix nan issue
-  const baseFare = isNaN(baseFareState) ? 0 : parseInt(baseFareState);
-  const tax = isNaN(taxState) ? 0 : parseInt(taxState);
-  const penalty = isNaN(penaltyState) ? 0 : parseInt(penaltyState);
-  const serviceCharge = isNaN(serviceChargeState)
-    ? 0
-    : parseInt(serviceChargeState);
-  const othersCharge = isNaN(othersChargeState)
-    ? 0
-    : parseInt(othersChargeState);
+const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
+  const { bookingId } = useParams();
+  const { control, handleSubmit, watch, setValue } = useForm({
+    mode: "all",
+    resolver: yupResolver(reissueInvoiceSchema),
+  });
 
   const {
-    data: { data: reIssueInvoice = {} } = {},
+    data: {
+      data: {
+        basePurchasePrice = 0,
+        taxPurchasePrice = 0,
+        websitePrice = 0,
+        supplierPrice = 0,
+        bookingCode = "",
+      } = {},
+    } = {},
     isLoading: isLoadingReIssueInvoice,
   } = useQuery([`/api/AllTicket/GetInvoiceInfoForReissue/${bookingId}`], {
     onError: (err) => {
@@ -38,26 +45,29 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   });
 
   useEffect(() => {
-    if (reIssueInvoice?.basePurchasePrice) {
-      setBaseFareState(reIssueInvoice?.basePurchasePrice);
+    if (basePurchasePrice) {
+      setValue("newBasePurchasePrice", basePurchasePrice);
     }
-    if (reIssueInvoice?.taxPurchasePrice) {
-      setTaxState(reIssueInvoice?.taxPurchasePrice);
+
+    if (taxPurchasePrice) {
+      setValue("newTaxPurchasePrice", taxPurchasePrice);
     }
-  }, [reIssueInvoice]);
+  }, [basePurchasePrice, taxPurchasePrice]);
 
-  useEffect(() => {
-    const supplierWebsitePriceRatio =
-      reIssueInvoice?.websitePrice / reIssueInvoice?.supplierPrice;
-    const newSupplierPrice = baseFare + tax;
-
-    setWebsitePrice(Math.ceil(newSupplierPrice * supplierWebsitePriceRatio));
-  }, [reIssueInvoice, baseFare, tax]);
-
-  useEffect(() => {
-    const newAdjustmentPrice = websitePrice - reIssueInvoice?.websitePrice;
-    setPriceAdjustment(newAdjustmentPrice > 0 ? newAdjustmentPrice : 0);
-  }, [websitePrice]);
+  const newSupplierPrice =
+    parseInt(watch("newBasePurchasePrice") || 0) +
+    parseInt(watch("newTaxPurchasePrice") || 0);
+  const newWebsitePrice = Math.ceil(
+    (websitePrice / supplierPrice || 1) * newSupplierPrice || 0,
+  );
+  const websitePriceDifference = newWebsitePrice - websitePrice;
+  const priceAdjustment =
+    websitePriceDifference < 0 ? 0 : websitePriceDifference;
+  const grandTotal =
+    parseInt(watch("airlineCharge") || 0) +
+    parseInt(watch("serviceCharge") || 0) +
+    parseInt(watch("otherCharge") || 0) +
+    priceAdjustment;
 
   // refundinvoice create mutation
   const { mutate: reIssueInvoiceAddMutate, isLoading: refundLoading } =
@@ -74,42 +84,19 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
       },
     );
 
-  const onSubmit = () => {
-    if (
-      baseFare < 0 ||
-      tax < 0 ||
-      serviceCharge < 0 ||
-      othersCharge < 0 ||
-      penalty < 0
-    ) {
-      return notifyError("Charge amounts can't be negative");
-    }
+  const handleFormSubmit = (data) => {
+    data["bookingId"] = parseInt(bookingId);
 
-    if (
-      isNaN(baseFareState) ||
-      isNaN(taxState) ||
-      isNaN(serviceChargeState) ||
-      isNaN(othersChargeState) ||
-      isNaN(penaltyState)
-    ) {
-      return notifyError("Charge amounts must be numerical values");
-    }
-
-    reIssueInvoiceAddMutate({
-      bookingId: parseInt(reIssueInvoice?.bookingId),
-      newBasePurchasePrice: baseFare,
-      newTaxPurchasePrice: tax,
-      airlineCharge: penalty,
-      serviceCharge: serviceCharge,
-      otherCharge: othersCharge,
-      remarks: remarks,
-    });
+    reIssueInvoiceAddMutate(data);
   };
 
   return isLoadingReIssueInvoice ? (
     <CustomLoading fullscreen={false} />
   ) : (
-    <div className="table-responsive my-5">
+    <form
+      className="table-responsive my-5"
+      onSubmit={handleSubmit(handleFormSubmit)}
+    >
       <table className="table table-information table-borderless">
         <tbody className="title">
           <tr className="text-center">
@@ -126,19 +113,19 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
           <tr>
             <td>Previous Ticket Price</td>
             <td className="text-center">
-              Booking ID <br /> {reIssueInvoice?.bookingCode}
+              Booking ID <br /> {bookingCode}
             </td>
             <td className="text-center">
-              {reIssueInvoice?.basePurchasePrice?.toLocaleString("en-IN") ?? 0}
+              {basePurchasePrice?.toLocaleString("en-IN") ?? 0}
             </td>
             <td className="text-center">
-              {reIssueInvoice?.taxPurchasePrice?.toLocaleString("en-IN") ?? 0}
+              {taxPurchasePrice?.toLocaleString("en-IN") ?? 0}
             </td>
             <td className="text-center">
-              {reIssueInvoice?.supplierPrice?.toLocaleString("en-IN") ?? 0}
+              {supplierPrice?.toLocaleString("en-IN") ?? 0}
             </td>
             <td className="text-center">
-              {reIssueInvoice?.websitePrice?.toLocaleString("en-IN") ?? 0}
+              {websitePrice?.toLocaleString("en-IN") ?? 0}
             </td>
             <td></td>
           </tr>
@@ -146,28 +133,48 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
             <td>New Ticket Price</td>
             <td></td>
             <td>
-              <input
-                className="form-control text-center table-input"
-                type="number"
-                value={baseFare}
-                min={0}
-                onChange={(e) => setBaseFareState(e.target.value)}
+              <Controller
+                control={control}
+                name="newBasePurchasePrice"
+                defaultValue={0}
+                render={({ field, fieldState: { error } }) => {
+                  return (
+                    <input
+                      className={`form-control text-center table-input ${
+                        error ? "border-danger" : ""
+                      }`}
+                      type="number"
+                      min={0}
+                      {...field}
+                    />
+                  );
+                }}
               />
             </td>
             <td>
-              <input
-                className="form-control text-center table-input"
-                type="number"
-                value={tax}
-                min={0}
-                onChange={(e) => setTaxState(e.target.value)}
+              <Controller
+                control={control}
+                name="newTaxPurchasePrice"
+                defaultValue={0}
+                render={({ field, fieldState: { error } }) => {
+                  return (
+                    <input
+                      className={`form-control text-center table-input ${
+                        error ? "border-danger" : ""
+                      }`}
+                      type="number"
+                      min={0}
+                      {...field}
+                    />
+                  );
+                }}
               />
             </td>
             <td className="text-center">
-              {(baseFare + tax)?.toLocaleString("en-IN")}
+              {newSupplierPrice?.toLocaleString("en-IN")}
             </td>
             <td className="text-center">
-              {websitePrice?.toLocaleString("en-IN")}
+              {newWebsitePrice?.toLocaleString("en-IN")}
             </td>
             <td></td>
           </tr>
@@ -182,18 +189,22 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
             <td>Re-issue Penalty</td>
             <td colSpan={5}></td>
             <td>
-              <input
-                className="form-control text-center table-input"
-                type="number"
-                min={0}
-                value={penaltyState}
-                onChange={(e) =>
-                  setPenaltyState(
-                    isNaN(parseInt(e.target.value))
-                      ? 0
-                      : parseInt(e.target.value),
-                  )
-                }
+              <Controller
+                control={control}
+                name="airlineCharge"
+                defaultValue={0}
+                render={({ field, fieldState: { error } }) => {
+                  return (
+                    <input
+                      className={`form-control text-center table-input ${
+                        error ? "border-danger" : ""
+                      }`}
+                      type="number"
+                      min={0}
+                      {...field}
+                    />
+                  );
+                }}
               />
             </td>
           </tr>
@@ -201,46 +212,62 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
             <td>Service Charge</td>
             <td colSpan={5}></td>
             <td>
-              <input
-                className="form-control text-center table-input"
-                type="number"
-                value={serviceChargeState}
-                min={0}
-                onChange={(e) =>
-                  setServiceChargeState(
-                    isNaN(parseInt(e.target.value))
-                      ? 0
-                      : parseInt(e.target.value),
-                  )
-                }
+              <Controller
+                control={control}
+                name="serviceCharge"
+                defaultValue={0}
+                render={({ field, fieldState: { error } }) => {
+                  return (
+                    <input
+                      className={`form-control text-center table-input ${
+                        error ? "border-danger" : ""
+                      }`}
+                      type="number"
+                      min={0}
+                      {...field}
+                    />
+                  );
+                }}
               />
             </td>
           </tr>
           <tr>
             <td>Others Charge</td>
             <td colSpan={4}>
-              <input
-                className="form-control rounded-0 table-input"
-                type="text"
-                placeholder="Provide charge information"
-                value={remarks}
-                onChange={(e) => setRemarks(e.target.value)}
+              <Controller
+                control={control}
+                name="remarks"
+                defaultValue={""}
+                render={({ field }) => {
+                  return (
+                    <input
+                      className="form-control rounded-0 table-input"
+                      type="text"
+                      placeholder="Provide charge information"
+                      {...field}
+                    />
+                  );
+                }}
               />
             </td>
             <td></td>
             <td>
-              <input
-                className="form-control text-center table-input"
-                type="number"
-                value={othersChargeState}
-                min={0}
-                onChange={(e) =>
-                  setOthersChargeState(
-                    isNaN(parseInt(e.target.value))
-                      ? 0
-                      : parseInt(e.target.value),
-                  )
-                }
+              <Controller
+                control={control}
+                name="otherCharge"
+                defaultValue={0}
+                render={({ field, fieldState: { error } }) => {
+                  return (
+                    <input
+                      className={`form-control text-center table-input ${
+                        error ? "border-danger" : ""
+                      }`}
+                      type="number"
+                      min={0}
+                      {...field}
+                    />
+                  );
+                }}
               />
             </td>
           </tr>
@@ -248,22 +275,17 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
             <td colSpan={5}></td>
             <td className="text-center">Grand Total</td>
             <td className="text-center">
-              {(
-                priceAdjustment +
-                penalty +
-                serviceCharge +
-                othersCharge
-              )?.toLocaleString("en-IN")}
+              {grandTotal?.toLocaleString("en-IN")}
             </td>
           </tr>
         </tbody>
       </table>
       <div className="text-end me-4">
-        <button className="btn btn-primary" onClick={onSubmit}>
+        <button className="btn btn-primary" type="submit">
           {refundLoading ? "Saving..." : "Save"}
         </button>
       </div>
-    </div>
+    </form>
   );
 };
 
