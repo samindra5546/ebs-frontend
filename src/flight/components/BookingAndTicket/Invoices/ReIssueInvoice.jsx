@@ -11,18 +11,44 @@ import { notifyError } from "../../SharedLayouts/Toaster";
 
 const reissueInvoiceSchema = yup
   .object({
-    newBasePurchasePrice: yup.number().typeError().required(),
-    newTaxPurchasePrice: yup.number().typeError().required(),
-    airlineCharge: yup.number().typeError(),
-    serviceCharge: yup.number().typeError(),
-    otherCharge: yup.number().typeError(),
+    newBasePurchasePrice: yup
+      .number()
+      .transform((p, o) => (o === "" ? 0 : p))
+      .min(1)
+      .max(999999999999999),
+    newTaxPurchasePrice: yup
+      .number()
+      .transform((p, o) => (o === "" ? 0 : p))
+      .min(1)
+      .max(999999999999999),
+    airlineCharge: yup
+      .number()
+      .transform((p, o) => (o === "" ? 0 : p))
+      .min(0)
+      .max(999999999999999),
+    serviceCharge: yup
+      .number()
+      .transform((p, o) => (o === "" ? 0 : p))
+      .min(0)
+      .max(999999999999999),
+    otherCharge: yup
+      .number()
+      .transform((p, o) => (o === "" ? 0 : p))
+      .min(0)
+      .max(999999999999999),
     remarks: yup.string(),
   })
   .required();
 
 const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   const { bookingId } = useParams();
-  const { control, handleSubmit, watch, setValue } = useForm({
+  const {
+    control,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm({
     mode: "all",
     resolver: yupResolver(reissueInvoiceSchema),
   });
@@ -87,6 +113,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   const handleFormSubmit = (data) => {
     data["bookingId"] = parseInt(bookingId);
 
+    // console.log(data);
     reIssueInvoiceAddMutate(data);
   };
 
@@ -280,7 +307,15 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
           </tr>
         </tbody>
       </table>
-      <div className="text-end me-4">
+      <div className="d-flex justify-content-between me-4">
+        <div className="fs-13">
+          {!!errors &&
+            Object.keys(errors).map((key) => (
+              <span key={key} className="d-block text-danger text-capitalize">
+                * {errors[key].message}
+              </span>
+            ))}
+        </div>
         <button className="btn btn-primary" type="submit">
           {refundLoading ? "Saving..." : "Save"}
         </button>
