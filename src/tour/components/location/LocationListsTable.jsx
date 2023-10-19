@@ -12,8 +12,6 @@ const LocationListsTable = ({
   dataLoading,
   updateHandler,
   page,
-  setSize,
-  setPage,
   size,
   refetch,
   reset,

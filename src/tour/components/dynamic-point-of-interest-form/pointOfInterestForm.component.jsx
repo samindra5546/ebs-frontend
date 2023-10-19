@@ -40,8 +40,9 @@ function PointsOfInterest({
 
       <div className="d-flex justify-content-end">
         <button
+        
           type="button"
-          style={{ backgroundColor: "#362465", marginRight: "5px" }}
+          style={{ backgroundColor: "#362465" , marginRight:"2rem" }}
           className="btn btn-success "
           onClick={() => {
             append({});
