@@ -3,6 +3,11 @@ import { Table } from "react-bootstrap";
 import TablePagination from "../../../admin/Components/Common/TableComponents/TablePagination";
 import TableEmptyMessage from "../../../admin/Components/SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../../admin/Components/SharedLayouts/TableLoaderSkeleton";
+import moment from "moment/moment";
+import {useNavigate} from "react-router-dom";
+import {useTourPatch} from "../../tour-api/tourQueryClient";
+import Swal from "sweetalert2";
+import {declineConfirmation} from "../../../helper/declineConfirmation";
 
 export const TourPackageInquiryTable = ({
                                             allPackageInquiries,
@@ -11,6 +16,47 @@ export const TourPackageInquiryTable = ({
                                             size,
                                             refetch
                                         }) => {
+    const navigate = useNavigate();
+    const [tourPackageInquiryId, setTourPackageInquiryId] = useState(null)
+    const { mutate: tourPackageInquiryDeclineMutate, isLoading: tourPackageInquiryDeclineLoading } = useTourPatch(`tourInquiries/decline/${tourPackageInquiryId}`, {
+        onSuccess: () => {
+            Swal.fire('Declined!', `Tour Package Inquiry has been declined.`, 'success')
+            refetch()
+            setTourPackageInquiryId(null)
+        }
+    })
+    const tourPackageInquiryDeclineHandler = (tourInquiryId) => {
+        console.log(tourInquiryId)
+        if (tourInquiryId) {
+            declineConfirmation().then((result) => {
+                if (result.isConfirmed) {
+                    setTourPackageInquiryId(tourInquiryId)
+                    tourPackageInquiryDeclineMutate()
+                }
+            })
+        }
+    }
+
+    const bookingButtonHandler = () => {
+        navigate(`/package-booking`)
+    }
+    const responseButtonHandler = (rowData) => {
+        navigate('/inquiry-setup', { state: { selectedData: rowData.tourInquiryId } })
+    }
+
+    const customerTypes = {
+        Reminder: 'New',
+        Pending: 'Lead',
+        Declined: 'Closed',
+        Closed: 'Closed',
+        Booked: 'Booked'
+    }
+
+    const formatDate = (date) => {
+        let formatStyle = "DD-MM-YYYY";
+        return date ? moment(date).format(formatStyle) : null;
+    }
+
     return (
         <>
             <Table responsive className="primary-table-bordered table-bordered">
@@ -100,7 +146,7 @@ export const TourPackageInquiryTable = ({
                                     <td className="text-center">{packageName}</td>
                                     <td className="text-center">{inquiryLocation}</td>
                                     <td className="text-center">{preferredJourneyDate}</td>
-                                    <td className="text-center">{nextReminderDate}</td>
+                                    <td className="text-center">{formatDate(nextReminderDate)}</td>
                                     <td className="text-center">{requirement}</td>
                                     <td className="text-center">{inquiryType}</td>
                                     <td className="text-center">
