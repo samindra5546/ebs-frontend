@@ -20,7 +20,6 @@ export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLo
 		}
 	})
 	const generalInquiryDeclineHandler = (tourInquiryId) => {
-		console.log(tourInquiryId)
 		if (tourInquiryId) {
 			declineConfirmation().then((result) => {
 				if (result.isConfirmed) {

@@ -22,6 +22,7 @@ const Package = () => {
 	const COLOR_CODE = '#362465'
 	const DEFAULT_FORM_DATA = {
 		stepOne: {
+			status: true,
 			packageBookingMethod: 1,
 			image: [{}]
 		},
@@ -72,7 +73,9 @@ const Package = () => {
 										{item.Description}
 									</Tooltip>
 								}>
-								<span style={{ marginLeft: '10px', fontWeight: 'bold' }}>{item.name} &gt;</span>
+								<span style={{ marginLeft: '10px', fontWeight: 'bold' }}>
+									{item.name} &gt;
+								</span>
 							</OverlayTrigger>
 						</div>
 					) : (
@@ -121,7 +124,12 @@ const Package = () => {
 	}
 
 	const stepForms = [
-		<StepOne key={0} nextStep={nextStep} formData={formData.stepOne} setFormData={setFormData} />,
+		<StepOne
+			key={0}
+			nextStep={nextStep}
+			formData={formData.stepOne}
+			setFormData={setFormData}
+		/>,
 		<StepTwo
 			key={1}
 			nextStep={nextStep}
