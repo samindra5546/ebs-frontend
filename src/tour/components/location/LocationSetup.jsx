@@ -87,7 +87,7 @@ export const LocationSetup = () => {
 				.string('Please enter a valid location name')
 				.trim()
 				.required('Location name is required.'),
-			description: yup.string('Please enter a valid location name').trim(),
+			description: yup.string('Please enter a valid location name').trim().max(500 ,'Location name must not exceed 50 characters' ),
 			localCurrency: yup
 				.string('Please enter Valid Local Currency')
 				.trim()
@@ -289,7 +289,7 @@ export const LocationSetup = () => {
 					{showLocationList ? 'Create' : 'Back To List View'}
 				</button>
 			</div>
-			<div className="d-flex justify-content-end my-3">
+			<div className="d-flex justify-content-end mb-2">
 				<TableSearchBar />
 			</div>
 

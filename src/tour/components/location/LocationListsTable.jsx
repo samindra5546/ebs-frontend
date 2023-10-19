@@ -51,12 +51,12 @@ const LocationListsTable = ({
 		<>
 			<Fragment>
 				<Table responsive className="primary-table-bordered table-bordered">
-					<thead className="thead-primary">
+					<thead className="thead-primary"  >
 						<tr>
 							<th scope="col" className="text-center" style={{ width: '3%' }}>
 								SL
 							</th>
-							<th scope="col" className="w-25">
+							<th scope="col" className="w-25" >
 								Location Name
 							</th>
 							<th
@@ -102,9 +102,9 @@ const LocationListsTable = ({
 								data?.content?.map((item, idx) => {
 									return (
 										<tr key={idx}>
-											<th className="text-center">
+											<td className="text-center">
 												{(page - 1) * size + (idx + 1)}
-											</th>
+											</td>
 											<td>{item?.locationName}</td>
 											<td className='text-break' style={{ whiteSpace: 'pre-line' }}>
 												{item.description}
