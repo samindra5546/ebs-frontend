@@ -1,54 +1,53 @@
-import React, { Fragment, useState } from "react";
-import { Table } from "react-bootstrap";
-import TablePagination from "../../../admin/Components/Common/TableComponents/TablePagination";
-import TableEmptyMessage from "../../../admin/Components/SharedLayouts/TableEmptyMessage";
-import Swal from "sweetalert2";
-import { deleteConfirmation } from "../../../helper/deleteConfirmation";
+import React, { Fragment, useState } from 'react'
+import { Table } from 'react-bootstrap'
+import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
+import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
+import Swal from 'sweetalert2'
+import { deleteConfirmation } from '../../../helper/deleteConfirmation'
 
-import { useTourDelete } from "../../tour-api/tourQueryClient";
+import { useTourDelete } from '../../tour-api/tourQueryClient'
 
 const LocationListsTable = ({
-  data,
-  dataLoading,
-  updateHandler,
-  page,
-  size,
-  refetch,
-  reset,
+	data,
+	dataLoading,
+	updateHandler,
+	page,
+	size,
+	refetch,
+	reset
 }) => {
-  const [locationId, setLocationId] = useState("");
+	console.log({ data })
+	const [locationId, setLocationId] = useState('')
 
-  // // location Delete mutation
-  const { mutate: locDeleteMutate, isLoading: locDeleteLoading } = useTourDelete(
-    
-        `/locations/${locationId}`,
-      
-    {
-      // enabled: !!childPolicyId,
-      onSuccess: () => {
-        Swal.fire("Deleted!", "Location Deleted Successfully", "success");
-        refetch();
-        reset();
-        setLocationId("");
-      },
-    },
-  );
+	// // location Delete mutation
+	const { mutate: locDeleteMutate, isLoading: locDeleteLoading } =
+		useTourDelete(
+			`/locations/${locationId}`,
 
-  const deleteHandler = (item) => {
-    const locationId = item?.id;
-    if (locationId) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          setLocationId(locationId);
-          locDeleteMutate();
-        }
-      });
-    }
-  };
+			{
+				// enabled: !!childPolicyId,
+				onSuccess: () => {
+					Swal.fire('Deleted!', 'Location Deleted Successfully', 'success')
+					refetch()
+					reset()
+					setLocationId('')
+				}
+			}
+		)
 
+	const deleteHandler = (item) => {
+		const locationId = item?.id
+		if (locationId) {
+			deleteConfirmation().then((result) => {
+				if (result.isConfirmed) {
+					setLocationId(locationId)
+					locDeleteMutate()
+				}
+			})
+		}
+	}
 
-
-  return (
+	return (
 		<>
 			<Fragment>
 				<Table responsive className="primary-table-bordered table-bordered">
@@ -58,9 +57,12 @@ const LocationListsTable = ({
 								SL
 							</th>
 							<th scope="col" className="w-25">
-								Location
+								Location Name
 							</th>
-							<th scope="col" className="w-25">
+							<th
+								scope="col"
+								className="w-25 text-break"
+								>
 								Description
 							</th>
 							<th scope="col" className="w-25">
@@ -76,12 +78,15 @@ const LocationListsTable = ({
 								Weather Information
 							</th>
 							<th scope="col" className="w-25">
-								Local Currecy
+								Local Currency
+							</th>
+							<th scope="col" className="w-25">
+								Local Language
 							</th>
 
-							{/* <th scope="col" className="w-25">
-                Status
-              </th> */}
+							<th scope="col" className="w-25">
+								Status
+							</th>
 							<th scope="col" className="text-center" style={{ width: '5%' }}>
 								Action
 							</th>
@@ -90,25 +95,44 @@ const LocationListsTable = ({
 					{dataLoading ? (
 						<TableLoaderSkeleton rowCount={size} />
 					) : (
-						<tbody>
+						<tbody >
 							{!data?.content?.length ? (
 								<TableEmptyMessage />
 							) : (
 								data?.content?.map((item, idx) => {
 									return (
 										<tr key={idx}>
-											<th className="text-center">{(page - 1) * size + (idx + 1)}</th>
+											<th className="text-center">
+												{(page - 1) * size + (idx + 1)}
+											</th>
 											<td>{item?.locationName}</td>
-											<td>{item.description}</td>
+											<td className='text-break' style={{ whiteSpace: 'pre-line' }}>
+												{item.description}
+											</td>
 											<td>{item?.latitude}</td>
 											<td>{item?.longitude}</td>
 											<td>{item?.weather}</td>
 											<td>{item?.localCurrency}</td>
-											{/* <td>{"description"}</td> */}
+											<td>{item?.localLanguage}</td>
+											<td>
+												{item?.isActive ? (
+													<div className="d-flex align-items-center">
+														<i className="fa fa-circle text-success me-1"></i>{' '}
+														Active
+													</div>
+												) : (
+													<div className="d-flex align-items-center">
+														<i className="fa fa-circle text-danger me-1"></i>{' '}
+														Inactive
+													</div>
+												)}
+											</td>
 
 											<td>
 												<div className="d-flex gap-1 justify-content-center">
-													<button onClick={() => updateHandler(item)} className="btn btn-primary shadow btn-xs sharp me-1">
+													<button
+														onClick={() => updateHandler(item)}
+														className="btn btn-primary shadow btn-xs sharp me-1">
 														<i className="fas fa-pencil-alt"></i>
 													</button>
 
@@ -129,10 +153,13 @@ const LocationListsTable = ({
 					)}
 				</Table>
 
-				<TablePagination totalPages={data?.totalPages} totalRecords={data?.totalElements} />
+				<TablePagination
+					totalPages={data?.totalPages}
+					totalRecords={data?.totalElements}
+				/>
 			</Fragment>
 		</>
 	)
-};
+}
 
-export default LocationListsTable;
+export default LocationListsTable
