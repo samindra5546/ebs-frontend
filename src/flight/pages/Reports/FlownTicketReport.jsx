@@ -1,11 +1,11 @@
 import React, { Fragment } from "react";
 import { ReportFilter } from "../../components/Common/Filter/ReportFilter";
 import { useGetAllFilterData } from "../../components/Common/Filter/useFilterData";
-import FlownTicketPnrTable from "../../components/Reports/FlownTicketPnr/FlownTicketPnrTable";
+import FlownTicketReportTable from "../../components/Reports/FlownTicketReport/FlownTicketReportTable";
 import PageTitle from "../../components/SharedLayouts/PageTitle";
 import useUrlPagination from "../../hooks/useUrlPagination";
 
-const FlownTicketPnr = () => {
+const FlownTicketReport = () => {
   const { page, size, fromDate, toDate } = useUrlPagination();
 
   const title = "Flown Ticket Report";
@@ -35,7 +35,7 @@ const FlownTicketPnr = () => {
               {/* <TableSearchBar /> */}
             </div>
             <div className="card-body">
-              <FlownTicketPnrTable
+              <FlownTicketReportTable
                 allFlownTicketPnrData={mainData}
                 allFlownTicketPnrLoading={isLoading}
               />
@@ -47,4 +47,4 @@ const FlownTicketPnr = () => {
   );
 };
 
-export default FlownTicketPnr;
+export default FlownTicketReport;

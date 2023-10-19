@@ -71,7 +71,7 @@ const DynamicSupplierCommision = lazy(() =>
   ),
 );
 const Overview = lazy(() => import("./pages/Overview/Overview"));
-const FlownTicketPnr = lazy(() => import("./pages/Reports/FlownTicketPnr"));
+const FlownTicketReport = lazy(() => import("./pages/Reports/FlownTicketReport"));
 const RefundReport = lazy(() => import("./pages/Reports/RefundReport"));
 
 const PendingManualRefund = lazy(() =>
@@ -425,7 +425,7 @@ const FlightRoutes = [
   },
   {
     path: "flown-ticket-report",
-    element: <FlownTicketPnr />,
+    element: <FlownTicketReport />,
   },
   {
     path: "reissue-report",

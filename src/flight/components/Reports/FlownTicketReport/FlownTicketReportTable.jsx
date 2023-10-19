@@ -8,7 +8,7 @@ import {
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { Table } from "react-bootstrap";
 
-const FlownTicketPnrTable = ({
+const FlownTicketReportTable = ({
   allFlownTicketPnrData,
   allFlownTicketPnrLoading,
 }) => {
@@ -122,4 +122,4 @@ const FlownTicketPnrTable = ({
   );
 };
 
-export default FlownTicketPnrTable;
+export default FlownTicketReportTable;
