@@ -1,5 +1,6 @@
 import { lazy } from "@loadable/component";
 import B2CService from "./pages/Features/B2CService";
+import TicketIssueReport from "./components/Reports/TicketIssueReport/TicketIssueReport";
 import AirlinesWiseSalesReports from "./pages/Reports/AirlinesWiseSalesReports";
 import RoutesWiseSalesReports from "./pages/Reports/RoutesWiseSalesReports";
 import SuppliersWiseSalesReports from "./pages/Reports/SupplierWiseSalesReports.jsx";
@@ -73,7 +74,7 @@ const DynamicSupplierCommision = lazy(() =>
   ),
 );
 const Overview = lazy(() => import("./pages/Overview/Overview"));
-const FlownTicketPnr = lazy(() => import("./pages/Reports/FlownTicketPnr"));
+const FlownTicketReport = lazy(() => import("./pages/Reports/FlownTicketReport"));
 const RefundReport = lazy(() => import("./pages/Reports/RefundReport"));
 
 const PendingManualRefund = lazy(() =>
@@ -426,8 +427,8 @@ const FlightRoutes = [
     element: <SalesFlight />,
   },
   {
-    path: "flown-ticket-pnr",
-    element: <FlownTicketPnr />,
+    path: "flown-ticket-report",
+    element: <FlownTicketReport />,
   },
   {
     path: "reissue-report",
@@ -440,6 +441,10 @@ const FlightRoutes = [
   {
     path: "air-ticketing",
     element: <AirTicketingReport />,
+  },
+  {
+    path: "ticket-issue-report",
+    element: <TicketIssueReport />,
   },
   {
     path: "route-wise-report",

@@ -77,7 +77,7 @@ const HotDeals = () => {
         .mixed()
         .oneOf(platformTypesData ?? [], "Choose a platform type")
         .required(),
-      code: yup
+      serviceCode: yup
         .mixed()
         .oneOf(serviceCodesData ?? [], "Choose a service code")
         .required(),
@@ -118,7 +118,7 @@ const HotDeals = () => {
         .mixed()
         .oneOf(platformTypesData ?? [], "Choose a platform type")
         .required(),
-      code: yup
+      serviceCode: yup
         .mixed()
         .oneOf(serviceCodesData ?? [], "Choose a service code")
         .required(),
@@ -216,7 +216,7 @@ const HotDeals = () => {
     formData.append("description", data.description);
     formData.append("webUrl", data.webUrl);
     formData.append("platformType", `${data.platformType}`);
-    formData.append("code", `${data.code}`);
+    formData.append("serviceCode", `${data.serviceCode}`);
     formData.append("isTrending", data.isTrending);
 
     if (typeof data.image === "object") {
@@ -241,7 +241,7 @@ const HotDeals = () => {
     setValue("webUrl", data.webUrl);
     setValue("image", data.imageUrl);
     setValue("platformType", `${data.platformType}`);
-    setValue("code", `${data.code}`);
+    setValue("serviceCode", `${data.serviceCode}`);
     setValue("isTrending", data.isTrending);
     setFocus("name");
     window.scrollTo({
@@ -325,7 +325,7 @@ const HotDeals = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-code"
+                          htmlFor="val-serviceCode"
                         >
                           Service Code
                           <span className="text-danger">&nbsp;*</span>
@@ -333,10 +333,10 @@ const HotDeals = () => {
                         <div className="col-lg-6">
                           <select
                             className="form-select"
-                            id="val-code"
-                            name="val-code"
-                            defaultValue={hotDealsSingleData.code}
-                            {...register("code")}
+                            id="val-serviceCode"
+                            name="val-serviceCode"
+                            defaultValue={hotDealsSingleData.serviceCode}
+                            {...register("serviceCode")}
                           >
                             <option value={""} hidden>
                               Please select service code
@@ -349,7 +349,7 @@ const HotDeals = () => {
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.code?.message}
+                              {errors.serviceCode?.message}
                             </p>
                           )}
                         </div>
