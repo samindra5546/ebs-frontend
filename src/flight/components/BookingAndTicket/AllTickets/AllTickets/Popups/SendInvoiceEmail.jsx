@@ -1,7 +1,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toFormData } from "multipart-object";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Modal, Nav, Tab } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
@@ -40,20 +40,21 @@ const SendInvoiceEmail = ({
     data: { data: emailConfigs = {} } = {},
     isLoading: emailConfigsLoading,
     error: emailError = {},
-  } = useQuery([
-    `/api/AllTicket/GetEmailReceiverInfoForInvoice/${bookingInvoiceId}`,
-  ]);
-
-  useEffect(() => {
-    if (emailConfigs?.subject) {
-      reset({
-        to: emailConfigs?.to?.map((mail) => ({ value: mail, label: mail })),
-        cc: emailConfigs?.cc?.map((mail) => ({ value: mail, label: mail })),
-        subject: emailConfigs?.subject,
-        body: emailConfigs?.htmlBody,
-      });
-    }
-  }, [emailConfigs]);
+  } = useQuery(
+    [`/api/AllTicket/GetEmailReceiverInfoForInvoice/${bookingInvoiceId}`],
+    {
+      onSuccess: ({ data: emailConfigs = {} }) => {
+        if (emailConfigs?.subject) {
+          reset({
+            to: emailConfigs?.to?.map((mail) => ({ value: mail, label: mail })),
+            cc: emailConfigs?.cc?.map((mail) => ({ value: mail, label: mail })),
+            subject: emailConfigs?.subject,
+            body: emailConfigs?.htmlBody,
+          });
+        }
+      },
+    },
+  );
 
   const { mutate: emailEticketMutation } = useMutation(
     (payload) =>
