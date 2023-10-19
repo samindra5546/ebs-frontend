@@ -1,4 +1,3 @@
-import { useMutation } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import TableLoaderSkeleton from '../../../admin/Components/SharedLayouts/TableLoaderSkeleton';
@@ -7,7 +6,6 @@ import Loader from '../../../admin/Components/SharedLayouts/Loader';
 import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination';
 import { deleteConfirmation } from '../../../helper/deleteConfirmation';
 import Swal from 'sweetalert2';
-import tourBackEnd from '../../tour-api/tourAxiosInstance';
 import { useTourDelete } from '../../tour-api/tourQueryClient';
 
 const PackageTagTables = ({

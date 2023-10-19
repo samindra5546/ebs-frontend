@@ -1,13 +1,12 @@
-import { useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import React, { useState } from 'react';
 import Swal from 'sweetalert2';
 import { deleteConfirmation } from '../../../helper/deleteConfirmation';
 import Loader from '../../../admin/Components/SharedLayouts/Loader';
 import { Table } from 'react-bootstrap';
-import tourBackEnd from '../../tour-api/tourAxiosInstance';
 import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage';
 import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination';
 import { useTourDelete } from '../../tour-api/tourQueryClient';
+import TableLoaderSkeleton from "../../../admin/Components/SharedLayouts/TableLoaderSkeleton";
 
 const PackageCategoryTable = ({
   allPackageCategory,
@@ -50,9 +49,7 @@ const PackageCategoryTable = ({
   return (
     <div className="table-container">
       {allPackageCategoryLoading ? (
-        <div className="loader-indicator d-flex justify-content-center align-items-center">
-          <Loader />
-        </div>
+        <TableLoaderSkeleton rowCount={size} />
       ) : (
         <Table responsive className="primary-table-bordered table-bordered">
           <thead className="thead-primary">
