@@ -82,7 +82,7 @@ const PackageTagTables = ({
                   <tr key={idx}>
                     <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
                     <td>{tagName}</td>
-                    <td>{tagDescription}</td>
+                    <td className='text-break' style={{ whiteSpace: 'pre-line' }}>{tagDescription}</td>
                     <td className="text-center">
                       {isApplicableForHajjUmrah ? (
                         <div className="d-flex justify-content-center align-items-center">

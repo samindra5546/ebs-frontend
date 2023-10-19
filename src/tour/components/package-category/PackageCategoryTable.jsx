@@ -85,7 +85,7 @@ const PackageCategoryTable = ({
                   <tr key={idx}>
                     <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
                     <td>{categoryName}</td>
-                    <td>{description}</td>
+                    <td className='text-break' style={{ whiteSpace: 'pre-line' }}>{description}</td>
                     <td className="text-center">
                       <img
                           src={iconPath}
