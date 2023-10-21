@@ -4,29 +4,47 @@ import useUrlPagination from '../../../hooks/useUrlPagination'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 import PackageListTable from './PackageListTable'
 import { Link } from 'react-router-dom'
+import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar'
 
 export const ListPackage = () => {
-	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination()
+	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+		useUrlPagination()
 
-	//getting all Banners
 	const {
 		data: allPackage = {},
 		isLoading: allPackageLoading,
 		refetch
-	} = useTourQuery(['package_list', page, size], `/tourPackages?PageNumber=${page}&PageSize=${size}`, {})
+	} = useTourQuery(
+		['package_list', page, size],
+		`/tourPackages?PageNumber=${page}&PageSize=${size}`,
+		{
+			onSuccess: ({ data = {} }) => {
+				rollbackPageByRecords(data?.totalElements)
+			}
+		}
+	)
 
 	return (
 		<div>
-			<PageTitle activeMenu={`Package List`} motherMenu="Configuration" pageContent={`Package List`} />
+			<PageTitle
+				activeMenu={`Package List`}
+				motherMenu="Configuration"
+				pageContent={`Package List`}
+			/>
+
+			<div className="d-flex justify-content-end mb-4">
+				<Link to={'/package'}>
+					<button className="btn btn-secondary">Add New Package</button>
+				</Link>
+			</div>
+
 			<div className="d-flex justify-content-end"></div>
 			<div className="row">
 				<div className="col-lg-12">
 					<div className="card">
 						<div className="card-header d-flex justify-content-between gap-2">
 							<h4 className="card-title">Package List</h4>
-							<Link to={'/package'}>
-								<button className="btn btn-secondary px-5 py-4">Create</button>
-							</Link>
+							<TableSearchBar />
 						</div>
 						<div className="card-body" style={{ paddingTop: '10px' }}>
 							<PackageListTable

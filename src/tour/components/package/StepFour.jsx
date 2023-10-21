@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Button } from 'react-bootstrap'
 import { useForm } from 'react-hook-form'
 import * as yup from 'yup'
@@ -6,7 +6,12 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient'
 import FormLabel from '../common/FormLabel'
 
-const StepFour = ({ prevStep, formData, setFormData, handleFormSubmission }) => {
+const StepFour = ({
+	prevStep,
+	formData,
+	setFormData,
+	handleFormSubmission
+}) => {
 	const {
 		mutateAsync: submitForm,
 		isLoading,
@@ -24,8 +29,12 @@ const StepFour = ({ prevStep, formData, setFormData, handleFormSubmission }) => 
 
 	const stepFourSchema = yup
 		.object({
+			childPolicyId: yup.number(),
 			refundPolicyId: yup.number(),
-			netPrice: yup.number().required('Net price required!').min(1, 'Net price must positive number!'),
+			netPrice: yup
+				.number()
+				.required('Net price required!')
+				.min(1, 'Net price must positive number!'),
 			currentMarkup: yup.number().typeError('Current markup must be a number!'),
 			discount: yup.number().typeError('Discount must be a number!')
 		})
@@ -55,7 +64,7 @@ const StepFour = ({ prevStep, formData, setFormData, handleFormSubmission }) => 
 		reqFormData.append('locationId', stepOne.locationId)
 		reqFormData.append('tourDirection', stepOne.tourDirection)
 		reqFormData.append('packageMode', stepOne.packageMode)
-		reqFormData.append('suitableFor', stepOne.suitableFor)
+		reqFormData.append('tourAudienceId', stepOne.suitableFor)
 		reqFormData.append('cancellationText', data.cancellationText)
 		reqFormData.append('travelMode', stepOne.travelMode)
 		reqFormData.append('packageBookingMethod', stepOne.packageBookingMethod)
@@ -65,7 +74,10 @@ const StepFour = ({ prevStep, formData, setFormData, handleFormSubmission }) => 
 		reqFormData.append('salesChannel', stepOne.salesChannel)
 		reqFormData.append('netPrice', data.netPrice)
 		reqFormData.append('currentMarkUp', data.currentMarkup)
-		reqFormData.append('isGeneralDiscountApplicable', data.discount ? true : false)
+		reqFormData.append(
+			'isGeneralDiscountApplicable',
+			data.discount ? true : false
+		)
 		reqFormData.append('isHajjUmrahPackage', stepOne.isHajjUmrahPackage)
 		reqFormData.append('generalDiscountPercentage', data.discount)
 		reqFormData.append(
@@ -93,14 +105,51 @@ const StepFour = ({ prevStep, formData, setFormData, handleFormSubmission }) => 
 		reqFormData.append('travelTips', stepTwo.travelTips)
 		reqFormData.append('packageStartDate', stepOne.packageStartDate)
 		reqFormData.append('packageEndDate', stepOne.packageEndDate)
+		reqFormData.append('childPolicyId', data.childPolicyId)
 		reqFormData.append('countryId', stepOne.countryId)
 		reqFormData.append('cityId', stepOne.cityId)
+		reqFormData.append('additionalNote', stepTwo.additionalNote)
+		reqFormData.append('videoLink', stepOne.videoLink)
+		reqFormData.append('isActive', stepOne.status)
+		reqFormData.append(
+			'tourDay',
+			stepOne.selectionOfDays?.map((i) => i?.label)
+		)
+
+		const imgContent = stepOne.image?.map((item, idx) => ({
+			position: idx + 1,
+			isActive: item?.isActive,
+			path: item?.file?.name ?? ''
+		}))
+		console.log(
+			'🚀 ~ file: StepFour.jsx:125 ~ imgContent ~ imgContent:',
+			imgContent
+		)
+
+		reqFormData.append('tourContents', JSON.stringify(imgContent))
 
 		stepOne.image?.length &&
 			stepOne.image?.map((image) => {
 				reqFormData.append('files', image?.file, image?.file?.name)
 			})
 
+		if (stepOne?.brochurePath) {
+			console.log(
+				'🚀 ~ file: StepFour.jsx:143 ~ onSubmit ~ stepOne.brochurePath?.name:',
+				stepOne.brochurePath?.name
+			)
+			reqFormData.append(
+				'files',
+				stepOne.brochurePath,
+				stepOne.brochurePath?.name
+			)
+			reqFormData.append('brochurePath', stepOne.brochurePath?.name)
+		}
+
+		console.log(
+			'🚀 ~ file: StepFour.jsx:136 ~ onSubmit ~ reqFormData:',
+			reqFormData
+		)
 		await submitForm(reqFormData)
 	}
 
@@ -120,6 +169,14 @@ const StepFour = ({ prevStep, formData, setFormData, handleFormSubmission }) => 
 		data: dataGeneralPolicy
 	} = useTourQuery(['general_policy'], `/generalPolicies`)
 
+	const {
+		isSuccess: isSuccessChildPolicy,
+		isLoading: isLoadingChildPolicy,
+		isError: isErrorChildPolicy,
+		error: errorChildPolicy,
+		data: dataChildPolicy
+	} = useTourQuery(['child_policy'], `/childPolicies?page=1&size=100`)
+
 	// }
 	const netVal = watch('netPrice')
 	const currentMarkup = watch('currentMarkup')
@@ -129,7 +186,9 @@ const StepFour = ({ prevStep, formData, setFormData, handleFormSubmission }) => 
 		const net = Number(netVal)
 		const current = Number(currentMarkup)
 		const dis = Number(discount)
-		const defaultMarkup = dataGeneralPolicy?.defaultMarkup ? dataGeneralPolicy?.defaultMarkup / 100 : 0
+		const defaultMarkup = dataGeneralPolicy?.defaultMarkup
+			? dataGeneralPolicy?.defaultMarkup / 100
+			: 0
 
 		const _net = net ? net + net * Number(defaultMarkup) : 0
 		const _current = current ? net + (net * current) / 100 : 0
@@ -137,7 +196,12 @@ const StepFour = ({ prevStep, formData, setFormData, handleFormSubmission }) => 
 		setCalValue({
 			netPrice: _net,
 			salePrice: _current,
-			discountPrice: dis && current ? _current - (_current * dis) / 100 : dis && !current ? _net - (_net * dis) / 100 : _net
+			discountPrice:
+				dis && current
+					? _current - (_current * dis) / 100
+					: dis && !current
+					? _net - (_net * dis) / 100
+					: _net
 		})
 	}
 
@@ -152,179 +216,246 @@ const StepFour = ({ prevStep, formData, setFormData, handleFormSubmission }) => 
 	return (
 		<>
 			<form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-				<div className="row">
-					<div className="col-lg-6">
-						<div className="form-group mb-3">
-							<FormLabel title="Refund Policy" />
-							<div className="row">
-								<div className="col-lg-12">
-									<select
-										name="refundPolicyId"
-										className="form-select"
-										// defaultValue={formData.refundPolicyId}
-										{...register('refundPolicyId')}>
-										<option value="1">--Select--</option>
-										{dataRefundPolicyList?.content?.map((refundPolicy, index) => {
-											return (
-												<option key={index} value={refundPolicy.id}>
-													{refundPolicy.name}
-												</option>
-											)
-										})}
-									</select>
-									{errors && <p className="text-danger m-0">{errors.refundPolicyId?.message}</p>}
+				<div className="card">
+					<div className="card-body">
+						<h4 className="mt-3 fw-bold fs-3">Policy Setup</h4>
+						<hr />
+						<div className="row">
+							<div className="col-lg-6">
+								<div className="form-group mb-3">
+									<FormLabel title="Refund Policy" />
+									<div className="row">
+										<div className="col-lg-12">
+											<select
+												name="refundPolicyId"
+												className="form-select"
+												// defaultValue={formData.refundPolicyId}
+												{...register('refundPolicyId')}>
+												<option value="1">--Select--</option>
+												{dataRefundPolicyList?.content?.map(
+													(refundPolicy, index) => {
+														return (
+															<option key={index} value={refundPolicy.id}>
+																{refundPolicy.name}
+															</option>
+														)
+													}
+												)}
+											</select>
+											{errors && (
+												<p className="text-danger m-0">
+													{errors.refundPolicyId?.message}
+												</p>
+											)}
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div className="col-lg-6">
+								<div className="form-group mb-3">
+									<FormLabel title="Child Policy" />
+									<div className="row">
+										<div className="col-lg-12">
+											<select
+												name="childPolicyId"
+												className="form-select"
+												// defaultValue={formData.childPolicyId}
+												{...register('childPolicyId')}>
+												<option value="">Select</option>
+												{dataChildPolicy?.content?.map((item) => (
+													<option key={item?.id} value={item?.id}>
+														{item?.policyTitle}
+													</option>
+												))}
+											</select>
+											{errors && (
+												<p className="text-danger m-0">
+													{errors.childPolicyId?.message}
+												</p>
+											)}
+										</div>
+									</div>
 								</div>
 							</div>
 						</div>
-					</div>
 
-					<div className="col-lg-6">
-						<div className="form-group mb-3">
-							<FormLabel title="Child Policy" />
-							<div className="row">
-								<div className="col-lg-12">
-									<select
-										name="childPolicyId"
-										className="form-select"
-										// defaultValue={formData.childPolicyId}
-										{...register('childPolicyId')}>
-										<option value="">Select</option>
-										<option value="childPolicy 1">childPolicy 1</option>
-										<option value="childPolicy 2">childPolicy 2</option>
-									</select>
-									{errors && <p className="text-danger m-0">{errors.childPolicyId?.message}</p>}
+						<div className="row">
+							<div className="col-lg-12">
+								<div className="form-group mb-3">
+									<FormLabel title="Other Policy" />
+									<div className="row">
+										<div className="col-lg-12">
+											<input
+												name="otherPolicy"
+												className="form-control"
+												defaultValue={formData.otherPolicy}
+												placeholder="Other Policy"
+												{...register('otherPolicy')}
+											/>
+
+											{errors && (
+												<p className="text-danger m-0">
+													{errors.otherPolicy?.message}
+												</p>
+											)}
+										</div>
+									</div>
 								</div>
 							</div>
 						</div>
-					</div>
-				</div>
 
-				<div className="row">
-					<div className="col-lg-12">
-						<div className="form-group mb-3">
-							<FormLabel title="Other Policy" />
-							<div className="row">
-								<div className="col-lg-12">
-									<input
-										name="otherPolicy"
-										className="form-control"
-										// defaultValue={formData.otherPolicy}
-										{...register('otherPolicy')}
-									/>
-
-									{errors && <p className="text-danger m-0">{errors.otherPolicy?.message}</p>}
+						<div className="row">
+							<div className="col-lg-12">
+								<div className="form-group mb-3">
+									<FormLabel title="Cancellation" />
+									<div className="row">
+										<div className="col-lg-12">
+											<textarea
+												rows={3}
+												name="cancellationText"
+												className="form-control"
+												placeholder="Write Cancellation"
+												defaultValue={formData.cancellationText}
+												{...register('cancellationText')}></textarea>
+											{errors && (
+												<p className="text-danger m-0">
+													{errors.cancellationText?.message}
+												</p>
+											)}
+										</div>
+									</div>
 								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<div className="row">
-					<div className="col-lg-12">
-						<div className="form-group mb-3">
-							<FormLabel title="Cancellation cancellationText" />
-							<div className="row">
-								<div className="col-lg-12">
-									<textarea
-										rows={3}
-										name="cancellationText"
-										className="form-control"
-										style={{ height: 'unset !important', minHeight: 'auto' }}
-										// defaultValue={formData.cancellationText}
-										placeholder="cancellationText"
-										{...register('cancellationText')}></textarea>
-									{errors && <p className="text-danger m-0">{errors.cancellationText?.message}</p>}
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<h4 className="mt-3">Payment Details</h4>
-				<hr />
-
-				<div>
-					<div className="row">
-						<div className="offset-lg-6 col-lg-6 card border py-2">
-							<div className="row">
-								<div className="col-6">
-									<h4>
-										Package Net Price :<span className="text-danger ps-1">*</span>
-									</h4>
-									{errors && <p className="text-danger m-0">{errors.netPrice?.message}</p>}
-								</div>
-								<div className="col-6">
-									<input {...register('netPrice')} type="text" id="netPrice" className="form-control text-end" placeholder="0" />
-								</div>
-							</div>
-
-							<div className="row mt-2">
-								<h4 className="col-6">Default Mark Up% :</h4>
-								{/* <input
-                  type="text"
-                  id="defaultMarkupPer"
-                  onKeyUp={calculate}
-                /> */}
-
-								<h4 className="col-6 text-end">
-									<span id="defaultMarkupPer">{dataGeneralPolicy?.defaultMarkup}</span> %
-								</h4>
-							</div>
-
-							<div className="row mt-2">
-								<h4 className="col-6">Package Price (Default Markup) :</h4>
-								<h4 className="col-6 text-end">
-									{/* <span id="priceDefaultMarkup"></span> BDT */}
-									{calcValue.netPrice.toFixed(2)} BDT
-								</h4>
-							</div>
-
-							<div className="row mt-2">
-								<h4 className="col-6">Current Markup :</h4>
-								<div className="col-6">
-									<input {...register('currentMarkup')} className="text-end form-control" type="text" id="currentMarkupPer" placeholder="0" />
-								</div>
-							</div>
-
-							<div className="row mt-2">
-								<h4 className="col-6">Package Sales Price (Web) :</h4>
-								<h4 className="col-6 text-end">
-									{/* <span id="packageSalesPriceWeb"></span> BDT */}
-									{calcValue.salePrice.toFixed(2)} BDT
-								</h4>
-							</div>
-
-							<div className="row">
-								<h4 className="col-6">Discount in Web :</h4>
-								<div className="col-6">
-									<input {...register('discount')} type="text" id="discountWeb" className="text-end form-control" placeholder="0" />
-								</div>
-							</div>
-
-							<hr />
-
-							<div className="d-flex justify-content-between">
-								<h4>Discounted Package Sales Price (Web) :</h4>
-								<h4>
-									{/* <span id="discountedPriceWeb"></span> BDT */}
-									{calcValue.discountPrice.toFixed(2)} BDT
-								</h4>
 							</div>
 						</div>
 					</div>
 				</div>
 
-				<div className="row">
-					<div className="col-xl-6">
-						<div className="form-group mb-3 row gap-2">
-							<div className="col-lg-8 ms-auto d-flex gap-1">
-								<Button variant="secondary" onClick={prevStep} disabled={isLoading}>
-									Previous
-								</Button>
+				<div className="card">
+					<div className="card-body">
+						<h4 className="mt-3 fw-bold fs-3">Package Price</h4>
+						<hr />
 
-								<Button variant="primary" type="submit" disabled={isLoading}>
-									Submit
-								</Button>
+						<div>
+							<div className="row">
+								<div className="offset-lg-6 col-lg-6 card border p-3">
+									<div className="row">
+										<div className="col-6">
+											<FormLabel title="Package Cost Price :" required xl />
+											{errors && (
+												<p className="text-danger m-0">
+													{errors.netPrice?.message}
+												</p>
+											)}
+										</div>
+										<div className="col-6">
+											<input
+												{...register('netPrice')}
+												type="text"
+												id="netPrice"
+												className="form-control text-end"
+												placeholder="0"
+											/>
+										</div>
+									</div>
+
+									<div className="row mt-3">
+										<div className="col-6">
+											<FormLabel title="Default Mark Up% :" required xl />
+										</div>
+										<h4 className="col-6 text-end">
+											<span id="defaultMarkupPer">
+												{dataGeneralPolicy?.defaultMarkup}
+											</span>{' '}
+											%
+										</h4>
+									</div>
+
+									<div className="row mt-2">
+										<div className="col-6">
+											<FormLabel title="Package Price (Default Markup) :" xl />
+										</div>
+										<h4 className="col-6 text-end">
+											{/* <span id="priceDefaultMarkup"></span> BDT */}
+											{calcValue.netPrice.toFixed(2)} BDT
+										</h4>
+									</div>
+
+									<div className="row mt-3">
+										<div className="col-6">
+											<FormLabel title="Current Markup :" xl />
+										</div>
+										<div className="col-6">
+											<input
+												{...register('currentMarkup')}
+												className="text-end form-control"
+												type="text"
+												id="currentMarkupPer"
+												placeholder="0"
+											/>
+										</div>
+									</div>
+
+									<div className="row mt-2">
+										<div className="col-6">
+											<FormLabel title="Package Sales Price (Web) :" xl />
+										</div>
+										<h4 className="col-6 text-end">
+											{/* <span id="packageSalesPriceWeb"></span> BDT */}
+											{calcValue.salePrice.toFixed(2)} BDT
+										</h4>
+									</div>
+
+									<div className="row mt-3">
+										<div className="col-6">
+											<FormLabel title="Discount in Web :" xl />
+										</div>
+										<div className="col-6">
+											<input
+												{...register('discount')}
+												type="text"
+												id="discountWeb"
+												className="text-end form-control"
+												placeholder="0"
+											/>
+										</div>
+									</div>
+
+									<hr />
+
+									<div className="d-flex justify-content-between">
+										<FormLabel
+											title="Discounted Package Sales Price (Web) :"
+											xl
+										/>
+
+										<h4 className="text-end">
+											{calcValue.discountPrice.toFixed(2)} BDT
+										</h4>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div className="row">
+							<div className="col-xl-6">
+								<div className="form-group mb-3 row gap-2">
+									<div className="col-lg-8 ms-auto d-flex gap-1">
+										<Button
+											variant="secondary"
+											onClick={prevStep}
+											disabled={isLoading}>
+											Previous
+										</Button>
+
+										<Button
+											variant="primary"
+											type="submit"
+											disabled={isLoading}>
+											Confirm
+										</Button>
+									</div>
+								</div>
 							</div>
 						</div>
 					</div>

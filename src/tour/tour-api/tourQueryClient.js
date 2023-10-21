@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import tourBackEnd from './tourAxiosInstance'
-import mutationToaster from '../../utils/mutationToaster'
+import mutationToaster from './tourMutationToaster'
 
 export const useTourQuery = (queryKey, apiEndPoint, options = {}) => {
 	return useQuery(
@@ -20,13 +20,26 @@ export const useTourQuery = (queryKey, apiEndPoint, options = {}) => {
 }
 
 export const useTourPost = (apiEndPoint, options = {}, config) =>
-	useMutation((payload) => mutationToaster(tourBackEnd.post(apiEndPoint, payload, config)), { ...options })
+	useMutation(
+		(payload) =>
+			mutationToaster(tourBackEnd.post(apiEndPoint, payload, config)),
+		{ ...options }
+	)
 
 export const useTourPut = (apiEndPoint, options, config = {}) =>
-	useMutation((payload) => mutationToaster(tourBackEnd.put(apiEndPoint, payload, config)), { ...options })
+	useMutation(
+		(payload) => mutationToaster(tourBackEnd.put(apiEndPoint, payload, config)),
+		{ ...options }
+	)
 
 export const useTourPatch = (apiEndPoint, options, config = {}) =>
-	useMutation((payload) => mutationToaster(tourBackEnd.patch(apiEndPoint, payload, config)), { ...options })
+	useMutation(
+		(payload) =>
+			mutationToaster(tourBackEnd.patch(apiEndPoint, payload, config)),
+		{ ...options }
+	)
 
 export const useTourDelete = (apiEndPoint, options, config = {}) =>
-	useMutation(() => mutationToaster(tourBackEnd.delete(apiEndPoint, config)), { ...options })
+	useMutation(() => mutationToaster(tourBackEnd.delete(apiEndPoint, config)), {
+		...options
+	})

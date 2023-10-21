@@ -1,15 +1,10 @@
 import React, { Fragment, useRef, useState } from 'react';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar';
 import { ChildPolicyTable } from './ChildPolicyTable';
 import * as yup from 'yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import useUrlPagination from '../../../hooks/useUrlPagination';
-import mutationToaster from '../../../utils/mutationToaster';
-import tourAxiosInstance from '../../tour-api/tourAxiosInstance';
-import { toast } from 'react-toastify';
 import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryClient';
 
 export const ChildPolicySetup = () => {
@@ -24,9 +19,8 @@ export const ChildPolicySetup = () => {
     data: allChildPolicy,
     isLoading: allChildPolicyLoading,
     refetch,
-  } = useTourQuery('childPolicies', `/childPolicies?page=${page}&size=${size}&search=${searchParam}`, {
+  } = useTourQuery(['child_policies', page, size], `/childPolicies?page=${page}&size=${size}&search=${searchParam}`, {
     onSuccess: (data) => {
-      console.log(data);
       rollbackPageByRecords(data?.totalElements);
     },
   });
@@ -50,40 +44,39 @@ export const ChildPolicySetup = () => {
       policyDescription: yup
         .string()
         .trim()
-        .required('Policy description is required')
-        .max(1000, 'Policy description should be less than 1000 characters'),
+        .max(1000, 'Policy description cannot exceed 1000 characters'),
       policyTypeField: yup
         .mixed()
         .oneOf(typeData ?? [], 'Choose a Type')
-        .required('Policy name is required'),
+        .required('Policy type is required'),
       maxAge: yup
         .number()
         .required('Max age is required')
         .typeError('Must be a number')
-        .min(0, 'Age must be negative')
-        .max(100, 'Max age cannot exceed 100 years'),
+        .min(1, 'Age must be greater than 0')
+        .max(12, 'Max age cannot exceed 12 years'),
       feePercentage: yup
         .number()
         .required('Fee percentage is required')
         .typeError('Must be a number')
         .min(0, 'Fee percentage cannot be negative')
-        .max(100, 'Fee percentage cannot exceed 100%'),
+        .max(100, 'Fee percentage cannot exceed 100'),
       isActive: yup.boolean(),
     })
     .required();
 
   const { mutate: cpAddMutate, isLoading: cpLoading } = useTourPost('/childPolicies/create', {
-    onSuccess: () => {
-      reset();
+    onSuccess: (response) => {
       refetch();
+      setFormValues(response?.data);
     },
     onError: (v) => console.log(v),
   });
 
   const { mutate: cpUpdateMutate, isLoading: cpUpdateLoading } = useTourPut(`childPolicies/update/${childPolicyId}`, {
-    onSuccess: () => {
+    onSuccess: (response) => {
       refetch();
-      reset();
+      setFormValues(response?.data);
       setChildPolicyId('');
       setSingleChildPolicy(null);
     },
@@ -153,7 +146,7 @@ export const ChildPolicySetup = () => {
             setShowListTable(!showListTable);
           }}
         >
-          {showListTable ? 'Add New Child Policy' : 'Child Policy List'}
+          {showListTable ? 'Add New Child Policy' : 'Back to List'}
         </button>
       </div>
 
@@ -162,8 +155,7 @@ export const ChildPolicySetup = () => {
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header d-flex justify-content-between gap-2">
-                <h4 className="card-title">Child Policy List</h4>
-                <TableSearchBar />
+                <h1 className="card-title fw-bold fs-24" style={{color: '#362465'}}>Child Policy List</h1>
               </div>
               <div className="card-body">
                 <ChildPolicyTable
@@ -186,24 +178,22 @@ export const ChildPolicySetup = () => {
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header">
-                <h4 className="card-title">{childPolicyId ? 'Update' : 'Add'} Child Policy</h4>
+                <h1 className="card-title fw-bold fs-24" style={{color: '#362465'}}>Child Policy Setup</h1>
               </div>
               <div className="card-body">
                 <div className="form-validation">
                   <form className="form-valide" action="#" method="post" onSubmit={handleSubmit(onSubmit)}>
                     <div className="row">
-                      <div className="col-xl-8">
+                      <div className="col-xl-10">
                         <div className="form-group mb-3 row">
                           <label className="col-lg-4 col-form-label" htmlFor="val-policyTitle">
-                            Policy Title
+                            Child Policy Title
                             <span className="text-danger">&nbsp;*</span>
                           </label>
                           <div className="col-lg-6">
                             <input
                               type="text"
                               className="form-control"
-                              id="val-policyTitle"
-                              name="val-policyTitle"
                               placeholder="Enter Child Policy Title"
                               {...register('policyTitle')}
                             />
@@ -212,15 +202,12 @@ export const ChildPolicySetup = () => {
                         </div>
                         <div className="form-group mb-3 row">
                           <label className="col-lg-4 col-form-label" htmlFor="val-policyDescription">
-                            Policy Description
-                            <span className="text-danger">&nbsp;*</span>
+                            Child Policy Description
                           </label>
                           <div className="col-lg-6">
                             <textarea
                               type="text"
                               className="form-txtarea form-control"
-                              id="val-policyDescription"
-                              name="val-policyDescription"
                               rows="4"
                               placeholder="Enter Child Policy Description"
                               {...register('policyDescription')}
@@ -230,14 +217,12 @@ export const ChildPolicySetup = () => {
                         </div>
                         <div className="form-group mb-3 row">
                           <label className="col-lg-4 col-form-label" htmlFor="val-policyTypeField">
-                            Policy Type
+                            Child Policy Type
                             <span className="text-danger">&nbsp;*</span>
                           </label>
                           <div className="col-lg-6">
                             <select
                               className="form-select"
-                              id="val-policyTypeField"
-                              name="val-policyTypeField"
                               defaultValue={''}
                               {...register('policyTypeField')}
                             >
@@ -255,7 +240,7 @@ export const ChildPolicySetup = () => {
                         </div>
                         <div className="form-group mb-3 row">
                           <label className="col-lg-4 col-form-label" htmlFor="val-maxAge">
-                            Max Age (Year)
+                            Maximum Age Up To (Year)
                             <span className="text-danger">&nbsp;*</span>
                           </label>
                           <div className="col-lg-6">
@@ -263,8 +248,6 @@ export const ChildPolicySetup = () => {
                               type="number"
                               step="1"
                               className="form-control"
-                              id="val-maxAge"
-                              name="val-maxAge"
                               placeholder="Enter Max Child Age"
                               {...register('maxAge')}
                             />
@@ -279,10 +262,8 @@ export const ChildPolicySetup = () => {
                           <div className="col-lg-6">
                             <input
                               type="number"
-                              step="1"
+                              step="0.01"
                               className="form-control"
-                              id="val-feePercentage"
-                              name="val-feePercentage"
                               placeholder="Enter Fee Percentage"
                               {...register('feePercentage')}
                             />
@@ -298,7 +279,6 @@ export const ChildPolicySetup = () => {
                             <div className="form-check form-switch">
                               <input
                                 defaultChecked={childPolicyId ? false : true}
-                                id="isActive"
                                 className="form-check-input"
                                 role="switch"
                                 type="checkbox"
