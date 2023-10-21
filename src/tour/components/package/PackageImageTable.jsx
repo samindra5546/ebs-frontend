@@ -12,7 +12,8 @@ function PackageImageTable({
 	setValue,
 	packageContent = [],
 	index,
-	name = 'image'
+	name = 'image',
+	errors
 }) {
 	const { fields, append, remove } = useFieldArray({
 		control,
@@ -79,6 +80,7 @@ function PackageImageTable({
 								setValue={setValue}
 								image={packageContent}
 								name={name}
+								errors={errors}
 							/>
 						)
 					})}
