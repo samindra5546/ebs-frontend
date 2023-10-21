@@ -1,12 +1,10 @@
 import React from 'react'
 import { Table } from 'react-bootstrap'
 import { useFieldArray } from 'react-hook-form'
-import { useQuery } from '@tanstack/react-query'
 import useUrlPagination from '../../../hooks/useUrlPagination'
 import PackageImageTableRows from './PackageImageRow.component'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 
-// const TAUSHIK_BHAI_API = 'http://192.168.168.144:8089/api/v1'
 
 function PackageImageTable({
 	control,
@@ -24,18 +22,21 @@ function PackageImageTable({
 
 	const { rollbackPageByRecords } = useUrlPagination()
 
-	const {
-		isSuccess: isSuccessCityList,
-		isLoading: isLoadingCityList,
-		isError: isErrorCityList,
-		error: errorCityList,
-		refetch: refetchCityList,
-		data: allImagePosition
-	} = useTourQuery(['city_list'], `/locations/position/dropDown`, {
-		onSuccess: (data) => {
-			rollbackPageByRecords(data?.totalRecords)
+  //getting all image positions
+  const {
+    isLoading: allImagePositionsLoading,
+    data: allImagePosition = [],
+    refetch,
+  } = useTourQuery(
+    [`image_position_dropdown`],
+    `/locations/position/dropDown`,
+
+		{
+			onSuccess: (data) => {
+				rollbackPageByRecords(data?.totalElements)
+			}
 		}
-	})
+	)
 
 	return (
 		<div>
