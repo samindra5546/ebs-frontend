@@ -69,30 +69,41 @@ export const RefundPolicy = () => {
 							.nullable(),
 						percentage: yup
 							.number()
-							.default(10)
 							.min(0, 'percentage must be greater than or equal to 0')
 							.max(100, 'Max Percentage is 100')
 							.typeError('Please enter a numeric value.')
-							.required('Required')
+							.required('Percentage is Required')
 							.nullable(),
 						priorDays: yup
 							.number()
-							.default(7)
 							.min(
 								1,
 								'Minimum number of days for prior notice should be at least 1'
 							)
 							.max(365, 'Max Value 365')
+							.test(
+								'is-positive-integer',
+								'Prior Days must be a positive integer',
+								(value) => {
+									return Number.isInteger(value) && value >= 0
+								}
+							)
 							.typeError('Please enter a numeric value.')
-							.required('Required')
+							.required('Prior days is Required')
 							.nullable(),
 						adjustmentDays: yup
 							.number()
-							.default(7)
 							.min(1, 'Minimum number of adjustment days should be at least 1')
 							.max(365, 'Max Value 365')
+							.test(
+								'is-positive-integer',
+								'Adjustment Days must be a positive integer',
+								(value) => {
+									return Number.isInteger(value) && value >= 0
+								}
+							)
 							.typeError('Please enter a numeric value.')
-							.required('Required')
+							.required('Adjustment days is Required')
 							.nullable()
 					})
 				)
@@ -205,7 +216,11 @@ export const RefundPolicy = () => {
 					<div className="col-lg-12">
 						<div className="card">
 							<div className="card-header d-flex justify-content-between gap-2">
-								<h4 className="card-title">Refund Policies List</h4>
+								<h1
+									className="card-title fw-bold fs-24"
+									style={{ color: '#362465' }}>
+									Refund Policy List
+								</h1>
 								<TableSearchBar />
 							</div>
 							<div className="card-body">
@@ -228,9 +243,11 @@ export const RefundPolicy = () => {
 					<div className="col-lg-12">
 						<div className="card">
 							<div className="card-header">
-								<h4 className="card-title">
+								<h1
+									className="card-title fw-bold fs-24"
+									style={{ color: '#362465' }}>
 									{refundPolicy.id ? 'Update' : 'Add'} Refund Policy
-								</h4>
+								</h1>
 							</div>
 							<div className="card-body">
 								<div className="form-validation">
