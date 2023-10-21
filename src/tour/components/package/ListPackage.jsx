@@ -34,7 +34,7 @@ export const ListPackage = () => {
 
 			<div className="d-flex justify-content-end mb-4">
 				<Link to={'/package'}>
-					<button className="btn btn-secondary">Add New Package</button>
+					<button className="btn btn-secondary">Create</button>
 				</Link>
 			</div>
 
