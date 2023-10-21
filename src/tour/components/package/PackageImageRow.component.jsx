@@ -11,7 +11,8 @@ function PackageImageTableRows({
 	watch,
 	setValue,
 	image = [],
-	name = 'image'
+	name = 'image',
+	errors
 }) {
 	return (
 		<tr key={index}>
@@ -19,11 +20,17 @@ function PackageImageTableRows({
 				<PackageTourImageDropzone
 					control={control}
 					lengthInfo={'(Width: 240px X Height: 88px)'}
-					aspectRatioInfo={'350/150'}
+					aspectRatioInfo={'450/200'}
 					widthInfo={'350px'}
 					registerName={`${name}.${index}.file`}
+					maxSize={2}
 					setValue={setValue}
 				/>
+				{errors?.[name]?.[index]?.file && (
+					<p className="text-danger m-0">
+						{errors?.[name]?.[index]?.file?.message}
+					</p>
+				)}
 			</td>
 
 			<td>
