@@ -28,7 +28,7 @@ export const ListPackage = () => {
 		<div>
 			<PageTitle
 				activeMenu={`Package List`}
-				motherMenu="Configuration"
+				motherMenu="Package"
 				pageContent={`Package List`}
 			/>
 
@@ -44,7 +44,7 @@ export const ListPackage = () => {
 					<div className="card">
 						<div className="card-header d-flex justify-content-between gap-2">
 							<h4 className="card-title">Package List</h4>
-							<TableSearchBar />
+							{/* <TableSearchBar /> */}
 						</div>
 						<div className="card-body" style={{ paddingTop: '10px' }}>
 							<PackageListTable
