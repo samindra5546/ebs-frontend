@@ -621,7 +621,7 @@ export const LocationSetup = () => {
 									type="submit"
 									className="btn"
 									style={{ backgroundColor: '#362465' , color : "white" }}>
-									Save
+									Save Location
 								</button>
 							) : (
 								<button type="submit" className="btn" style={{ backgroundColor: '#362465' , color : "white" }}>
