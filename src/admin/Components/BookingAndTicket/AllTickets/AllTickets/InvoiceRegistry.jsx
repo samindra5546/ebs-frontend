@@ -5,6 +5,7 @@ import { convertHyphenatedToTitleCase } from "../../../../../utils/helperUtils";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import InvoiceRegistryTable from "./InvoiceRegistryTable";
 import InvoiceTicketHistory from "./InvoiceTicketHistory";
+import DownloadBookingDetails from "./Popups/DownloadBookingDetails";
 import DownloadETicket from "./Popups/DownloadETicket";
 import EditETicket from "./Popups/EditETicket";
 import GenerateInvoice from "./Popups/GenerateInvoice";
@@ -14,6 +15,7 @@ const InvoiceRegistry = () => {
   const navigate = useNavigate();
   const [modalShow, setModalShow] = useState(false);
   const [eTicketDownloadPreview, setETicketDownloadPreview] = useState(false);
+  const [bookingDetailsPreview, setBookingDetailsPreview] = useState(false);
   const [eTicketEmailPreview, setETicketEmailPreview] = useState(false);
   const [eTicketEditModal, setETicketEditModal] = useState(false);
   const { bookingId } = useParams();
@@ -62,6 +64,12 @@ const InvoiceRegistry = () => {
             >
               SPLIT TICKET
             </button>
+            <button
+              className="btn"
+              onClick={() => setBookingDetailsPreview(true)}
+            >
+              Booking Details
+            </button>
           </div>
         </div>
         <div className="card">
@@ -85,42 +93,61 @@ const InvoiceRegistry = () => {
             <InvoiceTicketHistory bookingId={bookingId} />
           </div>
         </div>
-      </div>
+      </div >
 
       {/* Edit Confirm Modal */}
-      {!!eTicketEditModal && (
-        <EditETicket
-          open={!!eTicketEditModal}
-          handleClose={() => setETicketEditModal(false)}
-          bookingId={bookingId}
-        />
-      )}
+      {
+        !!eTicketEditModal && (
+          <EditETicket
+            open={!!eTicketEditModal}
+            handleClose={() => setETicketEditModal(false)}
+            bookingId={bookingId}
+          />
+        )
+      }
 
       {/* Download Confirm Modal */}
-      {!!eTicketDownloadPreview && (
-        <DownloadETicket
-          open={!!eTicketDownloadPreview}
-          handleClose={() => setETicketDownloadPreview(false)}
-          bookingId={bookingId}
-        />
-      )}
+      {
+        !!eTicketDownloadPreview && (
+          <DownloadETicket
+            open={!!eTicketDownloadPreview}
+            handleClose={() => setETicketDownloadPreview(false)}
+            bookingId={bookingId}
+          />
+        )
+      }
+
+      {
+        !!bookingDetailsPreview && (
+          <DownloadBookingDetails
+            open={!!bookingDetailsPreview}
+            handleClose={() => setBookingDetailsPreview(false)}
+            bookingId={bookingId}
+          />
+        )
+      }
 
       {/* Email Confirm Modal */}
-      {!!eTicketEmailPreview && (
-        <SendETicketEmail
-          open={!!eTicketEmailPreview}
-          handleClose={() => setETicketEmailPreview(false)}
-          bookingId={bookingId}
-        />
-      )}
+      {
+        !!eTicketEmailPreview && (
+          <SendETicketEmail
+            open={!!eTicketEmailPreview}
+            handleClose={() => setETicketEmailPreview(false)}
+            bookingId={bookingId}
+          />
+        )
+      }
 
-      {!!modalShow && (
-        <GenerateInvoice
-          modalShow={modalShow}
-          setModalShow={setModalShow}
-          refetchAllInvoices={refetchAllInvoices}
-        />
-      )}
+      {
+        !!modalShow && (
+          <GenerateInvoice
+            modalShow={modalShow}
+            setModalShow={setModalShow}
+            refetchAllInvoices={refetchAllInvoices}
+          />
+        )
+      }
+
     </>
   );
 };
