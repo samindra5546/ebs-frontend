@@ -2,12 +2,12 @@ import React, { useState } from 'react'
 import { Table } from 'react-bootstrap'
 import Swal from 'sweetalert2'
 import { deleteConfirmation } from '../../../helper/deleteConfirmation'
-import { handleOnErrorValidationMessage } from '../../../helper/validationMessageHandler'
 import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
 import Loader from '../../../admin/Components/SharedLayouts/Loader'
 import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
 import TableLoaderSkeleton from '../../../admin/Components/SharedLayouts/TableLoaderSkeleton'
 import { useTourDelete } from '../../tour-api/tourQueryClient'
+import { handleOnErrorValidationMessage } from '../../../helper/validationMessageHandler'
 
 export const RefundPolicyTable = ({
 	allRefundPolicies,
@@ -27,8 +27,9 @@ export const RefundPolicyTable = ({
 		isLoading: refundPolicyDeleteLoading
 	} = useTourDelete(`/refundPolicies/delete/${refundPolicyId}`, {
 		enabled: !!refundPolicyId,
-		onSuccess: () => {
-			Swal.fire('Deleted!', `Entry has been deleted`, 'success')
+		onSuccess: (data) => {
+			console.log(data)
+			Swal.fire('Deleted!', data?.data, 'success')
 			refetch()
 			reset()
 		},
