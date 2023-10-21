@@ -3,7 +3,7 @@ import FirstTripLogo from "../../../../../images/ticket/FirstTrip_Ticket_Logo.pn
 
 const BookingDetailsCopy = ({ ticketData = {} }, ref) => {
     return (
-        <div className="w-80" ref={ref}>
+        <div className="p-4 ticket-invoice-container" ref={ref}>
             {/* Booking Details header  */}
             <div className='row border border-2 justify-content-between ticket-top-header-container break-avoid'>
                 <div className="col-3 brand-logo-container">
