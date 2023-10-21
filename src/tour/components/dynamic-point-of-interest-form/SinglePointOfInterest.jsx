@@ -43,7 +43,7 @@ function SinglePointOfInterest({
 										<input
 											type="text"
 											className="form-control"
-											placeholder="Enter Name"
+											placeholder="Points Of Interest Name Here"
 											{...register(`pointsOfInterests.${index}.poiName`)}
 										/>
 										{/* {errors && (
@@ -67,7 +67,7 @@ function SinglePointOfInterest({
 											rows={3}
 											type="text"
 											className="form-txtarea form-control"
-											placeholder="Enter Description"
+											placeholder="Write Point Of Interests Description Here"
 											{...register(`pointsOfInterests.${index}.description`)}
 										/>
 										{/* {errors && (
@@ -89,7 +89,7 @@ function SinglePointOfInterest({
 									<div className="col-lg-6">
 										<div className="form-check form-switch">
 											<input
-												defaultChecked
+												defaultValue={true}
 												className="form-check-input"
 												type="checkbox"
 												role="switch"
@@ -100,11 +100,7 @@ function SinglePointOfInterest({
 												Active
 											</label>
 										</div>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.isActive?.message}
-											</p>
-										)}
+										
 									</div>
 								</div>
 							</div>
