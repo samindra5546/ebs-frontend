@@ -301,7 +301,7 @@ export const PackageTag = () => {
                         <div className="col-lg-8 ms-auto d-flex gap-2">
                           {!packageTagId ? (
                             <button type="submit" className="btn btn-primary" disabled={packageTagCreateLoading}>
-                              {packageTagCreateLoading ? `Saving...` : 'Save'}
+                              {packageTagCreateLoading ? `Saving...` : 'Save Tag'}
                             </button>
                           ) : (
                             <button type="submit" className="btn btn-primary" disabled={packageTagUpdateLoading}>
