@@ -31,6 +31,9 @@ const LocationListsTable = ({
 					reset()
 					setLocationId('')
 				},
+				onError : (response) => {
+					Swal.fire('Error', response.response.data.message, 'error')
+				}
 			}
 		)
 
