@@ -16,7 +16,6 @@ const LocationListsTable = ({
 	refetch,
 	reset
 }) => {
-	console.log({ data })
 	const [locationId, setLocationId] = useState('')
 
 	// // location Delete mutation
@@ -32,13 +31,6 @@ const LocationListsTable = ({
 					reset()
 					setLocationId('')
 				},
-				// onError: (response) => {
-				// 	 console.log(response.response.data.data)
-				// 	// refetch()
-				// 	// reset()
-				// 	Swal.fire('Cannot Deleted!', response.response.data.data)
-				// 	setShowLocationList(true)
-				// }
 			}
 		)
 

@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import tourBackEnd from './tourAxiosInstance'
-import mutationToaster from './tourMutationToaster'
+import mutationToaster from '../../utils/mutationToaster'
+// import mutationToaster from './tourMutationToaster'
 
 export const useTourQuery = (queryKey, apiEndPoint, options = {}) => {
 	return useQuery(
