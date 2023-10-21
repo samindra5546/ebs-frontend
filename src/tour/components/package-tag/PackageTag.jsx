@@ -153,7 +153,7 @@ export const PackageTag = () => {
             <div className="card">
               <div className="card-header d-flex justify-content-between gap-2">
                 <h1 className="fw-bold" style={{color: '#362465'}}>Package Tag List</h1>
-                <TableSearchBar />
+                {/*<TableSearchBar />*/}
               </div>
 
               <div className="card-body">
