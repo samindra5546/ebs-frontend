@@ -29,14 +29,15 @@ const StepFour = ({
 
 	const stepFourSchema = yup
 		.object({
-			childPolicyId: yup.number(),
-			refundPolicyId: yup.number(),
+			childPolicyId: yup.number().optional(),
+			refundPolicyId: yup.number().nullable(),
 			netPrice: yup
 				.number()
+				.typeError('Package cost price will be number')
 				.required('Net price required!')
 				.min(1, 'Net price must positive number!'),
-			currentMarkup: yup.number().typeError('Current markup must be a number!'),
-			discount: yup.number().typeError('Discount must be a number!')
+			currentMarkup: yup.string().nullable(),
+			discount: yup.string().nullable()
 		})
 		.required()
 
@@ -51,6 +52,7 @@ const StepFour = ({
 		resolver: yupResolver(stepFourSchema),
 		defaultValues: stepFourDefaultData
 	})
+	console.log('🚀 ~ file: StepFour.jsx:50 ~ errors:', errors)
 
 	const onSubmit = async (data) => {
 		setFormData((prev) => ({ ...prev, stepFour: data }))
@@ -68,18 +70,14 @@ const StepFour = ({
 		reqFormData.append('cancellationText', data.cancellationText)
 		reqFormData.append('travelMode', stepOne.travelMode)
 		reqFormData.append('packageBookingMethod', stepOne.packageBookingMethod)
-		reqFormData.append('activityDuration', 0)
-		reqFormData.append('noOfNights', stepOne.noOfNights)
-		reqFormData.append('noOfDays', stepOne.noOfDays)
+		if (stepOne.noOfNights) {
+			reqFormData.append('noOfNights', stepOne.noOfNights)
+		}
+		if (stepOne.noOfDays) {
+			reqFormData.append('noOfDays', stepOne.noOfDays)
+		}
 		reqFormData.append('salesChannel', stepOne.salesChannel)
-		reqFormData.append('netPrice', data.netPrice)
-		reqFormData.append('currentMarkUp', data.currentMarkup)
-		reqFormData.append(
-			'isGeneralDiscountApplicable',
-			data.discount ? true : false
-		)
 		reqFormData.append('isHajjUmrahPackage', stepOne.isHajjUmrahPackage)
-		reqFormData.append('generalDiscountPercentage', data.discount)
 		reqFormData.append(
 			'packageTagIds',
 			stepOne.packageTag?.map((tag) => tag.value)
@@ -88,12 +86,35 @@ const StepFour = ({
 			'packageCategoryIds',
 			stepOne.packageCategory?.map((category) => category.value)
 		)
-		reqFormData.append('packageOverview', stepTwo.packageOverview)
-		reqFormData.append('inclusion', stepTwo.inclusion)
-		reqFormData.append('exclusion', stepTwo.exclusion)
-		reqFormData.append('brochurePath', '')
-		reqFormData.append('refundPolicyId', data.refundPolicyId)
-		reqFormData.append('otherPolicy', data.otherPolicy)
+		reqFormData.append('packageStartDate', stepOne.packageStartDate)
+		reqFormData.append('packageEndDate', stepOne.packageEndDate)
+		reqFormData.append('countryId', stepOne.countryId)
+		reqFormData.append('cityId', stepOne.cityId)
+		reqFormData.append('videoLink', stepOne.videoLink)
+		reqFormData.append('isActive', stepOne.status)
+		reqFormData.append(
+			'tourDay',
+			stepOne.selectionOfDays?.map((i) => i?.label)
+		)
+		const imgContent = stepOne.image?.map((item, idx) => ({
+			position: idx + 1,
+			isActive: item?.isActive,
+			path: item?.file?.name ?? ''
+		}))
+		reqFormData.append('tourContents', JSON.stringify(imgContent))
+		stepOne.image?.length &&
+			stepOne.image?.map((image) => {
+				reqFormData.append('files', image?.file, image?.file?.name)
+			})
+		if (stepOne?.brochurePath) {
+			reqFormData.append(
+				'files',
+				stepOne.brochurePath,
+				stepOne.brochurePath?.name
+			)
+			reqFormData.append('brochurePath', stepOne.brochurePath?.name.trim())
+		}
+
 		reqFormData.append('adultMin', stepTwo.adultMin)
 		reqFormData.append('adultMax', stepTwo.adultMax)
 		reqFormData.append('childMin', stepTwo.childMin)
@@ -103,53 +124,35 @@ const StepFour = ({
 		reqFormData.append('noOfPeopleForDisplay', stepTwo.suitableCustomerNumber)
 		reqFormData.append('disclaimer', stepTwo.disclaimer)
 		reqFormData.append('travelTips', stepTwo.travelTips)
-		reqFormData.append('packageStartDate', stepOne.packageStartDate)
-		reqFormData.append('packageEndDate', stepOne.packageEndDate)
-		reqFormData.append('childPolicyId', data.childPolicyId)
-		reqFormData.append('countryId', stepOne.countryId)
-		reqFormData.append('cityId', stepOne.cityId)
+		reqFormData.append('packageOverview', stepTwo.packageOverview)
+		reqFormData.append('inclusion', stepTwo.inclusion)
+		reqFormData.append('exclusion', stepTwo.exclusion)
 		reqFormData.append('additionalNote', stepTwo.additionalNote)
-		reqFormData.append('videoLink', stepOne.videoLink)
-		reqFormData.append('isActive', stepOne.status)
+
+		reqFormData.append('activityDuration', stepOne.activityDuration)
+
+		reqFormData.append('netPrice', data.netPrice)
+		if (data.currentMarkup) {
+			reqFormData.append('currentMarkUp', parseInt(data.currentMarkup))
+		}
 		reqFormData.append(
-			'tourDay',
-			stepOne.selectionOfDays?.map((i) => i?.label)
+			'isGeneralDiscountApplicable',
+			data.discount ? true : false
 		)
-
-		const imgContent = stepOne.image?.map((item, idx) => ({
-			position: idx + 1,
-			isActive: item?.isActive,
-			path: item?.file?.name ?? ''
-		}))
-		console.log(
-			'🚀 ~ file: StepFour.jsx:125 ~ imgContent ~ imgContent:',
-			imgContent
-		)
-
-		reqFormData.append('tourContents', JSON.stringify(imgContent))
-
-		stepOne.image?.length &&
-			stepOne.image?.map((image) => {
-				reqFormData.append('files', image?.file, image?.file?.name)
-			})
-
-		if (stepOne?.brochurePath) {
-			console.log(
-				'🚀 ~ file: StepFour.jsx:143 ~ onSubmit ~ stepOne.brochurePath?.name:',
-				stepOne.brochurePath?.name
-			)
-			reqFormData.append(
-				'files',
-				stepOne.brochurePath,
-				stepOne.brochurePath?.name
-			)
-			reqFormData.append('brochurePath', stepOne.brochurePath?.name)
+		if (data.discount) {
+			reqFormData.append('generalDiscountPercentage', parseInt(data.discount))
+		}
+		reqFormData.append('brochurePath', '')
+		if (data.refundPolicyId > 0) {
+			reqFormData.append('refundPolicyId', data.refundPolicyId)
+		}
+		reqFormData.append('otherPolicy', data.otherPolicy)
+		if (data.childPolicyId > 0) {
+			reqFormData.append('childPolicyId', data.childPolicyId)
 		}
 
-		console.log(
-			'🚀 ~ file: StepFour.jsx:136 ~ onSubmit ~ reqFormData:',
-			reqFormData
-		)
+		console.log(JSON.stringify(reqFormData))
+
 		await submitForm(reqFormData)
 	}
 
@@ -231,7 +234,7 @@ const StepFour = ({
 												className="form-select"
 												// defaultValue={formData.refundPolicyId}
 												{...register('refundPolicyId')}>
-												<option value="1">--Select--</option>
+												<option value={0}>--Select--</option>
 												{dataRefundPolicyList?.content?.map(
 													(refundPolicy, index) => {
 														return (
@@ -262,7 +265,7 @@ const StepFour = ({
 												className="form-select"
 												// defaultValue={formData.childPolicyId}
 												{...register('childPolicyId')}>
-												<option value="">Select</option>
+												<option value={0}>Select</option>
 												{dataChildPolicy?.content?.map((item) => (
 													<option key={item?.id} value={item?.id}>
 														{item?.policyTitle}
@@ -393,6 +396,11 @@ const StepFour = ({
 												id="currentMarkupPer"
 												placeholder="0"
 											/>
+											{errors && (
+												<p className="text-danger m-0">
+													{errors.currentMarkup?.message}
+												</p>
+											)}
 										</div>
 									</div>
 
@@ -418,6 +426,11 @@ const StepFour = ({
 												className="text-end form-control"
 												placeholder="0"
 											/>
+											{errors && (
+												<p className="text-danger m-0">
+													{errors.discount?.message}
+												</p>
+											)}
 										</div>
 									</div>
 
@@ -437,26 +450,17 @@ const StepFour = ({
 							</div>
 						</div>
 
-						<div className="row">
-							<div className="col-xl-6">
-								<div className="form-group mb-3 row gap-2">
-									<div className="col-lg-8 ms-auto d-flex gap-1">
-										<Button
-											variant="secondary"
-											onClick={prevStep}
-											disabled={isLoading}>
-											Previous
-										</Button>
+						<div className="d-flex justify-content-end align-items-center gap-2">
+							<Button
+								variant="secondary"
+								onClick={prevStep}
+								disabled={isLoading}>
+								Previous
+							</Button>
 
-										<Button
-											variant="primary"
-											type="submit"
-											disabled={isLoading}>
-											Confirm
-										</Button>
-									</div>
-								</div>
-							</div>
+							<Button variant="primary" type="submit" disabled={isLoading}>
+								Confirm
+							</Button>
 						</div>
 					</div>
 				</div>
