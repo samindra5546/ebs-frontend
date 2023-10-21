@@ -15,7 +15,7 @@ import TableSearchBar from '../../../admin/Components/Common/TableComponents/Tab
 
 export const LocationSetup = () => {
 	const [addPoi, setAddPoi] = useState(false)
-	const [locationSetupId, setLocationSetupId] = useState('')
+	const [locationSetupId, setLocationSetupId] = useState(null)
 	const [showLocationList, setShowLocationList] = useState(true)
 	const inputFormRef = useRef(null)
 	const initialData = {
@@ -25,6 +25,7 @@ export const LocationSetup = () => {
 			{
 				poiName: '',
 				description: '',
+				isActive : true,
 				pointsOfInterestContents: [
 					{
 						path: '',
@@ -47,8 +48,7 @@ export const LocationSetup = () => {
 
 			{
 				onSuccess: (data) => {
-
-
+					setLocationSetupId(data?.data?.id)
 					// setShowLocationList(true)
 					// reset()
 					// refetch()
@@ -57,25 +57,17 @@ export const LocationSetup = () => {
 		)
 
 	// location update mutation
-	const { mutate: locationUpdateMutate, isLoading: packageTagUpdateLoading , data : postedResponse } =
-		useTourPut(`/locations/${locationSetupId}`, {
-			onSuccess: (data) => {
-
-           
-
-				// reset()
-				// refetch()
-				// setShowLocationList(true)
-
-
-
-
-
-
-
-        
-			}
-		})
+	const {
+		mutate: locationUpdateMutate,
+		isLoading: packageTagUpdateLoading,
+		data: postedResponse
+	} = useTourPut(`/locations/${locationSetupId}`, {
+		onSuccess: (data) => {
+			// reset()
+			// refetch()
+			// setShowLocationList(true)
+		}
+	})
 
 	// get all location list
 	const {
@@ -83,7 +75,7 @@ export const LocationSetup = () => {
 		refetch,
 		data: allLocationList
 	} = useTourQuery(
-		['location-list', page , size],
+		['location-list', page, size],
 		`/locations?pageNumber=${page}&pageSize=${size}`,
 
 		{
@@ -100,7 +92,10 @@ export const LocationSetup = () => {
 				.string('Please enter a valid location name')
 				.trim()
 				.required('Location name is required.'),
-			description: yup.string('Please enter a valid location name').trim().max(500 ,'Location name must not exceed 50 characters' ),
+			description: yup
+				.string('Please enter a valid location name')
+				.trim()
+				.max(500, 'Location name must not exceed 50 characters'),
 			localCurrency: yup
 				.string('Please enter Valid Local Currency')
 				.trim()
@@ -109,12 +104,8 @@ export const LocationSetup = () => {
 				.string('Please enter Valid Local Language')
 				.trim()
 				.nullable(),
-			latitude: yup
-				.number('Put a valid latitude')
-				.typeError('Put a valid latitude'),
-			longitude: yup
-				.number('Put a valid longitude')
-				.typeError('Put a valid longitude'),
+			latitude: yup.string().nullable(),
+			longitude: yup.string().nullable(),
 			locationMapLink: yup
 				.string()
 				.test(
@@ -208,6 +199,7 @@ export const LocationSetup = () => {
 						`pointsOfInterests[${parentIndex}].description`,
 						item.description
 					)
+					setValue(`pointsOfInterests[${parentIndex}].isActive`, item.isActive)
 					setValue(`pointsOfInterests[${parentIndex}].id`, item.id)
 
 					if (
@@ -270,7 +262,11 @@ export const LocationSetup = () => {
 	return (
 		<>
 			<PageTitle
-				activeMenu={!!showLocationList ? `Location List` : 'Location Setup'}
+				activeMenu={
+					!!showLocationList
+						? `Location List`
+						: 'Location List / Location Setup'
+				}
 				motherMenu="Package"
 				pageContent="Location Setup"
 			/>
@@ -310,7 +306,7 @@ export const LocationSetup = () => {
 			{showLocationList ? (
 				<div className="col-lg-12">
 					<div className="card">
-						<div className='card-body'>
+						<div className="card-body">
 							<LocationListsTable
 								refetch={refetch}
 								setLocationSetupId={setLocationSetupId}
@@ -548,6 +544,7 @@ export const LocationSetup = () => {
 																	className="col-lg-4 col-form-label"
 																	htmlFor="isActive">
 																	Status
+																	<span className="text-danger ps-1">*</span>
 																</label>
 																<div className="col-lg-6">
 																	<div className="form-check form-switch">

@@ -89,7 +89,7 @@ function SinglePointOfInterest({
 									<div className="col-lg-6">
 										<div className="form-check form-switch">
 											<input
-												defaultChecked
+												defaultValue={true}
 												className="form-check-input"
 												type="checkbox"
 												role="switch"
@@ -100,11 +100,7 @@ function SinglePointOfInterest({
 												Active
 											</label>
 										</div>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.isActive?.message}
-											</p>
-										)}
+										
 									</div>
 								</div>
 							</div>
