@@ -1,102 +1,15 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import React, { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import * as yup from 'yup'
 import Select from 'react-select'
 import PackageImageTable from './PackageImageTable'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 import { BrochureUpload } from './BrochureUpload'
 import FormLabel from '../common/FormLabel'
+import { packageStepOneSchema } from './packageSchema'
 
 const StepOne = ({ nextStep, formData, setFormData }) => {
 	const [countryId, setCountryId] = useState(null)
-	//package create schema
-	const packageStepOneSchema = yup
-		.object({
-			packageCode: yup
-				.string()
-				.trim()
-				.required('Tour code required')
-				.max(5, 'Tour code length must be less or equal to 5'),
-			packageName: yup
-				.string()
-				.trim()
-				.required('Package Name required')
-				.max(200, 'Package Name should be less than 200 characters'),
-			locationId: yup
-				.number()
-				.typeError('Location required')
-				.required('Location required'),
-			tourDirection: yup.string().trim().required('Tour Direction required'),
-			packageCategory: yup
-				.array()
-				.of(
-					yup.object().shape({
-						value: yup.number().required('Minimum 1 package category required')
-					})
-				)
-				.required()
-				.min(1, 'Minimum 1 package category required'),
-			packageTag: yup
-				.array()
-				.of(
-					yup.object().shape({
-						value: yup.number().required('Minimum 1 package tag required')
-					})
-				)
-				.required()
-				.min(1, 'Minimum 1 package tag required'),
-			suitableFor: yup.string().trim().required('Suitable For required'),
-			travelMode: yup.string().trim().required('Travel Mode required'),
-			packageMode: yup.string().trim().required('Package Mode required'),
-			noOfNights: yup
-				.string()
-				.optional()
-				// .typeError('No Of Nights must be a number')
-				.when('packageMode', {
-					is: (v) => v == 'NIGHT_STAY',
-					then: (schema) =>
-						schema
-							.min(0, 'Minimum value should be 0 Nights ')
-							.required('No Of Nights required')
-				}),
-			noOfDays: yup
-				.string()
-				.optional()
-				.when('packageMode', {
-					is: (v) => v == 'NIGHT_STAY',
-					then: (schema) =>
-						schema
-							.min(0, 'Minimum value should be 0 Days ')
-							.required('No Of Days required')
-				}),
-			activityDuration: yup
-				.string()
-				.optional()
-				.when('packageMode', {
-					is: (v) => v != 'NIGHT_STAY',
-					then: (schema) =>
-						schema
-							.min(0, 'Minimum value should be 0 hour ')
-							.required('Duration required')
-				}),
-			selectionOfDays: yup
-				.array()
-				.of(
-					yup.object().shape({
-						label: yup.string(),
-						value: yup.string()
-					})
-				)
-				.min(1, 'Select at least one day'),
-			salesChannel: yup.number().optional().typeError('Select a sales channel'),
-			packageBookingMethod: yup
-				.number()
-				.typeError('Package booking method is required')
-				.required()
-		})
-		.required()
-
 	const {
 		register,
 		handleSubmit,
@@ -113,7 +26,6 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 		resolver: yupResolver(packageStepOneSchema),
 		defaultValues: formData
 	})
-	console.log('🚀 ~ file: StepOne.jsx:82 ~ StepOne ~ errors:', errors)
 
 	const {
 		isSuccess: isSuccessTourDirectionList,
@@ -825,10 +737,8 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 								watch={watch}
 								packageContent={{}}
 								name="image"
+								errors={errors}
 							/>
-							{errors?.image?.length && (
-								<p className="text-danger mb-3">Upload minimum 1 image</p>
-							)}
 						</div>
 
 						<div className="row">
