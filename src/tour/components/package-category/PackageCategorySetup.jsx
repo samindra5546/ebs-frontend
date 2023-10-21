@@ -43,7 +43,7 @@ export const PackageCategorySetup = () => {
 
   //update  Package Category
   const { isLoading: packageCategoryUpdateLoading, mutate: packageCategoryUpdateMutate } = useTourPut(
-    '/packageCategories',
+      `/packageCategories/${packageCategoryId}`,
     {
       onSuccess: () => {
         setPackageCategoryId('');
@@ -122,17 +122,15 @@ export const PackageCategorySetup = () => {
   });
 
   const handleFormSubmit = async (data) => {
+    const {image,...rest} = data;
     const formData = new FormData();
-    formData.append('categoryName', data.categoryName);
-    formData.append('description', data?.description);
-    formData.append('isActive', data.isActive);
-    formData.append('isApplicableForHajjUmrah', data.isApplicableForHajjUmrah);
+    formData.append('request', JSON.stringify(rest));
 
     if (data?.image instanceof File) {
       formData.append('file', data?.image);
     } else {
       try {
-        const response = await fetch(data?.image);
+        const response = await fetch(data?.image+"?"+new Date().getTime());
         const blob = await response.blob();
         const urlObj = new URL(data?.image);
         const fileName = urlObj.pathname.split('/').pop();
@@ -150,7 +148,6 @@ export const PackageCategorySetup = () => {
       // package category add mutation
       addPackageCategoryMutate(formData);
     } else {
-      formData.append('id', packageCategoryId);
       // package category update mutation
       packageCategoryUpdateMutate(formData);
     }
@@ -179,17 +176,14 @@ export const PackageCategorySetup = () => {
     });
   };
 
-                          //TODO : Change this to single Image  Dropzone
-
-
   return (
     <div>
       <div ref={inputFormRef} />
       <div className="d-flex justify-content-between">
         <PageTitle
-            activeMenu={showCategoryList ? `Category List` : `Package Category Setup`}
-            motherMenu="Configuration"
-            pageContent={showCategoryList ? `Category List` : `Package Category Setup`}
+            activeMenu={showCategoryList ? `Category List` : `Package Category List / Package Category Setup`}
+            motherMenu="Policy"
+            pageContent={showCategoryList ? `Category List` : `Package Category List / Package Category Setup`}
         />
         <div style={{alignSelf: "flex-end"}}>
           <button
@@ -223,7 +217,7 @@ export const PackageCategorySetup = () => {
             <div className="card">
               <div className="card-header d-flex justify-content-between gap-2">
                 <h1 className="fw-bold" style={{color: '#362465'}}>Category List</h1>
-                <TableSearchBar />
+                {/*<TableSearchBar />*/}
               </div>
               <div className="card-body">
                 <PackageCategoryTable
@@ -329,7 +323,7 @@ export const PackageCategorySetup = () => {
                           <div className="col-lg-8 ms-auto d-flex gap-1">
                             {!packageCategoryId ? (
                               <button type="submit" className="btn btn-primary" disabled={addPackageCategoryLoading}>
-                                {addPackageCategoryLoading ? `Saving...` : 'Save'}
+                                {addPackageCategoryLoading ? `Saving...` : 'Save Category'}
                               </button>
                             ) : (
                               <button type="submit" className="btn btn-primary" disabled={packageCategoryUpdateLoading}>

@@ -153,7 +153,7 @@ export const PackageTag = () => {
             <div className="card">
               <div className="card-header d-flex justify-content-between gap-2">
                 <h1 className="fw-bold" style={{color: '#362465'}}>Package Tag List</h1>
-                <TableSearchBar />
+                {/*<TableSearchBar />*/}
               </div>
 
               <div className="card-body">
@@ -301,7 +301,7 @@ export const PackageTag = () => {
                         <div className="col-lg-8 ms-auto d-flex gap-2">
                           {!packageTagId ? (
                             <button type="submit" className="btn btn-primary" disabled={packageTagCreateLoading}>
-                              {packageTagCreateLoading ? `Saving...` : 'Save'}
+                              {packageTagCreateLoading ? `Saving...` : 'Save Tag'}
                             </button>
                           ) : (
                             <button type="submit" className="btn btn-primary" disabled={packageTagUpdateLoading}>

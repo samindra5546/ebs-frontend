@@ -33,6 +33,9 @@ const PackageCategoryTable = ({
         reset();
         setPackageCategoryIdFromParent('');
       },
+      onError : (response) => {
+        Swal.fire('Error', response.response.data.message, 'error')
+      }
     },
   );
   const packageCategoryDeleteHandler = (id) => {
