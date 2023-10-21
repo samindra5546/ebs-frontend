@@ -33,20 +33,12 @@ export const DashboardTour = () => {
 							tourCount={
 								item
 									?.filter((o) => o?.type == 'TourPackage')
-									.map((f) => f?.count)[0]
-									? item
-											?.filter((o) => o?.type == 'TourPackage')
-											.map((f) => f?.count)[0]
-									: 0
+									.map((f) => f?.count)[0] ?? 0
 							}
 							hajjCount={
 								item
 									?.filter((o) => o?.type == 'HajjUmrah')
-									.map((f) => f?.count)[0]
-									? item
-											?.filter((o) => o?.type == 'HajjUmrah')
-											.map((f) => f?.count)[0]
-									: 0
+									.map((f) => f?.count)[0] ?? 0
 							}
 							tourLink={CardTitle[key].tourLink}
 							hajjLink={CardTitle[key].hajjLink}
