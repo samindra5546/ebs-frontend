@@ -30,8 +30,24 @@ export const DashboardTour = () => {
 					<div className="col-lg-4" key={key}>
 						<CardComponent
 							name={CardTitle[key].name}
-							tourCount={item?.filter((o) => o?.type == 'TourPackage').map((f) => f?.count)[0]}
-							hajjCount={item?.filter((o) => o?.type == 'HajjUmrah').map((f) => f?.count)[0]}
+							tourCount={
+								item
+									?.filter((o) => o?.type == 'TourPackage')
+									.map((f) => f?.count)[0]
+									? item
+											?.filter((o) => o?.type == 'TourPackage')
+											.map((f) => f?.count)[0]
+									: 0
+							}
+							hajjCount={
+								item
+									?.filter((o) => o?.type == 'HajjUmrah')
+									.map((f) => f?.count)[0]
+									? item
+											?.filter((o) => o?.type == 'HajjUmrah')
+											.map((f) => f?.count)[0]
+									: 0
+							}
 							tourLink={CardTitle[key].tourLink}
 							hajjLink={CardTitle[key].hajjLink}
 						/>
