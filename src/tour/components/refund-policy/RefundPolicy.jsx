@@ -16,6 +16,7 @@ import {
 
 export const RefundPolicy = () => {
 	const [refundPolicy, setRefundPolicy] = useState({})
+	const [refundPolicyId, setRefundPolicyId] = useState(null)
 	const inputFormRef = useRef(null)
 	const [showTable, setShowTable] = useState(true)
 	const initialFormData = {
@@ -122,7 +123,8 @@ export const RefundPolicy = () => {
 	// refund policy create mutation
 	const { mutate: refundPolicyCreate, isLoading: refundPolicyCreateLoading } =
 		useTourPost('/refundPolicies', {
-			onSuccess: () => {
+			onSuccess: ({ data }) => {
+				setRefundPolicyId(data?.data)
 				setFormValues(refundPolicy)
 				refetch()
 				clearErrors()
@@ -166,6 +168,7 @@ export const RefundPolicy = () => {
 			}
 		} else {
 			setRefundPolicy(data)
+			setRefundPolicyId(data?.id)
 			refundPolicyUpdateMutate(data)
 		}
 	}
@@ -176,6 +179,7 @@ export const RefundPolicy = () => {
 
 	// refund policy update handler
 	const refundPolicyUpdateHandler = (data) => {
+		setRefundPolicyId(data?.id)
 		setRefundPolicy(data)
 		setFormValues(data)
 
@@ -207,6 +211,7 @@ export const RefundPolicy = () => {
 						setShowTable(!showTable)
 						setFormValues(initialFormData)
 						setRefundPolicy({})
+						setRefundPolicyId(null)
 					}}>
 					{showTable ? 'Add Refund Policy' : 'Refund Policy List'}
 				</button>
@@ -246,7 +251,7 @@ export const RefundPolicy = () => {
 								<h1
 									className="card-title fw-bold fs-24"
 									style={{ color: '#362465' }}>
-									{refundPolicy.id ? 'Update' : 'Add'} Refund Policy
+									{refundPolicyId ? 'Update' : 'Add'} Refund Policy
 								</h1>
 							</div>
 							<div className="card-body">
@@ -312,7 +317,8 @@ export const RefundPolicy = () => {
 														<div className="form-check form-switch">
 															<input
 																defaultChecked={
-																	!!(refundPolicy && refundPolicy.status)
+																	Object.keys(refundPolicy).length === 0 ||
+																	(refundPolicy && refundPolicy.status)
 																}
 																id="status"
 																className="form-check-input"
@@ -338,7 +344,7 @@ export const RefundPolicy = () => {
 												</div>
 												<div className="form-group mb-3 row gap-2">
 													<div className="col-lg-8 ms-auto d-flex gap-1">
-														{!refundPolicy.id ? (
+														{!refundPolicyId ? (
 															<button
 																type="submit"
 																className="btn btn-primary"
@@ -357,11 +363,12 @@ export const RefundPolicy = () => {
 																	: 'Update'}
 															</button>
 														)}
-														{refundPolicy.id && (
+														{refundPolicyId && (
 															<button
 																type="button"
 																onClick={() => {
 																	setFormValues(refundPolicy)
+																	clearErrors()
 																}}
 																className="btn btn-info">
 																Reset
@@ -370,13 +377,16 @@ export const RefundPolicy = () => {
 														<button
 															type="button"
 															onClick={() => {
-																setShowTable(true)
+																if (refundPolicyId) {
+																	setShowTable(true)
+																}
 																setRefundPolicy({})
+																setRefundPolicyId(null)
 																setFormValues(initialFormData)
 																reset()
 															}}
 															className="btn btn-danger">
-															{refundPolicy ? 'Cancel' : 'Reset'}
+															Cancel
 														</button>
 													</div>
 												</div>
