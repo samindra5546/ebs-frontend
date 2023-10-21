@@ -14,7 +14,6 @@ export const PackageCategorySetup = () => {
   const inputFormRef = useRef(null);
   const [packageCategoryId, setPackageCategoryId] = useState('');
   const [showCategoryList, setShowCategoryList] = useState(true);
-
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination();
 
   //getting all package categories
@@ -60,8 +59,11 @@ export const PackageCategorySetup = () => {
       categoryName: yup.string().required('Category Name is required'),
       image: yup
         .mixed()
-        .test('fileDimension', 'Image should be width 100px and height 100px', (value) =>
-          packageCategoryImageDimensionChecker(100, 100, value),
+          .test("fileSize", "Maximum file size 6MB", (value) => {
+            return value?.size <= 6000000;
+          })
+        .test('fileDimension', 'Image should be width 250px and height 250px', (value) =>
+          packageCategoryImageDimensionChecker(250, 250, value),
         )
         .required('Image is required'),
     })
@@ -77,13 +79,14 @@ export const PackageCategorySetup = () => {
           if (typeof value === "object") {
             return yup
                 .mixed()
-                .test("fileSize", "Maximum file size 3MB", (value) => {
-                  return value?.size <= 3000000;
+                .test("fileSize", "Maximum file size 6MB", (value) => {
+                  return value?.size <= 6000000;
+                  //6000000
                 })
                 .test(
                     "fileDimension",
-                    "Image should be width 100px and height 100px",
-                    async (value) => await packageCategoryImageDimensionChecker(100, 100, value),
+                    "Image should be width 250px and height 250px",
+                    async (value) => await packageCategoryImageDimensionChecker(250, 250, value),
                 )
                 .required("Image is required");
           } else {
@@ -111,15 +114,20 @@ export const PackageCategorySetup = () => {
     setFocus,
     control,
     reset,
+    watch,
     formState: { errors },
   } = useForm({
     mode: 'all',
     resolver: yupResolver(packageCategoryId ? packageCategoryUpdateSchema: PackageCategorySchema),
     defaultValues: {
       image: undefined,
-      isActive: true
+      isActive: true,
+      isApplicableForHajjUmrah: false
     },
   });
+
+  const activeStatus = watch("isActive");
+  const hajjUmrahStatus = watch("isApplicableForHajjUmrah");
 
   const handleFormSubmit = async (data) => {
     const {image,...rest} = data;
@@ -291,7 +299,7 @@ export const PackageCategorySetup = () => {
                                 {...register('isApplicableForHajjUmrah')}
                               />
                               <label htmlFor="isHajjUmrah" className="form-check-label">
-                                Yes
+                                {hajjUmrahStatus === true ? `Yes` : `No`}
                               </label>
                             </div>
                             {errors && <p className="text-danger m-0">{errors.isApplicableForHajjUmrah?.message}</p>}
@@ -308,11 +316,10 @@ export const PackageCategorySetup = () => {
                                 role="switch"
                                 className="form-check-input"
                                 type="checkbox"
-                                defaultValue={true}
                                 {...register('isActive')}
                               />
                               <label htmlFor="isActive" className="form-check-label">
-                                Active
+                                {activeStatus === true ? `Active` : `Inactive`}
                               </label>
                             </div>
                             {errors && <p className="text-danger m-0">{errors.isActive?.message}</p>}
@@ -365,7 +372,7 @@ export const PackageCategorySetup = () => {
                           <div className="col-lg-8">
                             <PackageImageDropZone
                               control={control}
-                              lenghtInfo={`(Width: 100px X Height: 100px)`}
+                              lenghtInfo={`(Width: 250px X Height: 250px)`}
                               aspectRatioInfo={'100/100'}
                               // widthInfo={"350px"}
                               registerName={'image'}
