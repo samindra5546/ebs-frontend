@@ -38,11 +38,21 @@ export const TourPackageInquiryTable = ({
         }
     }
 
-    const bookingButtonHandler = () => {
-        navigate(`/package-booking`)
+    const bookingButtonHandler = (tourInquiryId) => {
+        navigate(`/package-booking`,
+            {
+                state: {
+                    inquiryId: tourInquiryId
+                }
+            });
     }
     const responseButtonHandler = (rowData) => {
-        navigate('/inquiry-setup', { state: { selectedData: rowData.tourInquiryId } })
+        navigate('/inquiry-setup',
+            {
+                state: {
+                    selectedData: rowData.tourInquiryId
+                }
+            });
     }
 
     const customerTypes = {
@@ -155,7 +165,9 @@ export const TourPackageInquiryTable = ({
                                             <Loader roleDeleteLoading />
                                         ) : (
                                             <>
-                                                <button className="btn btn-success shadow sharp m-1" disabled={inquiryStatus === 'Declined'} onClick={bookingButtonHandler}>
+                                                <button className="btn btn-success shadow sharp m-1"
+                                                        disabled={inquiryStatus === 'Declined'}
+                                                        onClick={() => bookingButtonHandler(item?.tourInquiryId)}>
                                                     Tour Booking
                                                 </button>
                                                 <button
