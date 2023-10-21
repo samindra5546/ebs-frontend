@@ -31,7 +31,14 @@ const LocationListsTable = ({
 					refetch()
 					reset()
 					setLocationId('')
-				}
+				},
+				// onError: (response) => {
+				// 	 console.log(response.response.data.data)
+				// 	// refetch()
+				// 	// reset()
+				// 	Swal.fire('Cannot Deleted!', response.response.data.data)
+				// 	setShowLocationList(true)
+				// }
 			}
 		)
 
@@ -51,18 +58,15 @@ const LocationListsTable = ({
 		<>
 			<Fragment>
 				<Table responsive className="primary-table-bordered table-bordered">
-					<thead className="thead-primary"  >
+					<thead className="thead-primary">
 						<tr>
 							<th scope="col" className="text-center" style={{ width: '3%' }}>
 								SL
 							</th>
-							<th scope="col" className="w-25" >
+							<th scope="col" className="w-25">
 								Location Name
 							</th>
-							<th
-								scope="col"
-								className="w-25 text-break"
-								>
+							<th scope="col" className="w-25 text-break">
 								Description
 							</th>
 							<th scope="col" className="w-25">
@@ -95,7 +99,7 @@ const LocationListsTable = ({
 					{dataLoading ? (
 						<TableLoaderSkeleton rowCount={size} />
 					) : (
-						<tbody >
+						<tbody>
 							{!data?.content?.length ? (
 								<TableEmptyMessage />
 							) : (
@@ -106,7 +110,9 @@ const LocationListsTable = ({
 												{(page - 1) * size + (idx + 1)}
 											</td>
 											<td>{item?.locationName}</td>
-											<td className='text-break' style={{ whiteSpace: 'pre-line' }}>
+											<td
+												className="text-break"
+												style={{ whiteSpace: 'pre-line' }}>
 												{item.description}
 											</td>
 											<td>{item?.latitude}</td>
