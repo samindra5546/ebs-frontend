@@ -39,7 +39,7 @@ export const BookedPackageList = () => {
 		<div>
 			<PageTitle
 				activeMenu={`Booked Package List`}
-				motherMenu="Configuration"
+				motherMenu="Dashboard"
 				pageContent={`Booked Package List`}
 			/>
 			<div className="d-flex justify-content-end"></div>

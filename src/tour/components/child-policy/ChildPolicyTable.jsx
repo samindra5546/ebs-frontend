@@ -33,7 +33,9 @@ export const ChildPolicyTable = ({
         reset();
         setChildPolicyIdFromParent('');
       },
-      onError: handleOnErrorValidationMessage,
+      onError: (response) => {
+        Swal.fire('Deleted!', `${response?.response?.data?.message}`, 'error');
+      },
     },
   );
 
