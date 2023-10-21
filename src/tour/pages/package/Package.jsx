@@ -3,10 +3,18 @@ import { ListPackage } from '../../components/package/ListPackage'
 import CreateOrEditPackage from '../../components/package/CreateOrEditPackage'
 
 const Package = () => {
-	const [isCreateMode, setIsCreatetMode] = useState(true)
+	const [mode, setMode] = useState('list')
+	const handleMode = (modeName) => {
+		console.log('clicked in handle mode')
+		setMode(modeName)
+	}
 	return (
 		<Fragment>
-			{isCreateMode ? <CreateOrEditPackage /> : <ListPackage />}
+			{mode === 'create' ? (
+				<CreateOrEditPackage handleMode={handleMode} />
+			) : (
+				<ListPackage handleMode={handleMode} />
+			)}
 		</Fragment>
 	)
 }

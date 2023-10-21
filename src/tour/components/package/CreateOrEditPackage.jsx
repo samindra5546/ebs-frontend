@@ -8,7 +8,7 @@ import StepFour from '../../components/package/StepFour'
 import { OverlayTrigger, Tooltip } from 'react-bootstrap'
 import { useNavigate } from 'react-router-dom'
 
-const CreateOrEditPackage = () => {
+const CreateOrEditPackage = ({ handleMode }) => {
 	const navigate = useNavigate()
 	const inputFormRef = useRef(null)
 	const [step, setStep] = useState(1)
