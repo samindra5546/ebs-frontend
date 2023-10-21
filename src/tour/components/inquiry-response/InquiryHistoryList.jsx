@@ -14,13 +14,12 @@ const InquiryHistoryList = ({
 	size
 	//   reset,
 }) => {
-
-
-
 	return (
 		<>
 			<Fragment>
-				<Table responsive className="primary-table-bordered table-bordered mt-2">
+				<Table
+					responsive
+					className="primary-table-bordered table-bordered mt-2">
 					<thead className="thead-primary">
 						<tr>
 							<th scope="col" className="text-center" style={{ width: '3%' }}>
@@ -55,9 +54,15 @@ const InquiryHistoryList = ({
 								data?.content?.map((item, idx) => {
 									return (
 										<tr key={idx}>
-											<th className="text-center">{(page - 1) * size + (idx + 1)}</th>
+											<th className="text-center">
+												{(page - 1) * size + (idx + 1)}
+											</th>
 											<td>{formatDate(item?.responseDate)}</td>
-											<td>{item?.responseText}</td>
+											<td
+												className="text-break"
+												style={{ whiteSpace: 'pre-line' }}>
+												{item?.responseText}
+											</td>
 											<td>{formatDate(item?.nextReminderDate)}</td>
 
 											<td>
@@ -94,7 +99,10 @@ const InquiryHistoryList = ({
 						</tbody>
 					)}
 				</Table>
-				<TablePagination totalPages={data?.totalPages} totalRecords={data?.totalElements} />
+				<TablePagination
+					totalPages={data?.totalPages}
+					totalRecords={data?.totalElements}
+				/>
 			</Fragment>
 		</>
 	)
