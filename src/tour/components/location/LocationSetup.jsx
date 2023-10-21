@@ -615,13 +615,16 @@ export const LocationSetup = () => {
 						</div>
 					</Fragment>
 					<div className="form-group mb-3 row gap-2">
-						<div className="col-lg-8 ms-auto d-flex gap-1">
+						<div className="col-lg-8 ms-auto d-flex justify-content-end gap-1">
 							{!locationSetupId ? (
-								<button type="submit" className="btn btn-primary">
+								<button
+									type="submit"
+									className="btn"
+									style={{ backgroundColor: '#362465' , color : "white" }}>
 									Save
 								</button>
 							) : (
-								<button type="submit" className="btn btn-primary">
+								<button type="submit" className="btn" style={{ backgroundColor: '#362465' , color : "white" }}>
 									Update
 								</button>
 							)}
