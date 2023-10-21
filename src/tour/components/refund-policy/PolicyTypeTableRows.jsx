@@ -61,8 +61,6 @@ export const PolicyTypeTableRows = ({
 							<input
 								type="number"
 								name={`policyMethods.${index}.percentage`}
-								min={0}
-								pattern="[0-9]"
 								className={`form-control${
 									'policyMethods' in errors &&
 									errors?.policyMethods.length > 0 &&

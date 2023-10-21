@@ -121,25 +121,24 @@ export const RefundPolicy = () => {
 		setValue('policyMethods', data?.policyMethods)
 	}
 	// refund policy create mutation
-	const { mutate: refundPolicyCreate, isLoading: refundPolicyCreateLoading } =
-		useTourPost('/refundPolicies', {
-			onSuccess: ({ data }) => {
-				setRefundPolicyId(data?.data)
-				setFormValues(refundPolicy)
-				refetch()
-				clearErrors()
-			}
-		})
-
-	// refund policy update mutation
-	const {
-		mutate: refundPolicyUpdateMutate,
-		isLoading: refundPolicyUpdateLoading
-	} = useTourPut('/refundPolicies', {
-		onSuccess: () => {
-			setFormValues(refundPolicy)
+	const { mutate: refundPolicyCreate } = useTourPost('/refundPolicies', {
+		onSuccess: ({ data }) => {
 			refetch()
 			clearErrors()
+			setFormValues(data?.data)
+			setRefundPolicyId(data?.data?.id)
+			setRefundPolicy(data?.data)
+		}
+	})
+
+	// refund policy update mutation
+	const { mutate: refundPolicyUpdateMutate } = useTourPut('/refundPolicies', {
+		onSuccess: ({ data }) => {
+			refetch()
+			clearErrors()
+			setFormValues(data?.data)
+			setRefundPolicyId(data?.data?.id)
+			setRefundPolicy(data?.data)
 		}
 	})
 
@@ -161,14 +160,11 @@ export const RefundPolicy = () => {
 
 	const onSubmit = (data) => {
 		clearErrors()
-		if (!data?.id) {
+		if (!refundPolicyId) {
 			if (data.policyMethods.length > 0) {
-				setRefundPolicy(data)
 				refundPolicyCreate(data)
 			}
 		} else {
-			setRefundPolicy(data)
-			setRefundPolicyId(data?.id)
 			refundPolicyUpdateMutate(data)
 		}
 	}
@@ -179,10 +175,7 @@ export const RefundPolicy = () => {
 
 	// refund policy update handler
 	const refundPolicyUpdateHandler = (data) => {
-		setRefundPolicyId(data?.id)
-		setRefundPolicy(data)
 		setFormValues(data)
-
 		window.scrollTo({
 			behavior: 'smooth',
 			top: inputFormRef.current?.offsetTop
@@ -345,22 +338,12 @@ export const RefundPolicy = () => {
 												<div className="form-group mb-3 row gap-2">
 													<div className="col-lg-8 ms-auto d-flex gap-1">
 														{!refundPolicyId ? (
-															<button
-																type="submit"
-																className="btn btn-primary"
-																disabled={refundPolicyCreateLoading}>
-																{refundPolicyCreateLoading
-																	? `Saving...`
-																	: 'Save'}
+															<button type="submit" className="btn btn-primary">
+																Save
 															</button>
 														) : (
-															<button
-																type="submit"
-																className="btn btn-primary"
-																disabled={refundPolicyUpdateLoading}>
-																{refundPolicyUpdateLoading
-																	? 'Updating'
-																	: 'Update'}
+															<button type="submit" className="btn btn-primary">
+																Update
 															</button>
 														)}
 														{refundPolicyId && (
