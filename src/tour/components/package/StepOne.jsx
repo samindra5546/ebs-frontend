@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import Select from 'react-select'
 import PackageImageTable from './PackageImageTable'
@@ -7,16 +7,22 @@ import { useTourQuery } from '../../tour-api/tourQueryClient'
 import { BrochureUpload } from './BrochureUpload'
 import FormLabel from '../common/FormLabel'
 import { packageStepOneSchema } from './packageSchema'
+import CustomTextInput from '../hook-form-components/CustomTextInput'
+import { Button } from 'react-bootstrap'
 
-const StepOne = ({ nextStep, formData, setFormData }) => {
-	const [countryId, setCountryId] = useState(null)
+const StepOne = ({
+	nextStep,
+	formData,
+	setFormData,
+	categories,
+	tags,
+	days,
+	changeMode
+}) => {
 	const {
 		register,
 		handleSubmit,
 		setValue,
-		setFocus,
-		reset,
-		clearErrors,
 		watch,
 		control,
 		getValues,
@@ -26,109 +32,60 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 		resolver: yupResolver(packageStepOneSchema),
 		defaultValues: formData
 	})
+	const countryId = watch('countryId')
+	console.log('🚀 ~ file: StepOne.jsx:24 ~ StepOne ~ getValues:', getValues())
 
-	const {
-		isSuccess: isSuccessTourDirectionList,
-		isLoading: isLoadingTourDirectionList,
-		isError: isErrorTourDirectionList,
-		error: errorTourDirectionList,
-		data: dataTourDirectionList
-	} = useTourQuery(['tour_direction_list'], `/tourPackages/tourDirections`)
-
-	const {
-		isSuccess: isSuccessCountryList,
-		isLoading: isLoadingCountryList,
-		isError: isErrorCountryList,
-		error: errorCountryList,
-		data: dataCountryList
-	} = useTourQuery(['country_list'], `/tourCountries`)
-
-	const {
-		isSuccess: isSuccessCityList,
-		isLoading: isLoadingCityList,
-		isError: isErrorCityList,
-		error: errorCityList,
-		refetch: refetchCityList,
-		data: dataCityList
-	} = useTourQuery(['city_list', countryId], `/tourCities/${countryId}`, {
-		enabled: !!countryId
-	})
-
-	const {
-		isSuccess: isSuccessPackageCategoryList,
-		isLoading: isLoadingPackageCategoryList,
-		isError: isErrorPackageCategoryList,
-		error: errorPackageCategoryList,
-		data: dataPackageCategoryList
-	} = useTourQuery(['package_category_list'], `/packageCategories`)
-
-	const {
-		isSuccess: isSuccessPackageTagList,
-		isLoading: isLoadingPackageTagList,
-		isError: isErrorPackageTagList,
-		error: errorPackageTagList,
-		data: dataPackageTagList
-	} = useTourQuery(
-		['package_tag_list'],
-		`/packageTags?PageNumber=1&PageSize=500`
+	const { data: dataTourDirectionList } = useTourQuery(
+		['tour_direction_list'],
+		`/tourPackages/tourDirections`
 	)
 
-	const {
-		isSuccess: isSuccessTourDayList,
-		isLoading: isLoadingTourDayList,
-		isError: isErrorTourDayList,
-		error: errorTourDayList,
-		data: dataTourDayList
-	} = useTourQuery(['tour_days_list'], `/tourPackages/tourDays`)
+	const { data: dataCountryList } = useTourQuery(
+		['country_list'],
+		`/tourCountries`
+	)
 
-	const optionsTourDay = []
+	const { data: dataCityList } = useTourQuery(
+		['city_list', countryId],
+		`/tourCities/${countryId}`,
+		{
+			enabled: !!countryId
+		}
+	)
 
-	for (let i = 0; i < dataTourDayList?.length; i++) {
-		optionsTourDay.push({
-			value: dataTourDayList[i].value,
-			label: dataTourDayList[i].name
-		})
-	}
+	// const optionsTourDay = []
 
-	const {
-		isSuccess: isSuccessSuitableForList,
-		isLoading: isLoadingSuitableForList,
-		isError: isErrorSuitableForList,
-		error: errorSuitableForList,
-		data: dataSuitableForList
-	} = useTourQuery(['suitable_for_list'], `/tourAudiences`)
+	// for (let i = 0; i < dataTourDayList?.length; i++) {
+	// 	optionsTourDay.push({
+	// 		value: dataTourDayList[i].value,
+	// 		label: dataTourDayList[i].name
+	// 	})
+	// }
 
-	const {
-		isSuccess: isSuccessTravelModeList,
-		isLoading: isLoadingTravelModeList,
-		isError: isErrorTravelModeList,
-		error: errorTravelModeList,
-		data: dataTravelModeList
-	} = useTourQuery(['travel_mode_list'], `/tourPackages/travelModes`)
+	const { data: dataSuitableForList } = useTourQuery(
+		['suitable_for_list'],
+		`/tourAudiences`
+	)
 
-	const {
-		isSuccess: isSuccessPackageModeList,
-		isLoading: isLoadingPackageModeList,
-		isError: isErrorPackageModeList,
-		error: errorPackageModeList,
-		data: dataPackageModeList
-	} = useTourQuery(['package_mode_list'], `/tourPackages/packageModes`)
+	const { data: dataTravelModeList } = useTourQuery(
+		['travel_mode_list'],
+		`/tourPackages/travelModes`
+	)
 
-	const {
-		isSuccess: isSuccessSalesChannelList,
-		isLoading: isLoadingSalesChannelList,
-		isError: isErrorSalesChannelList,
-		error: errorSalesChannelList,
-		data: dataSalesChannelList
-	} = useTourQuery('sales_channel_list', `/tourPackages/salesChannels`)
+	const { data: dataPackageModeList } = useTourQuery(
+		['package_mode_list'],
+		`/tourPackages/packageModes`
+	)
 
-	const {
-		isSuccess: isSuccessLocationList,
-		isLoading: isLoadingLocationList,
-		isError: isErrorLocationList,
-		error: errorLocationList,
-		data: dataLocationList
-	} = useTourQuery('location_list', `/locations?pageNumber=1&pageSize=500`)
+	const { data: dataSalesChannelList } = useTourQuery(
+		'sales_channel_list',
+		`/tourPackages/salesChannels`
+	)
+
+	const { data: dataLocationList } = useTourQuery(
+		'location_list',
+		`/locations?pageNumber=1&pageSize=500`
+	)
 
 	const onSubmit = (data) => {
 		setFormData((prev) => ({ ...prev, stepOne: data }))
@@ -137,6 +94,11 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 	}
 
 	const packageMode = watch('packageMode')
+
+	useEffect(() => {
+		if (!formData?.cityId) return
+		setValue('cityId', formData.cityId)
+	}, [dataCityList])
 
 	return (
 		<div>
@@ -148,41 +110,29 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 						<div className="row">
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<FormLabel required title="Tour Code" />
-									<div className="col-lg-12">
-										<input
-											type="text"
-											className="form-control"
-											placeholder="Enter Tour Code"
-											defaultValue={formData.packageCode}
-											{...register('packageCode')}
-										/>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.packageCode?.message}
-											</p>
-										)}
-									</div>
+									<CustomTextInput
+										label="Tour Code"
+										defaultValue={formData.packageCode}
+										placeholder="Enter Tour Code"
+										error={errors?.packageCode?.message}
+										register={register}
+										name="packageCode"
+										isRequired
+									/>
 								</div>
 							</div>
 
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<FormLabel required title="Package Name" />
-									<div className="col-lg-12">
-										<input
-											type="text"
-											className="form-control"
-											placeholder="Enter Package Name"
-											defaultValue={formData.packageName}
-											{...register('packageName')}
-										/>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.packageName?.message}
-											</p>
-										)}
-									</div>
+									<CustomTextInput
+										label="Package Name"
+										defaultValue={formData.packageName}
+										placeholder="Enter Package Name"
+										error={errors?.packageName?.message}
+										register={register}
+										name="packageName"
+										isRequired
+									/>
 								</div>
 							</div>
 						</div>
@@ -249,8 +199,8 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 									<div className="col-lg-12">
 										<select
 											{...register('countryId')}
-											onChange={(e) => setCountryId(e.target.value)}
-											className="form-select">
+											className="form-select"
+											defaultValue={formData.countryId}>
 											<option value="">--Select--</option>
 											{dataCountryList?.map((country, index) => {
 												return (
@@ -273,7 +223,10 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 								<div className="form-group mb-3 row">
 									<FormLabel title="City" />
 									<div className="col-lg-12">
-										<select {...register('cityId')} className="form-select">
+										<select
+											{...register('cityId')}
+											defaultValue={formData.cityId}
+											className="form-select">
 											<option value="">--Select--</option>
 											{dataCityList?.map((city, index) => (
 												<option key={index} value={city.id}>
@@ -307,13 +260,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 													<Select
 														isMulti
 														onChange={onChange}
-														options={dataPackageCategoryList?.map(
-															(item, i) => ({
-																id: item?.id,
-																value: item?.id,
-																label: item?.categoryName
-															})
-														)}
+														options={categories}
 														defaultValue={formData?.packageCategory}
 														className="basic-multi-select"
 													/>
@@ -344,13 +291,7 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 													<Select
 														isMulti
 														onChange={onChange}
-														options={dataPackageTagList?.content.map(
-															(item) => ({
-																id: item?.id,
-																value: item?.id,
-																label: item?.tagName
-															})
-														)}
+														options={tags}
 														defaultValue={formData.packageTag}
 														className="basic-multi-select"
 													/>
@@ -588,12 +529,12 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 										<Controller
 											name="selectionOfDays"
 											control={control}
-											defaultValue={null}
+											defaultValue={formData?.selectionOfDays}
 											render={({ field }) => (
 												<Select
 													{...field}
 													isMulti
-													options={optionsTourDay}
+													options={days}
 													className="basic-multi-select"
 												/>
 											)}></Controller>
@@ -774,9 +715,14 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 					</div>
 				</div>
 
-				<button type="submit" className="btn btn-secondary float-end px-5">
-					Continue
-				</button>
+				<div className="d-flex justify-content-end align-items-center gap-2">
+					<Button variant="danger" className=" px-5" onClick={changeMode}>
+						Cancel
+					</Button>
+					<button type="submit" className="btn btn-secondary float-end px-5">
+						Continue
+					</button>
+				</div>
 			</form>
 		</div>
 	)

@@ -1,6 +1,5 @@
 import React, { Fragment, useEffect, useRef, useState } from 'react'
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
-import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar'
 import * as yup from 'yup'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
@@ -239,7 +238,6 @@ export const RefundPolicy = () => {
 									style={{ color: '#362465' }}>
 									Refund Policy List
 								</h1>
-								<TableSearchBar />
 							</div>
 							<div className="card-body">
 								<RefundPolicyTable

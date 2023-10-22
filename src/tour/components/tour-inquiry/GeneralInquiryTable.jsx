@@ -9,6 +9,7 @@ import Loader from '../../../admin/Components/SharedLayouts/Loader'
 import { useTourPatch } from '../../tour-api/tourQueryClient'
 import { useNavigate } from 'react-router-dom'
 import { useEffect } from 'react'
+import { dateFormatter } from '../../../utils/dateFormatter'
 
 export const GeneralInquiryTable = ({
 	allGeneralInquiries,
@@ -143,12 +144,18 @@ export const GeneralInquiryTable = ({
 											<span>{name}</span> <br />
 											<span style={{ color: '#999999' }}>{email}</span>
 										</td>
-										<td className="text-left">{dateOfInquiry}</td>
+										<td className="text-left">
+											{dateFormatter(dateOfInquiry)}
+										</td>
 										<td className="text-left">{mobileNumber}</td>
 										<td className="text-left">{inquiryLocation}</td>
 										<td className="text-left">{customerLocation}</td>
-										<td className="text-left">{preferredJourneyDate}</td>
-										<td className="text-left">{nextReminderDate}</td>
+										<td className="text-left">
+											{dateFormatter(preferredJourneyDate)}
+										</td>
+										<td className="text-left">
+											{dateFormatter(nextReminderDate)}
+										</td>
 										<td className="text-left">{requirement}</td>
 										<td className="text-left">
 											{customerTypes[inquiryStatus]}
