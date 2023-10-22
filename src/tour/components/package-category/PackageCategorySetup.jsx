@@ -4,22 +4,19 @@ import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-import tourBackEnd from '../../tour-api/tourAxiosInstance';
-import mutationToaster from '../../../utils/mutationToaster';
-import TourImageDropzone from '../dynamic-image-table/TourImageDropzone';
 import useUrlPagination from '../../../hooks/useUrlPagination';
 import PackageCategoryTable from './PackageCategoryTable';
 import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryClient';
+import {PackageImageDropZone} from "./PackageImageDropZone";
+import TableSearchBar from "../../../admin/Components/Common/TableComponents/TableSearchBar";
 
 export const PackageCategorySetup = () => {
   const inputFormRef = useRef(null);
   const [packageCategoryId, setPackageCategoryId] = useState('');
-  const [bannerSingleData, setBannerSingleData] = useState({});
   const [showCategoryList, setShowCategoryList] = useState(true);
-
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination();
 
-  //getting all Banners
+  //getting all package categories
   const {
     data: allPackageCategory = {},
     isLoading: packageCategoryLoading,
@@ -29,7 +26,7 @@ export const PackageCategorySetup = () => {
     `/packageCategories/getAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     {
       onSuccess: (data) => {
-        rollbackPageByRecords(data.content);
+        rollbackPageByRecords(data?.totalElements);
       },
     },
   );
@@ -45,7 +42,7 @@ export const PackageCategorySetup = () => {
 
   //update  Package Category
   const { isLoading: packageCategoryUpdateLoading, mutate: packageCategoryUpdateMutate } = useTourPut(
-    '/packageCategories',
+      `/packageCategories/${packageCategoryId}`,
     {
       onSuccess: () => {
         setPackageCategoryId('');
@@ -62,21 +59,50 @@ export const PackageCategorySetup = () => {
       categoryName: yup.string().required('Category Name is required'),
       image: yup
         .mixed()
-        .test('fileDimension', 'Image should be width 100px and height 100px', (value) =>
-          packageCategoryImageDimensionChecker(100, 100, value),
+          .test("fileSize", "Maximum file size 6MB", (value) => {
+            return value?.size <= 6000000;
+          })
+        .test('fileDimension', 'Image should be width 250px and height 250px', (value) =>
+          packageCategoryImageDimensionChecker(250, 250, value),
         )
         .required('Image is required'),
     })
     .required();
 
-  const packageCategoryImageDimensionChecker = (w = 0, h = 0, image = '') => {
-    let img = new Image();
-    if (image instanceof File) {
+  const packageCategoryUpdateSchema = yup
+      .object()
+      .shape({
+        categoryName: yup
+            .string()
+            .required('Category Name is required'),
+        image: yup.lazy((value) => {
+          if (typeof value === "object") {
+            return yup
+                .mixed()
+                .test("fileSize", "Maximum file size 6MB", (value) => {
+                  return value?.size <= 6000000;
+                  //6000000
+                })
+                .test(
+                    "fileDimension",
+                    "Image should be width 250px and height 250px",
+                    async (value) => await packageCategoryImageDimensionChecker(250, 250, value),
+                )
+                .required("Image is required");
+          } else {
+            return yup.string().notRequired();
+          }
+        }),
+      })
+      .required();
+
+  const packageCategoryImageDimensionChecker = async(w = 0, h = 0, image = '') => {
+    if (image) {
+      let img = new Image();
       img.src = URL.createObjectURL(image);
-    } else {
-      img.src = image;
+      await img.decode();
+      return img.width <= w && img.height <= h;
     }
-    return img.width <= w && img.height <= h;
   };
 
   // hook form
@@ -88,27 +114,31 @@ export const PackageCategorySetup = () => {
     setFocus,
     control,
     reset,
+    watch,
     formState: { errors },
   } = useForm({
     mode: 'all',
-    resolver: yupResolver(PackageCategorySchema),
+    resolver: yupResolver(packageCategoryId ? packageCategoryUpdateSchema: PackageCategorySchema),
     defaultValues: {
       image: undefined,
+      isActive: true,
+      isApplicableForHajjUmrah: false
     },
   });
 
+  const activeStatus = watch("isActive");
+  const hajjUmrahStatus = watch("isApplicableForHajjUmrah");
+
   const handleFormSubmit = async (data) => {
+    const {image,...rest} = data;
     const formData = new FormData();
-    formData.append('categoryName', data.categoryName);
-    formData.append('description', data?.description);
-    formData.append('isActive', data.isActive);
-    formData.append('isApplicableForHajjUmrah', data.isApplicableForHajjUmrah);
+    formData.append('request', JSON.stringify(rest));
 
     if (data?.image instanceof File) {
       formData.append('file', data?.image);
     } else {
       try {
-        const response = await fetch(data?.image);
+        const response = await fetch(data?.image+"?"+new Date().getTime());
         const blob = await response.blob();
         const urlObj = new URL(data?.image);
         const fileName = urlObj.pathname.split('/').pop();
@@ -123,12 +153,10 @@ export const PackageCategorySetup = () => {
     }
 
     if (!packageCategoryId) {
-      // top package category add mutation
-      console.log('in add category mutation');
+      // package category add mutation
       addPackageCategoryMutate(formData);
     } else {
-      formData.append('id', packageCategoryId);
-      // top banner update mutation
+      // package category update mutation
       packageCategoryUpdateMutate(formData);
     }
   };
@@ -147,7 +175,6 @@ export const PackageCategorySetup = () => {
     setShowCategoryList(false);
     clearErrors();
     setPackageCategoryId(data?.id);
-    setBannerSingleData(data);
     setFormValues(data);
 
     setFocus('name');
@@ -160,31 +187,45 @@ export const PackageCategorySetup = () => {
   return (
     <div>
       <div ref={inputFormRef} />
-      <PageTitle
-        activeMenu={showCategoryList ? `Package Category List` : `Create Package Category`}
-        motherMenu="Configuration"
-        pageContent={showCategoryList ? `Package Category List` : `Create Package Category`}
-      />
-      <div className="d-flex justify-content-end">
-        <button
-          type="button"
-          style={{ backgroundColor: '#362465', color: '#ffffff', marginRight: '5px' }}
-          className="btn mb-4"
-          onClick={() => {
-            setShowCategoryList(!showCategoryList);
-            setPackageCategoryId('');
-            reset();
-          }}
-        >
-          {showCategoryList ? 'Add Package Category' : 'Show List'}
-        </button>
+      <div className="d-flex justify-content-between">
+        <PageTitle
+            activeMenu={showCategoryList ? `Category List` : `Package Category List / Package Category Setup`}
+            motherMenu="Policy"
+            pageContent={showCategoryList ? `Category List` : `Package Category List / Package Category Setup`}
+        />
+        <div style={{alignSelf: "flex-end"}}>
+          <button
+              type="button"
+              style={
+                showCategoryList
+                    ? { backgroundColor: '#362465', marginRight: '5px' }
+                    : {
+                      backgroundColor: '#EAE0FF',
+                      marginRight: '5px',
+                      color: '#362465',
+                      borderWidth: '2px',
+                      borderColor: '#362465'
+                    }
+              }
+              className="btn btn-success mb-3"
+              onClick={() => {
+                setShowCategoryList(!showCategoryList);
+                setPackageCategoryId('');
+                reset();
+              }}
+          >
+            {showCategoryList ? 'Create' : 'Back to List View'}
+          </button>
+        </div>
       </div>
+
       <div className="row">
         {showCategoryList ? (
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header d-flex justify-content-between gap-2">
-                <h4 className="card-title">Package Category List</h4>
+                <h1 className="fw-bold" style={{color: '#362465'}}>Category List</h1>
+                {/*<TableSearchBar />*/}
               </div>
               <div className="card-body">
                 <PackageCategoryTable
@@ -206,7 +247,7 @@ export const PackageCategorySetup = () => {
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header">
-                <h4 className="card-title">{packageCategoryId ? 'Update' : 'Create'} Package Category</h4>
+                <h1 className="fw-bold" style={{color: '#362465'}}>Package Category Setup</h1>
               </div>
               <div className="card-body">
                 <div className="form-validation">
@@ -223,8 +264,6 @@ export const PackageCategorySetup = () => {
                             <input
                               type="text"
                               className="form-control"
-                              id="val-category-name"
-                              name="val-category-name"
                               placeholder="Type Category name"
                               {...register('categoryName')}
                             />
@@ -239,7 +278,6 @@ export const PackageCategorySetup = () => {
                           <div className="col-lg-6">
                             <textarea
                               className="form-txtarea form-control"
-                              id="val-category-description"
                               rows="4"
                               placeholder="Message"
                               {...register('description')}
@@ -255,14 +293,13 @@ export const PackageCategorySetup = () => {
                           <div className="col-lg-6">
                             <div className="form-check form-switch">
                               <input
-                                id="val-isHajjUmrah"
                                 role="switch"
                                 className="form-check-input"
                                 type="checkbox"
                                 {...register('isApplicableForHajjUmrah')}
                               />
                               <label htmlFor="isHajjUmrah" className="form-check-label">
-                                Yes
+                                {hajjUmrahStatus === true ? `Yes` : `No`}
                               </label>
                             </div>
                             {errors && <p className="text-danger m-0">{errors.isApplicableForHajjUmrah?.message}</p>}
@@ -276,15 +313,13 @@ export const PackageCategorySetup = () => {
                           <div className="col-lg-6">
                             <div className="form-check form-switch">
                               <input
-                                id="isActive"
                                 role="switch"
                                 className="form-check-input"
                                 type="checkbox"
-                                defaultChecked={true}
                                 {...register('isActive')}
                               />
                               <label htmlFor="isActive" className="form-check-label">
-                                Active
+                                {activeStatus === true ? `Active` : `Inactive`}
                               </label>
                             </div>
                             {errors && <p className="text-danger m-0">{errors.isActive?.message}</p>}
@@ -295,7 +330,7 @@ export const PackageCategorySetup = () => {
                           <div className="col-lg-8 ms-auto d-flex gap-1">
                             {!packageCategoryId ? (
                               <button type="submit" className="btn btn-primary" disabled={addPackageCategoryLoading}>
-                                {addPackageCategoryLoading ? `Saving...` : 'Save'}
+                                {addPackageCategoryLoading ? `Saving...` : 'Save Category'}
                               </button>
                             ) : (
                               <button type="submit" className="btn btn-primary" disabled={packageCategoryUpdateLoading}>
@@ -333,23 +368,16 @@ export const PackageCategorySetup = () => {
                             Category Icon
                             <span className="text-danger">&nbsp;*</span>
                           </label>
+
                           <div className="col-lg-8">
-                            <TourImageDropzone
+                            <PackageImageDropZone
                               control={control}
-                              lenghtInfo={'(Width: 100px X Height: 100px)'}
+                              lenghtInfo={`(Width: 250px X Height: 250px)`}
                               aspectRatioInfo={'100/100'}
                               // widthInfo={"350px"}
                               registerName={'image'}
                               registerpath={(v) => setValue(`image.path`, v?.path)}
-                              acceptType={{
-                                'image/svg': ['.svg'],
-                              }}
                             />
-                            {bannerSingleData?.iconPath && (
-                              <a href={bannerSingleData?.iconPath} target="_blank" rel="noopener noreferrer">
-                                Click to view
-                              </a>
-                            )}
                           </div>
                         </div>
                       </div>

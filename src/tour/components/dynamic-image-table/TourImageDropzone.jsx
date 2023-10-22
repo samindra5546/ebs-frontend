@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef } from 'react'
+import { Fragment, useEffect,  } from 'react'
 import Dropzone from 'react-dropzone'
 import { Controller } from 'react-hook-form'
 import { sizeOfFile } from '../../../utils/helperUtils'
@@ -18,11 +18,6 @@ const TourImageDropzone = ({
 	parentIndex,
 	acceptType
 }) => {
-	const ref = useRef()
-
-	useEffect(() => {
-		console.log(ref)
-	}, [])
 
 	return (
 		<Controller
