@@ -42,13 +42,6 @@ const PaymentTableRows = ({
     }
   }, [paymentMethodTypeDetails]);
 
-  useEffect(() => {
-    setValue(
-      `couponPaymentMethods.${index}.paymentMethodCardInformationId`,
-      "",
-    );
-  }, [watch(`couponPaymentMethods.${index}.paymentMethodBankInformationId`)]);
-
   //.........getting  payment Method card information data.........//
   const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery(
     [
@@ -56,6 +49,7 @@ const PaymentTableRows = ({
     ],
     { cacheTime: 0, enabled: !!paymentMethodTypeDetails?.isBank },
   );
+
   //.........getting  card information data.........//
   const { data: { data: paymentMethodCardInfo = [] } = {} } = useQuery(
     [
@@ -68,6 +62,22 @@ const PaymentTableRows = ({
       enabled: !!watch(
         `couponPaymentMethods.${index}.paymentMethodBankInformationId`,
       ),
+      onSettled: ({ data = [] } = {}) => {
+        if (
+          !data?.find(
+            (e) =>
+              e?.id?.toString() ===
+              watch(
+                `couponPaymentMethods.${index}.paymentMethodCardInformationId`,
+              )?.toString(),
+          )
+        ) {
+          setValue(
+            `couponPaymentMethods.${index}.paymentMethodCardInformationId`,
+            "",
+          );
+        }
+      },
     },
   );
 
@@ -105,7 +115,7 @@ const PaymentTableRows = ({
         <Controller
           control={control}
           name={`couponPaymentMethods.${index}.paymentMethodBankInformationId`}
-          render={({ field, fieldState: { error } }) => (
+          render={({ field: { value, onChange }, fieldState: { error } }) => (
             <>
               <select
                 className={`form-select ${
@@ -113,7 +123,8 @@ const PaymentTableRows = ({
                 }`}
                 id="val-payment-method-card-id"
                 disabled={!paymentMethodTypeDetails?.isBank}
-                {...field}
+                value={value ?? ""}
+                onChange={onChange}
               >
                 <option value={""} hidden>
                   Select one
@@ -133,7 +144,7 @@ const PaymentTableRows = ({
         <Controller
           control={control}
           name={`couponPaymentMethods.${index}.paymentMethodCardInformationId`}
-          render={({ field, fieldState: { error } }) => (
+          render={({ field: { value, onChange }, fieldState: { error } }) => (
             <>
               <select
                 className={`form-select ${
@@ -141,7 +152,8 @@ const PaymentTableRows = ({
                 }`}
                 id="val-payment-method-card-id"
                 disabled={!paymentMethodTypeDetails?.isBank}
-                {...field}
+                value={value ?? ""}
+                onChange={onChange}
               >
                 <option value={""} hidden>
                   Select one

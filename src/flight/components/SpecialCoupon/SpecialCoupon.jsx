@@ -50,6 +50,7 @@ const SpecialCoupon = () => {
         .string()
         .trim()
         .required("Code is required")
+        .min(6, "Coupon code can not be less than 6 characters")
         .max(200, "Coupon code can not be more than 200 characters"),
       discountType: yup
         .mixed()
