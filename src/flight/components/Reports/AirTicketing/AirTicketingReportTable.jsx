@@ -7,6 +7,7 @@ import useUrlPagination from "../../../hooks/useUrlPagination";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import { Table } from "react-bootstrap";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 
 export const AirTicketingReportTable = ({
   allAirTicketingData,
@@ -65,6 +66,7 @@ export const AirTicketingReportTable = ({
           <TableLoaderSkeleton />
         ) : (
           <tbody>
+            {allAirTicketingData?.data?.length === 0 && <TableEmptyMessage />}
             {allAirTicketingData?.data?.map((data, i) => (
               <Fragment key={i}>
                 <tr>
