@@ -28,7 +28,7 @@ const GeneralPolicy = () => {
 			priceRange3: yup
 				.number()
 				.typeError('Must be a number')
-				.min(0, 'Cannot be less than 0')
+				.min(0, 'Cannot be less than 0'),
 		})
 		.required();
 
@@ -36,8 +36,8 @@ const GeneralPolicy = () => {
 		register,
 		handleSubmit,
 		setValue,
-		setFocus,
-		reset,
+		getValues,
+		setError,
 		clearErrors,
 		formState: { errors }
 	} = useForm({
@@ -46,13 +46,43 @@ const GeneralPolicy = () => {
 	})
 
 	//get all general policies
-	const { refetch, data: generalPolicy } = useTourQuery(
+	const { data: generalPolicy } = useTourQuery(
 		[`/general_policy_fetch`],
 		`/generalPolicies`,
 		{
 			enabled: generalPolicyId == null
 		}
 	)
+
+	const validatePriceRanges = () => {
+		const formData = getValues();
+		const {priceRange1, priceRange2, priceRange3} = formData;
+		let hasError = false;
+		let pr1Error = (priceRange3 - priceRange1) < 1 || (priceRange2 - priceRange1) < 1;
+		let pr2Error = (priceRange3 - priceRange2) < 1 || (priceRange2 - priceRange1) < 1;
+		let pr3Error = (priceRange3 - priceRange1) < 1 || (priceRange3 - priceRange2) < 1;
+		if (pr1Error || pr2Error || pr3Error) hasError = true;
+		if (pr1Error) {
+			setError("priceRange1", {
+				type: "manual",
+				message: "Price range 1 must be less than price range 1 and price range 2"
+			});
+		}
+		if (pr2Error) {
+			setError("priceRange2", {
+				type: "manual",
+				message: "Price range 2 must be greater than price range 1 and less than price range 3"
+			});
+		}
+		if (pr3Error) {
+			setError("priceRange3", {
+				type: "manual",
+				message: "Price range 3 must be greater than price range 1 and price range 3"
+			});
+		}
+
+		if (!hasError) clearErrors();
+	}
 
 	const setFormValues = (data) => {
 		clearErrors();
@@ -67,7 +97,6 @@ const GeneralPolicy = () => {
 		setFormValues(generalPolicy);
 	}
 
-	//update general policy
 	const { mutate: gpUpdateMutate } = useTourPut(
 		'/generalPolicies',
 		{
@@ -137,7 +166,7 @@ const GeneralPolicy = () => {
 											</tr>
 											<tr>
 												<td>2</td>
-												<td>Price Range 1</td>
+												<td>Price Range 1 For Package Filtering</td>
 												<td>
 													<div className="form-group row">
 														<div className="col-lg-6">
@@ -145,7 +174,10 @@ const GeneralPolicy = () => {
 																type="number"
 																step="1"
 																className="form-control"
-																{...register('priceRange1')}
+																{...register('priceRange1', {
+																	valueAsNumber: true,
+																	onChange: (e) => {validatePriceRanges()}
+																})}
 															/>
 															{errors && (
 																<p className="text-danger m-0">
@@ -158,7 +190,7 @@ const GeneralPolicy = () => {
 											</tr>
 											<tr>
 												<td>3</td>
-												<td>Price Range 2</td>
+												<td>Price Range 2 For Package Filtering</td>
 												<td>
 													<div className="form-group row">
 														<div className="col-lg-6">
@@ -166,7 +198,10 @@ const GeneralPolicy = () => {
 																type="number"
 																step="1"
 																className="form-control"
-																{...register('priceRange2')}
+																{...register('priceRange2', {
+																	valueAsNumber: true,
+																	onChange: (e) => {validatePriceRanges()}
+																})}
 															/>
 															{errors && (
 																<p className="text-danger m-0">
@@ -179,7 +214,7 @@ const GeneralPolicy = () => {
 											</tr>
 											<tr>
 												<td>4</td>
-												<td>Price Range 3</td>
+												<td>Price Range 3 For Package Filtering</td>
 												<td>
 													<div className="form-group row">
 														<div className="col-lg-6">
@@ -187,7 +222,10 @@ const GeneralPolicy = () => {
 																type="number"
 																step="1"
 																className="form-control"
-																{...register('priceRange3')}
+																{...register('priceRange3', {
+																	valueAsNumber: true,
+																	onChange: (e) => {validatePriceRanges()}
+																})}
 															/>
 															{errors && (
 																<p className="text-danger m-0">
