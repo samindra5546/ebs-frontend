@@ -1,14 +1,14 @@
 import React, { Fragment } from "react";
 import { ReportFilter } from "../../components/Common/Filter/ReportFilter";
 import { useGetAllFilterData } from "../../components/Common/Filter/useFilterData";
-import FlownTicketPnrTable from "../../components/Reports/FlownTicketPnr/FlownTicketPnrTable";
+import FlownTicketReportTable from "../../components/Reports/FlownTicketReport/FlownTicketReportTable";
 import PageTitle from "../../components/SharedLayouts/PageTitle";
 import useUrlPagination from "../../hooks/useUrlPagination";
 
-const FlownTicketPnr = () => {
+const FlownTicketReport = () => {
   const { page, size, fromDate, toDate } = useUrlPagination();
 
-  const title = "Flown Ticket PNR";
+  const title = "Flown Ticket Report";
   const topicName = "FlownTicketReport";
 
   const { isLoading, mainData } = useGetAllFilterData(
@@ -22,7 +22,7 @@ const FlownTicketPnr = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Flown Ticket PNR" motherMenu="Reports" />
+      <PageTitle activeMenu="Flown Ticket Report" motherMenu="Reports" />
 
       <div className="row">
         <div className="col-lg-12">
@@ -31,11 +31,11 @@ const FlownTicketPnr = () => {
           </div>
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title col-lg-8">Flown Ticket PNR Report</h4>
+              <h4 className="card-title col-lg-8">Flown Ticket Report</h4>
               {/* <TableSearchBar /> */}
             </div>
             <div className="card-body">
-              <FlownTicketPnrTable
+              <FlownTicketReportTable
                 allFlownTicketPnrData={mainData}
                 allFlownTicketPnrLoading={isLoading}
               />
@@ -47,4 +47,4 @@ const FlownTicketPnr = () => {
   );
 };
 
-export default FlownTicketPnr;
+export default FlownTicketReport;

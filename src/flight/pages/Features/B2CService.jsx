@@ -73,10 +73,7 @@ const B2CService = () => {
     },
   );
   //getting Single Data
-  const {
-    data: { data: b2cServiceSingleData = {} } = {},
-    refetch: singleDataRefetch,
-  } = useQuery(
+  const { refetch: singleDataRefetch } = useQuery(
     [`/api/B2CService/Get/${b2cServiceId}`],
 
     {
@@ -103,7 +100,7 @@ const B2CService = () => {
         .trim()
         .required("B2C service name is required")
         .max(200, "B2C service name should be less than 200 characters"),
-      code: yup
+      serviceCode: yup
         .mixed()
         .oneOf(b2cServiceCodeData ?? [], "Choose a service")
         .required(),
@@ -219,7 +216,7 @@ const B2CService = () => {
     clearErrors();
     setValue("id", data.id);
     setValue("name", data.name);
-    setValue("code", `${data.code}`);
+    setValue("serviceCode", `${data.serviceCode}`);
     setValue("platformType", `${data.platformType}`);
     setValue("isFeatured", data.isFeatured);
     setValue("backgroundImage", `${data.backgroundUrl}`);
@@ -282,7 +279,7 @@ const B2CService = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-from-code"
+                          htmlFor="val-from-serviceCode"
                         >
                           Service
                           <span className="text-danger">&nbsp;*</span>
@@ -290,10 +287,10 @@ const B2CService = () => {
                         <div className="col-lg-6">
                           <select
                             className="form-select"
-                            id="val-from-code"
-                            name="val-from-code"
+                            id="val-from-serviceCode"
+                            name="val-from-serviceCode"
                             // disabled={!!singleCurrencyCon?.id}
-                            {...register("code")}
+                            {...register("serviceCode")}
                           >
                             <option hidden>Please select service</option>
                             {b2cServiceCode?.map(({ name, id }) => (
@@ -304,7 +301,7 @@ const B2CService = () => {
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.code?.message}
+                              {errors.serviceCode?.message}
                             </p>
                           )}
                         </div>
@@ -483,3 +480,4 @@ const B2CService = () => {
 };
 
 export default B2CService;
+

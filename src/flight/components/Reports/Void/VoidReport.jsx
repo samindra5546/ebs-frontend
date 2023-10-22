@@ -43,8 +43,8 @@ const VoidReport = () => {
             </div>
             <div className="card-body">
               <VoidReportTable
-                allFilterData={mainData}
-                filterDataLoading={isLoading}
+                allVoidData={mainData}
+                allVoidDataLoading={isLoading}
               />
             </div>
           </div>
