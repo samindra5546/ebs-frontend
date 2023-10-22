@@ -36,6 +36,8 @@ function SubsidiaryGL() {
   const [size, setSize] = useState(10);
   const [editData, setEditData] = useState();
   const [showModal, setShowModal] = useState(false);
+
+  console.log("EDIT DATA : ===> ", editData); 
   // Get All Parent GL data
   const {
     data,
@@ -193,7 +195,7 @@ function SubsidiaryGL() {
           </div>
         </div>
       </div>
-      <CommonModal show={showModal} onClose={handleCloseModal} size={"lg"}>
+      <CommonModal show={showModal} onClose={handleCloseModal} size={"xl"}>
         <UpdateByModalSubGl
           refetch={refetch}
           editData={editData}
