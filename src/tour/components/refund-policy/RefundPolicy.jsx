@@ -1,6 +1,5 @@
-import React, { Fragment, useRef, useState } from 'react'
+import React, { Fragment, useEffect, useRef, useState } from 'react'
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
-import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar'
 import * as yup from 'yup'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
@@ -19,9 +18,23 @@ export const RefundPolicy = () => {
 	const [refundPolicyId, setRefundPolicyId] = useState(null)
 	const inputFormRef = useRef(null)
 	const [showTable, setShowTable] = useState(true)
+	const [statusLabel, setStatusLabel] = useState('Active')
+
+	useEffect(() => {
+		if (Object.keys(refundPolicy).length > 0) {
+			if (refundPolicy.status) {
+				setStatusLabel('Active')
+			} else {
+				setStatusLabel('Inactive')
+			}
+		} else {
+			setStatusLabel('Active')
+		}
+	}, [refundPolicy])
 	const initialFormData = {
 		name: '',
 		description: '',
+		status: true,
 		policyMethods: [
 			{
 				policyDetailsId: 0,
@@ -121,27 +134,29 @@ export const RefundPolicy = () => {
 		setValue('policyMethods', data?.policyMethods)
 	}
 	// refund policy create mutation
-	const { mutate: refundPolicyCreate, isLoading: refundPolicyCreateLoading } =
-		useTourPost('/refundPolicies', {
+	const { mutate: refundPolicyCreate, isLoading: createLoading } = useTourPost(
+		'/refundPolicies',
+		{
 			onSuccess: ({ data }) => {
-				setRefundPolicyId(data?.data)
-				setFormValues(refundPolicy)
 				refetch()
 				clearErrors()
+				setFormValues(data?.data)
+				setRefundPolicyId(data?.data?.id)
 			}
-		})
+		}
+	)
 
 	// refund policy update mutation
-	const {
-		mutate: refundPolicyUpdateMutate,
-		isLoading: refundPolicyUpdateLoading
-	} = useTourPut('/refundPolicies', {
-		onSuccess: () => {
-			setFormValues(refundPolicy)
-			refetch()
-			clearErrors()
-		}
-	})
+	const { mutate: refundPolicyUpdateMutate, isLoading: updateLoading } =
+		useTourPut('/refundPolicies', {
+			onSuccess: ({ data }) => {
+				refetch()
+				clearErrors()
+				setFormValues(data?.data)
+				setRefundPolicyId(data?.data?.id)
+				setRefundPolicy(data?.data)
+			}
+		})
 
 	// refund policy submit form
 	const {
@@ -161,14 +176,11 @@ export const RefundPolicy = () => {
 
 	const onSubmit = (data) => {
 		clearErrors()
-		if (!data?.id) {
+		if (!refundPolicyId) {
 			if (data.policyMethods.length > 0) {
-				setRefundPolicy(data)
 				refundPolicyCreate(data)
 			}
 		} else {
-			setRefundPolicy(data)
-			setRefundPolicyId(data?.id)
 			refundPolicyUpdateMutate(data)
 		}
 	}
@@ -179,10 +191,9 @@ export const RefundPolicy = () => {
 
 	// refund policy update handler
 	const refundPolicyUpdateHandler = (data) => {
-		setRefundPolicyId(data?.id)
-		setRefundPolicy(data)
 		setFormValues(data)
-
+		setRefundPolicyId(data.id)
+		setRefundPolicy(data)
 		window.scrollTo({
 			behavior: 'smooth',
 			top: inputFormRef.current?.offsetTop
@@ -209,6 +220,7 @@ export const RefundPolicy = () => {
 					onClick={() => {
 						clearErrors()
 						setShowTable(!showTable)
+						setStatusLabel('Active')
 						setFormValues(initialFormData)
 						setRefundPolicy({})
 						setRefundPolicyId(null)
@@ -226,7 +238,6 @@ export const RefundPolicy = () => {
 									style={{ color: '#362465' }}>
 									Refund Policy List
 								</h1>
-								<TableSearchBar />
 							</div>
 							<div className="card-body">
 								<RefundPolicyTable
@@ -317,7 +328,7 @@ export const RefundPolicy = () => {
 														<div className="form-check form-switch">
 															<input
 																defaultChecked={
-																	Object.keys(refundPolicy).length === 0 ||
+																	!refundPolicyId ||
 																	(refundPolicy && refundPolicy.status)
 																}
 																id="status"
@@ -329,7 +340,7 @@ export const RefundPolicy = () => {
 															<label
 																htmlFor="status"
 																className="form-check-label">
-																Active
+																{statusLabel}
 															</label>
 														</div>
 														{errors && (
@@ -348,19 +359,15 @@ export const RefundPolicy = () => {
 															<button
 																type="submit"
 																className="btn btn-primary"
-																disabled={refundPolicyCreateLoading}>
-																{refundPolicyCreateLoading
-																	? `Saving...`
-																	: 'Save'}
+																disabled={createLoading}>
+																{createLoading ? `Saving` : `Save`}
 															</button>
 														) : (
 															<button
 																type="submit"
 																className="btn btn-primary"
-																disabled={refundPolicyUpdateLoading}>
-																{refundPolicyUpdateLoading
-																	? 'Updating'
-																	: 'Update'}
+																disabled={updateLoading}>
+																{updateLoading ? 'Updating' : 'Update'}
 															</button>
 														)}
 														{refundPolicyId && (

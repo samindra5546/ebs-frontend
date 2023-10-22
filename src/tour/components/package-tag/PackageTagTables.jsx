@@ -33,7 +33,9 @@ const PackageTagTables = ({
         reset();
         setPackageTagIdFromParent('');
       },
-      // onError: handleOnErrorValidationMessage,
+      onError : (response) => {
+        Swal.fire('Error', response.response.data.message, 'error')
+      }
     },
   );
   const packageTagDeleteHandler = (id) => {
