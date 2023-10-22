@@ -11,9 +11,8 @@ import { API } from "../../../api/endpoints";
 import useGET from "../../../hooks/use-get.hook";
 import usePost from "../../../hooks/use-post.hook";
 import accountingAxiosInstance from "../../../utils/accountingAxiosInstance";
-import { allowOnlyNumber } from "../../../utils/commonFunc";
 import formatDate from "../../../utils/formatDate";
-import numberToWordsBD from "../../../utils/numberToWordsBD";
+import toWords from "../../../utils/numberToWordsBD";
 import VoucherEnterSchema from "../../centralconfiguration/validation/VocherEnterSchema";
 import CommonInputFields, { Label } from "../../common/CommonInputFields";
 import SearchModal from "../../common/SearchModal";
@@ -66,10 +65,12 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
             (item) => ({
               ...item,
               drAmount:
-                parseInt(item?.drCrAmount) > 0 ? parseInt(item?.drCrAmount) : 0,
+                parseFloat(item?.drCrAmount) > 0
+                  ? parseFloat(item?.drCrAmount)
+                  : 0,
               crAmount:
-                parseInt(item?.drCrAmount) < 0
-                  ? parseInt(Math.abs(item?.drCrAmount))
+                parseFloat(item?.drCrAmount) < 0
+                  ? parseFloat(Math.abs(item?.drCrAmount))
                   : 0,
             }),
           ),
@@ -99,12 +100,12 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
 
   const _handleSubmit = (data) => {
     const total = totalDrCrAmount();
-    if (
-      total?.totalDrAmount !== total?.totalCrAmount ||
-      total?.totalDrAmount <= 0 ||
-      total?.totalCrAmount <= 0
-    ) {
-      toast.error("Error! Total amount must be same and more than zero.");
+    if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
+      toast.error("Error! Total amount must be more than zero.");
+      return;
+    }
+    if (Math.abs(total?.totalDrAmount - total?.totalCrAmount) <= 1e-10) {
+      toast.error("Error! Total amount must be same.");
       return;
     }
     const transformtransactionDetails = data?.transactionDetailsGlobals?.map(
@@ -113,9 +114,9 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
         accountNo: item?.accountNo,
         chartofAccountId: item?.chartofAccountId,
         drCrAmount:
-          parseInt(item?.drAmount) > 0
-            ? parseInt(item?.drAmount)
-            : parseInt(item?.crAmount) > 0
+          parseFloat(item?.drAmount) > 0
+            ? parseFloat(item?.drAmount)
+            : parseFloat(item?.crAmount) > 0
             ? -item?.crAmount
             : null,
         accountParticular: item?.accountParticular,
@@ -144,11 +145,10 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
     if (totalDrAmount || totalCrAmount)
       setValue(
         "amountInWords",
-        numberToWordsBD(
+        toWords.convert(
           totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount,
         ),
       );
-
     return {
       totalDrAmount,
       totalCrAmount,
@@ -182,9 +182,13 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
             accountNo: item?.accountNo,
             chartofAccountId: 0,
             drAmount:
-              parseInt(item?.drCrAmount) > 0 ? parseInt(item?.drCrAmount) : 0,
+              parseFloat(item?.drCrAmount) > 0
+                ? parseFloat(item?.drCrAmount)
+                : 0,
             crAmount:
-              parseInt(item?.drCrAmount) < 0 ? parseInt(item?.drCrAmount) : 0,
+              parseFloat(item?.drCrAmount) < 0
+                ? parseFloat(item?.drCrAmount)
+                : 0,
             accountParticular: item?.accParticular,
           }));
         setValue(
