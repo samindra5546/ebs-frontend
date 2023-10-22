@@ -13,12 +13,15 @@ const PackageList = () => {
 	const [packageCategoryId, setPackageCategoryId] = useState('')
 
 	// Delete mutation
-	const { data, isLoading, isError } = useTourQuery(['general'], `/tourPackages?PageNumber=1&PageSize=10`, {
-		onSuccess: (response) => {
-			Swal.fire('Success!', `${response?.data}`, 'success')
+	const { data, isLoading, isError } = useTourQuery(
+		['general'],
+		`/tourPackages?PageNumber=1&PageSize=10`,
+		{
+			onSuccess: (response) => {
+				Swal.fire('Success!', `${response?.data}`, 'success')
+			}
 		}
-	})
-	console.log('🚀 ~ file: PackageList.jsx:17 ~ PackageList ~ { data, isLoading, isError }:', { data, isLoading, isError })
+	)
 
 	const packageCategoryDeleteHandler = (id) => {
 		return
@@ -39,7 +42,10 @@ const PackageList = () => {
 				<Table responsive className="primary-table-bordered table-bordered">
 					<thead className="thead-primary">
 						<tr>
-							<th scope="col" className="text-center sticky-col-left" style={{ width: '4%' }}>
+							<th
+								scope="col"
+								className="text-center sticky-col-left"
+								style={{ width: '4%' }}>
 								SL No
 							</th>
 							{/*<th scope="col" style={{ width: "10%" }}>*/}
@@ -62,7 +68,10 @@ const PackageList = () => {
 							<th scope="col" style={{ width: '10%' }}>
 								Status
 							</th>
-							<th scope="col" className="text-center sticky-col-right" style={{ width: '5%' }}>
+							<th
+								scope="col"
+								className="text-center sticky-col-right"
+								style={{ width: '5%' }}>
 								Action
 							</th>
 						</tr>
@@ -112,7 +121,9 @@ const PackageList = () => {
 										</td> */}
 										<td>
 											<div className="d-flex gap-1 justify-content-center">
-												<button onClick={() => console.log('edit')} className="btn btn-primary shadow btn-xs sharp me-1">
+												<button
+													onClick={() => console.log('edit')}
+													className="btn btn-primary shadow btn-xs sharp me-1">
 													<i className="fas fa-pencil-alt"></i>
 												</button>
 												{/* {packageCategoryDeleteLoading && packageCategoryId === id ? (

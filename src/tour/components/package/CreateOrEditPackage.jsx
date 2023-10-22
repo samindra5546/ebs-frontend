@@ -38,7 +38,6 @@ const CreateOrEditPackage = ({ handleMode }) => {
 	}
 
 	const [formData, setFormData] = useState(DEFAULT_FORM_DATA)
-	console.log('🚀 ~ file: Package.jsx:41 ~ Package ~ formData:', formData)
 
 	const handleFormSubmission = () => {
 		setFormData(DEFAULT_FORM_DATA)

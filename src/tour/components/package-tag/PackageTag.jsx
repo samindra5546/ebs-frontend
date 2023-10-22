@@ -74,14 +74,21 @@ export const PackageTag = () => {
     setValue,
     clearErrors,
     reset,
+    watch,
     formState: { errors },
   } = useForm({
     mode: 'all',
     resolver: yupResolver(packageTagSchema),
     defaultValues:{
-      isActive: true
+      isActive: true,
+      isNextTripTag: false,
+      isApplicableForHajjUmrah: false
     }
   });
+
+  const activeStatus = watch("isActive")
+  const nextTripStatus = watch("isNextTripTag")
+  const hajjUmrahStatus = watch("isApplicableForHajjUmrah")
 
   const onSubmit = (data) => {
     if (packageTagId) {
@@ -247,7 +254,7 @@ export const PackageTag = () => {
                                 {...register('isNextTripTag')}
                               />
                               <label htmlFor="val-isNextTripTag" className="form-check-label">
-                                Yes
+                                  {nextTripStatus === true ? `Yes` : `No`}
                               </label>
                             </div>
                             {errors && <p className="text-danger m-0">{errors.isNextTripTag?.message}</p>}
@@ -267,7 +274,7 @@ export const PackageTag = () => {
                                 {...register('isApplicableForHajjUmrah')}
                               />
                               <label htmlFor="val-hajjUmrah" className="form-check-label">
-                                Yes
+                                  {hajjUmrahStatus === true ? `Yes` : `No`}
                               </label>
                             </div>
                             {errors && <p className="text-danger m-0">{errors.isApplicableForHajjUmrah?.message}</p>}
@@ -284,11 +291,10 @@ export const PackageTag = () => {
                                 className="form-check-input"
                                 role="switch"
                                 type="checkbox"
-                                defaultValue={true}
                                 {...register('isActive')}
                               />
                               <label htmlFor="val-isActive" className="form-check-label">
-                                Active
+                                  {activeStatus === true ? `Active` : `Inactive`}
                               </label>
                             </div>
                             {errors && <p className="text-danger m-0">{errors.isActive?.message}</p>}
