@@ -314,13 +314,13 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                           <th className="col-md-4 col-xxl-5">Account Name</th>
                           <th
                             className="col-md-1"
-                            style={{ minWidth: "140px" }}
+                            style={{ minWidth: "150px" }}
                           >
                             Dr. Amount
                           </th>
                           <th
                             className="col-md-1"
-                            style={{ minWidth: "140px" }}
+                            style={{ minWidth: "150px" }}
                           >
                             Cr. Amount
                           </th>
