@@ -1,7 +1,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useQuery } from "@tanstack/react-query";
 import { toFormData } from "multipart-object";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Modal, Nav, Tab } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
@@ -38,18 +38,18 @@ const SendETicketEmail = ({
     data: { data: emailConfigs = {} } = {},
     error: emailError = {},
     isLoading: emailConfigsLoading,
-  } = useQuery([`/api/AllTicket/GetEmailReceiverInfoForTicket/${bookingId}`]);
-
-  useEffect(() => {
-    if (emailConfigs?.subject) {
-      reset({
-        to: emailConfigs?.to?.map((mail) => ({ value: mail, label: mail })),
-        cc: emailConfigs?.cc?.map((mail) => ({ value: mail, label: mail })),
-        subject: emailConfigs?.subject,
-        body: emailConfigs?.htmlBody,
-      });
-    }
-  }, [emailConfigs?.subject]);
+  } = useQuery([`/api/AllTicket/GetEmailReceiverInfoForTicket/${bookingId}`], {
+    onSuccess: ({ data: emailConfigs = {} }) => {
+      if (emailConfigs?.subject) {
+        reset({
+          to: emailConfigs?.to?.map((mail) => ({ value: mail, label: mail })),
+          cc: emailConfigs?.cc?.map((mail) => ({ value: mail, label: mail })),
+          subject: emailConfigs?.subject,
+          body: emailConfigs?.htmlBody,
+        });
+      }
+    },
+  });
 
   const handleEmailSend = async (data) => {
     setIsMailSending(true);

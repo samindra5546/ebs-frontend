@@ -23,7 +23,7 @@ const InvoiceRegistryActions = ({ bookingId }) => {
     data: { data: emailConfigs = {} } = {},
     error: emailError = {},
     refetch: refetchEmailReciverInfo,
-  } = useQuery([`/api/AllTicket/GetEmailReceiverInforForETicket/${bookingId}`]);
+  } = useQuery([`/api/AllTicket/GetEmailReceiverInfoForTicket/${bookingId}`]);
 
   const {
     data: { data: ticketData = {} } = {},

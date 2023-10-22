@@ -1,19 +1,35 @@
+import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation } from "@tanstack/react-query";
-import React, { useState } from "react";
+import React from "react";
+import { Controller, useForm } from "react-hook-form";
+import * as yup from "yup";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
-import { notifyError } from "../../SharedLayouts/Toaster";
+
+const customInvoiceSchema = yup
+  .object({
+    otherCharge: yup
+      .number()
+      .transform((p, o) => (o === "" ? 0 : p))
+      .min(0)
+      .max(999999999999999),
+    remarks: yup.string(),
+  })
+  .required();
 
 const CustomInvoice = ({
   bookingId,
   setModalShow,
   refetchAllInvoices = console.log,
 }) => {
-  const [othersChargeState, setOthersChargeState] = useState();
-  const [remarks, setRemarks] = useState("");
-
-  // ensure int is provided | fix nan issue
-  const othersCharge = isNaN(othersChargeState) ? 0 : othersChargeState;
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    mode: "all",
+    resolver: yupResolver(customInvoiceSchema),
+  });
 
   // refundinvoice create mutation
   const { mutate: customInvoiceAddMutate, isLoading: refundLoading } =
@@ -30,23 +46,17 @@ const CustomInvoice = ({
       },
     );
 
-  const onSubmit = () => {
-    if (othersCharge < 0) {
-      return notifyError("Charge amount can't be negative");
-    }
+  const handleFormSubmit = (data) => {
+    data["bookingId"] = parseInt(bookingId);
 
-    if (isNaN(othersChargeState)) {
-      return notifyError("Charge amounts must be numerical values");
-    }
-
-    customInvoiceAddMutate({
-      bookingId: parseInt(bookingId),
-      otherCharge: othersCharge,
-      remarks: remarks,
-    });
+    customInvoiceAddMutate(data);
   };
+
   return (
-    <div className="table-responsive my-5">
+    <form
+      className="table-responsive my-5"
+      onSubmit={handleSubmit(handleFormSubmit)}
+    >
       <table className="table table-information table-borderless">
         <tbody className="title">
           <tr className="text-center">
@@ -63,39 +73,60 @@ const CustomInvoice = ({
             <td>Others Charge</td>
             <td></td>
             <td>
-              <input
-                className="form-control rounded-0 table-input"
-                onChange={(e) => setRemarks(e.target.value)}
-                type="text"
-                placeholder="Provide charge information"
+              <Controller
+                control={control}
+                name="remarks"
+                defaultValue={""}
+                render={({ field }) => {
+                  return (
+                    <input
+                      className="form-control rounded-0 table-input"
+                      type="text"
+                      placeholder="Provide charge information"
+                      {...field}
+                    />
+                  );
+                }}
               />
             </td>
             <td></td>
             <td></td>
             <td>
-              <input
-                className="form-control text-center table-input"
-                type="number"
-                min={0}
-                value={othersChargeState}
-                onChange={(e) =>
-                  setOthersChargeState(
-                    isNaN(parseInt(e.target.value))
-                      ? 0
-                      : parseInt(e.target.value),
-                  )
-                }
+              <Controller
+                control={control}
+                name="otherCharge"
+                defaultValue={0}
+                render={({ field, fieldState: { error } }) => {
+                  return (
+                    <input
+                      className={`form-control text-center table-input ${
+                        error ? "border-danger" : ""
+                      }`}
+                      type="number"
+                      min={0}
+                      {...field}
+                    />
+                  );
+                }}
               />
             </td>
           </tr>
         </tbody>
       </table>
-      <div className="text-end me-3">
-        <button className="btn btn-primary" onClick={() => onSubmit()}>
+      <div className="d-flex justify-content-between me-4">
+        <div className="fs-13">
+          {!!errors &&
+            Object.keys(errors).map((key) => (
+              <span key={key} className="d-block text-danger text-capitalize">
+                * {errors[key].message}
+              </span>
+            ))}
+        </div>
+        <button className="btn btn-primary" type="submit">
           {refundLoading ? "Saving..." : "Save"}
         </button>
       </div>
-    </div>
+    </form>
   );
 };
 
