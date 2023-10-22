@@ -6,7 +6,7 @@ import PackageListTable from './PackageListTable'
 import { Link } from 'react-router-dom'
 import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar'
 
-export const ListPackage = ({ handleMode }) => {
+export const ListPackage = ({ handleMode, handleUpdate }) => {
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
 		useUrlPagination()
 
@@ -57,6 +57,7 @@ export const ListPackage = ({ handleMode }) => {
 								size={size}
 								setSize={setSize}
 								refetch={refetch}
+								handleUpdate={handleUpdate}
 							/>
 						</div>
 					</div>
