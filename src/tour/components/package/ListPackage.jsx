@@ -6,7 +6,7 @@ import PackageListTable from './PackageListTable'
 import { Link } from 'react-router-dom'
 import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar'
 
-export const ListPackage = () => {
+export const ListPackage = ({ handleMode }) => {
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
 		useUrlPagination()
 
@@ -28,14 +28,16 @@ export const ListPackage = () => {
 		<div>
 			<PageTitle
 				activeMenu={`Package List`}
-				motherMenu="Configuration"
+				motherMenu="Package"
 				pageContent={`Package List`}
 			/>
 
 			<div className="d-flex justify-content-end mb-4">
-				<Link to={'/package'}>
-					<button className="btn btn-secondary">Add New Package</button>
-				</Link>
+				<button
+					className="btn btn-secondary"
+					onClick={() => handleMode('create')}>
+					Create
+				</button>
 			</div>
 
 			<div className="d-flex justify-content-end"></div>
@@ -44,7 +46,7 @@ export const ListPackage = () => {
 					<div className="card">
 						<div className="card-header d-flex justify-content-between gap-2">
 							<h4 className="card-title">Package List</h4>
-							<TableSearchBar />
+							{/* <TableSearchBar /> */}
 						</div>
 						<div className="card-body" style={{ paddingTop: '10px' }}>
 							<PackageListTable

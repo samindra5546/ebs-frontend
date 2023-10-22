@@ -99,10 +99,7 @@ export const packageStepOneSchema = yup
 						.test(
 							'is-valid-size',
 							`Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
-							(value) => {
-								console.log('is-valid-size: ', value)
-								return value && value.size <= MAX_IMAGE_SIZE
-							}
+							(value) => value && value.size <= MAX_IMAGE_SIZE
 						),
 					isActive: yup.boolean().optional(),
 					position: yup.string().optional()
@@ -115,10 +112,7 @@ export const packageStepOneSchema = yup
 			.test(
 				'is-valid-size',
 				`Max allowed size is ${MAX_PDF_SIZE / 1024 / 1024} MB`,
-				(value) => {
-					console.log('is-valid-size: ', value)
-					return value && value.size <= MAX_PDF_SIZE
-				}
+				(value) => value && value.size <= MAX_PDF_SIZE
 			)
 	})
 	.required()
@@ -127,7 +121,6 @@ const validFileExtensions = {
 	image: ['jpg', 'gif', 'png', 'jpeg', 'svg', 'webp']
 }
 function isValidFileType(fileName, fileType) {
-	console.log('file type checking')
 	return (
 		fileName &&
 		validFileExtensions[fileType].indexOf(fileName.split('.').pop()) > -1

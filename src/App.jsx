@@ -25,7 +25,6 @@ import ChangeDefaultPassword from './admin/Pages/Auth/ChangeDefaultPassword';
 import Overview from './admin/Pages/Overview/Overview';
 import FlownTicketPnr from './admin/Pages/Reports/FlownTicketPnr';
 import RefundReport from './admin/Pages/Reports/RefundReport';
-import PackageList from './tour/pages/package/PackageList';
 import BookedPackage from './tour/pages/BookedPackage';
 import TourDashboard from './tour/pages/TourDashboard';
 
@@ -121,7 +120,7 @@ const RouteWiseReport = lazy(() => import('./admin/Components/Reports/RouteWise/
 
 //TOUR PAGES
 
-const Package = lazy(() => import('./tour/pages/package/Package'));
+const Package = lazy(() => import('./tour/pages/Package'));
 const ChildPolicy = lazy(() => import('./tour/pages/ChildPolicy'));
 const GeneralPolicy = lazy(() => import('../src/tour/components/general-policy/GeneralPolicy'));
 const PackageCategory = lazy(() => import('./tour/pages/PackageCategory'));
@@ -491,10 +490,6 @@ const MainApp = () => {
             {
               path: 'inquiry-setup',
               element: <InquiryResponse />,
-            },
-            {
-              path: 'package-list',
-              element: <PackageList />,
             },
 
             // not found page

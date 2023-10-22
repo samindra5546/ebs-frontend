@@ -14,6 +14,7 @@ export const ChildPolicySetup = () => {
   const [allChildPolicyType, setAllChildPolicyType] = useState([]);
   const [singleChildPolicy, setSingleChildPolicy] = useState({});
   const [showListTable, setShowListTable] = useState(true);
+  const [isStatusActive, setIsStatusActive] = useState(true);
 
   const {
     data: allChildPolicy,
@@ -77,7 +78,7 @@ export const ChildPolicySetup = () => {
     onSuccess: (response) => {
       refetch();
       setFormValues(response?.data);
-      setChildPolicyId('');
+      setChildPolicyId(response?.data?.id);
       setSingleChildPolicy(null);
     },
   });
@@ -118,12 +119,13 @@ export const ChildPolicySetup = () => {
 
   const setFormValues = (data) => {
     clearErrors();
-    setValue('policyTitle', data.policyTitle);
-    setValue('policyDescription', data.policyDescription);
-    setValue('policyTypeField', data.policyTypeField);
-    setValue('maxAge', data.maxAge);
-    setValue('feePercentage', data.feePercentage);
-    setValue('isActive', data.isActive);
+    setValue('policyTitle', data?.policyTitle);
+    setValue('policyDescription', data?.policyDescription);
+    setValue('policyTypeField', data?.policyTypeField);
+    setValue('maxAge', data?.maxAge);
+    setValue('feePercentage', data?.feePercentage);
+    setValue('isActive', data?.isActive);
+    setIsStatusActive(data?.isActive);
     setFocus('policyTitle');
   };
 
@@ -146,7 +148,7 @@ export const ChildPolicySetup = () => {
             setShowListTable(!showListTable);
           }}
         >
-          {showListTable ? 'Add New Child Policy' : 'Back to List'}
+          {showListTable ? 'Create' : 'Back to List'}
         </button>
       </div>
 
@@ -175,14 +177,14 @@ export const ChildPolicySetup = () => {
             </div>
           </div>
         ) : (
-          <div className="col-lg-12">
-            <div className="card">
-              <div className="card-header">
-                <h1 className="card-title fw-bold fs-24" style={{color: '#362465'}}>Child Policy Setup</h1>
-              </div>
-              <div className="card-body">
-                <div className="form-validation">
-                  <form className="form-valide" action="#" method="post" onSubmit={handleSubmit(onSubmit)}>
+          <form className="form-valide" action="#" method="post" onSubmit={handleSubmit(onSubmit)}>
+            <div className="col-lg-12">
+              <div className="card">
+                <div className="card-header">
+                  <h1 className="card-title fw-bold fs-24" style={{color: '#362465'}}>Child Policy Setup</h1>
+                </div>
+                <div className="card-body">
+                  <div className="form-validation">
                     <div className="row">
                       <div className="col-xl-10">
                         <div className="form-group mb-3 row">
@@ -278,61 +280,65 @@ export const ChildPolicySetup = () => {
                           <div className="col-lg-6">
                             <div className="form-check form-switch">
                               <input
-                                defaultChecked={childPolicyId ? false : true}
+                                defaultChecked={isStatusActive}
                                 className="form-check-input"
                                 role="switch"
                                 type="checkbox"
+                                onClick={() => {
+                                  setIsStatusActive(!isStatusActive);
+                                }}
                                 {...register('isActive')}
                               />
                               <label htmlFor="isActive" className="form-check-label">
-                                Active
+                                {isStatusActive ? 'Active' : 'Inactive'}
                               </label>
                             </div>
-                            {errors && <p className="text-danger m-0">{errors.isActive?.message}</p>}
-                          </div>
-                        </div>
-
-                        <div className="form-group mb-3 row gap-2">
-                          <div className="col-lg-8 ms-auto d-flex gap-1">
-                            {!childPolicyId ? (
-                              <button type="submit" className="btn btn-primary" disabled={cpLoading}>
-                                {cpLoading ? `Saving...` : 'Save'}
-                              </button>
-                            ) : (
-                              <button type="submit" className="btn btn-primary" disabled={cpUpdateLoading}>
-                                {cpUpdateLoading ? 'Updating...' : 'Update'}
-                              </button>
-                            )}
-                            {childPolicyId && (
-                              <button
-                                type="button"
-                                className="btn btn-info"
-                                onClick={() => {
-                                  setFormValues(singleChildPolicy);
-                                }}
-                              >
-                                Reset
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => {
-                                reset();
-                                setChildPolicyId('');
-                              }}
-                              className="btn btn-danger"
-                            >
-                              {childPolicyId ? 'Cancel' : 'Reset'}
-                            </button>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </form>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+            <div className="col-lg-12">
+              <div className="form-group mb-3 row gap-2">
+                <div className="col-lg-12 text-end">
+                  {!childPolicyId ? (
+                    <button type="submit" className="btn btn-primary me-3" disabled={cpLoading}>
+                      {cpLoading ? `Saving...` : 'Save Policy'}
+                    </button>
+                  ) : (
+                    <button type="submit" className="btn btn-primary me-3" disabled={cpUpdateLoading}>
+                      {cpUpdateLoading ? 'Updating...' : 'Update'}
+                    </button>
+                  )}
+                  {childPolicyId && (
+                    <button
+                      type="button"
+                      className="btn btn-info me-3"
+                      onClick={() => {
+                        setFormValues(singleChildPolicy);
+                      }}
+                    >
+                      Reset
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      reset();
+                      setChildPolicyId('');
+                      setIsStatusActive(true);
+                    }}
+                    className="btn btn-danger"
+                  >
+                    {childPolicyId ? 'Cancel' : 'Reset'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
         )}
       </div>
     </Fragment>
