@@ -12,6 +12,7 @@ import InvoiceRegistry from './admin/Components/BookingAndTicket/AllTickets/AllT
 import SplitTicket from './admin/Components/BookingAndTicket/AllTickets/SplitTicket/SplitTicket';
 import CancelledBookings from './admin/Components/BookingAndTicket/CancelledBookings/CancelledBookings';
 import ChargeManagement from './admin/Components/ChargeManagement/ChargeManagement';
+import BookingDetailsCopy from './admin/Components/Common/ReportTemplates/BookingDetails/BookingDetailsInvoice';
 import EmailTemplate from './admin/Components/Configuration/EmailTemplate/EmailTemplate';
 import SMSTemplate from './admin/Components/Configuration/SMSTemplate/SMSTemplate';
 import ExpiredBookings from './admin/Components/PotentialLeads/ExpiredBookings/ExpiredBookings';
@@ -25,8 +26,8 @@ import ChangeDefaultPassword from './admin/Pages/Auth/ChangeDefaultPassword';
 import Overview from './admin/Pages/Overview/Overview';
 import FlownTicketPnr from './admin/Pages/Reports/FlownTicketPnr';
 import RefundReport from './admin/Pages/Reports/RefundReport';
-import PackageList from './tour/pages/package/PackageList';
 import BookedPackage from './tour/pages/BookedPackage';
+import PackageList from './tour/pages/package/PackageList';
 import TourDashboard from './tour/pages/TourDashboard';
 
 const PendingManualRefund = lazy(() =>
@@ -150,6 +151,11 @@ const MainApp = () => {
               element: <Login />,
             },
           ],
+        },
+        {
+          path: 'test',
+          element: <BookingDetailsCopy />,
+
         },
 
         //change default password

@@ -3,7 +3,7 @@ import React, { useRef, useState } from 'react';
 import { Modal } from "react-bootstrap";
 import { useReactToPrint } from "react-to-print";
 import { exportPdfAndSaveAsync } from "../../../../../../utils/exportPdfUtils";
-import BookingDetailsCopy from "../../../../Common/ReportTemplates/BookingDetails/BookingDetailsCopy";
+import BookingDetailsCopy from "../../../../Common/ReportTemplates/BookingDetails/BookingDetailsInvoice";
 import CustomLoading from "../../../../SharedLayouts/CustomLoading";
 
 const DownloadBookingDetails = ({

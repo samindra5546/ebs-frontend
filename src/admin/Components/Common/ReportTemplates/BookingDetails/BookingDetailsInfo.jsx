@@ -1,0 +1,35 @@
+import React from 'react'
+
+const BookingDetailsInfo = () => {
+    return (
+        <div className='row booking-info justify-content-between my-4'>
+            <div className='col-7'>
+                <div className='info-container'>
+                    <div className='row gap-2 booking-info-row'>
+                        <p className='col-3 fw-bold booking-info-col'>Booking Date</p>
+                        <p className='col-4 booking-info-col'>Thu, 06 Jul, 2023</p>
+                    </div>
+                    <div className='row gap-2 booking-info-row' >
+                        <p className='col-3 fw-bold booking-info-col'>Last Updated</p>
+                        <p className='col-4 booking-info-col'>Thu, 08 Jul, 2023</p>
+                    </div>
+                </div>
+            </div>
+            <div className='col-5 '>
+                <div className="info-container justify-content-end">
+                    <div className='row gap-2 booking-info-row '>
+                        <p className='col-3 fw-bold booking-info-col'>Booking ID</p>
+                        <p className='col-4 booking-info-col'>FTX12345678912345</p>
+                    </div>
+                    <div className='row gap-2 booking-info-row' >
+                        <p className='col-3 fw-bold booking-info-col '>Package ID</p>
+                        <p className='col-4 booking-info-col'>Package ID</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    )
+}
+
+export default BookingDetailsInfo
