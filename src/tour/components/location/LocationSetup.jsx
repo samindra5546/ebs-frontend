@@ -106,20 +106,7 @@ export const LocationSetup = () => {
 				.nullable(),
 			latitude: yup.string().nullable(),
 			longitude: yup.string().nullable(),
-			locationMapLink: yup
-				.string()
-				.test(
-					'is-valid-map-link',
-					'Invalid or unsupported map link',
-					(value) => {
-						// Define a regular expression pattern for a Google Maps embedded link
-						const googleMapsPattern =
-							/<iframe src="https:\/\/www\.google\.com\/maps\/embed\?[^>]*"><\/iframe>/
-
-						// Check if the link matches the pattern
-						return googleMapsPattern.test(value)
-					}
-				),
+			locationMapLink: yup.string().required('Map link is required'),
 			weather: yup.string('please put a valid weather inofrmation'),
 			isActive: yup.boolean('status')
 		})

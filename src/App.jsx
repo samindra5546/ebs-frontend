@@ -579,7 +579,7 @@ const MainApp = () => {
               element: <PackageInquiry />
             },
             {
-              path: 'inquiry-setup',
+              path: 'inquiry-response',
               element: <InquiryResponse />
             },
             {

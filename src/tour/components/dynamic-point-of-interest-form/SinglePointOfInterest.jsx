@@ -107,7 +107,7 @@ function SinglePointOfInterest({
 						</div>
 
 						<div className="col-xl-12">
-							<div className="form-group mb-3 row">
+							<div className="form-group row">
 								<ImageTable
 									register={register}
 									index={index}
