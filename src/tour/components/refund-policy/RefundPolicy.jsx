@@ -1,4 +1,4 @@
-import React, { Fragment, useRef, useState } from 'react'
+import React, { Fragment, useEffect, useRef, useState } from 'react'
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar'
 import * as yup from 'yup'
@@ -19,9 +19,23 @@ export const RefundPolicy = () => {
 	const [refundPolicyId, setRefundPolicyId] = useState(null)
 	const inputFormRef = useRef(null)
 	const [showTable, setShowTable] = useState(true)
+	const [statusLabel, setStatusLabel] = useState('Active')
+
+	useEffect(() => {
+		if (Object.keys(refundPolicy).length > 0) {
+			if (refundPolicy.status) {
+				setStatusLabel('Active')
+			} else {
+				setStatusLabel('Inactive')
+			}
+		} else {
+			setStatusLabel('Active')
+		}
+	}, [refundPolicy])
 	const initialFormData = {
 		name: '',
 		description: '',
+		status: true,
 		policyMethods: [
 			{
 				policyDetailsId: 0,
@@ -207,6 +221,7 @@ export const RefundPolicy = () => {
 					onClick={() => {
 						clearErrors()
 						setShowTable(!showTable)
+						setStatusLabel('Active')
 						setFormValues(initialFormData)
 						setRefundPolicy({})
 						setRefundPolicyId(null)
@@ -327,7 +342,7 @@ export const RefundPolicy = () => {
 															<label
 																htmlFor="status"
 																className="form-check-label">
-																Active
+																{statusLabel}
 															</label>
 														</div>
 														{errors && (
