@@ -1,10 +1,21 @@
 import { lazy } from "@loadable/component";
 import B2CService from "./pages/Features/B2CService";
+import TicketIssueReport from "./components/Reports/TicketIssueReport/TicketIssueReport";
+import AirlinesWiseSalesReports from "./pages/Reports/AirlinesWiseSalesReports";
+import RoutesWiseSalesReports from "./pages/Reports/RoutesWiseSalesReports";
+import SuppliersWiseSalesReports from "./pages/Reports/SupplierWiseSalesReports.jsx";
 
 /**
 Always convert imports to lazy imports
 **/
 //#region Components Lazy Imports
+
+// ---- Admin Panel
+// -- Admin
+const Organization = lazy(() =>
+  import("./pages/AdminPanel/Admin/Organization"),
+);
+
 const PaymentMethodBankInformation = lazy(() =>
   import(
     "./components/Payment/PaymentMethodBankInformation/PaymentMethodBankInformation"
@@ -63,7 +74,7 @@ const DynamicSupplierCommision = lazy(() =>
   ),
 );
 const Overview = lazy(() => import("./pages/Overview/Overview"));
-const FlownTicketPnr = lazy(() => import("./pages/Reports/FlownTicketPnr"));
+const FlownTicketReport = lazy(() => import("./pages/Reports/FlownTicketReport"));
 const RefundReport = lazy(() => import("./pages/Reports/RefundReport"));
 
 const PendingManualRefund = lazy(() =>
@@ -167,9 +178,6 @@ const Modules = lazy(() => import("./components/Security/Modules"));
 const Services = lazy(() => import("./components/Security/Services"));
 
 // configuration module
-const Organization = lazy(() =>
-  import("./components/Configuration/Organization/Organization"),
-);
 const Company = lazy(() =>
   import("./components/Configuration/Company/Company"),
 );
@@ -419,8 +427,8 @@ const FlightRoutes = [
     element: <SalesFlight />,
   },
   {
-    path: "flown-ticket-pnr",
-    element: <FlownTicketPnr />,
+    path: "flown-ticket-report",
+    element: <FlownTicketReport />,
   },
   {
     path: "reissue-report",
@@ -433,6 +441,10 @@ const FlightRoutes = [
   {
     path: "air-ticketing",
     element: <AirTicketingReport />,
+  },
+  {
+    path: "ticket-issue-report",
+    element: <TicketIssueReport />,
   },
   {
     path: "route-wise-report",
@@ -485,6 +497,18 @@ const FlightRoutes = [
   {
     path: "holiday-packages",
     element: <HolidayPackages />,
+  },
+  {
+    path: "airlines-wise-sales",
+    element: <AirlinesWiseSalesReports />,
+  },
+  {
+    path: "routes-wise-sales",
+    element: <RoutesWiseSalesReports />,
+  },
+  {
+    path: "suppliers-wise-sales",
+    element: <SuppliersWiseSalesReports />,
   },
 ];
 

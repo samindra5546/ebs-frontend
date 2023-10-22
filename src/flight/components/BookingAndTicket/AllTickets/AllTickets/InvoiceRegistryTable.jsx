@@ -1,15 +1,14 @@
 import { Fragment, useState } from "react";
 import { AiFillMail, AiFillPrinter } from "react-icons/ai";
-import CustomTable from "../../../Common/TableComponents/CustomTable";
-import DownloadInvoice from "./Popups/DownloadInvoice";
-import SendInvoiceEmail from "./Popups/SendInvoiceEmail";
 import {
   dateFormatter,
   timeFormatter,
 } from "../../../../../utilities/dateFormatter";
+import CustomTable from "../../../Common/TableComponents/CustomTable";
+import DownloadInvoice from "./Popups/DownloadInvoice";
+import SendInvoiceEmail from "./Popups/SendInvoiceEmail";
 
 const InvoiceRegistryTable = ({
-  bookingId = null,
   allInvoicesLoading = false,
   allInvoices = [],
 }) => {
@@ -154,7 +153,6 @@ const InvoiceRegistryTable = ({
           open={!!invoiceForEmailId}
           handleClose={() => setInvoiceForEmailId(null)}
           bookingInvoiceId={invoiceForEmailId}
-          bookingId={bookingId}
           invoiceTypeId={invoiceTypeId}
         />
       )}

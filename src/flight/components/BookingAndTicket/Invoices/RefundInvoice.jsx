@@ -1,27 +1,19 @@
+import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
+import React from "react";
+import { Controller, useForm } from "react-hook-form";
 import { useParams } from "react-router-dom";
+import * as yup from "yup";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import CustomLoading from "../../SharedLayouts/CustomLoading";
 import { notifyError } from "../../SharedLayouts/Toaster";
 
 const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
-  const [grandTotal, setGrandTotal] = useState(0);
-  const [ticketPrice, setTicketPrice] = useState(0);
-  const [penaltyState, setPenaltyState] = useState();
-  const [serviceChargeState, setServiceChargeState] = useState();
-  const [othersChargeState, setOthersChargeState] = useState();
-  const [remarks, setRemarks] = useState("");
   const { bookingId } = useParams();
 
-  // ensure int is provided | fix nan issue
-  const penalty = isNaN(penaltyState) ? 0 : penaltyState;
-  const serviceCharge = isNaN(serviceChargeState) ? 0 : serviceChargeState;
-  const othersCharge = isNaN(othersChargeState) ? 0 : othersChargeState;
-
   const {
-    data: { data: refundInvoice = {} } = {},
+    data: { data: { totalCustomerReceivable = 0, bookingCode = "" } = {} } = {},
     isLoading: isLoadingRefundInvoice,
   } = useQuery([`/api/AllTicket/GetInvoiceInfoForCancel/${bookingId}`], {
     enabled: !!bookingId,
@@ -30,17 +22,57 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
     },
   });
 
-  useEffect(() => {
-    setTicketPrice(refundInvoice?.totalCustomerReceivable);
-  }, [refundInvoice]);
+  const reissueInvoiceSchema = yup
+    .object({
+      airlineCharge: yup
+        .number()
+        .transform((p, o) => (o === "" ? 0 : p))
+        .min(0)
+        .max(999999999999999)
+        .test(
+          "maximumPenalty",
+          "Totol refund amount cannot be negetive",
+          (value, context) => {
+            if (
+              value +
+                context.parent?.serviceCharge +
+                context.parent?.otherCharge >
+              totalCustomerReceivable
+            ) {
+              return false;
+            }
+            return true;
+          },
+        ),
+      serviceCharge: yup
+        .number()
+        .transform((p, o) => (o === "" ? 0 : p))
+        .min(0)
+        .max(999999999999999),
+      otherCharge: yup
+        .number()
+        .transform((p, o) => (o === "" ? 0 : p))
+        .min(0)
+        .max(999999999999999),
+      remarks: yup.string(),
+    })
+    .required();
 
-  useEffect(() => {
-    setGrandTotal(
-      isNaN(ticketPrice - penalty - serviceCharge - othersCharge)
-        ? 0
-        : ticketPrice - penalty - serviceCharge - othersCharge,
-    );
-  }, [penalty, serviceCharge, ticketPrice, othersCharge]);
+  const {
+    control,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = useForm({
+    mode: "all",
+    resolver: yupResolver(reissueInvoiceSchema),
+  });
+
+  const grandTotal =
+    totalCustomerReceivable -
+    parseInt(watch("airlineCharge") || 0) -
+    parseInt(watch("serviceCharge") || 0) -
+    parseInt(watch("otherCharge") || 0);
 
   // refundinvoice create mutation
   const { mutate: refundInvoiceAddMutate, isLoading: refundLoading } =
@@ -57,28 +89,19 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
       },
     );
 
-  const onSubmit = () => {
-    if (
-      serviceCharge < 0 ||
-      othersCharge < 0 ||
-      penalty < 0 ||
-      grandTotal < 0
-    ) {
-      return notifyError("Charge amount can't be negative");
-    }
-    refundInvoiceAddMutate({
-      bookingId: parseInt(refundInvoice?.bookingId),
-      airlineCharge: penalty,
-      serviceCharge: serviceCharge,
-      otherCharge: othersCharge,
-      remarks: remarks,
-    });
+  const handleFormSubmit = (data) => {
+    data["bookingId"] = parseInt(bookingId);
+
+    refundInvoiceAddMutate(data);
   };
 
   return isLoadingRefundInvoice ? (
     <CustomLoading fullscreen={false} />
   ) : (
-    <div className="table-responsive my-5">
+    <form
+      className="table-responsive my-5"
+      onSubmit={handleSubmit(handleFormSubmit)}
+    >
       <table className="table table-information table-borderless">
         <tbody className="title">
           <tr className="text-center">
@@ -92,13 +115,11 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
           <tr>
             <td>Original Ticket Price</td>
             <td className="text-center">
-              Booking ID <br /> {refundInvoice?.bookingCode}
+              Booking ID <br /> {bookingCode}
             </td>
             <td></td>
             <td className="text-center">
-              {refundInvoice?.totalCustomerReceivable?.toLocaleString(
-                "en-IN",
-              ) ?? 0}
+              {totalCustomerReceivable?.toLocaleString("en-IN") ?? 0}
             </td>
           </tr>
           <tr>
@@ -106,18 +127,22 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
             <td></td>
             <td></td>
             <td>
-              <input
-                className="form-control text-center table-input"
-                type="number"
-                value={penaltyState}
-                min={0}
-                onChange={(e) =>
-                  setPenaltyState(
-                    isNaN(parseInt(e.target.value))
-                      ? 0
-                      : parseInt(e.target.value),
-                  )
-                }
+              <Controller
+                control={control}
+                name="airlineCharge"
+                defaultValue={0}
+                render={({ field, fieldState: { error } }) => {
+                  return (
+                    <input
+                      className={`form-control text-center table-input ${
+                        error ? "border-danger" : ""
+                      }`}
+                      type="number"
+                      min={0}
+                      {...field}
+                    />
+                  );
+                }}
               />
             </td>
           </tr>
@@ -126,45 +151,62 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
             <td></td>
             <td></td>
             <td>
-              <input
-                className="form-control text-center table-input"
-                type="number"
-                min={0}
-                value={serviceChargeState}
-                onChange={(e) =>
-                  setServiceChargeState(
-                    isNaN(parseInt(e.target.value))
-                      ? 0
-                      : parseInt(e.target.value),
-                  )
-                }
+              <Controller
+                control={control}
+                name="serviceCharge"
+                defaultValue={0}
+                render={({ field, fieldState: { error } }) => {
+                  return (
+                    <input
+                      className={`form-control text-center table-input ${
+                        error ? "border-danger" : ""
+                      }`}
+                      type="number"
+                      min={0}
+                      {...field}
+                    />
+                  );
+                }}
               />
             </td>
           </tr>
           <tr>
             <td>Others Charge</td>
             <td>
-              <input
-                className="form-control rounded-0 table-input"
-                onChange={(e) => setRemarks(e.target.value)}
-                type="text"
-                placeholder="Provide charge information"
+              <Controller
+                control={control}
+                name="remarks"
+                defaultValue={""}
+                render={({ field }) => {
+                  return (
+                    <input
+                      className="form-control rounded-0 table-input"
+                      type="text"
+                      placeholder="Provide charge information"
+                      {...field}
+                    />
+                  );
+                }}
               />
             </td>
             <td></td>
             <td>
-              <input
-                className="form-control text-center table-input"
-                type="number"
-                min={0}
-                value={othersChargeState}
-                onChange={(e) =>
-                  setOthersChargeState(
-                    isNaN(parseInt(e.target.value))
-                      ? 0
-                      : parseInt(e.target.value),
-                  )
-                }
+              <Controller
+                control={control}
+                name="otherCharge"
+                defaultValue={0}
+                render={({ field, fieldState: { error } }) => {
+                  return (
+                    <input
+                      className={`form-control text-center table-input ${
+                        error ? "border-danger" : ""
+                      }`}
+                      type="number"
+                      min={0}
+                      {...field}
+                    />
+                  );
+                }}
               />
             </td>
           </tr>
@@ -173,17 +215,25 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
             <td></td>
             <td className="text-center">Grand Total</td>
             <td className="text-center">
-              {grandTotal < 0 ? 0 : grandTotal?.toLocaleString("en-IN") ?? 0}
+              {grandTotal?.toLocaleString("en-IN") ?? 0}
             </td>
           </tr>
         </tbody>
       </table>
-      <div className="text-end me-3">
-        <button className="btn btn-primary" onClick={() => onSubmit()}>
+      <div className="d-flex justify-content-between me-4">
+        <div className="fs-13">
+          {!!errors &&
+            Object.keys(errors).map((key) => (
+              <span key={key} className="d-block text-danger text-capitalize">
+                * {errors[key].message}
+              </span>
+            ))}
+        </div>
+        <button className="btn btn-primary" type="submit">
           {refundLoading ? "Saving..." : "Save"}
         </button>
       </div>
-    </div>
+    </form>
   );
 };
 

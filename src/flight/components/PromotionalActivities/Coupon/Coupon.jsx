@@ -3,7 +3,10 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import { getCurrentDateTime } from "../../../../utilities/dateFormatter";
+import {
+  getCurrentDateTime,
+  prettyDateTime,
+} from "../../../../utilities/dateFormatter";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import useUrlPagination from "../../../hooks/useUrlPagination";
@@ -48,24 +51,25 @@ const Coupon = () => {
   ]);
 
   //discountType
-  let discountType = discountTypeData?.map((item = {}) => `${item?.id}`);
-  let paymentMethods = paymentMethodOptions?.map((item = {}) => `${item?.id}`);
+  let discountType = discountTypeData?.map((item = {}) => item?.id);
+  let paymentMethods = paymentMethodOptions?.map((item = {}) => item?.id);
 
   //coupon create validation schema
   const couponCreateSchema = yup.object({
     code: yup.string().trim().required("Code is required"),
     description: yup.string().trim().required("Description is required"),
     defaultPaymentMethodId: yup
-      .mixed()
-      .oneOf(paymentMethods ?? [], "Choose discount type")
-      .required(),
+      .number()
+      .typeError("Must be a number type")
+      .required("The field cannot be left blank.")
+      .oneOf(paymentMethods ?? [], "Must choose one option"),
     discountType: yup
-      .mixed()
-      .oneOf(discountType ?? [], "Choose discount type")
-      .required(),
+      .string()
+      .required("The field cannot be left blank.")
+      .oneOf(discountType ?? [], "Must choose one option"),
     discountValue: yup
       .string()
-      .test("isValue", "Value type is not selected", (value, context) => {
+      .test("isValue", "Value type is not valid", (value, context) => {
         return !!context.parent.discountType;
       })
       .test(
@@ -94,44 +98,45 @@ const Coupon = () => {
           return true;
         },
       ),
-    validFrom: yup.string().trim().required("Valid From is required"),
+    validFrom: yup.date().required("Valid From is required"),
     validTo: yup
-      .string()
-      .trim()
+      .date()
       .required("Valid To is required")
-      .test(
-        "isLarger",
-        "Valid To must be larger than Valid From",
-        (value, testContext) => {
-          if (testContext.parent.validFrom >= value) {
-            return false;
-          } else {
-            return true;
-          }
-        },
+      .min(
+        yup.ref("validFrom"),
+        ({ min }) => `Date needs to be after ${prettyDateTime(min, true)}!!`,
       ),
     couponPaymentMethods: yup
       .array()
       .of(
         yup.object().shape({
-          paymentMethodId: yup
-            .string()
-            .trim()
-            .required("Payment Method is required"),
-          isCardType: yup.string().notRequired(),
+          paymentMethodId: yup.number().required(),
+          isCardType: yup.bool().notRequired(),
           paymentMethodBankInformationId: yup
-            .string()
-            .when("isCardType", (isCardType, schema) =>
-              isCardType[0] === "true"
-                ? schema.required("Payment Bank is required")
-                : schema.notRequired(),
+            .mixed()
+            .when("isCardType", (value) =>
+              value[0]
+                ? yup
+                    .number()
+                    .required()
+                    .transform((value) => parseInt(value))
+                : yup
+                    .string()
+                    .notRequired()
+                    .transform(() => null),
             ),
           paymentMethodCardInformationId: yup
-            .string()
-            .when("isCardType", (isCardType, schema) =>
-              isCardType[0] === "true"
-                ? schema.required("Payment Card is required")
-                : schema.notRequired(),
+            .mixed()
+            .when("isCardType", (value) =>
+              value[0]
+                ? yup
+                    .number()
+                    .required()
+                    .transform((value) => parseInt(value))
+                : yup
+                    .string()
+                    .notRequired()
+                    .transform(() => null),
             ),
         }),
       )
@@ -363,11 +368,11 @@ const Coupon = () => {
                             name="defaultPaymentMethodId"
                             {...register("defaultPaymentMethodId")}
                           >
-                            <option value={""} hidden>
+                            <option value={0} hidden>
                               Select one
                             </option>
                             {paymentMethodOptions?.map(
-                              ({ name = "", id = "" }) => (
+                              ({ name = "", id = 0 }) => (
                                 <option value={id} key={id}>
                                   {name}
                                 </option>
@@ -446,7 +451,7 @@ const Coupon = () => {
                             id="val-validTo"
                             name={"validTo"}
                             control={control}
-                            min={watch("validFrom")}
+                            // min={watch("validFrom")}
                           />
                         </div>
                       </div>
