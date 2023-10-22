@@ -33,11 +33,9 @@ export const ListPackage = ({ handleMode }) => {
 			/>
 
 			<div className="d-flex justify-content-end mb-4">
-				<button
-					className="btn btn-secondary"
-					onClick={() => handleMode('create')}>
-					Add New Package
-				</button>
+				<Link to={'/package'}>
+					<button className="btn btn-secondary">Create</button>
+				</Link>
 			</div>
 
 			<div className="d-flex justify-content-end"></div>
