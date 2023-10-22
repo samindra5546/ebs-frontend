@@ -12,8 +12,8 @@ const toWords = new ToWords({
       plural: "Takas",
       symbol: "৳",
       fractionalUnit: {
-        name: "Taka",
-        plural: "Takas",
+        name: "Paisa",
+        plural: "Paise",
         symbol: "",
       },
     },

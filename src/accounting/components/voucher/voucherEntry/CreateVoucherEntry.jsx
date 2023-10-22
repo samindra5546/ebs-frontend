@@ -300,7 +300,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                       Add More
                     </Button>
                   </div> */}
-                  <div className="row" style={{ padding: "20px" }}>
+                  <div className="row">
                     <Table
                       responsive
                       className="primary-table-bordered table-bordered row"
@@ -311,10 +311,25 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                             SL
                           </th>
                           <th className="col-md-2">Account No. </th>
-                          <th className="col-md-5">Account Name</th>
-                          <th className="col-md-1">Dr. Amt</th>
-                          <th className="col-md-1">Cr. Amt</th>
-                          <th className="col-md-2">Particulars</th>
+                          <th className="col-md-4 col-xxl-5">Account Name</th>
+                          <th
+                            className="col-md-1"
+                            style={{ minWidth: "140px" }}
+                          >
+                            Dr. Amount
+                          </th>
+                          <th
+                            className="col-md-1"
+                            style={{ minWidth: "140px" }}
+                          >
+                            Cr. Amount
+                          </th>
+                          <th
+                            className="col-md-2 "
+                            // style={{ maxWidth: "200px" }}
+                          >
+                            Particulars
+                          </th>
                         </tr>
                       </thead>
                     </Table>
@@ -326,8 +341,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                             <div className="" style={{ maxWidth: "2rem" }}>
                               {index + 1}
                             </div>
-
-                            <div className="col-md-2 pe-0">
+                            <div className="col-md-2 p-0 ms-1">
                               <div className="position-relative">
                                 <CommonInputFields
                                   errors={errors}
@@ -374,8 +388,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                 </div>
                               )}
                             </div>
-
-                            <div className="col-md-5 pe-0">
+                            <div className="col-md-4 col-xxl-5 p-0 ms-1">
                               <CommonInputFields
                                 errors={errors}
                                 type={"text"}
@@ -384,7 +397,11 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                 disabled={true}
                               />
                             </div>
-                            <div className="col-md-1 pe-0">
+
+                            <div
+                              className="col-md-1 p-0 ms-1"
+                              style={{ minWidth: "150px" }}
+                            >
                               <CommonInputFields
                                 errors={errors}
                                 type={"number"}
@@ -395,7 +412,10 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                 control={control}
                               />
                             </div>
-                            <div className="col-md-1 pe-0">
+                            <div
+                              className="col-md-1 p-0 ms-1"
+                              style={{ minWidth: "150px" }}
+                            >
                               <CommonInputFields
                                 errors={errors}
                                 type={"number"}
@@ -406,7 +426,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                 control={control}
                               />
                             </div>
-                            <div className="col-md-2 pe-0">
+                            <div className="col-md-2 p-0 ms-1">
                               <CommonInputFields
                                 errors={errors}
                                 type={"text"}
@@ -414,92 +434,99 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                 control={control}
                               />
                             </div>
-                            <div style={{ maxWidth: "2rem" }}>
-                              <Button
-                                onClick={() => remove(index)}
-                                style={{
-                                  justifyContent: "center",
-                                  alignItems: "center",
-                                  display: "flex",
-                                }}
-                                variant="none"
-                                disabled={fields.length < 3}
+                            <div className="position-relative">
+                              <div
+                                className="position-absolute"
+                                style={{ right: -60, top: -55 }}
                               >
-                                <MdRemoveCircle
+                                <Button
+                                  onClick={() => remove(index)}
                                   style={{
-                                    width: "30px",
-                                    height: "30px",
-                                    color: fields.length < 3 ? "gray" : "red",
+                                    justifyContent: "center",
+                                    alignItems: "center",
+                                    display: "flex",
                                   }}
-                                />
-                              </Button>
+                                  variant="none"
+                                  disabled={fields.length < 3}
+                                >
+                                  <MdRemoveCircle
+                                    style={{
+                                      fontSize: "30px",
+                                      color: fields.length < 3 ? "gray" : "red",
+                                    }}
+                                  />
+                                </Button>
+                              </div>
                             </div>
                           </div>
                         );
                       })}
                     </div>
                     <div className="row">
-                      <div className="col-7 text-end fs-4 fw-bold  ">
+                      <div className="col-xl-7 text-xl-end fs-4 fw-bold  ">
                         Total Amount:
                       </div>
-                      <div className="col-1 ms-1 pe-0 ps-4">
+                      <div
+                        className="col-1 ms-4 p-0 "
+                        style={{ minWidth: "150px" }}
+                      >
                         <CommonInputFields
                           errors={errors}
                           type={"number"}
                           name={`totalDrAmount`}
                           control={control}
                           disabled={true}
-                          value={
-                            isNaN(totalDrCrAmount()?.totalDrAmount)
-                              ? 0
-                              : totalDrCrAmount()?.totalDrAmount
-                          }
+                          value={totalDrCrAmount()?.totalDrAmount}
                         />
                       </div>
-                      <div className="col-1 ms-1 pe-0 ps-4">
+
+                      <div
+                        className="col-1 p-0 ms-1"
+                        style={{ minWidth: "150px" }}
+                      >
                         <CommonInputFields
                           errors={errors}
                           type={"number"}
                           name={`totalCrAmount`}
                           control={control}
                           disabled={true}
-                          value={
-                            isNaN(totalDrCrAmount()?.totalCrAmount)
-                              ? 0
-                              : totalDrCrAmount()?.totalCrAmount
-                          }
+                          value={totalDrCrAmount()?.totalCrAmount}
                         />
                       </div>
-                      <div className="col-2"></div>
-                      <div style={{ maxWidth: "2rem" }}>
-                        <Button
-                          type="button"
-                          style={{
-                            justifyContent: "center",
-                            alignItems: "center",
-                            display: "flex",
-                          }}
-                          variant="none"
-                          onClick={() => {
-                            append({
-                              serialNo: fields?.length + 1,
-                              accountNo: "",
-                              accName: "",
-                              drAmount: "",
-                              crAmount: "",
-                              accountParticular: "",
-                              chartofAccountId: 0,
-                            });
-                          }}
+                      <div className="position-relative">
+                        <div
+                          className="position-absolute"
+                          style={{ right: -30, top: -55 }}
                         >
-                          <MdAddCircle
+                          <Button
+                            type="button"
                             style={{
-                              width: "30px",
-                              height: "30px",
-                              color: "green",
+                              justifyContent: "center",
+                              alignItems: "center",
+                              display: "flex",
                             }}
-                          />
-                        </Button>
+                            variant="none"
+                            onClick={() => {
+                              append({
+                                serialNo: fields?.length + 1,
+                                accountNo: "",
+                                accName: "",
+                                drAmount: "",
+                                crAmount: "",
+                                accountParticular: "",
+                                chartofAccountId: 0,
+                              });
+                            }}
+                          >
+                            <MdAddCircle
+                              style={{
+                                width: "30px",
+                                height: "30px",
+                                color: "green",
+                              }}
+                            />
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   </div>
