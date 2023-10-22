@@ -36,7 +36,7 @@ export const ListPackage = ({ handleMode }) => {
 				<button
 					className="btn btn-secondary"
 					onClick={() => handleMode('create')}>
-					Add New Package
+					Create
 				</button>
 			</div>
 
