@@ -7,7 +7,6 @@ import Loader from '../../../admin/Components/SharedLayouts/Loader'
 import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
 import TableLoaderSkeleton from '../../../admin/Components/SharedLayouts/TableLoaderSkeleton'
 import { useTourDelete } from '../../tour-api/tourQueryClient'
-import { handleOnErrorValidationMessage } from '../../../helper/validationMessageHandler'
 
 export const RefundPolicyTable = ({
 	allRefundPolicies,
@@ -33,7 +32,10 @@ export const RefundPolicyTable = ({
 			refetch()
 			reset()
 		},
-		onError: handleOnErrorValidationMessage
+		onError: (response) => {
+			console.log(response)
+			Swal.fire('Not Deleted!', `${response?.response?.data?.message}`, 'error')
+		}
 	})
 
 	const refundPolicyDeleteHandler = (id) => {
