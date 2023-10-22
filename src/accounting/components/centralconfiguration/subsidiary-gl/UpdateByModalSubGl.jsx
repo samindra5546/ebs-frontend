@@ -25,12 +25,17 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
     values: {
       id: editData?.id,
       accParent: editData?.accParent,
+      accName: editData?.accName,
+      accountNo: editData?.accountNo,
       chartOfParentAccountId: editData?.chartOfParentAccountId,
       accStatus: editData?.accStatus,
       allowManualTransaction: editData?.allowManualTransaction,
       allowAutoTransaction: editData?.allowAutoTransaction,
       accLevel: editData?.accLevel,
       accParentName: editData?.accParentName,
+      cfsparentId: editData?.cfsparentId,
+      accCurrCode: editData?.accCurrCode,
+      accSetupDate: editData?.accSetupDate,
     },
   });
 
@@ -89,9 +94,9 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
                     />
                     {field?.name === "accParent" && (
                       <Button
-                        className="position-absolute top-0 "
-                        variant="outline-primary"
-                        style={{ padding: 0, left: "73%" }}
+                        className="position-absolute top-0 p-1"
+                        variant="primary"
+                        style={{ padding: 0, left: "94%" }}
                       >
                         <BiSearch
                           size={25}
@@ -148,24 +153,21 @@ export default UpdateByModalSubGl;
 
 const fields = [
   {
-    label: "Allow Manual Transaction",
-    name: "allowManualTransaction",
-    type: "booleanRadio",
-  },
-  {
-    label: "Allow Auto Transaction",
-    name: "allowAutoTransaction",
-    type: "booleanRadio",
-  },
-  {
     label: "Parent GL Code",
     name: "accParent",
     type: "autocomplete",
     inputDisable: true,
     dataLabel: "accountNo",
     dataValue: "accountNo",
-    placeholder: "Parent GL",
+    placeholder: "Enter Parent GL code",
     required: true,
+  },
+  {
+    label: "GL Code",
+    type: "text",
+    name: "accountNo",
+    placeholder: "Enter GL code",
+    disabled: true,
   },
   {
     label: "Parent GL Name",
@@ -177,12 +179,69 @@ const fields = [
   },
 
   {
+    label: "Cash Flow Caption",
+    name: "cfsparentId",
+    type: "dropdown",
+    placeholder: "Enter GL type",
+    required: true,
+    asyncOptionsUrl: API.GetDropdownForCFSParentDetails,
+    dataLabel: "name",
+    dataValue: "id",
+  },
+
+  {
+    label: "GL Name",
+    name: "accName",
+    type: "text",
+    placeholder: "Enter GL name",
+    required: true,
+  },
+
+  {
+    label: "Setup Date",
+    name: "accSetupDate",
+    type: "date",
+    placeholder: "Enter Setup Date",
+    required: true,
+    // disabled: true,
+  },
+
+  {
+    label: "Currency",
+    name: "accCurrCode",
+    type: "text",
+    asyncOptionsUrl: API.currencydropdownyear,
+    dataLabel: "code",
+    dataValue: "code",
+    placeholder: "Enter Currency",
+    disabled: true,
+  },
+
+  {
+    label: "GL Category",
+    name: "accTypeId",
+    type: "dropdown",
+    placeholder: "Enter GL Category",
+    required: true,
+    asyncOptionsUrl: API.GetDropdownForAccTypes,
+    dataLabel: "name",
+    dataValue: "id",
+    disabled: true,
+  },
+
+  {
     label: "GL Level",
     name: "accLevel",
     type: "text",
     disabled: true,
     placeholder: "Enter GL level",
     required: false,
+  },
+  {
+    label: "Manual Transaction",
+    name: "allowManualTransaction",
+    placeholder: "Check Status",
+    type: "booleanRadio",
   },
 
   {
@@ -191,5 +250,10 @@ const fields = [
     placeholder: "Check Status",
     type: "status",
   },
-  // Add more field objects for other types (daterange, select, radio, checkbox) here
+  {
+    label: "Auto Transaction",
+    name: "allowAutoTransaction",
+    placeholder: "Check Status",
+    type: "booleanRadio",
+  },
 ];

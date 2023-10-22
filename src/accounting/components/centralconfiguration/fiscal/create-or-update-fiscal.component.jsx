@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { Controller, useForm } from "react-hook-form";
-import "react-datepicker/dist/react-datepicker.css";
 
 // Internal Import
 import { API } from "../../../api/endpoints";
@@ -13,23 +12,24 @@ import FiscalValidationSchema from "../validation/fiscal-validation-schema";
 import { Button } from "react-bootstrap";
 import { BiSearch } from "react-icons/bi";
 import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
+import { formatDatewithMonth } from "../../../../utilities/dateFormatter";
 import useGET from "../../../hooks/use-get.hook";
 import usePost from "../../../hooks/use-post.hook";
 import usePut from "../../../hooks/use-put.hook";
 import formatDate from "../../../utils/formatDate";
+import CommonDataLoader from "../../common/CommonDataLoader";
 import { AutoComplete } from "../../common/CommonInputFields";
 import SearchModal from "../../common/SearchModal";
-import CommonDataLoader from "../../common/CommonDataLoader";
-import { formatDatewithMonth } from "../../../../utilities/dateFormatter";
 
 export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   // All Use State ...
   const [showModal, setShowModal] = useState(false);
 
   const [isEffective, setIsEffective] = useState(false);
-  const [chartofid, setChartOfId] = useState(null);
-  console.log("chartofid", chartofid);
-  console.log("Data ===> ", data);
+  const [chartofid, setChartOfId] = useState(data?.chartofAccountId);
+  console.log("Data ====> ", data); 
+  console.log("ChartOf Id", chartofid);
+ 
 
   useEffect(() => {
     setIsEffective(false);
@@ -112,8 +112,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     refetch: GetLastYearRefetch,
   } = useGET(API.GetLastYear);
 
-  console.log("LastYear Data ", lastYearData);
- 
+
   const handleEndDateChange = useCallback((date) => {
     const endDate = new Date(date);
     const formattedEndDate = formatDatewithMonth(endDate);
@@ -135,7 +134,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   }, []);
 
   useEffect(() => {
-    if (lastYearData) {
+    if (!data && lastYearData) {
       const lastYearToDate = new Date(lastYearData?.data?.toDate);
       lastYearToDate.setDate(lastYearToDate.getDate() + 1);
 
@@ -163,11 +162,10 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       }
       setChartOfId(lastYearData?.data?.chartofAccountId);
     }
-  }, [lastYearData, setValue, handleFromDateChange]);
+  }, [lastYearData, setValue, handleFromDateChange,data]);
 
   const handleAutoCompleteChange = (selectedOption, selectedValue) => {
     const selectedGLName = selectedOption ? selectedOption["accName"] : "";
-    console.log("GLCODE : ", selectedOption.id);
     setValue("retainedEarningGlcodeName", selectedGLName); // Set the value of the input field
     setChartOfId(selectedOption.id);
   };
@@ -225,6 +223,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     );
   // Handle Form Submit
   const _handleSubmit = (formData) => {
+    console.log("FormData",formData); 
     const payload = {
       fromDate: formatDate(formData.fromDate),
       toDate: formatDate(formData.toDate),
@@ -260,6 +259,12 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                     control={control}
                     name="fromDate"
                     render={({ field: { value, onChange } }) => {
+                      // console.log(
+
+                      //   lastYearData?.totalRows >= 1,
+                      //   lastYearData?.hasDependency,
+                      //   "@@",
+                      // );
                       return (
                         <DatePicker
                           selected={value && new Date(value)}
@@ -271,10 +276,10 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                           className="form-control"
                           placeholderText="dd-MMM-yyyy"
                           disabled={
-                            data?.hasDependency === false ||
-                            data?.totalRows <= 1
-                              ? false
-                              : true
+                            data?.hasDependency ||
+                            data?.totalRows > 1 ||
+                            lastYearData?.data?.totalRows >= 1 ||
+                            lastYearData?.data?.hasDependency
                           }
                         />
                       );

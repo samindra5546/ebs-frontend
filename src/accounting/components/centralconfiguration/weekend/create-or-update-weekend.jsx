@@ -1,6 +1,6 @@
 // External Import
 import React from "react";
-
+import { BsChevronDown } from "react-icons/bs";
 import { useForm } from "react-hook-form";
 // import { yupResolver } from "@hookform/resolvers/yup";
 
@@ -85,26 +85,37 @@ export const CreateorUpdateWeekend = ({
                   Fiscal Year
                   <span className="text-danger">&nbsp;*</span>
                 </label>
-                <div className="col-lg-6">
-                  <select
-                    {...register("date")}
-                    className="form-control"
-                    name="date"
-                    onChange={(e) => {
-                      const selectedName = e.target.value;
-                      if (title == "Edit") {
-                        // setEditId(selectedName);
-                        handleEdit(selectedName);
-                      }
-                    }}
-                  >
-                    {data?.data?.map((item, index) => (
-                      <option value={item?.id} key={index}>
-                        {item?.name}
-                      </option>
-                    ))}
-                  </select>
+                <div className="col-lg-8 row " style={{ display: "flex", }}>
+                  <div style={{ position: "relative", }}>
+                    <BsChevronDown
+                      style={{
+                        position: "absolute",
+                        right: "25px",
+                        top: "50%",
+                        transform: "translateY(-50%)",
+                      }}
+                    />
+                    <select
+                      {...register("date")}
+                      className="form-control pt-0"
+
+                      name="date"
+                      onChange={(e) => {
+                        const selectedName = e.target.value;
+                        if (title === "Edit") {
+                          handleEdit(selectedName);
+                        }
+                      }}
+                    >
+                      {data?.data?.map((item, index) => (
+                        <option value={item?.id} key={index}>
+                          {item?.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
+
                 {errors.date && (
                   <p className="text-danger m-0">Please Select FiscalYear</p>
                 )}
