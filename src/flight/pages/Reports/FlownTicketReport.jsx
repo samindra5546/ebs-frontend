@@ -44,7 +44,6 @@ const FlownTicketReport = () => {
     fromDate: yup.string().trim().required("From date is required"),
     toDate: yup
       .string()
-
       .trim()
       .required("To date is required")
       .test(
