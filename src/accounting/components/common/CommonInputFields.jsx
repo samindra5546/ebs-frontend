@@ -375,7 +375,6 @@ export const CustomDropdown = ({
     null,
     Boolean(asyncOptionsUrl),
   );
-  console.log("Da----<<<<", data);
   const optionList = options ?? data?.data ?? [];
   const _options = optionList?.map((option) => ({
     label: option[dataLabel] ?? "",
@@ -599,7 +598,6 @@ export const AutoComplete = ({
             );
           }
         };
-        console.log(inputRef?.current?.value, value, optionList, _options);
         return (
           <div style={{ position: "relative", width: "100%" }} ref={elementRef}>
             <Form.Control
