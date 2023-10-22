@@ -463,13 +463,13 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                       })}
                     </div>
                     <div className="row">
-                      <div className="col-xl-7 text-xl-end fs-4 fw-bold  ">
+                      <div
+                        className="col-xl-7 text-xl-end fs-4 fw-bold p-1   "
+                        style={{ marginLeft: "1.6rem" }}
+                      >
                         Total Amount:
                       </div>
-                      <div
-                        className="col-1 ms-4 p-0 "
-                        style={{ minWidth: "150px" }}
-                      >
+                      <div className="col-1 p-0 " style={{ minWidth: "150px" }}>
                         <CommonInputFields
                           errors={errors}
                           type={"number"}
@@ -481,7 +481,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                       </div>
 
                       <div
-                        className="col-1 p-0 ms-1"
+                        className="col-1 p-0 ms-2"
                         style={{ minWidth: "150px" }}
                       >
                         <CommonInputFields
