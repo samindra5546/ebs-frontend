@@ -173,7 +173,9 @@ const CreateOrEditPackage = ({ handleMode }) => {
 				</div>
 				<StepCountComponent />
 			</div>
-			<StepFormComponent />
+			<div className="jodit-react-container">
+				<StepFormComponent />
+			</div>
 		</Fragment>
 	)
 }
