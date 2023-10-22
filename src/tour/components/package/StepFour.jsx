@@ -69,8 +69,6 @@ const StepFour = ({
 		defaultValues: stepFourDefaultData
 	})
 
-	console.log({ stepFour: getValues() })
-
 	const onSubmit = async (data) => {
 		setFormData((prev) => ({ ...prev, stepFour: data }))
 
@@ -233,6 +231,15 @@ const StepFour = ({
 	useEffect(() => {
 		calculate()
 	}, [netVal, currentMarkUp, discount])
+
+	useEffect(() => {
+		if (stepFourDefaultData?.refundPolicyId) {
+			setValue('refundPolicyId', stepFourDefaultData?.refundPolicyId)
+		}
+		if (stepFourDefaultData?.childPolicyId) {
+			setValue('childPolicyId', stepFourDefaultData?.childPolicyId)
+		}
+	}, [dataRefundPolicyList, dataChildPolicy])
 
 	return (
 		<>

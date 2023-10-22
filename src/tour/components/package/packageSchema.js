@@ -43,7 +43,7 @@ export const packageStepOneSchema = yup
 		packageMode: yup.string().trim().required('Package Mode required'),
 		noOfNights: yup
 			.string()
-			.optional()
+			.nullable()
 			// .typeError('No Of Nights must be a number')
 			.when('packageMode', {
 				is: (v) => v == 'NIGHT_STAY',
@@ -54,7 +54,7 @@ export const packageStepOneSchema = yup
 			}),
 		noOfDays: yup
 			.string()
-			.optional()
+			.nullable()
 			.when('packageMode', {
 				is: (v) => v == 'NIGHT_STAY',
 				then: (schema) =>
@@ -101,8 +101,8 @@ export const packageStepOneSchema = yup
 							`Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
 							(value) => value && value.size <= MAX_IMAGE_SIZE
 						),
-					isActive: yup.boolean().optional(),
-					position: yup.string().optional()
+					isActive: yup.boolean().nullable(),
+					position: yup.string().nullable()
 				})
 			)
 			.min(1, 'Minimum 1 image required!'),
