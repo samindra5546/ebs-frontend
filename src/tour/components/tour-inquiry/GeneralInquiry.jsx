@@ -1,18 +1,17 @@
 import React, { Fragment } from 'react'
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
-import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar'
 import useUrlPagination from '../../../hooks/useUrlPagination'
 import { GeneralInquiryTable } from './GeneralInquiryTable'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 
 export const GeneralInquiry = () => {
-	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+	const { page, size, setPage, setSize, rollbackPageByRecords } =
 		useUrlPagination()
 
 	const {
 		data: generalInquiries,
 		isLoading: generalInquiriesLoading,
-		refetch: refetch
+		refetch: generalInquiryRefetch
 	} = useTourQuery(
 		[`general-inquiry`, page, size],
 		`/tourInquiries?page=${page}&size=${size}`,
@@ -35,7 +34,6 @@ export const GeneralInquiry = () => {
 					<div className="card">
 						<div className="card-header d-flex justify-content-between gap-2">
 							<h4 className="card-title">General Inquiries List</h4>
-							<TableSearchBar />
 						</div>
 						<div className="card-body">
 							<GeneralInquiryTable
@@ -45,7 +43,7 @@ export const GeneralInquiry = () => {
 								size={size}
 								setPage={setPage}
 								setSize={setSize}
-								refetch={refetch}
+								refetch={generalInquiryRefetch}
 							/>
 						</div>
 					</div>
