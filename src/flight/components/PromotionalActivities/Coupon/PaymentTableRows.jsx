@@ -115,7 +115,7 @@ const PaymentTableRows = ({
         <Controller
           control={control}
           name={`couponPaymentMethods.${index}.paymentMethodBankInformationId`}
-          render={({ field, fieldState: { error } }) => (
+          render={({ field: { value, onChange }, fieldState: { error } }) => (
             <>
               <select
                 className={`form-select ${
@@ -123,7 +123,8 @@ const PaymentTableRows = ({
                 }`}
                 id="val-payment-method-card-id"
                 disabled={!paymentMethodTypeDetails?.isBank}
-                {...field}
+                value={value ?? ""}
+                onChange={onChange}
               >
                 <option value={""} hidden>
                   Select one
@@ -143,7 +144,7 @@ const PaymentTableRows = ({
         <Controller
           control={control}
           name={`couponPaymentMethods.${index}.paymentMethodCardInformationId`}
-          render={({ field, fieldState: { error } }) => (
+          render={({ field: { value, onChange }, fieldState: { error } }) => (
             <>
               <select
                 className={`form-select ${
@@ -151,7 +152,8 @@ const PaymentTableRows = ({
                 }`}
                 id="val-payment-method-card-id"
                 disabled={!paymentMethodTypeDetails?.isBank}
-                {...field}
+                value={value ?? ""}
+                onChange={onChange}
               >
                 <option value={""} hidden>
                   Select one

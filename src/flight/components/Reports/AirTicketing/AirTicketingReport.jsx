@@ -39,8 +39,8 @@ const AirTicketingReport = () => {
             </div>
             <div className="card-body">
               <AirTicketingReportTable
-                allFilterData={mainData}
-                filterDataLoading={isLoading}
+                allAirTicketingData={mainData}
+                allAirTicketingLoading={isLoading}
               />
             </div>
           </div>

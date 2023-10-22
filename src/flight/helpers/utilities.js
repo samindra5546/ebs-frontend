@@ -17,7 +17,7 @@ export const imageDimensionChecker = async (w = 0, h = 0, image = "") => {
     let img = new Image();
     img.src = URL.createObjectURL(image);
     await img.decode();
-    return img.width === w && img.height === h;
+    return img.width === parseInt(w) && img.height === parseInt(h);
   }
 };
 

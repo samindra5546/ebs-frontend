@@ -1,7 +1,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toFormData } from "multipart-object";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Modal, Nav, Tab } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
@@ -16,7 +16,6 @@ const SendInvoiceEmail = ({
   open = false,
   handleClose = console.log,
   bookingInvoiceId,
-  bookingId = null,
   invoiceTypeId = { invoiceTypeId },
 }) => {
   const [isMailSending, setIsMailSending] = useState(false);
@@ -40,18 +39,22 @@ const SendInvoiceEmail = ({
   const {
     data: { data: emailConfigs = {} } = {},
     isLoading: emailConfigsLoading,
-  } = useQuery([`/api/AllTicket/GetEmailReceiverInforForETicket/${bookingId}`]);
-
-  useEffect(() => {
-    if (emailConfigs?.subject) {
-      reset({
-        to: emailConfigs?.to?.map((mail) => ({ value: mail, label: mail })),
-        cc: emailConfigs?.cc?.map((mail) => ({ value: mail, label: mail })),
-        subject: emailConfigs?.subject,
-        body: emailConfigs?.htmlBody,
-      });
-    }
-  }, [emailConfigs]);
+    error: emailError = {},
+  } = useQuery(
+    [`/api/AllTicket/GetEmailReceiverInfoForInvoice/${bookingInvoiceId}`],
+    {
+      onSuccess: ({ data: emailConfigs = {} }) => {
+        if (emailConfigs?.subject) {
+          reset({
+            to: emailConfigs?.to?.map((mail) => ({ value: mail, label: mail })),
+            cc: emailConfigs?.cc?.map((mail) => ({ value: mail, label: mail })),
+            subject: emailConfigs?.subject,
+            body: emailConfigs?.htmlBody,
+          });
+        }
+      },
+    },
+  );
 
   const { mutate: emailEticketMutation } = useMutation(
     (payload) =>
@@ -115,16 +118,26 @@ const SendInvoiceEmail = ({
           ) : (
             <Tab.Content className="pt-4">
               <Tab.Pane eventKey={""}>
-                <form
-                  className="form-valide"
-                  onSubmit={handleSubmit(handleEmailSend)}
-                >
-                  <EmailConfigurations
-                    reset={reset}
-                    control={control}
-                    isLoading={isMailSending}
-                  />
-                </form>
+                {emailConfigs?.subject ? (
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(handleEmailSend)}
+                  >
+                    <EmailConfigurations
+                      reset={reset}
+                      control={control}
+                      isLoading={isMailSending}
+                    />
+                  </form>
+                ) : (
+                  <div className="text-center mt-5">
+                    <h4>
+                      <i className="fa fa-exclamation-triangle text-warning me-2 fs-3" />
+                      {emailError?.response?.data?.message ??
+                        "Email template not found, Please set the template."}
+                    </h4>
+                  </div>
+                )}
               </Tab.Pane>
               <Tab.Pane eventKey={"ticket"}>
                 <DynamicInvoiceByType
