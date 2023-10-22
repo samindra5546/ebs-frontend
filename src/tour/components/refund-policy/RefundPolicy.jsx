@@ -336,6 +336,13 @@ export const RefundPolicy = () => {
 																role="switch"
 																type="checkbox"
 																{...register('status')}
+																onClick={() => {
+																	if (event.target.checked) {
+																		setStatusLabel('Active')
+																	} else {
+																		setStatusLabel('Inactive')
+																	}
+																}}
 															/>
 															<label
 																htmlFor="status"
