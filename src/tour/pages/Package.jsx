@@ -1,6 +1,6 @@
 import React, { Fragment, useState } from 'react'
-import { ListPackage } from '../../components/package/ListPackage'
-import CreateOrEditPackage from '../../components/package/CreateOrEditPackage'
+import { ListPackage } from '../components/package/ListPackage'
+import CreateOrEditPackage from '../components/package/CreateOrEditPackage'
 
 const Package = () => {
 	const [mode, setMode] = useState('list')

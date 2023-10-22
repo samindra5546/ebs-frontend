@@ -97,10 +97,6 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 		error: errorSuitableForList,
 		data: dataSuitableForList
 	} = useTourQuery(['suitable_for_list'], `/tourAudiences`)
-	console.log(
-		'🚀 ~ file: StepOne.jsx:176 ~ StepOne ~ dataSuitableForList:',
-		dataSuitableForList
-	)
 
 	const {
 		isSuccess: isSuccessTravelModeList,
@@ -135,7 +131,6 @@ const StepOne = ({ nextStep, formData, setFormData }) => {
 	} = useTourQuery('location_list', `/locations?pageNumber=1&pageSize=500`)
 
 	const onSubmit = (data) => {
-		console.log('************** step one data: ', data)
 		setFormData((prev) => ({ ...prev, stepOne: data }))
 
 		nextStep()

@@ -52,7 +52,6 @@ const StepFour = ({
 		resolver: yupResolver(stepFourSchema),
 		defaultValues: stepFourDefaultData
 	})
-	console.log('🚀 ~ file: StepFour.jsx:50 ~ errors:', errors)
 
 	const onSubmit = async (data) => {
 		setFormData((prev) => ({ ...prev, stepFour: data }))
@@ -150,8 +149,6 @@ const StepFour = ({
 		if (data.childPolicyId > 0) {
 			reqFormData.append('childPolicyId', data.childPolicyId)
 		}
-
-		console.log(JSON.stringify(reqFormData))
 
 		await submitForm(reqFormData)
 	}

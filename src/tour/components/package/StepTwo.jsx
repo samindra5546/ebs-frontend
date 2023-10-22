@@ -8,8 +8,6 @@ import MyJoditEditor from '../hook-form-components/MyJoditEditor'
 import FormLabel from '../common/FormLabel'
 
 const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
-	console.log('s2 formData', formData)
-
 	const ref1 = useRef(null)
 	const ref2 = useRef(null)
 	const ref3 = useRef(null)
@@ -74,7 +72,6 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 		defaultValues: formData
 	})
 
-	console.log(getFieldState('packageOverview'))
 	const [packageOverviewEditorData, setPackageOverviewEditorData] = useState('')
 	const handleEditorPackageOverview = (data) => {
 		setPackageOverviewEditorData(data)
@@ -106,8 +103,6 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 	}
 
 	const onSubmit = (data) => {
-		console.log(' *************************** step 2 data: ', data)
-
 		setFormData((prev) => ({ ...prev, stepTwo: data }))
 
 		nextStep()
