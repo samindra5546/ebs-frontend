@@ -65,7 +65,7 @@ const GeneralPolicy = () => {
 		if (pr1Error) {
 			setError("priceRange1", {
 				type: "manual",
-				message: "Price range 1 must be less than price range 1 and price range 2"
+				message: "Price range 1 must be less than price range 2 and price range 3"
 			});
 		}
 		if (pr2Error) {
@@ -77,7 +77,7 @@ const GeneralPolicy = () => {
 		if (pr3Error) {
 			setError("priceRange3", {
 				type: "manual",
-				message: "Price range 3 must be greater than price range 1 and price range 3"
+				message: "Price range 3 must be greater than price range 1 and price range 2"
 			});
 		}
 
