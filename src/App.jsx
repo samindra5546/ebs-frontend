@@ -120,7 +120,7 @@ const RouteWiseReport = lazy(() => import('./admin/Components/Reports/RouteWise/
 
 //TOUR PAGES
 
-const Package = lazy(() => import('./tour/pages/package/Package'));
+const Package = lazy(() => import('./tour/pages/Package'));
 const ChildPolicy = lazy(() => import('./tour/pages/ChildPolicy'));
 const GeneralPolicy = lazy(() => import('../src/tour/components/general-policy/GeneralPolicy'));
 const PackageCategory = lazy(() => import('./tour/pages/PackageCategory'));
