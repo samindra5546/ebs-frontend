@@ -1,5 +1,7 @@
+import { useQuery } from "@tanstack/react-query";
 import React from "react";
-import { Controller } from "react-hook-form";
+import { Controller, useFormState, useWatch } from "react-hook-form";
+import { useParams } from "react-router-dom";
 import SplitTicketFormTable from "./SplitTicketFormTable";
 
 const SplitTicketFormContainer = ({
@@ -8,6 +10,32 @@ const SplitTicketFormContainer = ({
   totalTickets,
   setValue,
 }) => {
+  const { bookingId } = useParams();
+  const { errors } = useFormState({
+    control,
+  });
+
+  console.log(errors);
+
+  const nextAction = useWatch({
+    name: `splitTicket.${ticketIndex}.nextAction`,
+    control,
+    exact: true,
+    defaultValue: "",
+  });
+
+  const ticketErrors =
+    errors?.splitTicket?.[ticketIndex]?.passengersInfoSplitETicket ?? {};
+
+  const { data: { data: invoiceDropdown = [] } = {} } = useQuery(
+    [
+      `/api/AllTicket/GetDropdownForInvoice?BookingId=${bookingId}&NextActionId=${nextAction}`,
+    ],
+    {
+      enabled: nextAction !== "" && nextAction !== 1,
+    },
+  );
+
   return (
     <div className="card">
       <div className="card-header d-block">
@@ -23,6 +51,7 @@ const SplitTicketFormContainer = ({
             <Controller
               name={`splitTicket.${ticketIndex}.supplierPnr`}
               control={control}
+              defaultValue={""}
               render={({ field, fieldState: { error } }) => {
                 return (
                   <>
@@ -49,6 +78,7 @@ const SplitTicketFormContainer = ({
             <Controller
               name={`splitTicket.${ticketIndex}.airlinePnr`}
               control={control}
+              defaultValue={""}
               render={({ field, fieldState: { error } }) => {
                 return (
                   <>
@@ -75,7 +105,7 @@ const SplitTicketFormContainer = ({
             <Controller
               name={`splitTicket.${ticketIndex}.nextAction`}
               control={control}
-              defaultValue={ticketIndex === 0 ? 1 : ""}
+              defaultValue={""}
               render={({ field, fieldState: { error } }) => {
                 return (
                   <>
@@ -85,13 +115,13 @@ const SplitTicketFormContainer = ({
                       {...field}
                     >
                       <option value="" hidden>
-                        Select an option
+                        -- Select --
                       </option>
-                      <option value="1" hidden={ticketIndex !== 0}>
+                      <option value={1} hidden={ticketIndex !== 0}>
                         No Change
                       </option>
-                      <option value="2">Re-Issue</option>
-                      <option value="3">Refund</option>
+                      <option value={2}>Re-Issue</option>
+                      <option value={3}>Refund</option>
                     </select>
 
                     {!!error && (
@@ -123,13 +153,13 @@ const SplitTicketFormContainer = ({
                         {...field}
                       >
                         <option value="" hidden>
-                          Select an option
+                          -- Select --
                         </option>
-                        <option value="1" hidden={ticketIndex !== 0}>
-                          No Change
-                        </option>
-                        <option value="2">Re-Issue</option>
-                        <option value="3">Refund</option>
+                        {invoiceDropdown?.map(({ id = 0, name = "" }) => (
+                          <option value={id} key={id}>
+                            {name}
+                          </option>
+                        ))}
                       </select>
 
                       {!!error && (
@@ -151,6 +181,28 @@ const SplitTicketFormContainer = ({
           ticketIndex={ticketIndex}
           totalTickets={totalTickets}
         />
+
+        <div>
+          {ticketErrors?.length &&
+            ticketErrors?.map((err, idx) => {
+              return Object.values(err).map((e, i) => {
+                return (
+                  <span
+                    role="alert"
+                    key={`${idx}-${i}`}
+                    className="d-block text-danger"
+                  >
+                    * {e?.message}
+                  </span>
+                );
+              });
+            })}
+          {ticketErrors?.message && (
+            <span role="alert" className="d-block text-danger">
+              * {ticketErrors?.message}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );

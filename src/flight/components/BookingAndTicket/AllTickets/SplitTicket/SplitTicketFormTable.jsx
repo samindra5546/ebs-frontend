@@ -121,11 +121,13 @@ const SplitTicketFormTable = ({
             control={control}
             name={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].phone]`}
             defaultValue={value}
-            render={({ field }) => {
+            render={({ field, fieldState: { error } }) => {
               return (
                 <input
                   type="tel"
-                  className="form-control table-input"
+                  className={`form-control table-input ${
+                    error ? "border-danger" : ""
+                  }`}
                   placeholder="Phone Number"
                   {...field}
                 />
@@ -143,12 +145,14 @@ const SplitTicketFormTable = ({
             control={control}
             name={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].email]`}
             defaultValue={value}
-            render={({ field }) => {
+            render={({ field, fieldState: { error } }) => {
               return (
                 <input
                   type="email"
-                  className="form-control  table-input"
-                  placeholder="email"
+                  className={`form-control table-input ${
+                    error ? "border-danger" : ""
+                  }`}
+                  placeholder="Email"
                   {...field}
                 />
               );
@@ -192,13 +196,7 @@ const SplitTicketFormTable = ({
   ];
 
   return (
-    <div>
-      <CustomTable
-        columns={columns}
-        data={passengersInfo}
-        tableLoading={false}
-      />
-    </div>
+    <CustomTable columns={columns} data={passengersInfo} tableLoading={false} />
   );
 };
 
