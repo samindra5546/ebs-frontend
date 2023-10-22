@@ -4,6 +4,7 @@ import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
 
 const SplitTicketNumberForm = ({
+  disabled = false,
   totalTickets,
   setNumberOfTickets = () => {},
 }) => {
@@ -34,51 +35,65 @@ const SplitTicketNumberForm = ({
       </div>
       <div className="card-body">
         {/* split input */}
-        <form
-          onSubmit={handleSubmit((data) => setNumberOfTickets(data?.splitSize))}
-        >
-          <div className="form-group row flex-wrap gap-3">
-            <label className="col-lg-2 col-form-label" htmlFor="val-splitSize">
-              Split into:
-              <span className="text-danger">&nbsp;*</span>
-            </label>
-            <div className="col-lg-4 ">
-              <Controller
-                control={control}
-                name="splitSize"
-                defaultValue={totalTickets}
-                render={({ field, fieldState: { error } }) => {
-                  return (
-                    <>
-                      <input
-                        type="number"
-                        className="form-control"
-                        id="val-splitSize"
-                        name="val-splitSize"
-                        placeholder="Number of tickets"
-                        {...field}
-                      />
-
-                      {!!error?.message && (
-                        <p className="text-danger m-0 mt-1">{error?.message}</p>
-                      )}
-                    </>
-                  );
-                }}
-              />
-            </div>
-
-            <div className="col-lg-2 d-flex gap-2">
-              <button
-                type="submit"
-                className="btn btn-primary w-100"
-                disabled={!!errors.splitSize}
-              >
-                Apply
-              </button>
-            </div>
+        {disabled ? (
+          <div className="alert alert-warning text-center fs-5" role="alert">
+            Cannot split ticket with a single passenger
           </div>
-        </form>
+        ) : (
+          <form
+            onSubmit={handleSubmit((data) =>
+              setNumberOfTickets(data?.splitSize),
+            )}
+          >
+            <div className="form-group row flex-wrap gap-3">
+              <label
+                className="col-lg-2 col-form-label"
+                htmlFor="val-splitSize"
+              >
+                Split into:
+                <span className="text-danger">&nbsp;*</span>
+              </label>
+              <div className="col-lg-3 ">
+                <Controller
+                  control={control}
+                  name="splitSize"
+                  defaultValue={totalTickets}
+                  render={({ field, fieldState: { error } }) => {
+                    return (
+                      <>
+                        <input
+                          type="number"
+                          className="form-control"
+                          id="val-splitSize"
+                          name="val-splitSize"
+                          placeholder="Number of tickets"
+                          disabled={disabled}
+                          {...field}
+                        />
+
+                        {!!error?.message && (
+                          <p className="text-danger m-0 mt-1">
+                            {error?.message}
+                          </p>
+                        )}
+                      </>
+                    );
+                  }}
+                />
+              </div>
+
+              <div className="col-lg-2 d-flex gap-2">
+                <button
+                  type="submit"
+                  className="btn btn-primary w-100"
+                  disabled={!!errors.splitSize || disabled}
+                >
+                  Apply
+                </button>
+              </div>
+            </div>
+          </form>
+        )}
       </div>
     </div>
   );

@@ -11,7 +11,9 @@ const SplitTicketFormTable = ({
   const splitTicket = useWatch({
     name: "splitTicket",
     control,
+    defaultValue: [],
   });
+
   const passengersInfo = splitTicket[ticketIndex]?.passengersInfoSplitETicket;
 
   const shiftPassengerToOtherTable = (targetIndex, targetTableIndex) => {
@@ -24,7 +26,11 @@ const SplitTicketFormTable = ({
     ];
 
     const existingLeadPax = targetTable.find((pax) => pax.isLeadPax);
-    if (!existingLeadPax) {
+    if (
+      !existingLeadPax &&
+      movedItem?.type === "ADT" &&
+      movedItem?.isLeadPax !== true
+    ) {
       movedItem.isLeadPax = true;
     }
 
@@ -81,6 +87,7 @@ const SplitTicketFormTable = ({
     },
     {
       field: "isLeadPax",
+      headerName: "Lead Pax",
       headerClasses: "w-5",
       bodyClasses: "text-center",
       renderCell: ({ value, row, index }) => {
@@ -90,15 +97,16 @@ const SplitTicketFormTable = ({
             name={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].isLeadPax`}
             defaultValue={value}
             render={({ field: { value } }) => {
-              return (
+              return row?.type === "ADT" ? (
                 <input
                   className="form-check-input"
                   type="radio"
                   role="button"
-                  disabled={row?.type !== "ADT"}
                   checked={value}
                   onChange={() => switchLeadPax(index)}
                 />
+              ) : (
+                <></>
               );
             }}
           />
@@ -117,7 +125,7 @@ const SplitTicketFormTable = ({
               return (
                 <input
                   type="tel"
-                  className="form-control"
+                  className="form-control table-input"
                   placeholder="Phone Number"
                   {...field}
                 />
@@ -139,7 +147,7 @@ const SplitTicketFormTable = ({
               return (
                 <input
                   type="email"
-                  className="form-control"
+                  className="form-control  table-input"
                   placeholder="email"
                   {...field}
                 />

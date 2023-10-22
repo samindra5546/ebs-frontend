@@ -10,75 +10,116 @@ const SplitTicketFormContainer = ({
 }) => {
   return (
     <div className="card">
-      <div className="card-header">
-        <h4 className="card-title">
+      <div className="card-header d-block">
+        <h5 className="card-title mb-2">
           {ticketIndex === 0 ? "Original Ticket" : `New Ticket ${ticketIndex}`}
-        </h4>
-        <div className="d-flex justify-content-between align-items-center flex-wrap gap-4">
-          <div className="d-flex justify-content-between align-items-center flex-wrap gap-1">
-            <h4 className="card-title">Supplier PNR:</h4>
-            <div>
-              <Controller
-                name={`splitTicket.${ticketIndex}.supplierPnr`}
-                control={control}
-                render={({ field, fieldState: { error } }) => {
-                  return (
-                    <>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter Supplier PNR"
-                        {...field}
-                      />
-                      {!!error?.message && (
-                        <p className="text-danger m-0">{error?.message}</p>
-                      )}
-                    </>
-                  );
-                }}
-              />
-            </div>
+        </h5>
+        <div className="row">
+          <div className="col-lg-3 form-group">
+            <label className="col-form-label" htmlFor="input-name">
+              Supplier PNR:
+              <span className="text-danger ps-1">*</span>
+            </label>
+            <Controller
+              name={`splitTicket.${ticketIndex}.supplierPnr`}
+              control={control}
+              render={({ field, fieldState: { error } }) => {
+                return (
+                  <>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Enter Supplier PNR"
+                      {...field}
+                    />
+                    {!!error?.message && (
+                      <p className="text-danger m-0">{error?.message}</p>
+                    )}
+                  </>
+                );
+              }}
+            />
           </div>
-          <div className="d-flex justify-content-between align-items-center flex-wrap gap-1">
-            <h4 className="card-title">Airline PNR:</h4>
-            <div>
-              <Controller
-                name={`splitTicket.${ticketIndex}.airlinePnr`}
-                control={control}
-                render={({ field, fieldState: { error } }) => {
-                  return (
-                    <>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter Airline PNR"
-                        {...field}
-                      />
-                      {!!error && (
-                        <p className="text-danger m-0">{error?.message}</p>
-                      )}
-                    </>
-                  );
-                }}
-              />
-            </div>
+
+          <div className="col-lg-3 form-group">
+            <label className="col-form-label" htmlFor="input-name">
+              Airline PNR:
+              <span className="text-danger ps-1">*</span>
+            </label>
+            <Controller
+              name={`splitTicket.${ticketIndex}.airlinePnr`}
+              control={control}
+              render={({ field, fieldState: { error } }) => {
+                return (
+                  <>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Enter Airline PNR"
+                      {...field}
+                    />
+                    {!!error && (
+                      <p className="text-danger m-0">{error?.message}</p>
+                    )}
+                  </>
+                );
+              }}
+            />
           </div>
-          <div className="d-flex justify-content-between align-items-center flex-wrap gap-1">
-            <h4 className="card-title">Next Action:</h4>
-            <div>
+
+          <div className="col-lg-3 form-group">
+            <label className="col-form-label" htmlFor="input-name">
+              Next Action:
+              <span className="text-danger ps-1">*</span>
+            </label>
+            <Controller
+              name={`splitTicket.${ticketIndex}.nextAction`}
+              control={control}
+              defaultValue={ticketIndex === 0 ? 1 : ""}
+              render={({ field, fieldState: { error } }) => {
+                return (
+                  <>
+                    <select
+                      className={`form-select ${error ? "border-danger" : ""}`}
+                      role="button"
+                      {...field}
+                    >
+                      <option value="" hidden>
+                        Select an option
+                      </option>
+                      <option value="1" hidden={ticketIndex !== 0}>
+                        No Change
+                      </option>
+                      <option value="2">Re-Issue</option>
+                      <option value="3">Refund</option>
+                    </select>
+
+                    {!!error && (
+                      <p className="text-danger m-0">{error?.message}</p>
+                    )}
+                  </>
+                );
+              }}
+            />
+          </div>
+
+          {ticketIndex !== 0 && (
+            <div className="col-lg-3 form-group">
+              <label className="col-form-label" htmlFor="input-name">
+                Invoice:
+                <span className="text-danger ps-1">*</span>
+              </label>
               <Controller
-                name={`splitTicket.${ticketIndex}.nextAction`}
+                name={`splitTicket.${ticketIndex}.invoiceId`}
                 control={control}
                 defaultValue={ticketIndex === 0 ? 1 : ""}
                 render={({ field, fieldState: { error } }) => {
                   return (
                     <>
                       <select
-                        className={`form-select ${!!error && "border-danger"}`}
-                        data-toggle="tooltip"
-                        data-placement="top"
-                        title={!!error && error?.message}
-                        role="button"
+                        className={`form-select ${
+                          error ? "border-danger" : ""
+                        }`}
                         {...field}
                       >
                         <option value="" hidden>
@@ -99,7 +140,7 @@ const SplitTicketFormContainer = ({
                 }}
               />
             </div>
-          </div>
+          )}
         </div>
       </div>
 
