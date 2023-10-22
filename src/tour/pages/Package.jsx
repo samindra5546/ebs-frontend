@@ -4,16 +4,31 @@ import CreateOrEditPackage from '../components/package/CreateOrEditPackage'
 
 const Package = () => {
 	const [mode, setMode] = useState('list')
+	const [packageId, setPackageId] = useState(null)
 	const handleMode = (modeName) => {
 		console.log('clicked in handle mode')
 		setMode(modeName)
 	}
+
+	/**
+	 * handleUpdate
+	 * @param {number} id
+	 */
+	const handleUpdate = (id) => {
+		setPackageId(id)
+		setMode('update')
+	}
+
 	return (
 		<Fragment>
-			{mode === 'create' ? (
-				<CreateOrEditPackage handleMode={handleMode} />
+			{mode === 'list' ? (
+				<ListPackage handleMode={handleMode} handleUpdate={handleUpdate} />
 			) : (
-				<ListPackage handleMode={handleMode} />
+				<CreateOrEditPackage
+					handleMode={handleMode}
+					mode={mode}
+					packageId={packageId}
+				/>
 			)}
 		</Fragment>
 	)

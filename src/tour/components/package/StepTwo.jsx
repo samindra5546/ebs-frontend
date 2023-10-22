@@ -7,7 +7,7 @@ import * as yup from 'yup'
 import MyJoditEditor from '../hook-form-components/MyJoditEditor'
 import FormLabel from '../common/FormLabel'
 
-const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
+const StepTwo = ({ nextStep, prevStep, formData, setFormData, changeMode }) => {
 	const ref1 = useRef(null)
 	const ref2 = useRef(null)
 	const ref3 = useRef(null)
@@ -369,13 +369,13 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 											<input
 												type="text"
 												className="form-control"
-												defaultValue={formData.suitableCustomerNumber}
-												{...register('suitableCustomerNumber')}
+												defaultValue={formData.noOfPeopleForDisplay}
+												{...register('noOfPeopleForDisplay')}
 												placeholder="Suitable Customer Number"
 											/>
 											{errors && (
 												<p className="text-danger m-0">
-													{errors.adultMin?.message}
+													{errors.noOfPeopleForDisplay?.message}
 												</p>
 											)}
 										</div>
@@ -387,6 +387,10 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 				</div>
 
 				<div className="d-flex gap-3 float-end">
+					<Button variant="danger" className="px-5" onClick={changeMode}>
+						Cancel
+					</Button>
+
 					<Button variant="primary" onClick={prevStep} className="px-5">
 						Previous
 					</Button>
