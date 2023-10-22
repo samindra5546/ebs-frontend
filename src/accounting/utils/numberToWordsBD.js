@@ -36,7 +36,7 @@ function numberToWordsBD(number) {
     "ninety",
   ];
 
-  const scales = ["", "thousand", "lakh", "crore"];
+  const scales = ["", "hundred", "thousand", "lakh", "crore"];
 
   const numStr = number.toFixed(2).toString();
   const [dollars, cents] = numStr.split(".");
