@@ -13,6 +13,7 @@ import { SubParentGlValidationSchemaForUpdate } from "../validation/sub-parent-g
 
 function UpdateByModalSubGl({ editData, onClose, refetch }) {
   const [showModal, setShowModal] = useState(false);
+  console.log("Edit Data", editData);
 
   const {
     handleSubmit,
@@ -36,6 +37,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       cfsparentId: editData?.cfsparentId,
       accCurrCode: editData?.accCurrCode,
       accSetupDate: editData?.accSetupDate,
+      accTypeId : editData?.accTypeId,
     },
   });
 
@@ -115,7 +117,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
               <Button type="submit" variant="primary" className="mt-2">
                 {"Update"}
               </Button>
-              <button
+              {/* <button
                 type="button"
                 disabled={editData?.id}
                 className="btn btn-danger mt-2"
@@ -133,7 +135,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
                 }
               >
                 Clear
-              </button>
+              </button> */}
             </div>
           </form>
           <SearchModal
@@ -177,7 +179,14 @@ const fields = [
     required: false,
     disabled: true,
   },
-
+  {
+    label: "GL Name",
+    name: "accName",
+    type: "text",
+    placeholder: "Enter GL name",
+    disabled: true,
+    required: false,
+  },
   {
     label: "Cash Flow Caption",
     name: "cfsparentId",
@@ -190,20 +199,12 @@ const fields = [
   },
 
   {
-    label: "GL Name",
-    name: "accName",
-    type: "text",
-    placeholder: "Enter GL name",
-    required: true,
-  },
-
-  {
     label: "Setup Date",
     name: "accSetupDate",
     type: "date",
     placeholder: "Enter Setup Date",
     required: true,
-    // disabled: true,
+    disabled: true,
   },
 
   {
