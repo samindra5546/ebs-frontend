@@ -2,8 +2,9 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useQuery } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import * as yup from "yup";
+import useFlightCreate from "../../../../hooks/useFlightCreate";
 import CustomLoading from "../../../SharedLayouts/CustomLoading";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import SplitTicketFormContainer from "./SplitTicketFormContainer";
@@ -12,6 +13,7 @@ import SplitTicketNumberForm from "./SplitTicketNumberForm";
 const SplitTicket = () => {
   const [totalTickets, setTotalTickets] = useState(1);
   const { bookingId } = useParams();
+  const navigate = useNavigate();
 
   const { isLoading: ticketsDataLoading, data: { data: ticketInfo } = {} } =
     useQuery(
@@ -52,6 +54,9 @@ const SplitTicket = () => {
           .array()
           .of(
             yup.object().shape({
+              bookingPassengerId: yup
+                .number()
+                .required("Booking Passenger ID is required"),
               isLeadPax: yup.boolean().required("Is Lead Pax is required"),
               email: yup
                 .string()
@@ -95,6 +100,33 @@ const SplitTicket = () => {
     resolver: yupResolver(splitTicketValidationSchema),
   });
 
+  const { mutate: splitTicektAddMutate, isLoading: splitTicektAddLoading } =
+    useFlightCreate({
+      endpoint: "/api/AllTicket/AddSplitTicket",
+      onSuccess: () => {
+        navigate("/all-tickets");
+      },
+    });
+
+  const handleFormSubmit = ({ splitTicket = [] }) => {
+    const payload = splitTicket.map((ticket, idx) => ({
+      bookingId,
+      invoiceId: ticket?.invoiceId,
+      isCurrentTicket: idx === 0,
+      supplierPnr: ticket?.supplierPnr,
+      airlinePnr: ticket?.airlinePnr,
+      nextAction: ticket?.nextAction,
+      passengers: ticket?.passengersInfoSplitETicket?.map((passenger) => ({
+        bookingPassengerId: passenger?.bookingPassengerId,
+        isLeadPax: passenger?.isLeadPax,
+        email: passenger?.email,
+        phone: passenger?.phone,
+      })),
+    }));
+
+    splitTicektAddMutate(payload);
+  };
+
   return (
     <div>
       <PageTitle
@@ -114,7 +146,7 @@ const SplitTicket = () => {
         {ticketsDataLoading ? (
           <CustomLoading fullscreen={false} />
         ) : (
-          <form onSubmit={handleSubmit(console.log)}>
+          <form onSubmit={handleSubmit(handleFormSubmit)}>
             {new Array(totalTickets).fill(null).map((_, idx) => (
               <SplitTicketFormContainer
                 key={idx + 1}
@@ -130,8 +162,7 @@ const SplitTicket = () => {
                 className="btn btn-primary w-100 mx-auto"
                 disabled={ticketInfo?.passengersInfoSplitETicket?.length <= 1}
               >
-                {/* {splitTicektAddLoading ? "Saving..." : "Save"} */}
-                Save
+                {splitTicektAddLoading ? "Saving..." : "Save"}
               </button>
             </div>
           </form>

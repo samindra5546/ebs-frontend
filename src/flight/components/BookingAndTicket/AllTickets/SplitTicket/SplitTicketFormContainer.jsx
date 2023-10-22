@@ -15,8 +15,6 @@ const SplitTicketFormContainer = ({
     control,
   });
 
-  console.log(errors);
-
   const nextAction = useWatch({
     name: `splitTicket.${ticketIndex}.nextAction`,
     control,
