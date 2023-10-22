@@ -14,6 +14,7 @@ export const ChildPolicySetup = () => {
   const [allChildPolicyType, setAllChildPolicyType] = useState([]);
   const [singleChildPolicy, setSingleChildPolicy] = useState({});
   const [showListTable, setShowListTable] = useState(true);
+  const [isStatusActive, setIsStatusActive] = useState(true);
 
   const {
     data: allChildPolicy,
@@ -77,7 +78,7 @@ export const ChildPolicySetup = () => {
     onSuccess: (response) => {
       refetch();
       setFormValues(response?.data);
-      setChildPolicyId('');
+      setChildPolicyId(response?.data?.id);
       setSingleChildPolicy(null);
     },
   });
@@ -118,12 +119,13 @@ export const ChildPolicySetup = () => {
 
   const setFormValues = (data) => {
     clearErrors();
-    setValue('policyTitle', data.policyTitle);
-    setValue('policyDescription', data.policyDescription);
-    setValue('policyTypeField', data.policyTypeField);
-    setValue('maxAge', data.maxAge);
-    setValue('feePercentage', data.feePercentage);
-    setValue('isActive', data.isActive);
+    setValue('policyTitle', data?.policyTitle);
+    setValue('policyDescription', data?.policyDescription);
+    setValue('policyTypeField', data?.policyTypeField);
+    setValue('maxAge', data?.maxAge);
+    setValue('feePercentage', data?.feePercentage);
+    setValue('isActive', data?.isActive);
+    setIsStatusActive(data?.isActive);
     setFocus('policyTitle');
   };
 
@@ -183,117 +185,118 @@ export const ChildPolicySetup = () => {
                 </div>
                 <div className="card-body">
                   <div className="form-validation">
-
-                      <div className="row">
-                        <div className="col-xl-10">
-                          <div className="form-group mb-3 row">
-                            <label className="col-lg-4 col-form-label" htmlFor="val-policyTitle">
-                              Child Policy Title
-                              <span className="text-danger">&nbsp;*</span>
-                            </label>
-                            <div className="col-lg-6">
-                              <input
-                                type="text"
-                                className="form-control"
-                                placeholder="Enter Child Policy Title"
-                                {...register('policyTitle')}
-                              />
-                              {errors && <p className="text-danger m-0">{errors.policyTitle?.message}</p>}
-                            </div>
+                    <div className="row">
+                      <div className="col-xl-10">
+                        <div className="form-group mb-3 row">
+                          <label className="col-lg-4 col-form-label" htmlFor="val-policyTitle">
+                            Child Policy Title
+                            <span className="text-danger">&nbsp;*</span>
+                          </label>
+                          <div className="col-lg-6">
+                            <input
+                              type="text"
+                              className="form-control"
+                              placeholder="Enter Child Policy Title"
+                              {...register('policyTitle')}
+                            />
+                            {errors && <p className="text-danger m-0">{errors.policyTitle?.message}</p>}
                           </div>
-                          <div className="form-group mb-3 row">
-                            <label className="col-lg-4 col-form-label" htmlFor="val-policyDescription">
-                              Child Policy Description
-                            </label>
-                            <div className="col-lg-6">
-                              <textarea
-                                type="text"
-                                className="form-txtarea form-control"
-                                rows="4"
-                                placeholder="Enter Child Policy Description"
-                                {...register('policyDescription')}
-                              ></textarea>
-                              {errors && <p className="text-danger m-0">{errors.policyDescription?.message}</p>}
-                            </div>
+                        </div>
+                        <div className="form-group mb-3 row">
+                          <label className="col-lg-4 col-form-label" htmlFor="val-policyDescription">
+                            Child Policy Description
+                          </label>
+                          <div className="col-lg-6">
+                            <textarea
+                              type="text"
+                              className="form-txtarea form-control"
+                              rows="4"
+                              placeholder="Enter Child Policy Description"
+                              {...register('policyDescription')}
+                            ></textarea>
+                            {errors && <p className="text-danger m-0">{errors.policyDescription?.message}</p>}
                           </div>
-                          <div className="form-group mb-3 row">
-                            <label className="col-lg-4 col-form-label" htmlFor="val-policyTypeField">
-                              Child Policy Type
-                              <span className="text-danger">&nbsp;*</span>
-                            </label>
-                            <div className="col-lg-6">
-                              <select
-                                className="form-select"
-                                defaultValue={''}
-                                {...register('policyTypeField')}
-                              >
-                                <option value={''} hidden>
-                                  Please select Type
+                        </div>
+                        <div className="form-group mb-3 row">
+                          <label className="col-lg-4 col-form-label" htmlFor="val-policyTypeField">
+                            Child Policy Type
+                            <span className="text-danger">&nbsp;*</span>
+                          </label>
+                          <div className="col-lg-6">
+                            <select
+                              className="form-select"
+                              defaultValue={''}
+                              {...register('policyTypeField')}
+                            >
+                              <option value={''} hidden>
+                                Please select Type
+                              </option>
+                              {allChildPolicyType.map((item) => (
+                                <option key={item.policyTypeField} value={item.policyTypeField}>
+                                  {item.policyTypeValue}
                                 </option>
-                                {allChildPolicyType.map((item) => (
-                                  <option key={item.policyTypeField} value={item.policyTypeField}>
-                                    {item.policyTypeValue}
-                                  </option>
-                                ))}
-                              </select>
-                              {errors && <p className="text-danger m-0">{errors.policyTypeField?.message}</p>}
-                            </div>
+                              ))}
+                            </select>
+                            {errors && <p className="text-danger m-0">{errors.policyTypeField?.message}</p>}
                           </div>
-                          <div className="form-group mb-3 row">
-                            <label className="col-lg-4 col-form-label" htmlFor="val-maxAge">
-                              Maximum Age Up To (Year)
-                              <span className="text-danger">&nbsp;*</span>
-                            </label>
-                            <div className="col-lg-6">
-                              <input
-                                type="number"
-                                step="1"
-                                className="form-control"
-                                placeholder="Enter Max Child Age"
-                                {...register('maxAge')}
-                              />
-                              {errors && <p className="text-danger m-0">{errors.maxAge?.message}</p>}
-                            </div>
+                        </div>
+                        <div className="form-group mb-3 row">
+                          <label className="col-lg-4 col-form-label" htmlFor="val-maxAge">
+                            Maximum Age Up To (Year)
+                            <span className="text-danger">&nbsp;*</span>
+                          </label>
+                          <div className="col-lg-6">
+                            <input
+                              type="number"
+                              step="1"
+                              className="form-control"
+                              placeholder="Enter Max Child Age"
+                              {...register('maxAge')}
+                            />
+                            {errors && <p className="text-danger m-0">{errors.maxAge?.message}</p>}
                           </div>
-                          <div className="form-group mb-3 row">
-                            <label className="col-lg-4 col-form-label" htmlFor="val-feePercentage">
-                              Fee Percentage
-                              <span className="text-danger">&nbsp;*</span>
-                            </label>
-                            <div className="col-lg-6">
-                              <input
-                                type="number"
-                                step="0.01"
-                                className="form-control"
-                                placeholder="Enter Fee Percentage"
-                                {...register('feePercentage')}
-                              />
-                              {errors && <p className="text-danger m-0">{errors.feePercentage?.message}</p>}
-                            </div>
+                        </div>
+                        <div className="form-group mb-3 row">
+                          <label className="col-lg-4 col-form-label" htmlFor="val-feePercentage">
+                            Fee Percentage
+                            <span className="text-danger">&nbsp;*</span>
+                          </label>
+                          <div className="col-lg-6">
+                            <input
+                              type="number"
+                              step="0.01"
+                              className="form-control"
+                              placeholder="Enter Fee Percentage"
+                              {...register('feePercentage')}
+                            />
+                            {errors && <p className="text-danger m-0">{errors.feePercentage?.message}</p>}
                           </div>
+                        </div>
 
-                          <div className="form-group mb-3 row align-items-center">
-                            <label className="col-lg-4 col-form-label" htmlFor="val-isActive">
-                              Status
-                            </label>
-                            <div className="col-lg-6">
-                              <div className="form-check form-switch">
-                                <input
-                                  defaultChecked={childPolicyId ? false : true}
-                                  className="form-check-input"
-                                  role="switch"
-                                  type="checkbox"
-                                  {...register('isActive')}
-                                />
-                                <label htmlFor="isActive" className="form-check-label">
-                                  Active
-                                </label>
-                              </div>
-                              {errors && <p className="text-danger m-0">{errors.isActive?.message}</p>}
+                        <div className="form-group mb-3 row align-items-center">
+                          <label className="col-lg-4 col-form-label" htmlFor="val-isActive">
+                            Status
+                          </label>
+                          <div className="col-lg-6">
+                            <div className="form-check form-switch">
+                              <input
+                                defaultChecked={isStatusActive}
+                                className="form-check-input"
+                                role="switch"
+                                type="checkbox"
+                                onClick={() => {
+                                  setIsStatusActive(!isStatusActive);
+                                }}
+                                {...register('isActive')}
+                              />
+                              <label htmlFor="isActive" className="form-check-label">
+                                {isStatusActive ? 'Active' : 'Inactive'}
+                              </label>
                             </div>
                           </div>
                         </div>
                       </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -326,6 +329,7 @@ export const ChildPolicySetup = () => {
                     onClick={() => {
                       reset();
                       setChildPolicyId('');
+                      setIsStatusActive(true);
                     }}
                     className="btn btn-danger"
                   >
