@@ -2,12 +2,12 @@ import React, { useState } from 'react'
 import { Table } from 'react-bootstrap'
 import Swal from 'sweetalert2'
 import { deleteConfirmation } from '../../../helper/deleteConfirmation'
-import { handleOnErrorValidationMessage } from '../../../helper/validationMessageHandler'
 import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
 import Loader from '../../../admin/Components/SharedLayouts/Loader'
 import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
 import TableLoaderSkeleton from '../../../admin/Components/SharedLayouts/TableLoaderSkeleton'
 import { useTourDelete } from '../../tour-api/tourQueryClient'
+import { handleOnErrorValidationMessage } from '../../../helper/validationMessageHandler'
 
 export const RefundPolicyTable = ({
 	allRefundPolicies,
@@ -22,10 +22,14 @@ export const RefundPolicyTable = ({
 	const [refundPolicyId, setRefundPolicyId] = useState('')
 
 	// Refund Policy Delete mutation
-	const { mutate: refundPolicyDeleteMutate, isLoading: refundPolicyDeleteLoading } = useTourDelete(`/refundPolicies/delete/${refundPolicyId}`, {
+	const {
+		mutate: refundPolicyDeleteMutate,
+		isLoading: refundPolicyDeleteLoading
+	} = useTourDelete(`/refundPolicies/delete/${refundPolicyId}`, {
 		enabled: !!refundPolicyId,
-		onSuccess: () => {
-			Swal.fire('Deleted!', `Entry has been deleted`, 'success')
+		onSuccess: (data) => {
+			console.log(data)
+			Swal.fire('Deleted!', data?.data, 'success')
 			refetch()
 			reset()
 		},
@@ -69,9 +73,9 @@ export const RefundPolicyTable = ({
 						<th scope="col" className="w-25 text-center">
 							Max. Refund Adjustment Days
 						</th>
-						{/* <th scope="col" className="">
-                Status
-              </th> */}
+						<th scope="col" className="">
+							Status
+						</th>
 						<th scope="col" className="text-center" style={{ width: '5%' }}>
 							Action
 						</th>
@@ -85,43 +89,79 @@ export const RefundPolicyTable = ({
 							<TableEmptyMessage />
 						) : (
 							allRefundPolicies?.content?.map((item, index) => {
-								const { id, name, description, policyMethods } = item
+								const { id, name, description, policyMethods, status } = item
 								return (
 									<tr key={index}>
-										<th className="text-center">{(page - 1) * size + (index + 1)}</th>
+										<th className="text-center">
+											{(page - 1) * size + (index + 1)}
+										</th>
 										<td className="text-center">{name}</td>
-										<td className="text-center text-truncate" style={{ maxWidth: '150px' }}>
+										<td
+											className="text-center text-truncate"
+											style={{ maxWidth: '150px' }}>
 											{description}
 										</td>
 										<td className="text-center">
 											{policyMethods.map((policyMethod, idx) => (
-												<td className={`d-block align-items-center ${idx === policyMethods.length - 1 ? `` : ` border-bottom`}`} key={idx + 1}>
+												<td
+													className={`d-block align-items-center ${
+														idx === policyMethods.length - 1
+															? ``
+															: ` border-bottom`
+													}`}
+													key={idx + 1}>
 													{policyMethod?.policyTypeName}
 												</td>
 											))}
 										</td>
 										<td className="text-center">
 											{policyMethods.map((policyMethod, idx) => (
-												<td className={`d-block align-items-center ${idx === policyMethods.length - 1 ? `` : ` border-bottom`}`} key={idx + 1}>
+												<td
+													className={`d-block align-items-center ${
+														idx === policyMethods.length - 1
+															? ``
+															: ` border-bottom`
+													}`}
+													key={idx + 1}>
 													{policyMethod?.percentage}%
 												</td>
 											))}
 										</td>
 										<td className="text-center">
 											{policyMethods.map((policyMethod, idx) => (
-												<td className={`d-block align-items-center ${idx === policyMethods.length - 1 ? `` : ` border-bottom`}`} key={idx + 1}>
+												<td
+													className={`d-block align-items-center ${
+														idx === policyMethods.length - 1
+															? ``
+															: ` border-bottom`
+													}`}
+													key={idx + 1}>
 													{policyMethod?.priorDays}
 												</td>
 											))}
 										</td>
 										<td className="text-center p-0">
 											{policyMethods.map((policyMethod, idx) => (
-												<td className={`d-block align-items-center ${idx === policyMethods.length - 1 ? `` : ` border-bottom`}`} key={idx + 1}>
+												<td
+													className={`d-block align-items-center ${
+														idx === policyMethods.length - 1
+															? ``
+															: ` border-bottom`
+													}`}
+													key={idx + 1}>
 													{policyMethod?.adjustmentDays}
 												</td>
 											))}
 										</td>
-
+										<td>
+											<i
+												className={
+													status
+														? 'fa fa-circle me-1 text-success'
+														: `fa fa-circle me-1 text-danger`
+												}></i>
+											{status ? 'Active' : 'Inactive'}
+										</td>
 										<td>
 											<div className="d-flex gap-1 justify-content-center">
 												<button
@@ -133,7 +173,9 @@ export const RefundPolicyTable = ({
 													<i className="fas fa-pencil-alt"></i>
 												</button>
 
-												{Boolean(refundPolicyDeleteLoading && refundPolicyId === id) ? (
+												{Boolean(
+													refundPolicyDeleteLoading && refundPolicyId === id
+												) ? (
 													<Loader roleDeleteLoading />
 												) : (
 													<button
@@ -154,7 +196,10 @@ export const RefundPolicyTable = ({
 				)}
 			</Table>
 
-			<TablePagination totalPages={allRefundPolicies?.totalPages} totalRecords={allRefundPolicies?.totalElements} />
+			<TablePagination
+				totalPages={allRefundPolicies?.totalPages}
+				totalRecords={allRefundPolicies?.totalElements}
+			/>
 		</>
 	)
 }

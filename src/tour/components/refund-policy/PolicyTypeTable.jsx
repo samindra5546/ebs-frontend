@@ -24,22 +24,20 @@ export const PolicyTypeTable = ({ control, errors }) => {
 					<th>
 						Max. Adjustment Days <span className="text-danger ps-1">*</span>
 					</th>
-					<th
-						style={{
-							width: '5%'
-						}}>
-						<div>
-							<button type="button" className="btn btn-success" onClick={() => append({})}>
-								+ Add
-							</button>
-						</div>
-					</th>
 				</tr>
 			</thead>
 			<tbody>
 				{fields?.map((item, index, arr) => {
 					return (
-						<PolicyTypeTableRows disableDelete={arr?.length <= 1} key={item?.id} index={index} control={control} remove={remove} errors={errors} />
+						<PolicyTypeTableRows
+							disableDelete={arr?.length <= 1}
+							key={item?.id}
+							index={index}
+							control={control}
+							remove={remove}
+							errors={errors}
+							append={append}
+						/>
 					)
 				})}
 			</tbody>

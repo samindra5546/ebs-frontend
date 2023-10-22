@@ -1,0 +1,128 @@
+import * as yup from 'yup'
+
+const MAX_IMAGE_SIZE = 10485760 // 10 MB
+const MAX_PDF_SIZE = 41943040 // 40 MB
+
+export const packageStepOneSchema = yup
+	.object({
+		packageCode: yup
+			.string()
+			.trim()
+			.required('Tour code required')
+			.max(5, 'Tour code length must be less or equal to 5'),
+		packageName: yup
+			.string()
+			.trim()
+			.required('Package Name required')
+			.max(200, 'Package Name should be less than 200 characters'),
+		locationId: yup
+			.number()
+			.typeError('Location required')
+			.required('Location required'),
+		tourDirection: yup.string().trim().required('Tour Direction required'),
+		packageCategory: yup
+			.array()
+			.of(
+				yup.object().shape({
+					value: yup.number().required('Minimum 1 package category required')
+				})
+			)
+			.required()
+			.min(1, 'Minimum 1 package category required'),
+		packageTag: yup
+			.array()
+			.of(
+				yup.object().shape({
+					value: yup.number().required('Minimum 1 package tag required')
+				})
+			)
+			.required()
+			.min(1, 'Minimum 1 package tag required'),
+		suitableFor: yup.string().trim().required('Suitable For required'),
+		travelMode: yup.string().trim().required('Travel Mode required'),
+		packageMode: yup.string().trim().required('Package Mode required'),
+		noOfNights: yup
+			.string()
+			.optional()
+			// .typeError('No Of Nights must be a number')
+			.when('packageMode', {
+				is: (v) => v == 'NIGHT_STAY',
+				then: (schema) =>
+					schema
+						.min(0, 'Minimum value should be 0 Nights ')
+						.required('No Of Nights required')
+			}),
+		noOfDays: yup
+			.string()
+			.optional()
+			.when('packageMode', {
+				is: (v) => v == 'NIGHT_STAY',
+				then: (schema) =>
+					schema
+						.min(0, 'Minimum value should be 0 Days ')
+						.required('No Of Days required')
+			}),
+		activityDuration: yup
+			.string()
+			.optional()
+			.when('packageMode', {
+				is: (v) => v != 'NIGHT_STAY',
+				then: (schema) =>
+					schema
+						.min(0, 'Minimum value should be 0 hour ')
+						.required('Duration required')
+			}),
+		selectionOfDays: yup
+			.array()
+			.of(
+				yup.object().shape({
+					label: yup.string(),
+					value: yup.string()
+				})
+			)
+			.min(1, 'Select at least one day'),
+		salesChannel: yup.number().optional().typeError('Select a sales channel'),
+		packageBookingMethod: yup
+			.number()
+			.typeError('Package booking method is required')
+			.required(),
+		image: yup
+			.array()
+			.of(
+				yup.object().shape({
+					file: yup
+						.mixed()
+						.required('Image is required')
+						.test('is-valid-type', 'Not valid image type', (value) =>
+							isValidFileType(value && value.name.toLowerCase(), 'image')
+						)
+						.test(
+							'is-valid-size',
+							`Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
+							(value) => value && value.size <= MAX_IMAGE_SIZE
+						),
+					isActive: yup.boolean().optional(),
+					position: yup.string().optional()
+				})
+			)
+			.min(1, 'Minimum 1 image required!'),
+		brochurePath: yup
+			.mixed()
+			.required('Brochure is required!')
+			.test(
+				'is-valid-size',
+				`Max allowed size is ${MAX_PDF_SIZE / 1024 / 1024} MB`,
+				(value) => value && value.size <= MAX_PDF_SIZE
+			)
+	})
+	.required()
+
+const validFileExtensions = {
+	image: ['jpg', 'gif', 'png', 'jpeg', 'svg', 'webp']
+}
+function isValidFileType(fileName, fileType) {
+	return (
+		fileName &&
+		validFileExtensions[fileType].indexOf(fileName.split('.').pop()) > -1
+	)
+}
