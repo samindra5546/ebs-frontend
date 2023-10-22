@@ -104,7 +104,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
       toast.error("Error! Total amount must be more than zero.");
       return;
     }
-    if (Math.abs(total?.totalDrAmount - total?.totalCrAmount) <= 1e-10) {
+    if (total?.totalDrAmount !== total?.totalCrAmount) {
       toast.error("Error! Total amount must be same.");
       return;
     }
