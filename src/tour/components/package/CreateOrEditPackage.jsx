@@ -38,10 +38,6 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 		{ id: 4, name: 'Step Four', Description: 'Payment & Travelers Info' }
 	])
 	const [formData, setFormData] = useState(DEFAULT_FORM_DATA)
-	console.log(
-		'🚀 ~ file: CreateOrEditPackage.jsx:41 ~ CreateOrEditPackage ~ formData:',
-		formData
-	)
 
 	const { data: dataPackageCategoryList } = useTourQuery(
 		['package_category_list'],
@@ -69,8 +65,6 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 		}
 	)
 
-	console.log({ dataPackageCategoryList, dataPackageTagList })
-
 	const { data: dataTourDayList } = useTourQuery(
 		['tour_days_list'],
 		`/tourPackages/tourDays`,
@@ -92,7 +86,6 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 	)
 
 	const handleFormDataSet = async () => {
-		console.log('handleFormDataSet: ', packageDetails)
 		const _data = packageDetails
 
 		setFormData((prevState) => ({

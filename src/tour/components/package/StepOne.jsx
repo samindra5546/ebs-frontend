@@ -33,7 +33,6 @@ const StepOne = ({
 		defaultValues: formData
 	})
 	const countryId = watch('countryId')
-	console.log('🚀 ~ file: StepOne.jsx:24 ~ StepOne ~ getValues:', getValues())
 
 	const { data: dataTourDirectionList } = useTourQuery(
 		['tour_direction_list'],
