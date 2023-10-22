@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, {useEffect, useState} from "react";
 import { Table } from "react-bootstrap";
 import TablePagination from "../../../admin/Components/Common/TableComponents/TablePagination";
 import TableEmptyMessage from "../../../admin/Components/SharedLayouts/TableEmptyMessage";
@@ -38,6 +38,10 @@ export const TourPackageInquiryTable = ({
         }
     }
 
+    useEffect(() => {
+        refetch();
+    }, []);
+
     const bookingButtonHandler = (tourInquiryId) => {
         navigate(`/package-booking`,
             {
@@ -50,17 +54,16 @@ export const TourPackageInquiryTable = ({
         navigate('/inquiry-setup',
             {
                 state: {
-                    selectedData: rowData.tourInquiryId
+                    selectedData: rowData.tourInquiryId,
+                    selectedinquiryNumber: rowData.inquiryNumber
                 }
             });
     }
 
-    const customerTypes = {
-        Reminder: 'New',
-        Pending: 'Lead',
-        Declined: 'Closed',
-        Closed: 'Closed',
-        Booked: 'Booked'
+    const status = {
+        NEW: 'Pending',
+        LEAD_GENERATED: 'Reminder',
+        BOOKED: 'Booked'
     }
 
     const formatDate = (date) => {
@@ -159,7 +162,7 @@ export const TourPackageInquiryTable = ({
                                     <td className="text-center">{preferredJourneyDate}</td>
                                     <td className="text-center">{formatDate(nextReminderDate)}</td>
                                     <td className="text-center">{requirement}</td>
-                                    <td className="text-center">{inquiryType}</td>
+                                    <td className="text-center">{inquiryStatus === 'NEW' ? 'New' : 'Lead'}</td>
                                     <td className="text-center">
                                         {Boolean(tourPackageInquiryDeclineLoading && tourPackageInquiryId === tourInquiryId) ? (
                                             <Loader roleDeleteLoading />
@@ -188,7 +191,7 @@ export const TourPackageInquiryTable = ({
                                         )}
 
                                     </td>
-                                    <td className="text-center">{inquiryStatus}</td>
+                                    <td className="text-center">{status[inquiryStatus]}</td>
                                 </tr>
                             );
                         })
