@@ -410,6 +410,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                   `transactionDetailsGlobals.${index}.crAmount`,
                                 )}
                                 control={control}
+                                step="0.1"
                               />
                             </div>
                             <div
