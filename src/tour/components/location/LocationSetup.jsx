@@ -538,18 +538,26 @@ export const LocationSetup = () => {
 																<div className="col-lg-6">
 																	<div className="form-check form-switch">
 																		<input
-																			defaultValue={true}
+																			defaultChecked={
+																				getValues('isActive') != undefined
+																					? getValues('isActive')
+																					: true
+																			}
 																			className="form-check-input"
 																			type="checkbox"
 																			role="switch"
 																			id="isActive"
 																			{...register('isActive')}
-																			onClick={() => setLocationStatus(!locationStatus)}
+																			onClick={() =>
+																				setLocationStatus(!locationStatus)
+																			}
 																		/>
 																		<label
 																			htmlFor="isActive"
 																			className="form-check-label mx-2">
-																			{locationStatus?  "Active" : "Inactive"}
+																			{getValues('isActive') == true
+																				? 'Active'
+																				: 'Inactive'}
 																		</label>
 																	</div>
 																</div>
