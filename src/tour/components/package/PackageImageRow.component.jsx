@@ -1,6 +1,7 @@
 import React from 'react'
 import { Controller } from 'react-hook-form'
 import PackageTourImageDropzone from './PackageTourImageDropzone'
+import { toast } from 'react-toastify'
 
 function PackageImageTableRows({
 	allImagePosition,
@@ -73,7 +74,8 @@ function PackageImageTableRows({
 								className="form-check-input"
 								type="checkbox"
 								role="switch"
-								id="isActive"
+								id={`${name}.${index}.isActive`}
+								defaultChecked={field?.value}
 							/>
 						)}
 					/>
@@ -83,7 +85,11 @@ function PackageImageTableRows({
 				<button
 					className="btn btn-danger"
 					disabled={disableDelete}
-					onClick={() => remove(index)}>
+					onClick={() =>
+						index > 0
+							? remove(index)
+							: toast.warn('At last one image required!')
+					}>
 					<i className="fa fa-trash"></i>
 				</button>
 			</td>

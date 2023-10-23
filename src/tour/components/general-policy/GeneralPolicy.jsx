@@ -46,11 +46,11 @@ const GeneralPolicy = () => {
 	})
 
 	//get all general policies
-	const { data: generalPolicy } = useTourQuery(
+	const { refetch, data: generalPolicy } = useTourQuery(
 		[`/general_policy_fetch`],
 		`/generalPolicies`,
 		{
-			enabled: generalPolicyId == null
+			// enabled: generalPolicyId == null
 		}
 	)
 
@@ -102,14 +102,13 @@ const GeneralPolicy = () => {
 		{
 			onSuccess: (response) => {
 				setFormValues(response?.data);
+				refetch();
 			}
 		}
 	)
 
 	const onSubmit = (data) => {
-		if (generalPolicyId) {
-			gpUpdateMutate({ id: generalPolicyId, ...data })
-		}
+		gpUpdateMutate({ id: generalPolicyId, ...data })
 	}
 
 	return (
@@ -145,7 +144,7 @@ const GeneralPolicy = () => {
 										<tbody>
 											<tr>
 												<td>1</td>
-												<td>Default Markup</td>
+												<td>Default Markup (%)</td>
 												<td>
 													<div className="form-group row">
 														<div className="col-lg-6">
