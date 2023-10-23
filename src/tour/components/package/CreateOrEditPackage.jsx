@@ -39,6 +39,10 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 		{ id: 4, name: 'Step Four', Description: 'Payment & Travelers Info' }
 	])
 	const [formData, setFormData] = useState(DEFAULT_FORM_DATA)
+	console.log(
+		'🚀 ~ file: CreateOrEditPackage.jsx:42 ~ CreateOrEditPackage ~ formData:',
+		formData
+	)
 
 	const { data: dataPackageCategoryList } = useTourQuery(
 		['package_category_list'],
@@ -225,6 +229,92 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 		}))
 	}
 
+	/**
+	 * 
+	 * stepThree: {
+		isItineraryShown: false,
+		itineraries: [
+			{
+				itineraryContents: [{}]
+			}
+		]
+	}
+
+	 */
+
+	const updateItineraryContent = async (data) => {
+		const isItineraryShown = Boolean(data?.length)
+		if (!isItineraryShown) return
+		// const itineraries = data?.map(async (item) => ({
+		// 	...item,
+		// 	itineraryElementId: item?.itineraryElement?.id,
+		// 	itineraryContents: item?.itineraryContents?.map(async (img) => ({
+		// 		file: await createFile({ path: img?.path, type: img?.mimeType }),
+		// 		position: img?.position,
+		// 		isActive: img?.isActive
+		// 	}))
+		// }))
+		// await Promise.all(itineraries)
+
+		let itineraryItems = []
+
+		for (let i = 0; i < data?.length; i++) {
+			const {
+				itineraryDay = 0,
+				itineraryTitle = '',
+				description = '',
+				startTime = '',
+				endTime = '',
+				sortOrder = 0,
+				itineraryContents = []
+			} = data[i]
+
+			let images = []
+			for (let j = 0; j < itineraryContents?.length; j++) {
+				const {
+					mimeType = '',
+					path = '',
+					position = 0,
+					isActive = false
+				} = itineraryContents[j]
+
+				const file = await createFile({ path, type: mimeType })
+
+				const imageContent = {
+					file,
+					position,
+					isActive
+				}
+				images.push(imageContent)
+			}
+
+			const singleItem = {
+				itineraryDay,
+				itineraryTitle,
+				description,
+				startTime,
+				endTime,
+				sortOrder,
+				itineraryElementId: data[i]?.itineraryElement?.id,
+				itineraryContents: images
+			}
+
+			itineraryItems.push(singleItem)
+		}
+
+		console.log(
+			'🚀 ~ file: CreateOrEditPackage.jsx:257 ~ itineraries ~ itineraries:',
+			itineraryItems
+		)
+		setFormData((prevState) => ({
+			...prevState,
+			stepThree: {
+				isItineraryShown,
+				itineraries: itineraryItems
+			}
+		}))
+	}
+
 	const createFile = async ({ path, type }) => {
 		const response = await fetch(path)
 		const blob = await response.blob()
@@ -312,6 +402,7 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 		handleFormDataSet()
 		updatePackageContents(packageDetails?.tourPackageContents)
 		updateBrochure(packageDetails?.brochurePath)
+		updateItineraryContent(packageDetails?.tourPackageItinerary)
 	}, [packageDetails?.id])
 
 	useEffect(() => {
