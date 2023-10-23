@@ -38,7 +38,13 @@ export const SearchableSelect = ({
           control={control}
           name={fieldName}
           render={({
-            field: { onChange: hookFormChange, name, onBlur, ref, value },
+            field: {
+              onChange: hookFormChange,
+              name,
+              onBlur,
+              ref: hookFormRef,
+              value
+            },
             fieldState
           }) => (
             <>
@@ -46,7 +52,7 @@ export const SearchableSelect = ({
                 inputId={fieldName}
                 value={items.find((c) => c.value === value)}
                 options={items}
-                ref={ref}
+                ref={hookFormRef}
                 onInputChange={onInputChange}
                 onChange={(val) => {
                   onChange(val)

@@ -176,14 +176,15 @@ export function getChildrenArray(formControl) {
   })
 }
 
-export function setPackageBookingForm(data, setValue, getValues, setFocus) {
+export function setPackageBookingForm(data, setValue) {
   // search info
-  // if not already set
-  const inquiryFieldValueExists = !!getValues('inquiryId')
-  const bookingFieldValueExists = !!getValues('bookingId')
-  !inquiryFieldValueExists && setValue('inquiryId', data?.tourInquiryId)
-  // TODO - tourInquiryId as a key, is confirmed in the response, but tourBookingId is not confirmed yet
-  !bookingFieldValueExists && setValue('bookingId', data?.tourBookingId)
+  /**
+   * This section is for populating tourBookingId when server response for tourInquiryId comes
+   * And vice versa
+   * And when the data does not come, meaning that the server sends an error, that is handled in the query function
+   */
+  data?.tourInquiryId && setValue('inquiryId', data?.tourInquiryId)
+  data?.tourBookingId && setValue('bookingId', data?.tourBookingId)
 
   // booking customer info
   setValue('bookingName', data?.name)

@@ -38,7 +38,11 @@ import { SearchableSelect } from '../common/searchable-select.component'
 // TODO - Add a "Back to List View" button to the top right
 
 const PackageBooking = () => {
-  const [searchParams] = useSearchParams()
+  // This state is used to store the whole booking form data
+  // This data will be used to populate the form when doing update refill, after resetting the form in the update mode
+  const [bookingFormState, setBookingFormState] = useState({})
+
+  const [searchParams, setSearchParams] = useSearchParams()
 
   const inquiryId = searchParams.get('inquiryId')
   const bookingId = searchParams.get('bookingId')
@@ -58,8 +62,7 @@ const PackageBooking = () => {
     setFocus,
     register,
     getValues,
-    formState: { errors },
-    watch
+    formState: { errors }
   } = getPackageBookingForm()
 
   const {
@@ -141,15 +144,38 @@ const PackageBooking = () => {
   )
 
   // sets value to the bookingId or inquiryId input field
+  // when finds these data in the query parameter
   useEffect(() => {
     bookingId && setValue('bookingId', parseInt(bookingId))
     inquiryId && setValue('inquiryId', parseInt(inquiryId))
   }, [bookingId, inquiryId])
 
+  // this is invoked by query parameter "inquiryId"
+  // fetches booking data by inquiry id
+  // this response data has to be the same format as fetched by bookingId
+  useTourQuery(['booking-form-data', inquiryId], `/tourBookings/${inquiryId}`, {
+    onSuccess: (data) => {
+      setBookingFormState(data)
+      setPackageBookingForm(data, setValue)
+    },
+    onError: () => {
+      setBookingFormState({})
+      setPackageBookingForm({}, setValue)
+    },
+    enabled: !!inquiryId
+  })
+
   // this is invoked by query parameter "bookingId"
+  // fetches booking data by booking id
+  // this response data has to be the same format as fetched by inquiryId
   useTourQuery(['booking-form-data', bookingId], `/tourBookings/${bookingId}`, {
     onSuccess: (data) => {
-      setPackageBookingForm(data, setValue, getValues)
+      setBookingFormState(data)
+      setPackageBookingForm(data, setValue)
+    },
+    onError: () => {
+      setBookingFormState({})
+      setPackageBookingForm({}, setValue)
     },
     enabled: !!bookingId
   })
@@ -272,40 +298,24 @@ const PackageBooking = () => {
             <div className="form-validation">
               <div className="row">
                 <div className="col-xl-6">
-                  {inquiryId ? (
-                    <div className="form-group mb-3 row">
-                      <label className="col-lg-4 col-form-label">
-                        Inquiry ID
-                      </label>
-                      <div className="col-lg-6 d-flex align-items-center font-weight-bold">
-                        {tourInquiryDropdown.map(
-                          (inquiry) =>
-                            inquiry.value === parseInt(inquiryId) && (
-                              <strong key={inquiry.value}>
-                                {inquiry.label}
-                              </strong>
-                            )
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <SearchableSelect
-                      fieldName="inquiryId"
-                      label="Inquiry ID"
-                      items={tourInquiryDropdown}
-                      onChange={(val) => {
-                        console.log('Value Changed!')
-                        console.log(
-                          '📢[package-booking.component.jsx:251]: val: ',
-                          val
-                        )
-                      }}
-                      onInputChange={(val) => {
-                        setTourInquirySearchTerm(val)
-                      }}
-                      control={control}
-                    />
-                  )}
+                  {/* TODO - inquiry name with inquiryID may not be populated */}
+                  {/* In that case, need an api to fetch that particular inquiry data */}
+                  <SearchableSelect
+                    fieldName="inquiryId"
+                    label="Inquiry ID"
+                    items={tourInquiryDropdown}
+                    onChange={(val) => {
+                      setSearchParams((params) => {
+                        params.delete('bookingId')
+                        params.set('inquiryId', val.value)
+                        return params
+                      })
+                    }}
+                    onInputChange={(val) => {
+                      setTourInquirySearchTerm(val)
+                    }}
+                    control={control}
+                  />
 
                   {/* <div className="form-group mb-3 row">
                     <label className="col-lg-4 col-form-label" htmlFor="inquiryId">
@@ -346,40 +356,22 @@ const PackageBooking = () => {
                   </div> */}
                 </div>
                 <div className="col-xl-6">
-                  {bookingId ? (
-                    <div className="form-group mb-3 row">
-                      <label className="col-lg-4 col-form-label">
-                        Booking ID
-                      </label>
-                      <div className="col-lg-6 d-flex align-items-center font-weight-bold">
-                        {bookingDropdown.map(
-                          (booking) =>
-                            booking.value === parseInt(bookingId) && (
-                              <strong key={booking.value}>
-                                {booking.label}
-                              </strong>
-                            )
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <SearchableSelect
-                      fieldName="bookingId"
-                      label="Booking ID"
-                      items={bookingDropdown}
-                      onChange={(val) => {
-                        console.log('Value Changed!')
-                        console.log(
-                          '📢[package-booking.component.jsx:182]: val.value: ',
-                          val.value
-                        )
-                      }}
-                      onInputChange={(val) => {
-                        setTourBookingSearchTerm(val)
-                      }}
-                      control={control}
-                    />
-                  )}
+                  <SearchableSelect
+                    fieldName="bookingId"
+                    label="Booking ID"
+                    items={bookingDropdown}
+                    onChange={(val) => {
+                      setSearchParams((params) => {
+                        params.delete('inquiryId')
+                        params.set('bookingId', val.value)
+                        return params
+                      })
+                    }}
+                    onInputChange={(val) => {
+                      setTourBookingSearchTerm(val)
+                    }}
+                    control={control}
+                  />
 
                   {/* <div className="form-group mb-3 row">
                     <label className="col-lg-4 col-form-label" htmlFor="bookingId">
@@ -875,6 +867,8 @@ const PackageBooking = () => {
               </div>
             </Fragment>
           ))}
+          {formWatch?.adultInformation?.length > 0 &&
+            formWatch?.childInformation?.length > 0 && <hr />}
           {children.map((traveler, index, mainArr) => (
             <Fragment key={traveler.id}>
               {index !== 0 && <hr />}
