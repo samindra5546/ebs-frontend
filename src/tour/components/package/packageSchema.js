@@ -64,7 +64,7 @@ export const packageStepOneSchema = yup
 			}),
 		activityDuration: yup
 			.string()
-			.optional()
+			.nullable()
 			.when('packageMode', {
 				is: (v) => v != 'NIGHT_STAY',
 				then: (schema) =>

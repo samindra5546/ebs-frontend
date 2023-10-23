@@ -122,10 +122,6 @@ const StepThree = ({
 				</div>
 
 				<div className="d-flex gap-3 float-end">
-					<Button variant="danger" className="px-5" onClick={changeMode}>
-						Cancel
-					</Button>
-
 					<Button variant="primary" onClick={prevStep} className="px-5">
 						Previous
 					</Button>
