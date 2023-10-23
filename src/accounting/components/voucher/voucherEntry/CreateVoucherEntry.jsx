@@ -11,6 +11,7 @@ import { API } from "../../../api/endpoints";
 import useGET from "../../../hooks/use-get.hook";
 import usePost from "../../../hooks/use-post.hook";
 import accountingAxiosInstance from "../../../utils/accountingAxiosInstance";
+import { allowOnlyNumber } from "../../../utils/commonFunc";
 import formatDate from "../../../utils/formatDate";
 import toWords from "../../../utils/numberToWordsBD";
 import VoucherEnterSchema from "../../centralconfiguration/validation/VocherEnterSchema";
@@ -410,7 +411,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                   `transactionDetailsGlobals.${index}.crAmount`,
                                 )}
                                 control={control}
-                                step="0.1"
+                                onKeyPress={allowOnlyNumber}
                               />
                             </div>
                             <div
@@ -425,6 +426,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                   `transactionDetailsGlobals.${index}.drAmount`,
                                 )}
                                 control={control}
+                                onKeyPress={allowOnlyNumber}
                               />
                             </div>
                             <div className="col-md-2 p-0 ms-1">

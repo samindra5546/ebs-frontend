@@ -9,7 +9,6 @@ import ReactDatePicker from "react-datepicker";
 // import hook
 import useGET from "../../hooks/use-get.hook";
 import useClickOutside from "../../hooks/useClickOutside";
-import { allowOnlyNumber } from "../../utils/commonFunc";
 import formatDate from "../../utils/formatDate";
 
 function CommonInputFields({
@@ -39,7 +38,6 @@ function CommonInputFields({
         type={"number"}
         placeholder={placeholder}
         {...rest}
-        onKeyPress={allowOnlyNumber}
         style={{
           textAlign: "right",
         }}
