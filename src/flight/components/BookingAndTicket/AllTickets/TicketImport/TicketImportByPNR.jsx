@@ -1,32 +1,40 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import Swal from "sweetalert2";
-import { prettyDateTime } from "../../../../../utilities/dateFormatter";
+import { useParams } from "react-router-dom";
+import flightAPI from "../../../../helpers/flightAPI";
 import { handleOnErrorValidationMessage } from "../../../../helpers/validationMessageHandler";
-import useFlightCreate from "../../../../hooks/useFlightCreate";
 import PageTitle from "../../../SharedLayouts/PageTitle";
+import BookingTicketForm from "./BookingTicketForm";
 import TicketPNRSearchForm from "./TicketPNRSearchForm";
 
-const TicketImportByPNR = ({ actionType = "", handleClose = console.log }) => {
+const TicketImportByPNR = () => {
   const [searchBody, setSearchBody] = useState({});
-  const navigate = useNavigate();
-  const { bookingId = "", parentMenu = "" } = useParams();
+  const { bookingId = "" } = useParams();
 
-  const searchQuery = Object.entries(searchBody)
-    .map(([key, value]) => `${key}=${value}`)
-    .join("&");
-
-  const { data: { data: ticketInfo = {} } = {}, isLoading: ticketInfoLoading } =
-    useQuery(
-      [
+  const {
+    data: { data: { data: ticketInfo = {} } = {} } = {},
+    // data: ticketInfo = {},
+    mutate: ticketInfoMutation,
+    isLoading: ticketInfoLoading,
+    isError,
+  } = useMutation(
+    (payload) => {
+      const searchQuery = Object.entries(payload)
+        .map(([key, value]) => `${key}=${value}`)
+        .join("&");
+      return flightAPI(
         `/api/AllTicket/GetTicketInfoFromSupplierGateway?BookingId=${bookingId}&${searchQuery}`,
-      ],
-      {
-        enabled: !!searchQuery,
-        onError: handleOnErrorValidationMessage,
-      },
-    );
+      );
+    },
+    {
+      onError: handleOnErrorValidationMessage,
+    },
+  );
+
+  const onSearchSubmit = (data) => {
+    setSearchBody(data);
+    ticketInfoMutation(data);
+  };
 
   return (
     <div>
@@ -36,22 +44,28 @@ const TicketImportByPNR = ({ actionType = "", handleClose = console.log }) => {
         subMenus={["Invoice Registry", "Mark as issued"]}
         isBack={true}
       />
+
       <div className="card ticket-action-container">
         <div className="card-header gap-3">
           <h5 className="m-0">Ticket Import by PNR</h5>
         </div>
         <div className="card-body">
           <TicketPNRSearchForm
-            setSearchBody={setSearchBody}
-            isDisabled={!!searchQuery && ticketInfoLoading}
+            onSearch={onSearchSubmit}
+            isDisabled={ticketInfoLoading}
           />
 
-          <div
-            className={`ticket-details-container ${
-              !!ticketInfo?.bookingId && "visible"
-            }`}
-          >
+          <div className={`ticket-details-container visible`}>
             <hr />
+            {!!searchBody?.SupplierPnr && isError && (
+              <div className="alert alert-warning" role="alert">
+                No ticket was found!
+              </div>
+            )}
+
+            {!!ticketInfo?.bookingId && (
+              <BookingTicketForm ticketInfo={ticketInfo} />
+            )}
           </div>
         </div>
       </div>

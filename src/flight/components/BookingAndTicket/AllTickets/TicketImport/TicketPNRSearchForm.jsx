@@ -4,7 +4,7 @@ import React from "react";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
 
-const TicketPNRSearchForm = ({ setSearchBody, isDisabled }) => {
+const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
   const { data: { data: suppliers = [] } = {} } = useQuery([
     "/api/Supplier/DropdownForSuppliers",
   ]);
@@ -27,7 +27,7 @@ const TicketPNRSearchForm = ({ setSearchBody, isDisabled }) => {
   });
 
   const handleSearchSubmit = (data) => {
-    setSearchBody(data);
+    onSearch(data);
   };
 
   return (
@@ -138,7 +138,7 @@ const TicketPNRSearchForm = ({ setSearchBody, isDisabled }) => {
             className="btn btn-warning"
             onClick={() => {
               reset();
-              setSearchBody({});
+              onSearch({});
             }}
           >
             Clear
