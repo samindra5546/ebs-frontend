@@ -240,7 +240,9 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 		setFormData(DEFAULT_FORM_DATA)
 		setStep(1)
 		handleMode('update')
-		refetch()
+		if (packageId) {
+			refetch()
+		}
 	}
 
 	const nextStep = () => {
@@ -334,6 +336,14 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 		<Fragment>
 			<div ref={inputFormRef} />
 			<PageTitle activeMenu="Package" motherMenu="Tour" pageContent="Package" />
+
+			<div className="d-flex justify-content-end mb-4">
+				<button
+					className="btn btn-secondary"
+					onClick={() => handleMode('list')}>
+					Back to List
+				</button>
+			</div>
 
 			<div className="d-flex justify-content-between mb-3 gap-3">
 				<div>
