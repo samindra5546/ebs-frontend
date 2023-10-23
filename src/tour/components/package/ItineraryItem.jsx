@@ -3,11 +3,54 @@ import { useFieldArray } from 'react-hook-form'
 import MyJoditEditor from '../hook-form-components/MyJoditEditor'
 import PackageImageTable from './PackageImageTable'
 
-const ItineraryItem = ({ control, setValue, watch, register, totalDays }) => {
+const ItineraryItem = ({
+	control,
+	setValue,
+	watch,
+	register,
+	totalDays,
+	itineraryElements
+}) => {
 	const { fields, append, remove } = useFieldArray({
 		control,
 		name: 'itineraries'
 	})
+
+	/**
+	 * String path,
+	 * Short position
+	 */
+
+	/**
+	 *  Short itineraryDay,
+		String itineraryTitle,
+		String description,
+		String startTime,
+		String endTime,
+		Short sortOrder,
+		ItineraryElement itineraryElement,
+		Set<ItineraryContentRequest> itineraryContents
+	 */
+
+	// [
+	// 	{
+	// 		itineraryDay: 1,
+	// 		itineraryTitle: "",
+	// 		description: "",
+	// 		startTime: "",
+	// 		endTime: "",
+	// 		sortOrder: 1,
+	// 		itineraryElementId: 1,
+	// 		itineraryContents: [
+	// 			{
+	// 				path: "",
+	// 				position: 1,
+	// 				isActive: true,
+	// 			}
+	// 		]
+	// 	}
+	// ]
+
 	return (
 		<div className="">
 			{fields.length &&
@@ -24,18 +67,19 @@ const ItineraryItem = ({ control, setValue, watch, register, totalDays }) => {
 										</label>
 										<div className="col-lg-12">
 											<select
-												{...register(`itineraries.${index}.day`)}
+												{...register(`itineraries.${index}.itineraryDay`)}
 												className="form-select">
 												<option value="">--Select Day--</option>
-												{Array.from({ length: totalDays }, (_, i) => i + 1).map(
-													(item) => {
-														return (
-															<option key={item} value={item}>
-																Day {item < 10 ? `0${item}` : item}
-															</option>
-														)
-													}
-												)}
+												{Array.from(
+													{ length: totalDays ?? 1 },
+													(_, i) => i + 1
+												).map((item) => {
+													return (
+														<option key={item} value={item}>
+															Day {item < 10 ? `0${item}` : item}
+														</option>
+													)
+												})}
 											</select>
 										</div>
 									</div>
@@ -49,7 +93,7 @@ const ItineraryItem = ({ control, setValue, watch, register, totalDays }) => {
 										</label>
 										<div className="col-lg-12">
 											<input
-												{...register(`itineraries.${index}.title`)}
+												{...register(`itineraries.${index}.itineraryTitle`)}
 												type="text"
 												className="form-control"
 												placeholder="Enter Tour Code"
@@ -68,11 +112,17 @@ const ItineraryItem = ({ control, setValue, watch, register, totalDays }) => {
 										<div className="row">
 											<div className="col-lg-12">
 												<select
-													{...register(`itineraries.${index}.adultMin`)}
+													{...register(
+														`itineraries.${index}.itineraryElementId`
+													)}
 													className="form-select">
-													<option value="">Min</option>
-													<option value="1">1</option>
-													<option value="2">2</option>
+													<option value="">-- Select --</option>
+													{itineraryElements?.length &&
+														itineraryElements.map((item) => (
+															<option key={item?.id} value={item?.id}>
+																{item?.displayName}
+															</option>
+														))}
 												</select>
 												{/* {fields && <p className="text-danger m-0">{errors.adultMin?.message}</p>} */}
 											</div>
@@ -89,8 +139,8 @@ const ItineraryItem = ({ control, setValue, watch, register, totalDays }) => {
 										<div className="row">
 											<div className="col-lg-6">
 												<input
-													{...register(`itineraries.${index}.sFrom`)}
-													type="date"
+													{...register(`itineraries.${index}.startTime`)}
+													type="time"
 													className="form-control"
 													placeholder="From"
 												/>
@@ -99,8 +149,8 @@ const ItineraryItem = ({ control, setValue, watch, register, totalDays }) => {
 
 											<div className="col-lg-6">
 												<input
-													{...register(`itineraries.${index}.sto`)}
-													type="date"
+													{...register(`itineraries.${index}.endTime`)}
+													type="time"
 													className="form-control"
 													placeholder="To"
 												/>
@@ -121,7 +171,7 @@ const ItineraryItem = ({ control, setValue, watch, register, totalDays }) => {
 										<div className="">
 											<MyJoditEditor
 												control={control}
-												name={`itineraries.${index}.itineraryDes`}
+												name={`itineraries.${index}.description`}
 											/>
 											{/* {errors && <p className="text-danger m-0">{errors.itineraryDes?.message}</p>} */}
 										</div>
@@ -130,7 +180,7 @@ const ItineraryItem = ({ control, setValue, watch, register, totalDays }) => {
 							</div>
 							<div className="mt-5">
 								<PackageImageTable
-									name={`itineraries.${index}.imageList`}
+									name={`itineraries.${index}.itineraryContents`}
 									control={control}
 									setValue={setValue}
 									watch={watch}
