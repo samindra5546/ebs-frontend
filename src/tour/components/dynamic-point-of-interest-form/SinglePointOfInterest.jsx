@@ -92,16 +92,23 @@ function SinglePointOfInterest({
 									<div className="col-lg-6">
 										<div className="form-check form-switch">
 											<input
-												defaultValue={true}
+												defaultChecked={
+													getValues(`pointsOfInterests.${index}.isActive`) !=
+													undefined
+														? getValues(`pointsOfInterests.${index}.isActive`)
+														: true
+												}
 												className="form-check-input"
 												type="checkbox"
 												role="switch"
 												id="isActive"
-												{...register(`pointsOfInterests.${index}.isActive`)}
 												onClick={() => setPoiStatus(!poiStatus)}
+												{...register(`pointsOfInterests.${index}.isActive`)}
 											/>
 											<label htmlFor="isActive" className="form-check-label">
-												{poiStatus ? 'Active' : 'Inactive'}
+												{getValues(`pointsOfInterests.${index}.isActive`) == true
+													? 'Active'
+													: 'Inactive'}
 											</label>
 										</div>
 									</div>

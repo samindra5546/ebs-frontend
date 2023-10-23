@@ -43,6 +43,7 @@ const StepFour = ({
 		salePrice: 0,
 		discountPrice: 0
 	})
+	console.log('🚀 ~ file: StepFour.jsx:46 ~ calcValue:', calcValue)
 
 	const stepFourSchema = yup
 		.object({
@@ -54,7 +55,11 @@ const StepFour = ({
 				.required('Net price required!')
 				.min(1, 'Net price must positive number!'),
 			currentMarkUp: yup.string().nullable(),
-			discount: yup.string().nullable()
+			discount: yup.string().nullable(),
+			cancellationText: yup
+				.string()
+				.nullable()
+				.max(70, 'Cancellation should be under 70 character')
 		})
 		.required()
 
@@ -163,7 +168,9 @@ const StepFour = ({
 		const itineraryContent = stepThree.itineraries?.map((item) => {
 			const _content = item?.itineraryContents?.map((img) => {
 				console.log({ img })
-				reqFormData.append('files', img?.file, img?.file?.path)
+				if (img?.file) {
+					reqFormData.append('files', img?.file, img?.file?.path)
+				}
 				return {
 					path: img?.file?.path,
 					position: img?.position,
@@ -235,11 +242,16 @@ const StepFour = ({
 		const current = Number(currentMarkUp)
 		const dis = Number(discount)
 		const defaultMarkup = dataGeneralPolicy?.defaultMarkup
-			? dataGeneralPolicy?.defaultMarkup / 100
+			? dataGeneralPolicy.defaultMarkup / 100
 			: 0
 
 		const _net = net ? net + net * Number(defaultMarkup) : 0
 		const _current = current ? net + (net * current) / 100 : 0
+
+		console.log({
+			check1: !!dis && !!current,
+			check2: !!dis && !!!current
+		})
 
 		setCalValue({
 			netPrice: _net,
@@ -255,7 +267,7 @@ const StepFour = ({
 
 	useEffect(() => {
 		calculate()
-	}, [netVal, currentMarkUp, discount])
+	}, [netVal, currentMarkUp, discount, dataGeneralPolicy?.defaultMarkup])
 
 	useEffect(() => {
 		if (stepFourDefaultData?.refundPolicyId) {
@@ -364,13 +376,13 @@ const StepFour = ({
 									<FormLabel title="Cancellation" />
 									<div className="row">
 										<div className="col-lg-12">
-											<textarea
-												rows={3}
-												name="cancellationText"
+											<input
+												name="cancellationText      "
 												className="form-control"
-												placeholder="Write Cancellation"
 												defaultValue={stepFourDefaultData?.cancellationText}
-												{...register('cancellationText')}></textarea>
+												placeholder="Write Cancellation"
+												{...register('cancellationText')}
+											/>
 											{errors && (
 												<p className="text-danger m-0">
 													{errors.cancellationText?.message}
@@ -462,7 +474,10 @@ const StepFour = ({
 										</div>
 										<h4 className="col-6 text-end">
 											{/* <span id="packageSalesPriceWeb"></span> BDT */}
-											{calcValue.salePrice.toFixed(2)} BDT
+											{currentMarkUp
+												? calcValue.salePrice.toFixed(2)
+												: calcValue.netPrice.toFixed(2)}{' '}
+											BDT
 										</h4>
 									</div>
 
@@ -496,7 +511,12 @@ const StepFour = ({
 										/>
 
 										<h4 className="text-end">
-											{calcValue.discountPrice.toFixed(2)} BDT
+											{discount
+												? calcValue.discountPrice.toFixed(2)
+												: currentMarkUp
+												? calcValue?.salePrice.toFixed(2)
+												: calcValue.netPrice.toFixed(2)}{' '}
+											BDT
 										</h4>
 									</div>
 								</div>
@@ -504,10 +524,6 @@ const StepFour = ({
 						</div>
 
 						<div className="d-flex justify-content-end align-items-center gap-2">
-							<Button variant="danger" className="px-5" onClick={changeMode}>
-								Cancel
-							</Button>
-
 							<Button
 								variant="secondary"
 								className="px-5"
