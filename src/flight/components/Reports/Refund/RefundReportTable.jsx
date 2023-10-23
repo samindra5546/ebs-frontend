@@ -7,10 +7,11 @@ import {
   dateFormatter,
   timeFormatter,
 } from "../../../../utilities/dateFormatter";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 
 const RefundReportTable = ({ allRefundReportData, allRefundReportLoading }) => {
   const { page, size } = useUrlPagination();
-
+console.log("allRefundReportData", allRefundReportData);
   return (
     <Fragment>
       <Table responsive className="primary-table-bordered table-bordered">
@@ -76,6 +77,7 @@ const RefundReportTable = ({ allRefundReportData, allRefundReportLoading }) => {
           <TableLoaderSkeleton />
         ) : (
           <tbody>
+            {allRefundReportData?.data?.length === 0 && <TableEmptyMessage />}
             {allRefundReportData?.data?.map((data, i) => (
               <React.Fragment key={i}>
                 <tr>

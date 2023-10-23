@@ -494,7 +494,7 @@ const PaymentMethodCardInformation = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              cardInfoId(null);
+                              setCardInfoId(null);
                             }}
                             className="btn btn-danger"
                           >
