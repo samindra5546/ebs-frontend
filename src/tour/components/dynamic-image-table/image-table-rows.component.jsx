@@ -17,6 +17,12 @@ function ImageTableRows({
 }) {
 	const [imageIndex, setImageIndex] = useState(0)
 
+	const imageWatch = watch(`imageList.${parentIndex}.${index}.file`)
+	const positionWatch = watch(
+		`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`
+	)
+
+
 	return (
 		<div key={index} className="mb-1">
 			<div className="row border border rounded">
@@ -71,6 +77,13 @@ function ImageTableRows({
 												</option>
 											))}
 										</select>
+										{imageWatch == (undefined || null) || positionWatch != '' ? (
+											''
+										) : (
+											<span className="text-danger">
+												Please Select Image Position
+											</span>
+										)}
 									</>
 								)}
 							/>
