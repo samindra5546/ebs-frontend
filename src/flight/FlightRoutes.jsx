@@ -208,6 +208,11 @@ const AirTicketingReport = lazy(() =>
 const RouteWiseReport = lazy(() =>
   import("./components/Reports/RouteWise/RouteWiseReport"),
 );
+const TicketImportByPNR = lazy(() =>
+  import(
+    "./components/BookingAndTicket/AllTickets/TicketImport/TicketImportByPNR"
+  ),
+);
 //#endregion
 
 const FlightRoutes = [
@@ -359,6 +364,14 @@ const FlightRoutes = [
   {
     path: ":parentMenu/invoice-registry/:bookingId/split-ticket",
     element: <SplitTicket />,
+  },
+  {
+    path: ":parentMenu/invoice-registry/:bookingId/mark-as-issued",
+    element: <TicketImportByPNR />,
+  },
+  {
+    path: ":parentMenu/invoice-registry/:bookingId/mark-as-reissued",
+    element: <TicketImportByPNR />,
   },
   {
     path: "auto-issued-tickets",
