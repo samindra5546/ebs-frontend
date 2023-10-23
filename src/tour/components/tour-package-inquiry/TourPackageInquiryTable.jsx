@@ -51,7 +51,7 @@ export const TourPackageInquiryTable = ({
             });
     }
     const responseButtonHandler = (rowData) => {
-        navigate('/inquiry-setup',
+        navigate('/inquiry-response',
             {
                 state: {
                     selectedData: rowData.tourInquiryId,
