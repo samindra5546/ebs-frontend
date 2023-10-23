@@ -18,7 +18,15 @@ export const reactSelectStyles = {
   singleValue: (styles) => ({ ...styles })
 }
 
-export const SearchableSelect = ({ control, fieldName, label, isRequired, items, onInputChange }) => {
+export const SearchableSelect = ({
+  control,
+  fieldName,
+  label,
+  isRequired,
+  items,
+  onChange,
+  onInputChange
+}) => {
   return (
     <div className="form-group mb-3 row">
       <label className="col-lg-4 col-form-label" htmlFor={fieldName}>
@@ -29,7 +37,10 @@ export const SearchableSelect = ({ control, fieldName, label, isRequired, items,
         <Controller
           control={control}
           name={fieldName}
-          render={({ field: { onChange, name, onBlur, ref, value }, fieldState }) => (
+          render={({
+            field: { onChange: hookFormChange, name, onBlur, ref, value },
+            fieldState
+          }) => (
             <>
               <Select
                 inputId={fieldName}
@@ -38,9 +49,8 @@ export const SearchableSelect = ({ control, fieldName, label, isRequired, items,
                 ref={ref}
                 onInputChange={onInputChange}
                 onChange={(val) => {
-                  // console.log('Value Changed!')
-                  // console.log('📢[package-booking.component.jsx:182]: val.value: ', val.value)
-                  onChange(val.value)
+                  onChange(val)
+                  hookFormChange(val.value)
                 }}
                 name={name}
                 onBlur={onBlur}
@@ -49,7 +59,9 @@ export const SearchableSelect = ({ control, fieldName, label, isRequired, items,
                   IndicatorSeparator: () => null
                 }}
               />
-              {fieldState?.error && <p className="text-danger m-0">{fieldState?.error?.message}</p>}
+              {fieldState?.error && (
+                <p className="text-danger m-0">{fieldState?.error?.message}</p>
+              )}
             </>
           )}
         />

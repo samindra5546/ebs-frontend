@@ -247,6 +247,13 @@ const PackageBooking = () => {
                       fieldName="inquiryId"
                       label="Inquiry ID"
                       items={tourInquiryDropdown}
+                      onChange={(val) => {
+                        console.log('Value Changed!')
+                        console.log(
+                          '📢[package-booking.component.jsx:251]: val: ',
+                          val
+                        )
+                      }}
                       onInputChange={(val) => {
                         setTourInquirySearchTerm(val)
                       }}
@@ -312,6 +319,13 @@ const PackageBooking = () => {
                       fieldName="bookingId"
                       label="Booking ID"
                       items={bookingDropdown}
+                      onChange={(val) => {
+                        console.log('Value Changed!')
+                        console.log(
+                          '📢[package-booking.component.jsx:182]: val.value: ',
+                          val.value
+                        )
+                      }}
                       onInputChange={(val) => {
                         setTourBookingSearchTerm(val)
                       }}
