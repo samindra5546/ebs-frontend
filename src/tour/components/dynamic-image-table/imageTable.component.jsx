@@ -47,7 +47,7 @@ function ImageTable({
 				<h4 className="card-title ">Upload Image</h4>
 			</div>
 
-			<div>
+			<div className='px-3'>
 				{fields?.map((item, index, arr) => {
 					return (
 						<ImageTableRows
@@ -72,7 +72,7 @@ function ImageTable({
 				<button
 					type="button"
 					style={{ background: '#EAE0FF' }}
-					className="btn"
+					className="btn "
 					onClick={() => {
 						append({})
 					}}>
