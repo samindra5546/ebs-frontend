@@ -1,25 +1,28 @@
-import { useQuery } from "@tanstack/react-query";
-import React, { useEffect } from "react";
-import { Controller } from "react-hook-form";
-import ImageTable from "../dynamic-image-table/imageTable.component";
-import { FaTrashAlt } from "react-icons/fa";
+import { useQuery } from '@tanstack/react-query'
+import React, { useEffect } from 'react'
+import { Controller } from 'react-hook-form'
+import ImageTable from '../dynamic-image-table/imageTable.component'
+import { FaTrashAlt } from 'react-icons/fa'
+import { useState } from 'react'
 
 function SinglePointOfInterest({
-  addPoi,
-  register,
-  errors,
-  index,
-  disableDelete = true,
-  control,
-  remove,
-  watch,
-  setValue,
-  pointsOfInterestContents,
-}) {
-  //
+	addPoi,
+	register,
+	errors,
+	index,
+	disableDelete = true,
+	control,
+	remove,
+	watch,
+	setValue,
+	getValues,
 
-  //
-  return (
+	pointsOfInterestContents
+}) {
+
+	const [poiStatus, setPoiStatus] = useState(true)
+
+	return (
 		<div className="container px-5" style={{ position: 'relative' }}>
 			<div style={{ position: 'absolute', zIndex: 1, right: 30, top: -10 }}>
 				<div>
@@ -95,12 +98,12 @@ function SinglePointOfInterest({
 												role="switch"
 												id="isActive"
 												{...register(`pointsOfInterests.${index}.isActive`)}
+												onClick={() => setPoiStatus(!poiStatus)}
 											/>
 											<label htmlFor="isActive" className="form-check-label">
-												Active
+												{poiStatus ? 'Active' : 'Inactive'}
 											</label>
 										</div>
-										
 									</div>
 								</div>
 							</div>
@@ -112,6 +115,7 @@ function SinglePointOfInterest({
 									register={register}
 									index={index}
 									errors={errors}
+									getValues={getValues}
 									setValue={setValue}
 									watch={watch}
 									control={control}
@@ -126,4 +130,4 @@ function SinglePointOfInterest({
 	)
 }
 
-export default SinglePointOfInterest;
+export default SinglePointOfInterest
