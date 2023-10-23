@@ -1,19 +1,18 @@
 import React, {useState} from "react";
-import {Controller} from "react-hook-form";
 import LocationImageDropzone from "./LocationImageDropzone";
+import login from "../../../admin/Pages/Auth/Login";
 
-function LocationImageTableRows({
+const LocationImageTableRows = ({
   allImagePosition,
   index,
   disableDelete = true,
   control,
   remove,
-  watch,
   setValue,
   register,
-  image = [],
-}) {
-  const [imageIndex, setImageIndex] = useState(0);
+  getValues
+}) => {
+  const [isStatusActive, setIsStatusActive] = useState(true);
 
   return (
     <div key={index} className="mb-5">
@@ -26,10 +25,10 @@ function LocationImageTableRows({
             <LocationImageDropzone
               index={index}
               control={control}
-              lenghtInfo={"(Width: 240px X Height: 88px)"}
+              // lenghtInfo={"(Width: 240px X Height: 88px)"}
               aspectRatioInfo={"350/150"}
-              widthInfo={"500px"}
-              registerName={`imageList.${index}.locationFiles`}
+              // widthInfo={"500px"}
+              registerName={`locationImages.${index}`}
               register={register}
               setValue={setValue}
               acceptType={{
@@ -42,43 +41,59 @@ function LocationImageTableRows({
           </div>
         </div>
         <div className="form-group mb-5 col-lg-6">
-          <div className="mb-2">
-            <label className="col-lg-12 col-form-label" htmlFor="position">
-              Select Position
+          <div>
+            <label
+              className="col-lg-4 col-form-label" htmlFor="isActive">
+              Status
             </label>
-            <div className="col-lg-12">
-              <Controller
-                control={control}
-                name={`locationContents.${index}.position`}
-                render={({ field, fieldState: { error } }) => (
-                  <>
-                    <select
-                      className={`form-select ${
-                        error?.message ? "border-danger" : ""
-                      }`}
-                      id="imagePosition-id"
-                      name="imagePosition"
-                      {...field}
-                    >
-                      <option value={""} hidden>
-                        Select one
-                      </option>
-                      {allImagePosition?.map(({ name = "", id = "" }) => (
-                        <option value={id} key={id}>
-                          {name}
-                        </option>
-                      ))}
-                    </select>
-                  </>
-                )}
-              />
+            <div className="col-lg-6">
+              <div className="form-check form-switch">
+                <input
+                  defaultChecked={getValues(`locationContents.${index}.isActive`) !== undefined ? getValues(`locationContents.${index}.isActive`) : true}
+                  className="form-check-input"
+                  type="checkbox"
+                  role="switch"
+                  onClick={() => {
+                    setIsStatusActive(!isStatusActive);
+                  }}
+                  {...register(`locationContents.${index}.isActive`)}
+                />
+                <p className="form-check-label">
+                  {isStatusActive ? 'Active' : 'Inactive'}
+                </p>
+              </div>
             </div>
           </div>
+
+          <div className="mb-3">
+            <label className="col-lg-12 col-form-label" htmlFor="position">
+              Select Position
+              <span className="text-danger ps-1">*</span>
+            </label>
+            <select
+              className="form-select"
+              defaultValue={''}
+              {...register(`locationContents.${index}.position`)}>
+              <option value={""} hidden>
+                Select one
+              </option>
+              {allImagePosition?.map(({ name = "", id = "" }) => (
+                <option value={id} key={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="d-flex justify-content-end">
             <button
               className="btn btn-danger"
               disabled={disableDelete}
-              onClick={() => remove(index)}
+              onClick={() => {
+                remove(index)
+                let locationImages = getValues("locationImages")
+                locationImages.splice(index, 1)
+              }}
             >
               <i className="fa fa-trash px-2"></i>
               Image
@@ -87,8 +102,6 @@ function LocationImageTableRows({
         </div>
       </div>
     </div>
-
-    //
   );
 }
 

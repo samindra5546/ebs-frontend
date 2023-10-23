@@ -1,16 +1,13 @@
 import React from 'react';
 import { useFieldArray } from 'react-hook-form';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import LocationImageTableRows from "./LocationImageTableRows";
 
-const LocationImageTable = ({ control, watch, setValue, index, register }) => {
+const LocationImageTable = ({ control, watch, setValue, getValues, register }) => {
   const { fields, append, remove } = useFieldArray({
     control,
     name: `locationContents`,
   });
-
-  const { rollbackPageByRecords } = useUrlPagination();
 
   //getting all image positions
   const {
@@ -19,19 +16,13 @@ const LocationImageTable = ({ control, watch, setValue, index, register }) => {
     refetch,
   } = useTourQuery(
     [`/locations/position/dropDown`],
-    `/locations/position/dropDown`,
-
-    {
-      onSuccess: (data) => {
-        rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+    `/locations/position/dropDown`
   );
 
   return (
-    <div>
+    <div className="mt-3">
       <div className="card-header p-0">
-        <h4 className="card-title pb-3">Upload Image</h4>
+        <h4 className="card-title pb-3">Upload Location Image</h4>
       </div>
 
       <div>
@@ -43,6 +34,7 @@ const LocationImageTable = ({ control, watch, setValue, index, register }) => {
               key={item?.id}
               index={index}
               register={register}
+              getValues={getValues}
               control={control}
               remove={remove}
               watch={watch}
@@ -53,7 +45,7 @@ const LocationImageTable = ({ control, watch, setValue, index, register }) => {
         })}
       </div>
 
-      <div className="d-flex justify-content-end">
+      <div className="d-flex justify-content-end mt-3">
         <button
           type="button"
           style={{ background: '#EAE0FF' }}
