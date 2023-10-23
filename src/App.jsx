@@ -1,8 +1,9 @@
 import { lazy } from "@loadable/component";
+import "react-datepicker/dist/react-datepicker.css";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import "./scss/main.scss";
-
 //outlets
+import AccountingAdminOutlet from "./outlets/AccountingAdminOutlet";
 import AppOutlet from "./outlets/AppOutlet";
 import AuthorizedOutlet from "./outlets/AuthorizedOutlet";
 import FlightAdminOutlet from "./outlets/FlightAdminOutlet";
@@ -10,6 +11,7 @@ import RequiredPassOutlet from "./outlets/RequiredPassOutlet";
 import UnauthorizedOutlet from "./outlets/UnauthorizedOutlet";
 
 // project routes
+import AccountingRoutes from "./accounting/AccountingRoutes";
 import FlightRoutes from "./flight/FlightRoutes";
 
 //#region Lazy imports
@@ -79,6 +81,11 @@ const MainApp = () => {
               path: "",
               element: <FlightAdminOutlet />,
               children: FlightRoutes,
+            },
+            {
+              path: "",
+              element: <AccountingAdminOutlet />,
+              children: AccountingRoutes,
             },
           ],
         },

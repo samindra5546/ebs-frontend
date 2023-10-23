@@ -24,3 +24,10 @@ export const scrollToForm = () => {
     });
   }
 };
+
+export const scrollToTopOnAction = () => {
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth",
+  });
+};

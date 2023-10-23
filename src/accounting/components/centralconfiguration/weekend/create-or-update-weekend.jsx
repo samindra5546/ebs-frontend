@@ -1,0 +1,176 @@
+// External Import
+import React from "react";
+import { BsChevronDown } from "react-icons/bs";
+import { useForm } from "react-hook-form";
+// import { yupResolver } from "@hookform/resolvers/yup";
+
+// Internal Import
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+
+import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
+import { API } from "../../../api/endpoints";
+import usePost from "../../../hooks/use-post.hook";
+import usePut from "../../../hooks/use-put.hook";
+
+const schema = yup.object().shape({
+  date: yup.number().required("Fiscal Year is required"),
+  day: yup.array().min(1).of(yup.string().required()),
+});
+
+export const CreateorUpdateWeekend = ({
+  closebtn,
+  data,
+  Rfetech,
+  edititem,
+  title,
+  handleEdit,
+}) => {
+  const dayList = ["Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu"];
+  // All Function
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(schema),
+    values: {
+      day: edititem && edititem?.map((day) => day?.weekEndDay),
+      date: edititem && edititem && edititem[0]?.financialYearId,
+    },
+  });
+
+  // weekend create mutation
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    reset();
+    Rfetech();
+    closebtn();
+  };
+
+  //post weekend
+  const apiEndpoint = API.AddWeekend;
+  const { mutate } = usePost(apiEndpoint, onSuccess);
+
+  //update weekend
+  const weekendapiEndpoint = API.getupdateWeekend;
+  const { mutate: wekkendUpdate, isLoading: Isloading } = usePut(
+    weekendapiEndpoint,
+    onSuccess,
+  );
+
+  const onSubmit = (data) => {
+    const payload = data?.day?.map((item) => ({
+      financialYearId: data?.date,
+      weekEndDay: item,
+      branchCode: "",
+    }));
+
+    if (title !== "Edit" || edititem.length < 1) {
+      mutate(payload);
+    } else {
+      wekkendUpdate(payload);
+    }
+  };
+
+  return (
+    <div className="card-body">
+      <div className="form-validation">
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <div className="row p-0 m-0">
+            <div className="col-xl-6">
+              <div className="form-group mb-3 row">
+                <label className="col-lg-4 col-form-label" htmlFor="fiscalyear">
+                  Fiscal Year
+                  <span className="text-danger">&nbsp;*</span>
+                </label>
+                <div className="col-lg-8 row " style={{ display: "flex", }}>
+                  <div style={{ position: "relative", }}>
+                    <BsChevronDown
+                      style={{
+                        position: "absolute",
+                        right: "25px",
+                        top: "50%",
+                        transform: "translateY(-50%)",
+                      }}
+                    />
+                    <select
+                      {...register("date")}
+                      className="form-control pt-0"
+
+                      name="date"
+                      onChange={(e) => {
+                        const selectedName = e.target.value;
+                        if (title === "Edit") {
+                          handleEdit(selectedName);
+                        }
+                      }}
+                    >
+                      {data?.data?.map((item, index) => (
+                        <option value={item?.id} key={index}>
+                          {item?.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {errors.date && (
+                  <p className="text-danger m-0">Please Select FiscalYear</p>
+                )}
+              </div>
+            </div>
+          </div>
+          <fieldset
+            className="border rounded"
+            style={{ marginBottom: "2%", paddingLeft: "2%" }}
+          >
+            <legend className="float-none w-auto fs-4 fw-bold">
+              {"Weekend Info"}
+            </legend>
+            <div className="row pb-2">
+              <div className="col-lg-2 ">
+                <label className="col-form-label" htmlFor="weekend">
+                  Select Day
+                  <span className="text-danger">&nbsp;*</span>
+                </label>
+              </div>
+
+              <div className="d-inline-flex gap-4 col-lg-10 mt-2">
+                {dayList.map((item, i) => (
+                  <div className="border-0 " key={i}>
+                    <input
+                      key={i}
+                      type="checkbox"
+                      name={"day"}
+                      {...register("day")}
+                      value={item}
+                    />
+                    <label style={{ paddingLeft: "2px" }}>{item}</label>
+                  </div>
+                ))}
+              </div>
+              {errors.day && (
+                <span className="text-danger m-0">Please Select Day</span>
+              )}
+            </div>
+          </fieldset>
+
+          <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
+            <button type="submit" className="btn btn-primary mt-2">
+              {title === "Edit" && edititem?.length > 0 ? "Update" : "Submit"}
+            </button>
+            <button
+              className="btn btn-danger mt-2"
+              onClick={() => reset()}
+              disabled={title === "Edit" ? true : false}
+            >
+              Clear
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
