@@ -218,23 +218,26 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
         accName: item?.accName,
       }),
     );
-    const res = tempId
-      ? await accountingAxiosInstance.put(API.UpdateAccountingTemplate, {
-          id: tempId,
-          templateName,
-          genParticular,
-          additionalInfo,
-          accountingTemplateDetails: transformTransactionDetails,
-        })
-      : await accountingAxiosInstance.post(API.AddAccountingTemplate, {
-          templateName,
-          genParticular,
-          additionalInfo,
-          accountingTemplateDetails: transformTransactionDetails,
-        });
-    res?.data
-      ? toast.success("Successfully save template.")
-      : toast.error("Something went wrong! Try again.");
+    try {
+      const res = tempId
+        ? await accountingAxiosInstance.put(API.UpdateAccountingTemplate, {
+            id: tempId,
+            templateName,
+            genParticular,
+            additionalInfo,
+            accountingTemplateDetails: transformTransactionDetails,
+          })
+        : await accountingAxiosInstance.post(API.AddAccountingTemplate, {
+            templateName,
+            genParticular,
+            additionalInfo,
+            accountingTemplateDetails: transformTransactionDetails,
+          });
+
+      res?.data && toast.success("Successfully save template.");
+    } catch (error) {
+      toast.error("Something went wrong! Try again.");
+    }
   };
 
   useEffect(() => {
