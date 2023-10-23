@@ -106,7 +106,7 @@ const SplitTicketFormTable = ({
                   onChange={() => switchLeadPax(index)}
                 />
               ) : (
-                <></>
+                <h6 className="m-0">N/A</h6>
               );
             }}
           />
