@@ -13,6 +13,7 @@ function ImageTable({
 	control,
 	watch,
 	setValue,
+	getValues,
 	pointsOfInterestContents = [],
 	index: parentIndex,
 	register
@@ -60,6 +61,7 @@ function ImageTable({
 							remove={remove}
 							watch={watch}
 							setValue={setValue}
+							getValues={getValues}
 							image={pointsOfInterestContents}
 						/>
 					)

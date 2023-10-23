@@ -9,6 +9,7 @@ function PointsOfInterest({
   control,
   watch,
   setValue,
+  getValues,
   pointsOfInterests = [],
 }) {
   const { fields, append, remove } = useFieldArray({
@@ -20,22 +21,23 @@ function PointsOfInterest({
     <>
       {fields?.map((item, index, arr) => {
         return (
-          <SinglePointOfInterest
-            register={register}
-            errors={errors}
-            disableDelete={arr?.length <= 1}
-            key={item?.id}
-            index={index}
-            control={control}
-            remove={remove}
-            watch={watch}
-            setValue={setValue}
-            pointsOfInterests={pointsOfInterests}
-            pointsOfInterestContents={
-              pointsOfInterests[index]?.pointsOfInterestContents
-            }
-          />
-        );
+					<SinglePointOfInterest
+						register={register}
+						errors={errors}
+						disableDelete={arr?.length <= 1}
+						key={item?.id}
+						index={index}
+						control={control}
+						remove={remove}
+						watch={watch}
+						setValue={setValue}
+						getValues={getValues}
+						pointsOfInterests={pointsOfInterests}
+						pointsOfInterestContents={
+							pointsOfInterests[index]?.pointsOfInterestContents
+						}
+					/>
+				)
       })}
 
       <div className="d-flex justify-content-end">
