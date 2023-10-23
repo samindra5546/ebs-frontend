@@ -36,6 +36,7 @@ function CommonInputFields({
       <CustomInput
         name={name}
         control={control}
+        type={"number"}
         placeholder={placeholder}
         {...rest}
         onKeyPress={allowOnlyNumber}
