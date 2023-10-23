@@ -107,6 +107,7 @@ function getPackageBookingFormSchema() {
 
     // booking policy
     refundPolicyId: yup.number().notRequired(), // Refund Policy
+    childPolicyId: yup.number().notRequired(), // Refund Policy
     otherPolicy: yup.string().notRequired(), // Other Policy
 
     // travelers information

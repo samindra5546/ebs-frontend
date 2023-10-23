@@ -915,6 +915,17 @@ const PackageBooking = () => {
                     errors={errors}
                   />
                 </div>
+                <div className="col-xl-6">
+                  {/* TODO - replace this refundPolicyNames mockdata with api response */}
+                  <AppSelect
+                    items={refundPolicyNames}
+                    name="childPolicyId"
+                    label="Child Policy"
+                    placeholder="Select Item"
+                    register={register}
+                    errors={errors}
+                  />
+                </div>
               </div>
             </div>
           </form>
