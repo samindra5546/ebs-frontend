@@ -3,7 +3,7 @@ import { Table } from "react-bootstrap";
 import { BsFiletypePdf } from "react-icons/bs";
 import { SiMicrosoftexcel } from "react-icons/si";
 import { useLocation } from "react-router-dom";
-import { dateFormatter } from "../../../utilities/dateFormatter";
+import { formatDatewithMonth } from "../../../utilities/dateFormatter";
 import { exportPdfAndSaveAsync } from "../../../utilities/exportPdfUtils";
 import { API } from "../../api/endpoints";
 import CommonTooltip from "../../components/common/CommonTooltip";
@@ -38,6 +38,13 @@ const FinancialReportPreview = () => {
       : API.GetIncomeStatementReport,
     queryParams,
     Boolean(Object.values(queryParams).length),
+  );
+
+  const transactionDate = formatDatewithMonth(
+    data?.data?.chartofAccountTree[0]?.transactionDate,
+  );
+  const lastYearDate = formatDatewithMonth(
+    data?.data?.chartofAccountTree[0]?.lastYearDate,
   );
 
   const renderRows = (items, level = 0) => {
@@ -177,22 +184,23 @@ const FinancialReportPreview = () => {
           <thead className="thead-primary">
             <tr className="fs-4 fw-bold text-center">
               <td colSpan={3} className="text-center">
-                {queryParams?.reportType === "BS"
-                  ? "Balance Sheet"
-                  : "Income Statement"}
+                {(queryParams?.reportType === "BS"
+                  ? "Statement of Financial Position As on "
+                  : "Statement of Profit or Loss and Other Comprehensive Income for the period ended ") +
+                  transactionDate}
               </td>
             </tr>
-            <tr className="fs-4 fw-bold text-center">
+            {/* <tr className="fs-4 fw-bold text-center">
               <td colSpan={3} className="text-center">
                 {dateFormatter(queryParams?.fromDate)}
                 &emsp; To &emsp;
                 {dateFormatter(queryParams?.toDate)}
               </td>
-            </tr>
+            </tr> */}
             <tr>
               <th className="p-2">Account Information</th>
-              <th className="p-2 text-end">This Year</th>
-              <th className="p-2 text-end">Last Year</th>
+              <th className="p-2 text-end">Amount ({transactionDate})</th>
+              <th className="p-2 text-end">Amount ({lastYearDate})</th>
             </tr>
           </thead>
           <tbody>
@@ -215,7 +223,7 @@ const FinancialReportPreview = () => {
                 {data?.data?.presentDifference > 0
                   ? formatter.format(data?.data?.presentDifference ?? 0)
                   : `(${formatter.format(
-                      Math.abs(data?.data?.presentDifference) ?? 0,
+                      Math.abs(data?.data?.presentDifference ?? 0),
                     )})`}
               </td>
               <td colSpan={2} className="p-2 text-end fw-bold">
