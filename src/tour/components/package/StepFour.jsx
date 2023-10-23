@@ -43,6 +43,7 @@ const StepFour = ({
 		salePrice: 0,
 		discountPrice: 0
 	})
+	console.log('🚀 ~ file: StepFour.jsx:46 ~ calcValue:', calcValue)
 
 	const stepFourSchema = yup
 		.object({
@@ -246,6 +247,11 @@ const StepFour = ({
 
 		const _net = net ? net + net * Number(defaultMarkup) : 0
 		const _current = current ? net + (net * current) / 100 : 0
+
+		console.log({
+			check1: !!dis && !!current,
+			check2: !!dis && !!!current
+		})
 
 		setCalValue({
 			netPrice: _net,
@@ -505,7 +511,12 @@ const StepFour = ({
 										/>
 
 										<h4 className="text-end">
-											{calcValue.discountPrice.toFixed(2)} BDT
+											{discount
+												? calcValue.discountPrice.toFixed(2)
+												: currentMarkUp
+												? calcValue?.salePrice.toFixed(2)
+												: calcValue.netPrice.toFixed(2)}{' '}
+											BDT
 										</h4>
 									</div>
 								</div>
