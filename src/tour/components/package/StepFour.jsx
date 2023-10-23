@@ -20,15 +20,17 @@ const StepFour = ({
 	packageId
 }) => {
 	const {
-		mutateAsync: submitForm,
+		mutate: submitForm,
 		isLoading,
-		isSuccess,
 		data: responseData
 	} = useTourPost('/tourPackages', {
-		onSuccess: () => handleFormSubmission()
+		onSuccess: (data) => {
+			console.log('submit success: ', { data })
+			handleFormSubmission()
+		}
 	})
 
-	const { mutateAsync: updateForm, data: updateResponseData } = useTourPut(
+	const { mutate: updateForm, data: updateResponseData } = useTourPut(
 		`/tourPackages/${packageId}`,
 		{
 			onSuccess: () => handleFormSubmission()
@@ -60,22 +62,32 @@ const StepFour = ({
 		register,
 		handleSubmit,
 		setValue,
-		watch,
 		getValues,
+		watch,
 		formState: { errors }
 	} = useForm({
 		mode: 'all',
 		resolver: yupResolver(stepFourSchema),
 		defaultValues: stepFourDefaultData
 	})
+	console.log('🚀 ~ file: StepFour.jsx:62 ~ setValue:', getValues())
 
 	const onSubmit = async (data) => {
-		setFormData((prev) => ({ ...prev, stepFour: data }))
+		setFormData((prev) => {
+			const updatedData = { ...prev, stepFour: data }
+			updateStateAndSubmit({ data: updatedData })
+			return updatedData
+		})
 
+		console.log('🚀 ~ file: StepFour.jsx:73 ~ onSubmit ~ data:', {
+			data,
+			formData
+		})
+	}
+
+	const updateStateAndSubmit = ({ data }) => {
+		const { stepOne, stepTwo, stepThree, stepFour } = data
 		const reqFormData = new FormData()
-
-		const { stepOne, stepTwo, stepFour } = formData
-
 		reqFormData.append('packageName', stepOne.packageName)
 		reqFormData.append('packageCode', stepOne.packageCode)
 		reqFormData.append('locationId', stepOne.locationId)
@@ -143,7 +155,28 @@ const StepFour = ({
 		reqFormData.append('exclusion', stepTwo.exclusion)
 		reqFormData.append('additionalNote', stepTwo.additionalNote)
 
-		reqFormData.append('activityDuration', stepOne.activityDuration)
+		if (stepOne.activityDuration) {
+			reqFormData.append('activityDuration', stepOne.activityDuration)
+		}
+
+		// STEP 3
+		const itineraryContent = stepThree.itineraries?.map((item) => {
+			const _content = item?.itineraryContents?.map((img) => {
+				console.log({ img })
+				reqFormData.append('files', img?.file, img?.file?.path)
+				return {
+					path: img?.file?.path,
+					position: img?.position,
+					isActive: img?.isActive
+				}
+			})
+			return {
+				...item,
+				itineraryContents: _content
+			}
+		})
+		console.log({ itineraryContent })
+		reqFormData.append('itinerarys', JSON.stringify(itineraryContent))
 
 		reqFormData.append('netPrice', stepFour.netPrice)
 		reqFormData.append('cancellationText', stepFour.cancellationText)
@@ -160,7 +193,6 @@ const StepFour = ({
 				parseInt(stepFour.discount)
 			)
 		}
-		reqFormData.append('brochurePath', '')
 		if (stepFour.refundPolicyId > 0) {
 			reqFormData.append('refundPolicyId', stepFour.refundPolicyId)
 		}
@@ -169,36 +201,29 @@ const StepFour = ({
 			reqFormData.append('childPolicyId', stepFour.childPolicyId)
 		}
 
+		// console.log('tour package submit data: ', reqFormData.getAll())
+
 		if (mode === 'update') {
-			await updateForm(reqFormData)
+			updateForm(reqFormData)
 		} else {
-			await submitForm(reqFormData)
+			submitForm(reqFormData)
 		}
 	}
 
-	const {
-		isSuccess: isSuccessRefundPolicyList,
-		isLoading: isLoadingRefundPolicyList,
-		isError: isErrorRefundPolicyList,
-		error: errorRefundPolicyList,
-		data: dataRefundPolicyList
-	} = useTourQuery(['refund_policies'], `/refundPolicies?page=1&size=500`)
+	const { data: dataRefundPolicyList } = useTourQuery(
+		['refund_policies'],
+		`/refundPolicies?page=1&size=500`
+	)
 
-	const {
-		isSuccess: isSuccessGeneralPolicy,
-		isLoading: isLoadingGeneralPolicy,
-		isError: isErrorGeneralPolicy,
-		error: errorGeneralPolicy,
-		data: dataGeneralPolicy
-	} = useTourQuery(['general_policy'], `/generalPolicies`)
+	const { data: dataGeneralPolicy } = useTourQuery(
+		['general_policy'],
+		`/generalPolicies`
+	)
 
-	const {
-		isSuccess: isSuccessChildPolicy,
-		isLoading: isLoadingChildPolicy,
-		isError: isErrorChildPolicy,
-		error: errorChildPolicy,
-		data: dataChildPolicy
-	} = useTourQuery(['child_policy'], `/childPolicies?page=1&size=100`)
+	const { data: dataChildPolicy } = useTourQuery(
+		['child_policy'],
+		`/childPolicies?page=1&size=100`
+	)
 
 	// }
 	const netVal = watch('netPrice')

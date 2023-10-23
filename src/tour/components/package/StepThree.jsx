@@ -4,9 +4,8 @@ import { Button } from 'react-bootstrap'
 import { useForm } from 'react-hook-form'
 import * as yup from 'yup'
 import { yupResolver } from '@hookform/resolvers/yup'
-import JoditEditor from 'jodit-react'
-import PackageImageTable from './PackageImageTable'
 import ItineraryItem from './ItineraryItem'
+import { useTourQuery } from '../../tour-api/tourQueryClient'
 
 const StepThree = ({
 	nextStep,
@@ -16,7 +15,21 @@ const StepThree = ({
 	getFormStateValue,
 	changeMode
 }) => {
-	const [isItineraryShown, setIsItineraryShown] = useState(false)
+	const [isItineraryShown, setIsItineraryShown] = useState(
+		formData?.isItineraryShown
+	)
+
+	const { data: itineraryElements } = useTourQuery(
+		['itineraryElement'],
+		'/tourPackages/itineraryElement',
+		{
+			onSuccess: (data) => console.log('itinerary elements: ', data)
+		}
+	)
+	console.log(
+		'🚀 ~ file: StepFour.jsx:26 ~ itineraryElements:',
+		itineraryElements
+	)
 
 	const totalDays = useMemo(
 		() => getFormStateValue({ step: 'stepOne', key: 'noOfDays' }),
@@ -58,9 +71,13 @@ const StepThree = ({
 		resolver: yupResolver(org_schema),
 		defaultValues: formData
 	})
+	console.log('🚀 ~ file: StepThree.jsx:56 ~ getValues:', getValues())
 
 	const onSubmit = (data) => {
-		setFormData((prev) => ({ ...prev, stepThree: data }))
+		setFormData((prev) => ({
+			...prev,
+			stepThree: { ...data, isItineraryShown }
+		}))
 
 		nextStep()
 	}
@@ -97,6 +114,7 @@ const StepThree = ({
 									setValue={setValue}
 									totalDays={totalDays}
 									watch={watch}
+									itineraryElements={itineraryElements}
 								/>
 							</div>
 						)}
