@@ -228,15 +228,32 @@ const PackageBooking = () => {
             <div className="form-validation">
               <div className="row">
                 <div className="col-xl-6">
-                  <SearchableSelect
-                    fieldName="inquiryId"
-                    label="Inquiry ID"
-                    items={tourInquiryDropdown}
-                    onInputChange={(val) => {
-                      setTourInquirySearchTerm(val)
-                    }}
-                    control={control}
-                  />
+                  {inquiryId ? (
+                    <div className="form-group mb-3 row">
+                      <label className="col-lg-4 col-form-label">
+                        Inquiry ID
+                      </label>
+                      <div className="col-lg-6 d-flex align-items-center font-weight-bold">
+                        {tourInquiryDropdown.map(
+                          (booking) =>
+                            booking.value === parseInt(bookingId) && (
+                              <strong>{booking.label}</strong>
+                            )
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <SearchableSelect
+                      fieldName="inquiryId"
+                      label="Inquiry ID"
+                      items={tourInquiryDropdown}
+                      onInputChange={(val) => {
+                        setTourInquirySearchTerm(val)
+                      }}
+                      control={control}
+                    />
+                  )}
+
                   {/* <div className="form-group mb-3 row">
                     <label className="col-lg-4 col-form-label" htmlFor="inquiryId">
                       Inquiry ID
@@ -610,8 +627,18 @@ const PackageBooking = () => {
                           setTravelerAddPanelOpenStatus((prev) => !prev)
                         }>
                         <span className="text-muted fs-6">
-                          {formWatch?.adultInformation?.length +
-                            formWatch?.childInformation?.length}
+                          {`${formWatch?.adultInformation?.length} Adult${
+                            formWatch?.adultInformation?.length > 1 ? 's' : ''
+                          }`}
+                          {` ${formWatch?.childInformation?.length} Child${
+                            formWatch?.childInformation?.length > 1 ? 'ren' : ''
+                          }`}
+                          {formWatch?.childInformation?.length +
+                            'Child' +
+                            formWatch?.childInformation?.length >
+                          1
+                            ? 's'
+                            : ''}
                         </span>
                       </div>
                       {errors && (
