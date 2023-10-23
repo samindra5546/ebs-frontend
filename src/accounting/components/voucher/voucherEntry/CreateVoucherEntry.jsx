@@ -283,7 +283,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                   {/* <div className="d-flex justify-content-end me-4">
                     <Button
                       variant="success"
-                      style={{ width: "150px" }}
+                      style={{ width: "140px" }}
                       type="button"
                       onClick={() => {
                         append({
@@ -314,13 +314,13 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                           <th className="col-md-4 col-xxl-5">Account Name</th>
                           <th
                             className="col-md-1"
-                            style={{ minWidth: "150px" }}
+                            style={{ minWidth: "140px" }}
                           >
                             Dr. Amount
                           </th>
                           <th
                             className="col-md-1"
-                            style={{ minWidth: "150px" }}
+                            style={{ minWidth: "140px" }}
                           >
                             Cr. Amount
                           </th>
@@ -400,7 +400,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
 
                             <div
                               className="col-md-1 p-0 ms-1"
-                              style={{ minWidth: "150px" }}
+                              style={{ minWidth: "140px" }}
                             >
                               <CommonInputFields
                                 errors={errors}
@@ -415,7 +415,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                             </div>
                             <div
                               className="col-md-1 p-0 ms-1"
-                              style={{ minWidth: "150px" }}
+                              style={{ minWidth: "140px" }}
                             >
                               <CommonInputFields
                                 errors={errors}
@@ -470,7 +470,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                       >
                         Total Amount:
                       </div>
-                      <div className="col-1 p-0 " style={{ minWidth: "150px" }}>
+                      <div className="col-1 p-0 " style={{ minWidth: "140px" }}>
                         <CommonInputFields
                           errors={errors}
                           type={"number"}
@@ -483,7 +483,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
 
                       <div
                         className="col-1 p-0 ms-2"
-                        style={{ minWidth: "150px" }}
+                        style={{ minWidth: "140px" }}
                       >
                         <CommonInputFields
                           errors={errors}

@@ -211,11 +211,18 @@ const FinancialReportPreview = () => {
                   ? "Net Profit :"
                   : "Net Loss :"}
               </td>
-              <td colSpan={2} className="p-2 text-end fw-bold">
-                {data?.data?.difference > 0
-                  ? formatter.format(data?.data?.difference ?? 0)
+              <td colSpan={1} className="p-2 text-end fw-bold">
+                {data?.data?.presentDifference > 0
+                  ? formatter.format(data?.data?.presentDifference ?? 0)
                   : `(${formatter.format(
-                      Math.abs(data?.data?.difference) ?? 0,
+                      Math.abs(data?.data?.presentDifference) ?? 0,
+                    )})`}
+              </td>
+              <td colSpan={2} className="p-2 text-end fw-bold">
+                {data?.data?.pastDifference > 0
+                  ? formatter.format(data?.data?.pastDifference ?? 0)
+                  : `(${formatter.format(
+                      Math.abs(data?.data?.pastDifference) ?? 0,
                     )})`}
               </td>
             </tr>
