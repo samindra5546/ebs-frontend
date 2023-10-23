@@ -156,7 +156,8 @@ export function getPackageBookingForm() {
     defaultValues: {
       adultInformation: [],
       childInformation: [],
-      noOfTravelers: 0
+      noOfTravelers: 0,
+      tourDescription: ''
     }
   })
 }

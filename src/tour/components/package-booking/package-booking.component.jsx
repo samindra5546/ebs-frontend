@@ -19,7 +19,11 @@ import {
 } from './package-booking-form-state'
 import { useWatch } from 'react-hook-form'
 import { TourSmallCounter } from './tour-small-counter.component'
-import { useTourQuery } from '../../tour-api/tourQueryClient'
+import {
+  useTourPost,
+  useTourPut,
+  useTourQuery
+} from '../../tour-api/tourQueryClient'
 import { useDebounce } from '../../hooks/useDebounce'
 import { useSearchParams } from 'react-router-dom'
 import { AppSelectControlled } from '../common/app-select-controlled.component'
@@ -143,13 +147,38 @@ const PackageBooking = () => {
   }, [bookingId, inquiryId])
 
   // this is invoked by query parameter "bookingId"
-  // TODO - populate booking data
   useTourQuery(['booking-form-data', bookingId], `/tourBookings/${bookingId}`, {
     onSuccess: (data) => {
       setPackageBookingForm(data, setValue, getValues)
     },
     enabled: !!bookingId
   })
+
+  // package booking post
+  // TODO - for now, the request path is set wrong intentionally to avoid posting wrong data
+  // now it's /tourBook, but have to make it /tourBookings
+  const { mutate: tourPostMutate, isLoading: tourPostLoading } = useTourPost(
+    ['booking-post-data'],
+    `/tourBook`,
+    {
+      onSuccess: (data) => {
+        console.log('📢[package-booking.component.jsx:156]: data: ', data)
+      }
+    }
+  )
+
+  // package booking put
+  // TODO - for now, the request path is set wrong intentionally to avoid posting wrong data
+  // now it's /tourBook, but have to make it /tourBookings
+  const { mutate: tourPutMutate, isLoading: tourPutLoading } = useTourPut(
+    ['booking-put-data'],
+    `/tourBook`,
+    {
+      onSuccess: (data) => {
+        console.log('📢[package-booking.component.jsx:168]: data: ', data)
+      }
+    }
+  )
 
   // this uses client-side react-select component search
   const [locations, setLocations] = useState([])
@@ -233,13 +262,13 @@ const PackageBooking = () => {
     <div>
       <PageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
 
-      {/* Section 1 */}
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Search Info</h4>
-        </div>
-        <div className="card-body">
-          <form onSubmit={onSubmit}>
+      <form onSubmit={onSubmit}>
+        {/* Section 1 */}
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Search Info</h4>
+          </div>
+          <div className="card-body">
             <div className="form-validation">
               <div className="row">
                 <div className="col-xl-6">
@@ -384,18 +413,16 @@ const PackageBooking = () => {
                 </div>
               </div>
             </div>
-          </form>
+          </div>
         </div>
-      </div>
 
-      {/* Section 2 */}
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Booking Customer Info</h4>
-        </div>
-        <div className="card-body">
-          <div className="form-validation">
-            <form className="form-valide" onSubmit={onSubmit}>
+        {/* Section 2 */}
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Booking Customer Info</h4>
+          </div>
+          <div className="card-body">
+            <div className="form-validation">
               <div className="row">
                 <div className="col-xl-6">
                   <AppInput
@@ -441,18 +468,16 @@ const PackageBooking = () => {
                   />
                 </div>
               </div>
-            </form>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Section 3 */}
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Booking Information</h4>
-        </div>
-        <div className="card-body">
-          <form onSubmit={onSubmit}>
+        {/* Section 3 */}
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Booking Information</h4>
+          </div>
+          <div className="card-body">
             <div className="form-validation">
               <div className="row">
                 <div className="col-xl-6">
@@ -684,15 +709,13 @@ const PackageBooking = () => {
                 </div>
               </div>
             </div>
-          </form>
+          </div>
         </div>
-      </div>
 
-      {/* Add Traveler Section */}
-      {travelerAddPanelOpenStatus && (
-        <div className="card">
-          <div className="card-body">
-            <form onSubmit={onSubmit}>
+        {/* Add Traveler Section */}
+        {travelerAddPanelOpenStatus && (
+          <div className="card">
+            <div className="card-body">
               <div className="form-validation">
                 <div className="row fs-5">
                   <div className="col-xl-12 d-flex justify-content-between">
@@ -765,48 +788,47 @@ const PackageBooking = () => {
                   </div>
                 </div>
               </div>
-            </form>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Section 4 */}
-      <div
-        className="card overflow-hidden"
-        style={{
-          ...(travelerInfoPanelOpenStatus
-            ? { height: 'auto' }
-            : { height: '74px' })
-        }}>
-        <div className="card-header d-flex justify-content-between gap-2">
-          <h4 className="card-title">Travelers Information</h4>
-          <div className="form-check form-switch">
-            <input
-              defaultChecked={travelerInfoPanelOpenStatus}
-              className="form-check-input"
-              type="checkbox"
-              role="switch"
-              onChange={() => setTravelerInfoPanelOpenStatus((prev) => !prev)}
-            />
+        {/* Section 4 */}
+        <div
+          className="card overflow-hidden"
+          style={{
+            ...(travelerInfoPanelOpenStatus
+              ? { height: 'auto' }
+              : { height: '74px' })
+          }}>
+          <div className="card-header d-flex justify-content-between gap-2">
+            <h4 className="card-title">Travelers Information</h4>
+            <div className="form-check form-switch">
+              <input
+                defaultChecked={travelerInfoPanelOpenStatus}
+                className="form-check-input"
+                type="checkbox"
+                role="switch"
+                onChange={() => setTravelerInfoPanelOpenStatus((prev) => !prev)}
+              />
+            </div>
           </div>
-        </div>
 
-        {adults.map((traveler, index, mainArr) => (
-          <Fragment key={traveler.id}>
-            {index !== 0 && <hr />}
-            <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center pb-4">
-                <p className="mb-0" style={{ fontSize: '1rem' }}>
-                  <strong>#Adult - {mainArr.indexOf(traveler) + 1}</strong>
-                </p>
-                <button
-                  type="button"
-                  className="btn btn-danger shadow btn-xs sharp"
-                  onClick={() => removeAdult(index)}>
-                  <i className="fa fa-trash"></i>
-                </button>
-              </div>
-              <form onSubmit={onSubmit}>
+          {adults.map((traveler, index, mainArr) => (
+            <Fragment key={traveler.id}>
+              {index !== 0 && <hr />}
+              <div className="card-body">
+                <div className="d-flex justify-content-between align-items-center pb-4">
+                  <p className="mb-0" style={{ fontSize: '1rem' }}>
+                    <strong>#Adult - {mainArr.indexOf(traveler) + 1}</strong>
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-danger shadow btn-xs sharp"
+                    onClick={() => removeAdult(index)}>
+                    <i className="fa fa-trash"></i>
+                  </button>
+                </div>
+
                 <div className="form-validation">
                   <div className="row">
                     <div className="col-xl-6">
@@ -850,26 +872,25 @@ const PackageBooking = () => {
                     </div>
                   </div>
                 </div>
-              </form>
-            </div>
-          </Fragment>
-        ))}
-        {children.map((traveler, index, mainArr) => (
-          <Fragment key={traveler.id}>
-            {index !== 0 && <hr />}
-            <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center pb-4">
-                <p className="mb-0" style={{ fontSize: '1rem' }}>
-                  <strong>#Child - {mainArr.indexOf(traveler) + 1}</strong>
-                </p>
-                <button
-                  type="button"
-                  className="btn btn-danger shadow btn-xs sharp"
-                  onClick={() => removeChild(index)}>
-                  <i className="fa fa-trash"></i>
-                </button>
               </div>
-              <form onSubmit={onSubmit}>
+            </Fragment>
+          ))}
+          {children.map((traveler, index, mainArr) => (
+            <Fragment key={traveler.id}>
+              {index !== 0 && <hr />}
+              <div className="card-body">
+                <div className="d-flex justify-content-between align-items-center pb-4">
+                  <p className="mb-0" style={{ fontSize: '1rem' }}>
+                    <strong>#Child - {mainArr.indexOf(traveler) + 1}</strong>
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-danger shadow btn-xs sharp"
+                    onClick={() => removeChild(index)}>
+                    <i className="fa fa-trash"></i>
+                  </button>
+                </div>
+
                 <div className="form-validation">
                   <div className="row">
                     <div className="col-xl-6">
@@ -913,19 +934,17 @@ const PackageBooking = () => {
                     </div>
                   </div>
                 </div>
-              </form>
-            </div>
-          </Fragment>
-        ))}
-      </div>
-
-      {/* Section 5 */}
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Booking Policy</h4>
+              </div>
+            </Fragment>
+          ))}
         </div>
-        <div className="card-body">
-          <form onSubmit={onSubmit}>
+
+        {/* Section 5 */}
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Booking Policy</h4>
+          </div>
+          <div className="card-body">
             <div className="form-validation">
               <div className="row">
                 <div className="col-xl-6">
@@ -961,17 +980,15 @@ const PackageBooking = () => {
                 </div>
               </div>
             </div>
-          </form>
+          </div>
         </div>
-      </div>
 
-      {/* Section 6 */}
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Payment Details</h4>
-        </div>
-        <div className="card-body">
-          <form onSubmit={onSubmit}>
+        {/* Section 6 */}
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Payment Details</h4>
+          </div>
+          <div className="card-body">
             <div className="form-validation">
               <div className="row">
                 <div className="col-md-12 col-lg-6 offset-lg-6 d-flex flex-column align-items-end">
@@ -1108,21 +1125,18 @@ const PackageBooking = () => {
                   <div className="col-12 mt-3">
                     <div className="form-group mb-3 row gap-2">
                       <div className="d-flex justify-content-end gap-1">
-                        {/* <button
-                        type="submit"
-                        className="btn btn-primary"
-                        disabled={
-                          addCheapestFlightLoading ||
-                          updateCheapestFlightLoading
-                        }>
-                        {updateMode
-                          ? updateCheapestFlightLoading
-                            ? 'Updating...'
-                            : 'Update'
-                          : addCheapestFlightLoading
-                          ? 'Saving...'
-                          : 'Save'}
-                      </button> */}
+                        <button
+                          type="submit"
+                          className="btn btn-primary"
+                          disabled={tourPostLoading || tourPutLoading}>
+                          {updateMode
+                            ? tourPutLoading
+                              ? 'Updating...'
+                              : 'Update'
+                            : tourPostLoading
+                            ? 'Saving...'
+                            : 'Save'}
+                        </button>
 
                         {updateMode ? (
                           <>
@@ -1153,36 +1167,24 @@ const PackageBooking = () => {
                 </div>
               </div>
             </div>
-          </form>
-          <DevTool placement="bottom-left" control={control} />
-        </div>
-      </div>
 
-      {/* TODO - Table has a title that looks different from the theme original */}
-      {/* Table will contain dummy data for the fields that don't have data for now, actual data for the others */}
-      {/* Table */}
-      <div className="col-lg-12">
+            <DevTool placement="bottom-left" control={control} />
+          </div>
+        </div>
+      </form>
+
+      {/* TODO - remove this table component comment if not needed */}
+      {/* <div className="col-lg-12">
         <div className="card">
           <div className="card-header d-flex justify-content-between gap-2">
             <h4 className="card-title col-lg-8">Table Title</h4>
             Table Search Bar Component
-            {/* <TableSearchBar /> */}
           </div>
           <div className="card-body">
             Table Component
-            {/* <BookingRestrictionsTable
-              data={allBookingRestrictions}
-              dataLoading={isAllBookingRestrictionsLoading}
-              page={page}
-              setPage={setPage}
-              size={size}
-              setSize={setSize}
-              updateHandler={(id) => setBookingRestrictionUpdateId(id)}
-              refetch={refetchAllRestrictions}
-            /> */}
           </div>
         </div>
-      </div>
+      </div> */}
     </div>
   )
 }
