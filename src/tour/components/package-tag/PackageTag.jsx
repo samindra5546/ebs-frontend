@@ -103,9 +103,9 @@ export const PackageTag = () => {
 
   // package tag update handler
   const packageTagUpdateHandler = (data) => {
+    setShowTagList(false);
     clearErrors();
     setPackageTagId(data?.id);
-    setShowTagList(false);
     setFormValues(data);
   };
 
@@ -127,9 +127,9 @@ export const PackageTag = () => {
       <div ref={inputFormRef} />
         <div className="d-flex justify-content-between">
             <PageTitle
-                activeMenu={showTagList ? `Package Tag List` : `Package Tag Setup`}
-                motherMenu="Configuration"
-                pageContent={showTagList ? `Package Tag List` : `Package Tag Setup`}
+                activeMenu={showTagList ? `Package Tag List` : `Package Tag List / Package Tag Setup`}
+                motherMenu="Policy"
+                pageContent={showTagList ? `Package Tag List` : `Package Tag List / Package Tag Setup`}
             />
             <div style={{alignSelf: "flex-end"}}>
                 <button
@@ -148,6 +148,8 @@ export const PackageTag = () => {
                     className="btn btn-success mb-3"
                     onClick={() => {
                         setShowTagList(!showTagList);
+                        setPackageTagId('');
+                        reset();
                     }}
                 >
                     {showTagList ? 'Create' : 'Back to List View'}
