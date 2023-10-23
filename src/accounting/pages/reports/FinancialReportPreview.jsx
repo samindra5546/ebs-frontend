@@ -71,17 +71,21 @@ const FinancialReportPreview = () => {
                 }`}
               >
                 {item?.parentAccountBalance > 0
-                  ? formatter.format(item.parentAccountBalance)
-                  : 0}
+                  ? formatter.format(item?.parentAccountBalance)
+                  : `(${formatter.format(
+                      Math.abs(item?.parentAccountBalance),
+                    )})`}
               </td>
               <td
                 className={`p-2 text-end ${
                   item?.trailBalanceTrees?.length ? "fw-bold" : ""
                 }`}
               >
-                {item.parentAccountBalance < 0
-                  ? formatter.format(Math.abs(item.parentAccountBalance))
-                  : 0}
+                {item?.preParentAccountBalance > 0
+                  ? formatter.format(item?.preParentAccountBalance)
+                  : `(${formatter.format(
+                      Math.abs(item?.preParentAccountBalance),
+                    )})`}
               </td>
             </tr>
             {item.trailBalanceTrees &&
@@ -127,14 +131,14 @@ const FinancialReportPreview = () => {
       return {
         "Account No": obj?.accountNo,
         "Account Name": obj?.accountName,
-        "Dr. Amount":
+        "This Year":
           obj?.parentAccountBalance > 0
             ? formatter.format(obj?.parentAccountBalance)
-            : 0,
-        "Cr. Amount":
-          obj?.parentAccountBalance < 0
-            ? formatter.format(Math.abs(obj?.parentAccountBalance))
-            : 0,
+            : `(${formatter.format(Math.abs(obj?.parentAccountBalance))})`,
+        "Last Year":
+          obj?.preParentAccountBalance > 0
+            ? formatter.format(obj?.preParentAccountBalance)
+            : `(${formatter.format(Math.abs(obj?.preParentAccountBalance))})`,
       };
     };
     exportToExcel(
@@ -187,8 +191,8 @@ const FinancialReportPreview = () => {
             </tr>
             <tr>
               <th className="p-2">Account Information</th>
-              <th className="p-2 text-end">Dr. Amount</th>
-              <th className="p-2 text-end">Cr. Amount</th>
+              <th className="p-2 text-end">This Year</th>
+              <th className="p-2 text-end">Last Year</th>
             </tr>
           </thead>
           <tbody>
