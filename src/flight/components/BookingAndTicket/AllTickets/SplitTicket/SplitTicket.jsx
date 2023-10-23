@@ -25,9 +25,6 @@ const SplitTicket = () => {
           data["nextAction"] = 1;
           setValue("splitTicket[0]", data);
         },
-        onError: (error) => {
-          console.log(error);
-        },
       },
     );
 
@@ -77,6 +74,13 @@ const SplitTicket = () => {
                     : schema.notRequired(),
                 ),
             }),
+          )
+          .test(
+            "atLeastOnePassenger",
+            "At least one passenger is required",
+            (value) => {
+              return value?.length > 0;
+            },
           )
           .test(
             "atLeastOneLeadPax",
@@ -136,36 +140,52 @@ const SplitTicket = () => {
         isBack={true}
       />
 
-      <SplitTicketNumberForm
-        totalTickets={totalTickets}
-        setNumberOfTickets={setTotalTickets}
-        disabled={ticketInfo?.passengersInfoSplitETicket?.length <= 1}
-      />
-
       <div>
         {ticketsDataLoading ? (
-          <CustomLoading fullscreen={false} />
+          <CustomLoading />
         ) : (
-          <form onSubmit={handleSubmit(handleFormSubmit)}>
-            {new Array(totalTickets).fill(null).map((_, idx) => (
-              <SplitTicketFormContainer
-                key={idx + 1}
-                ticketIndex={idx}
-                totalTickets={totalTickets}
-                control={control}
-                setValue={setValue}
-              />
-            ))}
-
-            <div className="col-lg-3 mx-auto">
-              <button
-                className="btn btn-primary w-100 mx-auto"
-                disabled={ticketInfo?.passengersInfoSplitETicket?.length <= 1}
+          <>
+            {!ticketInfo?.supplierPnr ? (
+              <div
+                className="alert alert-warning text-center fs-5"
+                role="alert"
               >
-                {splitTicektAddLoading ? "Saving..." : "Save"}
-              </button>
-            </div>
-          </form>
+                Could not find any ticket with booking ID{" "}
+                <strong>{bookingId}</strong>
+              </div>
+            ) : (
+              <>
+                <SplitTicketNumberForm
+                  totalTickets={totalTickets}
+                  setNumberOfTickets={setTotalTickets}
+                  disabled={ticketInfo?.passengersInfoSplitETicket?.length <= 1}
+                />
+
+                <form onSubmit={handleSubmit(handleFormSubmit)}>
+                  {new Array(totalTickets).fill(null).map((_, idx) => (
+                    <SplitTicketFormContainer
+                      key={idx + 1}
+                      ticketIndex={idx}
+                      totalTickets={totalTickets}
+                      control={control}
+                      setValue={setValue}
+                    />
+                  ))}
+
+                  <div className="col-lg-3 mx-auto">
+                    <button
+                      className="btn btn-primary w-100 mx-auto"
+                      disabled={
+                        ticketInfo?.passengersInfoSplitETicket?.length <= 1
+                      }
+                    >
+                      {splitTicektAddLoading ? "Saving..." : "Save"}
+                    </button>
+                  </div>
+                </form>
+              </>
+            )}
+          </>
         )}
       </div>
     </div>
