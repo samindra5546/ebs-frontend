@@ -7,6 +7,7 @@ import {
 } from "../../../../utilities/dateFormatter";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 import { Table } from "react-bootstrap";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 
 const FlownTicketReportTable = ({
   allFlownTicketPnrData,
@@ -69,6 +70,7 @@ const FlownTicketReportTable = ({
           <TableLoaderSkeleton />
         ) : (
           <tbody>
+            {allFlownTicketPnrData?.data?.length === 0 && <TableEmptyMessage />}
             {allFlownTicketPnrData?.data?.map((data, i) => (
               <React.Fragment key={i}>
                 <tr>
