@@ -151,8 +151,8 @@ export const TourPackageInquiryTable = ({
                                     </th>
                                     <td className="text-center">{inquiryNumber}</td>
                                     <td className="text-center">
-                                        <p>{name}</p>
-                                        <p style={{color: "#838080"}}>{email}</p>
+                                        <p style={{marginBottom: 0,lineHeight: '22px'}}>{name}</p>
+                                        <p style={{color: "#838080",marginBottom: 0}}>{email}</p>
                                     </td>
                                     <td className="text-center">{dateOfInquiry}</td>
                                     <td className="text-center">{mobileNumber}</td>
