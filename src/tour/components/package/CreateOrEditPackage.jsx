@@ -18,9 +18,10 @@ const DEFAULT_FORM_DATA = {
 	},
 	stepTwo: {},
 	stepThree: {
+		isItineraryShown: false,
 		itineraries: [
 			{
-				imageList: [{}]
+				itineraryContents: [{}]
 			}
 		]
 	},
@@ -78,7 +79,7 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 	)
 
 	const { data: packageDetails = {}, refetch } = useTourQuery(
-		['package_details'],
+		['package_details', packageId],
 		`/tourPackages/${packageId}`,
 		{
 			enabled: !!packageId
@@ -128,6 +129,14 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 				infantMax: _data?.infantMax,
 				infantMin: _data?.infantMin,
 				noOfPeopleForDisplay: _data?.noOfPeopleForDisplay
+			},
+			stepThree: {
+				...prevState.stepThree,
+				isItineraryShown: Boolean(_data?.tourPackageItinerary?.length),
+				itineraries: _data?.tourPackageItinerary?.map((item) => ({
+					...item,
+					itineraryElementId: item?.itineraryElement?.id
+				}))
 			},
 			stepFour: {
 				...prevState.stepFour,
@@ -230,7 +239,8 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 	const handleFormSubmission = () => {
 		setFormData(DEFAULT_FORM_DATA)
 		setStep(1)
-		navigate('/package')
+		handleMode('update')
+		refetch()
 	}
 
 	const nextStep = () => {
@@ -296,18 +306,14 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 	}
 
 	useEffect(() => {
-		refetch()
-	}, [packageId])
-
-	useEffect(() => {
-		if (!Object.hasOwn(packageDetails, 'id')) return
+		if (!Object.hasOwn(packageDetails, 'id') || mode == 'create') return
 		handleFormDataSet()
 		updatePackageContents(packageDetails?.tourPackageContents)
 		updateBrochure(packageDetails?.brochurePath)
 	}, [packageDetails?.id])
 
 	useEffect(() => {
-		if (!Object.hasOwn(packageDetails, 'id')) return
+		if (!Object.hasOwn(packageDetails, 'id') || mode == 'create') return
 		if (Array.isArray(dataPackageCategoryList)) {
 			updateCategoriesData()
 		}
