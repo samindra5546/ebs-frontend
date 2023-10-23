@@ -25,9 +25,9 @@ import ChangeDefaultPassword from './admin/Pages/Auth/ChangeDefaultPassword'
 import Overview from './admin/Pages/Overview/Overview'
 import FlownTicketPnr from './admin/Pages/Reports/FlownTicketPnr'
 import RefundReport from './admin/Pages/Reports/RefundReport'
-import PackageList from './tour/pages/package/PackageList'
 import BookedPackage from './tour/pages/BookedPackage'
 import TourDashboard from './tour/pages/TourDashboard'
+import TourPackageInquirySetup from './tour/pages/TourPackageInquirySetup'
 
 const PendingManualRefund = lazy(() =>
   import(
@@ -207,7 +207,7 @@ const RouteWiseReport = lazy(() =>
 
 //TOUR PAGES
 
-const Package = lazy(() => import('./tour/pages/package/Package'))
+const Package = lazy(() => import('./tour/pages/Package'))
 const ChildPolicy = lazy(() => import('./tour/pages/ChildPolicy'))
 const GeneralPolicy = lazy(() =>
   import('../src/tour/components/general-policy/GeneralPolicy')
@@ -218,8 +218,8 @@ const RefundPolicySetup = lazy(() => import('./tour/pages/RefundPolicySetup'))
 const PackageInquiry = lazy(() => import('./tour/pages/PackageInquiry'))
 const Location = lazy(() => import('./tour/pages/Location'))
 const InquiryResponse = lazy(() => import('./tour/pages/InquiryResponse'))
-const GenericInquirySetup = lazy(() =>
-  import('./tour/pages/GenericInquiriesSetup')
+const GeneralInquirySetup = lazy(() =>
+  import('./tour/pages/GeneralInquiriesSetup')
 )
 const PackageBooking = lazy(() =>
   import('./tour/components/package-booking/package-booking.component')
@@ -309,7 +309,7 @@ const MainApp = () => {
             },
             {
               path: 'general-inquiry',
-              element: <GenericInquirySetup />
+              element: <GeneralInquirySetup />
             },
             {
               path: 'branch',
@@ -582,12 +582,12 @@ const MainApp = () => {
               element: <PackageInquiry />
             },
             {
-              path: 'inquiry-setup',
+              path: 'inquiry-response',
               element: <InquiryResponse />
             },
             {
-              path: 'package-list',
-              element: <PackageList />
+              path: 'tour-package-inquiry',
+              element: <TourPackageInquirySetup />
             },
             {
               path: 'package-booking',

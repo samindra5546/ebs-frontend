@@ -10,22 +10,42 @@ import formatDate from '../common/dateFormatter'
 import useUrlPagination from '../../../hooks/useUrlPagination'
 import { getCurrentDateTime } from '../../../utils/dateFormatter'
 import { useLocation } from 'react-router-dom'
+import Select from 'react-select'
 
 const InquirySetup = () => {
-	const [showInquiryList, setShowInquiryList] = useState(true)
+	// const [showInquiryList, setShowInquiryList] = useState(true)
+	const typeaheadRef = useRef(null)
+
 	const [selectedInquiryId, setSelectedInquiryId] = useState(null)
-	const [inquirySetupId, setInquirySetupId] = useState(false)
+	const [selectedInquiryNumber, setSelectedInquiryNumber] = useState(null)
 	const [responseStatusbyId, setResponseStatusbyId] = useState(true)
 	const inputFormRef = useRef(null)
 
 	//getting the state value from general inquiry list
 	const location = useLocation()
 	const stateData = location?.state
+	const serializedFunction = stateData?.function
 
 	useEffect(() => {
 		setSelectedInquiryId(stateData?.selectedData)
+		setSelectedInquiryNumber(stateData?.selectedinquiryNumber)
 		setValue('tourInquiryId', stateData?.selectedData)
 	}, [])
+
+	//STYLE
+	const customReactSelectStyles = {
+		control: (defaultStyles) => ({
+			...defaultStyles,
+			padding: '0 !important',
+			fontSize: '1rem',
+			fontWeight: '400',
+			lineHeight: '1.5',
+			color: '#212529',
+			backgroundColor: '#fff',
+			border: '1px solid #9568ff !important',
+			borderRadius: '0.625rem'
+		})
+	}
 
 	//pagination
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -63,7 +83,7 @@ const InquirySetup = () => {
 		isLoading: allLocationLoading,
 		refetch: inquiryRefetch,
 		data: allInquiryIdList
-	} = useTourQuery(['inquiry-list'], `/tourInquiryResponses/inquiryNumber/list`)
+	} = useTourQuery(['inquiry_list'], `/tourInquiryResponses/inquiryNumber/list`)
 
 	// inquiryResponseById
 	const {
@@ -125,21 +145,23 @@ const InquirySetup = () => {
 			tourInquiryId
 		}
 		inquiryResponseAdd(newObject)
+		serializedFunction()
 	}
+
+	const inquiryOptionList = allInquiryIdList?.map((item) => ({
+		label: item?.displayName,
+		value: item?.id
+	}))
 
 	return (
 		<>
 			<PageTitle
-				activeMenu={
-					!!showInquiryList
-						? `Package Inquiry List`
-						: 'Package Inquiry Response'
-				}
+				activeMenu={'Package Inquiry Response'}
 				motherMenu="Package"
 				pageContent="Inquiry Setup"
 			/>
 
-			<div className="d-flex flex-lg-row flex-column justify-content-between px-4">
+			<div className="px-2">
 				<h3 className="">Package Inquiry Response</h3>
 			</div>
 
@@ -151,9 +173,7 @@ const InquirySetup = () => {
 						<div className="col-lg-12">
 							<div className="card">
 								<div className="card-header">
-									<h4 className="card-title">
-										{inquirySetupId ? 'Update' : 'Add'} Inquiry
-									</h4>
+									<h4 className="card-title">Package Inquiry Info</h4>
 								</div>
 
 								<div className="card-body">
@@ -162,32 +182,33 @@ const InquirySetup = () => {
 											<div className="col-xl-12">
 												<div className="form-group mb-3 row">
 													<label
-														htmlFor="inquiry-list"
+														htmlFor="inquiry_list"
 														className="col-md-4 col-lg-2 col-sm-6 col-form-label">
 														Inquiry Id
 														<span className="text-danger ps-1">*</span>
 													</label>
 													<div className="col-lg-4">
-														<select
-															value={selectedInquiryId}
-															{...register('inquiry-list')}
+														<Select
+															placeholder={
+																selectedInquiryNumber
+																	? selectedInquiryNumber
+																	: 'Select an Inquiry ID'
+															}
+															ref={typeaheadRef}
+															{...register('inquiry_list')}
+															options={
+																inquiryOptionList ? inquiryOptionList : []
+															}
 															onChange={(e) => {
-																setSelectedInquiryId(e.target.value)
-																setValue('tourInquiryId', e.target.value)
+																setSelectedInquiryId(e.value)
+																setValue('tourInquiryId', e.value)
 															}}
-															className="form-select">
-															<option>--Select--</option>
-															{allInquiryIdList?.map(
-																({ name = '', id = '', displayName = '' }) => (
-																	<option value={id} key={id}>
-																		{displayName}
-																	</option>
-																)
-															)}
-														</select>
+															styles={customReactSelectStyles}
+														/>
+
 														{errors && (
 															<p className="text-danger m-0">
-																{errors.countryId?.message}
+																{errors?.inquiry_list?.message}
 															</p>
 														)}
 													</div>
@@ -208,6 +229,23 @@ const InquirySetup = () => {
 																	{...register('requirement')}
 																	defaultValue={''}>
 																	{inquiryResponseByIdData?.requirement}
+																</p>
+															</div>
+														</div>
+													</div>
+													<div className="col-xl-12">
+														<div className="form-group mb-1 row">
+															<label
+																htmlFor="requirement"
+																className="col-lg-2 col-sm-6 col-form-label">
+																Cusstomer Name
+															</label>
+															<div className="col-lg-8 pt-1">
+																<p
+																	type="text"
+																	{...register('name')}
+																	defaultValue={''}>
+																	{inquiryResponseByIdData?.name}
 																</p>
 															</div>
 														</div>
@@ -428,8 +466,12 @@ const InquirySetup = () => {
 				</form>
 			</Fragment>
 
+			<div className="px-2">
+				<h3>Inquiry History List</h3>
+			</div>
+
 			<Fragment>
-				<div className="card mt-5">
+				<div className="card">
 					<InquiryHistoryList
 						dataLoading={false}
 						data={inquiryHistoryListById}

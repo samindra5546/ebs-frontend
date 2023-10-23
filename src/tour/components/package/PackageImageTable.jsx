@@ -1,13 +1,20 @@
 import React from 'react'
 import { Table } from 'react-bootstrap'
 import { useFieldArray } from 'react-hook-form'
-import { useQuery } from '@tanstack/react-query'
 import useUrlPagination from '../../../hooks/useUrlPagination'
 import PackageImageTableRows from './PackageImageRow.component'
+import { useTourQuery } from '../../tour-api/tourQueryClient'
 
-const TAUSHIK_BHAI_API = 'http://192.168.168.144:8089/api/v1'
 
-function PackageImageTable({ control, watch, setValue, packageContent = [], index, name = 'image' }) {
+function PackageImageTable({
+	control,
+	watch,
+	setValue,
+	packageContent = [],
+	index,
+	name = 'image',
+	errors
+}) {
 	const { fields, append, remove } = useFieldArray({
 		control,
 		name
@@ -15,17 +22,18 @@ function PackageImageTable({ control, watch, setValue, packageContent = [], inde
 
 	const { rollbackPageByRecords } = useUrlPagination()
 
-	//getting all image positions
-	const {
-		isLoading: allImagePositionsLoading,
-		data: allImagePosition = [],
-		refetch
-	} = useQuery(
-		[`${TAUSHIK_BHAI_API}/locations/position/dropDown`],
+  //getting all image positions
+  const {
+    isLoading: allImagePositionsLoading,
+    data: allImagePosition = [],
+    refetch,
+  } = useTourQuery(
+    [`image_position_dropdown`],
+    `/locations/position/dropDown`,
 
 		{
 			onSuccess: (data) => {
-				rollbackPageByRecords(data?.totalRecords)
+				rollbackPageByRecords(data?.totalElements)
 			}
 		}
 	)
@@ -72,6 +80,7 @@ function PackageImageTable({ control, watch, setValue, packageContent = [], inde
 								setValue={setValue}
 								image={packageContent}
 								name={name}
+								errors={errors}
 							/>
 						)
 					})}

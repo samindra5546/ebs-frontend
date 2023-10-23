@@ -17,7 +17,7 @@ function ImageTableRows({
   const [imageIndex, setImageIndex] = useState(0);
 
   return (
-    <div key={index} className="mb-5">
+    <div key={index} className="mb-1">
       <div className="row border border rounded">
         <div className="form-group mb-5 col-lg-6">
           <label className="col-lg-12 col-form-label" htmlFor="">
