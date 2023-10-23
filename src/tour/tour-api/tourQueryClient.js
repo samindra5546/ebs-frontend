@@ -1,31 +1,45 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
-import tourBackEnd from './tourAxiosInstance';
-import mutationToaster from '../../utils/mutationToaster';
+import { useMutation, useQuery } from '@tanstack/react-query'
+import tourBackEnd from './tourAxiosInstance'
+import mutationToaster from '../../utils/mutationToaster'
 
-export const useTourQuery = (queryKey, apiEndPoint, options = {}) =>
-  useQuery(
-    [queryKey],
-    async () => {
-      const { data } = await tourBackEnd.get(apiEndPoint);
-      return data;
-    },
+export const useTourQuery = (queryKey, apiEndPoint, options = {}) => {
+	return useQuery(
+		[queryKey],
+		async () => {
+			const { data } = await tourBackEnd.get(apiEndPoint)
+			return data
+		},
 
-    {
-      ...options,
-      refetchOnMount: false,
-      refetchOnReconnect: false,
-      refetchOnWindowFocus: false,
-    },
-  );
+		{
+			...options,
+			refetchOnMount: false,
+			refetchOnReconnect: false,
+			refetchOnWindowFocus: false
+		}
+	)
+}
 
 export const useTourPost = (apiEndPoint, options = {}, config) =>
-  useMutation((payload) => mutationToaster(tourBackEnd.post(apiEndPoint, payload, config)), { ...options });
+	useMutation(
+		(payload) =>
+			mutationToaster(tourBackEnd.post(apiEndPoint, payload, config)),
+		{ ...options }
+	)
 
 export const useTourPut = (apiEndPoint, options, config = {}) =>
-  useMutation((payload) => mutationToaster(tourBackEnd.put(apiEndPoint, payload, config)), { ...options });
+	useMutation(
+		(payload) => mutationToaster(tourBackEnd.put(apiEndPoint, payload, config)),
+		{ ...options }
+	)
 
 export const useTourPatch = (apiEndPoint, options, config = {}) =>
-  useMutation((payload) => mutationToaster(tourBackEnd.patch(apiEndPoint, payload, config)), { ...options });
+	useMutation(
+		(payload) =>
+			mutationToaster(tourBackEnd.patch(apiEndPoint, payload, config)),
+		{ ...options }
+	)
 
 export const useTourDelete = (apiEndPoint, options, config = {}) =>
-  useMutation(() => mutationToaster(tourBackEnd.delete(apiEndPoint, config)), { ...options });
+	useMutation(() => mutationToaster(tourBackEnd.delete(apiEndPoint, config)), {
+		...options
+	})

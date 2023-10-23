@@ -13,8 +13,7 @@ import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryC
 
 export const PackageTag = () => {
   const [packageTagId, setPackageTagId] = useState('');
-  const [isActive, setIsActive] = useState(true);
-  const [showTagList, setShowTagList] = useState(false);
+  const [showTagList, setShowTagList] = useState(true);
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination();
@@ -24,17 +23,22 @@ export const PackageTag = () => {
     isLoading: allPackageTagLoading,
     data: allPackageTag = {},
     refetch,
-  } = useTourQuery('packageTags', `/packageTags?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`, {
-    onSuccess: (data) => {
-      rollbackPageByRecords(data?.totalRecords);
+  } = useTourQuery(
+    ['packageTags', page, size],
+    `/packageTags?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+    {
+      onSuccess: (data) => {
+        rollbackPageByRecords(data?.totalElements);
+      },
     },
-  });
+  );
 
   // package tag create mutation
   const { mutate: packageTagCreateMutate, isLoading: packageTagCreateLoading } = useTourPost('/packageTags', {
     onSuccess: () => {
       reset();
       refetch();
+      setShowTagList(true);
     },
   });
 
@@ -43,9 +47,10 @@ export const PackageTag = () => {
     '/packageTags/updatePackageTag',
     {
       onSuccess: () => {
-        refetch();
-        reset();
         setPackageTagId('');
+        setShowTagList(true);
+        reset();
+        refetch();
       },
     },
   );
@@ -69,11 +74,21 @@ export const PackageTag = () => {
     setValue,
     clearErrors,
     reset,
+    watch,
     formState: { errors },
   } = useForm({
     mode: 'all',
     resolver: yupResolver(packageTagSchema),
+    defaultValues:{
+      isActive: true,
+      isNextTripTag: false,
+      isApplicableForHajjUmrah: false
+    }
   });
+
+  const activeStatus = watch("isActive")
+  const nextTripStatus = watch("isNextTripTag")
+  const hajjUmrahStatus = watch("isApplicableForHajjUmrah")
 
   const onSubmit = (data) => {
     if (packageTagId) {
@@ -90,6 +105,7 @@ export const PackageTag = () => {
   const packageTagUpdateHandler = (data) => {
     clearErrors();
     setPackageTagId(data?.id);
+    setShowTagList(false);
     setFormValues(data);
   };
 
@@ -99,7 +115,7 @@ export const PackageTag = () => {
     setValue('colorCode', data?.colorCode);
     setValue('isNextTripTag', data?.isNextTripTag);
     setValue('isApplicableForHajjUmrah', data?.isApplicableForHajjUmrah);
-    setIsActive(data?.isActive);
+    setValue('isActive',data?.isActive);
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop,
@@ -109,32 +125,42 @@ export const PackageTag = () => {
   return (
     <Fragment>
       <div ref={inputFormRef} />
-      <PageTitle
-        activeMenu={showTagList ? `Package Tag List` : `Create Package Tag`}
-        motherMenu="Configuration"
-        pageContent={showTagList ? `Package Tag List` : `Create Package Tag`}
-      />
-
-      <div className="d-flex justify-content-end">
-        <button
-          type="button"
-          style={{ backgroundColor: '#362465', marginRight: '5px' }}
-          className="btn btn-success mb-3"
-          onClick={() => {
-            setShowTagList(!showTagList);
-          }}
-        >
-          {showTagList ? 'Add Package Tag' : 'Back To List'}
-        </button>
-      </div>
-
+        <div className="d-flex justify-content-between">
+            <PageTitle
+                activeMenu={showTagList ? `Package Tag List` : `Package Tag Setup`}
+                motherMenu="Configuration"
+                pageContent={showTagList ? `Package Tag List` : `Package Tag Setup`}
+            />
+            <div style={{alignSelf: "flex-end"}}>
+                <button
+                    type="button"
+                    style={
+                        showTagList
+                            ? { backgroundColor: '#362465', marginRight: '5px' }
+                            : {
+                                backgroundColor: '#EAE0FF',
+                                marginRight: '5px',
+                                color: '#362465',
+                                borderWidth: '2px',
+                                borderColor: '#362465'
+                            }
+                    }
+                    className="btn btn-success mb-3"
+                    onClick={() => {
+                        setShowTagList(!showTagList);
+                    }}
+                >
+                    {showTagList ? 'Create' : 'Back to List View'}
+                </button>
+            </div>
+        </div>
       <div className="row">
         {showTagList ? (
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header d-flex justify-content-between gap-2">
-                <h4 className="card-title">Package Tag List</h4>
-                <TableSearchBar />
+                <h1 className="fw-bold" style={{color: '#362465'}}>Package Tag List</h1>
+                {/*<TableSearchBar />*/}
               </div>
 
               <div className="card-body">
@@ -157,7 +183,7 @@ export const PackageTag = () => {
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header">
-                <h4 className="card-title">{packageTagId ? 'Update' : 'Create'} Package Tag</h4>
+                <h1 className="fw-bold" style={{color: '#362465'}}>Package Tag Setup</h1>
               </div>
               <div className="card-body">
                 <div className="form-validation">
@@ -228,7 +254,7 @@ export const PackageTag = () => {
                                 {...register('isNextTripTag')}
                               />
                               <label htmlFor="val-isNextTripTag" className="form-check-label">
-                                Yes
+                                  {nextTripStatus === true ? `Yes` : `No`}
                               </label>
                             </div>
                             {errors && <p className="text-danger m-0">{errors.isNextTripTag?.message}</p>}
@@ -248,7 +274,7 @@ export const PackageTag = () => {
                                 {...register('isApplicableForHajjUmrah')}
                               />
                               <label htmlFor="val-hajjUmrah" className="form-check-label">
-                                Yes
+                                  {hajjUmrahStatus === true ? `Yes` : `No`}
                               </label>
                             </div>
                             {errors && <p className="text-danger m-0">{errors.isApplicableForHajjUmrah?.message}</p>}
@@ -265,12 +291,10 @@ export const PackageTag = () => {
                                 className="form-check-input"
                                 role="switch"
                                 type="checkbox"
-                                checked={isActive}
-                                onClick={() => setIsActive((isActive) => !isActive)}
                                 {...register('isActive')}
                               />
                               <label htmlFor="val-isActive" className="form-check-label">
-                                Active
+                                  {activeStatus === true ? `Active` : `Inactive`}
                               </label>
                             </div>
                             {errors && <p className="text-danger m-0">{errors.isActive?.message}</p>}
@@ -283,7 +307,7 @@ export const PackageTag = () => {
                         <div className="col-lg-8 ms-auto d-flex gap-2">
                           {!packageTagId ? (
                             <button type="submit" className="btn btn-primary" disabled={packageTagCreateLoading}>
-                              {packageTagCreateLoading ? `Saving...` : 'Save'}
+                              {packageTagCreateLoading ? `Saving...` : 'Save Tag'}
                             </button>
                           ) : (
                             <button type="submit" className="btn btn-primary" disabled={packageTagUpdateLoading}>
