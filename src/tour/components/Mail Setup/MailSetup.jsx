@@ -17,7 +17,8 @@ const MailSetup = () => {
 
 	const [editorData, setEditorData] = useState('')
 	const [mailFormatVal, setMailFormatVal] = useState('')
-	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination()
+	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+		useUrlPagination()
 	const [emailTemplateUpdate, setEmailTemplateUpdate] = useState('')
 	const [isFormVisible, setShowForm] = useState(true)
 
@@ -26,21 +27,34 @@ const MailSetup = () => {
 		refetch,
 		isLoading: emailTemplateDataLoading,
 		data: { data: emailTemplateData = {} } = {}
-	} = useQuery([`/api/EmailTemplate/GetAll?Subject=${searchParam}&PageNumber=${page}&PageSize=${size}`], {
-		onSuccess: ({ data = {} }) => {
-			rollbackPageByRecords(data?.totalRecords)
+	} = useQuery(
+		[
+			`/api/EmailTemplate/GetAll?Subject=${searchParam}&PageNumber=${page}&PageSize=${size}`
+		],
+		{
+			onSuccess: ({ data = {} }) => {
+				rollbackPageByRecords(data?.totalRecords)
+			}
 		}
-	})
+	)
 
 	//getting notification Area data
-	const { data: { data: notificationAreaData = [] } = {} } = useQuery(['/api/CommonDropdown/DropdownForNotificationArea'])
+	const { data: { data: notificationAreaData = [] } = {} } = useQuery([
+		'/api/CommonDropdown/DropdownForNotificationArea'
+	])
 	//getting notification receiver data
-	const { data: { data: notificationReceiverAreaData = [] } = {} } = useQuery(['/api/CommonDropdown/DropdownForNotificationReceiver'])
+	const { data: { data: notificationReceiverAreaData = [] } = {} } = useQuery([
+		'/api/CommonDropdown/DropdownForNotificationReceiver'
+	])
 	//getting notification option data
-	const { data: { data: notificationOptionData = [] } = {} } = useQuery(['/api/CommonDropdown/DropdownForNotificationData'])
+	const { data: { data: notificationOptionData = [] } = {} } = useQuery([
+		'/api/CommonDropdown/DropdownForNotificationData'
+	])
 
 	const notificationAreaIds = notificationAreaData.map((item) => `${item.id}`)
-	const notificationOptionIds = notificationOptionData.map((item) => `${item.id}`)
+	const notificationOptionIds = notificationOptionData.map(
+		(item) => `${item.id}`
+	)
 	// validation schema
 	const validationSchema = yup
 		.object({
@@ -69,8 +83,14 @@ const MailSetup = () => {
 	})
 
 	// Add Mutation
-	const { mutate: addEmailTemplateMutation, isLoading: addEmailTemplateLoading } = useMutation(
-		(payload) => mutationToaster(globalAxiosInstance.post('/api/EmailTemplate/Add', payload)),
+	const {
+		mutate: addEmailTemplateMutation,
+		isLoading: addEmailTemplateLoading
+	} = useMutation(
+		(payload) =>
+			mutationToaster(
+				globalAxiosInstance.post('/api/EmailTemplate/Add', payload)
+			),
 		{
 			onSuccess: () => {
 				refetch()
@@ -81,8 +101,14 @@ const MailSetup = () => {
 	)
 
 	// Update Mutation
-	const { mutate: updateEmailTemplateMutation, isLoading: updateEmailTemplateLoading } = useMutation(
-		(payload) => mutationToaster(globalAxiosInstance.put('/api/EmailTemplate/Update', payload)),
+	const {
+		mutate: updateEmailTemplateMutation,
+		isLoading: updateEmailTemplateLoading
+	} = useMutation(
+		(payload) =>
+			mutationToaster(
+				globalAxiosInstance.put('/api/EmailTemplate/Update', payload)
+			),
 		{
 			onSuccess: () => {
 				setEmailTemplateUpdate(null)
@@ -140,15 +166,11 @@ const MailSetup = () => {
 			const textToCopy = text
 			await navigator.clipboard.writeText(textToCopy)
 			setMailFormatVal(textToCopy)
-			// let insertIndex = editorData.length - 4
-
-			// let modifiedString = editorData.slice(0, insertIndex) + textToCopy + editorData.slice(insertIndex)
-
-			//..start
-
-			let modifiedString = editorData.trim() + textToCopy.trim()
-
-			//..end
+			let insertIndex = editorData.length - 4
+			let modifiedString =
+				editorData.slice(0, insertIndex) +
+				textToCopy +
+				editorData.slice(insertIndex)
 
 			setEditorData(modifiedString)
 			console.log(modifiedString)
@@ -167,40 +189,59 @@ const MailSetup = () => {
 						<div ref={inputFormRef} />
 						<div className="card">
 							<div className="card-header">
-								<h4 className="card-title">{!!emailTemplateUpdate?.id ? 'Update' : 'Create'} Email Template</h4>
+								<h4 className="card-title">
+									{!!emailTemplateUpdate?.id ? 'Update' : 'Create'} Email
+									Template
+								</h4>
 							</div>
 							<div className="card-body">
 								<div className="form-validation">
 									{/* input form section */}
-									<form className="form-valide" onSubmit={handleSubmit(formSubmitHandler)}>
+									<form
+										className="form-valide"
+										onSubmit={handleSubmit(formSubmitHandler)}>
 										<div className="row">
 											<div className="col-xl-12">
 												{/* notification area input */}
 												<div className="form-group mb-2 row">
-													<label className="col-lg-3 col-form-label" htmlFor="val-notificationAreaId">
+													<label
+														className="col-lg-3 col-form-label"
+														htmlFor="val-notificationAreaId">
 														Mail Event
 														<span className="text-danger">&nbsp;*</span>
 													</label>
 												</div>
 												<div className="form-group mb-3 row">
 													<div className="col-lg-12">
-														<select className="form-select" id="val-notificationAreaId" name="notificationAreaId" {...register('notificationAreaId')}>
+														<select
+															className="form-select"
+															id="val-notificationAreaId"
+															name="notificationAreaId"
+															{...register('notificationAreaId')}>
 															<option value={''} hidden>
 																Please select one
 															</option>
-															{notificationAreaData?.map(({ name = '', id = '' }) => (
-																<option value={id} key={id}>
-																	{name}
-																</option>
-															))}
+															{notificationAreaData?.map(
+																({ name = '', id = '' }) => (
+																	<option value={id} key={id}>
+																		{name}
+																	</option>
+																)
+															)}
 														</select>
-														{errors && <p className="text-danger m-0">{errors?.notificationAreaId?.message}</p>}
+														{errors && (
+															<p className="text-danger m-0">
+																{errors?.notificationAreaId?.message}
+															</p>
+														)}
 													</div>
 												</div>
 
 												{/* email subject input */}
 												<div className="form-group mb-2 row">
-													<label className="col-lg-3 col-form-label" htmlFor="val-name">
+													<label
+														className="col-lg-3 col-form-label"
+														htmlFor="val-name">
 														Mail Subject
 														<span className="text-danger">&nbsp;*</span>
 													</label>
@@ -217,7 +258,11 @@ const MailSetup = () => {
 															maxLength={200}
 															{...register('subject')}
 														/>
-														{errors && <p className="text-danger m-0">{errors.subject?.message}</p>}
+														{errors && (
+															<p className="text-danger m-0">
+																{errors.subject?.message}
+															</p>
+														)}
 													</div>
 												</div>
 
@@ -225,17 +270,25 @@ const MailSetup = () => {
 													<div className="pb-3 mt-3">
 														{' '}
 														Mail Tag:
-														{notificationOptionData?.map(({ name = '', id = '' }) => (
-															<span key={id} className="text-primary m-1 inline-block" role="button" onClick={() => handleCopy(name)}>
-																{name},
-															</span>
-														))}
+														{notificationOptionData?.map(
+															({ name = '', id = '' }) => (
+																<span
+																	key={id}
+																	className="text-primary m-1 inline-block"
+																	role="button"
+																	onClick={() => handleCopy(name)}>
+																	{name},
+																</span>
+															)
+														)}
 													</div>
 												</div>
 
 												{/* Body input */}
 												<div className="form-group mb-2 row">
-													<label className="col-lg-3 col-form-label" htmlFor="val-body">
+													<label
+														className="col-lg-3 col-form-label"
+														htmlFor="val-body">
 														Mail Body
 														<span className="text-danger">&nbsp;*</span>
 													</label>
@@ -258,12 +311,22 @@ const MailSetup = () => {
 
 													<div className="d-flex justify-content-end">
 														{!emailTemplateUpdate?.id ? (
-															<button type="submit" className="btn btn-primary" disabled={addEmailTemplateLoading}>
-																{addEmailTemplateLoading ? `Saving...` : 'Save Mail'}
+															<button
+																type="submit"
+																className="btn btn-primary"
+																disabled={addEmailTemplateLoading}>
+																{addEmailTemplateLoading
+																	? `Saving...`
+																	: 'Save Mail'}
 															</button>
 														) : (
-															<button type="submit" className="btn btn-primary" disabled={updateEmailTemplateLoading}>
-																{updateEmailTemplateLoading ? 'Updating...' : 'Update Mail'}
+															<button
+																type="submit"
+																className="btn btn-primary"
+																disabled={updateEmailTemplateLoading}>
+																{updateEmailTemplateLoading
+																	? 'Updating...'
+																	: 'Update Mail'}
 															</button>
 														)}
 														{emailTemplateUpdate?.id && (
@@ -309,9 +372,8 @@ const MailSetup = () => {
 										className="btn btn-success mb-3"
 										onClick={() => {
 											setShowForm(true)
-											setFormData("")
-											setEditorData("")
-											
+											setFormData('')
+											setEditorData('')
 										}}>
 										Add mail event
 									</button>
