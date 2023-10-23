@@ -146,7 +146,7 @@ export const PackageCategorySetup = () => {
           type: 'image/webp',
         });
         formData.append('file', existingFile);
-        setValue('file', existingFile);
+        setValue('image', existingFile);
       } catch (error) {
         console.error('Error fetching the image:', error);
       }
