@@ -1,6 +1,6 @@
 import { lazy } from "@loadable/component";
-import B2CService from "./pages/Features/B2CService";
 import TicketIssueReport from "./components/Reports/TicketIssueReport/TicketIssueReport";
+import B2CService from "./pages/Features/B2CService";
 import AirlinesWiseSalesReports from "./pages/Reports/AirlinesWiseSalesReports";
 import RoutesWiseSalesReports from "./pages/Reports/RoutesWiseSalesReports";
 import SuppliersWiseSalesReports from "./pages/Reports/SupplierWiseSalesReports.jsx";
@@ -74,7 +74,9 @@ const DynamicSupplierCommision = lazy(() =>
   ),
 );
 const Overview = lazy(() => import("./pages/Overview/Overview"));
-const FlownTicketReport = lazy(() => import("./pages/Reports/FlownTicketReport"));
+const FlownTicketReport = lazy(() =>
+  import("./pages/Reports/FlownTicketReport"),
+);
 const RefundReport = lazy(() => import("./pages/Reports/RefundReport"));
 
 const PendingManualRefund = lazy(() =>
