@@ -8,7 +8,7 @@ import {
   AppSelect,
   AppSwitch
 } from '../../../admin/Components/Common/FormComponents'
-import { childAges, packageModes, refundPolicyNames } from './mockData/mockData'
+import { childAges, refundPolicyNames } from './mockData/mockData'
 import { TourSmallTextDisplay } from './tour-small-text-display.component'
 import { TourSmallInput } from './tour-small-input.component'
 import {
@@ -17,13 +17,11 @@ import {
   getPackageBookingForm,
   setPackageBookingForm
 } from './package-booking-form-state'
-import { Controller, useWatch } from 'react-hook-form'
+import { useWatch } from 'react-hook-form'
 import { TourSmallCounter } from './tour-small-counter.component'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
-import Select from 'react-select'
-import CreatableSelect from 'react-select/creatable'
 import { useDebounce } from '../../hooks/useDebounce'
-import { useLocation, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { AppSelectControlled } from '../common/app-select-controlled.component'
 import { dateFormatter } from '../../../utils/dateFormatter'
 import { AppTextarea } from '../common/app-textarea.component'
@@ -36,9 +34,6 @@ import { SearchableSelect } from '../common/searchable-select.component'
 // TODO - Add a "Back to List View" button to the top right
 
 const PackageBooking = () => {
-  // const location = useLocation()
-  // const searchParams = new URLSearchParams(location.search)
-
   const [searchParams] = useSearchParams()
 
   const inquiryId = searchParams.get('inquiryId')
@@ -54,7 +49,7 @@ const PackageBooking = () => {
   const {
     control,
     handleSubmit,
-    reset,
+    reset: resetForm,
     setValue,
     setFocus,
     register,
@@ -214,6 +209,26 @@ const PackageBooking = () => {
 
   const [discountDisplayType, setDiscountDisplayType] = useState(1)
 
+  // Reset Handlers
+
+  const [updateMode, setUpdateMode] = useState(false)
+
+  const resetHandlerForAddMode = () => {
+    resetForm()
+  }
+
+  const resetHandlerForUpdateMode = () => {
+    // TODO - use api fetch booking data and save to state to reset/reuse it into the form
+    // setCheapestFlightsForm(dataForUpdate, setValue, setFocus)
+  }
+
+  const cancelHandlerForUpdateMode = () => {
+    resetForm()
+    setUpdateMode(false)
+    // TODO - work on this state value
+    // setDataForUpdate({})
+  }
+
   return (
     <div>
       <PageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
@@ -235,9 +250,11 @@ const PackageBooking = () => {
                       </label>
                       <div className="col-lg-6 d-flex align-items-center font-weight-bold">
                         {tourInquiryDropdown.map(
-                          (booking) =>
-                            booking.value === parseInt(bookingId) && (
-                              <strong>{booking.label}</strong>
+                          (inquiry) =>
+                            inquiry.value === parseInt(inquiryId) && (
+                              <strong key={inquiry.value}>
+                                {inquiry.label}
+                              </strong>
                             )
                         )}
                       </div>
@@ -309,7 +326,9 @@ const PackageBooking = () => {
                         {bookingDropdown.map(
                           (booking) =>
                             booking.value === parseInt(bookingId) && (
-                              <strong>{booking.label}</strong>
+                              <strong key={booking.value}>
+                                {booking.label}
+                              </strong>
                             )
                         )}
                       </div>
@@ -1084,6 +1103,52 @@ const PackageBooking = () => {
                       value={getValues('totalDue')}
                       currency="BDT"
                     />
+                  </div>
+
+                  <div className="col-12 mt-3">
+                    <div className="form-group mb-3 row gap-2">
+                      <div className="d-flex justify-content-end gap-1">
+                        {/* <button
+                        type="submit"
+                        className="btn btn-primary"
+                        disabled={
+                          addCheapestFlightLoading ||
+                          updateCheapestFlightLoading
+                        }>
+                        {updateMode
+                          ? updateCheapestFlightLoading
+                            ? 'Updating...'
+                            : 'Update'
+                          : addCheapestFlightLoading
+                          ? 'Saving...'
+                          : 'Save'}
+                      </button> */}
+
+                        {updateMode ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={resetHandlerForUpdateMode}
+                              className="btn btn-info">
+                              Reset
+                            </button>
+                            <button
+                              type="button"
+                              onClick={cancelHandlerForUpdateMode}
+                              className="btn btn-danger">
+                              Cancel
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={resetHandlerForAddMode}
+                            className="btn btn-danger">
+                            Reset
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
