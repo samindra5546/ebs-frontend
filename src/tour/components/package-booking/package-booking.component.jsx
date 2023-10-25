@@ -671,7 +671,6 @@ const PackageBooking = () => {
                     <div className="col-lg-9">
                       <div
                         className="form-control d-flex align-items-center user-select-none justify-content-between text-muted fs-6"
-                        role="button"
                         onClick={() =>
                           setTravelerAddPanelOpenStatus((prev) => !prev)
                         }>
