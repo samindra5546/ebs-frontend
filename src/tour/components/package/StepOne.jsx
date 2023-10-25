@@ -32,8 +32,8 @@ const StepOne = ({
 		resolver: yupResolver(packageStepOneSchema),
 		defaultValues: formData
 	})
+	console.log('🚀 ~ file: StepOne.jsx:30 ~ errors:', errors)
 	const countryId = watch('countryId')
-	console.log('🚀 ~ file: StepOne.jsx:24 ~ StepOne ~ getValues:', getValues())
 
 	const { data: dataTourDirectionList } = useTourQuery(
 		['tour_direction_list'],
@@ -716,9 +716,6 @@ const StepOne = ({
 				</div>
 
 				<div className="d-flex justify-content-end align-items-center gap-2">
-					<Button variant="danger" className=" px-5" onClick={changeMode}>
-						Cancel
-					</Button>
 					<button type="submit" className="btn btn-secondary float-end px-5">
 						Continue
 					</button>

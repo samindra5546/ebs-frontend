@@ -8,6 +8,7 @@ import { declineConfirmation } from '../../../helper/declineConfirmation'
 import Loader from '../../../admin/Components/SharedLayouts/Loader'
 import { useTourPatch } from '../../tour-api/tourQueryClient'
 import { useNavigate } from 'react-router-dom'
+import { useEffect } from 'react'
 import { dateFormatter } from '../../../utils/dateFormatter'
 
 export const GeneralInquiryTable = ({
@@ -46,10 +47,17 @@ export const GeneralInquiryTable = ({
 		navigate(`/package-booking`)
 	}
 	const responseButtonHandler = (rowData) => {
-		navigate('/inquiry-setup', {
-			state: { selectedData: rowData.tourInquiryId }
+		navigate('/inquiry-response', {
+			state: {
+				selectedData: rowData.tourInquiryId,
+				selectedinquiryNumber: rowData.inquiryNumber
+			}
 		})
 	}
+
+	useEffect(() => {
+		refetch()
+	}, [])
 
 	const customerTypes = {
 		Reminder: 'New',

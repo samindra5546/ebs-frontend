@@ -61,7 +61,7 @@ const LocationListsTable = ({
 							<th scope="col" className="w-25">
 								Location Name
 							</th>
-							<th scope="col" className="w-25 text-break">
+							<th scope="col" className="w-50">
 								Description
 							</th>
 							<th scope="col" className="w-25">
@@ -70,9 +70,6 @@ const LocationListsTable = ({
 							<th scope="col" className="w-25">
 								Longitude
 							</th>
-							{/* <th scope="col" className="w-25">
-                Point Of Interests
-              </th> */}
 							<th scope="col" className="w-25">
 								Weather Information
 							</th>
@@ -104,7 +101,11 @@ const LocationListsTable = ({
 											<td className="text-center">
 												{(page - 1) * size + (idx + 1)}
 											</td>
-											<td>{item?.locationName}</td>
+											<td
+												className="text-break"
+												style={{ whiteSpace: 'pre-line' }}>
+												{item?.locationName}
+											</td>
 											<td
 												className="text-break"
 												style={{ whiteSpace: 'pre-line' }}>
@@ -112,7 +113,11 @@ const LocationListsTable = ({
 											</td>
 											<td>{item?.latitude}</td>
 											<td>{item?.longitude}</td>
-											<td>{item?.weather}</td>
+											<td
+												className="text-break"
+												style={{ whiteSpace: 'pre-line' }}>
+												{item?.weather}
+											</td>
 											<td>{item?.localCurrency}</td>
 											<td>{item?.localLanguage}</td>
 											<td>

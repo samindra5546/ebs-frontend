@@ -27,6 +27,8 @@ import FlownTicketPnr from './admin/Pages/Reports/FlownTicketPnr'
 import RefundReport from './admin/Pages/Reports/RefundReport'
 import BookedPackage from './tour/pages/BookedPackage'
 import TourDashboard from './tour/pages/TourDashboard'
+import TourPackageInquirySetup from './tour/pages/TourPackageInquirySetup'
+import MailSetup from './tour/components/Mail Setup/MailSetup'
 
 const PendingManualRefund = lazy(() =>
 	import(
@@ -403,6 +405,11 @@ const MainApp = () => {
 							path: 'email-template',
 							element: <EmailTemplate />
 						},
+
+						{
+							path: 'email-setup',
+							element: <MailSetup />
+						},
 						{
 							path: 'sms-template',
 							element: <SMSTemplate />
@@ -578,8 +585,12 @@ const MainApp = () => {
 							element: <PackageInquiry />
 						},
 						{
-							path: 'inquiry-setup',
+							path: 'inquiry-response',
 							element: <InquiryResponse />
+						},
+						{
+							path: 'tour-package-inquiry',
+							element: <TourPackageInquirySetup />
 						},
 
 						// not found page

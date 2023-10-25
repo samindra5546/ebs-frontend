@@ -10,21 +10,42 @@ import formatDate from '../common/dateFormatter'
 import useUrlPagination from '../../../hooks/useUrlPagination'
 import { getCurrentDateTime } from '../../../utils/dateFormatter'
 import { useLocation } from 'react-router-dom'
+import Select from 'react-select'
 
 const InquirySetup = () => {
-	const [showInquiryList, setShowInquiryList] = useState(true)
+	// const [showInquiryList, setShowInquiryList] = useState(true)
+	const typeaheadRef = useRef(null)
+
 	const [selectedInquiryId, setSelectedInquiryId] = useState(null)
+	const [selectedInquiryNumber, setSelectedInquiryNumber] = useState(null)
 	const [responseStatusbyId, setResponseStatusbyId] = useState(true)
 	const inputFormRef = useRef(null)
 
 	//getting the state value from general inquiry list
 	const location = useLocation()
 	const stateData = location?.state
+	const serializedFunction = stateData?.function
 
 	useEffect(() => {
 		setSelectedInquiryId(stateData?.selectedData)
+		setSelectedInquiryNumber(stateData?.selectedinquiryNumber)
 		setValue('tourInquiryId', stateData?.selectedData)
 	}, [])
+
+	//STYLE
+	const customReactSelectStyles = {
+		control: (defaultStyles) => ({
+			...defaultStyles,
+			padding: '0 !important',
+			fontSize: '1rem',
+			fontWeight: '400',
+			lineHeight: '1.5',
+			color: '#212529',
+			backgroundColor: '#fff',
+			border: '1px solid #9568ff !important',
+			borderRadius: '0.625rem'
+		})
+	}
 
 	//pagination
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -124,7 +145,13 @@ const InquirySetup = () => {
 			tourInquiryId
 		}
 		inquiryResponseAdd(newObject)
+		serializedFunction()
 	}
+
+	const inquiryOptionList = allInquiryIdList?.map((item) => ({
+		label: item?.displayName,
+		value: item?.id
+	}))
 
 	return (
 		<>
@@ -161,23 +188,24 @@ const InquirySetup = () => {
 														<span className="text-danger ps-1">*</span>
 													</label>
 													<div className="col-lg-4">
-														<select
-															value={selectedInquiryId}
+														<Select
+															placeholder={
+																selectedInquiryNumber
+																	? selectedInquiryNumber
+																	: 'Select an Inquiry ID'
+															}
+															ref={typeaheadRef}
 															{...register('inquiry_list')}
+															options={
+																inquiryOptionList ? inquiryOptionList : []
+															}
 															onChange={(e) => {
-																setSelectedInquiryId(e.target.value)
-																setValue('tourInquiryId', e.target.value)
+																setSelectedInquiryId(e.value)
+																setValue('tourInquiryId', e.value)
 															}}
-															className="form-select">
-															<option>Select Inquiry ID</option>
-															{allInquiryIdList?.map(
-																({ name = '', id = '', displayName = '' }) => (
-																	<option value={id} key={id}>
-																		{displayName}
-																	</option>
-																)
-															)}
-														</select>
+															styles={customReactSelectStyles}
+														/>
+
 														{errors && (
 															<p className="text-danger m-0">
 																{errors?.inquiry_list?.message}
