@@ -50,7 +50,10 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData, changeMode }) => {
 			inclusion: yup.string().trim(),
 			exclusion: yup.string().trim(),
 			additionalNote: yup.string(),
-			disclaimer: yup.string()
+			disclaimer: yup
+				.string()
+				.nullable()
+				.max(100, 'Disclaimer should be under 100 character')
 		})
 		.required()
 
@@ -64,6 +67,7 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData, changeMode }) => {
 		clearErrors,
 		watch,
 		setError,
+		getValues,
 		formState: { errors },
 		control
 	} = useForm({
@@ -71,6 +75,7 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData, changeMode }) => {
 		resolver: yupResolver(packageStepTwoSchema),
 		defaultValues: formData
 	})
+	console.log('🚀 ~ file: StepTwo.jsx:68 ~ StepTwo ~ getValues:', getValues())
 
 	const [packageOverviewEditorData, setPackageOverviewEditorData] = useState('')
 	const handleEditorPackageOverview = (data) => {
@@ -220,10 +225,12 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData, changeMode }) => {
 								<div className="form-group mb-3">
 									<FormLabel title="Disclaimer" />
 									<div className="">
-										<MyJoditEditor
-											value={formData?.disclaimer ?? ''}
-											control={control}
-											name="disclaimer"
+										<input
+											type="text"
+											className="form-control"
+											defaultValue={formData.disclaimer}
+											{...register('disclaimer')}
+											placeholder="Disclaimer"
 										/>
 										{errors && (
 											<p className="text-danger m-0">
@@ -387,10 +394,6 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData, changeMode }) => {
 				</div>
 
 				<div className="d-flex gap-3 float-end">
-					<Button variant="danger" className="px-5" onClick={changeMode}>
-						Cancel
-					</Button>
-
 					<Button variant="primary" onClick={prevStep} className="px-5">
 						Previous
 					</Button>

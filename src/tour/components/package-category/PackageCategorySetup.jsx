@@ -14,6 +14,7 @@ export const PackageCategorySetup = () => {
   const inputFormRef = useRef(null);
   const [packageCategoryId, setPackageCategoryId] = useState('');
   const [showCategoryList, setShowCategoryList] = useState(true);
+  const [imagePath, setImagePath] = useState("")
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination();
 
   //getting all package categories
@@ -50,6 +51,9 @@ export const PackageCategorySetup = () => {
         reset();
         refetch();
       },
+      onError: () => {
+        setValue("image",imagePath);
+      }
     },
   );
 
@@ -133,6 +137,7 @@ export const PackageCategorySetup = () => {
     const {image,...rest} = data;
     const formData = new FormData();
     formData.append('request', JSON.stringify(rest));
+    setImagePath(data?.image);
 
     if (data?.image instanceof File) {
       formData.append('file', data?.image);
@@ -146,7 +151,7 @@ export const PackageCategorySetup = () => {
           type: 'image/webp',
         });
         formData.append('file', existingFile);
-        setValue('file', existingFile);
+        setValue('image', existingFile);
       } catch (error) {
         console.error('Error fetching the image:', error);
       }

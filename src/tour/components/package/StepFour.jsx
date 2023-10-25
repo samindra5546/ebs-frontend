@@ -20,15 +20,17 @@ const StepFour = ({
 	packageId
 }) => {
 	const {
-		mutateAsync: submitForm,
+		mutate: submitForm,
 		isLoading,
-		isSuccess,
 		data: responseData
 	} = useTourPost('/tourPackages', {
-		onSuccess: () => handleFormSubmission()
+		onSuccess: (data) => {
+			console.log('submit success: ', { data })
+			handleFormSubmission()
+		}
 	})
 
-	const { mutateAsync: updateForm, data: updateResponseData } = useTourPut(
+	const { mutate: updateForm, data: updateResponseData } = useTourPut(
 		`/tourPackages/${packageId}`,
 		{
 			onSuccess: () => handleFormSubmission()
@@ -41,6 +43,7 @@ const StepFour = ({
 		salePrice: 0,
 		discountPrice: 0
 	})
+	console.log('🚀 ~ file: StepFour.jsx:46 ~ calcValue:', calcValue)
 
 	const stepFourSchema = yup
 		.object({
@@ -52,7 +55,11 @@ const StepFour = ({
 				.required('Net price required!')
 				.min(1, 'Net price must positive number!'),
 			currentMarkUp: yup.string().nullable(),
-			discount: yup.string().nullable()
+			discount: yup.string().nullable(),
+			cancellationText: yup
+				.string()
+				.nullable()
+				.max(70, 'Cancellation should be under 70 character')
 		})
 		.required()
 
@@ -60,22 +67,32 @@ const StepFour = ({
 		register,
 		handleSubmit,
 		setValue,
-		watch,
 		getValues,
+		watch,
 		formState: { errors }
 	} = useForm({
 		mode: 'all',
 		resolver: yupResolver(stepFourSchema),
 		defaultValues: stepFourDefaultData
 	})
+	console.log('🚀 ~ file: StepFour.jsx:62 ~ setValue:', getValues())
 
 	const onSubmit = async (data) => {
-		setFormData((prev) => ({ ...prev, stepFour: data }))
+		setFormData((prev) => {
+			const updatedData = { ...prev, stepFour: data }
+			updateStateAndSubmit({ data: updatedData })
+			return updatedData
+		})
 
+		console.log('🚀 ~ file: StepFour.jsx:73 ~ onSubmit ~ data:', {
+			data,
+			formData
+		})
+	}
+
+	const updateStateAndSubmit = ({ data }) => {
+		const { stepOne, stepTwo, stepThree, stepFour } = data
 		const reqFormData = new FormData()
-
-		const { stepOne, stepTwo, stepFour } = formData
-
 		reqFormData.append('packageName', stepOne.packageName)
 		reqFormData.append('packageCode', stepOne.packageCode)
 		reqFormData.append('locationId', stepOne.locationId)
@@ -143,7 +160,30 @@ const StepFour = ({
 		reqFormData.append('exclusion', stepTwo.exclusion)
 		reqFormData.append('additionalNote', stepTwo.additionalNote)
 
-		reqFormData.append('activityDuration', stepOne.activityDuration)
+		if (stepOne.activityDuration) {
+			reqFormData.append('activityDuration', stepOne.activityDuration)
+		}
+
+		// STEP 3
+		const itineraryContent = stepThree.itineraries?.map((item) => {
+			const _content = item?.itineraryContents?.map((img) => {
+				console.log({ img })
+				if (img?.file) {
+					reqFormData.append('files', img?.file, img?.file?.path)
+				}
+				return {
+					path: img?.file?.path,
+					position: img?.position,
+					isActive: img?.isActive
+				}
+			})
+			return {
+				...item,
+				itineraryContents: _content
+			}
+		})
+		console.log({ itineraryContent })
+		reqFormData.append('itinerarys', JSON.stringify(itineraryContent))
 
 		reqFormData.append('netPrice', stepFour.netPrice)
 		reqFormData.append('cancellationText', stepFour.cancellationText)
@@ -160,7 +200,6 @@ const StepFour = ({
 				parseInt(stepFour.discount)
 			)
 		}
-		reqFormData.append('brochurePath', '')
 		if (stepFour.refundPolicyId > 0) {
 			reqFormData.append('refundPolicyId', stepFour.refundPolicyId)
 		}
@@ -169,36 +208,29 @@ const StepFour = ({
 			reqFormData.append('childPolicyId', stepFour.childPolicyId)
 		}
 
+		// console.log('tour package submit data: ', reqFormData.getAll())
+
 		if (mode === 'update') {
-			await updateForm(reqFormData)
+			updateForm(reqFormData)
 		} else {
-			await submitForm(reqFormData)
+			submitForm(reqFormData)
 		}
 	}
 
-	const {
-		isSuccess: isSuccessRefundPolicyList,
-		isLoading: isLoadingRefundPolicyList,
-		isError: isErrorRefundPolicyList,
-		error: errorRefundPolicyList,
-		data: dataRefundPolicyList
-	} = useTourQuery(['refund_policies'], `/refundPolicies?page=1&size=500`)
+	const { data: dataRefundPolicyList } = useTourQuery(
+		['refund_policies'],
+		`/refundPolicies?page=1&size=500`
+	)
 
-	const {
-		isSuccess: isSuccessGeneralPolicy,
-		isLoading: isLoadingGeneralPolicy,
-		isError: isErrorGeneralPolicy,
-		error: errorGeneralPolicy,
-		data: dataGeneralPolicy
-	} = useTourQuery(['general_policy'], `/generalPolicies`)
+	const { data: dataGeneralPolicy } = useTourQuery(
+		['general_policy'],
+		`/generalPolicies`
+	)
 
-	const {
-		isSuccess: isSuccessChildPolicy,
-		isLoading: isLoadingChildPolicy,
-		isError: isErrorChildPolicy,
-		error: errorChildPolicy,
-		data: dataChildPolicy
-	} = useTourQuery(['child_policy'], `/childPolicies?page=1&size=100`)
+	const { data: dataChildPolicy } = useTourQuery(
+		['child_policy'],
+		`/childPolicies?page=1&size=100`
+	)
 
 	// }
 	const netVal = watch('netPrice')
@@ -210,11 +242,16 @@ const StepFour = ({
 		const current = Number(currentMarkUp)
 		const dis = Number(discount)
 		const defaultMarkup = dataGeneralPolicy?.defaultMarkup
-			? dataGeneralPolicy?.defaultMarkup / 100
+			? dataGeneralPolicy.defaultMarkup / 100
 			: 0
 
 		const _net = net ? net + net * Number(defaultMarkup) : 0
 		const _current = current ? net + (net * current) / 100 : 0
+
+		console.log({
+			check1: !!dis && !!current,
+			check2: !!dis && !!!current
+		})
 
 		setCalValue({
 			netPrice: _net,
@@ -230,7 +267,7 @@ const StepFour = ({
 
 	useEffect(() => {
 		calculate()
-	}, [netVal, currentMarkUp, discount])
+	}, [netVal, currentMarkUp, discount, dataGeneralPolicy?.defaultMarkup])
 
 	useEffect(() => {
 		if (stepFourDefaultData?.refundPolicyId) {
@@ -339,13 +376,13 @@ const StepFour = ({
 									<FormLabel title="Cancellation" />
 									<div className="row">
 										<div className="col-lg-12">
-											<textarea
-												rows={3}
-												name="cancellationText"
+											<input
+												name="cancellationText      "
 												className="form-control"
-												placeholder="Write Cancellation"
 												defaultValue={stepFourDefaultData?.cancellationText}
-												{...register('cancellationText')}></textarea>
+												placeholder="Write Cancellation"
+												{...register('cancellationText')}
+											/>
 											{errors && (
 												<p className="text-danger m-0">
 													{errors.cancellationText?.message}
@@ -437,7 +474,10 @@ const StepFour = ({
 										</div>
 										<h4 className="col-6 text-end">
 											{/* <span id="packageSalesPriceWeb"></span> BDT */}
-											{calcValue.salePrice.toFixed(2)} BDT
+											{currentMarkUp
+												? calcValue.salePrice.toFixed(2)
+												: calcValue.netPrice.toFixed(2)}{' '}
+											BDT
 										</h4>
 									</div>
 
@@ -471,7 +511,12 @@ const StepFour = ({
 										/>
 
 										<h4 className="text-end">
-											{calcValue.discountPrice.toFixed(2)} BDT
+											{discount
+												? calcValue.discountPrice.toFixed(2)
+												: currentMarkUp
+												? calcValue?.salePrice.toFixed(2)
+												: calcValue.netPrice.toFixed(2)}{' '}
+											BDT
 										</h4>
 									</div>
 								</div>
@@ -479,10 +524,6 @@ const StepFour = ({
 						</div>
 
 						<div className="d-flex justify-content-end align-items-center gap-2">
-							<Button variant="danger" className="px-5" onClick={changeMode}>
-								Cancel
-							</Button>
-
 							<Button
 								variant="secondary"
 								className="px-5"

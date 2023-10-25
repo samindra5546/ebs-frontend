@@ -28,6 +28,7 @@ import RefundReport from './admin/Pages/Reports/RefundReport'
 import BookedPackage from './tour/pages/BookedPackage'
 import TourDashboard from './tour/pages/TourDashboard'
 import TourPackageInquirySetup from './tour/pages/TourPackageInquirySetup'
+import MailSetup from './tour/components/Mail Setup/MailSetup'
 
 const PendingManualRefund = lazy(() =>
   import(
@@ -406,6 +407,11 @@ const MainApp = () => {
             {
               path: 'email-template',
               element: <EmailTemplate />
+            },
+
+            {
+              path: 'email-setup',
+              element: <MailSetup />
             },
             {
               path: 'sms-template',

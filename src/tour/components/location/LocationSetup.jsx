@@ -17,6 +17,7 @@ export const LocationSetup = () => {
 	const [addPoi, setAddPoi] = useState(false)
 	const [locationSetupId, setLocationSetupId] = useState(null)
 	const [showLocationList, setShowLocationList] = useState(true)
+	const [locationStatus, setLocationStatus] = useState(true)
 	const inputFormRef = useRef(null)
 	const initialData = {
 		locationName: '',
@@ -117,6 +118,7 @@ export const LocationSetup = () => {
 		register,
 		handleSubmit,
 		setValue,
+		getValues,
 		setFocus,
 		reset,
 		control,
@@ -536,17 +538,26 @@ export const LocationSetup = () => {
 																<div className="col-lg-6">
 																	<div className="form-check form-switch">
 																		<input
-																			defaultValue={true}
+																			defaultChecked={
+																				getValues('isActive') != undefined
+																					? getValues('isActive')
+																					: true
+																			}
 																			className="form-check-input"
 																			type="checkbox"
 																			role="switch"
 																			id="isActive"
 																			{...register('isActive')}
+																			onClick={() =>
+																				setLocationStatus(!locationStatus)
+																			}
 																		/>
 																		<label
 																			htmlFor="isActive"
-																			className="form-check-label">
-																			Active
+																			className="form-check-label mx-2">
+																			{getValues('isActive') == true
+																				? 'Active'
+																				: 'Inactive'}
 																		</label>
 																	</div>
 																</div>
@@ -590,6 +601,7 @@ export const LocationSetup = () => {
 							{addPoi && (
 								<div className="form-group mb-3 row mt-2">
 									<PointsOfInterest
+										getValues={getValues}
 										errors={errors}
 										register={register}
 										setValue={setValue}
@@ -607,11 +619,14 @@ export const LocationSetup = () => {
 								<button
 									type="submit"
 									className="btn"
-									style={{ backgroundColor: '#362465' , color : "white" }}>
+									style={{ backgroundColor: '#362465', color: 'white' }}>
 									Save Location
 								</button>
 							) : (
-								<button type="submit" className="btn" style={{ backgroundColor: '#362465' , color : "white" }}>
+								<button
+									type="submit"
+									className="btn"
+									style={{ backgroundColor: '#362465', color: 'white' }}>
 									Update
 								</button>
 							)}
