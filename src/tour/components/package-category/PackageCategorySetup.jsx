@@ -1,5 +1,4 @@
 import React, { useRef, useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -35,9 +34,6 @@ export const PackageCategorySetup = () => {
   //POST Add Package Category
   const { mutate: addPackageCategoryMutate, isLoading: addPackageCategoryLoading } = useTourPost(`/packageCategories`, {
     onSuccess: () => {
-      // reset();
-      // refetch();
-      // setShowCategoryList(true);
     },
   });
 
@@ -46,10 +42,6 @@ export const PackageCategorySetup = () => {
       `/packageCategories/${packageCategoryId}`,
     {
       onSuccess: () => {
-        // setPackageCategoryId('');
-        // setShowCategoryList(true);
-        // reset();
-        // refetch();
       },
       onError: () => {
         setValue("image",imagePath);
