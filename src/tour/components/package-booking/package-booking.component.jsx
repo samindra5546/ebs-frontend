@@ -33,8 +33,6 @@ import { SearchableCreatableSelect } from '../common/searchable-creatable-select
 import { SearchableSelect } from '../common/searchable-select.component'
 
 // TODO - Add this component to the navigation menu
-// TODO - Booking date is expected to be handled in the server. So not rendering any fields right now.
-// TODO - Have to learn about how to add travelers info cards dynamically
 // TODO - Add a "Back to List View" button to the top right
 
 const PackageBooking = () => {
@@ -271,15 +269,13 @@ const PackageBooking = () => {
 
   const resetHandlerForUpdateMode = () => {
     setPackageBookingForm(bookingFormState)
-    // TODO - use api fetch booking data and save to state to reset/reuse it into the form
-    // setCheapestFlightsForm(dataForUpdate, setValue, setFocus)
   }
 
   const cancelHandlerForUpdateMode = () => {
-    resetForm()
     setUpdateMode(false)
-    // TODO - work on this state value
-    // setDataForUpdate({})
+    resetForm()
+    setBookingDropdownResetFlag((prev) => !prev)
+    setInquiryDropdownResetFlag((prev) => !prev)
   }
 
   // Reset the react-select dropdown
@@ -673,14 +669,13 @@ const PackageBooking = () => {
                       <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-9">
-                      {/* TODO - Add a arrow down button in this field */}
                       <div
-                        className="form-control d-flex align-items-center user-select-none"
+                        className="form-control d-flex align-items-center user-select-none justify-content-between text-muted fs-6"
                         role="button"
                         onClick={() =>
                           setTravelerAddPanelOpenStatus((prev) => !prev)
                         }>
-                        <span className="text-muted fs-6">
+                        <span>
                           {`${formWatch?.adultInformation?.length} Adult${
                             formWatch?.adultInformation?.length > 1 ? 's' : ''
                           }`}
@@ -694,6 +689,7 @@ const PackageBooking = () => {
                             ? 's'
                             : ''}
                         </span>
+                        <i className="fa-solid fa-chevron-down"></i>
                       </div>
                       {errors && (
                         <p className="text-danger m-0">
@@ -1029,7 +1025,6 @@ const PackageBooking = () => {
                       register={register}
                       errors={errors}
                     />
-                    {/* TODO - put the radio buttons as shown in figma */}
 
                     <div className="form-group row mb-2">
                       <div className="col-9 col-form-label d-flex gap-2 align-items-center justify-content-end">
