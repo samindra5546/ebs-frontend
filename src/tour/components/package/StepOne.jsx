@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import Select from 'react-select'
 import PackageImageTable from './PackageImageTable'
@@ -8,7 +8,6 @@ import { BrochureUpload } from './BrochureUpload'
 import FormLabel from '../common/FormLabel'
 import { packageStepOneSchema } from './packageSchema'
 import CustomTextInput from '../hook-form-components/CustomTextInput'
-import { Button } from 'react-bootstrap'
 
 const StepOne = ({
 	nextStep,
@@ -17,7 +16,7 @@ const StepOne = ({
 	categories,
 	tags,
 	days,
-	changeMode
+	loadingContent
 }) => {
 	const {
 		register,
@@ -32,7 +31,6 @@ const StepOne = ({
 		resolver: yupResolver(packageStepOneSchema),
 		defaultValues: formData
 	})
-	console.log('🚀 ~ file: StepOne.jsx:30 ~ errors:', errors)
 	const countryId = watch('countryId')
 
 	const { data: dataTourDirectionList } = useTourQuery(
@@ -52,15 +50,6 @@ const StepOne = ({
 			enabled: !!countryId
 		}
 	)
-
-	// const optionsTourDay = []
-
-	// for (let i = 0; i < dataTourDayList?.length; i++) {
-	// 	optionsTourDay.push({
-	// 		value: dataTourDayList[i].value,
-	// 		label: dataTourDayList[i].name
-	// 	})
-	// }
 
 	const { data: dataSuitableForList } = useTourQuery(
 		['suitable_for_list'],
@@ -665,7 +654,18 @@ const StepOne = ({
 				</div>
 
 				<div className="card">
-					<div className="card-body">
+					<div className="card-body position-relative">
+						{loadingContent?.stepOne?.brochure ||
+							(loadingContent?.stepOne?.images && (
+								<div
+									className="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center fs-3 text-white fw-bold rounded"
+									style={{
+										backgroundColor: 'rgba(0,0,0,0.3)',
+										zIndex: 1
+									}}>
+									Loading...
+								</div>
+							))}
 						<div>
 							<PackageImageTable
 								control={control}
@@ -716,8 +716,17 @@ const StepOne = ({
 				</div>
 
 				<div className="d-flex justify-content-end align-items-center gap-2">
-					<button type="submit" className="btn btn-secondary float-end px-5">
-						Continue
+					<button
+						type="submit"
+						className="btn btn-secondary float-end px-5"
+						disabled={
+							loadingContent?.stepOne?.brochure ||
+							loadingContent?.stepOne?.images
+						}>
+						{loadingContent?.stepOne?.brochure ||
+						loadingContent?.stepOne?.images
+							? 'Loading'
+							: 'Continue'}
 					</button>
 				</div>
 			</form>
