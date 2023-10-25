@@ -54,6 +54,11 @@ function ImageTableRows({
 					<div className="mb-2">
 						<label className="col-lg-12 col-form-label" htmlFor="position">
 							Select Position
+							{imageWatch == (undefined || null) ? (
+								''
+							) : (
+								<span className="text-danger mx-1">*</span>
+							)}
 						</label>
 						<div className="col-lg-12">
 							<Controller
@@ -77,13 +82,14 @@ function ImageTableRows({
 												</option>
 											))}
 										</select>
-										{imageWatch == (undefined || null) || positionWatch != '' ? (
-											''
-										) : (
+										{imageWatch != (undefined || null) &&
+										positionWatch == (undefined || '') ? 
+											(
 											<span className="text-danger">
 												Please Select Image Position
 											</span>
-										)}
+										)
+										: "" }
 									</>
 								)}
 							/>
