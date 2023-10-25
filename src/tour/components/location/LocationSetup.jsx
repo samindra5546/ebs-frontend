@@ -26,7 +26,7 @@ export const LocationSetup = () => {
 			{
 				poiName: '',
 				description: '',
-				isActive : true,
+				isActive: true,
 				pointsOfInterestContents: [
 					{
 						path: '',
@@ -239,6 +239,10 @@ export const LocationSetup = () => {
 			)
 
 			setShowLocationList(!showLocationList)
+		}
+
+		if (data?.pointsOfInterests?.length === 0) {
+			setAddPoi(false)
 		}
 	}
 
