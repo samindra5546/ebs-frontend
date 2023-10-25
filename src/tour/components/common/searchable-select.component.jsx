@@ -19,6 +19,7 @@ export const reactSelectStyles = {
 }
 
 export const SearchableSelect = ({
+  key,
   control,
   fieldName,
   label,
@@ -49,6 +50,7 @@ export const SearchableSelect = ({
           }) => (
             <>
               <Select
+                key={key}
                 inputId={fieldName}
                 value={items.find((c) => c.value === value)}
                 options={items}

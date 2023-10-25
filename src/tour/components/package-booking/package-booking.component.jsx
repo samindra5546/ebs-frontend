@@ -78,13 +78,6 @@ const PackageBooking = () => {
 
   const onSubmit = handleSubmit((data) => {
     console.log(data)
-
-    // create or update
-    // if (bookingRestrictionForUpdate?.id) {
-    //   restrictionUpdate(data);
-    // } else {
-    //   restrictionSubmission(data);
-    // }
   })
 
   const [travelerAddPanelOpenStatus, setTravelerAddPanelOpenStatus] =
@@ -159,8 +152,9 @@ const PackageBooking = () => {
       setPackageBookingForm(data, setValue)
     },
     onError: () => {
+      resetForm()
       setBookingFormState({})
-      setPackageBookingForm({}, setValue)
+      setBookingDropdownResetFlag((prev) => !prev)
     },
     enabled: !!inquiryId
   })
@@ -174,8 +168,9 @@ const PackageBooking = () => {
       setPackageBookingForm(data, setValue)
     },
     onError: () => {
+      resetForm()
       setBookingFormState({})
-      setPackageBookingForm({}, setValue)
+      setInquiryDropdownResetFlag((prev) => !prev)
     },
     enabled: !!bookingId
   })
@@ -284,6 +279,10 @@ const PackageBooking = () => {
     // setDataForUpdate({})
   }
 
+  // Reset the react-select dropdown
+  const [inquiryDropdownResetFlag, setInquiryDropdownResetFlag] = useState(true)
+  const [bookingDropdownResetFlag, setBookingDropdownResetFlag] = useState(true)
+
   return (
     <div>
       <PageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
@@ -301,6 +300,7 @@ const PackageBooking = () => {
                   {/* TODO - inquiry name with inquiryID may not be populated */}
                   {/* In that case, need an api to fetch that particular inquiry data */}
                   <SearchableSelect
+                    key={'inquiry_dropdown' + inquiryDropdownResetFlag}
                     fieldName="inquiryId"
                     label="Inquiry ID"
                     items={tourInquiryDropdown}
@@ -357,6 +357,7 @@ const PackageBooking = () => {
                 </div>
                 <div className="col-xl-6">
                   <SearchableSelect
+                    key={'booking_dropdown' + bookingDropdownResetFlag}
                     fieldName="bookingId"
                     label="Booking ID"
                     items={bookingDropdown}
@@ -1166,19 +1167,6 @@ const PackageBooking = () => {
           </div>
         </div>
       </form>
-
-      {/* TODO - remove this table component comment if not needed */}
-      {/* <div className="col-lg-12">
-        <div className="card">
-          <div className="card-header d-flex justify-content-between gap-2">
-            <h4 className="card-title col-lg-8">Table Title</h4>
-            Table Search Bar Component
-          </div>
-          <div className="card-body">
-            Table Component
-          </div>
-        </div>
-      </div> */}
     </div>
   )
 }
