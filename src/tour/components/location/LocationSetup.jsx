@@ -36,8 +36,6 @@ export const LocationSetup = () => {
 		]
 	}
 	const [initialFormData, setInitialFormData] = useState(initialData)
-	const [tagIdentifierList, setTagIdentifierList] = useState([{}])
-	const [countryList, setCountryList] = useState([{}])
 
 	//pagination
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -89,14 +87,12 @@ export const LocationSetup = () => {
 
 	const { data: tagIdentifierResponse } = useTourQuery(
 		['tag_identifier'],
-		`/tourIdentifiers`,
-		{enabled: tagIdentifierList.length > 0}
+		`/tourIdentifiers/active`
 	);
 
 	const { data: countryResponse } = useTourQuery(
 		['country'],
-		`/tourCountries`,
-		{enabled: countryList.length > 0}
+		`/tourCountries/active`
 	);
 
 	//location create schema
@@ -161,24 +157,6 @@ export const LocationSetup = () => {
 
 	//
 	const convertToFormData = async (poiImages, locationImages, jsonObject) => {
-		// const formData = new FormData()
-		// formData.append('request', JSON.stringify(jsonObject, null, 2))
-		//
-		// if (!!fileArray && Array.isArray(fileArray)) {
-		// 	const fetchPromises = fileArray.map(async (item) => {
-		// 		const fileInputName = 'files'
-		//
-		// 		if (item.file instanceof File) {
-		// 			formData.append(fileInputName, item.file)
-		// 		}
-		// 	})
-		//
-		// 	// Wait for all fetch promises to resolve before returning the formData
-		// 	await Promise.all(fetchPromises)
-		//
-		// 	return formData
-		// }
-
 		const formData = new FormData()
 		formData.append('request', JSON.stringify(jsonObject, null, 2))
 		const promises = []
@@ -225,7 +203,6 @@ export const LocationSetup = () => {
 	}
 
 	const updateHandler = async (data) => {
-		// console.log(data)
 		setAddPoi(true)
 		setInitialFormData(data)
 		setLocationSetupId(data?.id)
