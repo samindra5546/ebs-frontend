@@ -25,9 +25,9 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
     API.GetSetupDateOfParentGL,
   );
   const {
-    data: { data: tempDropOptions },
+    data: { data: tempDropOptions } = {},
     refetch: tempDropOptionsRefetch,
-  } = useGET(API.DropDownListAccountingTemplate);
+  } = useGET(API.DropDownListAccountingTemplate) ?? {};
 
   const {
     handleSubmit,
@@ -374,6 +374,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
 
     // Add more field objects for other types (daterange, select, radio, checkbox) here
   ];
+
   return (
     <div className="card-body">
       <div className="form-validation">
@@ -520,6 +521,18 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                 )}
                                 control={control}
                                 onKeyPress={allowOnlyNumber}
+                                onChangeCustom={(e) => {
+                                  const input = e.target.value;
+                                  const decimalRegex = /^\d*\.?\d{0,2}$/; // Allows up to two decimal places
+
+                                  if (!decimalRegex.test(input)) {
+                                    // If the input doesn't match the pattern, remove the last character
+                                    e.target.value = input.slice(
+                                      0,
+                                      input.length - 1,
+                                    );
+                                  }
+                                }}
                               />
                             </div>
                             <div
@@ -535,6 +548,18 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                 )}
                                 control={control}
                                 onKeyPress={allowOnlyNumber}
+                                onChangeCustom={(e) => {
+                                  const input = e.target.value;
+                                  const decimalRegex = /^\d*\.?\d{0,2}$/; // Allows up to two decimal places
+
+                                  if (!decimalRegex.test(input)) {
+                                    // If the input doesn't match the pattern, remove the last character
+                                    e.target.value = input.slice(
+                                      0,
+                                      input.length - 1,
+                                    );
+                                  }
+                                }}
                               />
                             </div>
                             <div className="col-md-2 p-0 ms-1">
