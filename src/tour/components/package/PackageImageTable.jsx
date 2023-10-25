@@ -131,7 +131,9 @@ function PackageImageTable({
 											type="button"
 											className="btn btn-success ms-2"
 											onClick={() => {
-												append({})
+												append({
+													isActive: true
+												})
 											}}>
 											+ Add Image
 										</button>
