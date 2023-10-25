@@ -72,6 +72,22 @@ export const packageStepOneSchema = yup
 						.min(0, 'Minimum value should be 0 hour ')
 						.required('Duration required')
 			}),
+		packageStartDate: yup.string().nullable(),
+		packageEndDate: yup
+			.string()
+			.nullable()
+			.when('packageStartDate', (packageStartDate, schema) => {
+				return schema.test({
+					test: function (packageEndDate) {
+						if (packageStartDate == packageEndDate) return true
+						const startDateObj = new Date(packageStartDate)
+						const endDateObj = new Date(packageEndDate)
+
+						return startDateObj <= endDateObj
+					},
+					message: 'End date must be equal to or after the start date'
+				})
+			}),
 		selectionOfDays: yup
 			.array()
 			.of(
