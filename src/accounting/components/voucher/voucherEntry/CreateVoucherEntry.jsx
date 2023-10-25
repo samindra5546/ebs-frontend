@@ -11,6 +11,7 @@ import { API } from "../../../api/endpoints";
 import useGET from "../../../hooks/use-get.hook";
 import usePost from "../../../hooks/use-post.hook";
 import accountingAxiosInstance from "../../../utils/accountingAxiosInstance";
+import { allowOnlyNumber } from "../../../utils/commonFunc";
 import formatDate from "../../../utils/formatDate";
 import toWords from "../../../utils/numberToWordsBD";
 import VoucherEnterSchema from "../../centralconfiguration/validation/VocherEnterSchema";
@@ -217,23 +218,26 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
         accName: item?.accName,
       }),
     );
-    const res = tempId
-      ? await accountingAxiosInstance.put(API.UpdateAccountingTemplate, {
-          id: tempId,
-          templateName,
-          genParticular,
-          additionalInfo,
-          accountingTemplateDetails: transformTransactionDetails,
-        })
-      : await accountingAxiosInstance.post(API.AddAccountingTemplate, {
-          templateName,
-          genParticular,
-          additionalInfo,
-          accountingTemplateDetails: transformTransactionDetails,
-        });
-    res?.data
-      ? toast.success("Successfully save template.")
-      : toast.error("Something went wrong! Try again.");
+    try {
+      const res = tempId
+        ? await accountingAxiosInstance.put(API.UpdateAccountingTemplate, {
+            id: tempId,
+            templateName,
+            genParticular,
+            additionalInfo,
+            accountingTemplateDetails: transformTransactionDetails,
+          })
+        : await accountingAxiosInstance.post(API.AddAccountingTemplate, {
+            templateName,
+            genParticular,
+            additionalInfo,
+            accountingTemplateDetails: transformTransactionDetails,
+          });
+
+      res?.data && toast.success("Successfully save template.");
+    } catch (error) {
+      toast.error("Something went wrong! Try again.");
+    }
   };
 
   useEffect(() => {
@@ -283,7 +287,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                   {/* <div className="d-flex justify-content-end me-4">
                     <Button
                       variant="success"
-                      style={{ width: "150px" }}
+                      style={{ width: "140px" }}
                       type="button"
                       onClick={() => {
                         append({
@@ -314,13 +318,13 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                           <th className="col-md-4 col-xxl-5">Account Name</th>
                           <th
                             className="col-md-1"
-                            style={{ minWidth: "150px" }}
+                            style={{ minWidth: "140px" }}
                           >
                             Dr. Amount
                           </th>
                           <th
                             className="col-md-1"
-                            style={{ minWidth: "150px" }}
+                            style={{ minWidth: "140px" }}
                           >
                             Cr. Amount
                           </th>
@@ -400,7 +404,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
 
                             <div
                               className="col-md-1 p-0 ms-1"
-                              style={{ minWidth: "150px" }}
+                              style={{ minWidth: "140px" }}
                             >
                               <CommonInputFields
                                 errors={errors}
@@ -410,11 +414,12 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                   `transactionDetailsGlobals.${index}.crAmount`,
                                 )}
                                 control={control}
+                                onKeyPress={allowOnlyNumber}
                               />
                             </div>
                             <div
                               className="col-md-1 p-0 ms-1"
-                              style={{ minWidth: "150px" }}
+                              style={{ minWidth: "140px" }}
                             >
                               <CommonInputFields
                                 errors={errors}
@@ -424,6 +429,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                   `transactionDetailsGlobals.${index}.drAmount`,
                                 )}
                                 control={control}
+                                onKeyPress={allowOnlyNumber}
                               />
                             </div>
                             <div className="col-md-2 p-0 ms-1">
@@ -469,7 +475,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                       >
                         Total Amount:
                       </div>
-                      <div className="col-1 p-0 " style={{ minWidth: "150px" }}>
+                      <div className="col-1 p-0 " style={{ minWidth: "140px" }}>
                         <CommonInputFields
                           errors={errors}
                           type={"number"}
@@ -482,7 +488,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
 
                       <div
                         className="col-1 p-0 ms-2"
-                        style={{ minWidth: "150px" }}
+                        style={{ minWidth: "140px" }}
                       >
                         <CommonInputFields
                           errors={errors}

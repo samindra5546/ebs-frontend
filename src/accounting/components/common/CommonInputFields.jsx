@@ -1,4 +1,4 @@
-import { Suspense, useRef, useState } from "react";
+import { Suspense, useMemo, useRef, useState } from "react";
 import { Controller } from "react-hook-form";
 
 //import component
@@ -9,7 +9,6 @@ import ReactDatePicker from "react-datepicker";
 // import hook
 import useGET from "../../hooks/use-get.hook";
 import useClickOutside from "../../hooks/useClickOutside";
-import { allowOnlyNumber } from "../../utils/commonFunc";
 import formatDate from "../../utils/formatDate";
 
 function CommonInputFields({
@@ -36,9 +35,9 @@ function CommonInputFields({
       <CustomInput
         name={name}
         control={control}
+        type={"number"}
         placeholder={placeholder}
         {...rest}
-        onKeyPress={allowOnlyNumber}
         style={{
           textAlign: "right",
         }}
@@ -547,12 +546,12 @@ export const AutoComplete = ({
           value: option[dataValue] ?? "",
         }));
 
-        // onClick account info set to func getSelectedValue
-        // useMemo(() => {
-        //   if (data?.data && data?.data?.length === 1 && value) {
-        //     getSelectedValue && getSelectedValue(data?.data[0]);
-        //   }
-        // }, [value, data?.data?.length]);
+        // onClick edit account info set to func getSelectedValue
+        useMemo(() => {
+          if (!onFocus && data?.data?.length === 1 && value) {
+            getSelectedValue && getSelectedValue(data?.data[0]);
+          }
+        }, [value, data?.data?.length]);
 
         const handleOnChange = (selected) => {
           onChange(selected?.value); // Update the form field value with the selected option
