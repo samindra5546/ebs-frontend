@@ -15,7 +15,6 @@ const ProfileMenu = () => {
   const queryClient = useQueryClient();
 
   const { userData } = useUserContext();
-  console.log(userData);
 
   const { mutateAsync: logoutMutation } = useMutation(
     (payload) => flightAPI.post("/api/Login/user-logout", payload),
