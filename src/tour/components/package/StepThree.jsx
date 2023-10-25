@@ -26,10 +26,6 @@ const StepThree = ({
 			onSuccess: (data) => console.log('itinerary elements: ', data)
 		}
 	)
-	console.log(
-		'🚀 ~ file: StepFour.jsx:26 ~ itineraryElements:',
-		itineraryElements
-	)
 
 	const totalDays = useMemo(
 		() => getFormStateValue({ step: 'stepOne', key: 'noOfDays' }),
@@ -71,7 +67,6 @@ const StepThree = ({
 		resolver: yupResolver(org_schema),
 		defaultValues: formData
 	})
-	console.log('🚀 ~ file: StepThree.jsx:56 ~ getValues:', getValues())
 
 	const onSubmit = (data) => {
 		setFormData((prev) => ({
@@ -122,7 +117,10 @@ const StepThree = ({
 				</div>
 
 				<div className="d-flex gap-3 float-end">
-					<Button variant="primary" onClick={prevStep} className="px-5">
+					<Button
+						variant="outline-secondary"
+						onClick={prevStep}
+						className="px-5">
 						Previous
 					</Button>
 

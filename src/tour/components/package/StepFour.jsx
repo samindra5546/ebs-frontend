@@ -25,7 +25,6 @@ const StepFour = ({
 		data: responseData
 	} = useTourPost('/tourPackages', {
 		onSuccess: (data) => {
-			console.log('submit success: ', { data })
 			handleFormSubmission()
 		}
 	})
@@ -43,7 +42,6 @@ const StepFour = ({
 		salePrice: 0,
 		discountPrice: 0
 	})
-	console.log('🚀 ~ file: StepFour.jsx:46 ~ calcValue:', calcValue)
 
 	const stepFourSchema = yup
 		.object({
@@ -54,8 +52,18 @@ const StepFour = ({
 				.typeError('Package cost price will be number')
 				.required('Net price required!')
 				.min(1, 'Net price must positive number!'),
-			currentMarkUp: yup.string().nullable(),
-			discount: yup.string().nullable(),
+			currentMarkUp: yup
+				.number()
+				.typeError('Current Markup must be a number')
+				.max(100, 'Current Markup must be less than or equal to 100')
+				.min(0, 'Current Markup must be greater than or equal to 0')
+				.optional(),
+			discount: yup
+				.number()
+				.typeError('Discount must be a number')
+				.max(100, 'Discount must be less than or equal to 100')
+				.min(0, 'Discount must be greater than or equal to 0')
+				.optional(),
 			cancellationText: yup
 				.string()
 				.nullable()
@@ -75,18 +83,12 @@ const StepFour = ({
 		resolver: yupResolver(stepFourSchema),
 		defaultValues: stepFourDefaultData
 	})
-	console.log('🚀 ~ file: StepFour.jsx:62 ~ setValue:', getValues())
 
 	const onSubmit = async (data) => {
 		setFormData((prev) => {
 			const updatedData = { ...prev, stepFour: data }
 			updateStateAndSubmit({ data: updatedData })
 			return updatedData
-		})
-
-		console.log('🚀 ~ file: StepFour.jsx:73 ~ onSubmit ~ data:', {
-			data,
-			formData
 		})
 	}
 
@@ -101,12 +103,8 @@ const StepFour = ({
 		reqFormData.append('tourAudienceId', stepOne.suitableFor)
 		reqFormData.append('travelMode', stepOne.travelMode)
 		reqFormData.append('packageBookingMethod', stepOne.packageBookingMethod)
-		if (stepOne.noOfNights) {
-			reqFormData.append('noOfNights', stepOne.noOfNights)
-		}
-		if (stepOne.noOfDays) {
-			reqFormData.append('noOfDays', stepOne.noOfDays)
-		}
+		stepOne.noOfNights && reqFormData.append('noOfNights', stepOne.noOfNights)
+		stepOne.noOfDays && reqFormData.append('noOfDays', stepOne.noOfDays)
 		reqFormData.append('salesChannel', stepOne.salesChannel)
 		reqFormData.append('isHajjUmrahPackage', stepOne.isHajjUmrahPackage)
 		reqFormData.append(
@@ -117,8 +115,10 @@ const StepFour = ({
 			'packageCategoryIds',
 			stepOne.packageCategory?.map((category) => category.value)
 		)
-		reqFormData.append('packageStartDate', stepOne.packageStartDate)
-		reqFormData.append('packageEndDate', stepOne.packageEndDate)
+		stepOne.packageStartDate &&
+			reqFormData.append('packageStartDate', stepOne.packageStartDate)
+		stepOne.packageEndDate &&
+			reqFormData.append('packageEndDate', stepOne.packageEndDate)
 		reqFormData.append('countryId', stepOne.countryId)
 		reqFormData.append('cityId', stepOne.cityId)
 		reqFormData.append('videoLink', stepOne.videoLink)
@@ -159,15 +159,12 @@ const StepFour = ({
 		reqFormData.append('inclusion', stepTwo.inclusion)
 		reqFormData.append('exclusion', stepTwo.exclusion)
 		reqFormData.append('additionalNote', stepTwo.additionalNote)
-
-		if (stepOne.activityDuration) {
+		stepOne.activityDuration &&
 			reqFormData.append('activityDuration', stepOne.activityDuration)
-		}
 
 		// STEP 3
 		const itineraryContent = stepThree.itineraries?.map((item) => {
 			const _content = item?.itineraryContents?.map((img) => {
-				console.log({ img })
 				if (img?.file) {
 					reqFormData.append('files', img?.file, img?.file?.path)
 				}
@@ -182,8 +179,12 @@ const StepFour = ({
 				itineraryContents: _content
 			}
 		})
-		console.log({ itineraryContent })
-		reqFormData.append('itinerarys', JSON.stringify(itineraryContent))
+		if (
+			stepThree?.itineraries?.length &&
+			stepThree?.itineraries[0]?.itineraryContents?.[0]?.file
+		) {
+			reqFormData.append('itinerarys', JSON.stringify(itineraryContent))
+		}
 
 		reqFormData.append('netPrice', stepFour.netPrice)
 		reqFormData.append('cancellationText', stepFour.cancellationText)
@@ -207,8 +208,6 @@ const StepFour = ({
 		if (stepFour.childPolicyId > 0) {
 			reqFormData.append('childPolicyId', stepFour.childPolicyId)
 		}
-
-		// console.log('tour package submit data: ', reqFormData.getAll())
 
 		if (mode === 'update') {
 			updateForm(reqFormData)
@@ -248,11 +247,6 @@ const StepFour = ({
 		const _net = net ? net + net * Number(defaultMarkup) : 0
 		const _current = current ? net + (net * current) / 100 : 0
 
-		console.log({
-			check1: !!dis && !!current,
-			check2: !!dis && !!!current
-		})
-
 		setCalValue({
 			netPrice: _net,
 			salePrice: _current,
@@ -263,6 +257,19 @@ const StepFour = ({
 					? _net - (_net * dis) / 100
 					: _net
 		})
+	}
+
+	const handleNumberFieldBlur = (name) => {
+		const val = watch(name)
+		if (!val) {
+			setValue(name, 0)
+		}
+	}
+	const handleNumberFieldFocus = (name) => {
+		const val = watch(name)
+		if (!val) {
+			setValue(name, '')
+		}
 	}
 
 	useEffect(() => {
@@ -416,18 +423,21 @@ const StepFour = ({
 										<div className="col-6">
 											<input
 												{...register('netPrice')}
-												type="text"
+												type="number"
+												min={0}
 												id="netPrice"
 												className="form-control text-end"
 												defaultValue={stepFourDefaultData?.netPrice}
 												placeholder="0"
+												onBlur={() => handleNumberFieldBlur('netPrice')}
+												onFocus={() => handleNumberFieldFocus('netPrice')}
 											/>
 										</div>
 									</div>
 
 									<div className="row mt-3">
 										<div className="col-6">
-											<FormLabel title="Default Mark Up% :" required xl />
+											<FormLabel title="Default Mark Up% :" xl />
 										</div>
 										<h4 className="col-6 text-end">
 											<span id="defaultMarkupPer">
@@ -455,10 +465,14 @@ const StepFour = ({
 											<input
 												{...register('currentMarkUp')}
 												className="text-end form-control"
-												type="text"
+												type="number"
+												max={100}
+												min={0}
 												id="currentMarkupPer"
-												defaultValue={stepFourDefaultData?.currentMarkUp}
+												defaultValue={stepFourDefaultData?.currentMarkUp ?? 0}
 												placeholder="0"
+												onBlur={() => handleNumberFieldBlur('currentMarkUp')}
+												onFocus={() => handleNumberFieldFocus('currentMarkUp')}
 											/>
 											{errors && (
 												<p className="text-danger m-0">
@@ -488,11 +502,15 @@ const StepFour = ({
 										<div className="col-6">
 											<input
 												{...register('discount')}
-												type="text"
+												type="number"
+												max={100}
+												min={0}
 												id="discountWeb"
 												className="text-end form-control"
 												placeholder="0"
-												defaultValue={stepFourDefaultData?.discount}
+												defaultValue={stepFourDefaultData?.discount ?? 0}
+												onBlur={() => handleNumberFieldBlur('discount')}
+												onFocus={() => handleNumberFieldFocus('discount')}
 											/>
 											{errors && (
 												<p className="text-danger m-0">
@@ -525,7 +543,7 @@ const StepFour = ({
 
 						<div className="d-flex justify-content-end align-items-center gap-2">
 							<Button
-								variant="secondary"
+								variant="outline-secondary"
 								className="px-5"
 								onClick={prevStep}
 								disabled={isLoading}>
@@ -533,7 +551,7 @@ const StepFour = ({
 							</Button>
 
 							<Button
-								variant="primary"
+								variant="secondary"
 								className="px-5"
 								type="submit"
 								disabled={isLoading}>

@@ -194,7 +194,7 @@ const ItineraryItem = ({
 				<button
 					className="btn btn-primary"
 					type="button"
-					onClick={() => append()}>
+					onClick={() => append({ itineraryContents: [{}] })}>
 					Add Itinerary
 				</button>
 			</div>
