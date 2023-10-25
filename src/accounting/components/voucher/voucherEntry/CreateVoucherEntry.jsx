@@ -24,6 +24,10 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
   const { data: transDate, isLoading: isLoadingTransDate } = useGET(
     API.GetSetupDateOfParentGL,
   );
+  const {
+    data: { data: tempDropOptions },
+    refetch: tempDropOptionsRefetch,
+  } = useGET(API.DropDownListAccountingTemplate);
 
   const {
     handleSubmit,
@@ -206,7 +210,10 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
 
   const _handleSaveTemplate = async () => {
     const templateName = watch("templateName");
-    if (!templateName) toast.error("Enter Template Name");
+    if (!templateName) {
+      toast.error("Enter Template Name");
+      return;
+    }
     const genParticular = watch("genParticular");
     const additionalInfo = watch("additionalInfo");
     const transformTransactionDetails = watch("transactionDetailsGlobals")?.map(
@@ -235,6 +242,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
           });
 
       res?.data && toast.success("Successfully save template.");
+      //refetch updated list
+      tempDropOptionsRefetch();
     } catch (error) {
       toast.error("Something went wrong! Try again.");
     }
@@ -269,6 +278,102 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
     isError: IsError,
   } = useGET(API.FinancialDateTransection);
 
+  const sections = [
+    {
+      id: 1,
+      name: "voucher",
+      title: "Voucher",
+      fields: [
+        {
+          label: "TXN No",
+          name: "transNo",
+          type: "text",
+          placeholder: "Enter TXN code",
+          required: true,
+          disabled: true,
+        },
+        {
+          label: "TXN Date",
+          name: "transDate",
+          type: "date",
+          placeholder: "Enter TXN Date",
+          disabled: true,
+        },
+        {
+          label: "Value Date",
+          name: "clearingDate",
+          type: "date",
+          placeholder: "Enter Value Date",
+          required: true,
+        },
+      ],
+    },
+    {
+      id: 2,
+      name: "voucherDetails",
+      title: "Voucher Details",
+      fields: [],
+    },
+    {
+      id: 3,
+      name: "templateInfo",
+      title: "Template Info",
+      fields: [
+        {
+          label: "Select Template",
+          name: "template",
+          type: "dropdown",
+          placeholder: "Select Template",
+          options: tempDropOptions,
+          dataLabel: "name",
+          dataValue: "id",
+        },
+        {
+          label: "Template Name",
+          name: "templateName",
+          type: "text",
+          placeholder: "Enter Template Name",
+        },
+        {
+          label: "Save Template",
+          type: "templateSaveButton",
+        },
+      ],
+    },
+    {
+      id: 4,
+      name: "generalInfo",
+      title: "General Info",
+      fields: [
+        {
+          label: "Amount In Words",
+          name: "amountInWords",
+          type: "labelText",
+          placeholder: "Total Amount In Words",
+          disabled: true,
+        },
+        {
+          label: "General Particulars",
+          name: "genParticular",
+          type: "textarea",
+          placeholder: "Enter General Particulars",
+          style: { minHeight: "100px" },
+          required: true,
+        },
+        {
+          label: "Additional Info",
+          name: "additionalInfo",
+          type: "textarea",
+          rows: 4,
+          cols: 4,
+          style: { minHeight: "200px" },
+          placeholder: "Enter Additional Info",
+        },
+      ],
+    },
+
+    // Add more field objects for other types (daterange, select, radio, checkbox) here
+  ];
   return (
     <div className="card-body">
       <div className="form-validation">
@@ -657,102 +762,5 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
     </div>
   );
 }
-
-const sections = [
-  {
-    id: 1,
-    name: "voucher",
-    title: "Voucher",
-    fields: [
-      {
-        label: "TXN No",
-        name: "transNo",
-        type: "text",
-        placeholder: "Enter TXN code",
-        required: true,
-        disabled: true,
-      },
-      {
-        label: "TXN Date",
-        name: "transDate",
-        type: "date",
-        placeholder: "Enter TXN Date",
-        disabled: true,
-      },
-      {
-        label: "Value Date",
-        name: "clearingDate",
-        type: "date",
-        placeholder: "Enter Value Date",
-        required: true,
-      },
-    ],
-  },
-  {
-    id: 2,
-    name: "voucherDetails",
-    title: "Voucher Details",
-    fields: [],
-  },
-  {
-    id: 3,
-    name: "templateInfo",
-    title: "Template Info",
-    fields: [
-      {
-        label: "Select Template",
-        name: "template",
-        type: "dropdown",
-        placeholder: "Select Template",
-        asyncOptionsUrl: API.DropDownListAccountingTemplate,
-        dataLabel: "name",
-        dataValue: "id",
-      },
-      {
-        label: "Template Name",
-        name: "templateName",
-        type: "text",
-        placeholder: "Enter Template Name",
-      },
-      {
-        label: "Save Template",
-        type: "templateSaveButton",
-      },
-    ],
-  },
-  {
-    id: 4,
-    name: "generalInfo",
-    title: "General Info",
-    fields: [
-      {
-        label: "Amount In Words",
-        name: "amountInWords",
-        type: "labelText",
-        placeholder: "Total Amount In Words",
-        disabled: true,
-      },
-      {
-        label: "General Particulars",
-        name: "genParticular",
-        type: "textarea",
-        placeholder: "Enter General Particulars",
-        style: { minHeight: "100px" },
-        required: true,
-      },
-      {
-        label: "Additional Info",
-        name: "additionalInfo",
-        type: "textarea",
-        rows: 4,
-        cols: 4,
-        style: { minHeight: "200px" },
-        placeholder: "Enter Additional Info",
-      },
-    ],
-  },
-
-  // Add more field objects for other types (daterange, select, radio, checkbox) here
-];
 
 export default CreateVoucherEntry;
