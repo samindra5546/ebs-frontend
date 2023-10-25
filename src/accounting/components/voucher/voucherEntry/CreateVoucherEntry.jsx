@@ -612,7 +612,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                           name={`totalDrAmount`}
                           control={control}
                           disabled={true}
-                          value={totalDrCrAmount()?.totalDrAmount}
+                          value={totalDrCrAmount()?.totalDrAmount?.toFixed(2)}
                         />
                       </div>
 
@@ -626,7 +626,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                           name={`totalCrAmount`}
                           control={control}
                           disabled={true}
-                          value={totalDrCrAmount()?.totalCrAmount}
+                          value={totalDrCrAmount()?.totalCrAmount?.toFixed(2)}
                         />
                       </div>
                       <div className="position-relative">
