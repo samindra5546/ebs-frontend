@@ -43,7 +43,7 @@ export const BrochureUpload = ({ control }) => {
 								) : (
 									<div className="dropzone__selector py-5 px-3">
 										{!!value && typeof value !== 'string' && (
-											<p className="m-0 fs-12">
+											<p className="m-0 fs-12 w-100">
 												{value?.name} ({sizeOfFile(value?.size)})
 											</p>
 										)}

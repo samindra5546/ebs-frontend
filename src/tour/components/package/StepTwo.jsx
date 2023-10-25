@@ -75,7 +75,6 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData, changeMode }) => {
 		resolver: yupResolver(packageStepTwoSchema),
 		defaultValues: formData
 	})
-	console.log('🚀 ~ file: StepTwo.jsx:68 ~ StepTwo ~ getValues:', getValues())
 
 	const [packageOverviewEditorData, setPackageOverviewEditorData] = useState('')
 	const handleEditorPackageOverview = (data) => {
@@ -394,7 +393,10 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData, changeMode }) => {
 				</div>
 
 				<div className="d-flex gap-3 float-end">
-					<Button variant="primary" onClick={prevStep} className="px-5">
+					<Button
+						variant="outline-secondary"
+						onClick={prevStep}
+						className="px-5">
 						Previous
 					</Button>
 
