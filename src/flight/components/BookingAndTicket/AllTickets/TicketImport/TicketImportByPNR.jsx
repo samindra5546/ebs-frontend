@@ -1,19 +1,27 @@
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
+import { convertHyphenatedToTitleCase } from "../../../../../utilities/helperUtils";
 import flightAPI from "../../../../helpers/flightAPI";
 import { handleOnErrorValidationMessage } from "../../../../helpers/validationMessageHandler";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import BookingTicketForm from "./BookingTicketForm";
 import TicketPNRSearchForm from "./TicketPNRSearchForm";
 
+const validActionPaths = ["mark-as-issued", "mark-as-reissued"];
+
 const TicketImportByPNR = () => {
   const [searchBody, setSearchBody] = useState({});
   const { bookingId = "" } = useParams();
+  const { pathname } = useLocation();
+
+  const pathSegments = pathname.split("/");
+  const lastPath = pathSegments[pathSegments.length - 1];
+  const isValidPath = validActionPaths.some((e) => e === lastPath);
+  console.log(isValidPath); // "mark-as-reissued"
 
   const {
     data: { data: { data: ticketInfo = {} } = {} } = {},
-    // data: ticketInfo = {},
     mutate: ticketInfoMutation,
     isLoading: ticketInfoLoading,
     isError,
@@ -41,7 +49,10 @@ const TicketImportByPNR = () => {
       <PageTitle
         activeMenu="All Tickets"
         motherMenu="Action Center"
-        subMenus={["Invoice Registry", "Mark as issued"]}
+        subMenus={[
+          "Invoice Registry",
+          `${convertHyphenatedToTitleCase(lastPath)}`,
+        ]}
         isBack={true}
       />
 
