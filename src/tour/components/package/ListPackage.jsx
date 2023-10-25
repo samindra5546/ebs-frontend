@@ -15,7 +15,7 @@ export const ListPackage = ({ handleMode, mode, handleUpdate }) => {
 		isLoading: allPackageLoading,
 		refetch
 	} = useTourQuery(
-		['package_list', page, size],
+		['package_list', page, size, mode],
 		`/tourPackages?PageNumber=${page}&PageSize=${size}`,
 		{
 			onSuccess: ({ data = {} }) => {
