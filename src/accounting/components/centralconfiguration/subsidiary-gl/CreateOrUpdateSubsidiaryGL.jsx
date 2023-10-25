@@ -224,6 +224,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                               API.ChartOfParentAccountGetByGLCodeAndTypeId +
                               `?glCode=`,
                             getSelectedValue: getSelectedValueParentGlName,
+                            onKeyPress: allowOnlyNumber,
                           }
                         : field?.name === "accSetupDate" && {
                             minDate: transectiondate?.data?.backdateTransAllowed
