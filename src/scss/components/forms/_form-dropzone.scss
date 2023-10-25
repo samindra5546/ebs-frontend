@@ -1,7 +1,7 @@
 .dropzone {
   position: relative;
-  border: 2px dashed #9568ff !important;
-  //   aspect-ratio: 350/150;
+  border: 2px dashed #9568ffb0 !important;
+  min-height: 80px;
   border-radius: 0.625rem;
   background: repeating-linear-gradient(
     45deg,
@@ -15,26 +15,39 @@
     margin: unset;
   }
 
-  .choose-image-dzone-btn {
-    font-weight: 400 !important;
-    font-size: 12px !important;
-    padding: 4px 10px !important;
-    line-height: 0px !important;
-    height: 1.9rem !important;
-  }
-
   img {
     width: 100%;
     border-radius: 0.6rem;
-    // aspect-ratio: 350/150;
   }
 
   &__selector {
+    position: absolute;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     height: 100%;
+    width: 100%;
+    border-radius: 0.625rem;
+    z-index: 999;
+    transition: all 0.25s ease-in;
+
+    &__hidden {
+      opacity: 0;
+      background-color: rgba(255, 255, 255, 0.8);
+    }
+
+    &:hover {
+      opacity: 1;
+    }
+
+    &__btn {
+      font-weight: 400 !important;
+      font-size: 12px !important;
+      padding: 4px 10px !important;
+      line-height: 0px !important;
+      height: 35px !important;
+    }
   }
 
   &__preview {
@@ -46,15 +59,18 @@
 
     &__remove {
       position: absolute;
-      top: 0px;
-      right: 0px;
-      background-color: rgba(255, 255, 255, 0.8);
+      top: 5px;
+      right: 5px;
+      background-color: $white;
       border-radius: 50px;
+      z-index: 9999;
+      transition: all 0.15s ease-in;
 
       :hover {
         background-color: #eb5757;
         border-radius: 50px;
         color: white;
+        transition: all 0.15s ease-in;
       }
 
       i {

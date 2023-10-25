@@ -22,3 +22,11 @@ export const scrollToTopOnAction = () => {
     behavior: "smooth",
   });
 };
+export const scrollToForm = () => {
+  if (window) {
+    window.scrollTo({
+      behavior: "smooth",
+      top: 100,
+    });
+  }
+};

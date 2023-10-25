@@ -46,7 +46,10 @@ const CouponTable = ({
 
   return (
     <>
-      <Table responsive className="primary-table-bordered table-bordered">
+      <Table
+        responsive
+        className="primary-table-bordered table-bordered table-container"
+      >
         <thead className="thead-primary">
           <tr>
             <th scope="col" className="text-center" style={{ width: "5%" }}>
@@ -80,7 +83,11 @@ const CouponTable = ({
               Status
             </th>
 
-            <th scope="col" className="text-center" style={{ width: "7%" }}>
+            <th
+              scope="col"
+              className="text-center sticky-col-right"
+              style={{ width: "7%" }}
+            >
               Action
             </th>
           </tr>
@@ -141,7 +148,7 @@ const CouponTable = ({
                         </div>
                       )}
                     </td>
-                    <td>
+                    <td className="sticky-col-right">
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => updateHandler(item)}

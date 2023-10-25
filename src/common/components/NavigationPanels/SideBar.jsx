@@ -11,8 +11,12 @@ import { useMenuContext } from "../../../context/MenuProvider";
 import { ThemeContext } from "../../../context/ThemeContext";
 
 const SideBar = () => {
-  const { iconHover, sidebarposition, headerposition, sidebarLayout } =
-    useContext(ThemeContext);
+  const {
+    iconHover = "",
+    sidebarposition,
+    headerposition,
+    sidebarLayout,
+  } = useContext(ThemeContext);
   const { pathname } = useLocation();
 
   //For scroll

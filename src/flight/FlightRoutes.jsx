@@ -1,12 +1,29 @@
 import { lazy } from "@loadable/component";
+import TicketIssueReport from "./components/Reports/TicketIssueReport/TicketIssueReport";
 import B2CService from "./pages/Features/B2CService";
+import AirlinesWiseSalesReports from "./pages/Reports/AirlinesWiseSalesReports";
+import RoutesWiseSalesReports from "./pages/Reports/RoutesWiseSalesReports";
+import SuppliersWiseSalesReports from "./pages/Reports/SupplierWiseSalesReports.jsx";
 
 /**
 Always convert imports to lazy imports
 **/
 //#region Components Lazy Imports
+
+// ---- Admin Panel
+// -- Admin
+const Organization = lazy(() =>
+  import("./pages/AdminPanel/Admin/Organization"),
+);
+
+const PaymentMethodBankInformation = lazy(() =>
+  import(
+    "./components/Payment/PaymentMethodBankInformation/PaymentMethodBankInformation"
+  ),
+);
 const HotDeals = lazy(() => import("./pages/Features/HotDeals"));
-const SpecialOffers = lazy(() => import("./pages/Features/SpecialOffers"));
+const SpecialOffer = lazy(() => import("./pages/Features/SpecialOffer"));
+const HolidayPackages = lazy(() => import("./pages/Features/HolidayPackages"));
 const FailedAutoTickets = lazy(() =>
   import("./components/ActionCenter/FailedAutoTickets/FailedAutoTickets"),
 );
@@ -57,7 +74,9 @@ const DynamicSupplierCommision = lazy(() =>
   ),
 );
 const Overview = lazy(() => import("./pages/Overview/Overview"));
-const FlownTicketPnr = lazy(() => import("./pages/Reports/FlownTicketPnr"));
+const FlownTicketReport = lazy(() =>
+  import("./pages/Reports/FlownTicketReport"),
+);
 const RefundReport = lazy(() => import("./pages/Reports/RefundReport"));
 
 const PendingManualRefund = lazy(() =>
@@ -161,9 +180,6 @@ const Modules = lazy(() => import("./components/Security/Modules"));
 const Services = lazy(() => import("./components/Security/Services"));
 
 // configuration module
-const Organization = lazy(() =>
-  import("./components/Configuration/Organization/Organization"),
-);
 const Company = lazy(() =>
   import("./components/Configuration/Company/Company"),
 );
@@ -262,6 +278,10 @@ const FlightRoutes = [
   {
     path: "payment-method",
     element: <PaymentMethod />,
+  },
+  {
+    path: "payment-method-bank-information",
+    element: <PaymentMethodBankInformation />,
   },
   {
     path: "payment-method-card-information",
@@ -409,8 +429,8 @@ const FlightRoutes = [
     element: <SalesFlight />,
   },
   {
-    path: "flown-ticket-pnr",
-    element: <FlownTicketPnr />,
+    path: "flown-ticket-report",
+    element: <FlownTicketReport />,
   },
   {
     path: "reissue-report",
@@ -423,6 +443,10 @@ const FlightRoutes = [
   {
     path: "air-ticketing",
     element: <AirTicketingReport />,
+  },
+  {
+    path: "ticket-issue-report",
+    element: <TicketIssueReport />,
   },
   {
     path: "route-wise-report",
@@ -470,7 +494,23 @@ const FlightRoutes = [
   },
   {
     path: "special-offers",
-    element: <SpecialOffers />,
+    element: <SpecialOffer />,
+  },
+  {
+    path: "holiday-packages",
+    element: <HolidayPackages />,
+  },
+  {
+    path: "airlines-wise-sales",
+    element: <AirlinesWiseSalesReports />,
+  },
+  {
+    path: "routes-wise-sales",
+    element: <RoutesWiseSalesReports />,
+  },
+  {
+    path: "suppliers-wise-sales",
+    element: <SuppliersWiseSalesReports />,
   },
 ];
 

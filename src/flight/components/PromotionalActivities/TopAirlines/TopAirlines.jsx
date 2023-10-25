@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import { useConfigurationContext } from "../../../../context/ConfigurationProvider";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import { imageDimensionChecker } from "../../../helpers/utilities";
@@ -13,6 +14,10 @@ import TopAirlinesTable from "./TopAirlinesTable";
 const TopAirlines = () => {
   const inputFormRef = useRef(null);
   const [topAirlineUpdate, setTopAirlineUpdate] = useState({});
+  const { ImageConfiguration = {} } = useConfigurationContext();
+
+  const TopAirlineImageUrlWidth = ImageConfiguration?.TopAirlineImageUrlWidth;
+  const TopAirlineImageUrlHeight = ImageConfiguration?.TopAirlineImageUrlHeight;
 
   //getting all top airlines
   const {
@@ -70,8 +75,13 @@ const TopAirlines = () => {
         })
         .test(
           "fileDimension",
-          "Image should be width 240px and height 88px",
-          async (value) => await imageDimensionChecker(240, 88, value),
+          `Image should be width ${TopAirlineImageUrlWidth}px and height ${TopAirlineImageUrlHeight}px`,
+          async (value) =>
+            await imageDimensionChecker(
+              TopAirlineImageUrlWidth,
+              TopAirlineImageUrlHeight,
+              value,
+            ),
         )
         .required("Image is required"),
     })
@@ -94,8 +104,13 @@ const TopAirlines = () => {
             })
             .test(
               "fileDimension",
-              "Image should be width 240px and height 88px",
-              async (value) => await imageDimensionChecker(240, 88, value),
+              `Image should be width ${TopAirlineImageUrlWidth}px and height ${TopAirlineImageUrlHeight}px`,
+              async (value) =>
+                await imageDimensionChecker(
+                  TopAirlineImageUrlWidth,
+                  TopAirlineImageUrlHeight,
+                  value,
+                ),
             )
             .required("Image is required");
         } else {
@@ -307,9 +322,10 @@ const TopAirlines = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={"(Width: 240px X Height: 88px)"}
-                            aspectRatioInfo={"350/150"}
-                            // widthInfo={"350px"}
+                            lenghtInfo={`(Width: ${TopAirlineImageUrlWidth}px X Height: ${TopAirlineImageUrlHeight}px)`}
+                            aspectRatioInfo={
+                              TopAirlineImageUrlWidth / TopAirlineImageUrlHeight
+                            }
                             registerName={"image"}
                           />
                           {topAirlineUpdate?.imageUrl && (

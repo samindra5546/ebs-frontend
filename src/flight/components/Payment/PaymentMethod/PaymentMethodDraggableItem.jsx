@@ -57,11 +57,25 @@ const PaymentMethodDraggableItem = ({
         {paymentMethod?.channel}
       </td>
       <td {...attributes} {...listeners}>
+        {paymentMethod?.cardChannel}
+      </td>
+      <td {...attributes} {...listeners}>
         {paymentMethod?.priority}
       </td>
 
       <td {...attributes} {...listeners}>
-        {paymentMethod?.isCard ? (
+        {paymentMethod?.isCash ? (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-success me-1"></i> Yes
+          </div>
+        ) : (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-danger me-1"></i> No
+          </div>
+        )}
+      </td>
+      <td {...attributes} {...listeners}>
+        {paymentMethod?.isBank ? (
           <div className="d-flex align-items-center">
             <i className="fa fa-circle text-success me-1"></i> Yes
           </div>

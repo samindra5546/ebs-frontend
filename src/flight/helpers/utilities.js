@@ -13,11 +13,11 @@ export const sizeOfFile = (bytes) => {
 };
 
 export const imageDimensionChecker = async (w = 0, h = 0, image = "") => {
-  if (image) {
+  if (image instanceof Blob || image instanceof File) {
     let img = new Image();
     img.src = URL.createObjectURL(image);
     await img.decode();
-    return img.width === w && img.height === h;
+    return img.width === parseInt(w) && img.height === parseInt(h);
   }
 };
 
@@ -26,4 +26,22 @@ export const getMenuActionPath = () => {
   const cleanedPathname = pathname?.replace(/^\/|\/$/g, "");
   const pathSegments = cleanedPathname?.split("/");
   return pathSegments[0] || "";
+};
+
+export const getPassengerType = (passengerType) => {
+  switch (passengerType?.toUpperCase()) {
+    case "ADT":
+      return "Adult";
+    case "INF":
+      return "Infant";
+    case "INS":
+      return "Infant";
+    case "CNN":
+      return "Child";
+    case "CHD":
+      return "Child";
+
+    default:
+      return passengerType?.toUpperCase();
+  }
 };
