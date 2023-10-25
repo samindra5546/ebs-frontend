@@ -265,9 +265,12 @@ const PackageBooking = () => {
 
   const resetHandlerForAddMode = () => {
     resetForm()
+    setBookingDropdownResetFlag((prev) => !prev)
+    setInquiryDropdownResetFlag((prev) => !prev)
   }
 
   const resetHandlerForUpdateMode = () => {
+    setPackageBookingForm(bookingFormState)
     // TODO - use api fetch booking data and save to state to reset/reuse it into the form
     // setCheapestFlightsForm(dataForUpdate, setValue, setFocus)
   }
