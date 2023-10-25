@@ -4,13 +4,7 @@ export const isValidNumber = (value) =>
 export const allowOnlyNumber = (e) => {
   const isValidKey = /^[0-9.]$/.test(e.key);
 
-  const afterDotValue = e.target.value.split(".")[1];
-
-  if (
-    !isValidKey ||
-    e.key === "e" ||
-    (afterDotValue && afterDotValue.length >= 2)
-  ) {
+  if (!isValidKey || e.key === "e") {
     e.preventDefault();
   }
 };
