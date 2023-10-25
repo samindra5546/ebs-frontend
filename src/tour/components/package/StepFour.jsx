@@ -25,7 +25,7 @@ const StepFour = ({
 		data: responseData
 	} = useTourPost('/tourPackages', {
 		onSuccess: (data) => {
-			handleFormSubmission()
+			handleFormSubmission(data)
 		}
 	})
 

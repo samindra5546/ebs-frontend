@@ -12,7 +12,11 @@ const DEFAULT_FORM_DATA = {
 	stepOne: {
 		status: true,
 		packageBookingMethod: 1,
-		image: [{}]
+		image: [
+			{
+				isActive: true
+			}
+		]
 	},
 	stepTwo: {},
 	stepThree: {
@@ -321,7 +325,9 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 		return existingFile
 	}
 
-	const handleFormSubmission = () => {
+	const handleFormSubmission = (data) => {
+		console.log('handleFormSubmission: ', { data })
+		// TODO: redirect user to update package
 		setFormData(DEFAULT_FORM_DATA)
 		setStep(1)
 		handleMode('update')

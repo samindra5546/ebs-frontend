@@ -27,7 +27,7 @@ export const packageStepOneSchema = yup
 					value: yup.number().required('Minimum 1 package category required')
 				})
 			)
-			.required()
+			.required('Package Category is a required field')
 			.min(1, 'Minimum 1 package category required'),
 		packageTag: yup
 			.array()
@@ -36,7 +36,7 @@ export const packageStepOneSchema = yup
 					value: yup.number().required('Minimum 1 package tag required')
 				})
 			)
-			.required()
+			.required('Package Tag is a required field')
 			.min(1, 'Minimum 1 package tag required'),
 		suitableFor: yup.string().trim().required('Suitable For required'),
 		travelMode: yup.string().trim().required('Travel Mode required'),
@@ -49,18 +49,27 @@ export const packageStepOneSchema = yup
 				is: (v) => v == 'NIGHT_STAY',
 				then: (schema) =>
 					schema
-						.min(0, 'Minimum value should be 0 Nights ')
+						.min(1, 'Minimum value should be 1 Night ')
 						.required('No Of Nights required')
 			}),
 		noOfDays: yup
 			.string()
 			.nullable()
-			.when('packageMode', {
-				is: (v) => v == 'NIGHT_STAY',
-				then: (schema) =>
-					schema
-						.min(0, 'Minimum value should be 0 Days ')
-						.required('No Of Days required')
+			.when('noOfNights', (noOfNights, schema) => {
+				return schema.test({
+					test: function (noOfDays) {
+						if (!noOfDays) return true
+						if (
+							noOfDays > parseInt(noOfNights?.[0]) &&
+							noOfDays == parseInt(noOfNights?.[0]) + 1
+						) {
+							return true
+						} else {
+							return false
+						}
+					},
+					message: 'No. of Days will be No. of Night + 1'
+				})
 			}),
 		activityDuration: yup
 			.string()
@@ -71,6 +80,22 @@ export const packageStepOneSchema = yup
 					schema
 						.min(0, 'Minimum value should be 0 hour ')
 						.required('Duration required')
+			}),
+		packageStartDate: yup.string().nullable(),
+		packageEndDate: yup
+			.string()
+			.nullable()
+			.when('packageStartDate', (packageStartDate, schema) => {
+				return schema.test({
+					test: function (packageEndDate) {
+						if (packageStartDate == packageEndDate) return true
+						const startDateObj = new Date(packageStartDate)
+						const endDateObj = new Date(packageEndDate)
+
+						return startDateObj <= endDateObj
+					},
+					message: 'End date must be equal to or after the start date'
+				})
 			}),
 		selectionOfDays: yup
 			.array()
@@ -102,7 +127,7 @@ export const packageStepOneSchema = yup
 							(value) => value && value.size <= MAX_IMAGE_SIZE
 						),
 					isActive: yup.boolean().nullable(),
-					position: yup.string().nullable()
+					position: yup.string().required('Image position required')
 				})
 			)
 			.min(1, 'Minimum 1 image required!'),

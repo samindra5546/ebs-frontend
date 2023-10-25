@@ -484,6 +484,7 @@ const StepOne = ({
 											<input
 												type="date"
 												className="form-control"
+												min={new Date().toISOString().split('T')[0]}
 												defaultValue={formData.packageStartDate}
 												{...register('packageStartDate')}
 											/>
