@@ -327,6 +327,7 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 
 	const handleFormSubmission = (data) => {
 		console.log('handleFormSubmission: ', { data })
+		// TODO: redirect user to update package
 		setFormData(DEFAULT_FORM_DATA)
 		setStep(1)
 		handleMode('update')

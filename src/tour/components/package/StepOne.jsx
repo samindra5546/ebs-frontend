@@ -31,7 +31,6 @@ const StepOne = ({
 		resolver: yupResolver(packageStepOneSchema),
 		defaultValues: formData
 	})
-	console.log('🚀 ~ file: StepOne.jsx:28 ~ getValues:', getValues())
 	const countryId = watch('countryId')
 
 	const { data: dataTourDirectionList } = useTourQuery(
@@ -78,7 +77,6 @@ const StepOne = ({
 	)
 
 	const onSubmit = (data) => {
-		console.log('🚀 ~ file: StepOne.jsx:80 ~ onSubmit ~ data:', data)
 		setFormData((prev) => ({ ...prev, stepOne: data }))
 
 		nextStep()
