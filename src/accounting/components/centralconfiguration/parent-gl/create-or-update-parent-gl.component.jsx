@@ -25,7 +25,7 @@ import { API } from "../../../api/endpoints";
 import { format } from "date-fns";
 import { BiSearch } from "react-icons/bi";
 import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
-import { allowOnlyNumber } from "../../../utils/commonFunc";
+import { allowOnlyIntegerNumber } from "../../../utils/commonFunc";
 import formatDate from "../../../utils/formatDate";
 import SearchModal from "../../common/SearchModal";
 
@@ -175,6 +175,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
                           </InputGroup.Text>
                           <Form.Control
                             value={value}
+                            onKeyPress={allowOnlyIntegerNumber}
                             onChange={(e) => {
                               if (e.target.value.length > 4) {
                                 e.preventDefault();
@@ -218,7 +219,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
                               API.ChartOfParentAccountGetByGLCodeAndTypeId +
                               `?glCode=`,
                             getSelectedValue: getSelectedValueParentGlName,
-                            onKeyPress: allowOnlyNumber,
+                            onKeyPress: allowOnlyIntegerNumber,
                           }
                         : field?.name === "accSetupDate" && {
                             minDate: transectiondate?.data?.backdateTransAllowed
