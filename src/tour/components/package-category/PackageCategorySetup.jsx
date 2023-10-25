@@ -8,13 +8,13 @@ import useUrlPagination from '../../../hooks/useUrlPagination';
 import PackageCategoryTable from './PackageCategoryTable';
 import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryClient';
 import {PackageImageDropZone} from "./PackageImageDropZone";
-import TableSearchBar from "../../../admin/Components/Common/TableComponents/TableSearchBar";
 
 export const PackageCategorySetup = () => {
   const inputFormRef = useRef(null);
   const [packageCategoryId, setPackageCategoryId] = useState('');
   const [showCategoryList, setShowCategoryList] = useState(true);
-  const [imagePath, setImagePath] = useState("")
+  const [imagePath, setImagePath] = useState("");
+    const [singlePackageCategory, setSinglePackageCategory] = useState({});
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination();
 
   //getting all package categories
@@ -35,9 +35,9 @@ export const PackageCategorySetup = () => {
   //POST Add Package Category
   const { mutate: addPackageCategoryMutate, isLoading: addPackageCategoryLoading } = useTourPost(`/packageCategories`, {
     onSuccess: () => {
-      reset();
-      refetch();
-      setShowCategoryList(true);
+      // reset();
+      // refetch();
+      // setShowCategoryList(true);
     },
   });
 
@@ -46,10 +46,10 @@ export const PackageCategorySetup = () => {
       `/packageCategories/${packageCategoryId}`,
     {
       onSuccess: () => {
-        setPackageCategoryId('');
-        setShowCategoryList(true);
-        reset();
-        refetch();
+        // setPackageCategoryId('');
+        // setShowCategoryList(true);
+        // reset();
+        // refetch();
       },
       onError: () => {
         setValue("image",imagePath);
@@ -60,7 +60,12 @@ export const PackageCategorySetup = () => {
   //package category create schema
   const PackageCategorySchema = yup
     .object({
-      categoryName: yup.string().required('Category Name is required'),
+      categoryName: yup
+          .string()
+          .required('Category Name is required'),
+      description: yup
+          .string()
+          .max(255,"Category description must be less than 255 characters"),
       image: yup
         .mixed()
           .test("fileSize", "Maximum file size 6MB", (value) => {
@@ -79,6 +84,9 @@ export const PackageCategorySetup = () => {
         categoryName: yup
             .string()
             .required('Category Name is required'),
+        description: yup
+            .string()
+            .max(255,"Category description must be less than 255 characters"),
         image: yup.lazy((value) => {
           if (typeof value === "object") {
             return yup
@@ -151,7 +159,7 @@ export const PackageCategorySetup = () => {
           type: 'image/webp',
         });
         formData.append('file', existingFile);
-        setValue('image', existingFile);
+        setValue('image', data?.image);
       } catch (error) {
         console.error('Error fetching the image:', error);
       }
@@ -180,6 +188,7 @@ export const PackageCategorySetup = () => {
     setShowCategoryList(false);
     clearErrors();
     setPackageCategoryId(data?.id);
+    setSinglePackageCategory(data);
     setFormValues(data);
 
     setFocus('name');
@@ -217,6 +226,9 @@ export const PackageCategorySetup = () => {
                 setShowCategoryList(!showCategoryList);
                 setPackageCategoryId('');
                 reset();
+                refetch();
+                setPage(1)
+                setSize(10)
               }}
           >
             {showCategoryList ? 'Create' : 'Back to List View'}
@@ -346,7 +358,7 @@ export const PackageCategorySetup = () => {
                               <button
                                 type="button"
                                 onClick={() => {
-                                  setFormValues({});
+                                  setFormValues(singlePackageCategory);
                                 }}
                                 className="btn btn-info"
                               >
