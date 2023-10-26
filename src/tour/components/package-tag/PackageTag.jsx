@@ -200,7 +200,7 @@ export const PackageTag = () => {
                               type="text"
                               className="form-control"
                               id="val-tagName"
-                              placeholder="Enter Tag name"
+                              placeholder="Enter Tag Name"
                               {...register('tagName')}
                             />
                             {errors && <p className="text-danger m-0">{errors.tagName?.message}</p>}
@@ -208,7 +208,7 @@ export const PackageTag = () => {
                         </div>
                         <div className="form-group mb-3 row">
                           <label className="col-lg-4 col-form-label" htmlFor="val-tagDescription">
-                            Tag Description
+                            Description
                           </label>
                           <div className="col-lg-6">
                             <textarea
@@ -227,7 +227,7 @@ export const PackageTag = () => {
                       <div className="col-xl-12">
                         <div className="form-group mb-3 row">
                           <label className="col-lg-4 col-form-label" htmlFor="val-colorCode">
-                            Tag Color Code
+                            Color Code
                             <span className="text-danger">&nbsp;*</span>
                           </label>
                           <div className="col-lg-1">
@@ -242,7 +242,7 @@ export const PackageTag = () => {
                         </div>
                         <div className="form-group mb-3 row align-items-center">
                           <label className="col-lg-4 col-form-label" htmlFor="val-isNextTripTag">
-                            Next Trip
+                            Next trip tag
                           </label>
                           <div className="col-lg-6">
                             <div className="form-check form-switch">
@@ -262,7 +262,7 @@ export const PackageTag = () => {
                         </div>
                         <div className="form-group mb-3 row align-items-center">
                           <label className="col-lg-4 col-form-label" htmlFor="val-hajjUmrah">
-                            Applicable For Hajj and Umrah
+                            Is Hajj/Umrah
                           </label>
                           <div className="col-lg-6">
                             <div className="form-check form-switch">
