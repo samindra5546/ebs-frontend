@@ -15,13 +15,12 @@ const PaymentTable = ({
   });
 
   return (
-    <Table responsive className="form-table">
+    <Table className="form-table">
       <thead>
         <tr>
-          <th>Payment method </th>
-          <th>Payment bank </th>
-          <th>Payment card </th>
-          <th className="w-5">
+          <th className="w-50">Payment method </th>
+          <th className="w-50">Bank Bin's</th>
+          <th className="w-25">
             <div>
               <button
                 type="button"
