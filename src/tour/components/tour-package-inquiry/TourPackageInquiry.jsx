@@ -12,7 +12,6 @@ export const TourPackageInquiry = () => {
 
     let search = useLocation().search;
     let paramHajj = new URLSearchParams(search).get('isHajjUmrahPackage');
-    console.log(paramHajj)
     if(paramHajj == null){
         paramHajj = 'false';
     }
