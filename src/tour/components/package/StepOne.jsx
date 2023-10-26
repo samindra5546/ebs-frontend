@@ -72,7 +72,7 @@ const StepOne = ({
 		`/tourPackages/salesChannels`
 	)
 
-	const { data: dataLocationList } = useTourQuery(
+	const { data: dataLocationList, refetch: refetchLocation } = useTourQuery(
 		'location_list',
 		`/locations/locationDropdown`
 	)
@@ -89,6 +89,10 @@ const StepOne = ({
 		if (!formData?.cityId) return
 		setValue('cityId', formData.cityId)
 	}, [dataCityList])
+
+	useEffect(() => {
+		refetchLocation()
+	}, [])
 
 	return (
 		<div>

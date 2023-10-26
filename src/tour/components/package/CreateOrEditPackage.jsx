@@ -51,20 +51,17 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 		stepThree: false
 	})
 
-	const { data: dataPackageCategoryList } = useTourQuery(
-		['package_category_list'],
-		`/tourPackages/categoryDropdown`,
-		{
+	const { data: dataPackageCategoryList, refetch: refetchCategory } =
+		useTourQuery(['package_category_list'], `/tourPackages/categoryDropdown`, {
 			select: (res) =>
 				res?.map((entry) => ({
 					id: entry?.id,
 					value: entry?.id,
 					label: entry?.displayName
 				}))
-		}
-	)
+		})
 
-	const { data: dataPackageTagList } = useTourQuery(
+	const { data: dataPackageTagList, refetch: refetchTag } = useTourQuery(
 		['package_tag_list'],
 		`/tourPackages/tag`,
 		{
@@ -433,6 +430,11 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 		dataPackageTagList,
 		dataTourDayList
 	])
+
+	useEffect(() => {
+		refetchTag()
+		refetchCategory()
+	}, [])
 
 	return (
 		<Fragment>
