@@ -1,14 +1,17 @@
-import React, { Fragment, useRef, useState } from 'react';
+import React, {Fragment, useRef, useState} from 'react';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import * as yup from 'yup';
-import { useForm } from 'react-hook-form';
+import {Controller, useForm} from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryClient';
 import Select from 'react-select';
+import moment from "moment";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 
 export const PackageInquirySetup = () => {
   const inputFormRef = useRef(null);
-  const typeaheadRef = useRef(null);
+  const selectRef = useRef(null);
   const inquiryNumberRef = useRef(null);
   const [isTourSpecificInquiry, setIsTourSpecificInquiry] = useState(true);
   const [savedInquiryId, setSavedInquiryId] = useState('');
@@ -16,6 +19,8 @@ export const PackageInquirySetup = () => {
   const [locationId, setLocationId] = useState('');
   const [isCreate, setIsCreate] = useState(true);
   const [inquiryType, setInquiryType] = useState('2');
+  const [selected, setSelected] = useState([])
+  const [date, setDate] = useState('')
 
   const customReactSelectStyles = {
     control: (defaultStyles) => ({
@@ -83,6 +88,7 @@ export const PackageInquirySetup = () => {
     isHajjUmrah: false,
     journeySource: '',
     journeyDestination: '',
+    journeyDate: null,
     packageId: null,
     locationId: null,
   };
@@ -91,8 +97,10 @@ export const PackageInquirySetup = () => {
     register,
     handleSubmit,
     setValue,
+    getValues,
     reset,
     clearErrors,
+    control,
     formState: { errors },
   } = useForm({
     mode: 'all',
@@ -124,7 +132,7 @@ export const PackageInquirySetup = () => {
       data.locationId = null;
       data.packageId = null;
     }
-    console.log(data);
+    data.journeyDate = moment(data.journeyDate).format("YYYY-MM-DDTHH:mm:ss.SSS")
     if (isCreate) {
       piCreateMutation(data);
     } else {
@@ -138,11 +146,12 @@ export const PackageInquirySetup = () => {
 
   const handleDropdownChange = (selectedPackage) => {
     const selectedPackageItem = selectedPackage?.value;
-    setLocationId(selectedPackageItem.locationId);
-    setPackageId(selectedPackageItem.packageId);
-    setValue('packageId', selectedPackageItem.packageNameCode);
-    setValue('locationId', selectedPackageItem.locationName);
+    setLocationId(selectedPackageItem?.locationId);
+    setPackageId(selectedPackageItem?.packageId);
+    setValue('packageId', selectedPackageItem?.packageNameCode);
+    setValue('locationId', selectedPackageItem?.locationName);
     clearErrors(['packageId', 'locationId']);
+    setSelected(selectedPackage)
   };
 
   const setFormValues = (data) => {
@@ -155,7 +164,9 @@ export const PackageInquirySetup = () => {
     setValue('customerNeed', data.customerNeed);
     setValue('journeySource', data.journeySource);
     setValue('journeyDestination', data.journeyDestination);
-    setValue('journeyDate', data.journeyDate);
+    if (data.journeyDate) {
+      setValue('journeyDate', moment(data.journeyDate).format("DD-MMM-YYYY"));
+    }
     setValue('locationId', data.locationName);
     setValue('packageId', data.packageName);
     inquiryNumberRef.current.value = data.inquiryNumber;
@@ -169,6 +180,9 @@ export const PackageInquirySetup = () => {
 
       <form className="form-valide" action="#" method="post" onSubmit={handleSubmit(onSubmit)}>
         <div className="row">
+          <div className="mt-2 mb-4">
+            <h1 className="fw-bold fs-32" style={{color: '#362465'}}>Package Inquiry</h1>
+          </div>
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header">
@@ -300,7 +314,10 @@ export const PackageInquirySetup = () => {
                         </label>
                         <div className="col-lg-8">
                           <Select
-                            ref={typeaheadRef}
+                            ref={selectRef}
+                            isClearable
+                            value={selected}
+                            inputId="selectInputElement"
                             onChange={handleDropdownChange}
                             options={packageDropdownList ? packageDropdownList : []}
                             placeholder="Search a package"
@@ -352,7 +369,26 @@ export const PackageInquirySetup = () => {
                         <span className="text-danger">&nbsp;*</span>
                       </label>
                       <div className="col-lg-8">
-                        <input type="datetime-local" className="form-control" {...register('journeyDate')} />
+                        <Controller
+                          control={control}
+                          name='journeyDate'
+                          render={({ field, fieldState: { error } }) => (
+                            <DatePicker
+                              {...field}
+                              selected={date}
+                              startDate={date}
+                              onChange={(update) => {
+                                setValue('journeyDate', update)
+                                setDate(update);
+                              }}
+                              isClearable={true}
+                              wrapperClassName="d-block"
+                              className="form-control"
+                              placeholderText="Select Date"
+                              dateFormat="dd-MMM-yyyy"
+                            />
+                          )}
+                        />
                         {errors && <p className="text-danger m-0">{errors.journeyDate?.message}</p>}
                       </div>
                     </div>
@@ -420,20 +456,26 @@ export const PackageInquirySetup = () => {
               <div className="col-lg-12 p-0 text-end">
                 <button
                   type="reset"
-                  className="btn btn-danger me-4"
+                  className="btn btn-lg me-4"
+                  style={{backgroundColor: '#fff', border: '1px solid #362465'}}
                   onClick={() => {
+                    setSelected([])
+                    setDate(null)
                     reset();
                     setFormValues(initialFormValues);
                     updateInquiryType('2');
                     setIsTourSpecificInquiry(true);
                     setIsCreate(true);
-                    typeaheadRef.current?.clear();
                   }}
                 >
                   Reset
                 </button>
 
-                <button type="submit" className="btn btn-primary">
+
+                <button type="submit"
+                        className="btn btn-lg"
+                        style={{backgroundColor: '#362465', color: '#fff'}}
+                >
                   {isCreate ? 'Save Inquiry' : 'Update Inquiry'}
                 </button>
               </div>
