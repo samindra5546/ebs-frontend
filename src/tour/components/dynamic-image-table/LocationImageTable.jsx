@@ -3,7 +3,16 @@ import { useFieldArray } from 'react-hook-form';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import LocationImageTableRows from "./LocationImageTableRows";
 
-const LocationImageTable = ({ control, watch, setValue, getValues, register }) => {
+const LocationImageTable = ({
+  control,
+  watch,
+  setValue,
+  getValues,
+  setError,
+  errors,
+  register,
+  clearErrors
+}) => {
   const { fields, append, remove } = useFieldArray({
     control,
     name: `locationContents`,
@@ -39,6 +48,9 @@ const LocationImageTable = ({ control, watch, setValue, getValues, register }) =
               remove={remove}
               watch={watch}
               setValue={setValue}
+              setError={setError}
+              clearErrors={clearErrors}
+              errors={errors}
               image={null}
             />
           );

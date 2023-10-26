@@ -1,6 +1,5 @@
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
 import LocationImageDropzone from "./LocationImageDropzone";
-import login from "../../../admin/Pages/Auth/Login";
 
 const LocationImageTableRows = ({
   allImagePosition,
@@ -10,9 +9,24 @@ const LocationImageTableRows = ({
   remove,
   setValue,
   register,
-  getValues
+  getValues,
+  setError,
+  errors,
+  clearErrors,
+  watch
 }) => {
-  const [isStatusActive, setIsStatusActive] = useState(true);
+  const [isStatusActive, setIsStatusActive] =
+    useState(getValues(`locationContents.${index}.isActive`) === undefined ? true :
+      getValues(`locationContents.${index}.isActive`))
+  console.log(getValues(`locationContents.${index}.isActive`))
+  const hasImage = watch(`locationImages.${index}`)
+  const hasPosition = watch(`locationContents.${index}.position`)
+
+  // useEffect(() => {
+  //   if ((hasImage !== undefined) && (hasPosition === '')) {
+  //     setError(`locationContents.${index}.position`, {type: 'required', message: 'Position is required'})
+  //   }
+  // }, [hasImage, hasPosition])
 
   return (
     <div key={index} className="mb-5">
@@ -25,12 +39,13 @@ const LocationImageTableRows = ({
             <LocationImageDropzone
               index={index}
               control={control}
-              // lenghtInfo={"(Width: 240px X Height: 88px)"}
               aspectRatioInfo={"350/150"}
-              // widthInfo={"500px"}
               registerName={`locationImages.${index}`}
-              register={register}
               setValue={setValue}
+              watch={watch}
+              setError={setError}
+              errors={errors}
+              clearErrors={clearErrors}
               acceptType={{
                 "image/jpeg": [],
                 "image/png": [],
@@ -49,7 +64,7 @@ const LocationImageTableRows = ({
             <div className="col-lg-6">
               <div className="form-check form-switch">
                 <input
-                  defaultChecked={getValues(`locationContents.${index}.isActive`) !== undefined ? getValues(`locationContents.${index}.isActive`) : true}
+                  defaultChecked={isStatusActive}
                   className="form-check-input"
                   type="checkbox"
                   role="switch"
@@ -75,7 +90,7 @@ const LocationImageTableRows = ({
               defaultValue={''}
               {...register(`locationContents.${index}.position`)}>
               <option value={""} hidden>
-                Select one
+                --Select--
               </option>
               {allImagePosition?.map(({ name = "", id = "" }) => (
                 <option value={id} key={id}>
@@ -83,6 +98,9 @@ const LocationImageTableRows = ({
                 </option>
               ))}
             </select>
+            <p className="text-danger m-0">
+              {/*{errors?.locationContents && errors?.locationContents[index]?.position?.message}*/}
+            </p>
           </div>
 
           <div className="d-flex justify-content-end">

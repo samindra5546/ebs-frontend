@@ -1,27 +1,23 @@
-import { Fragment, useEffect, useRef } from 'react'
+import {Fragment, useEffect, useRef, useState} from 'react'
 import Dropzone from 'react-dropzone'
 import { Controller } from 'react-hook-form'
 import { sizeOfFile } from '../../../utils/helperUtils'
 
 const LocationImageDropzone = ({
 	control,
-	lenghtInfo,
-	widthInfo,
-	callback,
 	aspectRatioInfo,
 	registerName,
-	imageWidth,
-	imageHeight,
-	register,
+	watch,
 	setValue,
 	index,
-	acceptType
+	acceptType,
+	setError,
+	errors,
+	clearErrors
 }) => {
 	const ref = useRef()
-
-	useEffect(() => {
-		console.log(ref)
-	}, [])
+	const [hasPosition, setHasPosition] =
+		useState(watch(`locationContents.${index}.position`) !== (undefined || null || ''));
 
 	return (
 		<Controller
@@ -35,14 +31,18 @@ const LocationImageDropzone = ({
 							setValue(`locationContents.${index}.path`, files[0].name)
 						}}
 						noClick
-						accept={acceptType}>
+						accept={acceptType}
+						// onDropAccepted={() => {
+						// 	setError(`locationContents.${index}.position`, { type: 'required', message: 'Position is required' });
+						// }}
+					>
 						{({ getRootProps, getInputProps, open }) => (
 							<div
 								{...getRootProps({
 									className: 'dropzone col-lg-10',
 									style: {
 										aspectRatio: aspectRatioInfo,
-										width: widthInfo,
+										// width: widthInfo,
 										maxHeight: 200
 									}
 								})}>
@@ -56,7 +56,7 @@ const LocationImageDropzone = ({
 												fontSize: '12px',
 												fontStyle: 'italic'
 											}}>
-											{lenghtInfo}
+											{/*{lenghtInfo}*/}
 										</p>
 
 										<button type="button" onClick={open} className="btn btn-primary mt-2 choose-image-dzone-btn">
@@ -76,7 +76,12 @@ const LocationImageDropzone = ({
 											}}
 										/>
 
-										<button className="dropzone__preview__remove" onClick={() => onChange(null)}>
+										<button className="dropzone__preview__remove" onClick={
+											() => {
+												onChange(null)
+												// clearErrors(`locationContents.${index}.position`)
+											}
+										}>
 											<i className="material-icons">close</i>
 										</button>
 									</div>

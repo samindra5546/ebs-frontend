@@ -120,7 +120,10 @@ export const LocationSetup = () => {
 			locationMapLink: yup.string().required('Map link is required'),
 			weather: yup.string('please put a valid weather inofrmation'),
 			isActive: yup.boolean('status'),
-			sortOrder: yup.number().nullable().typeError("Must be a number").min(1, "Must be greater than 0"),
+			sortOrder: yup.number().nullable()
+				.typeError("Must be a number")
+				.min(1, "Must be greater than 0")
+				.transform((_, val) => val === '' ? null : Number(val)),
 			tagIdentifierId: yup.mixed().nullable(),
 			countryId: yup.mixed().nullable()
 		})
@@ -132,11 +135,12 @@ export const LocationSetup = () => {
 		handleSubmit,
 		setValue,
 		getValues,
+		setError,
 		setFocus,
-		getValues,
 		reset,
 		control,
 		watch,
+		clearErrors,
 		formState: { errors }
 	} = useForm({
 		mode: 'all',
@@ -176,22 +180,30 @@ export const LocationSetup = () => {
 	}
 
 	const onSubmit = (data) => {
-		console.log(data)
-		const { imageList = [], locationImages = [], ...rest } = data
-		const poiImages = imageList?.reduce((result, innerArray) => {
-			return result.concat(innerArray)
-		}, [])
+		console.log(errors)
+		if (errors?.locationContents) {
+			errors.locationContents.map((item, index) => {
+				console.log(item)
+				console.log(index)
+			})
+		} else {
+			const {imageList = [], locationImages = [], ...rest} = data
+			const poiImages = imageList?.reduce((result, innerArray) => {
+				return result.concat(innerArray)
+			}, [])
 
-		convertToFormData(poiImages, locationImages, rest).then((converted) => {
-			if (locationSetupId) {
-				locationUpdateMutate(converted)
-			} else {
-				locationCreateMutate(converted)
-			}
-		})
+			convertToFormData(poiImages, locationImages, rest).then((converted) => {
+				if (locationSetupId) {
+					locationUpdateMutate(converted)
+				} else {
+					locationCreateMutate(converted)
+				}
+			})
+		}
 	}
 
 	const updateHandler = async (data) => {
+		console.log(data)
 		setAddPoi(true)
 		setInitialFormData(data)
 		setLocationSetupId(data?.id)
@@ -275,7 +287,10 @@ export const LocationSetup = () => {
 			promises.push(
 				Promise.all(
 					data.locationContents.map(async (item, index) => {
+						setValue(`locationContents[${index}].id`, item.id)
 						setValue(`locationContents[${index}].position`, item.position)
+						setValue(`locationContents[${index}].contentType`, item.contentType)
+						setValue(`locationContents[${index}].mimeType`, item.mimeType)
 						setValue(`locationContents[${index}].path`, item.path)
 						setValue(`locationContents[${index}].isActive`, item.isActive)
 						try {
@@ -699,12 +714,13 @@ export const LocationSetup = () => {
 													<div className="form-group mb-3 row">
 														<LocationImageTable
 															register={register}
-															// index={index}
-															// errors={errors}
 															getValues={getValues}
 															setValue={setValue}
+															setError={setError}
 															watch={watch}
 															control={control}
+															errors={errors}
+															clearErrors={clearErrors}
 														/>
 													</div>
 												</div>

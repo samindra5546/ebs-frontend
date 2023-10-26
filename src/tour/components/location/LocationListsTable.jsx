@@ -14,7 +14,6 @@ const LocationListsTable = ({
 	page,
 	size,
 	refetch,
-	reset
 }) => {
 	const [locationId, setLocationId] = useState('')
 
@@ -28,7 +27,6 @@ const LocationListsTable = ({
 				onSuccess: () => {
 					Swal.fire('Deleted!', 'Location Deleted Successfully', 'success')
 					refetch()
-					reset()
 					setLocationId('')
 				},
 				onError : (response) => {

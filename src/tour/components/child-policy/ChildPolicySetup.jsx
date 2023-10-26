@@ -79,7 +79,7 @@ export const ChildPolicySetup = () => {
       refetch();
       setFormValues(response?.data);
       setChildPolicyId(response?.data?.id);
-      setSingleChildPolicy(null);
+      setSingleChildPolicy(response?.data);
     },
   });
 
