@@ -1,50 +1,50 @@
-import React, { Fragment, useState } from 'react';
-import 'react-datepicker/dist/react-datepicker.css';
+import React, { Fragment, useState } from "react";
+import "react-datepicker/dist/react-datepicker.css";
 
 // Inner Import
-import { RiCheckboxCircleFill, RiCloseCircleFill } from "react-icons/ri";
 import { BiSolidFoodMenu } from "react-icons/bi";
+import { RiCheckboxCircleFill, RiCloseCircleFill } from "react-icons/ri";
 
-import { API } from '../../api/endpoints';
-import { CreateorUpdateFiscal } from '../../components/centralconfiguration/fiscal/create-or-update-fiscal.component';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonTable from '../../components/common/CommonTable';
-import useDelete from '../../hooks/use-delete';
-import useGET from '../../hooks/use-get.hook';
+import { API } from "../../api/endpoints";
+import { CreateorUpdateFiscal } from "../../components/centralconfiguration/fiscal/create-or-update-fiscal.component";
+import CommonCardHeader from "../../components/common/CommonCardHeader";
+import CommonTable from "../../components/common/CommonTable";
+import useDelete from "../../hooks/use-delete";
+import useGET from "../../hooks/use-get.hook";
 
 // Icons Import
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { MdModeEditOutline } from "react-icons/md";
 
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonTooltip from '../../components/common/CommonTooltip';
-import useExcelDownload from '../../hooks/use-download-excel';
-import formatDate from '../../utils/formatDate';
-import RetainedList from '../../components/centralconfiguration/fiscal/RetainedList';
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
+import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
+import { formatDatewithMonth } from "../../../utilities/dateFormatter";
+import RetainedList from "../../components/centralconfiguration/fiscal/RetainedList";
+import CommonFilterFields from "../../components/common/CommonFilterFields";
+import CommonTooltip from "../../components/common/CommonTooltip";
+import useExcelDownload from "../../hooks/use-download-excel";
+import formatDate from "../../utils/formatDate";
 
 const FiscalYearSetup = () => {
   // All Use State .......
-  const [searchValues, setSearchValues] = useState({})
-  const [searchlayout, setSearchLayout] = useState(false)
-  const [addbtn, setAddBtn] = useState(false)
+  const [searchValues, setSearchValues] = useState({});
+  const [searchlayout, setSearchLayout] = useState(false);
+  const [addbtn, setAddBtn] = useState(false);
 
-  const [page, setPage] = useState(1)
-  const [size, setSize] = useState(10)
-  const [show,setShow] = useState(false)
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(10);
+  const [show, setShow] = useState(false);
 
-  const fiscalExport = API.FinancialExport
-  const [fiscalData, setFiscalData] = useState(null)
-  const [isUpdateMode, setIsUpdateMode] = useState(false)
+  const fiscalExport = API.FinancialExport;
+  const [fiscalData, setFiscalData] = useState(null);
+  const [isUpdateMode, setIsUpdateMode] = useState(false);
 
   const headings = [
-    { label: 'Financial Year Name', className: 'w-25 ', key: 'name' },
+    { label: "Financial Year Name", className: "w-25 ", key: "name" },
     {
-      label: 'Start Date',
-      className: 'w-25',
-      key: 'fromDate',
+      label: "Start Date",
+      className: "w-25",
+      key: "fromDate",
       render: (value) => {
         if (value) {
           return formatDatewithMonth(value);
@@ -52,9 +52,9 @@ const FiscalYearSetup = () => {
       },
     },
     {
-      label: 'End Date',
-      className: 'w-25',
-      key: 'toDate',
+      label: "End Date",
+      className: "w-25",
+      key: "toDate",
       render: (value) => {
         if (value) {
           return formatDatewithMonth(value);
@@ -62,9 +62,9 @@ const FiscalYearSetup = () => {
       },
     },
     {
-      label: 'Status',
-      className: 'w-20 text-center',
-      key: 'isEffective',
+      label: "Status",
+      className: "w-20 text-center",
+      key: "isEffective",
       render: (value) => {
         if (value === false) {
           return (
@@ -73,7 +73,7 @@ const FiscalYearSetup = () => {
                 <RiCloseCircleFill className="text-danger fs-2" />
               </span>
             </CommonTooltip>
-          )
+          );
         } else {
           return (
             <CommonTooltip text="Active" placement="top">
@@ -81,11 +81,11 @@ const FiscalYearSetup = () => {
                 <RiCheckboxCircleFill className="text-success fs-2" />
               </span>
             </CommonTooltip>
-          )
+          );
         }
       },
     },
-  ]
+  ];
 
   const { data, isLoading, isError, error, refetch } = useGET(
     API.GetAllFiscalYear + `PageNumber=${page}&PageSize=${size}`,
@@ -93,61 +93,61 @@ const FiscalYearSetup = () => {
       ...searchValues,
       FromDate: formatDate(searchValues?.FromDate),
       ToDate: formatDate(searchValues?.ToDate),
-    }
-  )
+    },
+  );
   // All Functionality
-  const { downloadExcel, isLoading: excelLoading } = useExcelDownload()
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const handleExport = () => {
-    const fileName = 'FinancialData'
-    downloadExcel(fiscalExport, searchValues, fileName)
-  }
+    const fileName = "FinancialData";
+    downloadExcel(fiscalExport, searchValues, fileName);
+  };
   const handleAddBtn = () => {
-    setAddBtn(true)
-    setIsUpdateMode(false)
-    setFiscalData(null)
-  }
+    setAddBtn(true);
+    setIsUpdateMode(false);
+    setFiscalData(null);
+  };
   const handleCloseBtn = () => {
-    setAddBtn(false)
-    setFiscalData(null)
-    setIsUpdateMode(false)
-  }
+    setAddBtn(false);
+    setFiscalData(null);
+    setIsUpdateMode(false);
+  };
 
   const handleCloseForm = () => {
-    setAddBtn(false)
-    setFiscalData(null)
-  }
+    setAddBtn(false);
+    setFiscalData(null);
+  };
 
   const handleEdit = (item) => {
-    setAddBtn(true)
-    setIsUpdateMode(true)
-    setFiscalData(item)
-  }
-  const handleRetainedList = (item)=>{
-    setFiscalData(item); 
-    setShow(true); 
-  }
+    setAddBtn(true);
+    setIsUpdateMode(true);
+    setFiscalData(item);
+  };
+  const handleRetainedList = (item) => {
+    setFiscalData(item);
+    setShow(true);
+  };
 
   //delete api call
   const onSuccess = (message) => {
-    notifySuccess(message)
-    refetch()
-  }
+    notifySuccess(message);
+    refetch();
+  };
 
-  const fiscalDeleteEndpoint = API.DeleteFiscalYear
+  const fiscalDeleteEndpoint = API.DeleteFiscalYear;
   const { mutate: fiscalYearDelete, isLoading: Loading } = useDelete(
     fiscalDeleteEndpoint,
-    onSuccess
-  )
+    onSuccess,
+  );
 
   const handleDelete = (item) => {
     if (item?.id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          fiscalYearDelete(item?.id)
+          fiscalYearDelete(item?.id);
         }
-      })
+      });
     }
-  }
+  };
 
   const actionIcons = [
     {
@@ -156,12 +156,12 @@ const FiscalYearSetup = () => {
       handler: handleEdit,
       bgColor: "btn-primary",
     },
-    {
-      icon: <MdDelete color="white" size={16} />, // Delete icon
-      tooltip: "Delete",
-      handler: handleDelete,
-      bgColor: "btn-danger",
-    },
+    // {
+    //   icon: <MdDelete color="white" size={16} />, // Delete icon
+    //   tooltip: "Delete",
+    //   handler: handleDelete,
+    //   bgColor: "btn-danger",
+    // },
     {
       icon: <BiSolidFoodMenu color="white" size={16} />, // Delete icon
       tooltip: "List",
@@ -226,7 +226,7 @@ const FiscalYearSetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Financial Year Setup'}
+              title={"Financial Year Setup"}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
@@ -274,7 +274,7 @@ const FiscalYearSetup = () => {
       </div>
       <RetainedList tableData={fiscalData} show={show} setShow={setShow} />
     </Fragment>
-  )
-}
+  );
+};
 
-export default FiscalYearSetup
+export default FiscalYearSetup;
