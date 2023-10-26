@@ -3,10 +3,14 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import { getCurrentDateTime } from "../../../../utilities/dateFormatter";
+import {
+  getCurrentDateTime,
+  prettyDateTime,
+} from "../../../../utilities/dateFormatter";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import useUrlPagination from "../../../hooks/useUrlPagination";
+import DatePickerController from "../../Common/DatePickerController";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import CouponTable from "./CouponTable";
 import PaymentTable from "./PaymentTable";
@@ -47,24 +51,25 @@ const Coupon = () => {
   ]);
 
   //discountType
-  let discountType = discountTypeData?.map((item = {}) => `${item?.id}`);
-  let paymentMethods = paymentMethodOptions?.map((item = {}) => `${item?.id}`);
+  let discountType = discountTypeData?.map((item = {}) => item?.id);
+  let paymentMethods = paymentMethodOptions?.map((item = {}) => item?.id);
 
   //coupon create validation schema
   const couponCreateSchema = yup.object({
     code: yup.string().trim().required("Code is required"),
     description: yup.string().trim().required("Description is required"),
     defaultPaymentMethodId: yup
-      .mixed()
-      .oneOf(paymentMethods ?? [], "Choose discount type")
-      .required(),
+      .number()
+      .typeError("Must be a number type")
+      .required("The field cannot be left blank.")
+      .oneOf(paymentMethods ?? [], "Must choose one option"),
     discountType: yup
-      .mixed()
-      .oneOf(discountType ?? [], "Choose discount type")
-      .required(),
+      .string()
+      .required("The field cannot be left blank.")
+      .oneOf(discountType ?? [], "Must choose one option"),
     discountValue: yup
       .string()
-      .test("isValue", "Value type is not selected", (value, context) => {
+      .test("isValue", "Value type is not valid", (value, context) => {
         return !!context.parent.discountType;
       })
       .test(
@@ -93,51 +98,45 @@ const Coupon = () => {
           return true;
         },
       ),
-    validFrom: yup.string().trim().required("Valid From is required"),
+    validFrom: yup.date().required("Valid From is required"),
     validTo: yup
-      .string()
-      .trim()
+      .date()
       .required("Valid To is required")
-      .test(
-        "isLarger",
-        "Valid To must be larger than Valid From",
-        (value, testContext) => {
-          if (testContext.parent.validFrom >= value) {
-            return false;
-          } else {
-            return true;
-          }
-        },
+      .min(
+        yup.ref("validFrom"),
+        ({ min }) => `Date needs to be after ${prettyDateTime(min, true)}!!`,
       ),
     couponPaymentMethods: yup
       .array()
       .of(
         yup.object().shape({
-          paymentMethodId: yup
-            .string()
-            .trim()
-            .required("Payment Method is required"),
-          isCardType: yup.string().notRequired(),
+          paymentMethodId: yup.number().required(),
+          isCardType: yup.bool().notRequired(),
+          paymentMethodBankInformationId: yup
+            .mixed()
+            .when("isCardType", (value) =>
+              value[0]
+                ? yup
+                    .number()
+                    .required()
+                    .transform((value) => parseInt(value))
+                : yup
+                    .string()
+                    .notRequired()
+                    .transform(() => null),
+            ),
           paymentMethodCardInformationId: yup
-            .string()
-            .when("isCardType", (isCardType, schema) =>
-              isCardType[0] === "true"
-                ? schema.required("Payment Card is required")
-                : schema.notRequired(),
-            ),
-          brandType: yup
-            .string()
-            .when("isCardType", (isCardType, schema) =>
-              isCardType[0] === "true"
-                ? schema.required("Brand is required")
-                : schema.notRequired(),
-            ),
-          cardType: yup
-            .string()
-            .when("isCardType", (isCardType, schema) =>
-              isCardType[0] === "true"
-                ? schema.required("Card Type is required")
-                : schema.notRequired(),
+            .mixed()
+            .when("isCardType", (value) =>
+              value[0]
+                ? yup
+                    .number()
+                    .required()
+                    .transform((value) => parseInt(value))
+                : yup
+                    .string()
+                    .notRequired()
+                    .transform(() => null),
             ),
         }),
       )
@@ -250,8 +249,6 @@ const Coupon = () => {
       top: inputFormRef.current?.offsetTop,
     });
   };
-
-  const validFrom = watch("validFrom");
 
   return (
     <Fragment>
@@ -371,11 +368,11 @@ const Coupon = () => {
                             name="defaultPaymentMethodId"
                             {...register("defaultPaymentMethodId")}
                           >
-                            <option value={""} hidden>
+                            <option value={0} hidden>
                               Select one
                             </option>
                             {paymentMethodOptions?.map(
-                              ({ name = "", id = "" }) => (
+                              ({ name = "", id = 0 }) => (
                                 <option value={id} key={id}>
                                   {name}
                                 </option>
@@ -428,22 +425,16 @@ const Coupon = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <input
+                          <DatePickerController
                             id="val-validFrom"
-                            type="datetime-local"
+                            name={"validFrom"}
+                            control={control}
                             min={
                               !couponForUpdate?.id
-                                ? getCurrentDateTime
+                                ? getCurrentDateTime()
                                 : couponForUpdate?.validFrom
                             }
-                            className="form-control"
-                            {...register("validFrom")}
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.validFrom?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                       {/* valid To input */}
@@ -456,18 +447,12 @@ const Coupon = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <input
+                          <DatePickerController
                             id="val-validTo"
-                            type="datetime-local"
-                            min={validFrom}
-                            className="form-control"
-                            {...register("validTo")}
+                            name={"validTo"}
+                            control={control}
+                            // min={watch("validFrom")}
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.validTo?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                       {/* Activation start date input */}
@@ -479,12 +464,12 @@ const Coupon = () => {
                           Activation Start
                         </label>
                         <div className="col-lg-6">
-                          <input
+                          <DatePickerController
                             id="val-activationStart"
-                            type="datetime-local"
-                            min={validFrom}
-                            className="form-control"
-                            {...register("activationStart")}
+                            name={"activationStart"}
+                            control={control}
+                            min={getCurrentDateTime()}
+                            max={watch("validTo")}
                           />
                         </div>
                       </div>
@@ -497,12 +482,12 @@ const Coupon = () => {
                           Activation End
                         </label>
                         <div className="col-lg-6">
-                          <input
+                          <DatePickerController
                             id="val-activationEnd"
-                            type="datetime-local"
-                            min={validFrom}
-                            className="form-control"
-                            {...register("activationEnd")}
+                            name={"activationEnd"}
+                            control={control}
+                            min={watch("activationStart")}
+                            max={watch("validTo")}
                           />
                         </div>
                       </div>

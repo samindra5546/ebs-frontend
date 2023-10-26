@@ -3,25 +3,33 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import { useConfigurationContext } from "../../../../context/ConfigurationProvider";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import { imageDimensionChecker } from "../../../helpers/utilities";
+import useUrlPagination from "../../../hooks/useUrlPagination";
 import ImageDropzone from "../../Common/ImageDropzone";
 import CustomLoader from "../../SharedLayouts/CustomLoader";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import HeroBannerTable from "./HeroBannerTable";
-import useUrlPagination from "../../../hooks/useUrlPagination";
 
 const HeroBanner = () => {
   const inputFormRef = useRef(null);
   const [heroBannerId, setHeroBannerId] = useState("");
   const [heroBannerSingleData, setHeroBannerSingleData] = useState({});
-
   const { page, size } = useUrlPagination();
+  const { ImageConfiguration = {} } = useConfigurationContext();
+
+  const HeroBannerImageUrlWidthForWeb =
+    ImageConfiguration?.HeroBannerImageUrlWidthForWeb;
+  const HeroBannerImageUrlHeightForWeb =
+    ImageConfiguration?.HeroBannerImageUrlHeightForWeb;
+  const HeroBannerAdsUrlWidth = ImageConfiguration?.HeroBannerAdsUrlWidth;
+  const HeroBannerAdsUrlHeight = ImageConfiguration?.HeroBannerAdsUrlHeight;
 
   // get all platform types
   const { data: { data: platformTypes = [] } = {} } = useQuery([
-    "api/CommonDropdown/DropdownForHeroBannerPlatform",
+    "api/CommonDropdown/DropdownForPlatformTypes",
   ]);
 
   let platformTypesData = platformTypes?.map((item = {}) => `${item?.id}`);
@@ -82,8 +90,29 @@ const HeroBanner = () => {
         })
         .test(
           "fileDimension",
-          "Image should be width 1920px and height 456px",
-          async (value) => await imageDimensionChecker(1920, 456, value),
+          `Image should be width ${HeroBannerImageUrlWidthForWeb}px and height ${HeroBannerImageUrlHeightForWeb}px`,
+          async (value) =>
+            await imageDimensionChecker(
+              HeroBannerImageUrlWidthForWeb,
+              HeroBannerImageUrlHeightForWeb,
+              value,
+            ),
+        )
+        .required("Image is required"),
+      homeAdsImage: yup
+        .mixed()
+        .test("fileSize", "Maximum file size 3MB", (value) => {
+          return value?.size <= 3000000;
+        })
+        .test(
+          "fileDimension",
+          `Image should be width ${HeroBannerAdsUrlWidth}px and height ${HeroBannerAdsUrlHeight}px`,
+          async (value) =>
+            await imageDimensionChecker(
+              HeroBannerAdsUrlWidth,
+              HeroBannerAdsUrlHeight,
+              value,
+            ),
         )
         .required("Image is required"),
     })
@@ -109,8 +138,35 @@ const HeroBanner = () => {
             })
             .test(
               "fileDimension",
-              "Image should be width 1920px and height 456px",
-              async (value) => await imageDimensionChecker(1920, 456, value),
+              `Image should be width ${HeroBannerImageUrlWidthForWeb}px and height ${HeroBannerImageUrlHeightForWeb}px`,
+              async (value) =>
+                await imageDimensionChecker(
+                  HeroBannerImageUrlWidthForWeb,
+                  HeroBannerImageUrlHeightForWeb,
+                  value,
+                ),
+            )
+            .required("Image is required");
+        } else {
+          return yup.string().notRequired();
+        }
+      }),
+      homeAdsImage: yup.lazy((value) => {
+        if (typeof value === "object") {
+          return yup
+            .mixed()
+            .test("fileSize", "Maximum file size 3MB", (value) => {
+              return value?.size <= 3000000;
+            })
+            .test(
+              "fileDimension",
+              `Image should be width ${HeroBannerAdsUrlWidth}px and height ${HeroBannerAdsUrlHeight}px`,
+              async (value) =>
+                await imageDimensionChecker(
+                  HeroBannerAdsUrlWidth,
+                  HeroBannerAdsUrlHeight,
+                  value,
+                ),
             )
             .required("Image is required");
         } else {
@@ -153,6 +209,11 @@ const HeroBanner = () => {
     } else {
       formData.append("image", null);
     }
+    if (typeof data.homeAdsImage === "object") {
+      formData.append("homeAdsImage", data.homeAdsImage);
+    } else {
+      formData.append("homeAdsImage", null);
+    }
 
     if (!heroBannerId) {
       // top banner add mutation
@@ -169,6 +230,7 @@ const HeroBanner = () => {
     setValue("subText", data?.subText);
     setValue("isActive", data?.isActive);
     setValue("image", data?.imageUrl);
+    setValue("homeAdsImage", data?.homeAdsUrl);
     setValue("platformTypes", data.platformTypes);
 
     setFocus("headerText");
@@ -383,14 +445,42 @@ const HeroBanner = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={"(Width: 1920px X Height: 456px)"}
-                            aspectRatioInfo={"350/150"}
-                            // widthInfo={"350px"}
+                            lenghtInfo={`(Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`}
+                            aspectRatioInfo={
+                              HeroBannerImageUrlWidthForWeb /
+                              HeroBannerImageUrlHeightForWeb
+                            }
                             registerName={"image"}
                           />
                           {heroBannerId && (
                             <a
                               href={heroBannerSingleData?.image}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Click to view
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                      {/* imageUrl */}
+                      <div className="form-group mb-3 row">
+                        <label className="col-lg-4 col-form-label">
+                          Home Ads URL
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-8">
+                          <ImageDropzone
+                            control={control}
+                            lenghtInfo={`(Width: ${HeroBannerAdsUrlWidth}px X Height: ${HeroBannerAdsUrlHeight}px)`}
+                            aspectRatioInfo={
+                              HeroBannerAdsUrlWidth / HeroBannerAdsUrlHeight
+                            }
+                            registerName={"homeAdsImage"}
+                          />
+                          {heroBannerId && (
+                            <a
+                              href={heroBannerSingleData?.homeAdsImage}
                               target="_blank"
                               rel="noopener noreferrer"
                             >
@@ -436,5 +526,3 @@ const HeroBanner = () => {
 };
 
 export default HeroBanner;
-
-

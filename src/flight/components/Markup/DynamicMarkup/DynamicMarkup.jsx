@@ -103,7 +103,6 @@ const dynamicMarkupSchema = yup.object().shape({
         : schema.notRequired(),
     ),
   markupType: yup.string().oneOf(["F", "P"], "Markup type is required"),
-  // markupValue: yup.number().typeError("Markup Value is required"),
   markupValue: yup
     .string()
     .test("isValue", "Value type is not selected", (value, context) => {
@@ -130,38 +129,6 @@ const dynamicMarkupSchema = yup.object().shape({
       (value, context) => {
         // Check the condition based on type
         if (context.parent.markupType === "F") {
-          return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
-        }
-        return true;
-      },
-    ),
-  discountType: yup.string().oneOf(["F", "P"], "Discount type is required"),
-  discountValue: yup
-    .string()
-    .test("isValue", "Value type is not selected", (value, context) => {
-      return !!context.parent.discountType;
-    })
-    .test(
-      "greaterThanZero",
-      "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
-      (value, context) => {
-        // Check the condition based on type
-        if (context.parent.discountType === "P") {
-          return (
-            parseInt(value) > 0 &&
-            parseInt(value) <= 100 &&
-            value.match(/^\d+(?:\.\d{1,2})?$/)
-          );
-        }
-        return true;
-      },
-    )
-    .test(
-      "2DigitAndMax16Num",
-      "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
-      (value, context) => {
-        // Check the condition based on type
-        if (context.parent.discountType === "F") {
           return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
         }
         return true;
@@ -274,17 +241,9 @@ const DynamicMarkup = () => {
     },
   );
 
-  const handleFormSubmit = ({
-    validFrom,
-    validTo,
-    dynamicMarkupRBDs,
-    ...restData
-  }) => {
+  const handleFormSubmit = ({ validFrom, validTo, ...restData }) => {
     const payload = {
       ...restData,
-      dynamicMarkupRBDs: dynamicMarkupRBDs?.map((item) => ({
-        rbd: item.value,
-      })),
       validFrom: moment(validFrom).format("YYYY-MM-DDTHH:mm"),
       validTo: moment(validTo).format("YYYY-MM-DDTHH:mm"),
     };

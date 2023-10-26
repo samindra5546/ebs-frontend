@@ -1,4 +1,4 @@
-import { Suspense, useRef, useState } from "react";
+import { Suspense, useMemo, useRef, useState } from "react";
 import { Controller } from "react-hook-form";
 
 //import component
@@ -9,7 +9,6 @@ import ReactDatePicker from "react-datepicker";
 // import hook
 import useGET from "../../hooks/use-get.hook";
 import useClickOutside from "../../hooks/useClickOutside";
-import { allowOnlyNumber } from "../../utils/commonFunc";
 import formatDate from "../../utils/formatDate";
 
 function CommonInputFields({
@@ -36,9 +35,9 @@ function CommonInputFields({
       <CustomInput
         name={name}
         control={control}
+        type={"number"}
         placeholder={placeholder}
         {...rest}
-        onKeyPress={allowOnlyNumber}
         style={{
           textAlign: "right",
         }}
@@ -138,7 +137,14 @@ function CommonInputFields({
   ) : null;
 }
 
-export const CustomInput = ({ name, control, rules, disabled, ...props }) => {
+export const CustomInput = ({
+  name,
+  control,
+  rules,
+  disabled,
+  onChangeCustom,
+  ...props
+}) => {
   return (
     <Controller
       name={name}
@@ -151,6 +157,7 @@ export const CustomInput = ({ name, control, rules, disabled, ...props }) => {
           {...rest}
           disabled={disabled}
           onChange={(e) => {
+            onChangeCustom && onChangeCustom(e);
             rest.onChange(e);
             control.setError(name, null);
           }}
@@ -375,7 +382,6 @@ export const CustomDropdown = ({
     null,
     Boolean(asyncOptionsUrl),
   );
-  console.log("Da----<<<<", data);
   const optionList = options ?? data?.data ?? [];
   const _options = optionList?.map((option) => ({
     label: option[dataLabel] ?? "",
@@ -548,12 +554,12 @@ export const AutoComplete = ({
           value: option[dataValue] ?? "",
         }));
 
-        // onClick account info set to func getSelectedValue
-        // useMemo(() => {
-        //   if (data?.data && data?.data?.length === 1 && value) {
-        //     getSelectedValue && getSelectedValue(data?.data[0]);
-        //   }
-        // }, [value, data?.data?.length]);
+        // onClick edit account info set to func getSelectedValue
+        useMemo(() => {
+          if (!onFocus && data?.data?.length === 1 && value) {
+            getSelectedValue && getSelectedValue(data?.data[0]);
+          }
+        }, [value, data?.data?.length]);
 
         const handleOnChange = (selected) => {
           onChange(selected?.value); // Update the form field value with the selected option
@@ -599,7 +605,6 @@ export const AutoComplete = ({
             );
           }
         };
-        console.log(inputRef?.current?.value, value, optionList, _options);
         return (
           <div style={{ position: "relative", width: "100%" }} ref={elementRef}>
             <Form.Control

@@ -2,18 +2,18 @@ import { useQuery } from "@tanstack/react-query";
 import React, { Fragment } from "react";
 import { AiFillEye } from "react-icons/ai";
 import { Link, useLocation } from "react-router-dom";
+import {
+  dateFormatter,
+  prettyDateTime,
+  timeFormatter,
+} from "../../../../utilities/dateFormatter";
+import { convertToTitleCase } from "../../../../utilities/helperUtils";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import CustomTable from "../../Common/TableComponents/CustomTable";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError } from "../../SharedLayouts/Toaster";
-import { convertToTitleCase } from "../../../../utilities/helperUtils";
-import {
-  dateFormatter,
-  prettyDateTime,
-  timeFormatter,
-} from "../../../../utilities/dateFormatter";
 
 const AutoIssuedTickets = () => {
   const { page, size, searchParam } = useUrlPagination();
@@ -160,7 +160,7 @@ const AutoIssuedTickets = () => {
     <Fragment>
       <PageTitle
         activeMenu={"Auto Issued Tickets"}
-        motherMenu={"Bookings And Tickets"}
+        motherMenu={"Action Center"}
       />
       <div className="col-lg-12">
         <div className="card">

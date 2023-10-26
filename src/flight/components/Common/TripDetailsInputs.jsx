@@ -65,20 +65,12 @@ const TripDetailsInputs = ({
       {/* trip types */}
       <div className="form-group mb-3 row">
         <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          {!loadTripTypeAndCabinOptions && (
-            <input
-              className="form-check-input mb-2"
-              type="checkbox"
-              name="trip-type-switch"
-              id="trip-type-switch"
-              disabled={loadTripTypeAndCabinOptions}
-              checked={
-                isFieldActive("tripTypes-switch") || loadTripTypeAndCabinOptions
-              }
-              onChange={() => toggleActiveField("tripTypes-switch")}
-            />
-          )}
-          <label htmlFor="trip-type-switch" className={`mb-1`}>
+          <label
+            htmlFor="trip-type-switch"
+            className={`mb-1 ${
+              !loadTripTypeAndCabinOptions ? "ms-4 ps-1" : ""
+            }`}
+          >
             Trip Type
             {loadTripTypeAndCabinOptions && (
               <span className="text-danger">&nbsp;*</span>
@@ -90,9 +82,6 @@ const TripDetailsInputs = ({
             control={control}
             listFieldName="tripTypes"
             listOptions={tripTypeOptions}
-            isActive={
-              isFieldActive("tripTypes-switch") || loadTripTypeAndCabinOptions
-            }
           />
         </div>
       </div>
@@ -100,20 +89,12 @@ const TripDetailsInputs = ({
       {/* cabin class */}
       <div className="form-group mb-3 row">
         <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          {!loadTripTypeAndCabinOptions && (
-            <input
-              className="form-check-input mb-2"
-              type="checkbox"
-              name="cabin-class-switch"
-              id="cabin-class-switch"
-              checked={
-                isFieldActive("cabinClasses-switch") ||
-                loadTripTypeAndCabinOptions
-              }
-              onChange={() => toggleActiveField("cabinClasses-switch")}
-            />
-          )}
-          <label htmlFor="cabin-class-switch" className={`mb-1`}>
+          <label
+            htmlFor="cabin-class-switch"
+            className={`mb-1 ${
+              !loadTripTypeAndCabinOptions ? "ms-4 ps-1" : ""
+            }`}
+          >
             Cabin Class
             {loadTripTypeAndCabinOptions && (
               <span className="text-danger">&nbsp;*</span>
@@ -125,10 +106,6 @@ const TripDetailsInputs = ({
             control={control}
             listFieldName="cabinClasses"
             listOptions={cabinClassesOptions}
-            isActive={
-              isFieldActive("cabinClasses-switch") ||
-              loadTripTypeAndCabinOptions
-            }
           />
         </div>
       </div>
@@ -136,34 +113,17 @@ const TripDetailsInputs = ({
       {/* rbd class */}
       <div className="form-group mb-3 row">
         <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          {!loadTripTypeAndCabinOptions && (
-            <input
-              className="form-check-input mb-2"
-              type="checkbox"
-              name="bookingRestrictionRBDs-switch"
-              id="bookingRestrictionRBDs-switch"
-              checked={
-                isFieldActive("bookingRestrictionRBDs-switch") ||
-                loadTripTypeAndCabinOptions
-              }
-              onChange={() =>
-                toggleActiveField("bookingRestrictionRBDs-switch")
-              }
-            />
-          )}
-          <label htmlFor="bookingRestrictionRBDs-switch" className={`mb-1`}>
-            RBDs
+          <label
+            htmlFor="bookingRestrictionRBDs-switch"
+            className={`mb-1 ${
+              !loadTripTypeAndCabinOptions ? "ms-4 ps-1" : ""
+            }`}
+          >
+            RBD
           </label>
         </div>
         <div className="col-lg-8">
-          <MultiRbdController
-            control={control}
-            listFieldName="bookingRestrictionRBDs"
-            isActive={
-              isFieldActive("bookingRestrictionRBDs-switch") ||
-              loadTripTypeAndCabinOptions
-            }
-          />
+          <MultiRbdController control={control} listFieldName="rbds" />
         </div>
       </div>
 

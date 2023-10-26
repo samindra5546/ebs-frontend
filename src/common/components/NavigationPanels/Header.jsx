@@ -136,8 +136,8 @@ const Header = () => {
                 >
                   <select
                     className="form-select"
-                    id="val-skill"
-                    name="val-skill"
+                    id="val-modules"
+                    name="val-modules"
                     value={moduleId}
                     onChange={(e) => {
                       handleModuleChange(e.target.value);
@@ -162,8 +162,8 @@ const Header = () => {
                 >
                   <select
                     className="form-select"
-                    id="val-skill"
-                    name="val-skill"
+                    id="val-services"
+                    name="val-services"
                     value={serviceId}
                     onChange={(e) => handleServiceChange(e.target.value)}
                     // style={{ height: "2rem", lineHeight: "1rem" }}

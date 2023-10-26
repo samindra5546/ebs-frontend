@@ -21,8 +21,9 @@ const InvoiceRegistryActions = ({ bookingId }) => {
 
   const {
     data: { data: emailConfigs = {} } = {},
+    error: emailError = {},
     refetch: refetchEmailReciverInfo,
-  } = useQuery([`/api/AllTicket/GetEmailReceiverInforForETicket/${bookingId}`]);
+  } = useQuery([`/api/AllTicket/GetEmailReceiverInfoForTicket/${bookingId}`]);
 
   const {
     data: { data: ticketData = {} } = {},
@@ -69,6 +70,17 @@ const InvoiceRegistryActions = ({ bookingId }) => {
   );
 
   const handleTicketApprove = async () => {
+    if (emailError?.response?.data?.message) {
+      await Swal.fire({
+        title: "Something went wrong",
+        text:
+          emailError?.response?.data?.message ??
+          "Email template not found, Please set the template.",
+        icon: "error",
+      });
+      return;
+    }
+
     const { isConfirmed } = await Swal.fire({
       title: "Are you sure?",
       text: "Are you sure you want to approve this ticket? Once approved, you can only refund or re-issue it later.",

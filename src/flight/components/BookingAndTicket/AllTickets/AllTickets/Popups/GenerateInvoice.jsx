@@ -49,8 +49,12 @@ const GenerateInvoice = ({ modalShow, setModalShow, refetchAllInvoices }) => {
                     className="form-select"
                     id="val-invoiceType"
                     name="val-invoiceType"
+                    defaultValue={""}
                     {...register("invoiceType")}
                   >
+                    <option value="" hidden>
+                      --- Select One ---
+                    </option>
                     <option value={1}>Re-issue</option>
                     <option value={2}>Refund Invoice</option>
                     <option value={3}>Custom Invoice</option>

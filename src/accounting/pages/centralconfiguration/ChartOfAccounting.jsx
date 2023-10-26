@@ -1,7 +1,9 @@
 import React, { Fragment, Suspense, useMemo, useState } from "react";
+import { RiCheckboxCircleLine, RiCloseCircleFill } from "react-icons/ri";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import { API } from "../../api/endpoints";
 import CommonCardHeader from "../../components/common/CommonCardHeader";
+import CommonTooltip from "../../components/common/CommonTooltip";
 import CustomTreeTable from "../../components/common/CustomTreeTable";
 import useGET from "../../hooks/use-get.hook";
 import { exportToExcel } from "../../utils/exportToExcel";
@@ -64,6 +66,30 @@ function ChartOfAccounting() {
         accessorKey: "currencyCode",
         header: "Currency Code",
         cell: (info) => info.getValue() ?? "N/A",
+      },
+      {
+        accessorKey: "accStatus",
+        header: "Status",
+        cell: (info) => {
+          let value = info.getValue();
+          if (value === false) {
+            return (
+              <CommonTooltip text={"Inactive"}>
+                <span className="text-white p-2 rounded">
+                  <RiCloseCircleFill className="text-danger fs-2  " />
+                </span>
+              </CommonTooltip>
+            );
+          } else {
+            return (
+              <CommonTooltip text={"Active"}>
+                <span className="text-white p-2 rounded ">
+                  <RiCheckboxCircleLine className="text-success fs-2  " />
+                </span>
+              </CommonTooltip>
+            );
+          }
+        },
       },
     ],
     [],

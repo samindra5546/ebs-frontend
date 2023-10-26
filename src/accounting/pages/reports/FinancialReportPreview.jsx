@@ -3,7 +3,7 @@ import { Table } from "react-bootstrap";
 import { BsFiletypePdf } from "react-icons/bs";
 import { SiMicrosoftexcel } from "react-icons/si";
 import { useLocation } from "react-router-dom";
-import { dateFormatter } from "../../../utilities/dateFormatter";
+import { formatDatewithMonth } from "../../../utilities/dateFormatter";
 import { exportPdfAndSaveAsync } from "../../../utilities/exportPdfUtils";
 import { API } from "../../api/endpoints";
 import CommonTooltip from "../../components/common/CommonTooltip";
@@ -40,6 +40,13 @@ const FinancialReportPreview = () => {
     Boolean(Object.values(queryParams).length),
   );
 
+  const transactionDate = formatDatewithMonth(
+    data?.data?.chartofAccountTree[0]?.transactionDate,
+  );
+  const lastYearDate = formatDatewithMonth(
+    data?.data?.chartofAccountTree[0]?.lastYearDate,
+  );
+
   const renderRows = (items, level = 0) => {
     return (
       items?.length > 0 &&
@@ -71,17 +78,21 @@ const FinancialReportPreview = () => {
                 }`}
               >
                 {item?.parentAccountBalance > 0
-                  ? formatter.format(item.parentAccountBalance)
-                  : 0}
+                  ? formatter.format(item?.parentAccountBalance)
+                  : `(${formatter.format(
+                      Math.abs(item?.parentAccountBalance),
+                    )})`}
               </td>
               <td
                 className={`p-2 text-end ${
                   item?.trailBalanceTrees?.length ? "fw-bold" : ""
                 }`}
               >
-                {item.parentAccountBalance < 0
-                  ? formatter.format(Math.abs(item.parentAccountBalance))
-                  : 0}
+                {item?.preParentAccountBalance > 0
+                  ? formatter.format(item?.preParentAccountBalance)
+                  : `(${formatter.format(
+                      Math.abs(item?.preParentAccountBalance),
+                    )})`}
               </td>
             </tr>
             {item.trailBalanceTrees &&
@@ -127,14 +138,14 @@ const FinancialReportPreview = () => {
       return {
         "Account No": obj?.accountNo,
         "Account Name": obj?.accountName,
-        "Dr. Amount":
+        "This Year":
           obj?.parentAccountBalance > 0
             ? formatter.format(obj?.parentAccountBalance)
-            : 0,
-        "Cr. Amount":
-          obj?.parentAccountBalance < 0
-            ? formatter.format(Math.abs(obj?.parentAccountBalance))
-            : 0,
+            : `(${formatter.format(Math.abs(obj?.parentAccountBalance))})`,
+        "Last Year":
+          obj?.preParentAccountBalance > 0
+            ? formatter.format(obj?.preParentAccountBalance)
+            : `(${formatter.format(Math.abs(obj?.preParentAccountBalance))})`,
       };
     };
     exportToExcel(
@@ -173,22 +184,23 @@ const FinancialReportPreview = () => {
           <thead className="thead-primary">
             <tr className="fs-4 fw-bold text-center">
               <td colSpan={3} className="text-center">
-                {queryParams?.reportType === "BS"
-                  ? "Balance Sheet"
-                  : "Income Statement"}
+                {(queryParams?.reportType === "BS"
+                  ? "Statement of Financial Position As on "
+                  : "Statement of Profit or Loss and Other Comprehensive Income for the period ended ") +
+                  transactionDate}
               </td>
             </tr>
-            <tr className="fs-4 fw-bold text-center">
+            {/* <tr className="fs-4 fw-bold text-center">
               <td colSpan={3} className="text-center">
                 {dateFormatter(queryParams?.fromDate)}
                 &emsp; To &emsp;
                 {dateFormatter(queryParams?.toDate)}
               </td>
-            </tr>
+            </tr> */}
             <tr>
               <th className="p-2">Account Information</th>
-              <th className="p-2 text-end">Dr. Amount</th>
-              <th className="p-2 text-end">Cr. Amount</th>
+              <th className="p-2 text-end">Amount ({transactionDate})</th>
+              <th className="p-2 text-end">Amount ({lastYearDate})</th>
             </tr>
           </thead>
           <tbody>
@@ -207,11 +219,18 @@ const FinancialReportPreview = () => {
                   ? "Net Profit :"
                   : "Net Loss :"}
               </td>
-              <td colSpan={2} className="p-2 text-end fw-bold">
-                {data?.data?.difference > 0
-                  ? formatter.format(data?.data?.difference ?? 0)
+              <td colSpan={1} className="p-2 text-end fw-bold">
+                {data?.data?.presentDifference > 0
+                  ? formatter.format(data?.data?.presentDifference ?? 0)
                   : `(${formatter.format(
-                      Math.abs(data?.data?.difference) ?? 0,
+                      Math.abs(data?.data?.presentDifference ?? 0),
+                    )})`}
+              </td>
+              <td colSpan={2} className="p-2 text-end fw-bold">
+                {data?.data?.pastDifference > 0
+                  ? formatter.format(data?.data?.pastDifference ?? 0)
+                  : `(${formatter.format(
+                      Math.abs(data?.data?.pastDifference) ?? 0,
                     )})`}
               </td>
             </tr>

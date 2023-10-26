@@ -26,6 +26,7 @@ import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toast
 import useGET from "../../../hooks/use-get.hook";
 import usePut from "../../../hooks/use-put.hook";
 import accountingAxiosInstance from "../../../utils/accountingAxiosInstance";
+import { allowOnlyIntegerNumber } from "../../../utils/commonFunc";
 import formatDate from "../../../utils/formatDate";
 import SubParentGlValidationSchema from "../validation/sub-parent-gl-validation-schema";
 
@@ -187,7 +188,13 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                           </InputGroup.Text>
                           <Form.Control
                             value={value}
+                            type="number"
+                            onKeyPress={allowOnlyIntegerNumber}
                             onChange={(e) => {
+                              if (e.target.value.length > 3) {
+                                e.preventDefault();
+                                return;
+                              }
                               onChange(e);
                               control.setError(field?.name, null);
                             }}
@@ -217,6 +224,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                               API.ChartOfParentAccountGetByGLCodeAndTypeId +
                               `?glCode=`,
                             getSelectedValue: getSelectedValueParentGlName,
+                            onKeyPress: allowOnlyIntegerNumber,
                           }
                         : field?.name === "accSetupDate" && {
                             minDate: transectiondate?.data?.backdateTransAllowed

@@ -15,7 +15,7 @@ const ManuallyIssuedTickets = () => {
     data: { data: allExpiredBookingData = {} } = {},
   } = useQuery(
     [
-      `/api/ManuallyIssuedTicket/GetAll?BookingId=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/ManuallyIssuedTicket/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -27,7 +27,7 @@ const ManuallyIssuedTickets = () => {
     <Fragment>
       <PageTitle
         activeMenu="Manually Issued Tickets"
-        motherMenu="Action Center"
+        motherMenu="Booking & Tickets"
       />
       <div className="row">
         <div className="col-lg-12">
