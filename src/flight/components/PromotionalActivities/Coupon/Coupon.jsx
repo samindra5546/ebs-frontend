@@ -166,7 +166,6 @@ const Coupon = () => {
 
   // form submit handler
   const onSubmit = (data) => {
-    console.log(data);
     if (!couponId) {
       couponCreateMutate(data);
     } else {
