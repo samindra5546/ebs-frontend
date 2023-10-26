@@ -2,7 +2,7 @@ import React from 'react'
 
 const CustomerDetailsCard = () => {
     return (
-        <div className="mt-3 ticket-card-container break-avoid">
+        <div className="mx-4 my-3 ticket-card-container break-avoid">
             <table className=" custom-ticket-table table table-sm table-borderless">
                 <thead>
                     <tr>
@@ -10,20 +10,26 @@ const CustomerDetailsCard = () => {
                             <b>Name</b>
                         </th>
                         <th className="text-center">
-                            <b>Type</b>
+                            <b>User Id</b>
                         </th>
                         <th className="text-center">
                             <b>Contact Number</b>
                         </th>
                         <th className="text-center">
-                            <b>E-ticket Number</b>
-                        </th>
-                        <th className="text-center">
-                            <b>Ticket Issue Date</b>
+                            <b>Email</b>
                         </th>
                     </tr>
                 </thead>
                 <tbody>
+                    <tr >
+                        <td className="border-right-dashed bottom-semicircle-border">
+                            Rafa
+                        </td>
+                        <td className="text-center">rafa1234</td>
+                        <td className="text-center">01631906091</td>
+                        <td className="text-center">abc@gmail.com</td>
+
+                    </tr>
                     {/* {ticketData?.eTicketPassengerInfoReport?.map((passenger, idx) => {
                       return (
                           <tr key={idx}>

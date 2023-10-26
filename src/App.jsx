@@ -10,9 +10,9 @@ import ReissueRequests from './admin/Components/ActionCenter/ReissueRequests/Rei
 import AllTicketsTable from './admin/Components/BookingAndTicket/AllTickets/AllTickets/AllTicketsTable';
 import InvoiceRegistry from './admin/Components/BookingAndTicket/AllTickets/AllTickets/InvoiceRegistry';
 import SplitTicket from './admin/Components/BookingAndTicket/AllTickets/SplitTicket/SplitTicket';
+import BookingDetailsInvoice from './admin/Components/BookingAndTicket/BookingDetails/BookingDetailsInvoice';
 import CancelledBookings from './admin/Components/BookingAndTicket/CancelledBookings/CancelledBookings';
 import ChargeManagement from './admin/Components/ChargeManagement/ChargeManagement';
-import BookingDetailsCopy from './admin/Components/Common/ReportTemplates/BookingDetails/BookingDetailsInvoice';
 import EmailTemplate from './admin/Components/Configuration/EmailTemplate/EmailTemplate';
 import SMSTemplate from './admin/Components/Configuration/SMSTemplate/SMSTemplate';
 import ExpiredBookings from './admin/Components/PotentialLeads/ExpiredBookings/ExpiredBookings';
@@ -154,7 +154,7 @@ const MainApp = () => {
         },
         {
           path: 'test',
-          element: <BookingDetailsCopy />,
+          element: <BookingDetailsInvoice />,
 
         },
 

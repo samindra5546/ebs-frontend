@@ -1,11 +1,14 @@
 .booking-invoice-container {
 	color: '#4c4c4c';
-	padding: 1rem 2rem;
 	box-sizing: border-box;
 	.header-tag {
 		font-family: 'poppins', sans-serif;
 		font-weight: 700;
 		margin-top: 1rem;
+	}
+	.customer-details {
+		margin-top: 2rem;
+		margin-bottom: 4rem;
 	}
 
 	.contact-information {
@@ -29,8 +32,10 @@
 			margin-top: 0.5px;
 		}
 	}
+
 	.booking-info {
-		font-size: 1rem;
+		font-size: 0.9rem;
+		margin: 2rem 0rem;
 		.info-container {
 			display: grid;
 			line-height: 0;
@@ -78,23 +83,28 @@
 			height: 35px;
 			display: flex;
 			align-items: center;
-			font-size: 14px;
+			font-size: 12px;
 			font-weight: 600;
 			letter-spacing: 1.5px;
 			padding: 0px 20px;
-			height: 30px;
-			bottom: -13px;
+			height: 28px;
+			bottom: -12px;
 		}
 	}
 	.ticket-card-container {
-		border: 3px solid $gray-400;
+		border: 2px solid $gray-400;
 		border-radius: 5px;
 		padding: 10px;
 
 		.custom-ticket-table {
 			margin: 0;
 			padding: 0;
-
+			.descriptionData {
+				max-width: 80%;
+				overflow: hidden;
+				white-space: wrap;
+				text-overflow: ellipsis;
+			}
 			.border-right-dashed {
 				background-image: linear-gradient(
 					$gray-400 50%,
@@ -103,6 +113,33 @@
 				background-position: right;
 				background-size: 1.5px 10px;
 				background-repeat: repeat-y;
+			}
+
+			.inner-table {
+				width: 40%;
+				margin-left: auto;
+				border-collapse: collapse;
+				text-align: left;
+
+				tbody {
+					tr {
+						line-height: 1.2;
+						&:nth-child(even) {
+							background-color: #efefef;
+						}
+
+						td {
+							&:first-child {
+								border-top-left-radius: 10px;
+							}
+							&.text-end {
+								text-align: right;
+								border-top-right-radius: 10px;
+							}
+						}
+						margin-bottom: 10px;
+					}
+				}
 			}
 
 			thead {
@@ -145,9 +182,9 @@
 
 					th {
 						background-color: #efefef;
-						color: $accent;
+						color: black;
 						font-size: 14px;
-						padding: 5px 8px;
+						padding: 5px 10px;
 
 						&:first-child {
 							border-top-left-radius: 5px;
@@ -157,12 +194,6 @@
 						}
 					}
 				}
-
-				.table-auxilary-header {
-					td {
-						padding: 5px;
-					}
-				}
 			}
 
 			tbody {
@@ -170,7 +201,6 @@
 					&:last-child {
 						.bottom-semicircle-border {
 							position: relative;
-
 							&::after {
 								content: '';
 								position: absolute;
@@ -185,16 +215,6 @@
 								transform: rotate(45deg);
 							}
 						}
-					}
-				}
-			}
-
-			tr {
-				th,
-				td {
-					padding: 2px 8px 0px !important;
-					@media print {
-						padding: 0px;
 					}
 				}
 			}

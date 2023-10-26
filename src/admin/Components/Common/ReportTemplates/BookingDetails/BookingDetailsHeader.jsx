@@ -4,12 +4,12 @@ import ContactInformation from './ContactInformation';
 
 const BookingDetailsHeader = () => {
     return (
-        <div className='row align-items-center justify-content-between '>
+        <div className='row align-items-center justify-content-between px-4'>
             <div className='col'>
-                <img src={FirstTripLogo} alt="brand-logo" width={130} height={55} />
+                <img src={FirstTripLogo} alt="brand-logo" width={150} height={60} />
             </div>
             <div className='col'>
-                <h2 className='header-tag'>Booking Details</h2>
+                <h3 className='header-tag'>Booking Details</h3>
             </div>
             <div className='col row gap-1'>
                 <ContactInformation />

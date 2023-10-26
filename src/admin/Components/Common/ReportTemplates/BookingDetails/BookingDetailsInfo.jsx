@@ -2,7 +2,7 @@ import React from 'react'
 
 const BookingDetailsInfo = () => {
     return (
-        <div className='row booking-info justify-content-between my-4'>
+        <div className='row booking-info justify-content-between px-3'>
             <div className='col-7'>
                 <div className='info-container'>
                     <div className='row gap-2 booking-info-row'>

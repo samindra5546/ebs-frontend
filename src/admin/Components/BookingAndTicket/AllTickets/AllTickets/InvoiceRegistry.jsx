@@ -5,7 +5,6 @@ import { convertHyphenatedToTitleCase } from "../../../../../utils/helperUtils";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import InvoiceRegistryTable from "./InvoiceRegistryTable";
 import InvoiceTicketHistory from "./InvoiceTicketHistory";
-import DownloadBookingDetails from "./Popups/DownloadBookingDetails";
 import DownloadETicket from "./Popups/DownloadETicket";
 import EditETicket from "./Popups/EditETicket";
 import GenerateInvoice from "./Popups/GenerateInvoice";
@@ -64,12 +63,6 @@ const InvoiceRegistry = () => {
             >
               SPLIT TICKET
             </button>
-            <button
-              className="btn"
-              onClick={() => setBookingDetailsPreview(true)}
-            >
-              Booking Details
-            </button>
           </div>
         </div>
         <div className="card">
@@ -112,16 +105,6 @@ const InvoiceRegistry = () => {
           <DownloadETicket
             open={!!eTicketDownloadPreview}
             handleClose={() => setETicketDownloadPreview(false)}
-            bookingId={bookingId}
-          />
-        )
-      }
-
-      {
-        !!bookingDetailsPreview && (
-          <DownloadBookingDetails
-            open={!!bookingDetailsPreview}
-            handleClose={() => setBookingDetailsPreview(false)}
             bookingId={bookingId}
           />
         )
