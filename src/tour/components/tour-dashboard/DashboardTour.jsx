@@ -14,8 +14,16 @@ export const DashboardTour = () => {
 	// console.log('dataDashboard', dataDashboard)
 
 	const CardTitle = {
-		generalInquiry: { name: 'General Inquiry', tourLink: '#', hajjLink: '#' },
-		tourInquiry: { name: 'Tour Package Inquiry', tourLink: '#', hajjLink: '#' },
+		generalInquiry: {
+			name: 'General Inquiry',
+			tourLink: '/general-inquiry',
+			hajjLink: '/general-inquiry'
+		},
+		tourInquiry: {
+			name: 'Tour Package Inquiry',
+			tourLink: '/tour-package-inquiry?isHajjUmrahPackage=false',
+			hajjLink: '/tour-package-inquiry?isHajjUmrahPackage=true'
+		},
 		bookedPackage: {
 			name: 'Booked Package',
 			tourLink: '/booked-package?isHajjUmrahPackage=false',
