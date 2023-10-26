@@ -172,33 +172,47 @@ const FiscalYearSetup = () => {
 
   const searchFields = [
     {
-      label: 'Fiscal Year Name',
-      name: 'Name',
-      type: 'dropdown',
+      label: "Fiscal Year Name",
+      name: "Name",
+      type: "dropdown",
       asyncOptionsUrl: API.fiscaldropdownyear,
-      dataLabel: 'name',
-      dataValue: 'name',
-      placeholder: 'Enter Financial Year Name',
+      dataLabel: "name",
+      dataValue: "name",
+      placeholder: "Enter Financial Year Name",
     },
     {
-      label: 'Start Date',
-      name: 'FromDate',
-      type: 'date',
-      placeholder: 'Enter Start Date',
+      label: "Start Date",
+      name: "FromDate",
+      type: "date",
+      placeholder: "Enter Start Date",
     },
     {
-      label: 'End Date',
-      name: 'ToDate',
-      type: 'date',
-      placeholder: 'Enter End Date',
+      label: "End Date",
+      name: "ToDate",
+      type: "date",
+      placeholder: "Enter End Date",
     },
 
     {
-      label: 'Status',
-      name: 'IsEffective',
-      type: 'status',
+      label: "Status",
+      name: "IsEffective",
+      type: "dropdown",
+      placeholder: "All",
+      required: true,
+      options: [
+        {
+          label: "Active",
+          value: true,
+        },
+        {
+          label: "Inactive",
+          value: false,
+        },
+      ],
+      dataLabel: "label",
+      dataValue: "value",
     },
-  ]
+  ];
 
   return (
     <Fragment>

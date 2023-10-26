@@ -180,15 +180,44 @@ const CurrencySetup = () => {
       type: "text",
       placeholder: "Enter Currency name",
     },
+   
     {
       label: "Base CUR",
       name: "BaseCUR",
-      type: "status",
+      type: "dropdown",
+      placeholder: "All",
+      required: true,
+      options: [
+        {
+          label: "Active",
+          value: true,
+        },
+        {
+          label: "Inactive",
+          value: false,
+        },
+      ],
+      dataLabel: "label",
+      dataValue: "value",
     },
     {
       label: "Status",
       name: "Status",
-      type: "status",
+      type: "dropdown",
+      placeholder: "All",
+      required: true,
+      options: [
+        {
+          label: "Active",
+          value: true,
+        },
+        {
+          label: "Inactive",
+          value: false,
+        },
+      ],
+      dataLabel: "label",
+      dataValue: "value",
     },
   ];
 
