@@ -10,6 +10,7 @@ import {
 import useUrlPagination from '../../../hooks/useUrlPagination'
 
 function ImageTable({
+	errors,
 	control,
 	watch,
 	setValue,
@@ -55,6 +56,7 @@ function ImageTable({
 							disableDelete={false}
 							parentIndex={parentIndex}
 							key={item?.id}
+							errors={errors}
 							index={index}
 							register={register}
 							control={control}
