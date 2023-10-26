@@ -22,7 +22,6 @@ const BookedPackageTable = ({
 		if (bookedPackageId) {
 			deleteConfirmation().then((result) => {
 				if (result.isConfirmed) {
-					console.log(bookedPackageId)
 				}
 			})
 		}
