@@ -10,6 +10,7 @@ const CurrencyValidationSchema = yup
 
     currencySymbol: yup
       .string()
+      .required("Symbol is required")
       .max(200, "Symbol can not be more than 200 characters"),
     // currencyUnitName: yup.string(),
     currencyUnitName: yup

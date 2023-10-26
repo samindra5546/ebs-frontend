@@ -8,7 +8,13 @@ import CommonTable from '../../components/common/CommonTable'
 import useExcelDownload from '../../hooks/use-download-excel'
 import useGET from '../../hooks/use-get.hook'
 import formatDate from '../../utils/formatDate'
-import { formatDatewithTime } from '../../../utilities/dateFormatter'
+import { formatDatewithMonth, formatDatewithTime } from '../../../utilities/dateFormatter'
+import CurrencyList from "../../utils/CurrencyList.json";
+
+const currencyData = Object.entries(CurrencyList).map(([code, name]) => ({
+  name: name,
+  code: code,
+}));
 
 const searchFields = [
   {
@@ -16,7 +22,7 @@ const searchFields = [
     name: 'CurrencyInformationId',
     type: 'dropdown',
     asyncOptionsUrl: API.currencydropdownyear,
-    dataLabel: 'name',
+    dataLabel: 'code',
     dataValue: 'id',
     placeholder: 'Enter Currency code',
   },
@@ -51,24 +57,26 @@ const CurrencyRate = () => {
 
   //heding table
   const headings = [
-    { label: 'Currency Code', className: 'w-25', key: 'currencyCode' },
-    
+    { label: "Currency Code", className: "w-25", key: "currencyCode" },
+    { label: "Currency Name", className: "w-25", key: "CurrencyName" },
     {
-      label: 'Order', className: 'w-10', key:'serialNo'
+      label: "Order",
+      className: "w-10",
+      key: "serialNo",
     },
     {
-      label: 'Date',
-      className: 'w-25',
-      key: 'rateForDate',
+      label: "Date",
+      className: "w-25",
+      key: "rateForDate",
       render: (value) => {
         if (value) {
           return formatDatewithTime(value);
         }
       },
     },
-    { label: 'Buy Rate', className: 'w-25', key: 'rateAtBuy' },
-    { label: 'Sale Rate', className: 'w-25', key: 'rateAtSale' },
-  ]
+    { label: "Buy Rate", className: "w-25", key: "rateAtBuy" },
+    { label: "Sale Rate", className: "w-25", key: "rateAtSale" },
+  ];
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload()
   const currencyexport = API.CurrencyRateExport
 
@@ -95,8 +103,11 @@ const CurrencyRate = () => {
   // Get fetch all Currency RATE
   const { data, isLoading, isError, error, refetch } = useGET(
     API.getallCurrencyRate + `PageNumber=${page}&PageSize=${size}`,
-    { ...searchValues, RateForDate: formatDate(searchValues?.RateForDate) }
-  )
+    {
+      ...searchValues,
+      RateForDate: formatDatewithMonth(searchValues?.RateForDate),
+    },
+  );
 
   return (
     <Fragment>

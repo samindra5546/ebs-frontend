@@ -18,6 +18,7 @@ import CreateVoucherReviewPost from '../../components/voucher/voucherReview/Crea
 import useExcelDownload from '../../hooks/use-download-excel'
 import useGET from '../../hooks/use-get.hook'
 import formatDate from '../../utils/formatDate'
+import { formatDatewithTime } from '../../../utilities/dateFormatter'
 
 const searchFields = [
   {
@@ -109,44 +110,44 @@ function VoucherReview() {
 
   //table heading
   const headings = [
-    { label: 'TXN No', className: 'w-25', key: 'transNo' },
+    { label: "TXN No", className: "w-25", key: "transNo" },
     {
-      label: 'TXN Date',
-      className: 'w-25',
-      key: 'transDate',
-      render: (value) => formatDate(value),
+      label: "TXN Date",
+      className: "w-25",
+      key: "transDate",
+      render: (value) => formatDatewithTime(value),
     },
     {
-      label: 'Value Date',
-      className: 'w-25',
-      key: 'clearingDate',
-      render: (value) => formatDate(value),
+      label: "Value Date",
+      className: "w-25",
+      key: "clearingDate",
+      render: (value) => formatDatewithTime(value),
     },
-    { label: 'General Particular', className: 'w-25', key: 'genParticular' },
+    { label: "General Particular", className: "w-25", key: "genParticular" },
     {
       label: (
         <Form.Check
-          label={'All'}
+          label={"All"}
           onChange={(e) => {
             if (e.target.checked) {
               setPostDate(
                 data?.data?.data?.map((item) => ({
                   transNo: item?.transNo.trim(),
-                }))
-              )
+                })),
+              );
             } else {
-              setPostDate([])
+              setPostDate([]);
             }
           }}
         />
       ),
-      className: 'w-25',
-      key: 'id',
+      className: "w-25",
+      key: "id",
       render: (value, item) => {
         return (
           <Form.Check
             checked={postData.some(
-              (post) => post?.transNo === item?.transNo.trim()
+              (post) => post?.transNo === item?.transNo.trim(),
             )}
             onChange={(e) => {
               if (e.target.checked) {
@@ -157,23 +158,23 @@ function VoucherReview() {
                   setPostDate((postData) => [
                     ...postData,
                     { transNo: item?.transNo.trim() },
-                  ])
+                  ]);
                 }
               } else {
                 // pop from new array
                 setPostDate((postData) => {
-                  const newPostData = [...postData]
+                  const newPostData = [...postData];
                   return newPostData?.filter(
-                    (post) => post?.transNo !== item?.transNo.trim()
-                  )
-                })
+                    (post) => post?.transNo !== item?.transNo.trim(),
+                  );
+                });
               }
             }}
           />
-        )
+        );
       },
     },
-  ]
+  ];
 
   const reviewHeadings = [
     { label: 'TXN No', className: 'w-25', key: 'transNo' },
