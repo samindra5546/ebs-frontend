@@ -13,7 +13,6 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
   const ticketInfoQuery_schema = yup
     .object({
       SupplierPnr: yup.string().trim().required(),
-      AirlineCode: yup.string().trim().notRequired(),
       SupplierId: yup
         .number()
         .typeError()
@@ -91,34 +90,6 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
                     </option>
                   ))}
                 </select>
-              </div>
-            </div>
-          )}
-        />
-      </div>
-      <div className="col-md-3">
-        <Controller
-          control={control}
-          name="AirlineCode"
-          defaultValue=""
-          render={({ field, fieldState: { error } }) => (
-            <div className="form-group row">
-              <label
-                className={`col-lg-3 col-form-label ${
-                  error ? "text-danger" : ""
-                }`}
-                htmlFor="val-Airline"
-              >
-                Airline
-              </label>
-              <div className="col-lg-9">
-                <input
-                  type="text"
-                  className={`form-control  ${error ? "border-danger" : ""}`}
-                  id="val-Airline"
-                  name="val-Airline"
-                  {...field}
-                />
               </div>
             </div>
           )}
