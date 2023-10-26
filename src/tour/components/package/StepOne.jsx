@@ -32,7 +32,6 @@ const StepOne = ({
 		resolver: yupResolver(packageStepOneSchema),
 		defaultValues: formData
 	})
-	console.log('🚀 ~ file: StepOne.jsx:28 ~ getValues:', getValues())
 	const countryId = watch('countryId')
 
 	const { data: dataTourDirectionList } = useTourQuery(

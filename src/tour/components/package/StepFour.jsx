@@ -179,10 +179,6 @@ const StepFour = ({
 				itineraryContents: _content
 			}
 		})
-		console.log(
-			'🚀 ~ file: StepFour.jsx:182 ~ itineraryContent ~ itineraryContent:',
-			itineraryContent
-		)
 		if (
 			stepThree?.itineraries?.length &&
 			stepThree?.itineraries[0]?.itineraryContents?.[0]?.file

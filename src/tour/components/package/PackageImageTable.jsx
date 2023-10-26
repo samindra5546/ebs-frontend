@@ -17,7 +17,6 @@ function PackageImageTable({
 	})
 
 	const handleRemove = (index) => {
-		console.log({ index })
 		remove(index)
 	}
 

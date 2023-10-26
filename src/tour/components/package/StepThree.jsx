@@ -68,7 +68,6 @@ const StepThree = ({
 		resolver: yupResolver(org_schema),
 		defaultValues: formData
 	})
-	console.log('🚀 ~ file: StepThree.jsx:66 ~ getValues:', getValues())
 
 	const { fields, append, remove } = useFieldArray({
 		control,

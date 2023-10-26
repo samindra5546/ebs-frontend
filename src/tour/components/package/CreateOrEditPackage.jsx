@@ -43,10 +43,6 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 	const inputFormRef = useRef(null)
 	const [step, setStep] = useState(1)
 	const [formData, setFormData] = useState(DEFAULT_FORM_DATA)
-	console.log(
-		'🚀 ~ file: CreateOrEditPackage.jsx:46 ~ CreateOrEditPackage ~ formData:',
-		formData
-	)
 	const [loadingContent, setLoadingContent] = useState({
 		stepOne: {
 			brochure: false,
@@ -339,7 +335,6 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 	}
 
 	const handleFormSubmission = (data) => {
-		console.log('handleFormSubmission: ', { data })
 		// TODO: redirect user to update package
 		setFormData(DEFAULT_FORM_DATA)
 		setStep(1)
