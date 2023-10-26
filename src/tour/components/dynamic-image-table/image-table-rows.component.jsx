@@ -10,6 +10,7 @@ function ImageTableRows({
 	remove,
 	getValues,
 	watch,
+	errors,
 	setValue,
 	register,
 	parentIndex,
@@ -82,14 +83,22 @@ function ImageTableRows({
 												</option>
 											))}
 										</select>
-										{imageWatch != (undefined || null) &&
+										{/* {errors && (
+											<p className="text-danger m-0">
+												{
+													errors?.pointsOfInterests[0]
+														?.pointsOfInterestContents[0]?.position?.message
+												}
+											</p>
+										)} */}
+										{/* {imageWatch != (undefined || null) &&
 										positionWatch == (undefined || '') ? 
 											(
 											<span className="text-danger">
 												Please Select Image Position
 											</span>
 										)
-										: "" }
+										: "" } */}
 									</>
 								)}
 							/>
