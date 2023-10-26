@@ -20,7 +20,9 @@ import CustomTreeTable from "../../components/common/CustomTreeTable";
 import TreeTableActions from "../../components/common/TreeTableActions";
 
 //import hooks
+import { RiCheckboxCircleLine, RiCloseCircleFill } from "react-icons/ri";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import CommonTooltip from "../../components/common/CommonTooltip";
 import useDelete from "../../hooks/use-delete";
 import useGET from "../../hooks/use-get.hook";
 import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
@@ -77,9 +79,28 @@ function ParentGL() {
       { header: "Currency", accessorKey: "currencyCode" },
       { header: "Parent GL Code", accessorKey: "accParent" },
       {
-        header: "Status",
         accessorKey: "accStatus",
-        cell: ({ cell }) => (cell.getValue() ? "Active" : "Inactive"),
+        header: "Status",
+        cell: (info) => {
+          let value = info.getValue();
+          if (value === false) {
+            return (
+              <CommonTooltip text={"Inactive"}>
+                <span className="text-white p-2 rounded">
+                  <RiCloseCircleFill className="text-danger fs-2  " />
+                </span>
+              </CommonTooltip>
+            );
+          } else {
+            return (
+              <CommonTooltip text={"Active"}>
+                <span className="text-white p-2 rounded ">
+                  <RiCheckboxCircleLine className="text-success fs-2  " />
+                </span>
+              </CommonTooltip>
+            );
+          }
+        },
       },
       {
         header: "Action",

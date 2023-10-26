@@ -19,9 +19,11 @@ import TreeTableActions from "../../components/common/TreeTableActions";
 import { API } from "../../api/endpoints";
 
 // hooks
+import { RiCheckboxCircleLine, RiCloseCircleFill } from "react-icons/ri";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
 import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
+import CommonTooltip from "../../components/common/CommonTooltip";
 import useDelete from "../../hooks/use-delete";
 import useGET from "../../hooks/use-get.hook";
 import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
@@ -37,7 +39,7 @@ function SubsidiaryGL() {
   const [editData, setEditData] = useState();
   const [showModal, setShowModal] = useState(false);
 
-  console.log("EDIT DATA : ===> ", editData); 
+  console.log("EDIT DATA : ===> ", editData);
   // Get All Parent GL data
   const {
     data,
@@ -54,6 +56,30 @@ function SubsidiaryGL() {
       { header: "GL Type", accessorKey: "accTypeName" },
       { header: "Currency", accessorKey: "currencyCode" },
       { header: "Parent GL Code", accessorKey: "accParent" },
+      {
+        accessorKey: "accStatus",
+        header: "Status",
+        cell: (info) => {
+          let value = info.getValue();
+          if (value === false) {
+            return (
+              <CommonTooltip text={"Inactive"}>
+                <span className="text-white p-2 rounded">
+                  <RiCloseCircleFill className="text-danger fs-2  " />
+                </span>
+              </CommonTooltip>
+            );
+          } else {
+            return (
+              <CommonTooltip text={"Active"}>
+                <span className="text-white p-2 rounded ">
+                  <RiCheckboxCircleLine className="text-success fs-2  " />
+                </span>
+              </CommonTooltip>
+            );
+          }
+        },
+      },
       {
         header: "Action",
         cell: ({ row }) => (
