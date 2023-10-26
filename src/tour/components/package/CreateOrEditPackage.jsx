@@ -43,6 +43,10 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 	const inputFormRef = useRef(null)
 	const [step, setStep] = useState(1)
 	const [formData, setFormData] = useState(DEFAULT_FORM_DATA)
+	console.log(
+		'🚀 ~ file: CreateOrEditPackage.jsx:46 ~ CreateOrEditPackage ~ formData:',
+		formData
+	)
 	const [loadingContent, setLoadingContent] = useState({
 		stepOne: {
 			brochure: false,
@@ -53,13 +57,13 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 
 	const { data: dataPackageCategoryList } = useTourQuery(
 		['package_category_list'],
-		`/packageCategories`,
+		`/tourPackages/categoryDropdown`,
 		{
 			select: (res) =>
 				res?.map((entry) => ({
 					id: entry?.id,
 					value: entry?.id,
-					label: entry?.categoryName
+					label: entry?.displayName
 				}))
 		}
 	)
@@ -217,6 +221,9 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 				console.error('content update error: ', error)
 			}
 		}
+		if (!images.length) {
+			images.push({ isActive: true })
+		}
 		setFormData((prevState) => ({
 			...prevState,
 			stepOne: {
@@ -304,6 +311,12 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 			itineraryItems.push(singleItem)
 		}
 
+		if (!itineraryItems.length) {
+			itineraryItems.push({
+				itineraryContents: [{}]
+			})
+		}
+
 		setFormData((prevState) => ({
 			...prevState,
 			stepThree: {
@@ -379,6 +392,7 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 			setFormData={setFormData}
 			getFormStateValue={getFormStateValue}
 			changeMode={pointToList}
+			loadingContent={loadingContent}
 		/>,
 		<StepFour
 			key={3}

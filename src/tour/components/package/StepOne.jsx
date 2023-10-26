@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import Select from 'react-select'
 import PackageImageTable from './PackageImageTable'
@@ -25,12 +25,14 @@ const StepOne = ({
 		watch,
 		control,
 		getValues,
+		reset,
 		formState: { errors }
 	} = useForm({
 		mode: 'all',
 		resolver: yupResolver(packageStepOneSchema),
 		defaultValues: formData
 	})
+	console.log('🚀 ~ file: StepOne.jsx:28 ~ getValues:', getValues())
 	const countryId = watch('countryId')
 
 	const { data: dataTourDirectionList } = useTourQuery(
@@ -73,7 +75,7 @@ const StepOne = ({
 
 	const { data: dataLocationList } = useTourQuery(
 		'location_list',
-		`/locations?pageNumber=1&pageSize=500`
+		`/locations/locationDropdown`
 	)
 
 	const onSubmit = (data) => {
@@ -136,10 +138,10 @@ const StepOne = ({
 											defaultValue={formData.locationId}
 											className="form-select">
 											<option value="">--Select--</option>
-											{dataLocationList?.content?.map((location, index) => {
+											{dataLocationList?.map((location, index) => {
 												return (
 													<option key={index} value={location.id}>
-														{location.locationName}
+														{location.displayName}
 													</option>
 												)
 											})}
@@ -241,16 +243,12 @@ const StepOne = ({
 										<Controller
 											control={control}
 											name={'packageCategory'}
-											render={({
-												field: { onChange, value },
-												formState: { errors }
-											}) => (
+											render={({ field, formState: { errors } }) => (
 												<>
 													<Select
+														{...field}
 														isMulti
-														onChange={onChange}
 														options={categories}
-														defaultValue={formData?.packageCategory}
 														className="basic-multi-select"
 													/>
 													{errors && (
@@ -484,7 +482,6 @@ const StepOne = ({
 											<input
 												type="date"
 												className="form-control"
-												min={new Date().toISOString().split('T')[0]}
 												defaultValue={formData.packageStartDate}
 												{...register('packageStartDate')}
 											/>

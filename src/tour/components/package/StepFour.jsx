@@ -166,10 +166,10 @@ const StepFour = ({
 		const itineraryContent = stepThree.itineraries?.map((item) => {
 			const _content = item?.itineraryContents?.map((img) => {
 				if (img?.file) {
-					reqFormData.append('files', img?.file, img?.file?.path)
+					reqFormData.append('files', img?.file, img?.file?.name)
 				}
 				return {
-					path: img?.file?.path,
+					path: img?.file?.name,
 					position: img?.position,
 					isActive: img?.isActive
 				}
@@ -179,6 +179,10 @@ const StepFour = ({
 				itineraryContents: _content
 			}
 		})
+		console.log(
+			'🚀 ~ file: StepFour.jsx:182 ~ itineraryContent ~ itineraryContent:',
+			itineraryContent
+		)
 		if (
 			stepThree?.itineraries?.length &&
 			stepThree?.itineraries[0]?.itineraryContents?.[0]?.file
@@ -218,7 +222,7 @@ const StepFour = ({
 
 	const { data: dataRefundPolicyList } = useTourQuery(
 		['refund_policies'],
-		`/refundPolicies?page=1&size=500`
+		`/refundPolicies/dropdown`
 	)
 
 	const { data: dataGeneralPolicy } = useTourQuery(
@@ -304,15 +308,13 @@ const StepFour = ({
 												defaultValue={stepFourDefaultData?.refundPolicyId}
 												{...register('refundPolicyId')}>
 												<option value={0}>--Select--</option>
-												{dataRefundPolicyList?.content?.map(
-													(refundPolicy, index) => {
-														return (
-															<option key={index} value={refundPolicy.id}>
-																{refundPolicy.name}
-															</option>
-														)
-													}
-												)}
+												{dataRefundPolicyList?.map((refundPolicy, index) => {
+													return (
+														<option key={index} value={refundPolicy.id}>
+															{refundPolicy.displayName}
+														</option>
+													)
+												})}
 											</select>
 											{errors && (
 												<p className="text-danger m-0">
