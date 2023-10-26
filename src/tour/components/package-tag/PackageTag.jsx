@@ -1,19 +1,16 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import useUrlPagination from '../../../hooks/useUrlPagination';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar';
 import PackageTagTables from './PackageTagTables';
-import mutationToaster from '../../../utils/mutationToaster';
-import tourBackEnd from '../../tour-api/tourAxiosInstance';
 import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryClient';
 
 export const PackageTag = () => {
   const [packageTagId, setPackageTagId] = useState('');
   const [showTagList, setShowTagList] = useState(true);
+  const [singlePackageTag, setSinglePackageTag] = useState({})
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination();
@@ -35,10 +32,8 @@ export const PackageTag = () => {
 
   // package tag create mutation
   const { mutate: packageTagCreateMutate, isLoading: packageTagCreateLoading } = useTourPost('/packageTags', {
-    onSuccess: () => {
-      reset();
-      refetch();
-      setShowTagList(true);
+    onSuccess: (response) => {
+      setFormValues(response?.data);
     },
   });
 
@@ -46,11 +41,10 @@ export const PackageTag = () => {
   const { mutate: packageTagUpdateMutate, isLoading: packageTagUpdateLoading } = useTourPut(
     '/packageTags/updatePackageTag',
     {
-      onSuccess: () => {
-        setPackageTagId('');
-        setShowTagList(true);
-        reset();
-        refetch();
+      onSuccess: (response) => {
+          setPackageTagId(response?.data?.id);
+          setSinglePackageTag(response?.data);
+          setFormValues(response?.data);
       },
     },
   );
@@ -106,6 +100,7 @@ export const PackageTag = () => {
     setShowTagList(false);
     clearErrors();
     setPackageTagId(data?.id);
+    setSinglePackageTag(data);
     setFormValues(data);
   };
 
@@ -150,6 +145,9 @@ export const PackageTag = () => {
                         setShowTagList(!showTagList);
                         setPackageTagId('');
                         reset();
+                        refetch();
+                        setPage(1);
+                        setSize(10);
                     }}
                 >
                     {showTagList ? 'Create' : 'Back to List View'}
@@ -320,7 +318,7 @@ export const PackageTag = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                setFormValues('');
+                                setFormValues(singlePackageTag);
                               }}
                               className="btn btn-info"
                             >
