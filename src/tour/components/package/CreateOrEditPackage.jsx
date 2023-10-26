@@ -53,13 +53,13 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 
 	const { data: dataPackageCategoryList } = useTourQuery(
 		['package_category_list'],
-		`/packageCategories`,
+		`/tourPackages/categoryDropdown`,
 		{
 			select: (res) =>
 				res?.map((entry) => ({
 					id: entry?.id,
 					value: entry?.id,
-					label: entry?.categoryName
+					label: entry?.displayName
 				}))
 		}
 	)
@@ -217,6 +217,9 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 				console.error('content update error: ', error)
 			}
 		}
+		if (!images.length) {
+			images.push({ isActive: true })
+		}
 		setFormData((prevState) => ({
 			...prevState,
 			stepOne: {
@@ -304,6 +307,12 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 			itineraryItems.push(singleItem)
 		}
 
+		if (!itineraryItems.length) {
+			itineraryItems.push({
+				itineraryContents: [{}]
+			})
+		}
+
 		setFormData((prevState) => ({
 			...prevState,
 			stepThree: {
@@ -326,7 +335,6 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 	}
 
 	const handleFormSubmission = (data) => {
-		console.log('handleFormSubmission: ', { data })
 		// TODO: redirect user to update package
 		setFormData(DEFAULT_FORM_DATA)
 		setStep(1)
@@ -379,6 +387,7 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 			setFormData={setFormData}
 			getFormStateValue={getFormStateValue}
 			changeMode={pointToList}
+			loadingContent={loadingContent}
 		/>,
 		<StepFour
 			key={3}

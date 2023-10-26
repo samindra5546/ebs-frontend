@@ -49,27 +49,34 @@ export const packageStepOneSchema = yup
 				is: (v) => v == 'NIGHT_STAY',
 				then: (schema) =>
 					schema
-						.min(1, 'Minimum value should be 1 Night ')
+						.min(0, 'Minimum value should be 0 Night ')
 						.required('No Of Nights required')
 			}),
 		noOfDays: yup
 			.string()
 			.nullable()
-			.when('noOfNights', (noOfNights, schema) => {
-				return schema.test({
-					test: function (noOfDays) {
-						if (!noOfDays) return true
-						if (
-							noOfDays > parseInt(noOfNights?.[0]) &&
-							noOfDays == parseInt(noOfNights?.[0]) + 1
-						) {
-							return true
-						} else {
-							return false
-						}
-					},
-					message: 'No. of Days will be No. of Night + 1'
-				})
+			// .when('noOfNights', (noOfNights, schema) => {
+			// 	return schema.test({
+			// 		test: function (noOfDays) {
+			// 			if (!noOfDays) return true
+			// 			if (
+			// 				noOfDays > parseInt(noOfNights?.[0]) &&
+			// 				noOfDays == parseInt(noOfNights?.[0]) + 1
+			// 			) {
+			// 				return true
+			// 			} else {
+			// 				return false
+			// 			}
+			// 		},
+			// 		message: 'No. of Days will be No. of Night + 1'
+			// 	})
+			// }),
+			.when('packageMode', {
+				is: (v) => v == 'NIGHT_STAY',
+				then: (schema) =>
+					schema
+						.min(0, 'Minimum value should be 0 Night ')
+						.required('No Of Nights required')
 			}),
 		activityDuration: yup
 			.string()
