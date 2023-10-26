@@ -2,7 +2,6 @@ import React, { useState } from 'react'
 import { Table } from 'react-bootstrap'
 import Swal from 'sweetalert2'
 import { deleteConfirmation } from '../../../helper/deleteConfirmation'
-import { handleOnErrorValidationMessage } from '../../../helper/validationMessageHandler'
 import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
 import Loader from '../../../admin/Components/SharedLayouts/Loader'
 import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
@@ -27,12 +26,16 @@ export const RefundPolicyTable = ({
 		isLoading: refundPolicyDeleteLoading
 	} = useTourDelete(`/refundPolicies/delete/${refundPolicyId}`, {
 		enabled: !!refundPolicyId,
-		onSuccess: () => {
-			Swal.fire('Deleted!', `Entry has been deleted`, 'success')
+		onSuccess: (data) => {
+			console.log(data)
+			Swal.fire('Deleted!', data?.data, 'success')
 			refetch()
 			reset()
 		},
-		onError: handleOnErrorValidationMessage
+		onError: (response) => {
+			console.log(response)
+			Swal.fire('Not Deleted!', `${response?.response?.data?.message}`, 'error')
+		}
 	})
 
 	const refundPolicyDeleteHandler = (id) => {

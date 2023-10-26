@@ -7,9 +7,7 @@ import * as yup from 'yup'
 import MyJoditEditor from '../hook-form-components/MyJoditEditor'
 import FormLabel from '../common/FormLabel'
 
-const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
-	console.log('s2 formData', formData)
-
+const StepTwo = ({ nextStep, prevStep, formData, setFormData, changeMode }) => {
 	const ref1 = useRef(null)
 	const ref2 = useRef(null)
 	const ref3 = useRef(null)
@@ -52,7 +50,10 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 			inclusion: yup.string().trim(),
 			exclusion: yup.string().trim(),
 			additionalNote: yup.string(),
-			disclaimer: yup.string()
+			disclaimer: yup
+				.string()
+				.nullable()
+				.max(100, 'Disclaimer should be under 100 character')
 		})
 		.required()
 
@@ -66,6 +67,7 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 		clearErrors,
 		watch,
 		setError,
+		getValues,
 		formState: { errors },
 		control
 	} = useForm({
@@ -74,7 +76,6 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 		defaultValues: formData
 	})
 
-	console.log(getFieldState('packageOverview'))
 	const [packageOverviewEditorData, setPackageOverviewEditorData] = useState('')
 	const handleEditorPackageOverview = (data) => {
 		setPackageOverviewEditorData(data)
@@ -106,8 +107,6 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 	}
 
 	const onSubmit = (data) => {
-		console.log(' *************************** step 2 data: ', data)
-
 		setFormData((prev) => ({ ...prev, stepTwo: data }))
 
 		nextStep()
@@ -225,10 +224,12 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 								<div className="form-group mb-3">
 									<FormLabel title="Disclaimer" />
 									<div className="">
-										<MyJoditEditor
-											value={formData?.disclaimer ?? ''}
-											control={control}
-											name="disclaimer"
+										<input
+											type="text"
+											className="form-control"
+											defaultValue={formData.disclaimer}
+											{...register('disclaimer')}
+											placeholder="Disclaimer"
 										/>
 										{errors && (
 											<p className="text-danger m-0">
@@ -374,13 +375,13 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 											<input
 												type="text"
 												className="form-control"
-												defaultValue={formData.suitableCustomerNumber}
-												{...register('suitableCustomerNumber')}
+												defaultValue={formData.noOfPeopleForDisplay}
+												{...register('noOfPeopleForDisplay')}
 												placeholder="Suitable Customer Number"
 											/>
 											{errors && (
 												<p className="text-danger m-0">
-													{errors.adultMin?.message}
+													{errors.noOfPeopleForDisplay?.message}
 												</p>
 											)}
 										</div>
@@ -392,7 +393,10 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
 				</div>
 
 				<div className="d-flex gap-3 float-end">
-					<Button variant="primary" onClick={prevStep} className="px-5">
+					<Button
+						variant="outline-secondary"
+						onClick={prevStep}
+						className="px-5">
 						Previous
 					</Button>
 

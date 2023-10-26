@@ -3,23 +3,39 @@ import { Button } from 'react-bootstrap'
 import { useForm } from 'react-hook-form'
 import * as yup from 'yup'
 import { yupResolver } from '@hookform/resolvers/yup'
-import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient'
+import {
+	useTourPost,
+	useTourPut,
+	useTourQuery
+} from '../../tour-api/tourQueryClient'
 import FormLabel from '../common/FormLabel'
 
 const StepFour = ({
 	prevStep,
 	formData,
 	setFormData,
-	handleFormSubmission
+	handleFormSubmission,
+	changeMode,
+	mode,
+	packageId
 }) => {
 	const {
-		mutateAsync: submitForm,
+		mutate: submitForm,
 		isLoading,
-		isSuccess,
 		data: responseData
 	} = useTourPost('/tourPackages', {
-		onSuccess: () => handleFormSubmission()
+		onSuccess: (data) => {
+			handleFormSubmission(data)
+		}
 	})
+
+	const { mutate: updateForm, data: updateResponseData } = useTourPut(
+		`/tourPackages/${packageId}`,
+		{
+			onSuccess: () => handleFormSubmission()
+		}
+	)
+
 	const { stepFour: stepFourDefaultData } = formData
 	const [calcValue, setCalValue] = useState({
 		netPrice: 0,
@@ -29,14 +45,29 @@ const StepFour = ({
 
 	const stepFourSchema = yup
 		.object({
-			childPolicyId: yup.number(),
-			refundPolicyId: yup.number(),
+			childPolicyId: yup.number().optional(),
+			refundPolicyId: yup.number().nullable(),
 			netPrice: yup
 				.number()
+				.typeError('Package cost price will be number')
 				.required('Net price required!')
 				.min(1, 'Net price must positive number!'),
-			currentMarkup: yup.number().typeError('Current markup must be a number!'),
-			discount: yup.number().typeError('Discount must be a number!')
+			currentMarkUp: yup
+				.number()
+				.typeError('Current Markup must be a number')
+				.max(100, 'Current Markup must be less than or equal to 100')
+				.min(0, 'Current Markup must be greater than or equal to 0')
+				.optional(),
+			discount: yup
+				.number()
+				.typeError('Discount must be a number')
+				.max(100, 'Discount must be less than or equal to 100')
+				.min(0, 'Discount must be greater than or equal to 0')
+				.optional(),
+			cancellationText: yup
+				.string()
+				.nullable()
+				.max(70, 'Cancellation should be under 70 character')
 		})
 		.required()
 
@@ -44,6 +75,7 @@ const StepFour = ({
 		register,
 		handleSubmit,
 		setValue,
+		getValues,
 		watch,
 		formState: { errors }
 	} = useForm({
@@ -53,33 +85,28 @@ const StepFour = ({
 	})
 
 	const onSubmit = async (data) => {
-		setFormData((prev) => ({ ...prev, stepFour: data }))
+		setFormData((prev) => {
+			const updatedData = { ...prev, stepFour: data }
+			updateStateAndSubmit({ data: updatedData })
+			return updatedData
+		})
+	}
 
+	const updateStateAndSubmit = ({ data }) => {
+		const { stepOne, stepTwo, stepThree, stepFour } = data
 		const reqFormData = new FormData()
-
-		const { stepOne, stepTwo } = formData
-
 		reqFormData.append('packageName', stepOne.packageName)
 		reqFormData.append('packageCode', stepOne.packageCode)
 		reqFormData.append('locationId', stepOne.locationId)
 		reqFormData.append('tourDirection', stepOne.tourDirection)
 		reqFormData.append('packageMode', stepOne.packageMode)
 		reqFormData.append('tourAudienceId', stepOne.suitableFor)
-		reqFormData.append('cancellationText', data.cancellationText)
 		reqFormData.append('travelMode', stepOne.travelMode)
 		reqFormData.append('packageBookingMethod', stepOne.packageBookingMethod)
-		reqFormData.append('activityDuration', 0)
-		reqFormData.append('noOfNights', stepOne.noOfNights)
-		reqFormData.append('noOfDays', stepOne.noOfDays)
+		stepOne.noOfNights && reqFormData.append('noOfNights', stepOne.noOfNights)
+		stepOne.noOfDays && reqFormData.append('noOfDays', stepOne.noOfDays)
 		reqFormData.append('salesChannel', stepOne.salesChannel)
-		reqFormData.append('netPrice', data.netPrice)
-		reqFormData.append('currentMarkUp', data.currentMarkup)
-		reqFormData.append(
-			'isGeneralDiscountApplicable',
-			data.discount ? true : false
-		)
 		reqFormData.append('isHajjUmrahPackage', stepOne.isHajjUmrahPackage)
-		reqFormData.append('generalDiscountPercentage', data.discount)
 		reqFormData.append(
 			'packageTagIds',
 			stepOne.packageTag?.map((tag) => tag.value)
@@ -88,106 +115,133 @@ const StepFour = ({
 			'packageCategoryIds',
 			stepOne.packageCategory?.map((category) => category.value)
 		)
-		reqFormData.append('packageOverview', stepTwo.packageOverview)
-		reqFormData.append('inclusion', stepTwo.inclusion)
-		reqFormData.append('exclusion', stepTwo.exclusion)
-		reqFormData.append('brochurePath', '')
-		reqFormData.append('refundPolicyId', data.refundPolicyId)
-		reqFormData.append('otherPolicy', data.otherPolicy)
-		reqFormData.append('adultMin', stepTwo.adultMin)
-		reqFormData.append('adultMax', stepTwo.adultMax)
-		reqFormData.append('childMin', stepTwo.childMin)
-		reqFormData.append('childMax', stepTwo.childMax)
-		reqFormData.append('infantMin', stepTwo.infantMin)
-		reqFormData.append('infantMax', stepTwo.infantMax)
-		reqFormData.append('noOfPeopleForDisplay', stepTwo.suitableCustomerNumber)
-		reqFormData.append('disclaimer', stepTwo.disclaimer)
-		reqFormData.append('travelTips', stepTwo.travelTips)
-		reqFormData.append('packageStartDate', stepOne.packageStartDate)
-		reqFormData.append('packageEndDate', stepOne.packageEndDate)
-		reqFormData.append('childPolicyId', data.childPolicyId)
+		stepOne.packageStartDate &&
+			reqFormData.append('packageStartDate', stepOne.packageStartDate)
+		stepOne.packageEndDate &&
+			reqFormData.append('packageEndDate', stepOne.packageEndDate)
 		reqFormData.append('countryId', stepOne.countryId)
 		reqFormData.append('cityId', stepOne.cityId)
-		reqFormData.append('additionalNote', stepTwo.additionalNote)
 		reqFormData.append('videoLink', stepOne.videoLink)
 		reqFormData.append('isActive', stepOne.status)
 		reqFormData.append(
 			'tourDay',
 			stepOne.selectionOfDays?.map((i) => i?.label)
 		)
-
 		const imgContent = stepOne.image?.map((item, idx) => ({
 			position: idx + 1,
 			isActive: item?.isActive,
 			path: item?.file?.name ?? ''
 		}))
-		console.log(
-			'🚀 ~ file: StepFour.jsx:125 ~ imgContent ~ imgContent:',
-			imgContent
-		)
-
 		reqFormData.append('tourContents', JSON.stringify(imgContent))
-
 		stepOne.image?.length &&
 			stepOne.image?.map((image) => {
 				reqFormData.append('files', image?.file, image?.file?.name)
 			})
-
 		if (stepOne?.brochurePath) {
-			console.log(
-				'🚀 ~ file: StepFour.jsx:143 ~ onSubmit ~ stepOne.brochurePath?.name:',
-				stepOne.brochurePath?.name
-			)
 			reqFormData.append(
 				'files',
 				stepOne.brochurePath,
 				stepOne.brochurePath?.name
 			)
-			reqFormData.append('brochurePath', stepOne.brochurePath?.name)
+			reqFormData.append('brochurePath', stepOne.brochurePath?.name.trim())
 		}
 
-		console.log(
-			'🚀 ~ file: StepFour.jsx:136 ~ onSubmit ~ reqFormData:',
-			reqFormData
+		reqFormData.append('adultMin', stepTwo.adultMin)
+		reqFormData.append('adultMax', stepTwo.adultMax)
+		reqFormData.append('childMin', stepTwo.childMin)
+		reqFormData.append('childMax', stepTwo.childMax)
+		reqFormData.append('infantMin', stepTwo.infantMin)
+		reqFormData.append('infantMax', stepTwo.infantMax)
+		reqFormData.append('noOfPeopleForDisplay', stepTwo.noOfPeopleForDisplay)
+		reqFormData.append('disclaimer', stepTwo.disclaimer)
+		reqFormData.append('travelTips', stepTwo.travelTips)
+		reqFormData.append('packageOverview', stepTwo.packageOverview)
+		reqFormData.append('inclusion', stepTwo.inclusion)
+		reqFormData.append('exclusion', stepTwo.exclusion)
+		reqFormData.append('additionalNote', stepTwo.additionalNote)
+		stepOne.activityDuration &&
+			reqFormData.append('activityDuration', stepOne.activityDuration)
+
+		// STEP 3
+		const itineraryContent = stepThree.itineraries?.map((item) => {
+			const _content = item?.itineraryContents?.map((img) => {
+				if (img?.file) {
+					reqFormData.append('files', img?.file, img?.file?.path)
+				}
+				return {
+					path: img?.file?.path,
+					position: img?.position,
+					isActive: img?.isActive
+				}
+			})
+			return {
+				...item,
+				itineraryContents: _content
+			}
+		})
+		if (
+			stepThree?.itineraries?.length &&
+			stepThree?.itineraries[0]?.itineraryContents?.[0]?.file
+		) {
+			reqFormData.append('itinerarys', JSON.stringify(itineraryContent))
+		}
+
+		reqFormData.append('netPrice', stepFour.netPrice)
+		reqFormData.append('cancellationText', stepFour.cancellationText)
+		if (stepFour.currentMarkUp) {
+			reqFormData.append('currentMarkUp', parseInt(stepFour.currentMarkUp))
+		}
+		reqFormData.append(
+			'isGeneralDiscountApplicable',
+			stepFour.discount ? true : false
 		)
-		await submitForm(reqFormData)
+		if (stepFour.discount) {
+			reqFormData.append(
+				'generalDiscountPercentage',
+				parseInt(stepFour.discount)
+			)
+		}
+		if (stepFour.refundPolicyId > 0) {
+			reqFormData.append('refundPolicyId', stepFour.refundPolicyId)
+		}
+		reqFormData.append('otherPolicy', stepFour.otherPolicy)
+		if (stepFour.childPolicyId > 0) {
+			reqFormData.append('childPolicyId', stepFour.childPolicyId)
+		}
+
+		if (mode === 'update') {
+			updateForm(reqFormData)
+		} else {
+			submitForm(reqFormData)
+		}
 	}
 
-	const {
-		isSuccess: isSuccessRefundPolicyList,
-		isLoading: isLoadingRefundPolicyList,
-		isError: isErrorRefundPolicyList,
-		error: errorRefundPolicyList,
-		data: dataRefundPolicyList
-	} = useTourQuery(['refund_policies'], `/refundPolicies?page=1&size=500`)
+	const { data: dataRefundPolicyList } = useTourQuery(
+		['refund_policies'],
+		`/refundPolicies?page=1&size=500`
+	)
 
-	const {
-		isSuccess: isSuccessGeneralPolicy,
-		isLoading: isLoadingGeneralPolicy,
-		isError: isErrorGeneralPolicy,
-		error: errorGeneralPolicy,
-		data: dataGeneralPolicy
-	} = useTourQuery(['general_policy'], `/generalPolicies`)
+	const { data: dataGeneralPolicy } = useTourQuery(
+		['general_policy'],
+		`/generalPolicies`
+	)
 
-	const {
-		isSuccess: isSuccessChildPolicy,
-		isLoading: isLoadingChildPolicy,
-		isError: isErrorChildPolicy,
-		error: errorChildPolicy,
-		data: dataChildPolicy
-	} = useTourQuery(['child_policy'], `/childPolicies?page=1&size=100`)
+	const { data: dataChildPolicy } = useTourQuery(
+		['child_policy'],
+		`/childPolicies?page=1&size=100`
+	)
 
 	// }
 	const netVal = watch('netPrice')
-	const currentMarkup = watch('currentMarkup')
+	const currentMarkUp = watch('currentMarkUp')
 	const discount = watch('discount')
 
 	const calculate = () => {
 		const net = Number(netVal)
-		const current = Number(currentMarkup)
+		const current = Number(currentMarkUp)
 		const dis = Number(discount)
 		const defaultMarkup = dataGeneralPolicy?.defaultMarkup
-			? dataGeneralPolicy?.defaultMarkup / 100
+			? dataGeneralPolicy.defaultMarkup / 100
 			: 0
 
 		const _net = net ? net + net * Number(defaultMarkup) : 0
@@ -205,13 +259,31 @@ const StepFour = ({
 		})
 	}
 
-	const handleBlurInput = (fieldName) => {
-		setValue(fieldName, '')
+	const handleNumberFieldBlur = (name) => {
+		const val = watch(name)
+		if (!val) {
+			setValue(name, 0)
+		}
+	}
+	const handleNumberFieldFocus = (name) => {
+		const val = watch(name)
+		if (!val) {
+			setValue(name, '')
+		}
 	}
 
 	useEffect(() => {
 		calculate()
-	}, [netVal, currentMarkup, discount])
+	}, [netVal, currentMarkUp, discount, dataGeneralPolicy?.defaultMarkup])
+
+	useEffect(() => {
+		if (stepFourDefaultData?.refundPolicyId) {
+			setValue('refundPolicyId', stepFourDefaultData?.refundPolicyId)
+		}
+		if (stepFourDefaultData?.childPolicyId) {
+			setValue('childPolicyId', stepFourDefaultData?.childPolicyId)
+		}
+	}, [dataRefundPolicyList, dataChildPolicy])
 
 	return (
 		<>
@@ -229,9 +301,9 @@ const StepFour = ({
 											<select
 												name="refundPolicyId"
 												className="form-select"
-												// defaultValue={formData.refundPolicyId}
+												defaultValue={stepFourDefaultData?.refundPolicyId}
 												{...register('refundPolicyId')}>
-												<option value="1">--Select--</option>
+												<option value={0}>--Select--</option>
 												{dataRefundPolicyList?.content?.map(
 													(refundPolicy, index) => {
 														return (
@@ -260,9 +332,9 @@ const StepFour = ({
 											<select
 												name="childPolicyId"
 												className="form-select"
-												// defaultValue={formData.childPolicyId}
+												defaultValue={stepFourDefaultData?.childPolicyId}
 												{...register('childPolicyId')}>
-												<option value="">Select</option>
+												<option value={0}>Select</option>
 												{dataChildPolicy?.content?.map((item) => (
 													<option key={item?.id} value={item?.id}>
 														{item?.policyTitle}
@@ -289,7 +361,7 @@ const StepFour = ({
 											<input
 												name="otherPolicy"
 												className="form-control"
-												defaultValue={formData.otherPolicy}
+												defaultValue={stepFourDefaultData?.otherPolicy}
 												placeholder="Other Policy"
 												{...register('otherPolicy')}
 											/>
@@ -311,13 +383,13 @@ const StepFour = ({
 									<FormLabel title="Cancellation" />
 									<div className="row">
 										<div className="col-lg-12">
-											<textarea
-												rows={3}
-												name="cancellationText"
+											<input
+												name="cancellationText      "
 												className="form-control"
+												defaultValue={stepFourDefaultData?.cancellationText}
 												placeholder="Write Cancellation"
-												defaultValue={formData.cancellationText}
-												{...register('cancellationText')}></textarea>
+												{...register('cancellationText')}
+											/>
 											{errors && (
 												<p className="text-danger m-0">
 													{errors.cancellationText?.message}
@@ -351,17 +423,21 @@ const StepFour = ({
 										<div className="col-6">
 											<input
 												{...register('netPrice')}
-												type="text"
+												type="number"
+												min={0}
 												id="netPrice"
 												className="form-control text-end"
+												defaultValue={stepFourDefaultData?.netPrice}
 												placeholder="0"
+												onBlur={() => handleNumberFieldBlur('netPrice')}
+												onFocus={() => handleNumberFieldFocus('netPrice')}
 											/>
 										</div>
 									</div>
 
 									<div className="row mt-3">
 										<div className="col-6">
-											<FormLabel title="Default Mark Up% :" required xl />
+											<FormLabel title="Default Mark Up% :" xl />
 										</div>
 										<h4 className="col-6 text-end">
 											<span id="defaultMarkupPer">
@@ -387,12 +463,22 @@ const StepFour = ({
 										</div>
 										<div className="col-6">
 											<input
-												{...register('currentMarkup')}
+												{...register('currentMarkUp')}
 												className="text-end form-control"
-												type="text"
+												type="number"
+												max={100}
+												min={0}
 												id="currentMarkupPer"
+												defaultValue={stepFourDefaultData?.currentMarkUp ?? 0}
 												placeholder="0"
+												onBlur={() => handleNumberFieldBlur('currentMarkUp')}
+												onFocus={() => handleNumberFieldFocus('currentMarkUp')}
 											/>
+											{errors && (
+												<p className="text-danger m-0">
+													{errors.currentMarkUp?.message}
+												</p>
+											)}
 										</div>
 									</div>
 
@@ -402,7 +488,10 @@ const StepFour = ({
 										</div>
 										<h4 className="col-6 text-end">
 											{/* <span id="packageSalesPriceWeb"></span> BDT */}
-											{calcValue.salePrice.toFixed(2)} BDT
+											{currentMarkUp
+												? calcValue.salePrice.toFixed(2)
+												: calcValue.netPrice.toFixed(2)}{' '}
+											BDT
 										</h4>
 									</div>
 
@@ -413,11 +502,21 @@ const StepFour = ({
 										<div className="col-6">
 											<input
 												{...register('discount')}
-												type="text"
+												type="number"
+												max={100}
+												min={0}
 												id="discountWeb"
 												className="text-end form-control"
 												placeholder="0"
+												defaultValue={stepFourDefaultData?.discount ?? 0}
+												onBlur={() => handleNumberFieldBlur('discount')}
+												onFocus={() => handleNumberFieldFocus('discount')}
 											/>
+											{errors && (
+												<p className="text-danger m-0">
+													{errors.discount?.message}
+												</p>
+											)}
 										</div>
 									</div>
 
@@ -430,33 +529,34 @@ const StepFour = ({
 										/>
 
 										<h4 className="text-end">
-											{calcValue.discountPrice.toFixed(2)} BDT
+											{discount
+												? calcValue.discountPrice.toFixed(2)
+												: currentMarkUp
+												? calcValue?.salePrice.toFixed(2)
+												: calcValue.netPrice.toFixed(2)}{' '}
+											BDT
 										</h4>
 									</div>
 								</div>
 							</div>
 						</div>
 
-						<div className="row">
-							<div className="col-xl-6">
-								<div className="form-group mb-3 row gap-2">
-									<div className="col-lg-8 ms-auto d-flex gap-1">
-										<Button
-											variant="secondary"
-											onClick={prevStep}
-											disabled={isLoading}>
-											Previous
-										</Button>
+						<div className="d-flex justify-content-end align-items-center gap-2">
+							<Button
+								variant="outline-secondary"
+								className="px-5"
+								onClick={prevStep}
+								disabled={isLoading}>
+								Previous
+							</Button>
 
-										<Button
-											variant="primary"
-											type="submit"
-											disabled={isLoading}>
-											Confirm
-										</Button>
-									</div>
-								</div>
-							</div>
+							<Button
+								variant="secondary"
+								className="px-5"
+								type="submit"
+								disabled={isLoading}>
+								{mode == 'update' ? 'Update' : 'Confirm'}
+							</Button>
 						</div>
 					</div>
 				</div>

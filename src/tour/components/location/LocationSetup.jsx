@@ -17,6 +17,7 @@ export const LocationSetup = () => {
 	const [addPoi, setAddPoi] = useState(false)
 	const [locationSetupId, setLocationSetupId] = useState(null)
 	const [showLocationList, setShowLocationList] = useState(true)
+	const [locationStatus, setLocationStatus] = useState(true)
 	const inputFormRef = useRef(null)
 	const initialData = {
 		locationName: '',
@@ -25,7 +26,7 @@ export const LocationSetup = () => {
 			{
 				poiName: '',
 				description: '',
-				isActive : true,
+				isActive: true,
 				pointsOfInterestContents: [
 					{
 						path: '',
@@ -106,20 +107,7 @@ export const LocationSetup = () => {
 				.nullable(),
 			latitude: yup.string().nullable(),
 			longitude: yup.string().nullable(),
-			locationMapLink: yup
-				.string()
-				.test(
-					'is-valid-map-link',
-					'Invalid or unsupported map link',
-					(value) => {
-						// Define a regular expression pattern for a Google Maps embedded link
-						const googleMapsPattern =
-							/<iframe src="https:\/\/www\.google\.com\/maps\/embed\?[^>]*"><\/iframe>/
-
-						// Check if the link matches the pattern
-						return googleMapsPattern.test(value)
-					}
-				),
+			locationMapLink: yup.string().required('Map link is required'),
 			weather: yup.string('please put a valid weather inofrmation'),
 			isActive: yup.boolean('status')
 		})
@@ -130,6 +118,7 @@ export const LocationSetup = () => {
 		register,
 		handleSubmit,
 		setValue,
+		getValues,
 		setFocus,
 		reset,
 		control,
@@ -250,6 +239,10 @@ export const LocationSetup = () => {
 			)
 
 			setShowLocationList(!showLocationList)
+		}
+
+		if (data?.pointsOfInterests?.length === 0) {
+			setAddPoi(false)
 		}
 	}
 
@@ -549,17 +542,26 @@ export const LocationSetup = () => {
 																<div className="col-lg-6">
 																	<div className="form-check form-switch">
 																		<input
-																			defaultValue={true}
+																			defaultChecked={
+																				getValues('isActive') != undefined
+																					? getValues('isActive')
+																					: true
+																			}
 																			className="form-check-input"
 																			type="checkbox"
 																			role="switch"
 																			id="isActive"
 																			{...register('isActive')}
+																			onClick={() =>
+																				setLocationStatus(!locationStatus)
+																			}
 																		/>
 																		<label
 																			htmlFor="isActive"
-																			className="form-check-label">
-																			Active
+																			className="form-check-label mx-2">
+																			{getValues('isActive') == true
+																				? 'Active'
+																				: 'Inactive'}
 																		</label>
 																	</div>
 																</div>
@@ -603,6 +605,7 @@ export const LocationSetup = () => {
 							{addPoi && (
 								<div className="form-group mb-3 row mt-2">
 									<PointsOfInterest
+										getValues={getValues}
 										errors={errors}
 										register={register}
 										setValue={setValue}
@@ -615,13 +618,19 @@ export const LocationSetup = () => {
 						</div>
 					</Fragment>
 					<div className="form-group mb-3 row gap-2">
-						<div className="col-lg-8 ms-auto d-flex gap-1">
+						<div className="col-lg-8 ms-auto d-flex justify-content-end gap-1">
 							{!locationSetupId ? (
-								<button type="submit" className="btn btn-primary">
-									Save
+								<button
+									type="submit"
+									className="btn"
+									style={{ backgroundColor: '#362465', color: 'white' }}>
+									Save Location
 								</button>
 							) : (
-								<button type="submit" className="btn btn-primary">
+								<button
+									type="submit"
+									className="btn"
+									style={{ backgroundColor: '#362465', color: 'white' }}>
 									Update
 								</button>
 							)}

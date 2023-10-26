@@ -14,7 +14,7 @@ export const PackageCategorySetup = () => {
   const inputFormRef = useRef(null);
   const [packageCategoryId, setPackageCategoryId] = useState('');
   const [showCategoryList, setShowCategoryList] = useState(true);
-
+  const [imagePath, setImagePath] = useState("")
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination();
 
   //getting all package categories
@@ -43,7 +43,7 @@ export const PackageCategorySetup = () => {
 
   //update  Package Category
   const { isLoading: packageCategoryUpdateLoading, mutate: packageCategoryUpdateMutate } = useTourPut(
-    '/packageCategories',
+      `/packageCategories/${packageCategoryId}`,
     {
       onSuccess: () => {
         setPackageCategoryId('');
@@ -51,6 +51,9 @@ export const PackageCategorySetup = () => {
         reset();
         refetch();
       },
+      onError: () => {
+        setValue("image",imagePath);
+      }
     },
   );
 
@@ -60,8 +63,11 @@ export const PackageCategorySetup = () => {
       categoryName: yup.string().required('Category Name is required'),
       image: yup
         .mixed()
-        .test('fileDimension', 'Image should be width 100px and height 100px', (value) =>
-          packageCategoryImageDimensionChecker(100, 100, value),
+          .test("fileSize", "Maximum file size 6MB", (value) => {
+            return value?.size <= 6000000;
+          })
+        .test('fileDimension', 'Image should be width 250px and height 250px', (value) =>
+          packageCategoryImageDimensionChecker(250, 250, value),
         )
         .required('Image is required'),
     })
@@ -77,13 +83,14 @@ export const PackageCategorySetup = () => {
           if (typeof value === "object") {
             return yup
                 .mixed()
-                .test("fileSize", "Maximum file size 3MB", (value) => {
-                  return value?.size <= 3000000;
+                .test("fileSize", "Maximum file size 6MB", (value) => {
+                  return value?.size <= 6000000;
+                  //6000000
                 })
                 .test(
                     "fileDimension",
-                    "Image should be width 100px and height 100px",
-                    async (value) => await packageCategoryImageDimensionChecker(100, 100, value),
+                    "Image should be width 250px and height 250px",
+                    async (value) => await packageCategoryImageDimensionChecker(250, 250, value),
                 )
                 .required("Image is required");
           } else {
@@ -111,28 +118,32 @@ export const PackageCategorySetup = () => {
     setFocus,
     control,
     reset,
+    watch,
     formState: { errors },
   } = useForm({
     mode: 'all',
     resolver: yupResolver(packageCategoryId ? packageCategoryUpdateSchema: PackageCategorySchema),
     defaultValues: {
       image: undefined,
-      isActive: true
+      isActive: true,
+      isApplicableForHajjUmrah: false
     },
   });
 
+  const activeStatus = watch("isActive");
+  const hajjUmrahStatus = watch("isApplicableForHajjUmrah");
+
   const handleFormSubmit = async (data) => {
+    const {image,...rest} = data;
     const formData = new FormData();
-    formData.append('categoryName', data.categoryName);
-    formData.append('description', data?.description);
-    formData.append('isActive', data.isActive);
-    formData.append('isApplicableForHajjUmrah', data.isApplicableForHajjUmrah);
+    formData.append('request', JSON.stringify(rest));
+    setImagePath(data?.image);
 
     if (data?.image instanceof File) {
       formData.append('file', data?.image);
     } else {
       try {
-        const response = await fetch(data?.image);
+        const response = await fetch(data?.image+"?"+new Date().getTime());
         const blob = await response.blob();
         const urlObj = new URL(data?.image);
         const fileName = urlObj.pathname.split('/').pop();
@@ -140,7 +151,7 @@ export const PackageCategorySetup = () => {
           type: 'image/webp',
         });
         formData.append('file', existingFile);
-        setValue('file', existingFile);
+        setValue('image', existingFile);
       } catch (error) {
         console.error('Error fetching the image:', error);
       }
@@ -150,7 +161,6 @@ export const PackageCategorySetup = () => {
       // package category add mutation
       addPackageCategoryMutate(formData);
     } else {
-      formData.append('id', packageCategoryId);
       // package category update mutation
       packageCategoryUpdateMutate(formData);
     }
@@ -179,17 +189,14 @@ export const PackageCategorySetup = () => {
     });
   };
 
-                          //TODO : Change this to single Image  Dropzone
-
-
   return (
     <div>
       <div ref={inputFormRef} />
       <div className="d-flex justify-content-between">
         <PageTitle
-            activeMenu={showCategoryList ? `Category List` : `Package Category Setup`}
-            motherMenu="Configuration"
-            pageContent={showCategoryList ? `Category List` : `Package Category Setup`}
+            activeMenu={showCategoryList ? `Category List` : `Package Category List / Package Category Setup`}
+            motherMenu="Policy"
+            pageContent={showCategoryList ? `Category List` : `Package Category List / Package Category Setup`}
         />
         <div style={{alignSelf: "flex-end"}}>
           <button
@@ -223,7 +230,7 @@ export const PackageCategorySetup = () => {
             <div className="card">
               <div className="card-header d-flex justify-content-between gap-2">
                 <h1 className="fw-bold" style={{color: '#362465'}}>Category List</h1>
-                <TableSearchBar />
+                {/*<TableSearchBar />*/}
               </div>
               <div className="card-body">
                 <PackageCategoryTable
@@ -297,7 +304,7 @@ export const PackageCategorySetup = () => {
                                 {...register('isApplicableForHajjUmrah')}
                               />
                               <label htmlFor="isHajjUmrah" className="form-check-label">
-                                Yes
+                                {hajjUmrahStatus === true ? `Yes` : `No`}
                               </label>
                             </div>
                             {errors && <p className="text-danger m-0">{errors.isApplicableForHajjUmrah?.message}</p>}
@@ -314,11 +321,10 @@ export const PackageCategorySetup = () => {
                                 role="switch"
                                 className="form-check-input"
                                 type="checkbox"
-                                defaultValue={true}
                                 {...register('isActive')}
                               />
                               <label htmlFor="isActive" className="form-check-label">
-                                Active
+                                {activeStatus === true ? `Active` : `Inactive`}
                               </label>
                             </div>
                             {errors && <p className="text-danger m-0">{errors.isActive?.message}</p>}
@@ -329,7 +335,7 @@ export const PackageCategorySetup = () => {
                           <div className="col-lg-8 ms-auto d-flex gap-1">
                             {!packageCategoryId ? (
                               <button type="submit" className="btn btn-primary" disabled={addPackageCategoryLoading}>
-                                {addPackageCategoryLoading ? `Saving...` : 'Save'}
+                                {addPackageCategoryLoading ? `Saving...` : 'Save Category'}
                               </button>
                             ) : (
                               <button type="submit" className="btn btn-primary" disabled={packageCategoryUpdateLoading}>
@@ -371,7 +377,7 @@ export const PackageCategorySetup = () => {
                           <div className="col-lg-8">
                             <PackageImageDropZone
                               control={control}
-                              lenghtInfo={`(Width: 100px X Height: 100px)`}
+                              lenghtInfo={`(Width: 250px X Height: 250px)`}
                               aspectRatioInfo={'100/100'}
                               // widthInfo={"350px"}
                               registerName={'image'}

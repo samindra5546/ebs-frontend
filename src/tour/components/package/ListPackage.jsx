@@ -6,7 +6,7 @@ import PackageListTable from './PackageListTable'
 import { Link } from 'react-router-dom'
 import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar'
 
-export const ListPackage = () => {
+export const ListPackage = ({ handleMode, mode, handleUpdate }) => {
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
 		useUrlPagination()
 
@@ -15,7 +15,7 @@ export const ListPackage = () => {
 		isLoading: allPackageLoading,
 		refetch
 	} = useTourQuery(
-		['package_list', page, size],
+		['package_list', page, size, mode],
 		`/tourPackages?PageNumber=${page}&PageSize=${size}`,
 		{
 			onSuccess: ({ data = {} }) => {
@@ -26,18 +26,6 @@ export const ListPackage = () => {
 
 	return (
 		<div>
-			<PageTitle
-				activeMenu={`Package List`}
-				motherMenu="Package"
-				pageContent={`Package List`}
-			/>
-
-			<div className="d-flex justify-content-end mb-4">
-				<Link to={'/package'}>
-					<button className="btn btn-secondary">Add New Package</button>
-				</Link>
-			</div>
-
 			<div className="d-flex justify-content-end"></div>
 			<div className="row">
 				<div className="col-lg-12">
@@ -55,6 +43,7 @@ export const ListPackage = () => {
 								size={size}
 								setSize={setSize}
 								refetch={refetch}
+								handleUpdate={handleUpdate}
 							/>
 						</div>
 					</div>

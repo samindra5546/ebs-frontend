@@ -4,15 +4,33 @@ import { Button } from 'react-bootstrap'
 import { useForm } from 'react-hook-form'
 import * as yup from 'yup'
 import { yupResolver } from '@hookform/resolvers/yup'
-import JoditEditor from 'jodit-react'
-import PackageImageTable from './PackageImageTable'
 import ItineraryItem from './ItineraryItem'
+import { useTourQuery } from '../../tour-api/tourQueryClient'
 
-const StepThree = ({ nextStep, prevStep, formData, setFormData, getFormStateValue }) => {
-	const [isItineraryShown, setIsItineraryShown] = useState(false)
+const StepThree = ({
+	nextStep,
+	prevStep,
+	formData,
+	setFormData,
+	getFormStateValue,
+	changeMode
+}) => {
+	const [isItineraryShown, setIsItineraryShown] = useState(
+		formData?.isItineraryShown
+	)
 
-	const totalDays = useMemo(() => getFormStateValue({ step: 'stepOne', key: 'noOfDays' }), [])
-	console.log('🚀 ~ file: StepThree.jsx:19 ~ totalDays:', totalDays)
+	const { data: itineraryElements } = useTourQuery(
+		['itineraryElement'],
+		'/tourPackages/itineraryElement',
+		{
+			onSuccess: (data) => console.log('itinerary elements: ', data)
+		}
+	)
+
+	const totalDays = useMemo(
+		() => getFormStateValue({ step: 'stepOne', key: 'noOfDays' }),
+		[]
+	)
 
 	const checkboxHandler = () => {
 		setIsItineraryShown(!isItineraryShown)
@@ -50,16 +68,11 @@ const StepThree = ({ nextStep, prevStep, formData, setFormData, getFormStateValu
 		defaultValues: formData
 	})
 
-	console.log('test in step 3: ', getValues())
-
 	const onSubmit = (data) => {
-		// setFormData({ ...formData, ...data });
-		console.log(' *************************** step 3 data: ', data)
-
-		// console.log("data", data);
-		// console.log("formData", formData);
-
-		setFormData((prev) => ({ ...prev, stepThree: data }))
+		setFormData((prev) => ({
+			...prev,
+			stepThree: { ...data, isItineraryShown }
+		}))
 
 		nextStep()
 	}
@@ -90,14 +103,24 @@ const StepThree = ({ nextStep, prevStep, formData, setFormData, getFormStateValu
 						{isItineraryShown && (
 							<div>
 								<hr />
-								<ItineraryItem control={control} register={register} setValue={setValue} totalDays={totalDays} watch={watch} />
+								<ItineraryItem
+									control={control}
+									register={register}
+									setValue={setValue}
+									totalDays={totalDays}
+									watch={watch}
+									itineraryElements={itineraryElements}
+								/>
 							</div>
 						)}
 					</div>
 				</div>
 
 				<div className="d-flex gap-3 float-end">
-					<Button variant="primary" onClick={prevStep} className="px-5">
+					<Button
+						variant="outline-secondary"
+						onClick={prevStep}
+						className="px-5">
 						Previous
 					</Button>
 

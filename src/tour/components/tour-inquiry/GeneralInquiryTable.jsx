@@ -8,11 +8,24 @@ import { declineConfirmation } from '../../../helper/declineConfirmation'
 import Loader from '../../../admin/Components/SharedLayouts/Loader'
 import { useTourPatch } from '../../tour-api/tourQueryClient'
 import { useNavigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { dateFormatter } from '../../../utils/dateFormatter'
 
-export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLoading, page, size, setPage, setSize, refetch }) => {
+export const GeneralInquiryTable = ({
+	allGeneralInquiries,
+	allGeneralInquiriesLoading,
+	page,
+	size,
+	setPage,
+	setSize,
+	refetch
+}) => {
 	const navigate = useNavigate()
 	const [generalInquiryId, setGeneralInquiryId] = useState(null)
-	const { mutate: generalInquiryDeclineMutate, isLoading: generalInquiryDeclineLoading } = useTourPatch(`tourInquiries/decline/${generalInquiryId}`, {
+	const {
+		mutate: generalInquiryDeclineMutate,
+		isLoading: generalInquiryDeclineLoading
+	} = useTourPatch(`tourInquiries/decline/${generalInquiryId}`, {
 		onSuccess: () => {
 			Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success')
 			refetch()
@@ -34,8 +47,17 @@ export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLo
 		navigate(`/package-booking`)
 	}
 	const responseButtonHandler = (rowData) => {
-		navigate('/inquiry-setup', { state: { selectedData: rowData.tourInquiryId } })
+		navigate('/inquiry-response', {
+			state: {
+				selectedData: rowData.tourInquiryId,
+				selectedinquiryNumber: rowData.inquiryNumber
+			}
+		})
 	}
+
+	useEffect(() => {
+		refetch()
+	}, [])
 
 	const customerTypes = {
 		Reminder: 'New',
@@ -114,26 +136,42 @@ export const GeneralInquiryTable = ({ allGeneralInquiries, allGeneralInquiriesLo
 								} = item
 								return (
 									<tr key={index}>
-										<th className="text-left">{(page - 1) * size + (index + 1)}</th>
+										<th className="text-left">
+											{(page - 1) * size + (index + 1)}
+										</th>
 										<td className="text-left">{inquiryNumber}</td>
 										<td className="text-left">
 											<span>{name}</span> <br />
 											<span style={{ color: '#999999' }}>{email}</span>
 										</td>
-										<td className="text-left">{dateOfInquiry}</td>
+										<td className="text-left">
+											{dateFormatter(dateOfInquiry)}
+										</td>
 										<td className="text-left">{mobileNumber}</td>
 										<td className="text-left">{inquiryLocation}</td>
 										<td className="text-left">{customerLocation}</td>
-										<td className="text-left">{preferredJourneyDate}</td>
-										<td className="text-left">{nextReminderDate}</td>
+										<td className="text-left">
+											{dateFormatter(preferredJourneyDate)}
+										</td>
+										<td className="text-left">
+											{dateFormatter(nextReminderDate)}
+										</td>
 										<td className="text-left">{requirement}</td>
-										<td className="text-left">{customerTypes[inquiryStatus]}</td>
+										<td className="text-left">
+											{customerTypes[inquiryStatus]}
+										</td>
 										<td>
-											{Boolean(generalInquiryDeclineLoading && generalInquiryId === tourInquiryId) ? (
+											{Boolean(
+												generalInquiryDeclineLoading &&
+													generalInquiryId === tourInquiryId
+											) ? (
 												<Loader roleDeleteLoading />
 											) : (
 												<>
-													<button className="btn btn-success shadow sharp m-1" disabled={inquiryStatus === 'Declined'} onClick={bookingButtonHandler}>
+													<button
+														className="btn btn-success shadow sharp m-1"
+														disabled={inquiryStatus === 'Declined'}
+														onClick={bookingButtonHandler}>
 														Booking
 													</button>
 													<button

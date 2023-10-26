@@ -11,7 +11,8 @@ const PackageListTable = ({
 	size,
 	setSize,
 	refetch,
-	reset
+	reset,
+	handleUpdate
 }) => {
 	return (
 		<div className="table-container">
@@ -95,9 +96,11 @@ const PackageListTable = ({
 											</span>
 										</td>
 										<td>
-											<div class="d-flex gap-1 justify-content-center">
-												<button class="btn btn-primary shadow btn-xs sharp me-1">
-													<i class="fas fa-pencil-alt"></i>
+											<div
+												className="d-flex gap-1 justify-content-center"
+												onClick={() => handleUpdate(item?.id)}>
+												<button className="btn btn-primary shadow btn-xs sharp me-1">
+													<i className="fas fa-pencil-alt"></i>
 												</button>
 											</div>
 										</td>

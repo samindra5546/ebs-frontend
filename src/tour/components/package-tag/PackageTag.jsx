@@ -74,14 +74,21 @@ export const PackageTag = () => {
     setValue,
     clearErrors,
     reset,
+    watch,
     formState: { errors },
   } = useForm({
     mode: 'all',
     resolver: yupResolver(packageTagSchema),
     defaultValues:{
-      isActive: true
+      isActive: true,
+      isNextTripTag: false,
+      isApplicableForHajjUmrah: false
     }
   });
+
+  const activeStatus = watch("isActive")
+  const nextTripStatus = watch("isNextTripTag")
+  const hajjUmrahStatus = watch("isApplicableForHajjUmrah")
 
   const onSubmit = (data) => {
     if (packageTagId) {
@@ -96,9 +103,9 @@ export const PackageTag = () => {
 
   // package tag update handler
   const packageTagUpdateHandler = (data) => {
+    setShowTagList(false);
     clearErrors();
     setPackageTagId(data?.id);
-    setShowTagList(false);
     setFormValues(data);
   };
 
@@ -120,9 +127,9 @@ export const PackageTag = () => {
       <div ref={inputFormRef} />
         <div className="d-flex justify-content-between">
             <PageTitle
-                activeMenu={showTagList ? `Package Tag List` : `Package Tag Setup`}
-                motherMenu="Configuration"
-                pageContent={showTagList ? `Package Tag List` : `Package Tag Setup`}
+                activeMenu={showTagList ? `Package Tag List` : `Package Tag List / Package Tag Setup`}
+                motherMenu="Policy"
+                pageContent={showTagList ? `Package Tag List` : `Package Tag List / Package Tag Setup`}
             />
             <div style={{alignSelf: "flex-end"}}>
                 <button
@@ -141,6 +148,8 @@ export const PackageTag = () => {
                     className="btn btn-success mb-3"
                     onClick={() => {
                         setShowTagList(!showTagList);
+                        setPackageTagId('');
+                        reset();
                     }}
                 >
                     {showTagList ? 'Create' : 'Back to List View'}
@@ -153,7 +162,7 @@ export const PackageTag = () => {
             <div className="card">
               <div className="card-header d-flex justify-content-between gap-2">
                 <h1 className="fw-bold" style={{color: '#362465'}}>Package Tag List</h1>
-                <TableSearchBar />
+                {/*<TableSearchBar />*/}
               </div>
 
               <div className="card-body">
@@ -247,7 +256,7 @@ export const PackageTag = () => {
                                 {...register('isNextTripTag')}
                               />
                               <label htmlFor="val-isNextTripTag" className="form-check-label">
-                                Yes
+                                  {nextTripStatus === true ? `Yes` : `No`}
                               </label>
                             </div>
                             {errors && <p className="text-danger m-0">{errors.isNextTripTag?.message}</p>}
@@ -267,7 +276,7 @@ export const PackageTag = () => {
                                 {...register('isApplicableForHajjUmrah')}
                               />
                               <label htmlFor="val-hajjUmrah" className="form-check-label">
-                                Yes
+                                  {hajjUmrahStatus === true ? `Yes` : `No`}
                               </label>
                             </div>
                             {errors && <p className="text-danger m-0">{errors.isApplicableForHajjUmrah?.message}</p>}
@@ -284,11 +293,10 @@ export const PackageTag = () => {
                                 className="form-check-input"
                                 role="switch"
                                 type="checkbox"
-                                defaultValue={true}
                                 {...register('isActive')}
                               />
                               <label htmlFor="val-isActive" className="form-check-label">
-                                Active
+                                  {activeStatus === true ? `Active` : `Inactive`}
                               </label>
                             </div>
                             {errors && <p className="text-danger m-0">{errors.isActive?.message}</p>}
@@ -301,7 +309,7 @@ export const PackageTag = () => {
                         <div className="col-lg-8 ms-auto d-flex gap-2">
                           {!packageTagId ? (
                             <button type="submit" className="btn btn-primary" disabled={packageTagCreateLoading}>
-                              {packageTagCreateLoading ? `Saving...` : 'Save'}
+                              {packageTagCreateLoading ? `Saving...` : 'Save Tag'}
                             </button>
                           ) : (
                             <button type="submit" className="btn btn-primary" disabled={packageTagUpdateLoading}>
