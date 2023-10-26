@@ -4,8 +4,30 @@ import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmpt
 import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
 import { Link } from 'react-router-dom'
 import { dateFormatter, prettyDateTime } from '../../../utils/dateFormatter'
+import { deleteConfirmation } from '../../../helper/deleteConfirmation'
 
-const BookedPackageTable = ({ allBookedPackage, allBookedPackageFilter, allBookedPackageLoading, page, setPage, size, setSize, refetch, reset }) => {
+const BookedPackageTable = ({
+	allBookedPackage,
+	allBookedPackageFilter,
+	allBookedPackageLoading,
+	page,
+	setPage,
+	size,
+	setSize,
+	refetch,
+	reset
+}) => {
+	const bookedPackageDeclineHandler = (bookedPackageId) => {
+		console.log(bookedPackageId)
+		if (bookedPackageId) {
+			deleteConfirmation().then((result) => {
+				if (result.isConfirmed) {
+					console.log(bookedPackageId)
+				}
+			})
+		}
+	}
+
 	return (
 		<div className="table-container">
 			{Boolean(allBookedPackageLoading) ? (
@@ -16,7 +38,10 @@ const BookedPackageTable = ({ allBookedPackage, allBookedPackageFilter, allBooke
 				<Table responsive className="primary-table-bordered table-bordered">
 					<thead className="thead-primary">
 						<tr>
-							<th scope="col" className="text-center sticky-col-left" style={{ width: '4%' }}>
+							<th
+								scope="col"
+								className="text-center sticky-col-left"
+								style={{ width: '4%' }}>
 								SL No
 							</th>
 							<th scope="col">Inquiry ID</th>
@@ -46,7 +71,9 @@ const BookedPackageTable = ({ allBookedPackage, allBookedPackageFilter, allBooke
 							allBookedPackage?.content?.map((item, idx) => {
 								return (
 									<tr key={idx}>
-										<th className="text-center">{(page - 1) * size + (idx + 1)}</th>
+										<th className="text-center">
+											{(page - 1) * size + (idx + 1)}
+										</th>
 										<td>{item.inquiryNumber}</td>
 										<td>{item.name}</td>
 										<td>{prettyDateTime(item.bookingDate)} </td>
@@ -61,7 +88,9 @@ const BookedPackageTable = ({ allBookedPackage, allBookedPackageFilter, allBooke
 										<td>{item.totalPaid}</td>
 										<td>{item.totalDue}</td>
 										<td>
-											<Link to={`/package-booking?bookingId=${item?.id}`} className="btn btn-link underline">
+											<Link
+												to={`/package-booking?bookingId=${item?.id}`}
+												className="btn btn-link underline">
 												<u>Change Package</u>
 											</Link>
 										</td>
@@ -73,8 +102,11 @@ const BookedPackageTable = ({ allBookedPackage, allBookedPackageFilter, allBooke
 										<td>
 											<a
 												href="#"
+												// onClick={() => {
+												// 	window.confirm('Do you want to cancel this booking?')
+												// }}
 												onClick={() => {
-													window.confirm('Do you want to cancel this booking?')
+													bookedPackageDeclineHandler(item?.id)
 												}}
 												className="btn btn-link">
 												<u>Cancel</u>
@@ -88,7 +120,10 @@ const BookedPackageTable = ({ allBookedPackage, allBookedPackageFilter, allBooke
 					</tbody>
 				</Table>
 			)}
-			<TablePagination totalPages={allBookedPackage?.totalPages} totalRecords={allBookedPackage?.totalElements} />
+			<TablePagination
+				totalPages={allBookedPackage?.totalPages}
+				totalRecords={allBookedPackage?.totalElements}
+			/>
 		</div>
 	)
 }
