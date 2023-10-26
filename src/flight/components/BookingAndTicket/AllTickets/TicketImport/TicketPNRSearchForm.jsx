@@ -8,6 +8,7 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
   const { data: { data: suppliers = [] } = {} } = useQuery([
     "/api/Supplier/DropdownForSuppliers",
   ]);
+
   //branch create validation schema
   let supplierIds = suppliers?.map(({ id = 0 }) => id);
   const ticketInfoQuery_schema = yup
@@ -20,7 +21,7 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
     })
     .required();
 
-  const { control, handleSubmit, reset } = useForm({
+  const { control, handleSubmit } = useForm({
     mode: "all",
     resolver: yupResolver(ticketInfoQuery_schema),
   });
@@ -95,7 +96,7 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
           )}
         />
       </div>
-      <div className="col-md-3">
+      <div className="col-md-2">
         <div className="d-flex gap-2 justify-content-end">
           <button
             type="submit"
@@ -103,16 +104,6 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
             disabled={isDisabled}
           >
             {isDisabled ? "Searching" : "Search"}
-          </button>
-          <button
-            type="button"
-            className="btn btn-warning"
-            onClick={() => {
-              reset();
-              onSearch({});
-            }}
-          >
-            Clear
           </button>
         </div>
       </div>

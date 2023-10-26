@@ -1,6 +1,9 @@
 import React from "react";
 import { useFieldArray } from "react-hook-form";
+import { convertToTitleCase } from "../../../../../../utilities/helperUtils";
+import DatePickerController from "../../../../Common/FormComponents/DatePickerController";
 import FormInputLabel from "../../../../Common/FormComponents/FormInputLabel";
+import PhoneNumberInputController from "../../../../Common/FormComponents/PhoneNumberInputController";
 import TextInputController from "../../../../Common/FormComponents/TextInputController";
 
 const PassengerDetailsForm = ({ control = {} }) => {
@@ -9,6 +12,35 @@ const PassengerDetailsForm = ({ control = {} }) => {
     name: "passengerDetails",
     exact: true,
   });
+
+  const formInputs = [
+    {
+      name: "passengerName",
+      props: {
+        readOnly: true,
+      },
+    },
+    {
+      name: "passengerType",
+      props: {
+        readOnly: true,
+      },
+    },
+    {
+      name: "email",
+    },
+    {
+      name: "phone",
+      controller: PhoneNumberInputController,
+    },
+    {
+      name: "eTicketNumber",
+    },
+    {
+      name: "ticketIssueDate",
+      controller: DatePickerController,
+    },
+  ];
 
   return (
     <div>
@@ -20,91 +52,36 @@ const PassengerDetailsForm = ({ control = {} }) => {
               <u>Passenger {index + 1}:</u>
             </h5>
           </div>
-          <div className="col-xl-6 form-group mb-2 row ">
-            <div className="col-lg-4">
-              <FormInputLabel
-                label="Name"
-                inputName={`passengerDetails[${index}].passengerName`}
-              />
-            </div>
-            <div className="col-lg-6">
-              <TextInputController
-                readOnly
-                control={control}
-                name={`passengerDetails[${index}].passengerName`}
-              />
-            </div>
-          </div>
-          <div className="col-xl-6 form-group mb-2 row ">
-            <div className="col-lg-4">
-              <FormInputLabel
-                label="Type"
-                inputName={`passengerDetails[${index}].passengerType`}
-              />
-            </div>
-            <div className="col-lg-6">
-              <TextInputController
-                control={control}
-                name={`passengerDetails[${index}].passengerType`}
-              />
-            </div>
-          </div>
-          <div className="col-xl-6 form-group mb-2 row ">
-            <div className="col-lg-4">
-              <FormInputLabel
-                label="Phone"
-                inputName={`passengerDetails[${index}].phone`}
-              />
-            </div>
-            <div className="col-lg-6">
-              <TextInputController
-                control={control}
-                name={`passengerDetails[${index}].phone`}
-              />
-            </div>
-          </div>
-          <div className="col-xl-6 form-group mb-2 row ">
-            <div className="col-lg-4">
-              <FormInputLabel
-                label="Email"
-                inputName={`passengerDetails[${index}].email`}
-              />
-            </div>
-            <div className="col-lg-6">
-              <TextInputController
-                control={control}
-                name={`passengerDetails[${index}].email`}
-              />
-            </div>
-          </div>
-          <div className="col-xl-6 form-group mb-2 row ">
-            <div className="col-lg-4">
-              <FormInputLabel
-                label="e-Ticket Number"
-                inputName={`passengerDetails[${index}].eTicketNumber`}
-              />
-            </div>
-            <div className="col-lg-6">
-              <TextInputController
-                control={control}
-                name={`passengerDetails[${index}].eTicketNumber`}
-              />
-            </div>
-          </div>
-          <div className="col-xl-6 form-group mb-2 row ">
-            <div className="col-lg-4">
-              <FormInputLabel
-                label="Ticket Issue Date"
-                inputName={`passengerDetails[${index}].ticketIssueDate`}
-              />
-            </div>
-            <div className="col-lg-6">
-              <TextInputController
-                control={control}
-                name={`passengerDetails[${index}].ticketIssueDate`}
-              />
-            </div>
-          </div>
+
+          {formInputs?.map(
+            ({
+              name,
+              label,
+              controller: InputController = TextInputController,
+              props = {},
+            }) => (
+              <div className="col-xl-6 form-group mb-2 row " key={name}>
+                <div className="col-lg-4">
+                  <FormInputLabel
+                    label={label || convertToTitleCase(name)}
+                    inputName={`passengerDetails[${index}].${name}`}
+                  />
+                </div>
+                <div className="col-lg-6">
+                  <InputController
+                    control={control}
+                    name={`passengerDetails[${index}].${name}`}
+                    {...(name === "phone"
+                      ? {
+                          ...props,
+                          countryCodeName: `passengerDetails[${index}].countryCode`,
+                        }
+                      : { ...props })}
+                  />
+                </div>
+              </div>
+            ),
+          )}
         </div>
       ))}
     </div>

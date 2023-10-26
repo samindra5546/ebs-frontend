@@ -30,7 +30,7 @@ const SplitTicketFormContainer = ({
       `/api/AllTicket/GetDropdownForInvoice?BookingId=${bookingId}&NextActionId=${nextAction}`,
     ],
     {
-      enabled: nextAction !== "" && nextAction !== 1,
+      enabled: nextAction !== "" && `${nextAction}` !== "1",
       onSuccess: ({ data }) => {
         console.log(data);
       },
@@ -136,7 +136,7 @@ const SplitTicketFormContainer = ({
 
           <div
             className={`col-lg-3 form-group ${
-              nextAction === "1" ? "d-none" : ""
+              `${nextAction}` === "1" ? "d-none" : ""
             }`}
           >
             <label className="col-form-label" htmlFor="input-name">
@@ -146,7 +146,7 @@ const SplitTicketFormContainer = ({
             <Controller
               name={`splitTicket.${ticketIndex}.invoiceId`}
               control={control}
-              defaultValue={ticketIndex === 0 ? 1 : ""}
+              defaultValue={ticketIndex === 0 ? "1" : ""}
               render={({ field, fieldState: { error } }) => {
                 return (
                   <>

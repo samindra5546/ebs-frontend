@@ -1,8 +1,10 @@
+import { useQuery } from "@tanstack/react-query";
 import React from "react";
 import { useFieldArray } from "react-hook-form";
 import { convertToTitleCase } from "../../../../../../utilities/helperUtils";
 import DatePickerController from "../../../../Common/FormComponents/DatePickerController";
 import FormInputLabel from "../../../../Common/FormComponents/FormInputLabel";
+import ReactSelectInputController from "../../../../Common/FormComponents/ReactSelectInputController";
 import TextInputController from "../../../../Common/FormComponents/TextInputController";
 
 const FlightDetailsForm = ({ control = {} }) => {
@@ -12,14 +14,26 @@ const FlightDetailsForm = ({ control = {} }) => {
     exact: true,
   });
 
+  const { data: { data: airportOptions = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForAirports",
+  ]);
+
   const formInputs = [
     {
       name: "originAirportCode",
       label: "Origin Airport",
+      controller: ReactSelectInputController,
+      props: {
+        options: airportOptions,
+      },
     },
     {
       name: "destinationAirportCode",
       label: "Destination Airport",
+      controller: ReactSelectInputController,
+      props: {
+        options: airportOptions,
+      },
     },
     {
       name: "depatureDate",
@@ -65,6 +79,7 @@ const FlightDetailsForm = ({ control = {} }) => {
                 name,
                 label,
                 controller: InputController = TextInputController,
+                props = {},
               }) => (
                 <div className="col-xl-6 form-group mb-2 row " key={name}>
                   <div className="col-lg-4">
@@ -77,6 +92,7 @@ const FlightDetailsForm = ({ control = {} }) => {
                     <InputController
                       control={control}
                       name={`flightDetails[${index}].${name}`}
+                      {...props}
                     />
                   </div>
                 </div>

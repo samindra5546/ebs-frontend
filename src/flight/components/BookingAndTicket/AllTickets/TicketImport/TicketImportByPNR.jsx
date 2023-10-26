@@ -71,8 +71,6 @@ const TicketImportByPNR = () => {
     ticketInfoMutation(data);
   };
 
-  console.log(ticketInfo);
-
   return (
     <div>
       <PageTitle
