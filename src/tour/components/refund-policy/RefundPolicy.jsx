@@ -87,7 +87,36 @@ export const RefundPolicy = () => {
 							.max(100, 'Max Percentage is 100')
 							.typeError('Please enter a numeric value.')
 							.required('Percentage is Required')
-							.nullable(),
+							.nullable()
+							.test(
+								'custom-validation',
+								'Invalid combination of Policy Type and Percentage',
+								(value) => {
+									const policyTypeId = this.parent.policyTypeId
+									const customMessages = {
+										1: 'Percentage should be 100 when refund policy is full refund',
+										3: 'Percentage should be 0 when refund policy is no refund',
+										2: `Percentage cannot be ${value} when refund policy is partial`
+									}
+									if (policyTypeId === 1 && value !== 100) {
+										return this.createError({
+											message: customMessages[policyTypeId]
+										})
+									} else if (policyTypeId === 3 && value !== 0) {
+										return this.createError({
+											message: customMessages[policyTypeId]
+										})
+									} else if (
+										policyTypeId === 2 &&
+										(value === 0 || value === 100)
+									) {
+										return this.createError({
+											message: customMessages[policyTypeId]
+										})
+									}
+									return true
+								}
+							),
 						priorDays: yup
 							.number()
 							.min(
@@ -113,6 +142,13 @@ export const RefundPolicy = () => {
 								'is-positive-integer',
 								'Adjustment Days must be a positive integer',
 								(value) => {
+									const policyTypeId = this.parent.policyTypeId
+									if (policyTypeId === 3 && value !== 0) {
+										return this.createError({
+											message:
+												'Adj. days should be 0 when policy type is no refund'
+										})
+									}
 									return Number.isInteger(value) && value >= 0
 								}
 							)
@@ -166,6 +202,7 @@ export const RefundPolicy = () => {
 		setFocus,
 		reset,
 		clearErrors,
+		watch,
 		control,
 		formState: { errors }
 	} = useForm({
@@ -358,7 +395,12 @@ export const RefundPolicy = () => {
 													</div>
 												</div>
 												<div>
-													<PolicyTypeTable control={control} errors={errors} />
+													<PolicyTypeTable
+														control={control}
+														errors={errors}
+														setValue={setValue}
+														watch={watch}
+													/>
 												</div>
 												<div className="form-group mb-3 row gap-2">
 													<div className="col-lg-8 ms-auto d-flex gap-1">
