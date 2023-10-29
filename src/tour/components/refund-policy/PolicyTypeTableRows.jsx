@@ -1,5 +1,5 @@
-import React from 'react'
-import { Controller } from 'react-hook-form'
+import React, { useEffect } from 'react'
+import { Controller, useWatch } from 'react-hook-form'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 
 export const PolicyTypeTableRows = ({
@@ -8,12 +8,35 @@ export const PolicyTypeTableRows = ({
 	control,
 	remove,
 	errors,
-	append
+	append,
+	setValue,
+	cleanErrors
 }) => {
 	const { data: policyTypes } = useTourQuery(
 		['policyTypes'],
 		'/refundPolicies/policyTypes'
 	)
+	const policyTypeId = useWatch({
+		control,
+		name: `policyMethods.${index}.policyTypeId`,
+		defaultValue: 0,
+		disabled: false
+	})
+
+	useEffect(() => {
+		if (Number.parseInt(policyTypeId) === 1) {
+			setValue(`policyMethods.${index}.percentage`, 100)
+			cleanErrors(`policyMethods.${index}.percentage`)
+		} else if (Number.parseInt(policyTypeId) === 3) {
+			setValue(`policyMethods.${index}.percentage`, 0)
+			setValue(`policyMethods.${index}.adjustmentDays`, 0)
+			setValue(`policyMethods.${index}.priorDays`, 0)
+			cleanErrors(`policyMethods.${index}.percentage`)
+			cleanErrors(`policyMethods.${index}.adjustmentDays`)
+			cleanErrors(`policyMethods.${index}.priorDays`)
+		}
+	}, [policyTypeId])
+
 	return (
 		<tr key={index}>
 			<td>
@@ -89,7 +112,6 @@ export const PolicyTypeTableRows = ({
 							<input
 								type="number"
 								name={`policyMethods.${index}.priorDays`}
-								min={1}
 								pattern="[0-9]"
 								className={`form-control${
 									'policyMethods' in errors &&
@@ -119,7 +141,6 @@ export const PolicyTypeTableRows = ({
 							<input
 								name={`policyMethods.${index}.adjustmentDays`}
 								type="number"
-								min={1}
 								pattern="[0-9]"
 								className={`form-control${
 									'policyMethods' in errors &&
