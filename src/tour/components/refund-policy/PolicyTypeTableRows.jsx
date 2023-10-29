@@ -42,6 +42,7 @@ export const PolicyTypeTableRows = ({
 			setPercentageDisabled(true)
 			setDaysDisabled(true)
 		} else if (Number.parseInt(policyTypeId) === 2) {
+			setValue(`policyMethods.${index}.percentage`, '')
 			setPercentageDisabled(false)
 			setDaysDisabled(false)
 		}

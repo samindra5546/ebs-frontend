@@ -240,6 +240,7 @@ export const RefundPolicy = () => {
 
 	// refund policy update handler
 	const refundPolicyUpdateHandler = (data) => {
+		console.log(data)
 		setFormValues(data)
 		setRefundPolicyId(data.id)
 		setRefundPolicy(data)
@@ -431,17 +432,19 @@ export const RefundPolicy = () => {
 																{updateLoading ? 'Updating' : 'Update'}
 															</button>
 														)}
-														{refundPolicyId && (
-															<button
-																type="button"
-																onClick={() => {
+														<button
+															type="button"
+															onClick={() => {
+																if (refundPolicyId) {
 																	setFormValues(refundPolicy)
-																	clearErrors()
-																}}
-																className="btn btn-info">
-																Reset
-															</button>
-														)}
+																} else {
+																	setFormValues(initialFormData)
+																}
+																clearErrors()
+															}}
+															className="btn btn-info">
+															Reset
+														</button>
 														<button
 															type="button"
 															onClick={() => {
