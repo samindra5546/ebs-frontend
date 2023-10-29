@@ -1,5 +1,5 @@
-import React from 'react'
-import { Controller } from 'react-hook-form'
+import React, { useEffect, useState } from 'react'
+import { Controller, useWatch } from 'react-hook-form'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 
 export const PolicyTypeTableRows = ({
@@ -8,12 +8,57 @@ export const PolicyTypeTableRows = ({
 	control,
 	remove,
 	errors,
-	append
+	append,
+	setValue,
+	cleanErrors
 }) => {
 	const { data: policyTypes } = useTourQuery(
 		['policyTypes'],
 		'/refundPolicies/policyTypes'
 	)
+	const policyTypeId = useWatch({
+		control,
+		name: `policyMethods.${index}.policyTypeId`,
+		defaultValue: 0,
+		disabled: false
+	})
+	const percentage = useWatch({
+		control,
+		name: `policyMethods.${index}.percentage`,
+		defaultValue: 0,
+		disabled: false
+	})
+
+	const [percentageDisabled, setPercentageDisabled] = useState(true)
+	const [daysDisabled, setDaysDisabled] = useState(true)
+
+	useEffect(() => {
+		if (Number.parseInt(policyTypeId) === 1) {
+			setValue(`policyMethods.${index}.percentage`, 100)
+			cleanErrors(`policyMethods.${index}.percentage`)
+			setPercentageDisabled(true)
+			setDaysDisabled(false)
+		} else if (Number.parseInt(policyTypeId) === 3) {
+			setValue(`policyMethods.${index}.percentage`, 0)
+			setValue(`policyMethods.${index}.adjustmentDays`, 0)
+			setValue(`policyMethods.${index}.priorDays`, 0)
+			cleanErrors(`policyMethods.${index}.percentage`)
+			cleanErrors(`policyMethods.${index}.adjustmentDays`)
+			cleanErrors(`policyMethods.${index}.priorDays`)
+			setPercentageDisabled(true)
+			setDaysDisabled(true)
+		} else if (Number.parseInt(policyTypeId) === 2) {
+			if (percentage !== 100 && percentage !== 0) {
+				setValue(`policyMethods.${index}.percentage`, percentage)
+			} else {
+				setValue(`policyMethods.${index}.percentage`, '')
+			}
+
+			setPercentageDisabled(false)
+			setDaysDisabled(false)
+		}
+	}, [policyTypeId])
+
 	return (
 		<tr key={index}>
 			<td>
@@ -61,6 +106,7 @@ export const PolicyTypeTableRows = ({
 							<input
 								type="number"
 								name={`policyMethods.${index}.percentage`}
+								disabled={percentageDisabled}
 								className={`form-control${
 									'policyMethods' in errors &&
 									errors?.policyMethods.length > 0 &&
@@ -89,8 +135,8 @@ export const PolicyTypeTableRows = ({
 							<input
 								type="number"
 								name={`policyMethods.${index}.priorDays`}
-								min={1}
 								pattern="[0-9]"
+								disabled={daysDisabled}
 								className={`form-control${
 									'policyMethods' in errors &&
 									errors?.policyMethods.length > 0 &&
@@ -119,8 +165,8 @@ export const PolicyTypeTableRows = ({
 							<input
 								name={`policyMethods.${index}.adjustmentDays`}
 								type="number"
-								min={1}
 								pattern="[0-9]"
+								disabled={daysDisabled}
 								className={`form-control${
 									'policyMethods' in errors &&
 									errors?.policyMethods.length > 0 &&
