@@ -24,7 +24,8 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData, changeMode }) => {
 			adultMax: yup
 				.number()
 				.typeError('must be number field!')
-				.required('Adult maximum age required'),
+				.required('Adult maximum age required')
+				.min(yup.ref('adultMin'), 'Max value getter then min value'),
 			childMin: yup
 				.number()
 				.typeError('must be number field!')
@@ -32,7 +33,8 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData, changeMode }) => {
 			childMax: yup
 				.number()
 				.typeError('must be number field!')
-				.required('Child maximum age required'),
+				.required('Child maximum age required')
+				.min(yup.ref('childMin'), 'Max value getter then min value'),
 			infantMin: yup
 				.number()
 				.typeError('must be number field!')
@@ -40,7 +42,8 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData, changeMode }) => {
 			infantMax: yup
 				.number()
 				.typeError('must be number field!')
-				.required('Infant maximum age required'),
+				.required('Infant maximum age required')
+				.min(yup.ref('infantMax'), 'Max value getter then min value'),
 			suitableCustomerNumber: yup
 				.string()
 				.optional()

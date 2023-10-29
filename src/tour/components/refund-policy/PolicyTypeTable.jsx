@@ -3,7 +3,7 @@ import { Table } from 'react-bootstrap'
 import { useFieldArray } from 'react-hook-form'
 import { PolicyTypeTableRows } from './PolicyTypeTableRows'
 
-export const PolicyTypeTable = ({ control, errors }) => {
+export const PolicyTypeTable = ({ control, errors, setValue, cleanErrors }) => {
 	const { fields, append, remove } = useFieldArray({
 		control,
 		name: 'policyMethods'
@@ -37,6 +37,8 @@ export const PolicyTypeTable = ({ control, errors }) => {
 							remove={remove}
 							errors={errors}
 							append={append}
+							setValue={setValue}
+							cleanErrors={cleanErrors}
 						/>
 					)
 				})}
