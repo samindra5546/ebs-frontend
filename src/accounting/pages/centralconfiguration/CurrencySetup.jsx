@@ -16,6 +16,7 @@ import CommonTooltip from "../../components/common/CommonTooltip";
 import useDelete from "../../hooks/use-delete";
 import useExcelDownload from "../../hooks/use-download-excel";
 import useGET from "../../hooks/use-get.hook";
+import { CRUD_ACTION_TYPE } from "../../utils/crudActionTypes";
 const CurrencySetup = () => {
   const [searchlayout, setSearchLayout] = useState(false);
   const [addbtn, setAddBtn] = useState();
@@ -123,7 +124,7 @@ const CurrencySetup = () => {
     } else {
       setAddBtn(true);
       setEdititem(item);
-      setTitle("Edit");
+      setTitle(CRUD_ACTION_TYPE.UPDATE);
     }
   };
 
