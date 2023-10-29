@@ -240,7 +240,6 @@ export const RefundPolicy = () => {
 
 	// refund policy update handler
 	const refundPolicyUpdateHandler = (data) => {
-		console.log(data)
 		setFormValues(data)
 		setRefundPolicyId(data.id)
 		setRefundPolicy(data)
