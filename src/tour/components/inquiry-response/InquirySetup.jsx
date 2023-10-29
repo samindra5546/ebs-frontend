@@ -19,6 +19,7 @@ const InquirySetup = () => {
 	const [selectedInquiryId, setSelectedInquiryId] = useState(null)
 	const [selectedInquiryNumber, setSelectedInquiryNumber] = useState(null)
 	const [responseStatusbyId, setResponseStatusbyId] = useState(true)
+	const [inquiryNumber, setInquiryNumber] = useState('')
 	const inputFormRef = useRef(null)
 
 	//getting the state value from general inquiry list
@@ -78,14 +79,26 @@ const InquirySetup = () => {
 		// defaultValues: initialFormData,
 	})
 
-	// get all Inquiry ID list
+	// get all Inquiry ID's list
 	const {
 		isLoading: allLocationLoading,
 		refetch: inquiryRefetch,
 		data: allInquiryIdList
-	} = useTourQuery(['inquiry_list'], `/tourInquiryResponses/inquiryNumber/list`)
+	} = useTourQuery(
+		[`inquiry_list + ${inquiryNumber}`],
+		`/tourInquiryResponses/inquiryNumber/list?inquiryNumber=${inquiryNumber}`
+	)
 
-	// inquiryResponseById
+	const inquiryOptionList = allInquiryIdList?.map((item) => ({
+		label: item?.displayName,
+		value: item?.id
+	}))
+
+	const handleInputChange = (inputValue) => {
+		setInquiryNumber(inputValue)
+	}
+
+	// single inquiry Response By Id
 	const {
 		isLoading: inquiryResponseLoading,
 		refetch: inquiryResponseRefetch,
@@ -148,11 +161,6 @@ const InquirySetup = () => {
 		serializedFunction()
 	}
 
-	const inquiryOptionList = allInquiryIdList?.map((item) => ({
-		label: item?.displayName,
-		value: item?.id
-	}))
-
 	return (
 		<>
 			<PageTitle
@@ -203,6 +211,7 @@ const InquirySetup = () => {
 																setSelectedInquiryId(e.value)
 																setValue('tourInquiryId', e.value)
 															}}
+															onInputChange={handleInputChange}
 															styles={customReactSelectStyles}
 														/>
 
@@ -415,6 +424,7 @@ const InquirySetup = () => {
 																		className="col-lg-8">
 																		<p className="d-inline-block mb-0 ">
 																			<input
+																				
 																				type="radio"
 																				checked={!responseStatusbyId}
 																				value={2}

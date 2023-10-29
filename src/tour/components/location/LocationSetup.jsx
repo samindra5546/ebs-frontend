@@ -265,7 +265,7 @@ export const LocationSetup = () => {
 				})
 			)
 
-			setShowLocationList(!showLocationList)
+			setShowLocationList(false)
 		}
 
 		if (data?.pointsOfInterests?.length === 0) {
@@ -668,7 +668,7 @@ export const LocationSetup = () => {
 									type="button"
 									className="btn btn-info"
 									onClick={() => {
-										reset()
+										updateHandler(initialFormData)
 									}}>
 									Reset
 								</button>
