@@ -276,7 +276,9 @@ const StepOne = ({
 														{...field}
 														value={field.value ? field.value : []}
 														isMulti
-														options={categories}
+														options={categories?.filter(
+															(i) => i.hajjUmrah == isHajjUmrahPackage
+														)}
 														className="basic-multi-select"
 													/>
 													{errors && (
@@ -306,7 +308,10 @@ const StepOne = ({
 													<Select
 														isMulti
 														onChange={onChange}
-														options={tags}
+														value={value ? value : []}
+														options={tags?.filter(
+															(i) => i.hajjUmrah == isHajjUmrahPackage
+														)}
 														defaultValue={formData.packageTag}
 														className="basic-multi-select"
 													/>
