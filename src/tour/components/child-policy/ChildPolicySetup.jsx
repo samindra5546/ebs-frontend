@@ -80,7 +80,7 @@ export const ChildPolicySetup = () => {
 							.number()
 							.typeError('Must be a number')
 							.required('Fee percentage is required')
-							.min(0, 'Fee percentage cannot be negative')
+							.min(1, 'Fee percentage cannot be less than 1')
 							.max(100, 'Fee percentage cannot exceed 100')
 				}),
 			isActive: yup.boolean()
@@ -185,8 +185,11 @@ export const ChildPolicySetup = () => {
 					}}
 					className="btn mb-4"
 					onClick={() => {
-						setShowListTable(!showListTable)
 						reset()
+						setChildPolicyId('')
+						setSingleChildPolicy({})
+						setIsStatusActive(true)
+						setShowListTable(!showListTable)
 					}}>
 					{showListTable ? 'Create' : 'Back to List'}
 				</button>
@@ -216,6 +219,7 @@ export const ChildPolicySetup = () => {
 									reset={reset}
 									setChildPolicyId={setChildPolicyId}
 									cpListTableHideHandler={cpListTableHideHandler}
+									setIsFeeApplicable={setIsFeeApplicable}
 								/>
 							</div>
 						</div>
