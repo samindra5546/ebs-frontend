@@ -22,6 +22,12 @@ export const PolicyTypeTableRows = ({
 		defaultValue: 0,
 		disabled: false
 	})
+	const percentage = useWatch({
+		control,
+		name: `policyMethods.${index}.percentage`,
+		defaultValue: 0,
+		disabled: false
+	})
 
 	const [percentageDisabled, setPercentageDisabled] = useState(true)
 	const [daysDisabled, setDaysDisabled] = useState(true)
@@ -42,7 +48,12 @@ export const PolicyTypeTableRows = ({
 			setPercentageDisabled(true)
 			setDaysDisabled(true)
 		} else if (Number.parseInt(policyTypeId) === 2) {
-			setValue(`policyMethods.${index}.percentage`, '')
+			if (percentage !== 100 && percentage !== 0) {
+				setValue(`policyMethods.${index}.percentage`, percentage)
+			} else {
+				setValue(`policyMethods.${index}.percentage`, '')
+			}
+
 			setPercentageDisabled(false)
 			setDaysDisabled(false)
 		}
