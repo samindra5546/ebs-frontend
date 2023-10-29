@@ -78,6 +78,7 @@ const StepOne = ({
 	)
 
 	const onSubmit = (data) => {
+		console.log('🚀 ~ file: StepOne.jsx:81 ~ onSubmit ~ data:', data)
 		setFormData((prev) => ({ ...prev, stepOne: data }))
 
 		nextStep()
@@ -90,9 +91,9 @@ const StepOne = ({
 		setValue('cityId', formData.cityId)
 	}, [dataCityList])
 
-	useEffect(() => {
-		refetchLocation()
-	}, [])
+	// useEffect(() => {
+	// 	refetchLocation()
+	// }, [])
 
 	return (
 		<div>
@@ -619,7 +620,7 @@ const StepOne = ({
 											className="form-check-input"
 											type="checkbox"
 											role="switch"
-											id="isActive"
+											id="isHajjUmrahPackage"
 										/>
 										{errors && (
 											<p className="text-danger m-0">
@@ -640,7 +641,8 @@ const StepOne = ({
 											className="form-check-input"
 											type="checkbox"
 											role="switch"
-											defaultValue={formData.status}
+											id="status"
+											defaultChecked={formData.status}
 										/>
 										{errors && (
 											<p className="text-danger m-0">
@@ -657,16 +659,16 @@ const StepOne = ({
 				<div className="card">
 					<div className="card-body position-relative">
 						{loadingContent?.stepOne?.brochure ||
-							(loadingContent?.stepOne?.images && (
-								<div
-									className="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center fs-3 text-white fw-bold rounded"
-									style={{
-										backgroundColor: 'rgba(0,0,0,0.3)',
-										zIndex: 1
-									}}>
-									Loading...
-								</div>
-							))}
+						loadingContent?.stepOne?.images ? (
+							<div
+								className="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center fs-3 text-white fw-bold rounded"
+								style={{
+									backgroundColor: 'rgba(0,0,0,0.3)',
+									zIndex: 1
+								}}>
+								Loading...
+							</div>
+						) : null}
 						<div>
 							<PackageImageTable
 								control={control}

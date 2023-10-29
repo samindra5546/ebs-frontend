@@ -37,20 +37,28 @@ const StepThree = ({
 		setIsItineraryShown(!isItineraryShown)
 	}
 
-	const org_schema = yup
-		.object({
-			// inclusion: yup
-			//   .string()
-			//   .trim()
-			//   .required("Inclusion required")
-			//   .max(200, "Inclusion should be less than 200 characters"),
-			// exclusion: yup
-			//   .string()
-			//   .trim()
-			//   .required("Exclusion required")
-			//   .max(200, "Exclusion should be less than 200 characters"),
-		})
-		.required()
+	const itinerarySchema = yup.object().shape({
+		itineraries: yup.array().of(
+			yup.object().shape({
+				itineraryDay: yup.number().required('Select Day required'),
+				itineraryTitle: yup.string().required('Itinerary Title required'),
+				itineraryElementId: yup
+					.number()
+					.typeError('Element required')
+					.required('Element required'),
+				startTime: yup.string().required('Start Time required'),
+				endTime: yup.string().required('End Time required'),
+				description: yup.string().optional(),
+				itineraryContents: yup.array().of(
+					yup.object().shape({
+						file: yup.mixed().required('Image required'),
+						position: yup.number().required('Image Position required'),
+						isActive: yup.boolean().optional()
+					})
+				)
+			})
+		)
+	})
 
 	const {
 		register,
@@ -65,7 +73,7 @@ const StepThree = ({
 		getValues
 	} = useForm({
 		mode: 'all',
-		resolver: yupResolver(org_schema),
+		resolver: isItineraryShown ? yupResolver(itinerarySchema) : undefined,
 		defaultValues: formData
 	})
 
@@ -123,6 +131,7 @@ const StepThree = ({
 													fieldsLength={fields?.length}
 													index={index}
 													remove={remove}
+													errors={errors}
 												/>
 											)
 									  })

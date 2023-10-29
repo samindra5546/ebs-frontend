@@ -12,6 +12,7 @@ const DEFAULT_FORM_DATA = {
 	stepOne: {
 		status: true,
 		packageBookingMethod: 1,
+		activityDuration: 0,
 		image: [
 			{
 				isActive: true
@@ -153,8 +154,8 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 				otherPolicy: _data?.otherPolicy,
 				cancellationText: _data?.cancellationText,
 				netPrice: _data?.netPrice,
-				currentMarkUp: _data?.currentMarkUp,
-				discount: _data?.generalDiscountPercentage
+				currentMarkUp: _data?.currentMarkUp ?? 0,
+				discount: _data?.generalDiscountPercentage ?? 0
 			}
 		}))
 	}
@@ -467,7 +468,7 @@ const StepCountComponent = ({ stepData, step, setStep, COLOR_CODE }) => {
 			{stepData.map((item, index) => (
 				<div
 					key={index}
-					style={{ cursor: item.id <= step ? 'pointer' : 'none' }}
+					style={{ cursor: item.id <= step ? 'pointer' : '' }}
 					onClick={() => item.id <= step && setStep(item?.id)}>
 					<span
 						key={index}

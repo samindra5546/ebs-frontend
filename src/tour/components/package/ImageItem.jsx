@@ -37,18 +37,17 @@ export const ImageItem = ({
 				<div className="col-6 d-flex justify-content-between align-items-center">
 					<div className="controller d-flex align-items-center gap-5">
 						<div>
-							<FormLabel title="Position" />
+							<FormLabel title="Position" required />
 							<Controller
 								control={control}
 								name={`${name}.${index}.position`}
 								render={({ field, fieldState: { error } }) => (
 									<>
 										<select
-											className={`form-select mx-3 ${
+											className={`form-select ${
 												error?.message ? 'border-danger' : ''
 											}`}
 											id="imagePosition-id"
-											name={`${name}.${index}.imagePosition`}
 											{...field}>
 											<option value={''} hidden>
 												Select one
@@ -59,6 +58,11 @@ export const ImageItem = ({
 												</option>
 											))}
 										</select>
+										{errors?.[name]?.[index]?.position && (
+											<p className="text-danger m-0">
+												{errors?.[name]?.[index]?.position?.message}
+											</p>
+										)}
 									</>
 								)}
 							/>

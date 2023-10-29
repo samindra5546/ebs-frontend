@@ -1,7 +1,8 @@
 import React, { useEffect } from 'react'
-import { useFieldArray } from 'react-hook-form'
+import { Controller, useFieldArray } from 'react-hook-form'
 import MyJoditEditor from '../hook-form-components/MyJoditEditor'
 import PackageImageTable from './PackageImageTable'
+import FormLabel from '../common/FormLabel'
 
 const ItineraryItem = ({
 	control,
@@ -12,7 +13,8 @@ const ItineraryItem = ({
 	itineraryElements,
 	index,
 	remove,
-	fieldsLength
+	fieldsLength,
+	errors
 }) => {
 	useEffect(() => {
 		if (!itineraryElements?.length) return
@@ -33,41 +35,60 @@ const ItineraryItem = ({
 			<div className="row">
 				<div className="col-lg-6">
 					<div className="form-group mb-3 row">
-						<label className="col-form-label">
-							Select Day
-							<span className="text-danger ps-1">*</span>
-						</label>
+						<FormLabel title="Select Day" required />
 						<div className="col-lg-12">
-							<select
-								{...register(`itineraries.${index}.itineraryDay`)}
-								className="form-select">
-								<option value="">--Select Day--</option>
-								{Array.from({ length: totalDays ?? 1 }, (_, i) => i + 1).map(
-									(item) => {
-										return (
-											<option key={item} value={item}>
-												Day {item < 10 ? `0${item}` : item}
-											</option>
-										)
-									}
+							<Controller
+								name={`itineraries.${index}.itineraryDay`}
+								control={control}
+								render={({ field, fieldState }) => (
+									<>
+										<select {...field} className="form-select">
+											<option value="">--Select Day--</option>
+											{Array.from(
+												{ length: totalDays ?? 1 },
+												(_, i) => i + 1
+											).map((item) => {
+												return (
+													<option key={item} value={item}>
+														Day {item < 10 ? `0${item}` : item}
+													</option>
+												)
+											})}
+										</select>
+										{fieldState.error && (
+											<p className="text-danger m-0">
+												{fieldState.error?.message}
+											</p>
+										)}
+									</>
 								)}
-							</select>
+							/>
 						</div>
 					</div>
 				</div>
 
 				<div className="col-lg-6">
 					<div className="form-group mb-3 row">
-						<label className="col-form-label">
-							Itinerary Tittle
-							<span className="text-danger ps-1">*</span>
-						</label>
+						<FormLabel title="Itinerary Tittle" required />
 						<div className="col-lg-12">
-							<input
-								{...register(`itineraries.${index}.itineraryTitle`)}
-								type="text"
-								className="form-control"
-								placeholder="Enter Tour Code"
+							<Controller
+								name={`itineraries.${index}.itineraryTitle`}
+								control={control}
+								render={({ field, fieldState }) => (
+									<>
+										<input
+											{...field}
+											type="text"
+											className="form-control"
+											placeholder="Enter Tour Code"
+										/>
+										{fieldState.error && (
+											<p className="text-danger m-0">
+												{fieldState.error?.message}
+											</p>
+										)}
+									</>
+								)}
 							/>
 						</div>
 					</div>
@@ -76,24 +97,31 @@ const ItineraryItem = ({
 			<div className="row">
 				<div className="col-lg-6">
 					<div className="form-group mb-3">
-						<label className="col-lg-12 col-form-label">
-							Element
-							<span className="text-danger ps-1">*</span>
-						</label>
+						<FormLabel title="Element" required />
 						<div className="row">
 							<div className="col-lg-12">
-								<select
-									{...register(`itineraries.${index}.itineraryElementId`)}
-									className="form-select">
-									<option value="">-- Select --</option>
-									{itineraryElements?.length &&
-										itineraryElements.map((item) => (
-											<option key={item?.id} value={item?.id}>
-												{item?.displayName}
-											</option>
-										))}
-								</select>
-								{/* {fields && <p className="text-danger m-0">{errors.adultMin?.message}</p>} */}
+								<Controller
+									name={`itineraries.${index}.itineraryElementId`}
+									control={control}
+									render={({ field, fieldState }) => (
+										<>
+											<select {...field} className="form-select">
+												<option value="">-- Select --</option>
+												{itineraryElements?.length &&
+													itineraryElements.map((item) => (
+														<option key={item?.id} value={item?.id}>
+															{item?.displayName}
+														</option>
+													))}
+											</select>
+											{fieldState.error && (
+												<p className="text-danger m-0">
+													{fieldState.error?.message}
+												</p>
+											)}
+										</>
+									)}
+								/>
 							</div>
 						</div>
 					</div>
@@ -101,29 +129,50 @@ const ItineraryItem = ({
 
 				<div className="col-lg-6">
 					<div className="form-group mb-3">
-						<label className="col-lg-12 col-form-label">
-							Start
-							<span className="text-danger ps-1">*</span>
-						</label>
+						<FormLabel title="Start" required />
 						<div className="row">
 							<div className="col-lg-6">
-								<input
-									{...register(`itineraries.${index}.startTime`)}
-									type="time"
-									className="form-control"
-									placeholder="From"
+								<Controller
+									name={`itineraries.${index}.startTime`}
+									control={control}
+									render={({ field, fieldState }) => (
+										<>
+											<input
+												{...field}
+												type="time"
+												className="form-control"
+												placeholder="From"
+											/>
+											{fieldState.error && (
+												<p className="text-danger m-0">
+													{fieldState.error?.message}
+												</p>
+											)}
+										</>
+									)}
 								/>
-								{/* {errors && <p className="text-danger m-0">{errors.sFrom?.message}</p>} */}
 							</div>
 
 							<div className="col-lg-6">
-								<input
-									{...register(`itineraries.${index}.endTime`)}
-									type="time"
-									className="form-control"
-									placeholder="To"
+								<Controller
+									name={`itineraries.${index}.endTime`}
+									control={control}
+									render={({ field, fieldState }) => (
+										<>
+											<input
+												{...field}
+												type="time"
+												className="form-control"
+												placeholder="From"
+											/>
+											{fieldState.error && (
+												<p className="text-danger m-0">
+													{fieldState.error?.message}
+												</p>
+											)}
+										</>
+									)}
 								/>
-								{/* {errors && <p className="text-danger m-0">{errors.sTo?.message}</p>} */}
 							</div>
 						</div>
 					</div>
@@ -133,10 +182,7 @@ const ItineraryItem = ({
 			<div className="row">
 				<div className="col-lg-12">
 					<div className="form-group mb-3">
-						<label className="col-form-label">
-							Itinerary Description
-							<span className="text-danger ps-1">*</span>
-						</label>
+						<label className="col-form-label">Itinerary Description</label>
 						<div className="">
 							<MyJoditEditor
 								control={control}
@@ -153,6 +199,7 @@ const ItineraryItem = ({
 					control={control}
 					setValue={setValue}
 					watch={watch}
+					errors={errors}
 					packageContent={{}}
 				/>
 			</div>
