@@ -11,6 +11,7 @@ const COLOR_CODE = '#362465'
 const DEFAULT_FORM_DATA = {
 	stepOne: {
 		status: true,
+		isHajjUmrahPackage: false,
 		packageBookingMethod: 1,
 		activityDuration: 0,
 		image: [
@@ -58,7 +59,8 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 				res?.map((entry) => ({
 					id: entry?.id,
 					value: entry?.id,
-					label: entry?.displayName
+					label: entry?.displayName,
+					hajjUmrah: entry?.hajjUmrah
 				}))
 		})
 
@@ -70,7 +72,8 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 				res?.map((entry) => ({
 					id: entry?.id,
 					value: entry?.id,
-					label: entry?.displayName
+					label: entry?.displayName,
+					hajjUmrah: entry?.hajjUmrah
 				}))
 		}
 	)

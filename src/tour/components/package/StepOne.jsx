@@ -33,6 +33,8 @@ const StepOne = ({
 		defaultValues: formData
 	})
 	const countryId = watch('countryId')
+	const isHajjUmrahPackage = watch('isHajjUmrahPackage')
+	const packageMode = watch('packageMode')
 
 	const { data: dataTourDirectionList } = useTourQuery(
 		['tour_direction_list'],
@@ -84,8 +86,6 @@ const StepOne = ({
 		nextStep()
 	}
 
-	const packageMode = watch('packageMode')
-
 	useEffect(() => {
 		if (!formData?.cityId) return
 		setValue('cityId', formData.cityId)
@@ -100,7 +100,30 @@ const StepOne = ({
 			<form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
 				<div className="card">
 					<div className="card-body">
-						<h3>Package Details</h3>
+						<div className="d-flex justify-content-between align-items-center">
+							<h3>Package Details</h3>
+
+							<div className="form-group d-flex align-items-center gap-2 mb-3">
+								<FormLabel title="Is Hajj/Umrah" required />
+								<div className="form-check form-switch mb-1">
+									<input
+										// defaultValue={formData.isHajjUmrahPackage}
+										{...register('isHajjUmrahPackage')}
+										style={{ marginLeft: '-20px' }}
+										className="form-check-input"
+										type="checkbox"
+										role="switch"
+										id="isHajjUmrahPackage"
+									/>
+									{errors && (
+										<p className="text-danger m-0">
+											{errors.isHajjUmrahPackage?.message}
+										</p>
+									)}
+								</div>
+							</div>
+						</div>
+
 						<hr />
 						<div className="row">
 							<div className="col-lg-6">
@@ -251,8 +274,11 @@ const StepOne = ({
 												<>
 													<Select
 														{...field}
+														value={field.value ? field.value : []}
 														isMulti
-														options={categories}
+														options={categories?.filter(
+															(i) => i.hajjUmrah == isHajjUmrahPackage
+														)}
 														className="basic-multi-select"
 													/>
 													{errors && (
@@ -282,7 +308,10 @@ const StepOne = ({
 													<Select
 														isMulti
 														onChange={onChange}
-														options={tags}
+														value={value ? value : []}
+														options={tags?.filter(
+															(i) => i.hajjUmrah == isHajjUmrahPackage
+														)}
 														defaultValue={formData.packageTag}
 														className="basic-multi-select"
 													/>
@@ -438,6 +467,7 @@ const StepOne = ({
 															}
 														}
 													})}
+													readOnly
 												/>
 												{errors && (
 													<p className="text-danger m-0">
@@ -515,7 +545,7 @@ const StepOne = ({
 
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<FormLabel title="Selection of Days" required />
+									<FormLabel title="Tour Operation Days" required />
 									<div className="col-lg-12">
 										<Controller
 											name="selectionOfDays"
@@ -609,28 +639,6 @@ const StepOne = ({
 								</div>
 							</div>
 
-							<div className="col-lg-2">
-								<div className="form-group mb-3 row">
-									<FormLabel title="Is Hajj/Umrah" required />
-									<div className="col-lg-12 form-check form-switch">
-										<input
-											// defaultValue={formData.isHajjUmrahPackage}
-											{...register('isHajjUmrahPackage')}
-											style={{ marginLeft: '-20px' }}
-											className="form-check-input"
-											type="checkbox"
-											role="switch"
-											id="isHajjUmrahPackage"
-										/>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.isHajjUmrahPackage?.message}
-											</p>
-										)}
-									</div>
-								</div>
-							</div>
-
 							<div className="col-lg-1">
 								<div className="form-group mb-3 row">
 									<FormLabel title="Status" required />
@@ -719,6 +727,7 @@ const StepOne = ({
 				</div>
 
 				<div className="d-flex justify-content-end align-items-center gap-2">
+					<button onClick={reset}>Reset</button>
 					<button
 						type="submit"
 						className="btn btn-secondary float-end px-5"
