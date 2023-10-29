@@ -118,7 +118,7 @@ export const LocationSetup = () => {
 			longitude: yup.string().nullable(),
 			locationMapLink: yup.string().required('Map link is required'),
 			weather: yup.string('please put a valid weather inofrmation'),
-			isActive: yup.boolean('status')
+			isActive: yup.boolean('status'),
 			// pointsOfInterests: yup.array().of(
 			// 	yup.object({
 			// 		poiName: yup.string().nullable(),
@@ -128,10 +128,10 @@ export const LocationSetup = () => {
 			// 			yup.object({
 			// 				path: yup.string('').nullable(''),
 			// 				videoLink: yup.string('').trim().nullable(),
-			// 				position: yup.string().when('videoLink', {
+			// 				position: yup.string().when('latitude', {
 			// 					is: null || undefined || '',
-			// 					then: () => yup.string().required('dssffs'),
-			// 					otherwise: yup.string().notRequired()
+			// 					then: () => yup.string().optional(),
+			// 					otherwise: yup.string().required('test')
 			// 				})
 			// 			})
 			// 		)
