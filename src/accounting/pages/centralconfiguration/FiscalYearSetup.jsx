@@ -226,7 +226,7 @@ const FiscalYearSetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Financial Year Setup'}
+              title={"Financial Year Setup"}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
@@ -252,6 +252,7 @@ const FiscalYearSetup = () => {
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
                 refetch={refetch}
+                searchValues={searchValues}
               />
             )}
 
@@ -274,7 +275,7 @@ const FiscalYearSetup = () => {
       </div>
       <RetainedList tableData={fiscalData} show={show} setShow={setShow} />
     </Fragment>
-  )
+  );
 }
 
 export default FiscalYearSetup

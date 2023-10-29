@@ -17,12 +17,12 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
   // Get fetch dropdownyear
   const currencydropdownyear = API.currencydropdownyear;
   const { data, isLoading: IsLoading } = useGET(currencydropdownyear);
-  
+
   const currencyData = Object.entries(CurrencyList).map(([code, name]) => ({
     name: name,
     code: code,
   }));
-  
+
   const {
     register,
     handleSubmit,
@@ -92,8 +92,6 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
                       errors={errors}
                       getSelectedValue={getSelectedValue}
                     />
-
-                   
                   </div>
                 </div>
                 <div className="form-group mb-3 row">
@@ -102,17 +100,17 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
                     htmlFor="val-currencyInformationId"
                   >
                     Currency Name
-                 
                   </label>
-                  <CommonInputFields
-                  
-                    name={"currencyName"}
-                    placeholder="Select Currency Code"
-                    type={"text"}
-                    control={control}
-                    errors={errors}
-                    readOnly
-                  />
+                  <div className="col-lg-6">
+                    <CommonInputFields
+                      name={"currencyName"}
+                      placeholder="Select Currency Code"
+                      type={"text"}
+                      control={control}
+                      errors={errors}
+                      readOnly
+                    />
+                  </div>
                 </div>
 
                 <div className="form-group mb-3 row">
