@@ -268,6 +268,8 @@ export const LocationSetup = () => {
 			setShowLocationList(false)
 		}
 
+		setShowLocationList(false)
+
 		if (data?.pointsOfInterests?.length === 0) {
 			setAddPoi(false)
 		}
