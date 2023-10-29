@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Controller, useWatch } from 'react-hook-form'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 
@@ -23,10 +23,15 @@ export const PolicyTypeTableRows = ({
 		disabled: false
 	})
 
+	const [percentageDisabled, setPercentageDisabled] = useState(true)
+	const [daysDisabled, setDaysDisabled] = useState(true)
+
 	useEffect(() => {
 		if (Number.parseInt(policyTypeId) === 1) {
 			setValue(`policyMethods.${index}.percentage`, 100)
 			cleanErrors(`policyMethods.${index}.percentage`)
+			setPercentageDisabled(true)
+			setDaysDisabled(false)
 		} else if (Number.parseInt(policyTypeId) === 3) {
 			setValue(`policyMethods.${index}.percentage`, 0)
 			setValue(`policyMethods.${index}.adjustmentDays`, 0)
@@ -34,6 +39,11 @@ export const PolicyTypeTableRows = ({
 			cleanErrors(`policyMethods.${index}.percentage`)
 			cleanErrors(`policyMethods.${index}.adjustmentDays`)
 			cleanErrors(`policyMethods.${index}.priorDays`)
+			setPercentageDisabled(true)
+			setDaysDisabled(true)
+		} else if (Number.parseInt(policyTypeId) === 2) {
+			setPercentageDisabled(false)
+			setDaysDisabled(false)
 		}
 	}, [policyTypeId])
 
@@ -84,6 +94,7 @@ export const PolicyTypeTableRows = ({
 							<input
 								type="number"
 								name={`policyMethods.${index}.percentage`}
+								disabled={percentageDisabled}
 								className={`form-control${
 									'policyMethods' in errors &&
 									errors?.policyMethods.length > 0 &&
@@ -113,6 +124,7 @@ export const PolicyTypeTableRows = ({
 								type="number"
 								name={`policyMethods.${index}.priorDays`}
 								pattern="[0-9]"
+								disabled={daysDisabled}
 								className={`form-control${
 									'policyMethods' in errors &&
 									errors?.policyMethods.length > 0 &&
@@ -142,6 +154,7 @@ export const PolicyTypeTableRows = ({
 								name={`policyMethods.${index}.adjustmentDays`}
 								type="number"
 								pattern="[0-9]"
+								disabled={daysDisabled}
 								className={`form-control${
 									'policyMethods' in errors &&
 									errors?.policyMethods.length > 0 &&

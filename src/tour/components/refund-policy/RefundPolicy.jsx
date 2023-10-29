@@ -445,9 +445,7 @@ export const RefundPolicy = () => {
 														<button
 															type="button"
 															onClick={() => {
-																if (refundPolicyId) {
-																	setShowTable(true)
-																}
+																setShowTable(true)
 																setRefundPolicy({})
 																setRefundPolicyId(null)
 																setFormValues(initialFormData)
