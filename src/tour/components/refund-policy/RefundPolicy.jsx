@@ -434,12 +434,12 @@ export const RefundPolicy = () => {
 														<button
 															type="button"
 															onClick={() => {
+																clearErrors()
 																if (refundPolicyId) {
 																	setFormValues(refundPolicy)
 																} else {
 																	setFormValues(initialFormData)
 																}
-																clearErrors()
 															}}
 															className="btn btn-info">
 															Reset
@@ -447,6 +447,7 @@ export const RefundPolicy = () => {
 														<button
 															type="button"
 															onClick={() => {
+																clearErrors()
 																setShowTable(true)
 																setRefundPolicy({})
 																setRefundPolicyId(null)
