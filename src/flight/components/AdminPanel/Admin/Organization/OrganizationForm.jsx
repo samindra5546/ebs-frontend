@@ -1,4 +1,5 @@
 import React from "react";
+import FormInputLabel from "../../../Common/FormComponents/FormInputLabel";
 import TextInputController from "../../../Common/FormComponents/TextInputController";
 
 const OrganizationForm = ({
@@ -16,10 +17,13 @@ const OrganizationForm = ({
       <div className="row">
         <div className="col-xl-6">
           <div className="form-group mb-3 row">
-            <label className="col-lg-4 col-form-label" htmlFor="input-name">
-              Organization Name
-              <span className="text-danger ps-1">*</span>
-            </label>
+            <div className="col-lg-4">
+              <FormInputLabel
+                required
+                label="Organization Name"
+                inputName="name"
+              />
+            </div>
             <div className="col-lg-6">
               <TextInputController
                 control={control}

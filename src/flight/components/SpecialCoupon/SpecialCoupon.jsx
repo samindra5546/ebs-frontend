@@ -7,7 +7,7 @@ import { getCurrentDateTime } from "../../../utilities/dateFormatter";
 import flightAPI from "../../helpers/flightAPI";
 import mutationToaster from "../../helpers/mutationToaster";
 import useUrlPagination from "../../hooks/useUrlPagination";
-import DatePickerController from "../Common/DatePickerController";
+import DatePickerController from "../Common/FormComponents/DatePickerController";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
 import SpecialCouponTable from "./SpecialCouponTable";
