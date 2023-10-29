@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import useUrlPagination from '../../../hooks/useUrlPagination'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
@@ -23,6 +23,10 @@ export const ListPackage = ({ handleMode, mode, handleUpdate }) => {
 			}
 		}
 	)
+
+	useEffect(() => {
+		refetch()
+	}, [])
 
 	return (
 		<div>

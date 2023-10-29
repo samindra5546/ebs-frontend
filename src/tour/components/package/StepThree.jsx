@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react'
 import { useState } from 'react'
 import { Button } from 'react-bootstrap'
-import { useForm } from 'react-hook-form'
+import { useFieldArray, useForm } from 'react-hook-form'
 import * as yup from 'yup'
 import { yupResolver } from '@hookform/resolvers/yup'
 import ItineraryItem from './ItineraryItem'
@@ -13,7 +13,8 @@ const StepThree = ({
 	formData,
 	setFormData,
 	getFormStateValue,
-	changeMode
+	changeMode,
+	loadingContent
 }) => {
 	const [isItineraryShown, setIsItineraryShown] = useState(
 		formData?.isItineraryShown
@@ -68,6 +69,11 @@ const StepThree = ({
 		defaultValues: formData
 	})
 
+	const { fields, append, remove } = useFieldArray({
+		control,
+		name: 'itineraries'
+	})
+
 	const onSubmit = (data) => {
 		setFormData((prev) => ({
 			...prev,
@@ -100,17 +106,40 @@ const StepThree = ({
 							</div>
 						</div>
 
-						{isItineraryShown && (
+						{isItineraryShown && !loadingContent?.stepThree ? (
 							<div>
 								<hr />
-								<ItineraryItem
-									control={control}
-									register={register}
-									setValue={setValue}
-									totalDays={totalDays}
-									watch={watch}
-									itineraryElements={itineraryElements}
-								/>
+								{fields.length
+									? fields.map((item, index) => {
+											return (
+												<ItineraryItem
+													key={item.id}
+													control={control}
+													register={register}
+													setValue={setValue}
+													totalDays={totalDays}
+													watch={watch}
+													itineraryElements={itineraryElements}
+													fieldsLength={fields?.length}
+													index={index}
+													remove={remove}
+												/>
+											)
+									  })
+									: null}
+
+								<div className="d-flex justify-content-end">
+									<button
+										className="btn btn-primary"
+										type="button"
+										onClick={() => append({ itineraryContents: [{}] })}>
+										Add Itinerary
+									</button>
+								</div>
+							</div>
+						) : (
+							<div className="d-flex justify-content-center align-items-center">
+								Loading...
 							</div>
 						)}
 					</div>
@@ -124,7 +153,11 @@ const StepThree = ({
 						Previous
 					</Button>
 
-					<Button variant="secondary" type="submit" className="px-5">
+					<Button
+						variant="secondary"
+						type="submit"
+						className="px-5"
+						disabled={loadingContent?.stepThree}>
 						Continue
 					</Button>
 				</div>
