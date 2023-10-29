@@ -773,7 +773,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
               className="btn btn-danger mt-2"
               onClick={() => reset({})}
             >
-              Reset
+              Clear
             </button>
           </div>
         </form>

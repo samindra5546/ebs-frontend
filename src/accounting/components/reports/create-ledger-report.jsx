@@ -162,7 +162,7 @@ const CreateLedgerReport = ({ fields }) => {
                   reset();
                 }}
               >
-                Reset
+                Clear
               </button>
             </div>
           </form>

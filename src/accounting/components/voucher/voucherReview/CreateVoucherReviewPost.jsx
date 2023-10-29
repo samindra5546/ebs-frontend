@@ -223,7 +223,7 @@ function CreateVoucherReviewPost({
                     // setVoucherInfo({})
                   }}
                 >
-                  Reset
+                  Clear
                 </Button>
               </div>
             </form>
