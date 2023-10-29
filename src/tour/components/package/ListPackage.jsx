@@ -16,6 +16,7 @@ import {
 	useReactTable
 } from '@tanstack/react-table'
 import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
+import TourTablePaginationClient from '../common/TourTablePaginationClient'
 
 export const ListPackage = ({ handleMode, mode, handleUpdate }) => {
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -26,9 +27,9 @@ export const ListPackage = ({ handleMode, mode, handleUpdate }) => {
 		isLoading: allPackageLoading,
 		refetch
 	} = useTourQuery(
-		['package_list', page, size, mode],
+		['package_list'],
 		// `/tourPackages?PageNumber=${page}&PageSize=${size}`,
-		`/tourPackages?PageNumber=1&PageSize=1111`,
+		`/tourPackages`,
 		{
 			onSuccess: ({ data = {} }) => {
 				rollbackPageByRecords(data?.totalElements)
@@ -40,16 +41,16 @@ export const ListPackage = ({ handleMode, mode, handleUpdate }) => {
 
 	let arr = []
 
-	for (let i = 0; i < allPackage?.content?.length; i++) {
+	for (let i = 0; i < allPackage?.length; i++) {
 		arr.push({
-			id: allPackage?.content[i].id,
-			packageCode: allPackage?.content[i].packageCode,
-			location: allPackage?.content[i].location,
-			packageName: allPackage?.content[i].packageName,
-			tourDirection: allPackage?.content[i].tourDirection,
-			category: allPackage?.content[i].category,
-			packageMode: allPackage?.content[i].packageMode,
-			travelMode: allPackage?.content[i].travelMode
+			id: allPackage[i].id,
+			packageCode: allPackage[i].packageCode,
+			location: allPackage[i].location,
+			packageName: allPackage[i].packageName,
+			tourDirection: allPackage[i].tourDirection,
+			category: allPackage[i].category,
+			packageMode: allPackage[i].packageMode,
+			travelMode: allPackage[i].travelMode
 		})
 	}
 
@@ -84,7 +85,7 @@ export const ListPackage = ({ handleMode, mode, handleUpdate }) => {
 		})
 	]
 
-	const data = useMemo(() => arr, [allPackage?.content])
+	const data = useMemo(() => arr, [allPackage])
 
 	const [filtering, setFiltering] = React.useState('')
 
@@ -125,11 +126,17 @@ export const ListPackage = ({ handleMode, mode, handleUpdate }) => {
 							/> */}
 
 							<div className="p-2">
-								<input
-									type="text"
-									value={filtering}
-									onChange={(e) => setFiltering(e.target.value)}
-								/>
+								<div className="row">
+									<div className="offset-md-9 col-md-3">
+										<input
+											className="form-control"
+											type="text"
+											placeholder="Search"
+											value={filtering}
+											onChange={(e) => setFiltering(e.target.value)}
+										/>
+									</div>
+								</div>
 								<hr />
 								<BTable
 									responsive
@@ -165,70 +172,14 @@ export const ListPackage = ({ handleMode, mode, handleUpdate }) => {
 										))}
 									</tbody>
 								</BTable>
-								<TablePagination
-									totalPages={allPackage?.totalPages}
-									totalRecords={allPackage?.totalElements}
-								/>
+								{/* <TablePagination
+									totalPages={!!allPackage && allPackage.length / 10}
+									totalRecords={!!allPackage && allPackage.length}
+								/> */}
 
-								{/* <hr />
-								<div>
-									<button
-										onClick={() => tableInstance.setPageIndex(0)}
-										disabled={!tableInstance.getCanPreviousPage()}>
-										{'<<'}
-									</button>
-									<button
-										onClick={() => tableInstance.previousPage()}
-										disabled={!tableInstance.getCanPreviousPage()}>
-										Previous Page
-									</button>
-									<button
-										onClick={() => tableInstance.nextPage()}
-										disabled={!tableInstance.getCanNextPage()}>
-										Next Page
-									</button>
-									<button
-										onClick={() =>
-											tableInstance.setPageIndex(
-												tableInstance.getPageCount() - 1
-											)
-										}
-										disabled={!tableInstance.getCanNextPage()}>
-										{'>>'}
-									</button>
-								</div>
+								<TourTablePaginationClient tableInstance={tableInstance} />
+
 								<hr />
-								<ul>
-									<li>
-										You are on page number:{' '}
-										{tableInstance.options.state.pagination.pageIndex}
-									</li>
-									<li>Total pages: {tableInstance.getPageCount() - 1}</li>
-								</ul>
-								<hr />
-								<input
-									type="number"
-									defaultValue={
-										tableInstance.options.state.pagination.pageIndex
-									}
-									onChange={(e) => tableInstance.setPageIndex(e.target.value)}
-								/>
-								<hr />
-								<h4>
-									Current page size:{' '}
-									{tableInstance.options.state.pagination.pageSize}
-								</h4>
-								<select
-									value={tableInstance.options.state.pagination.pageSize}
-									onChange={(e) => tableInstance.setPageSize(e.target.value)}>
-									{[10, 25, 50].map((pageSizeEl) => {
-										return (
-											<option key={pageSizeEl} value={pageSizeEl}>
-												{pageSizeEl}
-											</option>
-										)
-									})}
-								</select> */}
 							</div>
 						</div>
 					</div>
