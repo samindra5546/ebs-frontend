@@ -156,8 +156,8 @@ export const RefundPolicy = () => {
 							(value, scheme) => {
 								const policyTypeId = scheme.parent.policyTypeId
 								const customMessages = {
-									1: 'Prior Days should be greater than 0 when refund type is full',
-									2: `Prior Days should be greater than 0 when refund type is partial`
+									1: 'Adj. Days should be greater than 0 when refund type is full',
+									2: `Adj. Days should be greater than 0 when refund type is partial`
 								}
 								if (
 									(policyTypeId === 1 || policyTypeId === 2) &&
