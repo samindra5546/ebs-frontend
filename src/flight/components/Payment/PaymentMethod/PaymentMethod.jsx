@@ -50,12 +50,12 @@ const PaymentMethod = () => {
         .trim()
         .required("Payment method name is required")
         .max(200, "Payment method name can not be more than 200 characters"),
-      channel: yup
+      paymentGatwayChannel: yup
         .string()
         .test("channel", "Channel number must be greater then 0 ", (value) => {
           return value ? parseInt(value) > 0 : true;
         }),
-      cardChannel: yup
+      paymentGatwayCardType: yup
         .string()
         .test("channel", "Channel number must be greater then 0 ", (value) => {
           return value ? parseInt(value) > 0 : true;
@@ -88,7 +88,7 @@ const PaymentMethod = () => {
         .trim()
         .required("Payment method name is required")
         .max(200, "Payment method name can not be more than 200 characters"),
-      channel: yup
+      paymentGatwayChannel: yup
         .string()
         .test("channel", "Channel number must be greater then 0 ", (value) => {
           return parseInt(value) > 0;
@@ -174,8 +174,8 @@ const PaymentMethod = () => {
   const onSubmit = (data) => {
     const formData = new FormData();
     formData.append("name", data.name);
-    formData.append("channel", data.channel);
-    formData.append("cardChannel", data.cardChannel);
+    formData.append("paymentGatwayChannel", data.paymentGatwayChannel);
+    formData.append("paymentGatwayCardType", data.paymentGatwayCardType);
     formData.append("isCash", data.isCash);
     formData.append("isActive", data.isActive);
     formData.append("isBank", data.isBank);
@@ -197,8 +197,8 @@ const PaymentMethod = () => {
     clearErrors();
     setValue("name", data.name);
     setValue("logo", data.logoUrl);
-    setValue("channel", data.channel);
-    setValue("cardChannel", data.cardChannel);
+    setValue("paymentGatwayChannel", data.paymentGatwayChannel);
+    setValue("paymentGatwayCardType", data.paymentGatwayCardType);
     setValue("isCash", data.isCash);
     setValue("isActive", data.isActive);
     setValue("isBank", data.isBank);
@@ -268,7 +268,7 @@ const PaymentMethod = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-channel"
                         >
-                          Channel
+                          Payment Gatway Channel
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -277,11 +277,11 @@ const PaymentMethod = () => {
                             id="val-channel"
                             name="val-channel"
                             placeholder="Enter channel"
-                            {...register("channel")}
+                            {...register("paymentGatwayChannel")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.channel?.message}
+                              {errors.paymentGatwayChannel?.message}
                             </p>
                           )}
                         </div>
@@ -291,7 +291,7 @@ const PaymentMethod = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-card-channel"
                         >
-                          Card Channel
+                          Payment Gatway Card Type
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -300,11 +300,11 @@ const PaymentMethod = () => {
                             id="val-card-channel"
                             name="val-card-channel"
                             placeholder="Enter card channel"
-                            {...register("cardChannel")}
+                            {...register("paymentGatwayCardType")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.cardChannel?.message}
+                              {errors.paymentGatwayCardType?.message}
                             </p>
                           )}
                         </div>
@@ -410,7 +410,7 @@ const PaymentMethod = () => {
                         <div className="col-lg-7">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={`(Width: ${PaymentMethodImageUrlWidth}px X Height: ${PaymentMethodImageUrlHeight}px)`}
+                            lengthInfo={`(Width: ${PaymentMethodImageUrlWidth}px X Height: ${PaymentMethodImageUrlHeight}px)`}
                             aspectRatioInfo={
                               PaymentMethodImageUrlWidth /
                               PaymentMethodImageUrlHeight

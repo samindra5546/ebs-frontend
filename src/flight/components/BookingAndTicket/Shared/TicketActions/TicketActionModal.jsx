@@ -1,6 +1,6 @@
 import React, { Fragment } from "react";
 import { Modal } from "react-bootstrap";
-import TicketImportByPNR from "./Actions/TicketImportByPNR";
+import TicketImportByPNR from "../../AllTickets/TicketImport/TicketImportByPNR";
 import TicketManualRefund from "./Actions/TicketManualRefund";
 import TicketMarkRefunded from "./Actions/TicketMarkRefunded";
 

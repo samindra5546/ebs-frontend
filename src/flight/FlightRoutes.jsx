@@ -4,6 +4,7 @@ import B2CService from "./pages/Features/B2CService";
 import AirlinesWiseSalesReports from "./pages/Reports/AirlinesWiseSalesReports";
 import RoutesWiseSalesReports from "./pages/Reports/RoutesWiseSalesReports";
 import SuppliersWiseSalesReports from "./pages/Reports/SupplierWiseSalesReports.jsx";
+import DynamicDiscount from "./components/Markup/DynamicDiscount/DynamicDiscount";
 
 /**
 Always convert imports to lazy imports
@@ -208,6 +209,11 @@ const AirTicketingReport = lazy(() =>
 const RouteWiseReport = lazy(() =>
   import("./components/Reports/RouteWise/RouteWiseReport"),
 );
+const TicketImportByPNR = lazy(() =>
+  import(
+    "./components/BookingAndTicket/AllTickets/TicketImport/TicketImportByPNR"
+  ),
+);
 //#endregion
 
 const FlightRoutes = [
@@ -361,6 +367,14 @@ const FlightRoutes = [
     element: <SplitTicket />,
   },
   {
+    path: ":parentMenu/invoice-registry/:bookingId/mark-as-issued",
+    element: <TicketImportByPNR />,
+  },
+  {
+    path: ":parentMenu/invoice-registry/:bookingId/mark-as-reissued",
+    element: <TicketImportByPNR />,
+  },
+  {
     path: "auto-issued-tickets",
     element: <AutoIssuedTickets />,
   },
@@ -511,6 +525,10 @@ const FlightRoutes = [
   {
     path: "suppliers-wise-sales",
     element: <SuppliersWiseSalesReports />,
+  },
+  {
+    path: "dynamic-discount",
+    element: <DynamicDiscount />,
   },
 ];
 

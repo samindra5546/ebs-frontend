@@ -316,7 +316,7 @@ const B2CService = () => {
                         <div className="col-lg-7">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={`(Width: ${B2CServiceIconUrlImageUrlWidth}px X Height: ${B2CServiceIconUrlImageUrlHeight}px)`}
+                            lengthInfo={`(Width: ${B2CServiceIconUrlImageUrlWidth}px X Height: ${B2CServiceIconUrlImageUrlHeight}px)`}
                             aspectRatioInfo={
                               B2CServiceIconUrlImageUrlWidth /
                               B2CServiceIconUrlImageUrlHeight
@@ -393,7 +393,7 @@ const B2CService = () => {
                         <div className="col-lg-7">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={`(Width: ${B2CServiceBackgroundUrlImageUrlWidth}px X Height: ${B2CServiceBackgroundUrlImageUrlHeight}px)`}
+                            lengthInfo={`(Width: ${B2CServiceBackgroundUrlImageUrlWidth}px X Height: ${B2CServiceBackgroundUrlImageUrlHeight}px)`}
                             aspectRatioInfo={
                               B2CServiceBackgroundUrlImageUrlWidth /
                               B2CServiceBackgroundUrlImageUrlHeight

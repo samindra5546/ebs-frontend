@@ -77,7 +77,7 @@ export const VoidReportTable = ({ allVoidData, allVoidDataLoading }) => {
           <TableLoaderSkeleton />
         ) : (
           <tbody>
-            {allVoidData?.data?.lenght === 0 && <TableEmptyMessage />}
+            {allVoidData?.data?.length === 0 && <TableEmptyMessage />}
             {allVoidData?.data?.map((data, i) => (
               <React.Fragment key={i}>
                 <tr>

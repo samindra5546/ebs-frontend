@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
+import { useLocation, useNavigate } from "react-router-dom";
 import * as yup from "yup";
 import PasswordHideShow from "../../../flight/components/Common/PasswordHideShow";
 import { FLIGHT_ADMIN_BASE_URL } from "../../../flight/helpers/flightAPI";
@@ -31,6 +32,8 @@ const login_schema = yup
 const Login = () => {
   const [passwordView, setPasswordView] = useState(false);
   const queryClient = useQueryClient();
+  const { state: { authSuccessRedirect = null } = {} } = useLocation();
+  const navigate = useNavigate();
 
   const {
     register,
@@ -56,6 +59,11 @@ const Login = () => {
         setAccessToken(response?.data?.data?.jwtToken);
         setRefreshToken(response?.data?.data?.refreshToken);
         queryClient.resetQueries();
+        if (authSuccessRedirect) {
+          navigate(authSuccessRedirect, {
+            replace: true,
+          });
+        }
       },
       onError: () => {
         removeTokens();

@@ -7,6 +7,7 @@ const TextInputController = ({
   placeholder = "",
   defaultValue = "",
   type = "text",
+  readOnly = false,
 }) => {
   return (
     <Controller
@@ -21,6 +22,7 @@ const TextInputController = ({
             id={`input-${name}`}
             placeholder={placeholder}
             {...field}
+            readOnly={readOnly}
           />
 
           {!!error && (

@@ -10,7 +10,7 @@ import {
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import useUrlPagination from "../../../hooks/useUrlPagination";
-import DatePickerController from "../../Common/DatePickerController";
+import DatePickerController from "../../Common/FormComponents/DatePickerController";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import CouponTable from "./CouponTable";
 import PaymentTable from "./PaymentTable";
@@ -18,6 +18,7 @@ import PaymentTable from "./PaymentTable";
 const Coupon = () => {
   // coupon id setup
   const [couponForUpdate, setCouponForUpdate] = useState({});
+  const [couponId, setCouponId] = useState("");
 
   // page and size for pagination
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -45,14 +46,20 @@ const Coupon = () => {
   const { data: { data: discountTypeData = [] } = {} } = useQuery([
     "/api/CommonDropdown/DropdownForCalculationTypes",
   ]);
-  //.........getting discount Type data.........//
+  //.........getting payment Method data.........//
   const { data: { data: paymentMethodOptions = [] } = {} } = useQuery([
     "/api/PaymentMethod/DropdownForPaymentMethods",
+  ]);
+
+  //.........getting fligh types  data.........//
+  const { data: { data: flighTypes = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForFlightTypes",
   ]);
 
   //discountType
   let discountType = discountTypeData?.map((item = {}) => item?.id);
   let paymentMethods = paymentMethodOptions?.map((item = {}) => item?.id);
+  let flighTypesId = flighTypes?.map((item = {}) => item?.id);
 
   //coupon create validation schema
   const couponCreateSchema = yup.object({
@@ -63,6 +70,11 @@ const Coupon = () => {
       .typeError("Must be a number type")
       .required("The field cannot be left blank.")
       .oneOf(paymentMethods ?? [], "Must choose one option"),
+    flightType: yup
+      .number()
+      .typeError("Must be a number type")
+      .required("The field cannot be left blank.")
+      .oneOf(flighTypesId ?? [], "Must choose one option"),
     discountType: yup
       .string()
       .required("The field cannot be left blank.")
@@ -112,54 +124,21 @@ const Coupon = () => {
         yup.object().shape({
           paymentMethodId: yup.number().required(),
           isCardType: yup.bool().notRequired(),
-          paymentMethodBankInformationId: yup
-            .mixed()
-            .when("isCardType", (value) =>
-              value[0]
-                ? yup
-                    .number()
-                    .required()
-                    .transform((value) => parseInt(value))
-                : yup
-                    .string()
-                    .notRequired()
-                    .transform(() => null),
-            ),
-          paymentMethodCardInformationId: yup
-            .mixed()
-            .when("isCardType", (value) =>
-              value[0]
-                ? yup
-                    .number()
-                    .required()
-                    .transform((value) => parseInt(value))
-                : yup
-                    .string()
-                    .notRequired()
-                    .transform(() => null),
+          couponBankBinInfos: yup
+            .array()
+            .when("isCardType", (value, schema) => {
+              return value[0]
+                ? schema.min(1, " Please select at least one bin to proceed")
+                : schema.notRequired();
+            })
+            .of(
+              yup.object().shape({
+                id: yup.number(),
+              }),
             ),
         }),
       )
-      .required("Payment Method is required")
-      .test(
-        "uniquePaymentMethodIds",
-        "Payment Methods must be unique when is not card type",
-        (value = []) => {
-          const paymentMethodIds = value.map(
-            (item) =>
-              `${item.paymentMethodId}-${
-                item.paymentMethodCardInformationId ?? ""
-              }-${item.brandType ?? ""}-${item.cardType ?? ""}`,
-          );
-
-          const uniquePaymentMethodIds = new Set(paymentMethodIds);
-          if (uniquePaymentMethodIds.size !== paymentMethodIds.length) {
-            return false;
-          }
-
-          return true;
-        },
-      ),
+      .required("Payment Method is required"),
   });
 
   // coupon submit form
@@ -187,7 +166,7 @@ const Coupon = () => {
 
   // form submit handler
   const onSubmit = (data) => {
-    if (!couponForUpdate?.id) {
+    if (!couponId) {
       couponCreateMutate(data);
     } else {
       updateCouponMutation(data);
@@ -220,6 +199,20 @@ const Coupon = () => {
       },
     );
 
+  //.........getting single coupon data.........//
+  const { data: { data: couponData = {} } = {}, isLoading: couponDataLoading } =
+    useQuery([`/api/Coupon/Get/${couponId}`, couponId], {
+      enabled: !!couponId,
+      onSuccess: (data) => {
+        setFormValues(data.data);
+      },
+    });
+
+  //.........getting  payment Method card information data.........//
+  const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForBankBinInfo",
+  ]);
+
   const setFormValues = (data) => {
     setFocus("code");
     setValue("id", data?.id);
@@ -234,20 +227,31 @@ const Coupon = () => {
     setValue("validTo", data.validTo);
     setValue("activationStart", data.activationStart);
     setValue("activationEnd", data.activationEnd);
+    setValue("flightType", data.flightType);
     setValue("description", data.description);
-    setValue("couponPaymentMethods", data.couponPaymentMethods);
+    setValue(
+      "couponPaymentMethods",
+      data.couponPaymentMethods.map((item) => {
+        return {
+          ...item,
+          couponBankBinInfos: item.couponBankBinInfos.map((bin) => {
+            return paymentMethodBankInfo.find(
+              (item) => item.id === bin.bankBinInfoId,
+            );
+          }),
+        };
+      }),
+    );
     clearErrors();
-  };
-
-  const couponUpdateHandler = (row) => {
-    setCouponForUpdate(row);
-    setFormValues(row);
-
     setFocus("code");
     window.scrollTo({
       behavior: "smooth",
       top: inputFormRef.current?.offsetTop,
     });
+  };
+
+  const couponUpdateHandler = (id) => {
+    setCouponId(id);
   };
 
   return (
@@ -352,7 +356,7 @@ const Coupon = () => {
                           )}
                         </div>
                       </div>
-                      {/* Discount type input */}
+                      {/* payment method type input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -382,6 +386,38 @@ const Coupon = () => {
                           {errors && (
                             <p className="text-danger m-0">
                               {errors?.discountType?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* Flight type input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-flightType-id"
+                        >
+                          Flight type
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <select
+                            className="form-select"
+                            id="val-flightType-id"
+                            name="flightType"
+                            {...register("flightType")}
+                          >
+                            <option value={0} hidden>
+                              Select one
+                            </option>
+                            {flighTypes?.map(({ name = "", id = 0 }) => (
+                              <option value={id} key={id}>
+                                {name}
+                              </option>
+                            ))}
+                          </select>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors?.flightType?.message}
                             </p>
                           )}
                         </div>
@@ -451,7 +487,7 @@ const Coupon = () => {
                             id="val-validTo"
                             name={"validTo"}
                             control={control}
-                            // min={watch("validFrom")}
+                            min={watch("validFrom")}
                           />
                         </div>
                       </div>
@@ -469,7 +505,7 @@ const Coupon = () => {
                             name={"activationStart"}
                             control={control}
                             min={getCurrentDateTime()}
-                            max={watch("validTo")}
+                            max={watch("validFrom")}
                           />
                         </div>
                       </div>
@@ -518,7 +554,9 @@ const Coupon = () => {
                       </div>
                     </div>
 
-                    <hr />
+                    <div>
+                      <hr />
+                    </div>
                     <div>
                       <PaymentTable
                         paymentMethodTypeData={paymentMethodOptions}

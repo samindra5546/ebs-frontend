@@ -345,7 +345,7 @@ const Banner = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={`(Width: ${BannerImageUrlWidth}px X Height: ${BannerImageUrlHeight}px)`}
+                            lengthInfo={`(Width: ${BannerImageUrlWidth}px X Height: ${BannerImageUrlHeight}px)`}
                             aspectRatioInfo={
                               BannerImageUrlWidth / BannerImageUrlHeight
                             }
