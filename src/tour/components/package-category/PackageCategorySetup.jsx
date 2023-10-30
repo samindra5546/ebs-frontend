@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, {Fragment, useRef, useState} from 'react';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -54,6 +54,7 @@ export const PackageCategorySetup = () => {
     .object({
       categoryName: yup
           .string()
+          .trim()
           .required('Category Name is required'),
       description: yup
           .string()
@@ -75,6 +76,7 @@ export const PackageCategorySetup = () => {
       .shape({
         categoryName: yup
             .string()
+            .trim()
             .required('Category Name is required'),
         description: yup
             .string()
@@ -191,42 +193,40 @@ export const PackageCategorySetup = () => {
   };
 
   return (
-    <div>
+    <Fragment>
       <div ref={inputFormRef} />
-      <div className="d-flex justify-content-between">
         <PageTitle
             activeMenu={showCategoryList ? `Category List` : `Package Category List / Package Category Setup`}
             motherMenu="Policy"
             pageContent={showCategoryList ? `Category List` : `Package Category List / Package Category Setup`}
         />
-        <div style={{alignSelf: "flex-end"}}>
+        <div className="d-flex justify-content-end">
           <button
               type="button"
               style={
-                showCategoryList
-                    ? { backgroundColor: '#362465', marginRight: '5px' }
-                    : {
-                      backgroundColor: '#EAE0FF',
-                      marginRight: '5px',
-                      color: '#362465',
-                      borderWidth: '2px',
-                      borderColor: '#362465'
-                    }
+                  showCategoryList
+                      ? { backgroundColor: '#362465', marginRight: '5px',color: '#ffffff'}
+                      : {
+                          backgroundColor: '#EAE0FF',
+                          marginRight: '5px',
+                          color: '#362465',
+                          borderWidth: '2px',
+                          borderColor: '#362465'
+                      }
               }
-              className="btn btn-success mb-3"
+              className="btn mb-3"
               onClick={() => {
                 setShowCategoryList(!showCategoryList);
                 setPackageCategoryId('');
                 reset();
-                refetch();
-                setPage(1)
-                setSize(10)
+                setPage(1);
+                setSize(10);
               }}
           >
             {showCategoryList ? 'Create' : 'Back to List View'}
           </button>
         </div>
-      </div>
+
 
       <div className="row">
         {showCategoryList ? (
@@ -351,6 +351,7 @@ export const PackageCategorySetup = () => {
                                 type="button"
                                 onClick={() => {
                                   setFormValues(singlePackageCategory);
+                                  clearErrors();
                                 }}
                                 className="btn btn-info"
                               >
@@ -362,6 +363,7 @@ export const PackageCategorySetup = () => {
                               onClick={() => {
                                 reset();
                                 setPackageCategoryId('');
+                                setShowCategoryList(true);
                               }}
                               className="btn btn-danger"
                             >
@@ -398,6 +400,6 @@ export const PackageCategorySetup = () => {
           </div>
         )}
       </div>
-    </div>
+    </Fragment>
   );
 };
