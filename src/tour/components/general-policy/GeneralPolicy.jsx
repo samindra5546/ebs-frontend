@@ -8,9 +8,6 @@ import { Table } from 'react-bootstrap'
 
 const GeneralPolicy = () => {
 	const [generalPolicyId, setGeneralPolicyId] = useState(null)
-	const [hasPr1Error, setHasPr1Error] = useState(false)
-	const [hasPr2Error, setHasPr2Error] = useState(false)
-	const [hasPr3Error, setHasPr3Error] = useState(false)
 
 	const gpSchema = yup
 		.object({
@@ -22,19 +19,43 @@ const GeneralPolicy = () => {
 				.max(100, 'Cannot be more than 100'),
 			priceRange1: yup
 				.number()
-				.typeError('Must be a number')
-				.min(0, 'Cannot be less than 0')
-				.max(1000000000, 'Cannot be greater than 1000000000'),
-			priceRange2: yup
-				.number()
-				.typeError('Must be a number')
-				.min(0, 'Cannot be less than 0')
-				.max(1000000000, 'Cannot be greater than 1000000000'),
-			priceRange3: yup
-				.number()
-				.typeError('Must be a number')
 				.min(0, 'Cannot be less than 0')
 				.max(1000000000, 'Cannot be greater than 1000000000')
+				.test(
+					'a1-lt-a2',
+					'Price range 1 should be less than price range 2 and price range 3',
+					function (value, testContext) {
+						const a2 = testContext?.parent?.priceRange2
+						console.log({ testContext, value })
+						return value < a2
+					}
+				),
+			priceRange2: yup
+				.number()
+				.min(0, 'Cannot be less than 0')
+				.max(1000000000, 'Cannot be greater than 1000000000')
+				.test(
+					'a2-lt-a3',
+					'Price range 2 should be greater than price range 1 and less than price range 3',
+					function (value, testContext) {
+						const a1 = testContext?.parent?.priceRange1
+						const a3 = testContext?.parent?.priceRange3
+						return a1 < value && value < a3
+					}
+				),
+			priceRange3: yup
+				.number()
+				.min(0, 'Cannot be less than 0')
+				.max(1000000000, 'Cannot be greater than 1000000000')
+				.test(
+					'a3-combined',
+					'Price range 3 should be greater than price range 1 and price range 2',
+					function (value, testContext) {
+						const a1 = testContext?.parent?.priceRange1
+						const a2 = testContext?.parent?.priceRange2
+						return a1 < value && a2 < value
+					}
+				)
 		})
 		.required()
 
@@ -51,12 +72,15 @@ const GeneralPolicy = () => {
 		setValue,
 		getValues,
 		clearErrors,
+		trigger,
 		formState: { errors }
 	} = useForm({
 		mode: 'all',
 		resolver: yupResolver(gpSchema),
 		defaultValues: initialValues
 	})
+
+	const handleRevalidate = () => trigger()
 
 	//get all general policies
 	const { refetch, data: generalPolicy } = useTourQuery(
@@ -87,31 +111,8 @@ const GeneralPolicy = () => {
 		}
 	})
 
-	const validatePriceRanges = () => {
-		const [pr1, pr2, pr3] = getValues([
-			'priceRange1',
-			'priceRange2',
-			'priceRange3'
-		])
-
-		const pr1Error = pr1 >= pr2 || pr1 >= pr3
-		const pr2Error = pr2 >= pr3 || pr2 <= pr1
-		const pr3Error = pr3 <= pr1 || pr3 <= pr2
-
-		if (pr1Error) setHasPr1Error(true)
-		else setHasPr1Error(false)
-
-		if (pr2Error) setHasPr2Error(true)
-		else setHasPr2Error(false)
-
-		if (pr3Error) setHasPr3Error(true)
-		else setHasPr3Error(false)
-	}
-
 	const onSubmit = (data) => {
-		if (!hasPr1Error && !hasPr2Error && !hasPr3Error) {
-			gpUpdateMutate({ id: generalPolicyId, ...data })
-		}
+		gpUpdateMutate({ id: generalPolicyId, ...data })
 	}
 
 	return (
@@ -189,7 +190,7 @@ const GeneralPolicy = () => {
 																{...register('priceRange1', {
 																	valueAsNumber: true,
 																	onChange: (e) => {
-																		validatePriceRanges()
+																		handleRevalidate()
 																	}
 																})}
 															/>
@@ -197,18 +198,6 @@ const GeneralPolicy = () => {
 																<p className="text-danger m-0">
 																	{errors.priceRange1?.message}
 																</p>
-															)}
-															{hasPr1Error && (
-																<div>
-																	<p className="text-danger m-0">
-																		Price range 1 has to be less than Price
-																		Range 2
-																	</p>
-																	<p className="text-danger m-0">
-																		Price range 1 has to be less than Price
-																		Range 3
-																	</p>
-																</div>
 															)}
 														</div>
 													</div>
@@ -227,7 +216,7 @@ const GeneralPolicy = () => {
 																{...register('priceRange2', {
 																	valueAsNumber: true,
 																	onChange: (e) => {
-																		validatePriceRanges()
+																		handleRevalidate()
 																	}
 																})}
 															/>
@@ -235,18 +224,6 @@ const GeneralPolicy = () => {
 																<p className="text-danger m-0">
 																	{errors.priceRange2?.message}
 																</p>
-															)}
-															{hasPr2Error && (
-																<div>
-																	<p className="text-danger m-0">
-																		Price range 2 has to be greater than Price
-																		Range 1
-																	</p>
-																	<p className="text-danger m-0">
-																		Price range 2 has to be less than Price
-																		Range 3
-																	</p>
-																</div>
 															)}
 														</div>
 													</div>
@@ -265,7 +242,7 @@ const GeneralPolicy = () => {
 																{...register('priceRange3', {
 																	valueAsNumber: true,
 																	onChange: (e) => {
-																		validatePriceRanges()
+																		handleRevalidate()
 																	}
 																})}
 															/>
@@ -273,18 +250,6 @@ const GeneralPolicy = () => {
 																<p className="text-danger m-0">
 																	{errors.priceRange3?.message}
 																</p>
-															)}
-															{hasPr3Error && (
-																<div>
-																	<p className="text-danger m-0">
-																		Price range 3 has to be greater than Price
-																		Range 1
-																	</p>
-																	<p className="text-danger m-0">
-																		Price range 3 has to be greater than Price
-																		Range 2
-																	</p>
-																</div>
 															)}
 														</div>
 													</div>
