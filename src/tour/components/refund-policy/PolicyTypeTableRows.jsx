@@ -29,30 +29,54 @@ export const PolicyTypeTableRows = ({
 		disabled: false
 	})
 
+	const priorDays = useWatch({
+		control,
+		name: `policyMethods.${index}.priorDays`,
+		defaultValue: 0,
+		disabled: false
+	})
+
+	const adjustmentDays = useWatch({
+		control,
+		name: `policyMethods.${index}.adjustmentDays`,
+		defaultValue: 0,
+		disabled: false
+	})
+
 	const [percentageDisabled, setPercentageDisabled] = useState(true)
 	const [daysDisabled, setDaysDisabled] = useState(true)
+
+	const adjustDaysFields = () => {
+		if (priorDays !== 0 && adjustmentDays !== 0) {
+			setValue(`policyMethods.${index}.adjustmentDays`, adjustmentDays)
+			setValue(`policyMethods.${index}.priorDays`, priorDays)
+		}
+		cleanAllErrors()
+	}
+	const cleanAllErrors = () => {
+		cleanErrors(`policyMethods.${index}.percentage`)
+		cleanErrors(`policyMethods.${index}.adjustmentDays`)
+		cleanErrors(`policyMethods.${index}.priorDays`)
+	}
 
 	useEffect(() => {
 		if (Number.parseInt(policyTypeId) === 1) {
 			setValue(`policyMethods.${index}.percentage`, 100)
-			cleanErrors(`policyMethods.${index}.percentage`)
+			adjustDaysFields()
 			setPercentageDisabled(true)
 			setDaysDisabled(false)
 		} else if (Number.parseInt(policyTypeId) === 3) {
 			setValue(`policyMethods.${index}.percentage`, 0)
 			setValue(`policyMethods.${index}.adjustmentDays`, 0)
 			setValue(`policyMethods.${index}.priorDays`, 0)
-			cleanErrors(`policyMethods.${index}.percentage`)
-			cleanErrors(`policyMethods.${index}.adjustmentDays`)
-			cleanErrors(`policyMethods.${index}.priorDays`)
+			cleanAllErrors()
 			setPercentageDisabled(true)
 			setDaysDisabled(true)
 		} else if (Number.parseInt(policyTypeId) === 2) {
 			if (percentage !== 100 && percentage !== 0) {
 				setValue(`policyMethods.${index}.percentage`, percentage)
-			} else {
-				setValue(`policyMethods.${index}.percentage`, '')
 			}
+			adjustDaysFields()
 
 			setPercentageDisabled(false)
 			setDaysDisabled(false)
@@ -68,13 +92,8 @@ export const PolicyTypeTableRows = ({
 					render={({ field, fieldState: { error } }) => (
 						<>
 							<select
-								className={`form-select${
-									'policyMethods' in errors &&
-									errors?.policyMethods.length > 0 &&
-									errors?.policyMethods[index] &&
-									!errors?.policyMethods[index]?.policyTypeId
-										? ' mb-4'
-										: ''
+								className={`form-select ${
+									!error && errors?.policyMethods?.[index] ? ' mb-4' : ''
 								}`}
 								id="val-policy-type-id"
 								name={`policyMethods.${index}.policyTypeId`}
@@ -88,9 +107,9 @@ export const PolicyTypeTableRows = ({
 									</option>
 								))}
 							</select>
-							{!!error && (
+							{error && (
 								<p className="text-danger m-0 error-message">
-									{errors?.policyMethods[index]?.policyTypeId?.message}
+									{error?.message}
 								</p>
 							)}
 						</>
@@ -107,19 +126,14 @@ export const PolicyTypeTableRows = ({
 								type="number"
 								name={`policyMethods.${index}.percentage`}
 								disabled={percentageDisabled}
-								className={`form-control${
-									'policyMethods' in errors &&
-									errors?.policyMethods.length > 0 &&
-									errors?.policyMethods[index] &&
-									!errors?.policyMethods[index]?.percentage
-										? ' mb-4'
-										: ''
+								className={`form-control ${
+									!error && errors?.policyMethods?.[index] ? ' mb-4' : ''
 								}`}
 								{...field}
 							/>
-							{!!error && (
+							{error && (
 								<p className="text-danger m-0 error-message">
-									{errors?.policyMethods[index]?.percentage?.message}
+									{error?.message}
 								</p>
 							)}
 						</>
@@ -137,19 +151,14 @@ export const PolicyTypeTableRows = ({
 								name={`policyMethods.${index}.priorDays`}
 								pattern="[0-9]"
 								disabled={daysDisabled}
-								className={`form-control${
-									'policyMethods' in errors &&
-									errors?.policyMethods.length > 0 &&
-									errors?.policyMethods[index] &&
-									!errors?.policyMethods[index]?.priorDays
-										? ' mb-4'
-										: ''
+								className={`form-control ${
+									!error && errors?.policyMethods?.[index] ? ' mb-4' : ''
 								}`}
 								{...field}
 							/>
-							{!!error && (
+							{error && (
 								<p className="text-danger m-0 error-message">
-									{errors?.policyMethods[index]?.priorDays?.message}
+									{error?.message}
 								</p>
 							)}
 						</>
@@ -167,19 +176,14 @@ export const PolicyTypeTableRows = ({
 								type="number"
 								pattern="[0-9]"
 								disabled={daysDisabled}
-								className={`form-control${
-									'policyMethods' in errors &&
-									errors?.policyMethods.length > 0 &&
-									errors?.policyMethods[index] &&
-									!errors?.policyMethods[index]?.adjustmentDays
-										? ' mb-4'
-										: ''
+								className={`form-control ${
+									!error && errors?.policyMethods?.[index] ? ' mb-4' : ''
 								}`}
 								{...field}
 							/>
 							{!!error && (
 								<p className="text-danger m-0 error-message">
-									{errors?.policyMethods[index]?.adjustmentDays?.message}
+									{error?.message}
 								</p>
 							)}
 						</>
@@ -188,25 +192,25 @@ export const PolicyTypeTableRows = ({
 			</td>
 			<td className="text-center">
 				<button
-					className={`btn btn-success${
-						'policyMethods' in errors &&
-						errors?.policyMethods.length > 0 &&
-						errors?.policyMethods[index]
-							? ' mb-4'
-							: ''
+					className={`btn btn-success ${
+						errors?.policyMethods?.[index] ? 'mb-4' : ''
 					}`}
-					onClick={() => append({})}>
+					onClick={() =>
+						append({
+							policyDetailsId: 0,
+							policyTypeId: 0,
+							percentage: 0,
+							priorDays: 0,
+							adjustmentDays: 0
+						})
+					}>
 					<i className="fa fa-add"></i>
 				</button>
 			</td>
 			<td className="text-center">
 				<button
-					className={`btn btn-danger${
-						'policyMethods' in errors &&
-						errors?.policyMethods.length > 0 &&
-						errors?.policyMethods[index]
-							? ' mb-4'
-							: ''
+					className={`btn btn-danger ${
+						errors?.policyMethods?.[index] ? 'mb-4' : ''
 					}`}
 					disabled={disableDelete}
 					onClick={() => remove(index)}>

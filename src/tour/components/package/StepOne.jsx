@@ -32,6 +32,7 @@ const StepOne = ({
 		resolver: yupResolver(packageStepOneSchema),
 		defaultValues: formData
 	})
+
 	const countryId = watch('countryId')
 	const isHajjUmrahPackage = watch('isHajjUmrahPackage')
 	const packageMode = watch('packageMode')
@@ -80,20 +81,23 @@ const StepOne = ({
 	)
 
 	const onSubmit = (data) => {
-		console.log('🚀 ~ file: StepOne.jsx:81 ~ onSubmit ~ data:', data)
 		setFormData((prev) => ({ ...prev, stepOne: data }))
 
 		nextStep()
+	}
+
+	const handleIsHajjUmrahToggle = (e, handler) => {
+		setValue('packageCategory', [])
+		setValue('packageTag', [])
+		setValue('packageMode', undefined)
+
+		handler(e)
 	}
 
 	useEffect(() => {
 		if (!formData?.cityId) return
 		setValue('cityId', formData.cityId)
 	}, [dataCityList])
-
-	// useEffect(() => {
-	// 	refetchLocation()
-	// }, [])
 
 	return (
 		<div>
@@ -106,20 +110,30 @@ const StepOne = ({
 							<div className="form-group d-flex align-items-center gap-2 mb-3">
 								<FormLabel title="Is Hajj/Umrah" required />
 								<div className="form-check form-switch mb-1">
-									<input
-										// defaultValue={formData.isHajjUmrahPackage}
-										{...register('isHajjUmrahPackage')}
-										style={{ marginLeft: '-20px' }}
-										className="form-check-input"
-										type="checkbox"
-										role="switch"
-										id="isHajjUmrahPackage"
+									<Controller
+										name="isHajjUmrahPackage"
+										control={control}
+										render={({ field }) => (
+											<>
+												<input
+													{...field}
+													onChange={(e) =>
+														handleIsHajjUmrahToggle(e, field.onChange)
+													}
+													style={{ marginLeft: '-20px' }}
+													className="form-check-input"
+													type="checkbox"
+													role="switch"
+													id="isHajjUmrahPackage"
+												/>
+												{errors && (
+													<p className="text-danger m-0">
+														{errors.isHajjUmrahPackage?.message}
+													</p>
+												)}
+											</>
+										)}
 									/>
-									{errors && (
-										<p className="text-danger m-0">
-											{errors.isHajjUmrahPackage?.message}
-										</p>
-									)}
 								</div>
 							</div>
 						</div>
@@ -404,8 +418,15 @@ const StepOne = ({
 											<option value="">--Select--</option>
 											{dataPackageModeList?.map((packageMode, index) => {
 												return (
-													<option key={index} value={packageMode.name}>
-														{packageMode.value}
+													<option
+														key={index}
+														value={packageMode.name}
+														disabled={
+															isHajjUmrahPackage
+																? !packageMode.hajjUmrah
+																: false
+														}>
+														{packageMode.displayName}
 													</option>
 												)
 											})}
@@ -727,7 +748,6 @@ const StepOne = ({
 				</div>
 
 				<div className="d-flex justify-content-end align-items-center gap-2">
-					<button onClick={reset}>Reset</button>
 					<button
 						type="submit"
 						className="btn btn-secondary float-end px-5"

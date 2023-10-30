@@ -46,7 +46,7 @@ export const TourPackageInquiryTable = ({
         navigate(`/package-booking`,
             {
                 state: {
-                    inquiryId: tourInquiryId
+                    tourPackageInquiryId: tourInquiryId
                 }
             });
     }
