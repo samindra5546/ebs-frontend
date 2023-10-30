@@ -117,25 +117,21 @@ const StepThree = ({
 						{isItineraryShown && !loadingContent?.stepThree ? (
 							<div>
 								<hr />
-								{fields.length
-									? fields.map((item, index) => {
-											return (
-												<ItineraryItem
-													key={item.id}
-													control={control}
-													register={register}
-													setValue={setValue}
-													totalDays={totalDays}
-													watch={watch}
-													itineraryElements={itineraryElements}
-													fieldsLength={fields?.length}
-													index={index}
-													remove={remove}
-													errors={errors}
-												/>
-											)
-									  })
-									: null}
+								{fields.length > 0 &&
+									fields.map((item, index) => (
+										<ItineraryItem
+											key={item.id}
+											control={control}
+											register={register}
+											setValue={setValue}
+											totalDays={totalDays}
+											watch={watch}
+											itineraryElements={itineraryElements}
+											fieldsLength={fields?.length}
+											index={index}
+											remove={remove}
+										/>
+									))}
 
 								<div className="d-flex justify-content-end">
 									<button
@@ -146,7 +142,7 @@ const StepThree = ({
 									</button>
 								</div>
 							</div>
-						) : (
+						) : !isItineraryShown ? null : (
 							<div className="d-flex justify-content-center align-items-center">
 								Loading...
 							</div>

@@ -128,7 +128,7 @@ const StepFour = ({
 			stepOne.selectionOfDays?.map((i) => i?.label)
 		)
 		const imgContent = stepOne.image?.map((item, idx) => ({
-			position: idx + 1,
+			position: item?.position,
 			isActive: item?.isActive,
 			path: item?.file?.name ?? ''
 		}))

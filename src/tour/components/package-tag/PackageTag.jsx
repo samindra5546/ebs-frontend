@@ -120,40 +120,38 @@ export const PackageTag = () => {
   return (
     <Fragment>
       <div ref={inputFormRef} />
-        <div className="d-flex justify-content-between">
-            <PageTitle
-                activeMenu={showTagList ? `Package Tag List` : `Package Tag List / Package Tag Setup`}
-                motherMenu="Policy"
-                pageContent={showTagList ? `Package Tag List` : `Package Tag List / Package Tag Setup`}
-            />
-            <div style={{alignSelf: "flex-end"}}>
-                <button
-                    type="button"
-                    style={
-                        showTagList
-                            ? { backgroundColor: '#362465', marginRight: '5px' }
-                            : {
-                                backgroundColor: '#EAE0FF',
-                                marginRight: '5px',
-                                color: '#362465',
-                                borderWidth: '2px',
-                                borderColor: '#362465'
-                            }
-                    }
-                    className="btn btn-success mb-3"
-                    onClick={() => {
-                        setShowTagList(!showTagList);
-                        setPackageTagId('');
-                        reset();
-                        refetch();
-                        setPage(1);
-                        setSize(10);
-                    }}
-                >
-                    {showTagList ? 'Create' : 'Back to List View'}
-                </button>
-            </div>
+        <PageTitle
+            activeMenu={showTagList ? `Package Tag List` : `Package Tag List / Package Tag Setup`}
+            motherMenu="Policy"
+            pageContent={showTagList ? `Package Tag List` : `Package Tag List / Package Tag Setup`}
+        />
+        <div className="d-flex justify-content-end">
+            <button
+                type="button"
+                style={
+                    showTagList
+                        ? { backgroundColor: '#362465', marginRight: '5px',color: '#ffffff'}
+                        : {
+                            backgroundColor: '#EAE0FF',
+                            marginRight: '5px',
+                            color: '#362465',
+                            borderWidth: '2px',
+                            borderColor: '#362465'
+                        }
+                }
+                className="btn mb-3"
+                onClick={() => {
+                    setShowTagList(!showTagList);
+                    setPackageTagId('');
+                    reset();
+                    setPage(1);
+                    setSize(10);
+                }}
+            >
+                {showTagList ? 'Create' : 'Back to List View'}
+            </button>
         </div>
+
       <div className="row">
         {showTagList ? (
           <div className="col-lg-12">
@@ -330,6 +328,7 @@ export const PackageTag = () => {
                             onClick={() => {
                               reset();
                               setPackageTagId('');
+                              setShowTagList(true);
                             }}
                             className="btn btn-danger"
                           >
