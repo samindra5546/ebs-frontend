@@ -19,10 +19,6 @@ const PackageTourImageDropzone = ({
 			control={control}
 			name={registerName}
 			render={({ field: { onChange, value }, fieldState: { error } }) => {
-				console.log({
-					error,
-					registerName
-				})
 				return (
 					<Fragment>
 						<Dropzone
