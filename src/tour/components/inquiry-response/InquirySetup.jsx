@@ -141,6 +141,7 @@ const InquirySetup = () => {
 		useTourPost('/tourInquiryResponses', {
 			onSuccess: () => {
 				responseHistoryRefetch()
+				setValue('responseText', '')
 				// reset()
 			}
 		})
