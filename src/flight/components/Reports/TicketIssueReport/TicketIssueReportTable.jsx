@@ -85,7 +85,7 @@ export const TicketIssueReportTable = ({ allData, allDataLoading }) => {
           <TableLoaderSkeleton />
         ) : (
           <tbody>
-            {allData?.data?.lenght === 0 && <TableEmptyMessage />}
+            {allData?.data?.length === 0 && <TableEmptyMessage />}
             {allData?.data?.map((data, i) => (
               <Fragment key={i}>
                 <tr>

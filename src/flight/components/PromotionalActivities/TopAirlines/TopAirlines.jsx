@@ -322,7 +322,7 @@ const TopAirlines = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={`(Width: ${TopAirlineImageUrlWidth}px X Height: ${TopAirlineImageUrlHeight}px)`}
+                            lengthInfo={`(Width: ${TopAirlineImageUrlWidth}px X Height: ${TopAirlineImageUrlHeight}px)`}
                             aspectRatioInfo={
                               TopAirlineImageUrlWidth / TopAirlineImageUrlHeight
                             }

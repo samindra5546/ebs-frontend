@@ -5,7 +5,7 @@ import { sizeOfFile } from "../../helpers/utilities";
 
 const ImageDropzone = ({
   control,
-  lenghtInfo,
+  lengthInfo,
   widthInfo,
   aspectRatioInfo,
   registerName,
@@ -46,7 +46,7 @@ const ImageDropzone = ({
                   }`}
                 >
                   <p className="text-primary ">Drag and drop image here...</p>
-                  {lenghtInfo && (
+                  {lengthInfo && (
                     <p
                       className="text-primary "
                       style={{
@@ -54,7 +54,7 @@ const ImageDropzone = ({
                         fontStyle: "italic",
                       }}
                     >
-                      {lenghtInfo}
+                      {lengthInfo}
                     </p>
                   )}
 
