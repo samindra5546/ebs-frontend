@@ -58,12 +58,12 @@ const PackageTagTables = ({
               SL No
             </th>
             <th scope="col">Package Tag Name</th>
-            <th scope="col">Package Tag Description</th>
+            <th scope="col">Description</th>
             <th scope="col" className="text-center">Is Hajj/Umrah</th>
             <th scope="col" className="text-center">Color Code</th>
             <th scope="col" className="text-center">Status</th>
             <th scope="col" className="text-center" style={{ width: '5%' }}>
-              Action
+              Actions
             </th>
           </tr>
         </thead>

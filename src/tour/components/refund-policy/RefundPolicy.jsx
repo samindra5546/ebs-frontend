@@ -87,18 +87,60 @@ export const RefundPolicy = () => {
 							.max(100, 'Max Percentage is 100')
 							.typeError('Please enter a numeric value.')
 							.required('Percentage is Required')
-							.nullable(),
+							.nullable()
+							.test(
+								'custom-validation',
+								'Invalid combination of Policy Type and Percentage',
+								(value, scheme) => {
+									const policyTypeId = scheme.parent.policyTypeId
+									const customMessages = {
+										1: 'Percentage should be 100 when refund policy is full refund',
+										3: 'Percentage should be 0 when refund policy is no refund',
+										2: `Percentage cannot be ${value} when refund policy is partial`
+									}
+									if (policyTypeId === 1 && value !== 100) {
+										return scheme.createError({
+											message: customMessages[policyTypeId]
+										})
+									} else if (policyTypeId === 3 && value !== 0) {
+										return scheme.createError({
+											message: customMessages[policyTypeId]
+										})
+									} else if (
+										policyTypeId === 2 &&
+										(value === 0 || value === 100)
+									) {
+										return scheme.createError({
+											message: customMessages[policyTypeId]
+										})
+									}
+									return true
+								}
+							),
 						priorDays: yup
 							.number()
 							.min(
-								1,
-								'Minimum number of days for prior notice should be at least 1'
+								0,
+								'Minimum number of days for prior notice should be at least 0'
 							)
 							.max(365, 'Max Value 365')
 							.test(
 								'is-positive-integer',
 								'Prior Days must be a positive integer',
-								(value) => {
+								(value, scheme) => {
+									const policyTypeId = scheme.parent.policyTypeId
+									const customMessages = {
+										1: 'Prior Days should be greater than 0 when refund type is full',
+										2: `Prior Days should be greater than 0 when refund type is partial`
+									}
+									if (
+										(policyTypeId === 1 || policyTypeId === 2) &&
+										!(value > 0)
+									) {
+										return scheme.createError({
+											message: customMessages[policyTypeId]
+										})
+									}
 									return Number.isInteger(value) && value >= 0
 								}
 							)
@@ -107,12 +149,19 @@ export const RefundPolicy = () => {
 							.nullable(),
 						adjustmentDays: yup
 							.number()
-							.min(1, 'Minimum number of adjustment days should be at least 1')
+							.min(0, 'Minimum number of adjustment days should be at least 0')
 							.max(365, 'Max Value 365')
 							.test(
 								'is-positive-integer',
 								'Adjustment Days must be a positive integer',
-								(value) => {
+								(value, scheme) => {
+									const policyTypeId = scheme.parent.policyTypeId
+									if (policyTypeId === 3 && value !== 0) {
+										return scheme.createError({
+											message:
+												'Adj. days should be 0 when policy type is no refund'
+										})
+									}
 									return Number.isInteger(value) && value >= 0
 								}
 							)
@@ -358,7 +407,12 @@ export const RefundPolicy = () => {
 													</div>
 												</div>
 												<div>
-													<PolicyTypeTable control={control} errors={errors} />
+													<PolicyTypeTable
+														control={control}
+														errors={errors}
+														setValue={setValue}
+														cleanErrors={clearErrors}
+													/>
 												</div>
 												<div className="form-group mb-3 row gap-2">
 													<div className="col-lg-8 ms-auto d-flex gap-1">
@@ -377,23 +431,24 @@ export const RefundPolicy = () => {
 																{updateLoading ? 'Updating' : 'Update'}
 															</button>
 														)}
-														{refundPolicyId && (
-															<button
-																type="button"
-																onClick={() => {
-																	setFormValues(refundPolicy)
-																	clearErrors()
-																}}
-																className="btn btn-info">
-																Reset
-															</button>
-														)}
 														<button
 															type="button"
 															onClick={() => {
+																clearErrors()
 																if (refundPolicyId) {
-																	setShowTable(true)
+																	setFormValues(refundPolicy)
+																} else {
+																	setFormValues(initialFormData)
 																}
+															}}
+															className="btn btn-info">
+															Reset
+														</button>
+														<button
+															type="button"
+															onClick={() => {
+																clearErrors()
+																setShowTable(true)
 																setRefundPolicy({})
 																setRefundPolicyId(null)
 																setFormValues(initialFormData)

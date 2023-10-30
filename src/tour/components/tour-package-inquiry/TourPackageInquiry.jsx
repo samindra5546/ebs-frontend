@@ -4,11 +4,18 @@ import TableSearchBar from "../../../admin/Components/Common/TableComponents/Tab
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import {TourPackageInquiryTable} from "./TourPackageInquiryTable";
 import {useTourQuery} from "../../tour-api/tourQueryClient";
+import {useLocation} from "react-router-dom";
 
 export const TourPackageInquiry = () => {
-    const [isHajjUmrahPackage, setIsHajjUmrahPackage] = useState("false");
     const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
         useUrlPagination();
+
+    let search = useLocation().search;
+    let paramHajj = new URLSearchParams(search).get('isHajjUmrahPackage');
+    if(paramHajj == null){
+        paramHajj = 'false';
+    }
+    const [isHajjUmrahPackage, setIsHajjUmrahPackage] = useState(paramHajj);
     const {
         data: packageInquiries,
         isLoading: allPackageInquiriesLoading,
@@ -25,6 +32,9 @@ export const TourPackageInquiry = () => {
 
     const handleRadioChange = (e) => {
         setIsHajjUmrahPackage(e.target.value);
+        const url = new URL(window.location.href)
+        url.searchParams.set('isHajjUmrahPackage', e.target.value)
+        window.history.pushState({ path: url.href }, '', url.href)
     }
 
     return (

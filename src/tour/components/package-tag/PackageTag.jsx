@@ -1,19 +1,16 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import useUrlPagination from '../../../hooks/useUrlPagination';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar';
 import PackageTagTables from './PackageTagTables';
-import mutationToaster from '../../../utils/mutationToaster';
-import tourBackEnd from '../../tour-api/tourAxiosInstance';
 import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryClient';
 
 export const PackageTag = () => {
   const [packageTagId, setPackageTagId] = useState('');
   const [showTagList, setShowTagList] = useState(true);
+  const [singlePackageTag, setSinglePackageTag] = useState({})
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination();
@@ -35,10 +32,8 @@ export const PackageTag = () => {
 
   // package tag create mutation
   const { mutate: packageTagCreateMutate, isLoading: packageTagCreateLoading } = useTourPost('/packageTags', {
-    onSuccess: () => {
-      reset();
-      refetch();
-      setShowTagList(true);
+    onSuccess: (response) => {
+      setFormValues(response?.data);
     },
   });
 
@@ -46,11 +41,10 @@ export const PackageTag = () => {
   const { mutate: packageTagUpdateMutate, isLoading: packageTagUpdateLoading } = useTourPut(
     '/packageTags/updatePackageTag',
     {
-      onSuccess: () => {
-        setPackageTagId('');
-        setShowTagList(true);
-        reset();
-        refetch();
+      onSuccess: (response) => {
+          setPackageTagId(response?.data?.id);
+          setSinglePackageTag(response?.data);
+          setFormValues(response?.data);
       },
     },
   );
@@ -106,6 +100,7 @@ export const PackageTag = () => {
     setShowTagList(false);
     clearErrors();
     setPackageTagId(data?.id);
+    setSinglePackageTag(data);
     setFormValues(data);
   };
 
@@ -125,37 +120,38 @@ export const PackageTag = () => {
   return (
     <Fragment>
       <div ref={inputFormRef} />
-        <div className="d-flex justify-content-between">
-            <PageTitle
-                activeMenu={showTagList ? `Package Tag List` : `Package Tag List / Package Tag Setup`}
-                motherMenu="Policy"
-                pageContent={showTagList ? `Package Tag List` : `Package Tag List / Package Tag Setup`}
-            />
-            <div style={{alignSelf: "flex-end"}}>
-                <button
-                    type="button"
-                    style={
-                        showTagList
-                            ? { backgroundColor: '#362465', marginRight: '5px' }
-                            : {
-                                backgroundColor: '#EAE0FF',
-                                marginRight: '5px',
-                                color: '#362465',
-                                borderWidth: '2px',
-                                borderColor: '#362465'
-                            }
-                    }
-                    className="btn btn-success mb-3"
-                    onClick={() => {
-                        setShowTagList(!showTagList);
-                        setPackageTagId('');
-                        reset();
-                    }}
-                >
-                    {showTagList ? 'Create' : 'Back to List View'}
-                </button>
-            </div>
+        <PageTitle
+            activeMenu={showTagList ? `Package Tag List` : `Package Tag List / Package Tag Setup`}
+            motherMenu="Policy"
+            pageContent={showTagList ? `Package Tag List` : `Package Tag List / Package Tag Setup`}
+        />
+        <div className="d-flex justify-content-end">
+            <button
+                type="button"
+                style={
+                    showTagList
+                        ? { backgroundColor: '#362465', marginRight: '5px',color: '#ffffff'}
+                        : {
+                            backgroundColor: '#EAE0FF',
+                            marginRight: '5px',
+                            color: '#362465',
+                            borderWidth: '2px',
+                            borderColor: '#362465'
+                        }
+                }
+                className="btn mb-3"
+                onClick={() => {
+                    setShowTagList(!showTagList);
+                    setPackageTagId('');
+                    reset();
+                    setPage(1);
+                    setSize(10);
+                }}
+            >
+                {showTagList ? 'Create' : 'Back to List View'}
+            </button>
         </div>
+
       <div className="row">
         {showTagList ? (
           <div className="col-lg-12">
@@ -202,7 +198,7 @@ export const PackageTag = () => {
                               type="text"
                               className="form-control"
                               id="val-tagName"
-                              placeholder="Enter Tag name"
+                              placeholder="Enter Tag Name"
                               {...register('tagName')}
                             />
                             {errors && <p className="text-danger m-0">{errors.tagName?.message}</p>}
@@ -210,7 +206,7 @@ export const PackageTag = () => {
                         </div>
                         <div className="form-group mb-3 row">
                           <label className="col-lg-4 col-form-label" htmlFor="val-tagDescription">
-                            Tag Description
+                            Description
                           </label>
                           <div className="col-lg-6">
                             <textarea
@@ -229,7 +225,7 @@ export const PackageTag = () => {
                       <div className="col-xl-12">
                         <div className="form-group mb-3 row">
                           <label className="col-lg-4 col-form-label" htmlFor="val-colorCode">
-                            Tag Color Code
+                            Color Code
                             <span className="text-danger">&nbsp;*</span>
                           </label>
                           <div className="col-lg-1">
@@ -244,7 +240,7 @@ export const PackageTag = () => {
                         </div>
                         <div className="form-group mb-3 row align-items-center">
                           <label className="col-lg-4 col-form-label" htmlFor="val-isNextTripTag">
-                            Next Trip
+                            Next trip tag
                           </label>
                           <div className="col-lg-6">
                             <div className="form-check form-switch">
@@ -264,7 +260,7 @@ export const PackageTag = () => {
                         </div>
                         <div className="form-group mb-3 row align-items-center">
                           <label className="col-lg-4 col-form-label" htmlFor="val-hajjUmrah">
-                            Applicable For Hajj and Umrah
+                            Is Hajj/Umrah
                           </label>
                           <div className="col-lg-6">
                             <div className="form-check form-switch">
@@ -320,7 +316,7 @@ export const PackageTag = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                setFormValues('');
+                                setFormValues(singlePackageTag);
                               }}
                               className="btn btn-info"
                             >
@@ -332,6 +328,7 @@ export const PackageTag = () => {
                             onClick={() => {
                               reset();
                               setPackageTagId('');
+                              setShowTagList(true);
                             }}
                             className="btn btn-danger"
                           >

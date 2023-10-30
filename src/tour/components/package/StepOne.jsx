@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import Select from 'react-select'
 import PackageImageTable from './PackageImageTable'
@@ -25,6 +25,7 @@ const StepOne = ({
 		watch,
 		control,
 		getValues,
+		reset,
 		formState: { errors }
 	} = useForm({
 		mode: 'all',
@@ -32,6 +33,8 @@ const StepOne = ({
 		defaultValues: formData
 	})
 	const countryId = watch('countryId')
+	const isHajjUmrahPackage = watch('isHajjUmrahPackage')
+	const packageMode = watch('packageMode')
 
 	const { data: dataTourDirectionList } = useTourQuery(
 		['tour_direction_list'],
@@ -65,36 +68,84 @@ const StepOne = ({
 		['package_mode_list'],
 		`/tourPackages/packageModes`
 	)
+	console.log(
+		'🚀 ~ file: StepOne.jsx:68 ~ dataPackageModeList:',
+		dataPackageModeList
+	)
 
 	const { data: dataSalesChannelList } = useTourQuery(
 		'sales_channel_list',
 		`/tourPackages/salesChannels`
 	)
 
-	const { data: dataLocationList } = useTourQuery(
+	const { data: dataLocationList, refetch: refetchLocation } = useTourQuery(
 		'location_list',
-		`/locations?pageNumber=1&pageSize=500`
+		`/locations/locationDropdown`
 	)
 
 	const onSubmit = (data) => {
+		console.log('🚀 ~ file: StepOne.jsx:81 ~ onSubmit ~ data:', data)
 		setFormData((prev) => ({ ...prev, stepOne: data }))
 
 		nextStep()
 	}
 
-	const packageMode = watch('packageMode')
+	const handleIsHajjUmrahToggle = (e, handler) => {
+		setValue('packageCategory', undefined)
+		setValue('packageTag', undefined)
+		setValue('packageMode', undefined)
+
+		handler(e)
+	}
 
 	useEffect(() => {
 		if (!formData?.cityId) return
 		setValue('cityId', formData.cityId)
 	}, [dataCityList])
 
+	// useEffect(() => {
+	// 	refetchLocation()
+	// }, [])
+
 	return (
 		<div>
 			<form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
 				<div className="card">
 					<div className="card-body">
-						<h3>Package Details</h3>
+						<div className="d-flex justify-content-between align-items-center">
+							<h3>Package Details</h3>
+
+							<div className="form-group d-flex align-items-center gap-2 mb-3">
+								<FormLabel title="Is Hajj/Umrah" required />
+								<div className="form-check form-switch mb-1">
+									<Controller
+										name="isHajjUmrahPackage"
+										control={control}
+										render={({ field }) => (
+											<>
+												<input
+													{...field}
+													onChange={(e) =>
+														handleIsHajjUmrahToggle(e, field.onChange)
+													}
+													style={{ marginLeft: '-20px' }}
+													className="form-check-input"
+													type="checkbox"
+													role="switch"
+													id="isHajjUmrahPackage"
+												/>
+												{errors && (
+													<p className="text-danger m-0">
+														{errors.isHajjUmrahPackage?.message}
+													</p>
+												)}
+											</>
+										)}
+									/>
+								</div>
+							</div>
+						</div>
+
 						<hr />
 						<div className="row">
 							<div className="col-lg-6">
@@ -136,10 +187,10 @@ const StepOne = ({
 											defaultValue={formData.locationId}
 											className="form-select">
 											<option value="">--Select--</option>
-											{dataLocationList?.content?.map((location, index) => {
+											{dataLocationList?.map((location, index) => {
 												return (
 													<option key={index} value={location.id}>
-														{location.locationName}
+														{location.displayName}
 													</option>
 												)
 											})}
@@ -241,16 +292,15 @@ const StepOne = ({
 										<Controller
 											control={control}
 											name={'packageCategory'}
-											render={({
-												field: { onChange, value },
-												formState: { errors }
-											}) => (
+											render={({ field, formState: { errors } }) => (
 												<>
 													<Select
+														{...field}
+														value={field.value ? field.value : []}
 														isMulti
-														onChange={onChange}
-														options={categories}
-														defaultValue={formData?.packageCategory}
+														options={categories?.filter(
+															(i) => i.hajjUmrah == isHajjUmrahPackage
+														)}
 														className="basic-multi-select"
 													/>
 													{errors && (
@@ -280,7 +330,10 @@ const StepOne = ({
 													<Select
 														isMulti
 														onChange={onChange}
-														options={tags}
+														value={value ? value : []}
+														options={tags?.filter(
+															(i) => i.hajjUmrah == isHajjUmrahPackage
+														)}
 														defaultValue={formData.packageTag}
 														className="basic-multi-select"
 													/>
@@ -373,8 +426,15 @@ const StepOne = ({
 											<option value="">--Select--</option>
 											{dataPackageModeList?.map((packageMode, index) => {
 												return (
-													<option key={index} value={packageMode.name}>
-														{packageMode.value}
+													<option
+														key={index}
+														value={packageMode.name}
+														disabled={
+															isHajjUmrahPackage
+																? !packageMode.hajjUmrah
+																: false
+														}>
+														{packageMode.displayName}
 													</option>
 												)
 											})}
@@ -436,6 +496,7 @@ const StepOne = ({
 															}
 														}
 													})}
+													readOnly
 												/>
 												{errors && (
 													<p className="text-danger m-0">
@@ -484,7 +545,6 @@ const StepOne = ({
 											<input
 												type="date"
 												className="form-control"
-												min={new Date().toISOString().split('T')[0]}
 												defaultValue={formData.packageStartDate}
 												{...register('packageStartDate')}
 											/>
@@ -514,7 +574,7 @@ const StepOne = ({
 
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<FormLabel title="Selection of Days" required />
+									<FormLabel title="Tour Operation Days" required />
 									<div className="col-lg-12">
 										<Controller
 											name="selectionOfDays"
@@ -608,28 +668,6 @@ const StepOne = ({
 								</div>
 							</div>
 
-							<div className="col-lg-2">
-								<div className="form-group mb-3 row">
-									<FormLabel title="Is Hajj/Umrah" required />
-									<div className="col-lg-12 form-check form-switch">
-										<input
-											// defaultValue={formData.isHajjUmrahPackage}
-											{...register('isHajjUmrahPackage')}
-											style={{ marginLeft: '-20px' }}
-											className="form-check-input"
-											type="checkbox"
-											role="switch"
-											id="isActive"
-										/>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.isHajjUmrahPackage?.message}
-											</p>
-										)}
-									</div>
-								</div>
-							</div>
-
 							<div className="col-lg-1">
 								<div className="form-group mb-3 row">
 									<FormLabel title="Status" required />
@@ -640,7 +678,8 @@ const StepOne = ({
 											className="form-check-input"
 											type="checkbox"
 											role="switch"
-											defaultValue={formData.status}
+											id="status"
+											defaultChecked={formData.status}
 										/>
 										{errors && (
 											<p className="text-danger m-0">
@@ -657,16 +696,16 @@ const StepOne = ({
 				<div className="card">
 					<div className="card-body position-relative">
 						{loadingContent?.stepOne?.brochure ||
-							(loadingContent?.stepOne?.images && (
-								<div
-									className="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center fs-3 text-white fw-bold rounded"
-									style={{
-										backgroundColor: 'rgba(0,0,0,0.3)',
-										zIndex: 1
-									}}>
-									Loading...
-								</div>
-							))}
+						loadingContent?.stepOne?.images ? (
+							<div
+								className="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center fs-3 text-white fw-bold rounded"
+								style={{
+									backgroundColor: 'rgba(0,0,0,0.3)',
+									zIndex: 1
+								}}>
+								Loading...
+							</div>
+						) : null}
 						<div>
 							<PackageImageTable
 								control={control}

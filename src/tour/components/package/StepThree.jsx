@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react'
 import { useState } from 'react'
 import { Button } from 'react-bootstrap'
-import { useForm } from 'react-hook-form'
+import { useFieldArray, useForm } from 'react-hook-form'
 import * as yup from 'yup'
 import { yupResolver } from '@hookform/resolvers/yup'
 import ItineraryItem from './ItineraryItem'
@@ -13,7 +13,8 @@ const StepThree = ({
 	formData,
 	setFormData,
 	getFormStateValue,
-	changeMode
+	changeMode,
+	loadingContent
 }) => {
 	const [isItineraryShown, setIsItineraryShown] = useState(
 		formData?.isItineraryShown
@@ -36,20 +37,28 @@ const StepThree = ({
 		setIsItineraryShown(!isItineraryShown)
 	}
 
-	const org_schema = yup
-		.object({
-			// inclusion: yup
-			//   .string()
-			//   .trim()
-			//   .required("Inclusion required")
-			//   .max(200, "Inclusion should be less than 200 characters"),
-			// exclusion: yup
-			//   .string()
-			//   .trim()
-			//   .required("Exclusion required")
-			//   .max(200, "Exclusion should be less than 200 characters"),
-		})
-		.required()
+	const itinerarySchema = yup.object().shape({
+		itineraries: yup.array().of(
+			yup.object().shape({
+				itineraryDay: yup.number().required('Select Day required'),
+				itineraryTitle: yup.string().required('Itinerary Title required'),
+				itineraryElementId: yup
+					.number()
+					.typeError('Element required')
+					.required('Element required'),
+				startTime: yup.string().required('Start Time required'),
+				endTime: yup.string().required('End Time required'),
+				description: yup.string().optional(),
+				itineraryContents: yup.array().of(
+					yup.object().shape({
+						file: yup.mixed().required('Image required'),
+						position: yup.number().required('Image Position required'),
+						isActive: yup.boolean().optional()
+					})
+				)
+			})
+		)
+	})
 
 	const {
 		register,
@@ -64,8 +73,13 @@ const StepThree = ({
 		getValues
 	} = useForm({
 		mode: 'all',
-		resolver: yupResolver(org_schema),
+		resolver: isItineraryShown ? yupResolver(itinerarySchema) : undefined,
 		defaultValues: formData
+	})
+
+	const { fields, append, remove } = useFieldArray({
+		control,
+		name: 'itineraries'
 	})
 
 	const onSubmit = (data) => {
@@ -100,17 +114,41 @@ const StepThree = ({
 							</div>
 						</div>
 
-						{isItineraryShown && (
+						{isItineraryShown && !loadingContent?.stepThree ? (
 							<div>
 								<hr />
-								<ItineraryItem
-									control={control}
-									register={register}
-									setValue={setValue}
-									totalDays={totalDays}
-									watch={watch}
-									itineraryElements={itineraryElements}
-								/>
+								{fields.length
+									? fields.map((item, index) => {
+											return (
+												<ItineraryItem
+													key={item.id}
+													control={control}
+													register={register}
+													setValue={setValue}
+													totalDays={totalDays}
+													watch={watch}
+													itineraryElements={itineraryElements}
+													fieldsLength={fields?.length}
+													index={index}
+													remove={remove}
+													errors={errors}
+												/>
+											)
+									  })
+									: null}
+
+								<div className="d-flex justify-content-end">
+									<button
+										className="btn btn-primary"
+										type="button"
+										onClick={() => append({ itineraryContents: [{}] })}>
+										Add Itinerary
+									</button>
+								</div>
+							</div>
+						) : (
+							<div className="d-flex justify-content-center align-items-center">
+								Loading...
 							</div>
 						)}
 					</div>
@@ -124,7 +162,11 @@ const StepThree = ({
 						Previous
 					</Button>
 
-					<Button variant="secondary" type="submit" className="px-5">
+					<Button
+						variant="secondary"
+						type="submit"
+						className="px-5"
+						disabled={loadingContent?.stepThree}>
 						Continue
 					</Button>
 				</div>

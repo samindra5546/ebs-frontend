@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import React, { Fragment, useRef, useState } from 'react'
+import React, { Fragment, useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import * as yup from 'yup'
 import useUrlPagination from '../../../hooks/useUrlPagination'
@@ -20,6 +20,7 @@ export const LocationSetup = () => {
 	const [locationStatus, setLocationStatus] = useState(true)
 	const inputFormRef = useRef(null)
 	const initialData = {
+		imageList: [[{ file: '' }]],
 		locationName: '',
 		isActive: true,
 		pointsOfInterests: [
@@ -30,7 +31,8 @@ export const LocationSetup = () => {
 				pointsOfInterestContents: [
 					{
 						path: '',
-						position: ''
+						position: '',
+						videoLink: ''
 					}
 				]
 			}
@@ -89,6 +91,13 @@ export const LocationSetup = () => {
 	//location create schema
 	const locationSetupScheme = yup
 		.object({
+			imageList: yup.array().of(
+				yup.array().of(
+					yup.object({
+						file: yup.mixed()
+					})
+				)
+			),
 			locationName: yup
 				.string('Please enter a valid location name')
 				.trim()
@@ -110,6 +119,24 @@ export const LocationSetup = () => {
 			locationMapLink: yup.string().required('Map link is required'),
 			weather: yup.string('please put a valid weather inofrmation'),
 			isActive: yup.boolean('status')
+			// pointsOfInterests: yup.array().of(
+			// 	yup.object({
+			// 		poiName: yup.string().nullable(),
+			// 		description: yup.string().nullable(),
+			// 		isActive: yup.boolean('status'),
+			// 		pointsOfInterestContents: yup.array().of(
+			// 			yup.object({
+			// 				path: yup.string('').nullable(''),
+			// 				videoLink: yup.string('').trim().nullable(),
+			// 				position: yup.string().when('videoLink', {
+			// 					is: null || undefined || '',
+			// 					then: () => yup.string().required('dssffs'),
+			// 					otherwise: yup.string().notRequired()
+			// 				})
+			// 			})
+			// 		)
+			// 	})
+			// )
 		})
 		.required()
 
@@ -249,7 +276,9 @@ export const LocationSetup = () => {
 	const poiToggleHandler = () => {
 		setAddPoi((addPoi) => !addPoi)
 	}
-
+	useEffect(() => {
+		refetch()
+	}, [])
 	const firstEmptyRow = []
 
 	return (

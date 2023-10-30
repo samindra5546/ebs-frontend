@@ -17,6 +17,7 @@ import {
 } from '@tanstack/react-table'
 import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
 import TourTablePaginationClient from '../common/TourTablePaginationClient'
+import { useEffect } from 'react'
 
 export const ListPackage = ({ handleMode, mode, handleUpdate }) => {
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -167,6 +168,9 @@ export const ListPackage = ({ handleMode, mode, handleUpdate }) => {
 		},
 		onGlobalFilterChanged: setFiltering
 	})
+	useEffect(() => {
+		refetch()
+	}, [])
 
 	return (
 		<div>

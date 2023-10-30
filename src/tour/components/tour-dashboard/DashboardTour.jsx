@@ -14,12 +14,32 @@ export const DashboardTour = () => {
 	// console.log('dataDashboard', dataDashboard)
 
 	const CardTitle = {
-		generalInquiry: { name: 'General Inquiry', tourLink: '#', hajjLink: '#' },
-		tourInquiry: { name: 'Tour Package Inquiry', tourLink: '#', hajjLink: '#' },
+		generalInquiry: {
+			name: 'General Inquiry',
+			tourLink: { url: '/general-inquiry', isActive: true },
+			hajjLink: { url: '/general-inquiry', isActive: false }
+		},
+		tourInquiry: {
+			name: 'Tour Package Inquiry',
+			tourLink: {
+				url: '/tour-package-inquiry?isHajjUmrahPackage=false',
+				isActive: true
+			},
+			hajjLink: {
+				url: '/tour-package-inquiry?isHajjUmrahPackage=true',
+				isActive: true
+			}
+		},
 		bookedPackage: {
 			name: 'Booked Package',
-			tourLink: '/booked-package?isHajjUmrahPackage=false',
-			hajjLink: '/booked-package?isHajjUmrahPackage=true'
+			tourLink: {
+				url: '/booked-package?isHajjUmrahPackage=false',
+				isActive: true
+			},
+			hajjLink: {
+				url: '/booked-package?isHajjUmrahPackage=true',
+				isActive: true
+			}
 		}
 	}
 

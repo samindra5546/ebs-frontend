@@ -11,7 +11,9 @@ const COLOR_CODE = '#362465'
 const DEFAULT_FORM_DATA = {
 	stepOne: {
 		status: true,
+		isHajjUmrahPackage: false,
 		packageBookingMethod: 1,
+		activityDuration: 0,
 		image: [
 			{
 				isActive: true
@@ -51,20 +53,18 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 		stepThree: false
 	})
 
-	const { data: dataPackageCategoryList } = useTourQuery(
-		['package_category_list'],
-		`/packageCategories`,
-		{
+	const { data: dataPackageCategoryList, refetch: refetchCategory } =
+		useTourQuery(['package_category_list'], `/tourPackages/categoryDropdown`, {
 			select: (res) =>
 				res?.map((entry) => ({
 					id: entry?.id,
 					value: entry?.id,
-					label: entry?.categoryName
+					label: entry?.displayName,
+					hajjUmrah: entry?.hajjUmrah
 				}))
-		}
-	)
+		})
 
-	const { data: dataPackageTagList } = useTourQuery(
+	const { data: dataPackageTagList, refetch: refetchTag } = useTourQuery(
 		['package_tag_list'],
 		`/tourPackages/tag`,
 		{
@@ -72,7 +72,8 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 				res?.map((entry) => ({
 					id: entry?.id,
 					value: entry?.id,
-					label: entry?.displayName
+					label: entry?.displayName,
+					hajjUmrah: entry?.hajjUmrah
 				}))
 		}
 	)
@@ -156,8 +157,8 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 				otherPolicy: _data?.otherPolicy,
 				cancellationText: _data?.cancellationText,
 				netPrice: _data?.netPrice,
-				currentMarkUp: _data?.currentMarkUp,
-				discount: _data?.generalDiscountPercentage
+				currentMarkUp: _data?.currentMarkUp ?? 0,
+				discount: _data?.generalDiscountPercentage ?? 0
 			}
 		}))
 	}
@@ -216,6 +217,9 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 			} catch (error) {
 				console.error('content update error: ', error)
 			}
+		}
+		if (!images.length) {
+			images.push({ isActive: true })
 		}
 		setFormData((prevState) => ({
 			...prevState,
@@ -304,6 +308,12 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 			itineraryItems.push(singleItem)
 		}
 
+		if (!itineraryItems.length) {
+			itineraryItems.push({
+				itineraryContents: [{}]
+			})
+		}
+
 		setFormData((prevState) => ({
 			...prevState,
 			stepThree: {
@@ -326,7 +336,6 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 	}
 
 	const handleFormSubmission = (data) => {
-		console.log('handleFormSubmission: ', { data })
 		// TODO: redirect user to update package
 		setFormData(DEFAULT_FORM_DATA)
 		setStep(1)
@@ -379,6 +388,7 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 			setFormData={setFormData}
 			getFormStateValue={getFormStateValue}
 			changeMode={pointToList}
+			loadingContent={loadingContent}
 		/>,
 		<StepFour
 			key={3}
@@ -425,6 +435,11 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 		dataTourDayList
 	])
 
+	useEffect(() => {
+		refetchTag()
+		refetchCategory()
+	}, [])
+
 	return (
 		<Fragment>
 			<div ref={inputFormRef} />
@@ -456,7 +471,7 @@ const StepCountComponent = ({ stepData, step, setStep, COLOR_CODE }) => {
 			{stepData.map((item, index) => (
 				<div
 					key={index}
-					style={{ cursor: item.id <= step ? 'pointer' : 'none' }}
+					style={{ cursor: item.id <= step ? 'pointer' : '' }}
 					onClick={() => item.id <= step && setStep(item?.id)}>
 					<span
 						key={index}
