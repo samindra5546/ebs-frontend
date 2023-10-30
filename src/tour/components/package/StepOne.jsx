@@ -727,7 +727,6 @@ const StepOne = ({
 				</div>
 
 				<div className="d-flex justify-content-end align-items-center gap-2">
-					<button onClick={reset}>Reset</button>
 					<button
 						type="submit"
 						className="btn btn-secondary float-end px-5"
