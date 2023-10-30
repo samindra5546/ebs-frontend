@@ -7,6 +7,8 @@ import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toast
 import { API } from "../../../api/endpoints";
 import useGET from "../../../hooks/use-get.hook";
 import usePost from "../../../hooks/use-post.hook";
+import { CRUD_ACTION_TYPE } from "../../../utils/crudActionTypes";
+import { FORM_TEXTS } from "../../../utils/formText";
 import CurrencyRateValidationSchema from "../validation/currencyrate-validation-schema";
 
 export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
@@ -30,6 +32,8 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
       currencyInformationId: data?.data[0].id,
     },
   });
+
+  const { SUBMIT, UPDATE, CLEAR } = FORM_TEXTS;
 
   //success response
   const onSuccess = (message) => {
@@ -150,7 +154,7 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
 
               <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
                 <button type="submit" className="btn btn-primary mt-2">
-                  {title === "Edit" ? "Update" : "Submit"}
+                  {title === CRUD_ACTION_TYPE.UPDATE ? UPDATE : SUBMIT}
                 </button>
                 <button
                   type="button"
@@ -160,7 +164,7 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
                     // setStartDate(today)
                   }}
                 >
-                  Clear
+                  {CLEAR}
                 </button>
               </div>
             </div>

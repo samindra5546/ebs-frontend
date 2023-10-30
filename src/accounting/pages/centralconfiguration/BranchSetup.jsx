@@ -19,6 +19,7 @@ import CommonTooltip from "../../components/common/CommonTooltip";
 import useDelete from "../../hooks/use-delete";
 import useGET from "../../hooks/use-get.hook";
 import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
+import { FORM_TEXTS } from "../../utils/formText";
 
 const BranchSetup = () => {
   const [branchId, setBranchId] = useState("");
@@ -32,6 +33,8 @@ const BranchSetup = () => {
   const [allBranch, setAllBranch] = useState([]);
 
   const [currency, setCurrency] = useState("");
+
+  const { UPDATE, UPDATING, SAVE, SAVING, CLEAR } = FORM_TEXTS;
 
   const headings = [
     { label: "Branch Code", className: "w-25", key: "branchCode" },
@@ -92,6 +95,15 @@ const BranchSetup = () => {
           mutate(id);
         }
       });
+    }
+  };
+
+  const fnClear = () => {
+    if (branchId) {
+      setFormValues(singleBranch);
+    } else {
+      reset();
+      setValue("isActive", true);
     }
   };
 
@@ -748,7 +760,7 @@ const BranchSetup = () => {
                               className="btn btn-primary"
                               disabled={branchLoading}
                             >
-                              {branchLoading ? `Saving...` : "Save"}
+                              {branchLoading ? SAVING : SAVE}
                             </button>
                           ) : (
                             <button
@@ -756,10 +768,10 @@ const BranchSetup = () => {
                               className="btn btn-primary"
                               disabled={branchUpdateLoading}
                             >
-                              {branchUpdateLoading ? "Updating..." : "Update"}
+                              {branchUpdateLoading ? UPDATING : UPDATE}
                             </button>
                           )}
-                          {branchId && (
+                          {/* {branchId && (
                             <button
                               type="button"
                               onClick={() => {
@@ -767,18 +779,15 @@ const BranchSetup = () => {
                               }}
                               className="btn btn-info"
                             >
-                              Clear
+                              {CLEAR}
                             </button>
-                          )}
+                          )} */}
                           <button
                             type="button"
-                            onClick={() => {
-                              reset();
-                              setBranchId("");
-                            }}
+                            onClick={fnClear}
                             className="btn btn-danger"
                           >
-                            {branchId ? "Cancel" : "Clear"}
+                            {CLEAR}
                           </button>
                         </div>
                       </div>
