@@ -64,127 +64,125 @@ export const RefundPolicy = () => {
 	)
 
 	//refund policy create schema
-	const refundPolicy_schema = yup
-		.object({
-			name: yup.string().trim().required('Policy Name is required'),
-			description: yup.string().trim(),
-			status: yup.boolean(),
-			policyMethods: yup
-				.array()
-				.of(
-					yup.object().shape({
-						policyDetailsId: yup.number(),
-						policyTypeId: yup
-							.number()
-							.min(1, 'Please select a policy type.')
-							.max(3)
-							.typeError('Please select a policy Type')
-							.required('Policy Type is required')
-							.nullable(),
-						percentage: yup
-							.number()
-							.min(0, 'percentage must be greater than or equal to 0')
-							.max(100, 'Max Percentage is 100')
-							.typeError('Please enter a numeric value.')
-							.required('Percentage is Required')
-							.nullable()
-							.test(
-								'custom-validation',
-								'Invalid combination of Policy Type and Percentage',
-								(value, scheme) => {
-									const policyTypeId = scheme.parent.policyTypeId
-									const customMessages = {
-										1: 'Percentage should be 100 when refund policy is full refund',
-										3: 'Percentage should be 0 when refund policy is no refund',
-										2: `Percentage cannot be ${value} when refund policy is partial`
-									}
-									if (policyTypeId === 1 && value !== 100) {
-										return scheme.createError({
-											message: customMessages[policyTypeId]
-										})
-									} else if (policyTypeId === 3 && value !== 0) {
-										return scheme.createError({
-											message: customMessages[policyTypeId]
-										})
-									} else if (
-										policyTypeId === 2 &&
-										(value === 0 || value === 100)
-									) {
-										return scheme.createError({
-											message: customMessages[policyTypeId]
-										})
-									}
-									return true
+	const refundPolicy_schema = yup.object().shape({
+		name: yup.string().trim().required('Policy Name is required'),
+		description: yup.string().trim(),
+		status: yup.boolean(),
+		policyMethods: yup
+			.array()
+			.of(
+				yup.object().shape({
+					policyDetailsId: yup.number(),
+					policyTypeId: yup
+						.number()
+						.min(1, 'Please select a policy type.')
+						.max(3)
+						.typeError('Please select a policy Type')
+						.required('Policy Type is required')
+						.nullable(),
+					percentage: yup
+						.number()
+						.min(0, 'percentage must be greater than or equal to 0')
+						.max(100, 'Max Percentage is 100')
+						.typeError('Please enter a numeric value.')
+						.required('Percentage is Required')
+						.nullable()
+						.test(
+							'custom-validation',
+							'Invalid combination of Policy Type and Percentage',
+							(value, scheme) => {
+								const policyTypeId = scheme.parent.policyTypeId
+								const customMessages = {
+									1: 'Percentage should be 100 when refund policy is full refund',
+									3: 'Percentage should be 0 when refund policy is no refund',
+									2: `Percentage cannot be ${value} when refund policy is partial`
 								}
-							),
-						priorDays: yup
-							.number()
-							.min(
-								0,
-								'Minimum number of days for prior notice should be at least 0'
-							)
-							.max(365, 'Max Value 365')
-							.test(
-								'is-positive-integer',
-								'Prior Days must be a positive integer',
-								(value, scheme) => {
-									const policyTypeId = scheme.parent.policyTypeId
-									const customMessages = {
-										1: 'Prior Days should be greater than 0 when refund type is full',
-										2: `Prior Days should be greater than 0 when refund type is partial`
-									}
-									if (
-										(policyTypeId === 1 || policyTypeId === 2) &&
-										!(value > 0)
-									) {
-										return scheme.createError({
-											message: customMessages[policyTypeId]
-										})
-									}
-									return Number.isInteger(value) && value >= 0
+								if (policyTypeId === 1 && value !== 100) {
+									return scheme.createError({
+										message: customMessages[policyTypeId]
+									})
+								} else if (policyTypeId === 3 && value !== 0) {
+									return scheme.createError({
+										message: customMessages[policyTypeId]
+									})
+								} else if (
+									policyTypeId === 2 &&
+									(value === 0 || value === 100)
+								) {
+									return scheme.createError({
+										message: customMessages[policyTypeId]
+									})
 								}
-							)
-							.typeError('Please enter a numeric value.')
-							.required('Prior days is Required')
-							.nullable(),
-						adjustmentDays: yup
-							.number()
-							.min(0, 'Minimum number of adjustment days should be at least 0')
-							.max(365, 'Max Value 365')
-							.test(
-								'is-positive-integer',
-								'Adjustment Days must be a positive integer',
-								(value, scheme) => {
-									const policyTypeId = scheme.parent.policyTypeId
-									const customMessages = {
-										1: 'Prior Days should be greater than 0 when refund type is full',
-										2: `Prior Days should be greater than 0 when refund type is partial`
-									}
-									if (
-										(policyTypeId === 1 || policyTypeId === 2) &&
-										!(value > 0)
-									) {
-										return scheme.createError({
-											message: customMessages[policyTypeId]
-										})
-									}
-									if (policyTypeId === 3 && value !== 0) {
-										return scheme.createError({
-											message:
-												'Adj. days should be 0 when policy type is no refund'
-										})
-									}
-									return Number.isInteger(value) && value >= 0
+								return true
+							}
+						),
+					priorDays: yup
+						.number()
+						.min(
+							0,
+							'Minimum number of days for prior notice should be at least 0'
+						)
+						.max(365, 'Max Value 365')
+						.test(
+							'is-positive-integer',
+							'Prior Days must be a positive integer',
+							(value, scheme) => {
+								const policyTypeId = scheme.parent.policyTypeId
+								const customMessages = {
+									1: 'Prior Days should be greater than 0 when refund type is full',
+									2: `Prior Days should be greater than 0 when refund type is partial`
 								}
-							)
-							.typeError('Please enter a numeric value.')
-							.required('Adjustment days is Required')
-							.nullable()
-					})
-				)
-				.required('One or more Policy Type is required')
-		})
-		.required()
+								if (
+									(policyTypeId === 1 || policyTypeId === 2) &&
+									!(value > 0)
+								) {
+									return scheme.createError({
+										message: customMessages[policyTypeId]
+									})
+								}
+								return Number.isInteger(value) && value >= 0
+							}
+						)
+						.typeError('Please enter a numeric value.')
+						.required('Prior days is Required')
+						.nullable(),
+					adjustmentDays: yup
+						.number()
+						.min(0, 'Minimum number of adjustment days should be at least 0')
+						.max(365, 'Max Value 365')
+						.test(
+							'is-positive-integer',
+							'Adjustment Days must be a positive integer',
+							(value, scheme) => {
+								const policyTypeId = scheme.parent.policyTypeId
+								const customMessages = {
+									1: 'Prior Days should be greater than 0 when refund type is full',
+									2: `Prior Days should be greater than 0 when refund type is partial`
+								}
+								if (
+									(policyTypeId === 1 || policyTypeId === 2) &&
+									!(value > 0)
+								) {
+									return scheme.createError({
+										message: customMessages[policyTypeId]
+									})
+								}
+								if (policyTypeId === 3 && value !== 0) {
+									return scheme.createError({
+										message:
+											'Adj. days should be 0 when policy type is no refund'
+									})
+								}
+								return Number.isInteger(value) && value >= 0
+							}
+						)
+						.typeError('Please enter a numeric value.')
+						.required('Adjustment days is Required')
+						.nullable()
+				})
+			)
+			.required('One or more Policy Type is required')
+	})
 
 	const setFormValues = (data) => {
 		setFocus('name')
