@@ -3,15 +3,12 @@ import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md'
 import ReactPaginate from 'react-paginate'
 import useUrlPagination from '../../../hooks/useUrlPagination'
 
-const TourTablePaginationClient = ({ tableInstance }) => {
-	// const { page, size, setPage, setSize } = useUrlPagination()
-
+const TourTablePaginationClient = ({ tableInstance, dataLength }) => {
 	const size = tableInstance?.options.state.pagination.pageSize
 	const page = tableInstance?.options.state.pagination.pageIndex + 1
 
-	const totalRecords = tableInstance?.getRowModel().rows?.length
-
-	const totalPages = tableInstance?.getPageCount() - 1
+	const totalRecords = dataLength
+	const totalPages = tableInstance?.getPageCount()
 
 	const showingFrom = page * size - size + 1
 	const showingTo = page * size > totalRecords ? totalRecords : page * size
@@ -55,7 +52,8 @@ const TourTablePaginationClient = ({ tableInstance }) => {
 								breakLabel="..."
 								containerClassName={'pagination'}
 								disabledClassName={'disabled-page'}
-								marginPagesDisplayed={2}
+								disabledLinkClassName={'disabled-link'}
+								marginPagesDisplayed={4}
 								nextClassName={'item next'}
 								nextLabel={<MdNavigateNext size={25} />}
 								previousClassName={'item previous'}
@@ -63,7 +61,7 @@ const TourTablePaginationClient = ({ tableInstance }) => {
 								pageClassName={'item pagination-page '}
 								pageCount={totalPages ?? 0}
 								onPageChange={({ selected }) =>
-									tableInstance.setPageIndex(selected + 1)
+									tableInstance.setPageIndex(selected)
 								}
 								forcePage={page - 1}
 							/>
@@ -76,64 +74,3 @@ const TourTablePaginationClient = ({ tableInstance }) => {
 }
 
 export default TourTablePaginationClient
-
-{
-	/* <div>
-									<button
-										onClick={() => tableInstance.setPageIndex(0)}
-										disabled={!tableInstance.getCanPreviousPage()}>
-										{'<<'}
-									</button>
-									<button
-										onClick={() => tableInstance.previousPage()}
-										disabled={!tableInstance.getCanPreviousPage()}>
-										Previous Page
-									</button>
-									<button
-										onClick={() => tableInstance.nextPage()}
-										disabled={!tableInstance.getCanNextPage()}>
-										Next Page
-									</button>
-									<button
-										onClick={() =>
-											tableInstance.setPageIndex(
-												tableInstance.getPageCount() - 1
-											)
-										}
-										disabled={!tableInstance.getCanNextPage()}>
-										{'>>'}
-									</button>
-								</div>
-								<hr />
-								<ul>
-									<li>
-										You are on page number:{' '}
-										{tableInstance.options.state.pagination.pageIndex}
-									</li>
-									<li>Total pages: {tableInstance.getPageCount() - 1}</li>
-								</ul>
-								<hr />
-								<input
-									type="number"
-									defaultValue={
-										tableInstance.options.state.pagination.pageIndex
-									}
-									onChange={(e) => tableInstance.setPageIndex(e.target.value)}
-								/>
-								<hr />
-								<h4>
-									Current page size:{' '}
-									{tableInstance.options.state.pagination.pageSize}
-								</h4>
-								<select
-									value={tableInstance.options.state.pagination.pageSize}
-									onChange={(e) => tableInstance.setPageSize(e.target.value)}>
-									{[10, 25, 50].map((pageSizeEl) => {
-										return (
-											<option key={pageSizeEl} value={pageSizeEl}>
-												{pageSizeEl}
-											</option>
-										)
-									})}
-								</select> */
-}
