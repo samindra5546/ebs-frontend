@@ -5,6 +5,7 @@ import { convertToTitleCase } from "../../../../../../utilities/helperUtils";
 import DatePickerController from "../../../../Common/FormComponents/DatePickerController";
 import FormInputLabel from "../../../../Common/FormComponents/FormInputLabel";
 import ReactSelectInputController from "../../../../Common/FormComponents/ReactSelectInputController";
+import SelectInputController from "../../../../Common/FormComponents/SelectInputController";
 import TextInputController from "../../../../Common/FormComponents/TextInputController";
 
 const FlightDetailsForm = ({ control = {} }) => {
@@ -16,6 +17,10 @@ const FlightDetailsForm = ({ control = {} }) => {
 
   const { data: { data: airportOptions = [] } = {} } = useQuery([
     "/api/CommonDropdown/DropdownForAirports",
+  ]);
+
+  const { data: { data: cabinClassesOptions = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForCabinClasses",
   ]);
 
   const formInputs = [
@@ -49,6 +54,10 @@ const FlightDetailsForm = ({ control = {} }) => {
     {
       name: "cabinClassName",
       label: "Cabin Class",
+      controller: SelectInputController,
+      props: {
+        options: cabinClassesOptions,
+      },
     },
     {
       name: "bookingClass",
@@ -69,7 +78,7 @@ const FlightDetailsForm = ({ control = {} }) => {
             {index !== 0 && <hr className="mt-3" />}
             <div className="col-xl-12">
               <h6>
-                <u>Flight Fragment {index + 1}:</u>
+                <u>Segment {index + 1}:</u>
               </h6>
             </div>
 
