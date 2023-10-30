@@ -158,7 +158,7 @@ const Weekend = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Weekend List'}
+              title={"Weekend List"}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
@@ -186,6 +186,7 @@ const Weekend = () => {
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
                 refetch={refetch}
+                searchValues={searchValues}
               />
             )}
 
@@ -206,7 +207,7 @@ const Weekend = () => {
         </div>
       </div>
     </Fragment>
-  )
+  );
 }
 
 export default Weekend

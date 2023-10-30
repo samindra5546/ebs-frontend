@@ -98,7 +98,7 @@ const CommonFilterFields = ({
                 refetch()
                 const emptyObject = {}
                 for (const key in searchValues) {
-                  if (searchValues.hasOwnProperty(key)) {
+                  if (searchValues?.hasOwnProperty(key)) {
                     emptyObject[key] = ''
                   }
                 }

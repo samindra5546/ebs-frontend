@@ -58,7 +58,7 @@ const CurrencyRate = () => {
   //heding table
   const headings = [
     { label: "Currency Code", className: "w-25", key: "currencyCode" },
-    { label: "Currency Name", className: "w-25", key: "CurrencyName" },
+    { label: "Currency Name", className: "w-25", key: "currencyName" },
     {
       label: "Order",
       className: "w-10",

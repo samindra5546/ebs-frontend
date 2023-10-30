@@ -118,7 +118,7 @@ const PolicySetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Policy List'}
+              title={"Policy List"}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
@@ -148,6 +148,7 @@ const PolicySetup = () => {
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
                 refetch={refetch}
+                searchValues={searchValues}
               />
             )}
 
@@ -168,7 +169,7 @@ const PolicySetup = () => {
         </div>
       </div>
     </Fragment>
-  )
+  );
 }
 
 export default PolicySetup

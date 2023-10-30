@@ -82,7 +82,7 @@ export const CreateOrUpdatePolicy = ({
     isLoading: IsLoading,
     isError,
     error,
-  } = useGET(API.Branchdropdownyear)
+  } = useGET(API.Branchdropdownyear + "?isActive=true");
 
   let option = data?.data?.map((item) => ({
     label: item?.name,
@@ -140,7 +140,8 @@ export const CreateOrUpdatePolicy = ({
                       {...register(`policyRuleId`, {
                         required: true,
                       })}
-                      className="form-control"
+                      className="form-control px-5 p-1"
+                     
                       name="policyRuleId"
                       onChange={(e) => {
                         const selectedName =

@@ -175,7 +175,7 @@ const HolidaySetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Holiday List'}
+              title={"Holiday List"}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
@@ -195,7 +195,8 @@ const HolidaySetup = () => {
                 getSearchFieldsValue={setSearchValues}
                 fields={filterFields}
                 refetch={refetch}
-                searchAPI={''}
+                searchAPI={""}
+                searchValues={searchValues}
               />
             )}
 
@@ -215,7 +216,7 @@ const HolidaySetup = () => {
           </div>
         </div>
       </div>
-      <CommonModal show={showModal} onClose={handleCloseModal} size={'lg'}>
+      <CommonModal show={showModal} onClose={handleCloseModal} size={"lg"}>
         <UpdateHoliday
           refetch={refetch}
           items={holidayEditItem}
@@ -223,7 +224,7 @@ const HolidaySetup = () => {
         />
       </CommonModal>
     </Fragment>
-  )
+  );
 }
 
 export default HolidaySetup

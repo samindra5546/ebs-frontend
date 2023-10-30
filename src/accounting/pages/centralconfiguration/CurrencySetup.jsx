@@ -20,6 +20,7 @@ const CurrencySetup = () => {
   const [searchlayout, setSearchLayout] = useState(false);
   const [addbtn, setAddBtn] = useState();
   const [searchValues, setSearchValues] = useState({});
+  console.log("SearchValues ===> ", searchValues); 
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
@@ -176,11 +177,11 @@ const CurrencySetup = () => {
     },
     {
       label: "Currency name",
-      name: "CurrencyName",
+      name: "currencyName",
       type: "text",
       placeholder: "Enter Currency name",
     },
-   
+
     {
       label: "Base CUR",
       name: "BaseCUR",
@@ -258,6 +259,7 @@ const CurrencySetup = () => {
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
+                searchValues={searchValues}
                 refetch={refetch}
               />
             )}
