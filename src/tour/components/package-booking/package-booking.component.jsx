@@ -8,7 +8,7 @@ import {
   AppSelect,
   AppSwitch
 } from '../../../admin/Components/Common/FormComponents'
-import { childAges, refundPolicyNames } from './mockData/mockData'
+import { childAges } from './mockData/mockData'
 import { TourSmallTextDisplay } from './tour-small-text-display.component'
 import { TourSmallInput } from './tour-small-input.component'
 import {
@@ -172,10 +172,6 @@ const PackageBooking = () => {
             label: data?.inquiryNumber,
             value: data?.tourInquiryId
           }
-          console.log(
-            '📢[package-booking.component.jsx:172]: receivedInquiry: ',
-            receivedInquiry
-          )
           setTourInquiryDropdown((prev) => [...prev, receivedInquiry])
           setValue('inquiryId', data?.tourInquiryId)
         }
@@ -310,11 +306,23 @@ const PackageBooking = () => {
   const [packageModes, setPackageModes] = useState([])
   useTourQuery(['package-modes'], `/tourPackages/packageModes`, {
     onSuccess: (data) => {
-      const arr = data?.map((location) => ({
-        id: location.name,
-        name: location?.value
+      const arr = data?.map((packageMode) => ({
+        id: packageMode.name,
+        name: packageMode?.displayName
       }))
       setPackageModes(arr)
+    }
+  })
+
+  // data for child policy dropdown
+  const [refundPolicyDropdown, setRefundPolicyDropdown] = useState([])
+  useTourQuery(['refund-policy'], '/refundPolicies/active-all', {
+    onSuccess: (data) => {
+      const refundPolicyFormatted = data?.map((policy) => ({
+        id: policy?.id,
+        name: policy?.policyTitle
+      }))
+      setRefundPolicyDropdown(refundPolicyFormatted)
     }
   })
 
@@ -387,8 +395,6 @@ const PackageBooking = () => {
             <div className="form-validation">
               <div className="row">
                 <div className="col-xl-6">
-                  {/* TODO - inquiry name with inquiryID may not be populated */}
-                  {/* In that case, need an api to fetch that particular inquiry data */}
                   <SearchableSelect
                     key={'inquiry_dropdown' + inquiryDropdownResetFlag}
                     fieldName="inquiryId"
@@ -406,44 +412,6 @@ const PackageBooking = () => {
                     }}
                     control={control}
                   />
-
-                  {/* <div className="form-group mb-3 row">
-                    <label className="col-lg-4 col-form-label" htmlFor="inquiryId">
-                      Inquiry ID
-                    </label>
-
-                    <div className="col-lg-6">
-                      <Controller
-                        control={control}
-                        name="inquiryId"
-                        render={({ field: { onChange, name, onBlur, ref, value }, fieldState }) => (
-                          <>
-                            <Select
-                              inputId="inquiryId"
-                              value={tourInquiryDropdown.find((c) => c.value === value)}
-                              options={tourInquiryDropdown}
-                              ref={ref}
-                              onInputChange={(val) => {
-                                setTourInquirySearchTerm(val)
-                              }}
-                              onChange={(val) => {
-                                // console.log('Value Changed!')
-                                // console.log('📢[package-booking.component.jsx:182]: val.value: ', val.value)
-                                onChange(val.value)
-                              }}
-                              name={name}
-                              onBlur={onBlur}
-                              styles={reactSelectStyles}
-                              components={{
-                                IndicatorSeparator: () => null
-                              }}
-                            />
-                            {fieldState?.error && <p className="text-danger m-0">{fieldState?.error?.message}</p>}
-                          </>
-                        )}
-                      />
-                    </div>
-                  </div> */}
                 </div>
                 <div className="col-xl-6">
                   <SearchableSelect
@@ -463,36 +431,6 @@ const PackageBooking = () => {
                     }}
                     control={control}
                   />
-
-                  {/* <div className="form-group mb-3 row">
-                    <label className="col-lg-4 col-form-label" htmlFor="bookingId">
-                      Booking ID
-                    </label>
-                    <div className="col-lg-6">
-                      <Controller
-                        control={control}
-                        name="bookingId"
-                        render={({ field: { onChange, onBlur, ref, value } }) => (
-                          <Select
-                            inputId="bookingId"
-                            value={bookingDropdown.find((c) => c.value === value)}
-                            options={bookingDropdown}
-                            ref={ref}
-                            onInputChange={(val) => {
-                              setTourBookingSearchTerm(val)
-                            }}
-                            onChange={(val) => onChange(val.value)}
-                            onBlur={onBlur}
-                            styles={reactSelectStyles}
-                            components={{
-                              IndicatorSeparator: () => null
-                            }}
-                          />
-                        )}
-                      />
-                      {errors && <p className="text-danger m-0">{errors?.['bookingId']?.message}</p>}
-                    </div>
-                  </div> */}
                 </div>
               </div>
             </div>
@@ -571,53 +509,12 @@ const PackageBooking = () => {
                     control={control}
                   />
 
-                  {/* <div className="form-group mb-3 row">
-                    <label className="col-lg-4 col-form-label" htmlFor="tourCode">
-                      Tour Code
-                      <span className="text-danger">&nbsp;*</span>
-                    </label>
-                    <div className="col-lg-6">
-                      <Controller
-                        control={control}
-                        name="tourCode"
-                        render={({ field: { onChange, name, onBlur, ref, value }, fieldState }) => (
-                          <>
-                            <CreatableSelect
-                              inputId="tourCode"
-                              value={packageDropdown.find((c) => c.value === value)}
-                              options={packageDropdown}
-                              ref={ref}
-                              onChange={(val) => onChange(val.value)}
-                              name={name}
-                              onBlur={onBlur}
-                              styles={reactSelectStyles}
-                              components={{
-                                IndicatorSeparator: () => null
-                              }}
-                            />
-                            {fieldState?.error && <p className="text-danger m-0">{fieldState?.error?.message}</p>}
-                          </>
-                        )}
-                      />
-                    </div>
-                  </div> */}
-
                   <SearchableCreatableSelect
                     fieldName="tourLocation"
                     label="Tour Location"
                     items={locations}
                     control={control}
                   />
-
-                  {/* <AppSelect
-                    items={locations}
-                    name="tourLocation"
-                    label="Tour Location"
-                    placeholder="Select tour location"
-                    isRequired
-                    register={register}
-                    errors={errors}
-                  /> */}
 
                   <AppSelectControlled
                     items={travelModes}
@@ -636,7 +533,7 @@ const PackageBooking = () => {
                     register={register}
                     errors={errors}
                   />
-                  {/* Make number of days auto count for number of nights */}
+
                   <AppInput
                     name="noOfNights"
                     label="No. of Nights"
@@ -1041,7 +938,7 @@ const PackageBooking = () => {
                 <div className="col-xl-6">
                   {/* TODO - replace this refundPolicyNames mockdata with api response */}
                   <AppSelect
-                    items={refundPolicyNames}
+                    items={refundPolicyDropdown}
                     name="refundPolicyId"
                     label="Refund Policy"
                     placeholder="Select Item"
