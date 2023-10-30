@@ -1,110 +1,111 @@
-import React, { Fragment, useState } from 'react'
-import 'react-datepicker/dist/react-datepicker.css'
-import { useForm } from 'react-hook-form'
-import { MdModeEditOutline } from 'react-icons/md'
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle'
-import { API } from '../../api/endpoints'
-import { CreateOrUpdatePolicy } from '../../components/centralconfiguration'
-import CommonCardHeader from '../../components/common/CommonCardHeader'
-import CommonFilterFields from '../../components/common/CommonFilterFields'
-import CommonTable from '../../components/common/CommonTable'
-import useExcelDownload from '../../hooks/use-download-excel'
-import useGET from '../../hooks/use-get.hook'
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance'
+import React, { Fragment, useState } from "react";
+import "react-datepicker/dist/react-datepicker.css";
+import { useForm } from "react-hook-form";
+import { MdModeEditOutline } from "react-icons/md";
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import { API } from "../../api/endpoints";
+import { CreateOrUpdatePolicy } from "../../components/centralconfiguration";
+import CommonCardHeader from "../../components/common/CommonCardHeader";
+import CommonFilterFields from "../../components/common/CommonFilterFields";
+import CommonTable from "../../components/common/CommonTable";
+import useExcelDownload from "../../hooks/use-download-excel";
+import useGET from "../../hooks/use-get.hook";
+import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
+import { CRUD_ACTION_TYPE } from "../../utils/crudActionTypes";
 
 const searchFields = [
   {
-    label: 'Policy Rules Name',
-    name: 'PolicyRuleId',
-    type: 'dropdown',
+    label: "Policy Rules Name",
+    name: "PolicyRuleId",
+    type: "dropdown",
     asyncOptionsUrl: API.policyDropdown,
-    dataLabel: 'name',
-    dataValue: 'id',
-    placeholder: 'Enter Policy Name',
+    dataLabel: "name",
+    dataValue: "id",
+    placeholder: "Enter Policy Name",
   },
   {
-    label: 'Branch Name',
-    name: 'BranchId',
-    type: 'dropdown',
+    label: "Branch Name",
+    name: "BranchId",
+    type: "dropdown",
     asyncOptionsUrl: API.Branchdropdownyear,
-    dataLabel: 'name',
-    dataValue: 'id',
-    placeholder: 'Enter Branch Name',
+    dataLabel: "name",
+    dataValue: "id",
+    placeholder: "Enter Branch Name",
   },
-]
+];
 
 const PolicySetup = () => {
   const {
     formState: { errors },
-  } = useForm({})
+  } = useForm({});
 
-  const [edititem, setEdititem] = useState()
-  const [searchlayout, setSearchLayout] = useState(false)
-  const [addbtn, setAddBtn] = useState(false)
-  const [title, setTitle] = useState()
-  const [page, setPage] = useState(1)
-  const [size, setSize] = useState(20)
-  const [searchValues, setSearchValues] = useState({})
+  const [edititem, setEdititem] = useState();
+  const [searchlayout, setSearchLayout] = useState(false);
+  const [addbtn, setAddBtn] = useState(false);
+  const [title, setTitle] = useState();
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
+  const [searchValues, setSearchValues] = useState({});
 
   const fetchApiData = async (id) => {
-    const PolicyByIdEndpoint = `${API.getPolicyId}/${id}`
+    const PolicyByIdEndpoint = `${API.getPolicyId}/${id}`;
     try {
       const response = await accountingAxiosInstance.get(PolicyByIdEndpoint);
-      setEdititem(response?.data?.data)
+      setEdititem(response?.data?.data);
     } catch (error) {
       //  throw new Error('Error fetching data from API')
     }
-  }
+  };
 
   const headings = [
-    { label: 'policy Rules Name', className: 'w-35', key: 'policyRulesName' },
-    { label: ' Branch', className: 'w-30', key: 'branchName' },
-  ]
+    { label: "policy Rules Name", className: "w-35", key: "policyRulesName" },
+    { label: " Branch", className: "w-30", key: "branchName" },
+  ];
   const { data, isLoading, isError, error, refetch } = useGET(
     API.getallbarnchwisePolicy + `PageNumber=${page}&PageSize=${size}`,
-    searchValues
-  )
+    searchValues,
+  );
   const handleAddBtn = () => {
-    setAddBtn(true)
-  }
+    setAddBtn(true);
+  };
   const handleCloseBtn = () => {
-    setAddBtn(false)
-    setTitle('')
-    refetch()
-    setEdititem(null)
-  }
+    setAddBtn(false);
+    setTitle("");
+    refetch();
+    setEdititem(null);
+  };
 
   const handleEdit = (item) => {
-    fetchApiData(item?.policyRuleId ? item?.policyRuleId : item)
-    setAddBtn(true)
-    setTitle('Edit')
-  }
+    fetchApiData(item?.policyRuleId ? item?.policyRuleId : item);
+    setAddBtn(true);
+    setTitle(CRUD_ACTION_TYPE.UPDATE);
+  };
 
   // All Functionality
-  const { downloadExcel, isLoading: excelLoading } = useExcelDownload()
-  const policyexport = API.PolicyExport
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+  const policyexport = API.PolicyExport;
   const handleExport = () => {
-    const fileName = 'PolicyData'
-    downloadExcel(policyexport, searchValues, fileName)
-  }
+    const fileName = "PolicyData";
+    downloadExcel(policyexport, searchValues, fileName);
+  };
 
   const handleCloseForm = () => {
-    setAddBtn(false)
-  }
+    setAddBtn(false);
+  };
 
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
-      bgColor: 'btn-primary',
-      tooltip: 'Edit',
+      bgColor: "btn-primary",
+      tooltip: "Edit",
     },
     // {
     //   icon: <MdDelete color="white" size={16} />, // Delete icon
     //   handler: handleDelete,
     //   bgColor: "btn-danger",
     // },
-  ]
+  ];
 
   return (
     <Fragment>
@@ -118,7 +119,7 @@ const PolicySetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Policy List'}
+              title={"Policy List"}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
@@ -168,7 +169,7 @@ const PolicySetup = () => {
         </div>
       </div>
     </Fragment>
-  )
-}
+  );
+};
 
-export default PolicySetup
+export default PolicySetup;

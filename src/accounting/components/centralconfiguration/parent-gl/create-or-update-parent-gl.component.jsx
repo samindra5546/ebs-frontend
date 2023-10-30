@@ -26,6 +26,7 @@ import { format } from "date-fns";
 import { BiSearch } from "react-icons/bi";
 import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
 import { allowOnlyIntegerNumber } from "../../../utils/commonFunc";
+import { FORM_TEXTS } from "../../../utils/formText";
 import formatDate from "../../../utils/formatDate";
 import SearchModal from "../../common/SearchModal";
 
@@ -35,6 +36,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
   const { data: setupDate, isLoading: isLoadingSetupDate } = useGET(
     API.GetSetupDateOfParentGL,
   );
+
   // All Function
   const {
     handleSubmit,
@@ -80,6 +82,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
   // update parent gl
   //update weekend
   const updateParentGlEndPoint = API.UpdateChartOfParentAccount;
+
   const { mutate: parentGlUpdatedData, isLoading: isloadingUpdate } = usePut(
     updateParentGlEndPoint,
     onSuccess,
@@ -106,10 +109,6 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
   const getItemFromParentGlTable = (obj) => {
     obj?.accountNo && setValue("accParent", obj?.accountNo);
   };
-
-  useEffect(() => {
-    editItem?.id && setError("accountNo", null);
-  }, [editItem?.id]);
 
   // useEffect(() => {
   //   !editItem?.id &&
@@ -149,6 +148,41 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
     const abbreviatedDayName = format(date, "EEE");
     return !weekend.includes(abbreviatedDayName);
   };
+
+  // form clear action
+  const fnClear = () => {
+    if (editItem?.id) {
+      setValue("accountNo", editItem?.accountNo);
+      setValue("accLevel", editItem?.accLevel);
+      setValue("accName", editItem?.accName);
+      setValue("accSetupDate", editItem?.accSetupDate ?? undefined);
+      setValue("accParent", editItem?.accParent);
+      setValue("accParentId", editItem?.accParentId);
+      setValue("accTypeId", editItem?.accTypeId);
+      setValue("currencyCode", editItem?.currencyCode);
+      setValue("accStatus", editItem?.accStatus);
+    } else {
+      reset({
+        accountNo: "",
+        accLevel: "",
+        accName: "",
+        accSetupDate: undefined,
+        accStatus: true,
+        accParent: "",
+        accParentId: "",
+        accTypeId: "",
+        currencyCode: "",
+      });
+    }
+  };
+
+  // form-text
+  const { CLEAR, UPDATE, SUBMIT } = FORM_TEXTS;
+
+  // side-effects
+  useEffect(() => {
+    editItem?.id && setError("accountNo", null);
+  }, [editItem?.id]);
 
   return (
     <div className="card-body">
@@ -265,29 +299,14 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <Button type="submit" variant="primary" className="mt-2">
-              {editItem?.id ? "Update" : "Submit"}
+              {editItem?.id ? UPDATE : SUBMIT}
             </Button>
             <button
               type="button"
-              disabled={editItem?.id}
               className="btn btn-danger mt-2"
-              onClick={() =>
-                reset({
-                  accountNo: "",
-                  accLevel: 1,
-                  accName: "",
-                  accSetupDate: setupDate?.data?.lastOpenDate
-                    ? new Date(setupDate?.data?.lastOpenDate)
-                    : undefined,
-                  accStatus: true,
-                  accParent: "",
-                  accParentId: "",
-                  accTypeId: "",
-                  currencyCode: "",
-                })
-              }
+              onClick={fnClear}
             >
-              Clear
+              {CLEAR}
             </button>
           </div>
         </form>
