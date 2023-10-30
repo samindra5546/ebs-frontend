@@ -29,30 +29,54 @@ export const PolicyTypeTableRows = ({
 		disabled: false
 	})
 
+	const priorDays = useWatch({
+		control,
+		name: `policyMethods.${index}.priorDays`,
+		defaultValue: 0,
+		disabled: false
+	})
+
+	const adjustmentDays = useWatch({
+		control,
+		name: `policyMethods.${index}.adjustmentDays`,
+		defaultValue: 0,
+		disabled: false
+	})
+
 	const [percentageDisabled, setPercentageDisabled] = useState(true)
 	const [daysDisabled, setDaysDisabled] = useState(true)
+
+	const adjustDaysFields = () => {
+		if (priorDays !== 0 && adjustmentDays !== 0) {
+			setValue(`policyMethods.${index}.adjustmentDays`, adjustmentDays)
+			setValue(`policyMethods.${index}.priorDays`, priorDays)
+		}
+		cleanAllErrors()
+	}
+	const cleanAllErrors = () => {
+		cleanErrors(`policyMethods.${index}.percentage`)
+		cleanErrors(`policyMethods.${index}.adjustmentDays`)
+		cleanErrors(`policyMethods.${index}.priorDays`)
+	}
 
 	useEffect(() => {
 		if (Number.parseInt(policyTypeId) === 1) {
 			setValue(`policyMethods.${index}.percentage`, 100)
-			cleanErrors(`policyMethods.${index}.percentage`)
+			adjustDaysFields()
 			setPercentageDisabled(true)
 			setDaysDisabled(false)
 		} else if (Number.parseInt(policyTypeId) === 3) {
 			setValue(`policyMethods.${index}.percentage`, 0)
 			setValue(`policyMethods.${index}.adjustmentDays`, 0)
 			setValue(`policyMethods.${index}.priorDays`, 0)
-			cleanErrors(`policyMethods.${index}.percentage`)
-			cleanErrors(`policyMethods.${index}.adjustmentDays`)
-			cleanErrors(`policyMethods.${index}.priorDays`)
+			cleanAllErrors()
 			setPercentageDisabled(true)
 			setDaysDisabled(true)
 		} else if (Number.parseInt(policyTypeId) === 2) {
 			if (percentage !== 100 && percentage !== 0) {
 				setValue(`policyMethods.${index}.percentage`, percentage)
-			} else {
-				setValue(`policyMethods.${index}.percentage`, '')
 			}
+			adjustDaysFields()
 
 			setPercentageDisabled(false)
 			setDaysDisabled(false)

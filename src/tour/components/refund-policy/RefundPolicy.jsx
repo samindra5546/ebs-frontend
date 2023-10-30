@@ -156,6 +156,18 @@ export const RefundPolicy = () => {
 								'Adjustment Days must be a positive integer',
 								(value, scheme) => {
 									const policyTypeId = scheme.parent.policyTypeId
+									const customMessages = {
+										1: 'Prior Days should be greater than 0 when refund type is full',
+										2: `Prior Days should be greater than 0 when refund type is partial`
+									}
+									if (
+										(policyTypeId === 1 || policyTypeId === 2) &&
+										!(value > 0)
+									) {
+										return scheme.createError({
+											message: customMessages[policyTypeId]
+										})
+									}
 									if (policyTypeId === 3 && value !== 0) {
 										return scheme.createError({
 											message:
