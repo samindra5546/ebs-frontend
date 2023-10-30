@@ -45,10 +45,12 @@ function ImageTable({
 	return (
 		<div>
 			<div className="card-header p-0">
-				<h4 className="card-title ">Upload Image</h4>
+				<h4 className="card-title ">
+					Upload Image <span className="text-danger ps-1">*</span>
+				</h4>
 			</div>
 
-			<div className='px-3'>
+			<div className="px-3">
 				{fields?.map((item, index, arr) => {
 					return (
 						<ImageTableRows

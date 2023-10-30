@@ -58,6 +58,7 @@ function ImageTableRows({
 				<div className="form-group mb-5 col-lg-6">
 					<label className="col-lg-12 col-form-label" htmlFor="">
 						Select Image
+						<span className="text-danger ps-1">*</span>
 					</label>
 					<div className="col-lg-12">
 						<TourImageDropzone
@@ -88,6 +89,7 @@ function ImageTableRows({
 							) : (
 								<span className="text-danger mx-1">*</span>
 							)}
+							<span className="text-danger ps-1">*</span>
 						</label>
 						<div className="col-lg-12">
 							<Controller

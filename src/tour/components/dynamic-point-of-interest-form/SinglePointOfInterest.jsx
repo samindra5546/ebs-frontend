@@ -28,13 +28,12 @@ function SinglePointOfInterest({
 			<div style={{ position: 'absolute', zIndex: 1, right: 30, top: -10 }}>
 				<div>
 					<button
-
 						className="btn btn-danger-rounded shadow"
-						onClick={() =>{ remove(index) 
+						onClick={() => {
+							remove(index)
 
 							disableDelete && setAddPoi(false)
-
-						} }>
+						}}>
 						<FaTrashAlt />
 					</button>
 				</div>
@@ -47,6 +46,7 @@ function SinglePointOfInterest({
 								<div className="form-group mb-4 row">
 									<label className="col-lg-6 col-form-label" htmlFor="poiName">
 										Point Of Interest Name
+										<span className="text-danger ps-1">*</span>
 									</label>
 									<div className="col-lg-6">
 										<input
