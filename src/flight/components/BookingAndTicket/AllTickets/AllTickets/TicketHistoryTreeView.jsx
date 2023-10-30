@@ -3,6 +3,7 @@ import Tree from "rc-tree";
 import React, { useState } from "react";
 import { Dropdown } from "react-bootstrap";
 import TicketHistoryDetailsPopup from "./Popups/TicketHistoryDetailsPopup";
+import CustomLoading from "../../../SharedLayouts/CustomLoading";
 
 // convert Data to tree node for rc tree
 const convertToTreeNode = (data = [], parentKey = 0) => {
@@ -41,7 +42,7 @@ const TicketHistoryTreeView = ({ bookingId }) => {
   const handleShow = () => setShow(true);
 
   // getting Ticket histoy data
-  const { data: { data: ticketHistoryData = [] } = {} } = useQuery(
+  const { data: { data: ticketHistoryData = [] } = {}, isLoading } = useQuery(
     [`/api/Booking/BookingTreeViewHistory/${bookingId}`],
     {
       enabled: !!bookingId,
@@ -82,58 +83,62 @@ const TicketHistoryTreeView = ({ bookingId }) => {
 
   return (
     <>
-      <div className="tree-view">
-        <Tree
-          showLine={true}
-          selectable={true}
-          // defaultExpandedKeys={["0"]}
-          defaultExpandAll={expandTree}
-          expandAction="click"
-          treeData={rootNode}
-          onRightClick={handleContextMenu}
-          selectedKeys={[menuNode?.key]}
-        />
+      {isLoading ? (
+        <CustomLoading fullscreen={false} />
+      ) : (
+        <div className="tree-view">
+          <Tree
+            showLine={true}
+            selectable={true}
+            defaultExpandedKeys={[`0-${ticketHistoryData?.bookingId}`]}
+            defaultExpandAll={expandTree}
+            expandAction="click"
+            treeData={rootNode}
+            onRightClick={handleContextMenu}
+            selectedKeys={[menuNode?.key]}
+          />
 
-        {!!contextActions?.length && (
-          <Dropdown
-            show={!!menuNode?.key}
-            onToggle={() => setMenuNode({})}
-            placement="bottom-end"
-            className="tree-view__menu"
-          >
-            <Dropdown.Menu
-              as="ul"
-              style={{
-                top: pageY,
-                left: pageX,
-                //
-              }}
+          {!!contextActions?.length && (
+            <Dropdown
+              show={!!menuNode?.key}
+              onToggle={() => setMenuNode({})}
+              placement="bottom-end"
+              className="tree-view__menu"
             >
-              {contextActions?.map(
-                ({
-                  title = "",
-                  action = () => null,
-                  hideCheck = () => null,
-                }) => {
-                  return (
-                    <Dropdown.Item
-                      as="li"
-                      key={title}
-                      onClick={() => {
-                        action(menuNode);
-                        handleShow();
-                      }}
-                      className={`${hideCheck(menuNode) ? "d-none" : ""}`}
-                    >
-                      {title}
-                    </Dropdown.Item>
-                  );
-                },
-              )}
-            </Dropdown.Menu>
-          </Dropdown>
-        )}
-      </div>
+              <Dropdown.Menu
+                as="ul"
+                style={{
+                  top: pageY,
+                  left: pageX,
+                  //
+                }}
+              >
+                {contextActions?.map(
+                  ({
+                    title = "",
+                    action = () => null,
+                    hideCheck = () => null,
+                  }) => {
+                    return (
+                      <Dropdown.Item
+                        as="li"
+                        key={title}
+                        onClick={() => {
+                          action(menuNode);
+                          handleShow();
+                        }}
+                        className={`${hideCheck(menuNode) ? "d-none" : ""}`}
+                      >
+                        {title}
+                      </Dropdown.Item>
+                    );
+                  },
+                )}
+              </Dropdown.Menu>
+            </Dropdown>
+          )}
+        </div>
+      )}
       {ticketBookingId && (
         <TicketHistoryDetailsPopup
           show={show}
