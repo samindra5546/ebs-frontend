@@ -19,6 +19,7 @@ const InquirySetup = () => {
 	const [selectedInquiryId, setSelectedInquiryId] = useState(null)
 	const [selectedInquiryNumber, setSelectedInquiryNumber] = useState(null)
 	const [responseStatusbyId, setResponseStatusbyId] = useState(true)
+	const [inquiryNumber, setInquiryNumber] = useState('')
 	const inputFormRef = useRef(null)
 
 	//getting the state value from general inquiry list
@@ -78,14 +79,26 @@ const InquirySetup = () => {
 		// defaultValues: initialFormData,
 	})
 
-	// get all Inquiry ID list
+	// get all Inquiry ID's list
 	const {
 		isLoading: allLocationLoading,
 		refetch: inquiryRefetch,
 		data: allInquiryIdList
-	} = useTourQuery(['inquiry_list'], `/tourInquiryResponses/inquiryNumber/list`)
+	} = useTourQuery(
+		[`inquiry_list + ${inquiryNumber}`],
+		`/tourInquiryResponses/inquiryNumber/list?inquiryNumber=${inquiryNumber}`
+	)
 
-	// inquiryResponseById
+	const inquiryOptionList = allInquiryIdList?.map((item) => ({
+		label: item?.displayName,
+		value: item?.id
+	}))
+
+	const handleInputChange = (inputValue) => {
+		setInquiryNumber(inputValue)
+	}
+
+	// single inquiry Response By Id
 	const {
 		isLoading: inquiryResponseLoading,
 		refetch: inquiryResponseRefetch,
@@ -98,8 +111,11 @@ const InquirySetup = () => {
 			enabled: !!selectedInquiryId,
 			onSuccess: (data) => {
 				setValue('responseDate', data?.responseDate)
-				setValue('inquiryStatus', data?.inquiryStatus)
-				setResponseStatusbyId(data?.inquiryStatus === 5)
+				data?.inquiryStatus != 5
+					? setValue('inquiryStatus', 2)
+					: setValue('inquiryStatus', 5)
+
+				setResponseStatusbyId(data?.inquiryStatus == 5)
 			}
 		}
 	)
@@ -125,7 +141,8 @@ const InquirySetup = () => {
 		useTourPost('/tourInquiryResponses', {
 			onSuccess: () => {
 				responseHistoryRefetch()
-				reset()
+				setValue('responseText', '')
+				// reset()
 			}
 		})
 
@@ -147,11 +164,6 @@ const InquirySetup = () => {
 		inquiryResponseAdd(newObject)
 		serializedFunction()
 	}
-
-	const inquiryOptionList = allInquiryIdList?.map((item) => ({
-		label: item?.displayName,
-		value: item?.id
-	}))
 
 	return (
 		<>
@@ -203,6 +215,7 @@ const InquirySetup = () => {
 																setSelectedInquiryId(e.value)
 																setValue('tourInquiryId', e.value)
 															}}
+															onInputChange={handleInputChange}
 															styles={customReactSelectStyles}
 														/>
 
@@ -364,41 +377,45 @@ const InquirySetup = () => {
 															</div>
 														</div>
 													</div>
-													<div className="col-xl-12">
-														<div className="row">
-															<div className="col-xl-6">
-																<div className="form-group mb-3 row">
-																	<label
-																		htmlFor="nextReminderDate"
-																		className="col-lg-4 col-form-label">
-																		Next Reminder Date
-																	</label>
 
-																	<div className="col-lg-8">
-																		<Controller
-																			control={control}
-																			name="nextReminderDate"
-																			defaultValue={getCurrentDateTime}
-																			render={({
-																				field,
-																				fieldState: { error }
-																			}) => (
-																				<>
-																					<input
-																						id="val-validFrom"
-																						type="datetime-local"
-																						min={getCurrentDateTime}
-																						className="form-control"
-																						{...field}
-																					/>
-																				</>
-																			)}
-																		/>
+													{!responseStatusbyId && (
+														<div className="col-xl-12">
+															<div className="row">
+																<div className="col-xl-6">
+																	<div className="form-group mb-3 row">
+																		<label
+																			htmlFor="nextReminderDate"
+																			className="col-lg-4 col-form-label">
+																			Next Reminder Date
+																		</label>
+
+																		<div className="col-lg-8">
+																			<Controller
+																				control={control}
+																				name="nextReminderDate"
+																				// defaultValue={getCurrentDateTime}
+																				render={({
+																					field,
+																					fieldState: { error }
+																				}) => (
+																					<>
+																						<input
+																							id="val-validFrom"
+																							type="datetime-local"
+																							// min={getCurrentDateTime}
+																							className="form-control"
+																							{...field}
+																						/>
+																					</>
+																				)}
+																			/>
+																		</div>
 																	</div>
 																</div>
 															</div>
 														</div>
-													</div>
+													)}
+
 													<div className="col-xl-12">
 														<div className="row">
 															<div className="col-xl-6">
