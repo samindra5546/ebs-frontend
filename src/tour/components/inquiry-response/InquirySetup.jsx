@@ -376,41 +376,45 @@ const InquirySetup = () => {
 															</div>
 														</div>
 													</div>
-													<div className="col-xl-12">
-														<div className="row">
-															<div className="col-xl-6">
-																<div className="form-group mb-3 row">
-																	<label
-																		htmlFor="nextReminderDate"
-																		className="col-lg-4 col-form-label">
-																		Next Reminder Date
-																	</label>
 
-																	<div className="col-lg-8">
-																		<Controller
-																			control={control}
-																			name="nextReminderDate"
-																			// defaultValue={getCurrentDateTime}
-																			render={({
-																				field,
-																				fieldState: { error }
-																			}) => (
-																				<>
-																					<input
-																						id="val-validFrom"
-																						type="datetime-local"
-																						// min={getCurrentDateTime}
-																						className="form-control"
-																						{...field}
-																					/>
-																				</>
-																			)}
-																		/>
+													{!responseStatusbyId && (
+														<div className="col-xl-12">
+															<div className="row">
+																<div className="col-xl-6">
+																	<div className="form-group mb-3 row">
+																		<label
+																			htmlFor="nextReminderDate"
+																			className="col-lg-4 col-form-label">
+																			Next Reminder Date
+																		</label>
+
+																		<div className="col-lg-8">
+																			<Controller
+																				control={control}
+																				name="nextReminderDate"
+																				// defaultValue={getCurrentDateTime}
+																				render={({
+																					field,
+																					fieldState: { error }
+																				}) => (
+																					<>
+																						<input
+																							id="val-validFrom"
+																							type="datetime-local"
+																							// min={getCurrentDateTime}
+																							className="form-control"
+																							{...field}
+																						/>
+																					</>
+																				)}
+																			/>
+																		</div>
 																	</div>
 																</div>
 															</div>
 														</div>
-													</div>
+													)}
+
 													<div className="col-xl-12">
 														<div className="row">
 															<div className="col-xl-6">
@@ -427,7 +431,6 @@ const InquirySetup = () => {
 																		className="col-lg-8">
 																		<p className="d-inline-block mb-0 ">
 																			<input
-																				
 																				type="radio"
 																				checked={!responseStatusbyId}
 																				value={2}
