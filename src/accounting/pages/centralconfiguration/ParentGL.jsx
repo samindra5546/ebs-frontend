@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useCallback, useMemo, useState } from "react";
 
 //endpoints
 import { API } from "../../api/endpoints";
@@ -26,6 +26,7 @@ import CommonTooltip from "../../components/common/CommonTooltip";
 import useDelete from "../../hooks/use-delete";
 import useGET from "../../hooks/use-get.hook";
 import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
+import { searchValueInColumn } from "../../utils/commonFunc";
 import { exportToExcel } from "../../utils/exportToExcel";
 
 function ParentGL() {
@@ -71,15 +72,34 @@ function ParentGL() {
     setEditData(null);
   };
 
+  const filterByColumn = useCallback((row, _columnId, filterValue) => {
+    return searchValueInColumn(row?.original, _columnId, filterValue);
+  }, []);
+
   const columns = useMemo(
     () => [
       { header: "GL Name", accessorKey: "accName" },
-      { header: "GL Code", accessorKey: "accountNo" },
-      { header: "GL Type", accessorKey: "accTypeName" },
-      { header: "Currency", accessorKey: "currencyCode" },
-      { header: "Parent GL Code", accessorKey: "accParent" },
+
+      { header: "GL Code", accessorKey: "accountNo", filterFn: filterByColumn },
+
+      {
+        header: "GL Type",
+        accessorKey: "accTypeName",
+        enableColumnFilter: false,
+      },
+      {
+        header: "Currency",
+        accessorKey: "currencyCode",
+        enableColumnFilter: false,
+      },
+      {
+        header: "Parent GL Code",
+        accessorKey: "accParent",
+        filterFn: filterByColumn,
+      },
       {
         accessorKey: "accStatus",
+        enableColumnFilter: false,
         header: "Status",
         cell: (info) => {
           let value = info.getValue();
@@ -193,7 +213,6 @@ function ParentGL() {
               searchlayout={searchlayout}
               setEdititem={setEditData}
               addbtn={addbtn}
-              disabledFilter
               enableExport
               handleExport={handleExport}
               excelIsLoading={isLoading}
@@ -209,7 +228,11 @@ function ParentGL() {
             )}
 
             <div className="card-body">
-              <CustomTreeTable columns={columns} data={tableData} />
+              <CustomTreeTable
+                columns={columns}
+                data={tableData}
+                showColumnFilters={searchlayout}
+              />
             </div>
           </div>
         </div>
