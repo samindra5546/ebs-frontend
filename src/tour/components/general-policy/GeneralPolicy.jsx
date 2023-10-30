@@ -4,10 +4,13 @@ import * as yup from 'yup'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { useTourQuery, useTourPut } from '../../tour-api/tourQueryClient'
-import {Table} from "react-bootstrap";
+import { Table } from 'react-bootstrap'
 
 const GeneralPolicy = () => {
 	const [generalPolicyId, setGeneralPolicyId] = useState(null)
+	const [hasPr1Error, setHasPr1Error] = useState(false)
+	const [hasPr2Error, setHasPr2Error] = useState(false)
+	const [hasPr3Error, setHasPr3Error] = useState(false)
 
 	const gpSchema = yup
 		.object({
@@ -15,34 +18,44 @@ const GeneralPolicy = () => {
 				.number()
 				.required('Default markup is required')
 				.typeError('Must be a number')
-				.min(1, 'Cannot be less than 0')
+				.min(0.01, 'Cannot be less than 0')
 				.max(100, 'Cannot be more than 100'),
 			priceRange1: yup
 				.number()
 				.typeError('Must be a number')
-				.min(0, 'Cannot be less than 0'),
+				.min(0, 'Cannot be less than 0')
+				.max(1000000000, 'Cannot be greater than 1000000000'),
 			priceRange2: yup
 				.number()
 				.typeError('Must be a number')
-				.min(0, 'Cannot be less than 0'),
+				.min(0, 'Cannot be less than 0')
+				.max(1000000000, 'Cannot be greater than 1000000000'),
 			priceRange3: yup
 				.number()
 				.typeError('Must be a number')
-				.min(0, 'Cannot be less than 0'),
+				.min(0, 'Cannot be less than 0')
+				.max(1000000000, 'Cannot be greater than 1000000000')
 		})
-		.required();
+		.required()
+
+	const initialValues = {
+		defaultMarkup: 0,
+		priceRange1: 0,
+		priceRange2: 0,
+		priceRange3: 0
+	}
 
 	const {
 		register,
 		handleSubmit,
 		setValue,
 		getValues,
-		setError,
 		clearErrors,
 		formState: { errors }
 	} = useForm({
 		mode: 'all',
-		resolver: yupResolver(gpSchema)
+		resolver: yupResolver(gpSchema),
+		defaultValues: initialValues
 	})
 
 	//get all general policies
@@ -54,61 +67,51 @@ const GeneralPolicy = () => {
 		}
 	)
 
-	const validatePriceRanges = () => {
-		const formData = getValues();
-		const {priceRange1, priceRange2, priceRange3} = formData;
-		let hasError = false;
-		let pr1Error = (priceRange3 - priceRange1) < 1 || (priceRange2 - priceRange1) < 1;
-		let pr2Error = (priceRange3 - priceRange2) < 1 || (priceRange2 - priceRange1) < 1;
-		let pr3Error = (priceRange3 - priceRange1) < 1 || (priceRange3 - priceRange2) < 1;
-		if (pr1Error || pr2Error || pr3Error) hasError = true;
-		if (pr1Error) {
-			setError("priceRange1", {
-				type: "manual",
-				message: "Price range 1 must be less than price range 2 and price range 3"
-			});
-		}
-		if (pr2Error) {
-			setError("priceRange2", {
-				type: "manual",
-				message: "Price range 2 must be greater than price range 1 and less than price range 3"
-			});
-		}
-		if (pr3Error) {
-			setError("priceRange3", {
-				type: "manual",
-				message: "Price range 3 must be greater than price range 1 and price range 2"
-			});
-		}
-
-		if (!hasError) clearErrors();
-	}
-
 	const setFormValues = (data) => {
-		clearErrors();
-		setValue("defaultMarkup", data?.defaultMarkup);
-		setValue("priceRange1", data?.priceRange1);
-		setValue("priceRange2", data?.priceRange2);
-		setValue("priceRange3", data?.priceRange3);
+		clearErrors()
+		setValue('defaultMarkup', data?.defaultMarkup)
+		setValue('priceRange1', data?.priceRange1)
+		setValue('priceRange2', data?.priceRange2)
+		setValue('priceRange3', data?.priceRange3)
 	}
 
 	if (generalPolicy && !generalPolicyId) {
-		setGeneralPolicyId(generalPolicy.id);
-		setFormValues(generalPolicy);
+		setGeneralPolicyId(generalPolicy.id)
+		setFormValues(generalPolicy)
 	}
 
-	const { mutate: gpUpdateMutate } = useTourPut(
-		'/generalPolicies',
-		{
-			onSuccess: (response) => {
-				setFormValues(response?.data);
-				refetch();
-			}
+	const { mutate: gpUpdateMutate } = useTourPut('/generalPolicies', {
+		onSuccess: (response) => {
+			setFormValues(response?.data)
+			refetch()
 		}
-	)
+	})
+
+	const validatePriceRanges = () => {
+		const [pr1, pr2, pr3] = getValues([
+			'priceRange1',
+			'priceRange2',
+			'priceRange3'
+		])
+
+		const pr1Error = pr1 >= pr2 || pr1 >= pr3
+		const pr2Error = pr2 >= pr3 || pr2 <= pr1
+		const pr3Error = pr3 <= pr1 || pr3 <= pr2
+
+		if (pr1Error) setHasPr1Error(true)
+		else setHasPr1Error(false)
+
+		if (pr2Error) setHasPr2Error(true)
+		else setHasPr2Error(false)
+
+		if (pr3Error) setHasPr3Error(true)
+		else setHasPr3Error(false)
+	}
 
 	const onSubmit = (data) => {
-		gpUpdateMutate({ id: generalPolicyId, ...data })
+		if (!hasPr1Error && !hasPr2Error && !hasPr3Error) {
+			gpUpdateMutate({ id: generalPolicyId, ...data })
+		}
 	}
 
 	return (
@@ -122,7 +125,11 @@ const GeneralPolicy = () => {
 			<div className="col-lg-12">
 				<div className="card">
 					<div className="card-header">
-						<h1 className="card-title fw-bold fs-24" style={{color: '#362465'}}>General Policy Setup</h1>
+						<h1
+							className="card-title fw-bold fs-24"
+							style={{ color: '#362465' }}>
+							General Policy Setup
+						</h1>
 					</div>
 					<div className="card-body">
 						<div className="form-validation">
@@ -135,9 +142,15 @@ const GeneralPolicy = () => {
 									<Table className="primary-table-bordered table-bordered">
 										<thead className="thead-primary">
 											<tr>
-												<th scope="col" className="w-5">SL</th>
-												<th scope="col" className="w-25">Rule Name</th>
-												<th scope="col" className="w-25">Value</th>
+												<th scope="col" className="w-5">
+													SL
+												</th>
+												<th scope="col" className="w-25">
+													Rule Name
+												</th>
+												<th scope="col" className="w-25">
+													Value
+												</th>
 											</tr>
 										</thead>
 
@@ -175,13 +188,27 @@ const GeneralPolicy = () => {
 																className="form-control"
 																{...register('priceRange1', {
 																	valueAsNumber: true,
-																	onChange: (e) => {validatePriceRanges()}
+																	onChange: (e) => {
+																		validatePriceRanges()
+																	}
 																})}
 															/>
 															{errors && (
 																<p className="text-danger m-0">
 																	{errors.priceRange1?.message}
 																</p>
+															)}
+															{hasPr1Error && (
+																<div>
+																	<p className="text-danger m-0">
+																		Price range 1 has to be less than Price
+																		Range 2
+																	</p>
+																	<p className="text-danger m-0">
+																		Price range 1 has to be less than Price
+																		Range 3
+																	</p>
+																</div>
 															)}
 														</div>
 													</div>
@@ -199,13 +226,27 @@ const GeneralPolicy = () => {
 																className="form-control"
 																{...register('priceRange2', {
 																	valueAsNumber: true,
-																	onChange: (e) => {validatePriceRanges()}
+																	onChange: (e) => {
+																		validatePriceRanges()
+																	}
 																})}
 															/>
 															{errors && (
 																<p className="text-danger m-0">
 																	{errors.priceRange2?.message}
 																</p>
+															)}
+															{hasPr2Error && (
+																<div>
+																	<p className="text-danger m-0">
+																		Price range 2 has to be greater than Price
+																		Range 1
+																	</p>
+																	<p className="text-danger m-0">
+																		Price range 2 has to be less than Price
+																		Range 3
+																	</p>
+																</div>
 															)}
 														</div>
 													</div>
@@ -223,13 +264,27 @@ const GeneralPolicy = () => {
 																className="form-control"
 																{...register('priceRange3', {
 																	valueAsNumber: true,
-																	onChange: (e) => {validatePriceRanges()}
+																	onChange: (e) => {
+																		validatePriceRanges()
+																	}
 																})}
 															/>
 															{errors && (
 																<p className="text-danger m-0">
 																	{errors.priceRange3?.message}
 																</p>
+															)}
+															{hasPr3Error && (
+																<div>
+																	<p className="text-danger m-0">
+																		Price range 3 has to be greater than Price
+																		Range 1
+																	</p>
+																	<p className="text-danger m-0">
+																		Price range 3 has to be greater than Price
+																		Range 2
+																	</p>
+																</div>
 															)}
 														</div>
 													</div>
