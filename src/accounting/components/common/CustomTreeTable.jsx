@@ -9,9 +9,14 @@ import React, { memo, useMemo, useState } from "react";
 import { Table } from "react-bootstrap";
 import { BsChevronDown, BsChevronRight } from "react-icons/bs";
 
-function CustomTreeTable({ columns, data, enableGlobalFilter = true }) {
+function CustomTreeTable({
+  columns,
+  data,
+  enableGlobalFilter = true,
+  showColumnFilters = false,
+}) {
   const [globalFilter, setGlobalFilter] = useState("");
-
+  const [columnFilters, setColumnFilters] = useState([]);
   const columnList = useMemo(
     () =>
       columns?.length
@@ -80,7 +85,6 @@ function CustomTreeTable({ columns, data, enableGlobalFilter = true }) {
         : [],
     [columns],
   );
-
   const dataList = useMemo(() => data, [data]);
 
   const [expanded, setExpanded] = useState({});
@@ -111,22 +115,33 @@ function CustomTreeTable({ columns, data, enableGlobalFilter = true }) {
   const table = useReactTable({
     data: dataList ?? [],
     columns: columnList ?? [],
+
     state: {
       expanded,
       globalFilter,
+      columnFilters,
     },
     manualPagination: true,
     onExpandedChange: setExpanded,
-    getSubRows: (row) => row.chartOfAccountTrees,
-    getCoreRowModel: getCoreRowModel(),
+
     onGlobalFilterChange: setGlobalFilter,
+    onColumnFiltersChange: setColumnFilters,
+    enableFilters: true,
+    enableColumnFilters: true,
     // globalFilterFn: fuzzyFilter,
+    // filterFns: {
+    //   myCustomFilter: (rows, columnIds, filterValue) => {
+    //     // return the filtered rows
+    //     console.log({ rows, columnIds, filterValue });
+    //   },
+    // },
     globalFilterFn: (row, columnId, filterValue) => {
       return searchValueExists(row?.original, filterValue);
-
-      // return row?.original?.toLowerCase().includes(filterValue.toLowerCase())
     },
+
     // getPaginationRowModel: getPaginationRowModel(),
+    getSubRows: (row) => row.chartOfAccountTrees,
+    getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getExpandedRowModel: getExpandedRowModel(),
     debugTable: true,
@@ -164,6 +179,13 @@ function CustomTreeTable({ columns, data, enableGlobalFilter = true }) {
                           header.column.columnDef.header,
                           header.getContext(),
                         )}
+                        {header.column.getCanFilter() &&
+                        header.index !== 0 &&
+                        showColumnFilters ? (
+                          <div>
+                            <Filter column={header.column} table={table} />
+                          </div>
+                        ) : null}
                       </div>
                     )}
                   </th>
@@ -258,41 +280,17 @@ function CustomTreeTable({ columns, data, enableGlobalFilter = true }) {
   );
 }
 
-function Filter({ column, table }) {
-  const firstValue = table
-    .getPreFilteredRowModel()
-    .flatRows[0]?.getValue(column.id);
-
+function Filter({ column }) {
   const columnFilterValue = column.getFilterValue();
 
-  return typeof firstValue === "number" ? (
-    <div className="flex space-x-2">
-      <input
-        type="number"
-        value={columnFilterValue?.[0] ?? ""}
-        onChange={(e) =>
-          column.setFilterValue((old) => [e.target.value, old?.[1]])
-        }
-        placeholder={`Min`}
-        className="w-24 border shadow rounded"
-      />
-      <input
-        type="number"
-        value={columnFilterValue?.[1] ?? ""}
-        onChange={(e) =>
-          column.setFilterValue((old) => [old?.[0], e.target.value])
-        }
-        placeholder={`Max`}
-        className="w-24 border shadow rounded"
-      />
-    </div>
-  ) : (
+  return (
     <input
+      style={{ color: "black" }}
       type="text"
       value={columnFilterValue ?? ""}
       onChange={(e) => column.setFilterValue(e.target.value)}
       placeholder={`Search...`}
-      className="w-36 border shadow rounded"
+      className="form-control"
     />
   );
 }

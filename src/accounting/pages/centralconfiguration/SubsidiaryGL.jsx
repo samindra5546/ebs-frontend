@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useCallback, useMemo, useState } from "react";
 
 //import components
 import { MdDelete, MdModeEditOutline } from "react-icons/md";
@@ -27,6 +27,7 @@ import CommonTooltip from "../../components/common/CommonTooltip";
 import useDelete from "../../hooks/use-delete";
 import useGET from "../../hooks/use-get.hook";
 import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
+import { searchValueInColumn } from "../../utils/commonFunc";
 import { exportToExcel } from "../../utils/exportToExcel";
 
 function SubsidiaryGL() {
@@ -48,16 +49,31 @@ function SubsidiaryGL() {
     error,
     refetch,
   } = useGET(API.GetChartOfAccountTree);
-
+  const filterByColumn = useCallback((row, _columnId, filterValue) => {
+    return searchValueInColumn(row?.original, _columnId, filterValue);
+  }, []);
   const columns = useMemo(
     () => [
       { header: "GL Name", accessorKey: "accName" },
-      { header: "GL Code", accessorKey: "accountNo" },
-      { header: "GL Type", accessorKey: "accTypeName" },
-      { header: "Currency", accessorKey: "currencyCode" },
-      { header: "Parent GL Code", accessorKey: "accParent" },
+      { header: "GL Code", accessorKey: "accountNo", filterFn: filterByColumn },
+      {
+        header: "GL Type",
+        accessorKey: "accTypeName",
+        enableColumnFilter: false,
+      },
+      {
+        header: "Currency",
+        accessorKey: "currencyCode",
+        enableColumnFilter: false,
+      },
+      {
+        header: "Parent GL Code",
+        accessorKey: "accParent",
+        filterFn: filterByColumn,
+      },
       {
         accessorKey: "accStatus",
+        enableColumnFilter: false,
         header: "Status",
         cell: (info) => {
           let value = info.getValue();
@@ -201,7 +217,6 @@ function SubsidiaryGL() {
               searchlayout={searchlayout}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
-              disabledFilter
               enableExport
               handleExport={handleExport}
               excelIsLoading={isLoading}
@@ -216,7 +231,11 @@ function SubsidiaryGL() {
             )}
 
             <div className="card-body">
-              <CustomTreeTable columns={columns} data={tableData} />
+              <CustomTreeTable
+                columns={columns}
+                data={tableData}
+                showColumnFilters={searchlayout}
+              />
             </div>
           </div>
         </div>

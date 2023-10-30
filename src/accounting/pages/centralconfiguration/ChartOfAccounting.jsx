@@ -1,4 +1,10 @@
-import React, { Fragment, Suspense, useMemo, useState } from "react";
+import React, {
+  Fragment,
+  Suspense,
+  useCallback,
+  useMemo,
+  useState,
+} from "react";
 import { RiCheckboxCircleLine, RiCloseCircleFill } from "react-icons/ri";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import { API } from "../../api/endpoints";
@@ -6,10 +12,13 @@ import CommonCardHeader from "../../components/common/CommonCardHeader";
 import CommonTooltip from "../../components/common/CommonTooltip";
 import CustomTreeTable from "../../components/common/CustomTreeTable";
 import useGET from "../../hooks/use-get.hook";
+import { searchValueInColumn } from "../../utils/commonFunc";
 import { exportToExcel } from "../../utils/exportToExcel";
 
 function ChartOfAccounting() {
   const [isLoading, setIsLoading] = useState(false);
+  const [searchlayout, setSearchLayout] = useState(false);
+
   const {
     data,
     isLoading: ChartDataLoading,
@@ -41,35 +50,44 @@ function ChartOfAccounting() {
     );
   };
 
-  console.log("Chart Data ===>: ", data);
+  const filterByColumn = useCallback((row, _columnId, filterValue) => {
+    return searchValueInColumn(row?.original, _columnId, filterValue);
+  }, []);
 
   const columns = useMemo(
     () => [
       {
         accessorKey: "accName",
-        header: "Description",
+        header: "GL Name",
+        cell: (info) => info.getValue() ?? "N/A",
       },
       {
         accessorKey: "accountNo",
         header: () => "Account",
+        enableColumnFilter: true,
+        filterFn: filterByColumn,
       },
       {
         accessorKey: "accParent",
         header: () => <span>GL Parent No.</span>,
+        filterFn: filterByColumn,
       },
       {
         accessorKey: "accTypeName",
         header: "GL Type",
         cell: (info) => info.getValue() ?? "N/A",
+        enableColumnFilter: false,
       },
       {
         accessorKey: "currencyCode",
         header: "Currency Code",
         cell: (info) => info.getValue() ?? "N/A",
+        enableColumnFilter: false,
       },
       {
         accessorKey: "accStatus",
         header: "Status",
+        enableColumnFilter: false,
         cell: (info) => {
           let value = info.getValue();
           if (value === false) {
@@ -94,7 +112,6 @@ function ChartOfAccounting() {
     ],
     [],
   );
-
   const tableData = useMemo(() => data?.data, [data?.data]);
   return (
     <Fragment>
@@ -106,10 +123,11 @@ function ChartOfAccounting() {
       <CommonCardHeader
         title={"Chart of Accounting"}
         enableExport
-        disabledFilter
         disabledAdd
         handleExport={handleExport}
         excelIsLoading={isLoading}
+        setSearchLayout={setSearchLayout}
+        searchlayout={searchlayout}
       />
 
       <div className="row">
@@ -117,7 +135,11 @@ function ChartOfAccounting() {
           <div className="card">
             <div className="card-body">
               <Suspense fallback>
-                <CustomTreeTable columns={columns} data={tableData} />
+                <CustomTreeTable
+                  columns={columns}
+                  data={tableData}
+                  showColumnFilters={searchlayout}
+                />
               </Suspense>
             </div>
           </div>
