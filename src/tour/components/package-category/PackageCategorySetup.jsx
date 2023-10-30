@@ -54,6 +54,7 @@ export const PackageCategorySetup = () => {
     .object({
       categoryName: yup
           .string()
+          .trim()
           .required('Category Name is required'),
       description: yup
           .string()
@@ -75,6 +76,7 @@ export const PackageCategorySetup = () => {
       .shape({
         categoryName: yup
             .string()
+            .trim()
             .required('Category Name is required'),
         description: yup
             .string()
