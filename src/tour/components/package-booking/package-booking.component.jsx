@@ -17,7 +17,7 @@ import {
   getPackageBookingForm,
   setPackageBookingForm
 } from './package-booking-form-state'
-import { useWatch } from 'react-hook-form'
+import { Controller, useWatch } from 'react-hook-form'
 import { TourSmallCounter } from './tour-small-counter.component'
 import {
   useTourPost,
@@ -30,7 +30,11 @@ import { AppSelectControlled } from '../common/app-select-controlled.component'
 import { dateFormatter } from '../../../utils/dateFormatter'
 import { AppTextarea } from '../common/app-textarea.component'
 import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component'
-import { SearchableSelect } from '../common/searchable-select.component'
+import {
+  SearchableSelect,
+  reactSelectStyles
+} from '../common/searchable-select.component'
+import Select from 'react-select'
 
 // TODO - Add this component to the navigation menu
 // TODO - Add a "Back to List View" button to the top right
@@ -144,18 +148,32 @@ const PackageBooking = () => {
   // this is invoked by query parameter "inquiryId"
   // fetches booking data by inquiry id
   // this response data has to be the same format as fetched by bookingId
-  useTourQuery(['booking-form-data', inquiryId], `/tourBookings/${inquiryId}`, {
-    onSuccess: (data) => {
-      setBookingFormState(data)
-      setPackageBookingForm(data, setValue)
-    },
-    onError: () => {
-      resetForm()
-      setBookingFormState({})
-      setBookingDropdownResetFlag((prev) => !prev)
-    },
-    enabled: !!inquiryId
-  })
+  const [selectedChildPolicies, setSelectedChildPolicies] = useState([])
+  useTourQuery(
+    ['booking-form-data', inquiryId],
+    `/tourInquiries/${inquiryId}`,
+    {
+      onSuccess: (data) => {
+        setBookingFormState(data)
+        setPackageBookingForm(data, setValue)
+        const selectedChildPoliciesFormatted = data?.childPolicies?.map(
+          (policy) => ({
+            label: policy?.policyTitle,
+            value: policy?.id
+          })
+        )
+        // populating the child policy dropdown
+        setSelectedChildPolicies(selectedChildPoliciesFormatted) // this populates the default value
+        setChildPolicyDropdownResetFlag((prev) => !prev) // this re-renders the select component
+      },
+      onError: () => {
+        resetForm()
+        setBookingFormState({})
+        setBookingDropdownResetFlag((prev) => !prev)
+      },
+      enabled: !!inquiryId
+    }
+  )
 
   // this is invoked by query parameter "bookingId"
   // fetches booking data by booking id
@@ -164,6 +182,15 @@ const PackageBooking = () => {
     onSuccess: (data) => {
       setBookingFormState(data)
       setPackageBookingForm(data, setValue)
+      const selectedChildPoliciesFormatted = data?.childPolicies?.map(
+        (policy) => ({
+          label: policy?.policyTitle,
+          value: policy?.id
+        })
+      )
+      // populating the child policy dropdown
+      setSelectedChildPolicies(selectedChildPoliciesFormatted) // this populates the default value
+      setChildPolicyDropdownResetFlag((prev) => !prev) // this re-renders the select component
     },
     onError: () => {
       resetForm()
@@ -247,6 +274,18 @@ const PackageBooking = () => {
     }
   })
 
+  // data for child policy dropdown
+  const [childPolicyDropdown, setChildPolicyDropdown] = useState([])
+  useTourQuery(['child-policies'], '/childPolicies/active-all', {
+    onSuccess: (data) => {
+      const childPoliciesFormatted = data?.map((policy) => ({
+        label: policy?.policyTitle,
+        value: policy?.id
+      }))
+      setChildPolicyDropdown(childPoliciesFormatted)
+    }
+  })
+
   // whenever an adult or child is added, noOfTravelers gets updated
   useEffect(() => {
     setValue(
@@ -281,10 +320,18 @@ const PackageBooking = () => {
   // Reset the react-select dropdown
   const [inquiryDropdownResetFlag, setInquiryDropdownResetFlag] = useState(true)
   const [bookingDropdownResetFlag, setBookingDropdownResetFlag] = useState(true)
+  const [childPolicyDropdownResetFlag, setChildPolicyDropdownResetFlag] =
+    useState(true)
 
   return (
     <div>
       <PageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
+
+      <div className="d-flex justify-content-between my-4">
+        <h4 className="fs-2">Package Booking</h4>
+        {/* TODO - enable back to list view */}
+        <button className="btn btn-primary">Back to List View</button>
+      </div>
 
       <form onSubmit={onSubmit}>
         {/* Section 1 */}
@@ -961,15 +1008,58 @@ const PackageBooking = () => {
                   />
                 </div>
                 <div className="col-xl-6">
-                  {/* TODO - replace this refundPolicyNames mockdata with api response */}
-                  <AppSelect
-                    items={refundPolicyNames}
-                    name="childPolicyId"
-                    label="Child Policy"
-                    placeholder="Select Item"
-                    register={register}
-                    errors={errors}
-                  />
+                  <div className="form-group mb-3 row">
+                    <label
+                      className="col-lg-4 col-form-label"
+                      htmlFor={'childPolicies'}>
+                      Child Policy
+                    </label>
+                    <div className="col-lg-6">
+                      <Controller
+                        control={control}
+                        name="childPolicies"
+                        render={({
+                          field: {
+                            onChange: hookFormChange,
+                            name,
+                            onBlur,
+                            ref: hookFormRef,
+                            value
+                          },
+                          fieldState
+                        }) => (
+                          <>
+                            <Select
+                              key={
+                                'child_policy_dropdown' +
+                                childPolicyDropdownResetFlag
+                              }
+                              isMulti
+                              inputId={name}
+                              // value={childPolicyDropdown.find(
+                              //   (c) => c.value === value
+                              // )}
+                              defaultValue={selectedChildPolicies}
+                              options={childPolicyDropdown}
+                              ref={hookFormRef}
+                              onChange={hookFormChange}
+                              name={name}
+                              onBlur={onBlur}
+                              styles={reactSelectStyles}
+                              components={{
+                                IndicatorSeparator: () => null
+                              }}
+                            />
+                            {fieldState?.error && (
+                              <p className="text-danger m-0">
+                                {fieldState?.error?.message}
+                              </p>
+                            )}
+                          </>
+                        )}
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

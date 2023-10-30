@@ -9,7 +9,7 @@ export const reactSelectStyles = {
     border: '1px solid #9568ff',
     '&:hover': { border: '1px solid #9568ff' },
     borderRadius: '0.625rem',
-    height: '38px',
+    minHeight: '38px',
     boxSizing: 'content-box'
   }),
   option: (styles) => ({ ...styles }),
@@ -22,11 +22,11 @@ export const SearchableSelect = ({
   key,
   control,
   fieldName,
-  label,
-  isRequired,
-  items,
-  onChange,
-  onInputChange
+  label = 'Select One',
+  isRequired = false,
+  items = [],
+  onChange = () => {},
+  onInputChange = () => {}
 }) => {
   return (
     <div className="form-group mb-3 row">

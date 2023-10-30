@@ -107,7 +107,15 @@ function getPackageBookingFormSchema() {
 
     // booking policy
     refundPolicyId: yup.number().notRequired(), // Refund Policy
-    childPolicyId: yup.number().notRequired(), // Refund Policy
+    childPolicies: yup
+      .array()
+      .of(
+        yup.object().shape({
+          label: yup.string().notRequired(),
+          value: yup.number().notRequired()
+        })
+      )
+      .notRequired(), // Child Policy
     otherPolicy: yup.string().notRequired(), // Other Policy
 
     // travelers information
@@ -213,6 +221,11 @@ export function setPackageBookingForm(data, setValue) {
   // booking policy
   // TODO - have to fetch refund policy and set data
   setValue('otherPolicy', data?.otherPolicy)
+  const childPoliciesDropdownData = data?.childPolicies?.map((policy) => ({
+    label: policy?.policyTitle,
+    value: policy?.id
+  }))
+  setValue('childPolicies', childPoliciesDropdownData)
 
   // payment section
   setValue('totalPaid', data?.totalPaid)
