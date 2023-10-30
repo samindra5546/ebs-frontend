@@ -252,6 +252,7 @@ const FiscalYearSetup = () => {
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
                 refetch={refetch}
+                searchValues={searchValues}
               />
             )}
 
@@ -275,6 +276,6 @@ const FiscalYearSetup = () => {
       <RetainedList tableData={fiscalData} show={show} setShow={setShow} />
     </Fragment>
   );
-};
+}
 
 export default FiscalYearSetup;

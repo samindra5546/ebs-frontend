@@ -209,7 +209,7 @@ function CashFlowStatement() {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Cash Flow'}
+              title={"Cash Flow"}
               handleAdd={handleAddBtn}
               handleClose={handleCloseForm}
               setSearchLayout={setSearchLayout}
@@ -235,6 +235,7 @@ function CashFlowStatement() {
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
                 refetch={refetch}
+                searchValues={searchValues}
               />
             )}
 
@@ -255,7 +256,7 @@ function CashFlowStatement() {
         </div>
       </div>
     </Fragment>
-  )
+  );
 }
 
 export default CashFlowStatement
