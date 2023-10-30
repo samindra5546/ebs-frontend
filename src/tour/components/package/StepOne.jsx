@@ -33,6 +33,8 @@ const StepOne = ({
 		defaultValues: formData
 	})
 	const countryId = watch('countryId')
+	const isHajjUmrahPackage = watch('isHajjUmrahPackage')
+	const packageMode = watch('packageMode')
 
 	const { data: dataTourDirectionList } = useTourQuery(
 		['tour_direction_list'],
@@ -66,6 +68,10 @@ const StepOne = ({
 		['package_mode_list'],
 		`/tourPackages/packageModes`
 	)
+	console.log(
+		'🚀 ~ file: StepOne.jsx:68 ~ dataPackageModeList:',
+		dataPackageModeList
+	)
 
 	const { data: dataSalesChannelList } = useTourQuery(
 		'sales_channel_list',
@@ -84,7 +90,13 @@ const StepOne = ({
 		nextStep()
 	}
 
-	const packageMode = watch('packageMode')
+	const handleIsHajjUmrahToggle = (e, handler) => {
+		setValue('packageCategory', undefined)
+		setValue('packageTag', undefined)
+		setValue('packageMode', undefined)
+
+		handler(e)
+	}
 
 	useEffect(() => {
 		if (!formData?.cityId) return
@@ -100,7 +112,40 @@ const StepOne = ({
 			<form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
 				<div className="card">
 					<div className="card-body">
-						<h3>Package Details</h3>
+						<div className="d-flex justify-content-between align-items-center">
+							<h3>Package Details</h3>
+
+							<div className="form-group d-flex align-items-center gap-2 mb-3">
+								<FormLabel title="Is Hajj/Umrah" required />
+								<div className="form-check form-switch mb-1">
+									<Controller
+										name="isHajjUmrahPackage"
+										control={control}
+										render={({ field }) => (
+											<>
+												<input
+													{...field}
+													onChange={(e) =>
+														handleIsHajjUmrahToggle(e, field.onChange)
+													}
+													style={{ marginLeft: '-20px' }}
+													className="form-check-input"
+													type="checkbox"
+													role="switch"
+													id="isHajjUmrahPackage"
+												/>
+												{errors && (
+													<p className="text-danger m-0">
+														{errors.isHajjUmrahPackage?.message}
+													</p>
+												)}
+											</>
+										)}
+									/>
+								</div>
+							</div>
+						</div>
+
 						<hr />
 						<div className="row">
 							<div className="col-lg-6">
@@ -251,8 +296,11 @@ const StepOne = ({
 												<>
 													<Select
 														{...field}
+														value={field.value ? field.value : []}
 														isMulti
-														options={categories}
+														options={categories?.filter(
+															(i) => i.hajjUmrah == isHajjUmrahPackage
+														)}
 														className="basic-multi-select"
 													/>
 													{errors && (
@@ -282,7 +330,10 @@ const StepOne = ({
 													<Select
 														isMulti
 														onChange={onChange}
-														options={tags}
+														value={value ? value : []}
+														options={tags?.filter(
+															(i) => i.hajjUmrah == isHajjUmrahPackage
+														)}
 														defaultValue={formData.packageTag}
 														className="basic-multi-select"
 													/>
@@ -375,8 +426,15 @@ const StepOne = ({
 											<option value="">--Select--</option>
 											{dataPackageModeList?.map((packageMode, index) => {
 												return (
-													<option key={index} value={packageMode.name}>
-														{packageMode.value}
+													<option
+														key={index}
+														value={packageMode.name}
+														disabled={
+															isHajjUmrahPackage
+																? !packageMode.hajjUmrah
+																: false
+														}>
+														{packageMode.displayName}
 													</option>
 												)
 											})}
@@ -438,6 +496,7 @@ const StepOne = ({
 															}
 														}
 													})}
+													readOnly
 												/>
 												{errors && (
 													<p className="text-danger m-0">
@@ -515,7 +574,7 @@ const StepOne = ({
 
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<FormLabel title="Selection of Days" required />
+									<FormLabel title="Tour Operation Days" required />
 									<div className="col-lg-12">
 										<Controller
 											name="selectionOfDays"
@@ -605,28 +664,6 @@ const StepOne = ({
 												</p>
 											)}
 										</div>
-									</div>
-								</div>
-							</div>
-
-							<div className="col-lg-2">
-								<div className="form-group mb-3 row">
-									<FormLabel title="Is Hajj/Umrah" required />
-									<div className="col-lg-12 form-check form-switch">
-										<input
-											// defaultValue={formData.isHajjUmrahPackage}
-											{...register('isHajjUmrahPackage')}
-											style={{ marginLeft: '-20px' }}
-											className="form-check-input"
-											type="checkbox"
-											role="switch"
-											id="isHajjUmrahPackage"
-										/>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.isHajjUmrahPackage?.message}
-											</p>
-										)}
 									</div>
 								</div>
 							</div>
