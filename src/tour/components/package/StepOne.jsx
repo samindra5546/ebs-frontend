@@ -108,7 +108,7 @@ const StepOne = ({
 							<h3>Package Details</h3>
 
 							<div className="form-group d-flex align-items-center gap-2 mb-3">
-								<FormLabel title="Is Hajj/Umrah" required />
+								<FormLabel title="Is Hajj/Umrah" />
 								<div className="form-check form-switch mb-1">
 									<Controller
 										name="isHajjUmrahPackage"
@@ -619,7 +619,7 @@ const StepOne = ({
 
 							<div className="col-lg-3">
 								<div className="form-group mb-3 row">
-									<FormLabel title="Package Booking Method" required />
+									<FormLabel title="Package Booking Method" />
 									<div className="d-flex gap-2">
 										<div className="form-check form-check-inline cursor-pointer">
 											<input
@@ -662,7 +662,7 @@ const StepOne = ({
 
 							<div className="col-lg-1">
 								<div className="form-group mb-3 row">
-									<FormLabel title="Status" required />
+									<FormLabel title="Status" />
 									<div className="col-lg-12 form-check form-switch">
 										<input
 											{...register('status')}
