@@ -30,7 +30,10 @@ const SplitTicketFormContainer = ({
       `/api/AllTicket/GetDropdownForInvoice?BookingId=${bookingId}&NextActionId=${nextAction}`,
     ],
     {
-      enabled: nextAction !== "" && nextAction !== 1,
+      enabled: nextAction !== "" && `${nextAction}` !== "1",
+      onSuccess: ({ data }) => {
+        console.log(data);
+      },
     },
   );
 
@@ -131,44 +134,44 @@ const SplitTicketFormContainer = ({
             />
           </div>
 
-          {ticketIndex !== 0 && (
-            <div className="col-lg-3 form-group">
-              <label className="col-form-label" htmlFor="input-name">
-                Invoice:
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <Controller
-                name={`splitTicket.${ticketIndex}.invoiceId`}
-                control={control}
-                defaultValue={ticketIndex === 0 ? 1 : ""}
-                render={({ field, fieldState: { error } }) => {
-                  return (
-                    <>
-                      <select
-                        className={`form-select ${
-                          error ? "border-danger" : ""
-                        }`}
-                        {...field}
-                      >
-                        <option value="" hidden>
-                          -- Select --
+          <div
+            className={`col-lg-3 form-group ${
+              `${nextAction}` === "1" ? "d-none" : ""
+            }`}
+          >
+            <label className="col-form-label" htmlFor="input-name">
+              Invoice ID:
+              <span className="text-danger ps-1">*</span>
+            </label>
+            <Controller
+              name={`splitTicket.${ticketIndex}.invoiceId`}
+              control={control}
+              defaultValue={ticketIndex === 0 ? "1" : ""}
+              render={({ field, fieldState: { error } }) => {
+                return (
+                  <>
+                    <select
+                      className={`form-select ${error ? "border-danger" : ""}`}
+                      {...field}
+                    >
+                      <option value="" hidden>
+                        -- Select --
+                      </option>
+                      {invoiceDropdown?.map(({ id = 0, name = "" }) => (
+                        <option value={id} key={id}>
+                          {name}
                         </option>
-                        {invoiceDropdown?.map(({ id = 0, name = "" }) => (
-                          <option value={id} key={id}>
-                            {name}
-                          </option>
-                        ))}
-                      </select>
+                      ))}
+                    </select>
 
-                      {!!error && (
-                        <p className="text-danger m-0">{error?.message}</p>
-                      )}
-                    </>
-                  );
-                }}
-              />
-            </div>
-          )}
+                    {!!error && (
+                      <p className="text-danger m-0">{error?.message}</p>
+                    )}
+                  </>
+                );
+              }}
+            />
+          </div>
         </div>
       </div>
 

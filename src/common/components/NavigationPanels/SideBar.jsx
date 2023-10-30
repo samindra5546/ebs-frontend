@@ -18,6 +18,8 @@ const SideBar = () => {
     sidebarLayout,
   } = useContext(ThemeContext);
   const { pathname } = useLocation();
+  const pathNameList = pathname?.split("/");
+  const menuPath = pathNameList[1] ?? "";
 
   //For scroll
   const [hideOnScroll, setHideOnScroll] = useState(true);
@@ -28,11 +30,6 @@ const SideBar = () => {
     },
     [hideOnScroll],
   );
-
-  /// Path
-  let path = window.location.pathname;
-  path = path.split("/");
-  path = path[path.length - 1];
 
   const {
     menuData,
@@ -151,7 +148,7 @@ const SideBar = () => {
                                               <li key={index}>
                                                 <Link
                                                   className={`${
-                                                    path === data?.action
+                                                    menuPath === data?.action
                                                       ? "mm-active"
                                                       : ""
                                                   }`}
@@ -169,7 +166,7 @@ const SideBar = () => {
                                   <Link
                                     to={data?.action}
                                     className={`${
-                                      pathname === `/${data?.action}`
+                                      menuPath === data?.action
                                         ? "active-link"
                                         : ""
                                     }`}

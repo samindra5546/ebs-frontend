@@ -63,12 +63,16 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
   const actionButtons = [
     {
       title: "ISSUED",
-      action: () => setActionType("ISSUED"),
+      action: () =>
+        navigate(`/${parentMenu}/invoice-registry/${bookingId}/mark-as-issued`),
       enabled: ["failed-auto-tickets"].includes(parentMenu),
     },
     {
       title: "REISSUED",
-      action: () => setActionType("REISSUED"),
+      action: () =>
+        navigate(
+          `/${parentMenu}/invoice-registry/${bookingId}/mark-as-reissued`,
+        ),
       enabled: ["refund-requests", "reissue-requests", "all-tickets"].includes(
         parentMenu,
       ),

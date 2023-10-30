@@ -10,7 +10,7 @@ import {
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import useUrlPagination from "../../../hooks/useUrlPagination";
-import DatePickerController from "../../Common/DatePickerController";
+import DatePickerController from "../../Common/FormComponents/DatePickerController";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import CouponTable from "./CouponTable";
 import PaymentTable from "./PaymentTable";
