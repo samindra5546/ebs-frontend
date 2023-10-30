@@ -200,29 +200,3 @@
     }
   }
 }
-
-.rs-date-picker-date {
-  border: 1px solid $primary;
-  border-radius: 0.625rem;
-
-  .rs-picker-toggle {
-    justify-content: start;
-    border-radius: 0.625rem;
-    background-color: $white;
-    padding: 0.52rem 0.75rem;
-  }
-
-  .rs-picker-toggle-active {
-    background-color: $input-focus-bg;
-    box-shadow: 0 0 0 0.35rem rgba(149, 104, 255, 0.25) !important;
-    outline: 0;
-  }
-}
-
-.rs-calendar-time-view {
-  .rs-calendar-time-dropdown-column {
-    ul {
-      padding-bottom: 25px !important;
-    }
-  }
-}

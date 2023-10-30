@@ -11,7 +11,7 @@ const PhoneNumberInputController = ({
     <Controller
       control={control}
       name={countryCodeName}
-      defaultValue={"880"}
+      defaultValue={""}
       render={({
         field: { value: countryCodeValue, onChange: countryCodeOnChange },
         fieldState: { error: countryCodeError },

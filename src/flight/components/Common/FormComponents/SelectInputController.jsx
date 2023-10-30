@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import React, { Fragment, useCallback } from "react";
 import { Controller } from "react-hook-form";
 
 const SelectInputController = ({
@@ -7,6 +7,30 @@ const SelectInputController = ({
   defaultValue = "",
   options = [],
 }) => {
+  const SelectOptions = useCallback(
+    (field) => {
+      return (
+        <select className="form-select" id={`input-${name}`} {...field}>
+          <option value="" hidden>
+            -- Select --
+          </option>
+          {options?.length ? (
+            options.map(({ name = "", id = 0 }) => (
+              <option value={id} key={id}>
+                {name}
+              </option>
+            ))
+          ) : (
+            <option value="" disabled className="text-center">
+              No options available
+            </option>
+          )}
+        </select>
+      );
+    },
+    [options],
+  );
+
   return (
     <Controller
       control={control}
@@ -14,27 +38,7 @@ const SelectInputController = ({
       defaultValue={defaultValue}
       render={({ field, fieldState: { error } }) => (
         <Fragment>
-          <select
-            className="form-select"
-            id="val-organizationId"
-            name="val-organizationId"
-            {...field}
-          >
-            <option value={""} hidden>
-              -- Select --
-            </option>
-            {options?.length ? (
-              options?.map(({ name = "", id = 0 }) => (
-                <option value={id} key={id}>
-                  {name}
-                </option>
-              ))
-            ) : (
-              <option value={""} disabled className="text-center">
-                No options available
-              </option>
-            )}
-          </select>
+          {SelectOptions(field)}
 
           {!!error && (
             <p className="text-danger m-0">
