@@ -1,6 +1,8 @@
-import React, { useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import { Controller } from 'react-hook-form'
 import TourImageDropzone from './TourImageDropzone'
+import { set } from 'nprogress'
+import Select from 'react-select'
 
 function ImageTableRows({
 	allImagePosition,
@@ -16,13 +18,39 @@ function ImageTableRows({
 	parentIndex,
 	image = []
 }) {
-	const [imageIndex, setImageIndex] = useState(0)
+	// const [imageIndex, setImageIndex] = useState(0)
 
 	const imageWatch = watch(`imageList.${parentIndex}.${index}.file`)
 	const positionWatch = watch(
 		`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`
 	)
 
+	const [selected, setSelected] = useState(() => {
+		return {}
+	})
+
+	const changeHandler = (type, values) => {
+		setSelected((prev) => ({
+			...prev,
+			[type]: values
+		}))
+	}
+
+	// const filterPosition = (pix) => {
+	// 	const positionArray = getValues(
+	// 		`pointsOfInterests.${pix}.pointsOfInterestContents.`
+	// 	)
+	// 	console.log(positionArray?.map((item) => item.position).includes(2))
+	// 	return [positionArray?.map((item) => item.position)].includes(2)
+	// }
+
+	const filterPosition = useCallback((pix) => {
+		const positionArray = getValues(
+			`pointsOfInterests.${pix}.pointsOfInterestContents.`
+		)
+		console.log(positionArray?.map((item) => item.position).includes(2))
+		return [positionArray?.map((item) => item.position)].includes(2)
+	}, [])
 
 	return (
 		<div key={index} className="mb-1">
@@ -55,7 +83,7 @@ function ImageTableRows({
 					<div className="mb-2">
 						<label className="col-lg-12 col-form-label" htmlFor="position">
 							Select Position
-							{imageWatch == (undefined || null) ? (
+							{imageWatch == (undefined || null || '') ? (
 								''
 							) : (
 								<span className="text-danger mx-1">*</span>
@@ -65,29 +93,65 @@ function ImageTableRows({
 							<Controller
 								control={control}
 								name={`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`}
-								render={({ field, fieldState: { error } }) => (
+								render={({ field: { onChange }, fieldState: { error } }) => (
 									<>
-										<select
+										<Select
+											// inputRef={ref}
+
+											options={allImagePosition}
+											getOptionLabel={(option) => option?.name}
+											getOptionValue={(option) => option?.id}
+											isOptionDisabled={(option) =>
+												filterPosition(parentIndex) && option.name === 'COVER'
+											}
+											onChange={(e) => {
+												onChange(e)
+												setValue(
+													`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`,
+													e.id
+												)
+											}}
+											// value={selectedCountry ?? null}
+											classNamePrefix="select"
+											placeholder="Select one"
+											style={{
+												lineHeight: '40px',
+												// color: '#7e7e7e',
+												paddingLeft: ' 15px'
+											}}></Select>
+										{/* <select
 											className={`form-select ${
 												error?.message ? 'border-danger' : ''
 											}`}
-											id="imagePosition-id"
-											name="imagePosition"
-											{...field}>
+											onChange={(e) => {
+												onChange(e)
+
+												changeHandler(
+													`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`,
+													e.target.value
+												)
+											}}>
 											<option value={''} hidden>
 												Select one
 											</option>
-											{allImagePosition?.map(({ name = '', id = '' }) => (
-												<option value={id} key={id}>
-													{name}
-												</option>
-											))}
-										</select>
+											{allImagePosition
+												?.filter((item) => {
+													if (!!filterPosition(parentIndex)) {
+														return item.id !== '2'
+													}
+													return true
+												})
+												.map(({ name, id }) => (
+													<option value={id} key={id}>
+														{name}
+													</option>
+												))}
+										</select> */}
 										{/* {errors && (
 											<p className="text-danger m-0">
 												{
-													errors?.pointsOfInterests[0]
-														?.pointsOfInterestContents[0]?.position?.message
+													errors?.pointsOfInterests[parentIndex]
+														?.pointsOfInterestContents[index]?.position?.message
 												}
 											</p>
 										)} */}
