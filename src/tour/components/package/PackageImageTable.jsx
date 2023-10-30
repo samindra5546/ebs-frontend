@@ -4,13 +4,7 @@ import useUrlPagination from '../../../hooks/useUrlPagination'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 import { ImageItem } from './ImageItem'
 
-function PackageImageTable({
-	control,
-	watch,
-	setValue,
-	name = 'image',
-	errors
-}) {
+function PackageImageTable({ control, setValue, name = 'image' }) {
 	const { fields, append, remove } = useFieldArray({
 		control,
 		name
@@ -48,7 +42,6 @@ function PackageImageTable({
 						key={item.id}
 						name={name}
 						control={control}
-						errors={errors}
 						index={index}
 						handleRemove={handleRemove}
 						append={append}
