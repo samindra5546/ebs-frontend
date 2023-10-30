@@ -32,6 +32,7 @@ const StepOne = ({
 		resolver: yupResolver(packageStepOneSchema),
 		defaultValues: formData
 	})
+
 	const countryId = watch('countryId')
 	const isHajjUmrahPackage = watch('isHajjUmrahPackage')
 	const packageMode = watch('packageMode')
@@ -68,10 +69,6 @@ const StepOne = ({
 		['package_mode_list'],
 		`/tourPackages/packageModes`
 	)
-	console.log(
-		'🚀 ~ file: StepOne.jsx:68 ~ dataPackageModeList:',
-		dataPackageModeList
-	)
 
 	const { data: dataSalesChannelList } = useTourQuery(
 		'sales_channel_list',
@@ -84,15 +81,14 @@ const StepOne = ({
 	)
 
 	const onSubmit = (data) => {
-		console.log('🚀 ~ file: StepOne.jsx:81 ~ onSubmit ~ data:', data)
 		setFormData((prev) => ({ ...prev, stepOne: data }))
 
 		nextStep()
 	}
 
 	const handleIsHajjUmrahToggle = (e, handler) => {
-		setValue('packageCategory', undefined)
-		setValue('packageTag', undefined)
+		setValue('packageCategory', [])
+		setValue('packageTag', [])
 		setValue('packageMode', undefined)
 
 		handler(e)
@@ -102,10 +98,6 @@ const StepOne = ({
 		if (!formData?.cityId) return
 		setValue('cityId', formData.cityId)
 	}, [dataCityList])
-
-	// useEffect(() => {
-	// 	refetchLocation()
-	// }, [])
 
 	return (
 		<div>

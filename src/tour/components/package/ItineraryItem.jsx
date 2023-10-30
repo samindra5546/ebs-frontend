@@ -8,13 +8,11 @@ const ItineraryItem = ({
 	control,
 	setValue,
 	watch,
-	register,
 	totalDays,
 	itineraryElements,
 	index,
 	remove,
-	fieldsLength,
-	errors
+	fieldsLength
 }) => {
 	useEffect(() => {
 		if (!itineraryElements?.length) return
@@ -199,7 +197,6 @@ const ItineraryItem = ({
 					control={control}
 					setValue={setValue}
 					watch={watch}
-					errors={errors}
 					packageContent={{}}
 				/>
 			</div>

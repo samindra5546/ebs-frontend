@@ -7,7 +7,6 @@ export const ImageItem = ({
 	name,
 	control,
 	index,
-	errors,
 	setValue,
 	handleRemove,
 	append,
@@ -28,11 +27,6 @@ export const ImageItem = ({
 						maxSize={2}
 						setValue={setValue}
 					/>
-					{errors?.[name]?.[index]?.file && (
-						<p className="text-danger m-0">
-							{errors?.[name]?.[index]?.file?.message}
-						</p>
-					)}
 				</div>
 				<div className="col-6 d-flex justify-content-between align-items-center">
 					<div className="controller d-flex align-items-center gap-5">
@@ -58,10 +52,8 @@ export const ImageItem = ({
 												</option>
 											))}
 										</select>
-										{errors?.[name]?.[index]?.position && (
-											<p className="text-danger m-0">
-												{errors?.[name]?.[index]?.position?.message}
-											</p>
+										{error && (
+											<p className="text-danger m-0">{error?.message}</p>
 										)}
 									</>
 								)}
@@ -88,12 +80,13 @@ export const ImageItem = ({
 						</div>
 					</div>
 					<div className="actions">
-						<button
-							className="btn btn-danger"
-							disabled={fieldsLength === 1}
-							onClick={() => handleRemove(index)}>
-							<i className="fa fa-trash"></i>
-						</button>
+						{fieldsLength !== 1 && (
+							<button
+								className="btn btn-danger"
+								onClick={() => handleRemove(index)}>
+								<i className="fa fa-trash"></i>
+							</button>
+						)}
 
 						{fieldsLength - 1 == index && (
 							<button
