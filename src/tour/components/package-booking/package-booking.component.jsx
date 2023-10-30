@@ -102,7 +102,7 @@ const PackageBooking = () => {
 
   // this uses debounced react-select server-side search
   const [tourInquiryDropdown, setTourInquiryDropdown] = useState([])
-  useTourQuery(
+  const { isSuccess: inquiryDropdownFetchSuccess } = useTourQuery(
     ['tour-inquiries', debouncedTourInquirySearchTerm],
     `/tourInquiryResponses/inquiryNumber/list${
       debouncedTourInquirySearchTerm &&
@@ -121,7 +121,7 @@ const PackageBooking = () => {
 
   // this uses debounced react-select server-side search
   const [bookingDropdown, setBookingDropdown] = useState([])
-  useTourQuery(
+  const { isSuccess: bookingDropdownFetchSuccess } = useTourQuery(
     ['tour-bookings', debouncedTourBookingSearchTerm],
     `/tourBookings/bookingNumber/list${
       debouncedTourBookingSearchTerm &&
@@ -156,13 +156,37 @@ const PackageBooking = () => {
       onSuccess: (data) => {
         setBookingFormState(data)
         setPackageBookingForm(data, setValue)
+
+        // received inquiryId and bookingId may not always be present in the dropdowns
+        // so appending the data to the dropdown and setting it in the form
+        if (data?.bookingNumber && data?.tourBookingId) {
+          const receivedBooking = {
+            label: data?.bookingNumber,
+            value: data?.tourBookingId
+          }
+          setBookingDropdown((prev) => [...prev, receivedBooking])
+          setValue('bookingId', data?.tourBookingId)
+        }
+        if (data?.inquiryNumber && data?.tourInquiryId) {
+          const receivedInquiry = {
+            label: data?.inquiryNumber,
+            value: data?.tourInquiryId
+          }
+          console.log(
+            '📢[package-booking.component.jsx:172]: receivedInquiry: ',
+            receivedInquiry
+          )
+          setTourInquiryDropdown((prev) => [...prev, receivedInquiry])
+          setValue('inquiryId', data?.tourInquiryId)
+        }
+
+        // populating the child policy dropdown
         const selectedChildPoliciesFormatted = data?.childPolicies?.map(
           (policy) => ({
             label: policy?.policyTitle,
             value: policy?.id
           })
         )
-        // populating the child policy dropdown
         setSelectedChildPolicies(selectedChildPoliciesFormatted) // this populates the default value
         setChildPolicyDropdownResetFlag((prev) => !prev) // this re-renders the select component
       },
@@ -182,13 +206,33 @@ const PackageBooking = () => {
     onSuccess: (data) => {
       setBookingFormState(data)
       setPackageBookingForm(data, setValue)
+
+      // received inquiryId and bookingId may not always be present in the dropdowns
+      // so appending the data to the dropdown and setting it in the form
+      if (data?.bookingNumber && data?.bookingId) {
+        const receivedBooking = {
+          label: data?.bookingNumber,
+          value: data?.bookingId
+        }
+        setBookingDropdown((prev) => [...prev, receivedBooking])
+        setValue('bookingId', data?.bookingId)
+      }
+      if (data?.inquiryNumber && data?.tourInquiryId) {
+        const receivedInquiry = {
+          label: data?.inquiryNumber,
+          value: data?.tourInquiryId
+        }
+        setTourInquiryDropdown((prev) => [...prev, receivedInquiry])
+        setValue('inquiryId', data?.tourInquiryId)
+      }
+
+      // populating the child policy dropdown
       const selectedChildPoliciesFormatted = data?.childPolicies?.map(
         (policy) => ({
           label: policy?.policyTitle,
           value: policy?.id
         })
       )
-      // populating the child policy dropdown
       setSelectedChildPolicies(selectedChildPoliciesFormatted) // this populates the default value
       setChildPolicyDropdownResetFlag((prev) => !prev) // this re-renders the select component
     },
@@ -775,6 +819,13 @@ const PackageBooking = () => {
                         remove={removeChild}
                       />
                     </div>
+                    {children?.length > 0 && (
+                      <p
+                        className="font-weight-light"
+                        style={{ fontSize: '14px' }}>
+                        Select age of child
+                      </p>
+                    )}
                     <div className="d-flex gap-2">
                       {children.map((child, index) => {
                         const ageValue = getValues(
