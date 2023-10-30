@@ -1,0 +1,64 @@
+import { useQuery } from "@tanstack/react-query";
+import React from "react";
+import { Button, Modal } from "react-bootstrap";
+import PassengerDetails from "../../../Shared/PassengerDetails";
+import FlightDetails from "../../../Shared/FlightDetails";
+import FareDetails from "../../../Shared/FareDetails";
+
+const TicketHistoryDetailsPopup = ({ show, handleClose, ticketBookingId }) => {
+  // getting Ticket histoy details data
+  const { data: { data: ticketHistoryDetailsData = {} } = {} } = useQuery(
+    [`/api/Booking/BookingTreeHistoryDetail/${ticketBookingId}`],
+    {
+      enabled: !!ticketBookingId,
+    },
+  );
+  return (
+    <>
+      <Modal
+        show={show}
+        onHide={handleClose}
+        backdrop="static"
+        keyboard={false}
+        // centered={"center"}
+        size="xl"
+      >
+        <Modal.Header closeButton className=" px-4">
+          <Modal.Title>Ticket History</Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="py-2 px-4">
+          <div className="mb-3 passenger-info-header">
+            <p className="my-1 text-uppercase">Passengers Info</p>
+            <PassengerDetails
+              passengers={ticketHistoryDetailsData?.eTicketHistoryPassengerInfo}
+            />
+          </div>
+          <div className="mb-3 passenger-info-header">
+            <p className="my-1 text-uppercase">Flight Details</p>
+            <FlightDetails
+              flights={ticketHistoryDetailsData?.eTicketHistoryFlightDetails}
+              currentTicket={false}
+              bookingId={ticketHistoryDetailsData?.bookingId}
+            />
+          </div>
+          <div className=" passenger-info-header">
+            <p className="my-1 text-uppercase">Fare Details</p>
+            <FareDetails ticket={ticketHistoryDetailsData} />
+          </div>
+        </Modal.Body>
+        <Modal.Footer className="py-2 px-3">
+          <Button
+            variant="danger"
+            onClick={() => {
+              handleClose();
+            }}
+          >
+            Close
+          </Button>
+        </Modal.Footer>
+      </Modal>
+    </>
+  );
+};
+
+export default TicketHistoryDetailsPopup;
