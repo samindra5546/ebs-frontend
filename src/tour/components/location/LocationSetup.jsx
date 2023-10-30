@@ -636,6 +636,7 @@ export const LocationSetup = () => {
 							{addPoi && (
 								<div className="form-group mb-3 row mt-2">
 									<PointsOfInterest
+										setAddPoi={setAddPoi}
 										getValues={getValues}
 										errors={errors}
 										register={register}

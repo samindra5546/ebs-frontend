@@ -111,8 +111,11 @@ const InquirySetup = () => {
 			enabled: !!selectedInquiryId,
 			onSuccess: (data) => {
 				setValue('responseDate', data?.responseDate)
-				setValue('inquiryStatus', data?.inquiryStatus)
-				setResponseStatusbyId(data?.inquiryStatus === 5)
+				data?.inquiryStatus != 5
+					? setValue('inquiryStatus', 2)
+					: setValue('inquiryStatus', 5)
+
+				setResponseStatusbyId(data?.inquiryStatus == 5)
 			}
 		}
 	)
@@ -138,7 +141,7 @@ const InquirySetup = () => {
 		useTourPost('/tourInquiryResponses', {
 			onSuccess: () => {
 				responseHistoryRefetch()
-				reset()
+				// reset()
 			}
 		})
 
@@ -387,7 +390,7 @@ const InquirySetup = () => {
 																		<Controller
 																			control={control}
 																			name="nextReminderDate"
-																			defaultValue={getCurrentDateTime}
+																			// defaultValue={getCurrentDateTime}
 																			render={({
 																				field,
 																				fieldState: { error }
@@ -396,7 +399,7 @@ const InquirySetup = () => {
 																					<input
 																						id="val-validFrom"
 																						type="datetime-local"
-																						min={getCurrentDateTime}
+																						// min={getCurrentDateTime}
 																						className="form-control"
 																						{...field}
 																					/>
