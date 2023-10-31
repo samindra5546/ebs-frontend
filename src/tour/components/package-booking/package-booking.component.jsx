@@ -8,7 +8,7 @@ import {
   AppSelect,
   AppSwitch
 } from '../../../admin/Components/Common/FormComponents'
-import { childAges } from './mockData/mockData'
+import { childAges } from './staticData/staticData'
 import { TourSmallTextDisplay } from './tour-small-text-display.component'
 import { TourSmallInput } from './tour-small-input.component'
 import {
@@ -314,6 +314,18 @@ const PackageBooking = () => {
     }
   })
 
+  // data for audiences / 'Package For'
+  const [audiences, setAudiences] = useState([])
+  useTourQuery(['package-for-audiences'], `/tourPackages/audience/active-all`, {
+    onSuccess: (data) => {
+      const arr = data?.map((audience) => ({
+        id: audience.id,
+        name: audience?.audienceName
+      }))
+      setAudiences(arr)
+    }
+  })
+
   // data for child policy dropdown
   const [refundPolicyDropdown, setRefundPolicyDropdown] = useState([])
   useTourQuery(['refund-policy'], '/refundPolicies/active-all', {
@@ -525,13 +537,13 @@ const PackageBooking = () => {
                     control={control}
                   />
 
-                  <AppInput
+                  <AppSelectControlled
+                    items={audiences}
                     name="packageFor"
                     label="Package For"
-                    placeholder="Enter package for"
+                    placeholder="Select audience"
                     isRequired
-                    register={register}
-                    errors={errors}
+                    control={control}
                   />
 
                   <AppInput

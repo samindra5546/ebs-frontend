@@ -1,26 +1,3 @@
-export const refundPolicyNames = [
-  {
-    id: 1,
-    name: 'Policy 1'
-  },
-  {
-    id: 2,
-    name: 'Policy 2'
-  },
-  {
-    id: 3,
-    name: 'Policy 3'
-  },
-  {
-    id: 4,
-    name: 'Policy 4'
-  },
-  {
-    id: 5,
-    name: 'Policy 5'
-  }
-]
-
 export const childAges = [
   {
     id: 1,
@@ -81,38 +58,5 @@ export const childAges = [
     id: 12,
     age: 12,
     ageText: '12 years'
-  }
-]
-
-export const travelModes = [
-  {
-    id: 'WITH_FLIGHT',
-    name: 'With Flight'
-  },
-  {
-    id: 'WITHOUT_FLIGHT',
-    name: 'Without Flight'
-  }
-]
-
-export const tourDirections = [
-  {
-    id: 'IN_BOUND',
-    name: 'In Bound'
-  },
-  {
-    id: 'OUT_BOUND',
-    name: 'Out Bound'
-  }
-]
-
-export const packageModes = [
-  {
-    id: 'NIGHT_STAY',
-    name: 'Night Stay'
-  },
-  {
-    id: 'ACTIVITY_BASED',
-    name: 'Activity Based'
   }
 ]

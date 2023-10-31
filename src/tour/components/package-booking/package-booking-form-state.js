@@ -76,7 +76,7 @@ function getPackageBookingFormSchema() {
       .oneOf(['NIGHT_STAY', 'ACTIVITY_BASED'])
       .notOneOf([0])
       .required(),
-    packageFor: yup.string().required(),
+    packageFor: yup.number().required(),
     noOfNights: yup
       .number()
       .typeError('Invalid data')
@@ -207,6 +207,7 @@ export function setPackageBookingForm(data, setValue) {
   setValue('tourCode', data?.packageCode)
   setValue('tourLocation', data?.locationId)
   setValue('travelMode', data?.travelMode)
+  setValue('packageFor', data?.tourAudienceId)
   setValue('noOfNights', data?.noOfNights)
   setValue('activityDuration', data?.activityDuration)
 
