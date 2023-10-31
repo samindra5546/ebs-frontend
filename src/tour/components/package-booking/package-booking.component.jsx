@@ -937,13 +937,12 @@ const PackageBooking = () => {
               <div className="row">
                 <div className="col-xl-6">
                   {/* TODO - replace this refundPolicyNames mockdata with api response */}
-                  <AppSelect
+                  <AppSelectControlled
                     items={refundPolicyDropdown}
                     name="refundPolicyId"
                     label="Refund Policy"
                     placeholder="Select Item"
-                    register={register}
-                    errors={errors}
+                    control={control}
                   />
                 </div>
                 <div className="col-xl-6">
