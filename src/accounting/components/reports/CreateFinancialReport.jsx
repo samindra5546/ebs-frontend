@@ -2,12 +2,12 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import React from "react";
 import { Button, Col, Row } from "react-bootstrap";
 import { useForm } from "react-hook-form";
+import { useUserContext } from "../../../context/UserProvider";
 import { dateFormatter } from "../../../utilities/dateFormatter";
 import FinancialReportValidationSchema from "../centralconfiguration/validation/financialReportValidationSchema";
 import CommonInputFields from "../common/CommonInputFields";
-import { useUserContext } from "../../../context/UserProvider";
 const CreateFinancialReport = ({ fields }) => {
-    const { userData } = useUserContext();
+  const { userData } = useUserContext();
   const {
     register,
     handleSubmit,
@@ -143,7 +143,7 @@ const CreateFinancialReport = ({ fields }) => {
                 reset();
               }}
             >
-              Reset
+              Clear
             </button>
           </div>
         </form>

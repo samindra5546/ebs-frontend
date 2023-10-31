@@ -27,15 +27,12 @@ import useGET from "../../../hooks/use-get.hook";
 import usePut from "../../../hooks/use-put.hook";
 import accountingAxiosInstance from "../../../utils/accountingAxiosInstance";
 import { allowOnlyIntegerNumber } from "../../../utils/commonFunc";
-import formatDate from "../../../utils/formatDate";
+import { FORM_TEXTS } from "../../../utils/formText";
 import SubParentGlValidationSchema from "../validation/sub-parent-gl-validation-schema";
 
 const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
   const [showModal, setShowModal] = useState(false);
 
-  const { data: setupDate, isLoading: isLoadingSetupDate } = useGET(
-    API.GetSetupDateOfParentGL,
-  );
   // All Function
   const {
     handleSubmit,
@@ -51,10 +48,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
       allowManualTransaction: true,
       allowAutoTransaction: true,
     },
-    values: {
-      ...editItem,
-      accSetupDate: editItem?.accSetupDate && new Date(editItem?.accSetupDate),
-    },
+    values: editItem ?? null,
   });
 
   const onSuccess = (message) => {
@@ -85,28 +79,13 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
   );
 
   const _handleSubmit = (data) => {
-    editItem?.id
-      ? parentGlUpdatedData({
-          ...data,
-          accSetupDate: formatDate(data?.accSetupDate),
-        })
-      : mutate({ ...data, accSetupDate: formatDate(data?.accSetupDate) });
+    editItem?.id ? parentGlUpdatedData(data) : mutate(data);
   };
-
-  // useEffect(() => {
-  //   !editItem?.id &&
-  //     setValue(
-  //       'accSetupDate',
-  //       setupDate?.data?.lastOpenDate
-  //         ? new Date(setupDate?.data?.lastOpenDate)
-  //         : ''
-  //     )
-  // }, [setupDate?.data?.lastOpenDate])
 
   const getSelectedValueAutoCom = (obj) => {
     obj &&
       Object.entries(obj).map(([key, value]) => {
-        setValue(key, key === "accSetupDate" ? new Date(value) : value);
+        setValue(key, value);
       });
   };
 
@@ -161,6 +140,9 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
     isLoading: IsLoading,
     isError: IsError,
   } = useGET(API.FinancialDateTransection);
+
+  // form text
+  const { CLEAR, UPDATE, SUBMIT } = FORM_TEXTS;
 
   return (
     <div className="card-body">
@@ -222,31 +204,11 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                         ? {
                             asyncOptionsUrl:
                               API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                              `?glCode=`,
+                              `?isActive=true&glCode=`,
                             getSelectedValue: getSelectedValueParentGlName,
                             onKeyPress: allowOnlyIntegerNumber,
                           }
-                        : field?.name === "accSetupDate" && {
-                            minDate: transectiondate?.data?.backdateTransAllowed
-                              ? new Date()
-                              : transectiondate?.data?.activeYearFromDate
-                              ? new Date(
-                                  transectiondate?.data?.activeYearFromDate,
-                                )
-                              : null,
-                            maxDate: transectiondate?.data?.activeYearToDate
-                              ? new Date(
-                                  transectiondate?.data?.activeYearToDate,
-                                )
-                              : null,
-                            filterDate: (date) =>
-                              transectiondate?.data?.weekendTransAllowed
-                                ? isWeekend(
-                                    date,
-                                    transectiondate?.data?.weekends.split(","),
-                                  )
-                                : true,
-                          })}
+                        : null)}
                     />
                     {field?.name === "accParent" && (
                       <Button
@@ -270,7 +232,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <Button type="submit" variant="primary" className="mt-2">
-              {editItem?.id ? "Update" : "Submit"}
+              {editItem?.id ? UPDATE : SUBMIT}
             </Button>
             <button
               type="button"
@@ -279,11 +241,8 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
               onClick={() =>
                 reset({
                   accountNo: "",
-                  accLevel: 1,
+                  accLevel: "",
                   accName: "",
-                  accSetupDate: setupDate?.data?.lastOpenDate
-                    ? new Date(setupDate?.data?.lastOpenDate)
-                    : undefined,
                   accStatus: true,
                   accNo: "",
                   glType: "",
@@ -295,7 +254,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                 })
               }
             >
-              Clear
+              {CLEAR}
             </button>
           </div>
         </form>
@@ -350,7 +309,7 @@ const fields = [
     name: "cfsparentId",
     type: "dropdown",
     placeholder: "Enter GL type",
-    required: true,
+    required: false,
     asyncOptionsUrl: API.GetDropdownForCFSParentDetails,
     dataLabel: "name",
     dataValue: "id",
@@ -361,14 +320,6 @@ const fields = [
     type: "text",
     placeholder: "Enter GL name",
     required: true,
-  },
-  {
-    label: "Setup Date",
-    name: "accSetupDate",
-    type: "date",
-    placeholder: "Enter Setup Date",
-    required: true,
-    // disabled: true,
   },
   {
     label: "GL Type",

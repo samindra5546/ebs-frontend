@@ -12,6 +12,7 @@ import useGET from "../../../hooks/use-get.hook";
 import usePost from "../../../hooks/use-post.hook";
 import accountingAxiosInstance from "../../../utils/accountingAxiosInstance";
 import { allowOnlyNumber } from "../../../utils/commonFunc";
+import { FORM_TEXTS } from "../../../utils/formText";
 import formatDate from "../../../utils/formatDate";
 import toWords from "../../../utils/numberToWordsBD";
 import VoucherEnterSchema from "../../centralconfiguration/validation/VocherEnterSchema";
@@ -21,13 +22,13 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState("");
   const [tempId, setTempId] = useState();
-  const { data: transDate, isLoading: isLoadingTransDate } = useGET(
-    API.GetSetupDateOfParentGL,
-  );
   const {
     data: { data: tempDropOptions } = {},
     refetch: tempDropOptionsRefetch,
   } = useGET(API.DropDownListAccountingTemplate) ?? {};
+  const { data: transDate, isLoading: isLoadingTransDate } = useGET(
+    API.GetSetupDateOfParentGL,
+  );
 
   const {
     handleSubmit,
@@ -246,6 +247,63 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
       tempDropOptionsRefetch();
     } catch (error) {
       toast.error("Something went wrong! Try again.");
+    }
+  };
+
+  // form text
+  const { CLEAR, UPDATE, SUBMIT } = FORM_TEXTS;
+
+  // clear form state
+  const fnClear = () => {
+    if (editItem?.id) {
+      reset({
+        ...editItem,
+        transactionDetailsGlobals: editItem?.transactionDetailsGlobals?.map(
+          (item) => ({
+            ...item,
+            drAmount:
+              parseFloat(item?.drCrAmount) > 0
+                ? parseFloat(item?.drCrAmount)
+                : 0,
+            crAmount:
+              parseFloat(item?.drCrAmount) < 0
+                ? parseFloat(Math.abs(item?.drCrAmount))
+                : 0,
+          }),
+        ),
+      }),
+        _handleChangeTemplate();
+    } else {
+      reset({
+        transDate: transDate?.data?.lastOpenDate
+          ? new Date(transDate?.data?.lastOpenDate)
+          : "",
+        clearingDate: transDate?.data?.lastOpenDate
+          ? new Date(transDate?.data?.lastOpenDate)
+          : "",
+        accountNo: "",
+        accName: "",
+        transactionDetailsGlobals: [
+          {
+            serialNo: 1,
+            accountNo: "",
+            accName: "",
+            drAmount: "",
+            crAmount: "",
+            accountParticular: "",
+            chartofAccountId: 0,
+          },
+          {
+            serialNo: 2,
+            accountNo: "",
+            accName: "",
+            drAmount: "",
+            crAmount: "",
+            accountParticular: "",
+            chartofAccountId: 0,
+          },
+        ],
+      });
     }
   };
 
@@ -762,24 +820,23 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
               )}
             </fieldset>
           ))}
-
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <Button type="submit" variant="primary" className="mt-2">
-              {editItem?.id ? "Update" : "Submit"}
+              {editItem?.id ? UPDATE : SUBMIT}
             </Button>
             <button
               type="button"
-              disabled={editItem?.id}
               className="btn btn-danger mt-2"
-              onClick={() => reset({})}
+              onClick={fnClear}
             >
-              Reset
+              {CLEAR}
             </button>
           </div>
         </form>
         <SearchModal
           show={showModal}
           onClose={handleCloseModal}
+          criteria={"c"}
           size={"lg"}
           getItemFromParentGlTable={getItemFromParentGlTable}
         />

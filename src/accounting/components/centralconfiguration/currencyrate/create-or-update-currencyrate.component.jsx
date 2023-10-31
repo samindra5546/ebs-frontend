@@ -1,5 +1,4 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import moment from "moment/moment";
 import React, { useState } from "react";
 import "react-datepicker/dist/react-datepicker.css";
 import { useForm } from "react-hook-form";
@@ -8,9 +7,11 @@ import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toast
 import { API } from "../../../api/endpoints";
 import useGET from "../../../hooks/use-get.hook";
 import usePost from "../../../hooks/use-post.hook";
-import CurrencyRateValidationSchema from "../validation/currencyrate-validation-schema";
 import CurrencyList from "../../../utils/CurrencyList.json";
+import { CRUD_ACTION_TYPE } from "../../../utils/crudActionTypes";
+import { FORM_TEXTS } from "../../../utils/formText";
 import CommonInputFields from "../../common/CommonInputFields";
+import CurrencyRateValidationSchema from "../validation/currencyrate-validation-schema";
 
 export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
   const [currency, setCurrency] = useState("");
@@ -36,6 +37,8 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
       currencyInformationId: data?.data[0].id,
     },
   });
+
+  const { SUBMIT, UPDATE, CLEAR } = FORM_TEXTS;
 
   const getSelectedValue = (obj) => {
     console.log(obj);
@@ -168,16 +171,17 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
 
               <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
                 <button type="submit" className="btn btn-primary mt-2">
-                  {title === "Edit" ? "Update" : "Submit"}
+                  {title === CRUD_ACTION_TYPE.UPDATE ? UPDATE : SUBMIT}
                 </button>
                 <button
+                  type="button"
                   className="btn btn-danger mt-2"
                   onClick={() => {
                     reset();
                     // setStartDate(today)
                   }}
                 >
-                  Clear
+                  {CLEAR}
                 </button>
               </div>
             </div>

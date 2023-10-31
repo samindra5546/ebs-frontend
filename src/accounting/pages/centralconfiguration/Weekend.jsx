@@ -1,34 +1,35 @@
-import React, { Fragment, useState } from 'react'
-import 'react-datepicker/dist/react-datepicker.css'
+import React, { Fragment, useState } from "react";
+import "react-datepicker/dist/react-datepicker.css";
 
 // Inner Import
-import CommonTable from '../../components/common/CommonTable'
+import CommonTable from "../../components/common/CommonTable";
 
 // Icons Import
-import { MdDelete, MdModeEditOutline } from 'react-icons/md'
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle'
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations'
-import { API } from '../../api/endpoints'
-import { CreateorUpdateWeekend } from '../../components/centralconfiguration/weekend/create-or-update-weekend'
-import CommonCardHeader from '../../components/common/CommonCardHeader'
-import CommonFilterFields from '../../components/common/CommonFilterFields'
-import useDelete from '../../hooks/use-delete'
-import useExcelDownload from '../../hooks/use-download-excel'
-import useGET from '../../hooks/use-get.hook'
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance'
+import { MdDelete, MdModeEditOutline } from "react-icons/md";
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
+import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
+import { API } from "../../api/endpoints";
+import { CreateorUpdateWeekend } from "../../components/centralconfiguration/weekend/create-or-update-weekend";
+import CommonCardHeader from "../../components/common/CommonCardHeader";
+import CommonFilterFields from "../../components/common/CommonFilterFields";
+import useDelete from "../../hooks/use-delete";
+import useExcelDownload from "../../hooks/use-download-excel";
+import useGET from "../../hooks/use-get.hook";
+import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
+import { CRUD_ACTION_TYPE } from "../../utils/crudActionTypes";
 
-const dayList = ['Fri', 'Sat', 'Sun', 'Mon', 'Tus', 'Wed', 'Ths']
+const dayList = ["Fri", "Sat", "Sun", "Mon", "Tus", "Wed", "Ths"];
 
 const searchFields = [
   {
-    label: 'Fiscal Year Name',
-    name: 'Name',
-    type: 'dropdown',
+    label: "Fiscal Year Name",
+    name: "Name",
+    type: "dropdown",
     asyncOptionsUrl: API.fiscaldropdownyear,
-    dataLabel: 'name',
-    dataValue: 'name',
-    placeholder: 'Enter Financial Year Name',
+    dataLabel: "name",
+    dataValue: "name",
+    placeholder: "Enter Financial Year Name",
   },
   // {
   //   label: 'Selected Date',
@@ -36,43 +37,43 @@ const searchFields = [
   //   type: 'date',
   //   placeholder: 'Enter Selected Date',
   // },
-]
+];
 
 const Weekend = () => {
   // All Use State .......
 
-  const [searchlayout, setSearchLayout] = useState(false)
-  const [addbtn, setAddBtn] = useState(false)
-  const [searchValues, setSearchValues] = useState({})
-  const [page, setPage] = useState(1)
-  const [size, setSize] = useState(20)
+  const [searchlayout, setSearchLayout] = useState(false);
+  const [addbtn, setAddBtn] = useState(false);
+  const [searchValues, setSearchValues] = useState({});
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
 
   const handleAddBtn = () => {
-    setAddBtn(true)
-  }
+    setAddBtn(true);
+  };
   const handleCloseBtn = () => {
-    setAddBtn(false)
-    setTitle('')
-    setEdititem()
-  }
+    setAddBtn(false);
+    setTitle("");
+    setEdititem();
+  };
 
   // Get fetch dropdownyear
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.fiscaldropdownyear + "?isActive=true"
-  )
+    API.fiscaldropdownyear + "?isActive=true",
+  );
 
-  localStorage.setItem('bgcolor', 'red')
+  localStorage.setItem("bgcolor", "red");
 
-  const [edititem, setEdititem] = useState()
+  const [edititem, setEdititem] = useState();
   const fetchApiData = async (id) => {
-    const WeekendByIdEndpoint = `${API.getByIdeWeekend}/${id}`
+    const WeekendByIdEndpoint = `${API.getByIdeWeekend}/${id}`;
     try {
       const response = await accountingAxiosInstance.get(WeekendByIdEndpoint);
-      setEdititem(response?.data?.data)
+      setEdititem(response?.data?.data);
     } catch (error) {
-      throw new Error('Error fetching data from API')
+      throw new Error("Error fetching data from API");
     }
-  }
+  };
 
   // Get fetch all weekend
   const {
@@ -83,69 +84,69 @@ const Weekend = () => {
     refetch: Rfetech,
   } = useGET(
     API.getallWeekend + `PageNumber=${page}&PageSize=${size}`,
-    searchValues
-  )
+    searchValues,
+  );
   //heading
   const headings = [
-    { label: 'Fiscal Year', className: 'w-30 ', key: 'financialYearName' },
-    { label: ' Weekend Per Week', className: 'w-30', key: 'weekEndDay' },
-  ]
+    { label: "Fiscal Year", className: "w-30 ", key: "financialYearName" },
+    { label: " Weekend Per Week", className: "w-30", key: "weekEndDay" },
+  ];
   // All Functionality
   const handleCloseForm = () => {
-    setAddBtn(false)
-  }
+    setAddBtn(false);
+  };
 
-  const [title, setTitle] = useState()
+  const [title, setTitle] = useState();
   const handleEdit = (item) => {
-    setAddBtn(true)
-    fetchApiData(item?.financialYearId ? item?.financialYearId : item)
-    setTitle('Edit')
-  }
+    setAddBtn(true);
+    fetchApiData(item?.financialYearId ? item?.financialYearId : item);
+    setTitle(CRUD_ACTION_TYPE.UPDATE);
+  };
 
   const onSuccess = (message) => {
-    notifySuccess(message)
+    notifySuccess(message);
     // reset();
-    Rfetech()
+    Rfetech();
     // closebtn()
-  }
-  const { downloadExcel, isLoading: excelLoading } = useExcelDownload()
-  const WeekendExport = API.WeekendExport
+  };
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+  const WeekendExport = API.WeekendExport;
   const handleExport = () => {
-    const fileName = 'Weekend'
-    downloadExcel(WeekendExport, searchValues, fileName)
-  }
+    const fileName = "Weekend";
+    downloadExcel(WeekendExport, searchValues, fileName);
+  };
 
   //delete api call
-  const weekenddeleteapiEndpoint = API.getupDeleteWeekend
+  const weekenddeleteapiEndpoint = API.getupDeleteWeekend;
   const { mutate, isLoading: Loading } = useDelete(
     weekenddeleteapiEndpoint,
-    onSuccess
-  )
+    onSuccess,
+  );
   const handleDelete = (item) => {
-    let id = item?.financialYearId
+    let id = item?.financialYearId;
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          mutate(id)
+          mutate(id);
         }
-      })
+      });
     }
-  }
+  };
 
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
-      bgColor: 'btn-primary',
-      tooltip: 'Edit',
+      bgColor: "btn-primary",
+      tooltip: "Edit",
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
-      bgColor: 'btn-danger',
-      tooltip: 'Delete',
+      bgColor: "btn-danger",
+      tooltip: "Delete",
     },
-  ]
+  ];
   return (
     <Fragment>
       <PageTitle
@@ -208,6 +209,6 @@ const Weekend = () => {
       </div>
     </Fragment>
   );
-}
+};
 
-export default Weekend
+export default Weekend;

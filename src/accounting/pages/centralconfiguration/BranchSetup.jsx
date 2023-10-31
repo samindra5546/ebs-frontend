@@ -1,22 +1,25 @@
-import { yupResolver } from '@hookform/resolvers/yup'
-import { useMutation, useQuery } from '@tanstack/react-query'
-import React, { Fragment, useRef, useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { MdDelete, MdModeEditOutline } from 'react-icons/md'
-import { RiCheckboxCircleFill, RiCloseCircleFill } from "react-icons/ri"
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import React, { Fragment, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { MdDelete, MdModeEditOutline } from "react-icons/md";
+import { RiCheckboxCircleFill, RiCloseCircleFill } from "react-icons/ri";
 
-import * as yup from 'yup'
+import * as yup from "yup";
 
-
-import { toast } from 'react-toastify'
-import { notifyError, notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations'
-import { API } from '../../api/endpoints'
-import CommonTable from '../../components/common/CommonTable'
-import CommonTooltip from '../../components/common/CommonTooltip'
-import useDelete from '../../hooks/use-delete'
-import useGET from '../../hooks/use-get.hook'
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance'
+import { toast } from "react-toastify";
+import {
+  notifyError,
+  notifySuccess,
+} from "../../../flight/components/SharedLayouts/Toaster";
+import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
+import { API } from "../../api/endpoints";
+import CommonTable from "../../components/common/CommonTable";
+import CommonTooltip from "../../components/common/CommonTooltip";
+import useDelete from "../../hooks/use-delete";
+import useGET from "../../hooks/use-get.hook";
+import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
+import { FORM_TEXTS } from "../../utils/formText";
 
 const BranchSetup = () => {
   const [branchId, setBranchId] = useState("");
@@ -30,6 +33,8 @@ const BranchSetup = () => {
   const [allBranch, setAllBranch] = useState([]);
 
   const [currency, setCurrency] = useState("");
+
+  const { UPDATE, UPDATING, SAVE, SAVING, CLEAR } = FORM_TEXTS;
 
   const headings = [
     { label: "Branch Code", className: "w-25", key: "branchCode" },
@@ -90,6 +95,15 @@ const BranchSetup = () => {
           mutate(id);
         }
       });
+    }
+  };
+
+  const fnClear = () => {
+    if (branchId) {
+      setFormValues(singleBranch);
+    } else {
+      reset();
+      setValue("isActive", true);
     }
   };
 
@@ -746,7 +760,7 @@ const BranchSetup = () => {
                               className="btn btn-primary"
                               disabled={branchLoading}
                             >
-                              {branchLoading ? `Saving...` : "Save"}
+                              {branchLoading ? SAVING : SAVE}
                             </button>
                           ) : (
                             <button
@@ -754,10 +768,10 @@ const BranchSetup = () => {
                               className="btn btn-primary"
                               disabled={branchUpdateLoading}
                             >
-                              {branchUpdateLoading ? "Updating..." : "Update"}
+                              {branchUpdateLoading ? UPDATING : UPDATE}
                             </button>
                           )}
-                          {branchId && (
+                          {/* {branchId && (
                             <button
                               type="button"
                               onClick={() => {
@@ -765,18 +779,15 @@ const BranchSetup = () => {
                               }}
                               className="btn btn-info"
                             >
-                              Reset
+                              {CLEAR}
                             </button>
-                          )}
+                          )} */}
                           <button
                             type="button"
-                            onClick={() => {
-                              reset();
-                              setBranchId("");
-                            }}
+                            onClick={fnClear}
                             className="btn btn-danger"
                           >
-                            {branchId ? "Cancel" : "Reset"}
+                            {CLEAR}
                           </button>
                         </div>
                       </div>
@@ -837,4 +848,4 @@ const BranchSetup = () => {
   );
 };
 
-export default BranchSetup
+export default BranchSetup;

@@ -96,7 +96,7 @@ const CreateLedgerReport = ({ fields }) => {
                                     getSelectedValueParentGlName,
                                   asyncOptionsUrl:
                                     GLType === "p"
-                                      ? `${API.ChartOfParentAccountGetByGLCodeAndTypeId}?glCode=`
+                                      ? `${API.ChartOfParentAccountGetByGLCodeAndTypeId}?isActive=true&glCode=`
                                       : `${API.GlCode}?glCode=`,
                                 })}
                               />
@@ -162,7 +162,7 @@ const CreateLedgerReport = ({ fields }) => {
                   reset();
                 }}
               >
-                Reset
+                Clear
               </button>
             </div>
           </form>

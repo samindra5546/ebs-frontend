@@ -1,7 +1,7 @@
 // External Import
 import React from "react";
-import { BsChevronDown } from "react-icons/bs";
 import { useForm } from "react-hook-form";
+import { BsChevronDown } from "react-icons/bs";
 // import { yupResolver } from "@hookform/resolvers/yup";
 
 // Internal Import
@@ -12,6 +12,7 @@ import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toast
 import { API } from "../../../api/endpoints";
 import usePost from "../../../hooks/use-post.hook";
 import usePut from "../../../hooks/use-put.hook";
+import { CRUD_ACTION_TYPE } from "../../../utils/crudActionTypes";
 
 const schema = yup.object().shape({
   date: yup.number().required("Fiscal Year is required"),
@@ -32,6 +33,7 @@ export const CreateorUpdateWeekend = ({
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(schema),
@@ -60,6 +62,28 @@ export const CreateorUpdateWeekend = ({
     onSuccess,
   );
 
+  // reset data
+  const fnClear = () => {
+    if (title === CRUD_ACTION_TYPE.UPDATE) {
+      setValue(
+        "day",
+        edititem?.map((day) => day?.weekEndDay),
+      );
+      setValue("date", edititem[0]?.financialYearId);
+    } else {
+      reset();
+    }
+  };
+
+  // check updating financial year id
+  const fnIsEditing = () => {
+    if (title === CRUD_ACTION_TYPE.UPDATE) {
+      return true;
+    } else {
+      return false;
+    }
+  };
+
   const onSubmit = (data) => {
     const payload = data?.day?.map((item) => ({
       financialYearId: data?.date,
@@ -67,7 +91,7 @@ export const CreateorUpdateWeekend = ({
       branchCode: "",
     }));
 
-    if (title !== "Edit" || edititem.length < 1) {
+    if (title !== CRUD_ACTION_TYPE.UPDATE || edititem.length < 1) {
       mutate(payload);
     } else {
       wekkendUpdate(payload);
@@ -85,8 +109,8 @@ export const CreateorUpdateWeekend = ({
                   Fiscal Year
                   <span className="text-danger">&nbsp;*</span>
                 </label>
-                <div className="col-lg-8 row " style={{ display: "flex", }}>
-                  <div style={{ position: "relative", }}>
+                <div className="col-lg-8 row " style={{ display: "flex" }}>
+                  <div style={{ position: "relative" }}>
                     <BsChevronDown
                       style={{
                         position: "absolute",
@@ -98,11 +122,14 @@ export const CreateorUpdateWeekend = ({
                     <select
                       {...register("date")}
                       className="form-control pt-0"
-
                       name="date"
+                      style={{
+                        cursor: fnIsEditing() ? "not-allowed" : "default",
+                      }}
+                      disabled={fnIsEditing()}
                       onChange={(e) => {
                         const selectedName = e.target.value;
-                        if (title === "Edit") {
+                        if (title === CRUD_ACTION_TYPE.UPDATE) {
                           handleEdit(selectedName);
                         }
                       }}
@@ -159,12 +186,13 @@ export const CreateorUpdateWeekend = ({
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <button type="submit" className="btn btn-primary mt-2">
-              {title === "Edit" && edititem?.length > 0 ? "Update" : "Submit"}
+              {title === CRUD_ACTION_TYPE.UPDATE && edititem?.length > 0 ? "Update" : "Submit"}
             </button>
+
             <button
+              type="button"
               className="btn btn-danger mt-2"
-              onClick={() => reset()}
-              disabled={title === "Edit" ? true : false}
+              onClick={fnClear}
             >
               Clear
             </button>

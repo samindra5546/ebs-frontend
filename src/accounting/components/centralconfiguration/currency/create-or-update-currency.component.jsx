@@ -11,6 +11,8 @@ import { API } from "../../../api/endpoints";
 import usePost from "../../../hooks/use-post.hook";
 import usePut from "../../../hooks/use-put.hook";
 import accountingAxiosInstance from "../../../utils/accountingAxiosInstance";
+import { CRUD_ACTION_TYPE } from "../../../utils/crudActionTypes";
+import { FORM_TEXTS } from "../../../utils/formText";
 import CommonInputFields from "../../common/CommonInputFields";
 import CurrencyValidationSchema from "../validation/currency-validation-schema";
 import CurrencyList from "../../../utils/CurrencyList.json";
@@ -51,6 +53,7 @@ export const CreateorUpdateCurrency = ({
   });
 
   const [data, setData] = useState();
+
   const fetchApiData = async () => {
     const basecurrency = API.basecurrency;
     try {
@@ -58,6 +61,22 @@ export const CreateorUpdateCurrency = ({
       setData(response?.data);
     } catch (error) {
       throw new Error("Error fetching data from API");
+    }
+  };
+
+  // clear form data
+  const fnClear = () => {
+    if (title === CRUD_ACTION_TYPE.UPDATE) {
+      setValue("currencyCode", edititem?.currencyCode);
+      setValue("currencyName", edititem?.currencyName);
+      setValue("currencySymbol", edititem?.currencySymbol);
+      setValue("currencyUnitName", edititem?.currencyUnitName);
+      setValue("currencySubUnitName", edititem?.currencySubUnitName);
+      setValue("baseCurrYn", edititem?.baseCurrYn);
+      setValue("isActive", edititem?.isActive);
+    } else {
+      reset();
+      setValue("isActive", true);
     }
   };
 
@@ -83,7 +102,7 @@ export const CreateorUpdateCurrency = ({
   );
 
   const onSubmit = (data) => {
-    if (title !== "Edit") {
+    if (title !== CRUD_ACTION_TYPE.UPDATE) {
       mutate(data);
     } else {
       data.id = edititem?.id;
@@ -255,7 +274,7 @@ export const CreateorUpdateCurrency = ({
                 <label className="col-lg-4 col-form-label" htmlFor="val-status">
                   Status
                 </label>
-                <div className="col-lg-4 d-inline-flex gap-1">
+                <div className="col-lg-4 d-inline-flex align-items-center gap-1">
                   <input
                     type="checkbox"
                     id="val-isActive"
@@ -265,7 +284,7 @@ export const CreateorUpdateCurrency = ({
                     // checked
                   />
 
-                  <label className="mt-3" htmlFor="val-isActive">
+                  <label className="mt-2" htmlFor="val-isActive">
                     Active
                   </label>
                   {errors && (
@@ -314,14 +333,16 @@ export const CreateorUpdateCurrency = ({
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
               <button type="submit" className="btn btn-primary mt-2">
-                {title === "Edit" ? "Update" : "Submit"}
+                {title === CRUD_ACTION_TYPE.UPDATE
+                  ? FORM_TEXTS.UPDATE
+                  : FORM_TEXTS.SUBMIT}
               </button>
               <button
+                type="button"
                 className="btn btn-danger mt-2"
-                onClick={() => reset()}
-                disabled={title === "Edit" ? true : false}
+                onClick={fnClear}
               >
-                Clear
+                {FORM_TEXTS.CLEAR}
               </button>
             </div>
           </div>

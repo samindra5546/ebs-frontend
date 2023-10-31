@@ -26,15 +26,12 @@ import { format } from "date-fns";
 import { BiSearch } from "react-icons/bi";
 import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
 import { allowOnlyIntegerNumber } from "../../../utils/commonFunc";
-import formatDate from "../../../utils/formatDate";
+import { FORM_TEXTS } from "../../../utils/formText";
 import SearchModal from "../../common/SearchModal";
 
 const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
   const [showModal, setShowModal] = useState(false);
 
-  const { data: setupDate, isLoading: isLoadingSetupDate } = useGET(
-    API.GetSetupDateOfParentGL,
-  );
   // All Function
   const {
     handleSubmit,
@@ -51,10 +48,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
     defaultValues: {
       accStatus: true,
     },
-    values: {
-      ...editItem,
-      accSetupDate: editItem?.accSetupDate && new Date(editItem?.accSetupDate),
-    },
+    values: editItem ?? null,
   });
 
   const onSuccess = (message) => {
@@ -63,7 +57,6 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
       accountNo: "",
       accLevel: "",
       accName: "",
-      accSetupDate: undefined,
       accStatus: true,
       accParent: "",
       accParentId: "",
@@ -80,6 +73,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
   // update parent gl
   //update weekend
   const updateParentGlEndPoint = API.UpdateChartOfParentAccount;
+
   const { mutate: parentGlUpdatedData, isLoading: isloadingUpdate } = usePut(
     updateParentGlEndPoint,
     onSuccess,
@@ -87,14 +81,10 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
 
   const _handleSubmit = (data) => {
     editItem?.id
-      ? parentGlUpdatedData({
-          ...data,
-          accSetupDate: formatDate(data?.accSetupDate),
-        })
+      ? parentGlUpdatedData(data)
       : mutate({
           ...data,
           accountNo: data?.accParent?.split("")[0] + data?.accountNo,
-          accSetupDate: formatDate(data?.accSetupDate),
         });
   };
 
@@ -107,24 +97,10 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
     obj?.accountNo && setValue("accParent", obj?.accountNo);
   };
 
-  useEffect(() => {
-    editItem?.id && setError("accountNo", null);
-  }, [editItem?.id]);
-
-  // useEffect(() => {
-  //   !editItem?.id &&
-  //     setValue(
-  //       'accSetupDate',
-  //       setupDate?.data?.lastOpenDate
-  //         ? new Date(setupDate?.data?.lastOpenDate)
-  //         : ''
-  //     )
-  // }, [setupDate?.data?.lastOpenDate])
-
   const getSelectedValueAutoCom = (obj) => {
     obj &&
       Object.entries(obj).map(([key, value]) => {
-        setValue(key, key === "accSetupDate" ? new Date(value) : value);
+        setValue(key, value);
       });
   };
 
@@ -149,6 +125,39 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
     const abbreviatedDayName = format(date, "EEE");
     return !weekend.includes(abbreviatedDayName);
   };
+
+  // form clear action
+  const fnClear = () => {
+    if (editItem?.id) {
+      setValue("accountNo", editItem?.accountNo);
+      setValue("accLevel", editItem?.accLevel);
+      setValue("accName", editItem?.accName);
+      setValue("accParent", editItem?.accParent);
+      setValue("accParentId", editItem?.accParentId);
+      setValue("accTypeId", editItem?.accTypeId);
+      setValue("currencyCode", editItem?.currencyCode);
+      setValue("accStatus", editItem?.accStatus);
+    } else {
+      reset({
+        accountNo: "",
+        accLevel: "",
+        accName: "",
+        accStatus: true,
+        accParent: "",
+        accParentId: "",
+        accTypeId: "",
+        currencyCode: "",
+      });
+    }
+  };
+
+  // form-text
+  const { CLEAR, UPDATE, SUBMIT } = FORM_TEXTS;
+
+  // side-effects
+  useEffect(() => {
+    editItem?.id && setError("accountNo", null);
+  }, [editItem?.id]);
 
   return (
     <div className="card-body">
@@ -210,38 +219,18 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
                         ? {
                             asyncOptionsUrl:
                               API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                              `?typeId=${editItem?.accTypeId}&currencyInformationId=${editItem?.currencyInformationId}&glCode=`,
+                              `?isActive=true&typeId=${editItem?.accTypeId}&currencyInformationId=${editItem?.currencyInformationId}&glCode=`,
                             getSelectedValue: getSelectedValueParentGlName,
                           }
                         : field?.name === "accParent"
                         ? {
                             asyncOptionsUrl:
                               API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                              `?glCode=`,
+                              `?isActive=true&glCode=`,
                             getSelectedValue: getSelectedValueParentGlName,
                             onKeyPress: allowOnlyIntegerNumber,
                           }
-                        : field?.name === "accSetupDate" && {
-                            minDate: transectiondate?.data?.backdateTransAllowed
-                              ? new Date()
-                              : transectiondate?.data?.activeYearFromDate
-                              ? new Date(
-                                  transectiondate?.data?.activeYearFromDate,
-                                )
-                              : null,
-                            maxDate: transectiondate?.data?.activeYearToDate
-                              ? new Date(
-                                  transectiondate?.data?.activeYearToDate,
-                                )
-                              : null,
-                            filterDate: (date) =>
-                              transectiondate?.data?.weekendTransAllowed
-                                ? isWeekend(
-                                    date,
-                                    transectiondate?.data?.weekends.split(","),
-                                  )
-                                : true,
-                          })}
+                        : null)}
                     />
                     {field?.name === "accParent" && (
                       <Button
@@ -265,29 +254,14 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <Button type="submit" variant="primary" className="mt-2">
-              {editItem?.id ? "Update" : "Submit"}
+              {editItem?.id ? UPDATE : SUBMIT}
             </Button>
             <button
               type="button"
-              disabled={editItem?.id}
               className="btn btn-danger mt-2"
-              onClick={() =>
-                reset({
-                  accountNo: "",
-                  accLevel: 1,
-                  accName: "",
-                  accSetupDate: setupDate?.data?.lastOpenDate
-                    ? new Date(setupDate?.data?.lastOpenDate)
-                    : undefined,
-                  accStatus: true,
-                  accParent: "",
-                  accParentId: "",
-                  accTypeId: "",
-                  currencyCode: "",
-                })
-              }
+              onClick={fnClear}
             >
-              Clear
+              {CLEAR}
             </button>
           </div>
         </form>
@@ -320,7 +294,8 @@ const fields = [
     name: "accountNo",
     type: "autocomplete",
     placeholder: "Enter GL code",
-    asyncOptionsUrl: API.ChartOfParentAccountGetByGLCodeAndTypeId + "?glCode=",
+    asyncOptionsUrl:
+      API.ChartOfParentAccountGetByGLCodeAndTypeId + "?isActive=true&glCode=",
     dataLabel: "accountNo",
     dataValue: "accountNo",
     required: true,
@@ -352,13 +327,6 @@ const fields = [
     dataLabel: "name",
     dataValue: "id",
     disabled: true,
-  },
-  {
-    label: "Setup Date",
-    name: "accSetupDate",
-    type: "date",
-    placeholder: "Enter Setup Date",
-    required: true,
   },
   {
     label: "GL Level",

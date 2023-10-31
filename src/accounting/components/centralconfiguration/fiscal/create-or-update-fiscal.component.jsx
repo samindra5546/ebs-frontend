@@ -27,9 +27,6 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
 
   const [isEffective, setIsEffective] = useState(false);
   const [chartofid, setChartOfId] = useState(data?.chartofAccountId);
-  console.log("Data ====> ", data); 
-  console.log("ChartOf Id", chartofid);
- 
 
   useEffect(() => {
     setIsEffective(false);
@@ -112,7 +109,6 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     refetch: GetLastYearRefetch,
   } = useGET(API.GetLastYear);
 
-
   const handleEndDateChange = useCallback((date) => {
     const endDate = new Date(date);
     const formattedEndDate = formatDatewithMonth(endDate);
@@ -133,7 +129,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     }
   }, []);
 
-  useEffect(() => {
+  // set default value for input items
+  const fnSetDefaultValues = (data, lastYearData) => {
     if (!data && lastYearData) {
       const lastYearToDate = new Date(lastYearData?.data?.toDate);
       lastYearToDate.setDate(lastYearToDate.getDate() + 1);
@@ -157,12 +154,33 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
         "retainedEarningGlcodeName",
         lastYearData?.data?.retainedEarningGlcodeName,
       );
-      if (!data) {
-        setIsEffective(lastYearData?.data?.isEffective);
-      }
+      setIsEffective(lastYearData?.data?.isEffective);
       setChartOfId(lastYearData?.data?.chartofAccountId);
+    } else {
+      const lastYearToDate = new Date(data?.toDate);
+      lastYearToDate.setDate(lastYearToDate.getDate() + 1);
+
+      // Calculate the new toDate based on lastYearToDate + 1 year
+      const newToDate = new Date(lastYearToDate);
+      newToDate.setFullYear(newToDate.getFullYear() + 1);
+      newToDate.setDate(newToDate.getDate());
+      newToDate.setDate(newToDate.getDate() - 1);
+
+      setValue("fromDate", lastYearToDate);
+      setValue("toDate", newToDate);
+      const formattedFromDate = formatDatewithMonth(lastYearToDate);
+      const formattedToDate = formatDatewithMonth(newToDate);
+      setValue("name", `${formattedFromDate} to ${formattedToDate}`);
+      setValue("retainedEarningGlcode", data?.retainedEarningGlcode);
+      setValue("retainedEarningGlcodeName", data?.retainedEarningGlcodeName);
+      setIsEffective(data?.isEffective);
+      setChartOfId(data?.chartofAccountId);
     }
-  }, [lastYearData, setValue, handleFromDateChange,data]);
+  };
+
+  useEffect(() => {
+    fnSetDefaultValues(data, lastYearData);
+  }, [lastYearData, setValue, handleFromDateChange, data]);
 
   const handleAutoCompleteChange = (selectedOption, selectedValue) => {
     const selectedGLName = selectedOption ? selectedOption["accName"] : "";
@@ -190,13 +208,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   };
 
   const handleClear = () => {
-    setValue("name", "");
-    setIsEffective(false);
-    setValue("retainedEarningGlcodeName", "");
-    setValue("retainedEarningGlcode", "");
-    setFocus("name");
-    setValue("fromDate", "");
-    setValue("toDate", "");
+    fnSetDefaultValues(data, lastYearData);
   };
 
   // financial create and update mutation ***************
@@ -223,7 +235,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     );
   // Handle Form Submit
   const _handleSubmit = (formData) => {
-    console.log("FormData",formData); 
+    console.log("FormData", formData);
     const payload = {
       fromDate: formatDate(formData.fromDate),
       toDate: formatDate(formData.toDate),
@@ -399,7 +411,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                         placeholder="Enter GL Code"
                         control={control}
                         asyncOptionsUrl={
-                          API.GetByGLCodeForGLMapping + "?glCode="
+                          API.GetByGLCodeForGLMapping + "?isActive=true&glCode="
                         }
                         dataLabel="accountNo"
                         dataValue="accountNo"
