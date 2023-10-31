@@ -341,7 +341,6 @@ export const LocationSetup = () => {
 	// }
 
 	const updateHandler = async (data) => {
-		console.log(data)
 		setAddPoi(true)
 		setInitialFormData(data)
 		setLocationSetupId(data?.id)
