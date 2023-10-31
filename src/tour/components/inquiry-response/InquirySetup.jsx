@@ -18,7 +18,7 @@ const InquirySetup = () => {
 
 	const [selectedInquiryId, setSelectedInquiryId] = useState(null)
 	const [selectedInquiryNumber, setSelectedInquiryNumber] = useState(null)
-	const [responseStatusbyId, setResponseStatusbyId] = useState(true)
+	const [responseStatusbyId, setResponseStatusbyId] = useState(false)
 	const [inquiryNumber, setInquiryNumber] = useState('')
 	const inputFormRef = useRef(null)
 
@@ -110,12 +110,13 @@ const InquirySetup = () => {
 		{
 			enabled: !!selectedInquiryId,
 			onSuccess: (data) => {
+				console.log({data})
 				setValue('responseDate', data?.responseDate)
 				data?.inquiryStatus != 5
 					? setValue('inquiryStatus', 2)
 					: setValue('inquiryStatus', 5)
 
-				setResponseStatusbyId(data?.inquiryStatus == 5)
+				setResponseStatusbyId(data?.inquiryStatus == "5")
 			}
 		}
 	)
@@ -142,6 +143,7 @@ const InquirySetup = () => {
 			onSuccess: () => {
 				responseHistoryRefetch()
 				setValue('responseText', '')
+				setInquiryNumber(" ")
 				// reset()
 			}
 		})
@@ -214,6 +216,7 @@ const InquirySetup = () => {
 															onChange={(e) => {
 																setSelectedInquiryId(e.value)
 																setValue('tourInquiryId', e.value)
+																setValue('responseText', "")
 															}}
 															onInputChange={handleInputChange}
 															styles={customReactSelectStyles}
@@ -393,7 +396,7 @@ const InquirySetup = () => {
 																			<Controller
 																				control={control}
 																				name="nextReminderDate"
-																				// defaultValue={getCurrentDateTime}
+																				defaultValue={getCurrentDateTime}
 																				render={({
 																					field,
 																					fieldState: { error }
