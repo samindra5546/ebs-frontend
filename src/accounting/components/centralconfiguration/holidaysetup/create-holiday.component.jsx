@@ -480,7 +480,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                                   differenceInDays(
                                                     endDate,
                                                     startDate,
-                                                  ) + 1,
+                                                  ) +2,
                                                 );
                                             }
                                           }
