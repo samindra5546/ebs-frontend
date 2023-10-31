@@ -893,22 +893,28 @@ const PackageBooking = () => {
                 <div className="form-validation">
                   <div className="row">
                     <div className="col-xl-6">
-                      <AppInput
-                        name={`adultInformation.${index}.name`}
+                      <AppArrayInput
+                        fieldName="adultInformation"
+                        indexNumber={index}
+                        propertyName="name"
                         label="Name"
                         placeholder="Traveler name here"
                         register={register}
                         errors={errors}
                       />
-                      <AppInput
-                        name={`adultInformation.${index}.mobileNumber`}
+                      <AppArrayInput
+                        fieldName="adultInformation"
+                        indexNumber={index}
+                        propertyName="mobileNumber"
                         label="Mobile Number"
                         placeholder="Traveler mobile number here"
                         register={register}
                         errors={errors}
                       />
-                      <AppInput
-                        name={`adultInformation.${index}.emailAddress`}
+                      <AppArrayInput
+                        fieldName="adultInformation"
+                        indexNumber={index}
+                        propertyName="emailAddress"
                         label="Email Address"
                         placeholder="Traveler email address here"
                         register={register}
@@ -916,15 +922,19 @@ const PackageBooking = () => {
                       />
                     </div>
                     <div className="col-xl-6">
-                      <AppInput
-                        name={`adultInformation.${index}.age`}
+                      <AppArrayInput
+                        fieldName="adultInformation"
+                        indexNumber={index}
+                        propertyName="age"
                         label="Age"
                         placeholder="Traveler age here"
                         register={register}
                         errors={errors}
                       />
-                      <AppInput
-                        name={`adultInformation.${index}.nidCardNumber`}
+                      <AppArrayInput
+                        fieldName="adultInformation"
+                        indexNumber={index}
+                        propertyName="nidCardNumber"
                         label="NID Card Number"
                         placeholder="Traveler NID card number here"
                         register={register}
@@ -957,22 +967,28 @@ const PackageBooking = () => {
                 <div className="form-validation">
                   <div className="row">
                     <div className="col-xl-6">
-                      <AppInput
-                        name={`childInformation.${index}.name`}
+                      <AppArrayInput
+                        fieldName="childInformation"
+                        indexNumber={index}
+                        propertyName="name"
                         label="Name"
                         placeholder="Traveler name here"
                         register={register}
                         errors={errors}
                       />
-                      <AppInput
-                        name={`childInformation.${index}.mobileNumber`}
+                      <AppArrayInput
+                        fieldName="childInformation"
+                        indexNumber={index}
+                        propertyName="mobileNumber"
                         label="Mobile Number"
                         placeholder="Traveler mobile number here"
                         register={register}
                         errors={errors}
                       />
-                      <AppInput
-                        name={`childInformation.${index}.emailAddress`}
+                      <AppArrayInput
+                        fieldName="childInformation"
+                        indexNumber={index}
+                        propertyName="emailAddress"
                         label="Email Address"
                         placeholder="Traveler email address here"
                         register={register}
@@ -980,15 +996,19 @@ const PackageBooking = () => {
                       />
                     </div>
                     <div className="col-xl-6">
-                      <AppInput
-                        name={`childInformation.${index}.age`}
+                      <AppArrayInput
+                        fieldName="childInformation"
+                        indexNumber={index}
+                        propertyName="age"
                         label="Age"
                         placeholder="Traveler age here"
                         register={register}
                         errors={errors}
                       />
-                      <AppInput
-                        name={`childInformation.${index}.nidCardNumber`}
+                      <AppArrayInput
+                        fieldName="childInformation"
+                        indexNumber={index}
+                        propertyName="nidCardNumber"
                         label="NID Card Number"
                         placeholder="Traveler NID card number here"
                         register={register}

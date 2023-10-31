@@ -5,32 +5,33 @@ import * as yup from 'yup'
 function getPackageBookingFormSchema() {
   const adultSchema = yup.array().of(
     yup.object().shape({
-      name: yup.string().required(),
-      mobileNumber: yup.string().required(),
-      emailAddress: yup.string().email().required(),
-      nidCardNumber: yup.string().required(),
-      age: yup.number().min(1, 'Minimum age is 1').required('Age is required'),
+      name: yup.string().notRequired(),
+      mobileNumber: yup.string().notRequired(),
+      emailAddress: yup.string().email().notRequired(),
+      nidCardNumber: yup.string().notRequired(),
+      age: yup.number().min(1, 'Minimum age is 1').typeError('').notRequired(),
       gender: yup.object().shape({
-        name: yup.string().required(),
-        value: yup.number().required()
+        name: yup.string().notRequired(),
+        value: yup.number().typeError('').notRequired()
       })
     })
   )
 
   const childSchema = yup.array().of(
     yup.object().shape({
-      name: yup.string().required(),
-      mobileNumber: yup.string().required(),
-      emailAddress: yup.string().email().required(),
-      nidCardNumber: yup.string().required(),
+      name: yup.string().notRequired(),
+      mobileNumber: yup.string().notRequired(),
+      emailAddress: yup.string().email().notRequired(),
+      nidCardNumber: yup.string().notRequired(),
       age: yup
         .number()
         .min(1, 'Minimum age is 1')
         .max(12, 'Maximum age is 12')
-        .required('Age is required'),
+        .typeError('')
+        .notRequired(),
       gender: yup.object().shape({
-        name: yup.string().required(),
-        value: yup.number().required()
+        name: yup.string().notRequired(),
+        value: yup.number().typeError('').notRequired()
       })
     })
   )
