@@ -5,7 +5,8 @@ export const AppDateInput = ({
   name,
   register,
   errors,
-  min = null,
+  min = null
+  // Example: min="2000-01-02" (Year-Month-Day)
 }) => {
   return (
     <div className="form-group mb-3 row">
@@ -14,16 +15,9 @@ export const AppDateInput = ({
         {isRequired && <span className="text-danger">&nbsp;*</span>}
       </label>
       <div className="col-lg-6">
-        <input
-          type="date"
-          className="form-control"
-          id={name}
-          placeholder={placeholder}
-          min={min}
-          {...(register && name && register(name))}
-        />
+        <input type="date" className="form-control" id={name} placeholder={placeholder} min={min} {...(register && name && register(name))} />
         {errors && <p className="text-danger m-0">{errors?.[name]?.message}</p>}
       </div>
     </div>
-  );
-};
+  )
+}
