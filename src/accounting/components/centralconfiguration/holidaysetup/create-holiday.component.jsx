@@ -476,7 +476,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                             ) {
                                               newFormData[index].noOfDays =
                                                 Math.max(
-                                                  1,
+                                                  2,
                                                   differenceInDays(
                                                     endDate,
                                                     startDate,
@@ -556,7 +556,6 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                         });
                                       }}
                                       styles={{
-                                     
                                         menuPortal: (provided) => ({
                                           ...provided,
                                           zIndex: 9999, // Set a higher zIndex value if needed
