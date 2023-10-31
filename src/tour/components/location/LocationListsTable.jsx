@@ -82,7 +82,7 @@ const LocationListsTable = ({
 								Status
 							</th>
 							<th scope="col" className="text-center" style={{ width: '5%' }}>
-								Action
+								Actions
 							</th>
 						</tr>
 					</thead>

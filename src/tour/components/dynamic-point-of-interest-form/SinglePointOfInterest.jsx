@@ -6,11 +6,12 @@ import { FaTrashAlt } from 'react-icons/fa'
 import { useState } from 'react'
 
 function SinglePointOfInterest({
+	setAddPoi,
 	addPoi,
 	register,
 	errors,
 	index,
-	disableDelete = true,
+	disableDelete,
 	control,
 	remove,
 	watch,
@@ -27,8 +28,13 @@ function SinglePointOfInterest({
 			<div style={{ position: 'absolute', zIndex: 1, right: 30, top: -10 }}>
 				<div>
 					<button
+
 						className="btn btn-danger-rounded shadow"
-						onClick={() => remove(index)}>
+						onClick={() =>{ remove(index) 
+
+							disableDelete && setAddPoi(false)
+
+						} }>
 						<FaTrashAlt />
 					</button>
 				</div>
@@ -106,7 +112,8 @@ function SinglePointOfInterest({
 												{...register(`pointsOfInterests.${index}.isActive`)}
 											/>
 											<label htmlFor="isActive" className="form-check-label">
-												{getValues(`pointsOfInterests.${index}.isActive`) == true
+												{getValues(`pointsOfInterests.${index}.isActive`) ==
+												true
 													? 'Active'
 													: 'Inactive'}
 											</label>

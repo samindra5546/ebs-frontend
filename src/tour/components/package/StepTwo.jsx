@@ -24,7 +24,8 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData, changeMode }) => {
 			adultMax: yup
 				.number()
 				.typeError('must be number field!')
-				.required('Adult maximum age required'),
+				.required('Adult maximum age required')
+				.min(yup.ref('adultMin'), 'Max value getter then min value'),
 			childMin: yup
 				.number()
 				.typeError('must be number field!')
@@ -32,7 +33,8 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData, changeMode }) => {
 			childMax: yup
 				.number()
 				.typeError('must be number field!')
-				.required('Child maximum age required'),
+				.required('Child maximum age required')
+				.min(yup.ref('childMin'), 'Max value getter then min value'),
 			infantMin: yup
 				.number()
 				.typeError('must be number field!')
@@ -40,7 +42,8 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData, changeMode }) => {
 			infantMax: yup
 				.number()
 				.typeError('must be number field!')
-				.required('Infant maximum age required'),
+				.required('Infant maximum age required')
+				.min(yup.ref('infantMax'), 'Max value getter then min value'),
 			suitableCustomerNumber: yup
 				.string()
 				.optional()
@@ -75,7 +78,6 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData, changeMode }) => {
 		resolver: yupResolver(packageStepTwoSchema),
 		defaultValues: formData
 	})
-	console.log('🚀 ~ file: StepTwo.jsx:68 ~ StepTwo ~ getValues:', getValues())
 
 	const [packageOverviewEditorData, setPackageOverviewEditorData] = useState('')
 	const handleEditorPackageOverview = (data) => {
@@ -394,7 +396,10 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData, changeMode }) => {
 				</div>
 
 				<div className="d-flex gap-3 float-end">
-					<Button variant="primary" onClick={prevStep} className="px-5">
+					<Button
+						variant="outline-secondary"
+						onClick={prevStep}
+						className="px-5">
 						Previous
 					</Button>
 

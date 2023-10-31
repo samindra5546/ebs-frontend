@@ -1,20 +1,24 @@
 import React, { Fragment, useEffect, useRef, useState } from 'react'
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import StepTwo from '../../components/package/StepTwo'
 import Final from '../../components/package/Final'
 import StepOne from '../../components/package/StepOne'
 import StepThree from '../../components/package/StepThree'
 import StepFour from '../../components/package/StepFour'
 import { OverlayTrigger, Tooltip } from 'react-bootstrap'
-import { useNavigate } from 'react-router-dom'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 
 const COLOR_CODE = '#362465'
 const DEFAULT_FORM_DATA = {
 	stepOne: {
 		status: true,
+		isHajjUmrahPackage: false,
 		packageBookingMethod: 1,
-		image: [{}]
+		activityDuration: 0,
+		image: [
+			{
+				isActive: true
+			}
+		]
 	},
 	stepTwo: {},
 	stepThree: {
@@ -25,47 +29,51 @@ const DEFAULT_FORM_DATA = {
 			}
 		]
 	},
-	stepFour: {}
+	stepFour: {
+		currentMarkUp: 0,
+		discount: 0
+	}
 }
+const stepData = [
+	{ id: 1, name: 'Step One', Description: 'Basic Info' },
+	{ id: 2, name: 'Step Two', Description: 'Additional Info' },
+	{ id: 3, name: 'Step Three', Description: 'Itinerary' },
+	{ id: 4, name: 'Step Four', Description: 'Payment & Travelers Info' }
+]
 
 const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
-	const navigate = useNavigate()
 	const inputFormRef = useRef(null)
 	const [step, setStep] = useState(1)
-	const [stepData, setStepdata] = useState([
-		{ id: 1, name: 'Step One', Description: 'Basic Info' },
-		{ id: 2, name: 'Step Two', Description: 'Additional Info' },
-		{ id: 3, name: 'Step Three', Description: 'Itinerary' },
-		{ id: 4, name: 'Step Four', Description: 'Payment & Travelers Info' }
-	])
 	const [formData, setFormData] = useState(DEFAULT_FORM_DATA)
-	console.log(
-		'🚀 ~ file: CreateOrEditPackage.jsx:42 ~ CreateOrEditPackage ~ formData:',
-		formData
-	)
+	const [loadingContent, setLoadingContent] = useState({
+		stepOne: {
+			brochure: false,
+			images: false
+		},
+		stepThree: false
+	})
 
-	const { data: dataPackageCategoryList } = useTourQuery(
-		['package_category_list'],
-		`/packageCategories`,
+	const { data: dataPackageCategoryList, refetch: refetchCategory } =
+		useTourQuery(['package_category_list'], `/tourPackages/categoryDropdown`, {
+			select: (res) =>
+				res?.map((entry) => ({
+					id: entry?.id,
+					value: entry?.id,
+					label: entry?.displayName,
+					hajjUmrah: entry?.hajjUmrah
+				}))
+		})
+
+	const { data: dataPackageTagList, refetch: refetchTag } = useTourQuery(
+		['package_tag_list'],
+		`/tourPackages/tag`,
 		{
 			select: (res) =>
 				res?.map((entry) => ({
 					id: entry?.id,
 					value: entry?.id,
-					label: entry?.categoryName
-				}))
-		}
-	)
-
-	const { data: dataPackageTagList } = useTourQuery(
-		['package_tag_list'],
-		`/packageTags?PageNumber=1&PageSize=500`,
-		{
-			select: (res) =>
-				res?.content?.map((entry) => ({
-					id: entry?.id,
-					value: entry?.id,
-					label: entry?.tagName
+					label: entry?.displayName,
+					hajjUmrah: entry?.hajjUmrah
 				}))
 		}
 	)
@@ -149,8 +157,8 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 				otherPolicy: _data?.otherPolicy,
 				cancellationText: _data?.cancellationText,
 				netPrice: _data?.netPrice,
-				currentMarkUp: _data?.currentMarkUp,
-				discount: _data?.generalDiscountPercentage
+				currentMarkUp: _data?.currentMarkUp ?? 0,
+				discount: _data?.generalDiscountPercentage ?? 0
 			}
 		}))
 	}
@@ -189,6 +197,10 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 		}))
 	}
 	const updatePackageContents = async (contents = []) => {
+		setLoadingContent((prevState) => ({
+			...prevState,
+			stepOne: { ...prevState.stepOne, images: true }
+		}))
 		let images = []
 		for (let i = 0; i < contents?.length; i++) {
 			try {
@@ -206,6 +218,9 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 				console.error('content update error: ', error)
 			}
 		}
+		if (!images.length) {
+			images.push({ isActive: true })
+		}
 		setFormData((prevState) => ({
 			...prevState,
 			stepOne: {
@@ -213,9 +228,17 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 				image: images
 			}
 		}))
+		setLoadingContent((prevState) => ({
+			...prevState,
+			stepOne: { ...prevState.stepOne, images: false }
+		}))
 	}
 
 	const updateBrochure = async (brochurePath) => {
+		setLoadingContent((prevState) => ({
+			...prevState,
+			stepOne: { ...prevState.stepOne, brochure: true }
+		}))
 		const file = await createFile({
 			path: brochurePath,
 			type: 'application/pdf'
@@ -227,34 +250,17 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 				brochurePath: file
 			}
 		}))
+		setLoadingContent((prevState) => ({
+			...prevState,
+			stepOne: { ...prevState.stepOne, brochure: false }
+		}))
 	}
-
-	/**
-	 * 
-	 * stepThree: {
-		isItineraryShown: false,
-		itineraries: [
-			{
-				itineraryContents: [{}]
-			}
-		]
-	}
-
-	 */
 
 	const updateItineraryContent = async (data) => {
 		const isItineraryShown = Boolean(data?.length)
 		if (!isItineraryShown) return
-		// const itineraries = data?.map(async (item) => ({
-		// 	...item,
-		// 	itineraryElementId: item?.itineraryElement?.id,
-		// 	itineraryContents: item?.itineraryContents?.map(async (img) => ({
-		// 		file: await createFile({ path: img?.path, type: img?.mimeType }),
-		// 		position: img?.position,
-		// 		isActive: img?.isActive
-		// 	}))
-		// }))
-		// await Promise.all(itineraries)
+
+		setLoadingContent((prevState) => ({ ...prevState, stepThree: true }))
 
 		let itineraryItems = []
 
@@ -302,10 +308,12 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 			itineraryItems.push(singleItem)
 		}
 
-		console.log(
-			'🚀 ~ file: CreateOrEditPackage.jsx:257 ~ itineraries ~ itineraries:',
-			itineraryItems
-		)
+		if (!itineraryItems.length) {
+			itineraryItems.push({
+				itineraryContents: [{}]
+			})
+		}
+
 		setFormData((prevState) => ({
 			...prevState,
 			stepThree: {
@@ -313,6 +321,7 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 				itineraries: itineraryItems
 			}
 		}))
+		setLoadingContent((prevState) => ({ ...prevState, stepThree: false }))
 	}
 
 	const createFile = async ({ path, type }) => {
@@ -326,7 +335,8 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 		return existingFile
 	}
 
-	const handleFormSubmission = () => {
+	const handleFormSubmission = (data) => {
+		// TODO: redirect user to update package
 		setFormData(DEFAULT_FORM_DATA)
 		setStep(1)
 		handleMode('update')
@@ -359,6 +369,7 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 			tags={dataPackageTagList}
 			days={dataTourDayList}
 			changeMode={pointToList}
+			loadingContent={loadingContent}
 		/>,
 		<StepTwo
 			key={1}
@@ -377,6 +388,7 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 			setFormData={setFormData}
 			getFormStateValue={getFormStateValue}
 			changeMode={pointToList}
+			loadingContent={loadingContent}
 		/>,
 		<StepFour
 			key={3}
@@ -423,18 +435,14 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
 		dataTourDayList
 	])
 
+	useEffect(() => {
+		refetchTag()
+		refetchCategory()
+	}, [])
+
 	return (
 		<Fragment>
 			<div ref={inputFormRef} />
-			<PageTitle activeMenu="Package" motherMenu="Tour" pageContent="Package" />
-
-			<div className="d-flex justify-content-end mb-4">
-				<button
-					className="btn btn-secondary"
-					onClick={() => handleMode('list')}>
-					Back to List
-				</button>
-			</div>
 
 			<div className="d-flex justify-content-between mb-3 gap-3">
 				<div>
@@ -460,64 +468,46 @@ const StepCountComponent = ({ stepData, step, setStep, COLOR_CODE }) => {
 	return (
 		<div className="d-flex mt-2 gap-3">
 			{' '}
-			{stepData.map((item, index) =>
-				item.id === step ? (
-					<div key={index}>
+			{stepData.map((item, index) => (
+				<div
+					key={index}
+					style={{ cursor: item.id <= step ? 'pointer' : '' }}
+					onClick={() => item.id <= step && setStep(item?.id)}>
+					<span
+						key={index}
+						style={{
+							width: '20px',
+							aspectRatio: 1,
+							backgroundColor: item.id <= step ? COLOR_CODE : 'white',
+							color: item.id <= step ? 'white' : 'gray',
+							borderRadius: '50%',
+							padding: '8px 14px',
+							fontWeight: 'bold'
+						}}>
+						{item.id}
+					</span>
+
+					<OverlayTrigger
+						placement="top"
+						overlay={
+							<Tooltip placement="top" className="in" id="tooltip-top">
+								{' '}
+								{item.Description}
+							</Tooltip>
+						}>
 						<span
-							key={index}
 							style={{
-								width: '20px',
-								aspectRatio: 1,
-								backgroundColor: COLOR_CODE,
-								color: 'white',
-								borderRadius: '50%',
-								padding: '8px 14px'
+								marginLeft: '10px',
+								fontWeight: item.id <= step ? 'bold' : 'normal'
 							}}>
-							{item.id}
-						</span>
-
-						<OverlayTrigger
-							placement="top"
-							overlay={
-								<Tooltip placement="top" className="in" id="tooltip-top">
-									{' '}
-									{item.Description}
-								</Tooltip>
-							}>
-							<span style={{ marginLeft: '10px', fontWeight: 'bold' }}>
-								{item.name} &gt;
+							{item.name}
+							<span className={`${step - 1 < index + 1 && 'd-none'} ms-1`}>
+								&gt;
 							</span>
-						</OverlayTrigger>
-					</div>
-				) : (
-					<div key={index}>
-						<span
-							style={{
-								width: '20px',
-								aspectRatio: 1,
-								backgroundColor: 'gray',
-								color: 'white',
-								borderRadius: '50%',
-								padding: '8px 14px',
-								cursor: 'pointer'
-							}}
-							onClick={(e) => setStep(item.id)}>
-							{item.id}
 						</span>
-
-						<OverlayTrigger
-							placement="top"
-							overlay={
-								<Tooltip placement="top" className="in" id="tooltip-top">
-									{' '}
-									{item.Description}
-								</Tooltip>
-							}>
-							<span style={{ marginLeft: '10px' }}>{item.name}</span>
-						</OverlayTrigger>
-					</div>
-				)
-			)}
+					</OverlayTrigger>
+				</div>
+			))}
 		</div>
 	)
 }

@@ -33,7 +33,6 @@ export const RefundPolicyTable = ({
 			reset()
 		},
 		onError: (response) => {
-			console.log(response)
 			Swal.fire('Not Deleted!', `${response?.response?.data?.message}`, 'error')
 		}
 	})
