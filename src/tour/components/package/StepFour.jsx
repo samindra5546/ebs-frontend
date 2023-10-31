@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Button } from 'react-bootstrap'
 import { useForm } from 'react-hook-form'
 import * as yup from 'yup'
@@ -9,6 +9,7 @@ import {
 	useTourQuery
 } from '../../tour-api/tourQueryClient'
 import FormLabel from '../common/FormLabel'
+import MyJoditEditor from '../hook-form-components/MyJoditEditor'
 
 const StepFour = ({
 	prevStep,
@@ -76,6 +77,7 @@ const StepFour = ({
 		handleSubmit,
 		setValue,
 		getValues,
+		control,
 		watch,
 		formState: { errors }
 	} = useForm({
@@ -356,13 +358,7 @@ const StepFour = ({
 									<FormLabel title="Other Policy" />
 									<div className="row">
 										<div className="col-lg-12">
-											<input
-												name="otherPolicy"
-												className="form-control"
-												defaultValue={stepFourDefaultData?.otherPolicy}
-												placeholder="Other Policy"
-												{...register('otherPolicy')}
-											/>
+											<MyJoditEditor control={control} name="otherPolicy" />
 
 											{errors && (
 												<p className="text-danger m-0">
