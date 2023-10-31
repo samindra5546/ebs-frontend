@@ -101,6 +101,12 @@ export const packageStepOneSchema = yup
 			.when('packageStartDate', (packageStartDate, schema) => {
 				return schema.test({
 					test: function (packageEndDate) {
+						if (
+							Array.isArray(packageStartDate)
+								? !packageStartDate?.[0]
+								: !packageStartDate
+						)
+							return true
 						if (packageStartDate == packageEndDate) return true
 						const startDateObj = new Date(packageStartDate)
 						const endDateObj = new Date(packageEndDate)
@@ -118,8 +124,12 @@ export const packageStepOneSchema = yup
 					value: yup.string()
 				})
 			)
-			.min(1, 'Select at least one day'),
-		salesChannel: yup.number().optional().typeError('Select a sales channel'),
+			.min(1, 'Select at least one day')
+			.required('Tour Operation Days required'),
+		salesChannel: yup
+			.number()
+			.required('Sales Channel required')
+			.typeError('Select a sales channel'),
 		packageBookingMethod: yup
 			.number()
 			.typeError('Package booking method required')
@@ -138,6 +148,26 @@ export const packageStepOneSchema = yup
 							'is-valid-size',
 							`Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
 							(value) => value && value.size <= MAX_IMAGE_SIZE
+						)
+						.test(
+							'imageDimensions',
+							'Image dimensions must be at least 240x88 px',
+							async (file) => {
+								if (!file) return true // If no file is provided, don't perform the validation.
+								const img = new Image()
+								img.src = URL.createObjectURL(file)
+								return new Promise((resolve) => {
+									img.onload = () => {
+										if (!img.width || !img.height) resolve(false) // Ensure that the width and height properties exist.
+
+										// Define your criteria for width and height here.
+										const minWidth = 240
+										const minHeight = 88
+
+										resolve(img.width >= minWidth && img.height >= minHeight)
+									}
+								})
+							}
 						),
 					isActive: yup.boolean().nullable(),
 					position: yup.string().required('Image position required')
