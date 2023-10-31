@@ -6,6 +6,7 @@ import { BiSearch } from "react-icons/bi";
 import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
 import { API } from "../../../api/endpoints";
 import usePut from "../../../hooks/use-put.hook";
+import { FORM_TEXTS } from "../../../utils/formText";
 import CommonFormLayout from "../../common/CommonFormLayout";
 import CommonInputFields from "../../common/CommonInputFields";
 import SearchModal from "../../common/SearchModal";
@@ -37,7 +38,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       cfsparentId: editData?.cfsparentId,
       accCurrCode: editData?.accCurrCode,
       accSetupDate: editData?.accSetupDate,
-      accTypeId : editData?.accTypeId,
+      accTypeId: editData?.accTypeId,
     },
   });
 
@@ -115,27 +116,16 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
               <Button type="submit" variant="primary" className="mt-2">
-                {"Update"}
+                {FORM_TEXTS.UPDATE}
               </Button>
-              {/* <button
+
+              <button
                 type="button"
-                disabled={editData?.id}
                 className="btn btn-danger mt-2"
-                onClick={() =>
-                  reset({
-                    accountNo: "",
-                    accLevel: 1,
-                    accName: "",
-                    accStatus: true,
-                    accParent: "",
-                    accParentId: "",
-                    accTypeId: "",
-                    accCurrCode: "",
-                  })
-                }
+                onClick={() => reset({ ...editData })}
               >
-                Clear
-              </button> */}
+                {FORM_TEXTS.CLEAR}
+              </button>
             </div>
           </form>
           <SearchModal
