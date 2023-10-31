@@ -364,13 +364,6 @@ export const RefundPolicy = () => {
 														Description
 													</label>
 													<div className="col-lg-6">
-														{/*<textarea*/}
-														{/*	className="form-txtarea form-control"*/}
-														{/*	id="val-description"*/}
-														{/*	name="val-description"*/}
-														{/*	rows="6"*/}
-														{/*	placeholder="Add description...."*/}
-														{/*	{...register('description')}></textarea>*/}
 														<MyJoditEditor
 															control={control}
 															name="description"
