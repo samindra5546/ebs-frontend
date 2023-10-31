@@ -60,9 +60,6 @@ export const RefundPolicyTable = ({
 							Refund Policy Title
 						</th>
 						<th scope="col" className="w-25 text-center">
-							Description
-						</th>
-						<th scope="col" className="w-25 text-center">
 							Refund Policy Type
 						</th>
 						<th scope="col" className="w-25 text-center">
@@ -90,18 +87,13 @@ export const RefundPolicyTable = ({
 							<TableEmptyMessage />
 						) : (
 							allRefundPolicies?.content?.map((item, index) => {
-								const { id, name, description, policyMethods, status } = item
+								const { id, name, policyMethods, status } = item
 								return (
 									<tr key={index}>
 										<th className="text-center">
 											{(page - 1) * size + (index + 1)}
 										</th>
 										<td className="text-center">{name}</td>
-										<td
-											className="text-center text-truncate"
-											style={{ maxWidth: '150px' }}>
-											{description}
-										</td>
 										<td className="text-center">
 											{policyMethods.map((policyMethod, idx) => (
 												<td
