@@ -201,14 +201,12 @@ export const LocationSetup = () => {
 	const convertToFormData = async (poiImages, locationImages, jsonObject) => {
 		const formData = new FormData()
 		formData.append('request', JSON.stringify(jsonObject, null, 2))
-		const promises = []
 
 		if (!!poiImages && Array.isArray(poiImages)) {
 			poiImages.forEach((item) => {
 				const fileInputName = 'files'
 				if (item.file instanceof File) {
 					formData.append(fileInputName, item.file)
-					promises.push(Promise.resolve())
 				}
 			})
 		}
@@ -218,12 +216,9 @@ export const LocationSetup = () => {
 				const fileInputName = 'locationImages'
 				if (item instanceof File) {
 					formData.append(fileInputName, item)
-					promises.push(Promise.resolve())
 				}
 			})
 		}
-
-		await Promise.all(promises)
 
 		return formData
 	}
@@ -757,9 +752,7 @@ export const LocationSetup = () => {
 																		className="form-select"
 																		defaultValue=""
 																		{...register('tagIdentifierId')}>
-																		<option value="">
-																			Select a tag identifier
-																		</option>
+																		<option value="">--Select--</option>
 																		{tagIdentifierResponse?.map((item) => (
 																			<option key={item.id} value={item.id}>
 																				{item.name}
@@ -809,9 +802,7 @@ export const LocationSetup = () => {
 																		className="form-select"
 																		defaultValue=""
 																		{...register('countryId')}>
-																		<option value="">
-																			Select location country
-																		</option>
+																		<option value="">--Select--</option>
 																		{countryResponse?.map((item) => (
 																			<option key={item.id} value={item.id}>
 																				{item.name}
