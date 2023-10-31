@@ -780,6 +780,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
         <SearchModal
           show={showModal}
           onClose={handleCloseModal}
+          criteria={"c"}
           size={"lg"}
           getItemFromParentGlTable={getItemFromParentGlTable}
         />

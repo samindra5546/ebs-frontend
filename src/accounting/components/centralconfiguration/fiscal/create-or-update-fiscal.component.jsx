@@ -27,9 +27,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
 
   const [isEffective, setIsEffective] = useState(false);
   const [chartofid, setChartOfId] = useState(data?.chartofAccountId);
-  console.log("Data ====> ", data); 
+  console.log("Data ====> ", data);
   console.log("ChartOf Id", chartofid);
- 
 
   useEffect(() => {
     setIsEffective(false);
@@ -112,7 +111,6 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     refetch: GetLastYearRefetch,
   } = useGET(API.GetLastYear);
 
-
   const handleEndDateChange = useCallback((date) => {
     const endDate = new Date(date);
     const formattedEndDate = formatDatewithMonth(endDate);
@@ -162,7 +160,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       }
       setChartOfId(lastYearData?.data?.chartofAccountId);
     }
-  }, [lastYearData, setValue, handleFromDateChange,data]);
+  }, [lastYearData, setValue, handleFromDateChange, data]);
 
   const handleAutoCompleteChange = (selectedOption, selectedValue) => {
     const selectedGLName = selectedOption ? selectedOption["accName"] : "";
@@ -223,7 +221,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     );
   // Handle Form Submit
   const _handleSubmit = (formData) => {
-    console.log("FormData",formData); 
+    console.log("FormData", formData);
     const payload = {
       fromDate: formatDate(formData.fromDate),
       toDate: formatDate(formData.toDate),
@@ -399,7 +397,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                         placeholder="Enter GL Code"
                         control={control}
                         asyncOptionsUrl={
-                          API.GetByGLCodeForGLMapping + "?glCode="
+                          API.GetByGLCodeForGLMapping + "?isActive=true&glCode="
                         }
                         dataLabel="accountNo"
                         dataValue="accountNo"

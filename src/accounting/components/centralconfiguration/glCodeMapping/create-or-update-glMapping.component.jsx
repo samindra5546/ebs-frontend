@@ -1,7 +1,6 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import React, { useState } from "react";
-import DatePicker from "react-datepicker";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { API } from "../../../api/endpoints";
 import useGET from "../../../hooks/use-get.hook";
 import usePost from "../../../hooks/use-post.hook";
@@ -99,7 +98,6 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     const preparedData = tableData.map(
       ({
         accLevel,
-        accSetupDate,
         accStatus,
         allowAutoTransaction,
         allowManualTransaction,
@@ -108,7 +106,6 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
         virtualAccountNo,
       }) => ({
         accLevel,
-        accSetupDate,
         accStatus,
         allowAutoTransaction,
         allowManualTransaction,
@@ -144,7 +141,6 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     setValue("glName", selectedGLName);
     setValue("virtualAccountId", selectedVirtualAccoundId);
     setValue("virtualAccountNo", selectedVirtualAccountNo);
-    setValue("accSetupDate", lastOpenedData);
     setValue("accLevel", selectedAccLevel);
     setValue("accCurrCode", selectedAccCurrCode);
     setValue("accStatus", selectedAccStatus);
@@ -161,7 +157,6 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     setValue("glCode", item?.accountNo);
     setValue("virtualAccountNo", item?.accountNo);
     setValue("virtualAccountId", item?.id);
-    setValue("accSetupDate", lastOpenedData);
     setValue("glName", item?.accName);
     setValue("accCurrCode", item?.currencyCode);
     setValue("accLevel", item?.accLevel);
@@ -212,7 +207,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                         placeholder="Enter GL Code"
                         control={control}
                         asyncOptionsUrl={
-                          API.GetByGLCodeForGLMapping + "?glCode="
+                          API.GetByGLCodeForGLMapping + "?isActive=true&glCode="
                         }
                         dataLabel="accountNo"
                         dataValue="accountNo"
@@ -359,58 +354,6 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                       </p>
                     )}
                   </div> */}
-                </div>
-
-                <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-4 col-form-label"
-                    htmlFor="accSetupDate"
-                  >
-                    Setup Date
-                    {/* <span className="text-danger">&nbsp;*</span> */}
-                  </label>
-
-                  <div className="col-lg-8">
-                    <Controller
-                      name="accSetupDate" // Specify the name of the field in the form data
-                      control={control}
-                      defaultValue={null}
-                      render={({ field: { value, ...rest } }) => (
-                        <DatePicker
-                          // disabled
-                          // value={formatDate(getValues('accSetupDate'))}
-                          // value={formatDate(lastOpenedData)}
-                          {...rest}
-                          className="form-control input-datepicker cursor-pointer"
-                          placeholderText="Setup Date"
-                          minDate={
-                            transectiondate?.data?.backdateTransAllowed
-                              ? new Date()
-                              : transectiondate?.data?.activeYearFromDate
-                              ? new Date(
-                                  transectiondate?.data?.activeYearFromDate,
-                                )
-                              : null
-                          }
-                          maxDate={
-                            transectiondate?.data?.activeYearToDate
-                              ? new Date(
-                                  transectiondate?.data?.activeYearToDate,
-                                )
-                              : null
-                          }
-                          filterDate={(date) =>
-                            transectiondate?.data?.weekendTransAllowed
-                              ? isWeekend(
-                                  date,
-                                  transectiondate?.data?.weekends.split(","),
-                                )
-                              : true
-                          }
-                        />
-                      )}
-                    />
-                  </div>
                 </div>
 
                 <div className="form-group mb-3 row">

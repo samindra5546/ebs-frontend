@@ -27,7 +27,6 @@ import useGET from "../../../hooks/use-get.hook";
 import usePut from "../../../hooks/use-put.hook";
 import accountingAxiosInstance from "../../../utils/accountingAxiosInstance";
 import { allowOnlyIntegerNumber } from "../../../utils/commonFunc";
-import formatDate from "../../../utils/formatDate";
 import SubParentGlValidationSchema from "../validation/sub-parent-gl-validation-schema";
 
 const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
@@ -51,10 +50,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
       allowManualTransaction: true,
       allowAutoTransaction: true,
     },
-    values: {
-      ...editItem,
-      accSetupDate: editItem?.accSetupDate && new Date(editItem?.accSetupDate),
-    },
+    values: editItem ?? null,
   });
 
   const onSuccess = (message) => {
@@ -85,12 +81,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
   );
 
   const _handleSubmit = (data) => {
-    editItem?.id
-      ? parentGlUpdatedData({
-          ...data,
-          accSetupDate: formatDate(data?.accSetupDate),
-        })
-      : mutate({ ...data, accSetupDate: formatDate(data?.accSetupDate) });
+    editItem?.id ? parentGlUpdatedData(data) : mutate(data);
   };
 
   // useEffect(() => {
@@ -106,7 +97,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
   const getSelectedValueAutoCom = (obj) => {
     obj &&
       Object.entries(obj).map(([key, value]) => {
-        setValue(key, key === "accSetupDate" ? new Date(value) : value);
+        setValue(key, value);
       });
   };
 
@@ -222,7 +213,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                         ? {
                             asyncOptionsUrl:
                               API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                              `?glCode=`,
+                              `?isActive=true&glCode=`,
                             getSelectedValue: getSelectedValueParentGlName,
                             onKeyPress: allowOnlyIntegerNumber,
                           }
@@ -281,9 +272,6 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                   accountNo: "",
                   accLevel: 1,
                   accName: "",
-                  accSetupDate: setupDate?.data?.lastOpenDate
-                    ? new Date(setupDate?.data?.lastOpenDate)
-                    : undefined,
                   accStatus: true,
                   accNo: "",
                   glType: "",
@@ -362,14 +350,14 @@ const fields = [
     placeholder: "Enter GL name",
     required: true,
   },
-  {
-    label: "Setup Date",
-    name: "accSetupDate",
-    type: "date",
-    placeholder: "Enter Setup Date",
-    required: true,
-    // disabled: true,
-  },
+  // {
+  //   label: "Setup Date",
+  //   name: "accSetupDate",
+  //   type: "date",
+  //   placeholder: "Enter Setup Date",
+  //   required: true,
+  //   // disabled: true,
+  // },
   {
     label: "GL Type",
     name: "glType",

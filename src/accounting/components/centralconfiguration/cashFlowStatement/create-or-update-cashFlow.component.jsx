@@ -1,17 +1,15 @@
-import { yupResolver } from '@hookform/resolvers/yup'
-import { format } from 'date-fns'
-import React, { useState } from 'react'
+import { yupResolver } from "@hookform/resolvers/yup";
+import { format } from "date-fns";
+import React, { useState } from "react";
 
-import { useForm } from 'react-hook-form'
+import { useForm } from "react-hook-form";
 
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster'
-import { API } from '../../../api/endpoints'
-import useGET from '../../../hooks/use-get.hook'
-import usePost from '../../../hooks/use-post.hook'
-import usePut from '../../../hooks/use-put.hook'
-import formatDate from '../../../utils/formatDate'
-import CommonInputFields from '../../common/CommonInputFields'
-import CashFlowValidationSchema from '../validation/cashFlow-validation-schema'
+import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
+import { API } from "../../../api/endpoints";
+import useGET from "../../../hooks/use-get.hook";
+import usePost from "../../../hooks/use-post.hook";
+import usePut from "../../../hooks/use-put.hook";
+import CashFlowValidationSchema from "../validation/cashFlow-validation-schema";
 
 export const CreateorUpdateCashFlow = ({
   title,
@@ -39,13 +37,12 @@ export const CreateorUpdateCashFlow = ({
       description: editItem?.description,
       cfsParOrder: editItem?.cfsParOrder,
       dataStatusFlag: editItem?.dataStatusFlag,
-      setupDate: formatDate(editItem?.setupDate),
       id: editItem?.id,
     },
-  })
+  });
 
   // Get Valid Transaction Date
-  const validDate = API.GetValidTransactionDate
+  const validDate = API.GetValidTransactionDate;
   const {
     data: dateData,
     isSuccess: dataIsSuccess,
@@ -53,56 +50,54 @@ export const CreateorUpdateCashFlow = ({
     isError: dateIsError,
     error: dateError,
     refetch: dateGetRefetch,
-  } = useGET(validDate)
+  } = useGET(validDate);
 
   //success response
   const onSuccess = (message) => {
-    notifySuccess(message)
-    reset()
-    refetch()
-    closebtn()
-  }
+    notifySuccess(message);
+    reset();
+    refetch();
+    closebtn();
+  };
 
   //post  Cash Flow Parent Details
-  const AddCashFlowParentDetails = API.AddCashFlowParentDetails
-  const { mutate, isLoading } = usePost(AddCashFlowParentDetails, onSuccess)
+  const AddCashFlowParentDetails = API.AddCashFlowParentDetails;
+  const { mutate, isLoading } = usePost(AddCashFlowParentDetails, onSuccess);
 
   //update weekend
-  const UpdateCashFlowParentDetails = API.UpdateCashFlowParentDetails
+  const UpdateCashFlowParentDetails = API.UpdateCashFlowParentDetails;
   const { mutate: ParentDetailUpdate, isLoading: Isloading } = usePut(
     UpdateCashFlowParentDetails,
-    onSuccess
-  )
+    onSuccess,
+  );
 
   const onSubmit = (data) => {
-    data.setupDate = dateData?.data?.lastOpenDate
-
-    if (title !== 'Edit') {
-      mutate(data)
+    if (title !== "Edit") {
+      mutate(data);
     } else {
-      data.id = editItem?.id
-      ParentDetailUpdate(data)
+      data.id = editItem?.id;
+      ParentDetailUpdate(data);
     }
-  }
+  };
 
   const isWeekend = (date, weekend) => {
-    const abbreviatedDayName = format(date, 'EEE')
-    return !weekend.includes(abbreviatedDayName)
-  }
+    const abbreviatedDayName = format(date, "EEE");
+    return !weekend.includes(abbreviatedDayName);
+  };
 
   const {
     data: transectiondate,
     isLoading: IsLoading,
     isError: IsError,
-  } = useGET(API.FinancialDateTransection)
-  const [addbtn, setAddBtn] = useState(false)
+  } = useGET(API.FinancialDateTransection);
+  const [addbtn, setAddBtn] = useState(false);
   const handleAddBtn = () => {
-    setAddBtn(true)
-  }
+    setAddBtn(true);
+  };
   const handleCloseBtn = () => {
-    setAddBtn(false)
+    setAddBtn(false);
     // setEditData({})
-  }
+  };
   return (
     <div className="row">
       <div className="card-body">
@@ -129,63 +124,13 @@ export const CreateorUpdateCashFlow = ({
                       id="description"
                       name="description"
                       placeholder="Description"
-                      {...register('description')}
+                      {...register("description")}
                     />
                     {errors && (
                       <p className="text-danger m-0">
                         {errors.description?.message}
                       </p>
                     )}
-                  </div>
-                </div>
-
-                <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-4 col-form-label"
-                    htmlFor="setupDate"
-                  >
-                    Setup Date
-                  </label>
-
-                  <div className="col-lg-6">
-                    {/* <input
-                        type="date"
-                        className="form-control"
-                        placeholder="Setup Date"
-                        {...register('setupDate')}
-                        value={formatDate(dateData?.data?.lastOpenDate)}
-                        readOnly // Add the readOnly attribute here
-
-                      /> */}
-
-                    <CommonInputFields
-                      placeholder={'select date value'}
-                      errors={errors}
-                      type="date"
-                      name="setupDate"
-                      control={control}
-                      // value={formatDate(dateData?.data?.lastOpenDate)}
-                      minDate={
-                        transectiondate?.data?.backdateTransAllowed
-                          ? new Date()
-                          : transectiondate?.data?.activeYearFromDate
-                          ? new Date(transectiondate?.data?.activeYearFromDate)
-                          : null
-                      }
-                      maxDate={
-                        transectiondate?.data?.activeYearToDate
-                          ? new Date(transectiondate?.data?.activeYearToDate)
-                          : null
-                      }
-                      filterDate={(date) =>
-                        transectiondate?.data?.weekendTransAllowed
-                          ? isWeekend(
-                              date,
-                              transectiondate?.data?.weekends.split(',')
-                            )
-                          : true
-                      }
-                    />
                   </div>
                 </div>
 
@@ -201,7 +146,7 @@ export const CreateorUpdateCashFlow = ({
                       type="text"
                       className="form-control"
                       placeholder="Order "
-                      {...register('cfsParOrder')}
+                      {...register("cfsParOrder")}
                     />
                     {errors && (
                       <p className="text-danger m-0">
@@ -223,7 +168,7 @@ export const CreateorUpdateCashFlow = ({
                       type="checkbox"
                       id="accStatus"
                       name="accStatus"
-                      {...register('dataStatusFlag')}
+                      {...register("dataStatusFlag")}
                     />
                     <span> Active</span>
                   </div>
@@ -232,13 +177,13 @@ export const CreateorUpdateCashFlow = ({
 
               <div className="d-flex  pt-3 gap-3">
                 <button type="submit" className="btn btn-primary mt-2">
-                  {title === 'Edit' ? 'Update' : 'Submit'}
+                  {title === "Edit" ? "Update" : "Submit"}
                 </button>
                 <button
                   type="reset"
                   className="btn btn-danger mt-2"
                   onClick={() => {
-                    reset()
+                    reset();
                   }}
                 >
                   Clear
@@ -249,5 +194,5 @@ export const CreateorUpdateCashFlow = ({
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
