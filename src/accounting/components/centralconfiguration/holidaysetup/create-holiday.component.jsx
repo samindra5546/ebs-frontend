@@ -9,7 +9,7 @@ import Holiday_Array_validationSchema from "./holidayarray-validation-schema";
 
 // External Imports .....
 import { yupResolver } from "@hookform/resolvers/yup";
-import { differenceInDays } from "date-fns";
+import { differenceInDays, addDays } from "date-fns";
 import React, { useEffect, useState } from "react";
 import { Button, Form, Table } from "react-bootstrap";
 import DatePicker from "react-datepicker";
@@ -27,7 +27,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
   const [fiscalYearId, setFiscalId] = useState(""); // for fiscal year Id
   const [validationErrors, setValidationErrors] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [date,setDate] = useState(); 
+  const [date, setDate] = useState();
   console.log("Date : ", date);
 
   // For Form Data ....
@@ -78,7 +78,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
           holidayName: "",
           holidayStartDate: null,
           holidayEndDate: null,
-          noOfDays: null,
+          noOfDays: 1,
           branchId: [],
           branchList: [],
           financialYearId: fiscalYearId,
@@ -94,7 +94,9 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
   };
 
   // For Branch DropDown and Multi Select API
-  const { data: branchData } = useGET(API.Branchdropdownyear);
+  const { data: branchData } = useGET(
+    API.Branchdropdownyear + "?isActive=true",
+  );
 
   let optionbranch = branchData?.data?.map((item) => ({
     label: item?.name,
@@ -243,7 +245,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
     if (startDate > endDate) {
       return "End Date must be later than Start Date";
     }
-    
+
     return "";
   };
 
@@ -389,15 +391,24 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                               newFormData[index].holidayEndDate,
                                             );
 
-                                            // Calculate noOfDays, ensuring it's at least 1
-                                            newFormData[index].noOfDays =
-                                              Math.max(
-                                                1,
-                                                differenceInDays(
-                                                  endDate,
-                                                  startDate,
-                                                ) + 1,
-                                              );
+                                            // Calculate noOfDays only if the start and end dates are not the same day
+                                            if (
+                                              startDate.getDate() !==
+                                                endDate.getDate() ||
+                                              startDate.getMonth() !==
+                                                endDate.getMonth() ||
+                                              startDate.getFullYear() !==
+                                                endDate.getFullYear()
+                                            ) {
+                                              newFormData[index].noOfDays =
+                                                Math.max(
+                                                  1,
+                                                  differenceInDays(
+                                                    endDate,
+                                                    startDate,
+                                                  ) + 1,
+                                                );
+                                            }
 
                                             newFormData[index].financialYearId =
                                               fiscalYearId;
@@ -410,8 +421,8 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                       className="form-control"
                                       placeholderText="Select Start Date"
                                       autoComplete="off"
-                                      minDate={new Date(date?.startDate)} // Set the minimum date
-                                      maxDate={new Date(date?.endDate)}
+                                      minDate={new Date(date?.startDate)}
+                                      maxDate={new Date(date?.endDate)} // Set the maximum date
                                     />
                                   )}
                                 />
@@ -454,15 +465,24 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                             );
                                             const endDate = new Date(date);
 
-                                            // Calculate noOfDays, ensuring it's at least 1
-                                            newFormData[index].noOfDays =
-                                              Math.max(
-                                                1,
-                                                differenceInDays(
-                                                  endDate,
-                                                  startDate,
-                                                ) + 1,
-                                              );
+                                            // Calculate noOfDays only if the start and end dates are not the same day
+                                            if (
+                                              startDate.getDate() !==
+                                                endDate.getDate() ||
+                                              startDate.getMonth() !==
+                                                endDate.getMonth() ||
+                                              startDate.getFullYear() !==
+                                                endDate.getFullYear()
+                                            ) {
+                                              newFormData[index].noOfDays =
+                                                Math.max(
+                                                  1,
+                                                  differenceInDays(
+                                                    endDate,
+                                                    startDate,
+                                                  ) + 1,
+                                                );
+                                            }
                                           }
 
                                           return newFormData;
@@ -472,8 +492,13 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                       className="form-control"
                                       placeholderText="Select End Date"
                                       autoComplete="off"
-                                      minDate={new Date(date?.startDate)} // Set the minimum date
-                                      maxDate={new Date(date?.endDate)}
+                                      minDate={addDays(
+                                        new Date(
+                                          formData[index]?.holidayStartDate,
+                                        ),
+                                        1,
+                                      )} // Set the minimum date to be one day after the start date
+                                      maxDate={new Date(date?.endDate)} // Set the maximum date
                                     />
                                   )}
                                 />
@@ -487,7 +512,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                 <Form.Control
                                   type="number"
                                   placeholder="number of days"
-                                  value={item.noOfDays}
+                                  value={formData[index]?.noOfDays}
                                   readOnly
                                 />
                                 {validationErrors[index]?.noOfDays && (
@@ -531,7 +556,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                         });
                                       }}
                                       styles={{
-                                        ...customStyles,
+                                     
                                         menuPortal: (provided) => ({
                                           ...provided,
                                           zIndex: 9999, // Set a higher zIndex value if needed
@@ -542,7 +567,6 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                   )}
                                 />
                               </td>
-
                               <td>
                                 <div
                                   onClick={() => {

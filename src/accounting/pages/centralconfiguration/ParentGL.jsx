@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useCallback, useMemo, useState } from "react";
 
 //endpoints
 import { API } from "../../api/endpoints";
@@ -20,10 +20,13 @@ import CustomTreeTable from "../../components/common/CustomTreeTable";
 import TreeTableActions from "../../components/common/TreeTableActions";
 
 //import hooks
+import { RiCheckboxCircleLine, RiCloseCircleFill } from "react-icons/ri";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import CommonTooltip from "../../components/common/CommonTooltip";
 import useDelete from "../../hooks/use-delete";
 import useGET from "../../hooks/use-get.hook";
 import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
+import { searchValueInColumn } from "../../utils/commonFunc";
 import { exportToExcel } from "../../utils/exportToExcel";
 
 function ParentGL() {
@@ -69,17 +72,55 @@ function ParentGL() {
     setEditData(null);
   };
 
+  const filterByColumn = useCallback((row, _columnId, filterValue) => {
+    return searchValueInColumn(row?.original, _columnId, filterValue);
+  }, []);
+
   const columns = useMemo(
     () => [
       { header: "GL Name", accessorKey: "accName" },
-      { header: "GL Code", accessorKey: "accountNo" },
-      { header: "GL Type", accessorKey: "accTypeName" },
-      { header: "Currency", accessorKey: "currencyCode" },
-      { header: "Parent GL Code", accessorKey: "accParent" },
+
+      { header: "GL Code", accessorKey: "accountNo", filterFn: filterByColumn },
+
       {
-        header: "Status",
+        header: "GL Type",
+        accessorKey: "accTypeName",
+        enableColumnFilter: false,
+      },
+      {
+        header: "Currency",
+        accessorKey: "currencyCode",
+        enableColumnFilter: false,
+      },
+      {
+        header: "Parent GL Code",
+        accessorKey: "accParent",
+        filterFn: filterByColumn,
+      },
+      {
         accessorKey: "accStatus",
-        cell: ({ cell }) => (cell.getValue() ? "Active" : "Inactive"),
+        enableColumnFilter: false,
+        header: "Status",
+        cell: (info) => {
+          let value = info.getValue();
+          if (value === false) {
+            return (
+              <CommonTooltip text={"Inactive"}>
+                <span className="text-white p-2 rounded">
+                  <RiCloseCircleFill className="text-danger fs-2  " />
+                </span>
+              </CommonTooltip>
+            );
+          } else {
+            return (
+              <CommonTooltip text={"Active"}>
+                <span className="text-white p-2 rounded ">
+                  <RiCheckboxCircleLine className="text-success fs-2  " />
+                </span>
+              </CommonTooltip>
+            );
+          }
+        },
       },
       {
         header: "Action",
@@ -172,7 +213,6 @@ function ParentGL() {
               searchlayout={searchlayout}
               setEdititem={setEditData}
               addbtn={addbtn}
-              disabledFilter
               enableExport
               handleExport={handleExport}
               excelIsLoading={isLoading}
@@ -188,7 +228,11 @@ function ParentGL() {
             )}
 
             <div className="card-body">
-              <CustomTreeTable columns={columns} data={tableData} />
+              <CustomTreeTable
+                columns={columns}
+                data={tableData}
+                showColumnFilters={searchlayout}
+              />
             </div>
           </div>
         </div>

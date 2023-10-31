@@ -22,23 +22,38 @@ import formatDate from '../../utils/formatDate'
 import { formatDatewithMonth } from '../../../utilities/dateFormatter'
 const searchFields = [
   {
-    label: 'Description',
-    name: 'Description',
-    type: 'text',
-    placeholder: 'Enter Description',
+    label: "Description",
+    name: "Description",
+    type: "text",
+    placeholder: "Enter Description",
   },
   {
-    label: 'SetupDate',
-    name: 'SetupDate',
-    type: 'date',
-    placeholder: 'Enter Setup Date',
+    label: "SetupDate",
+    name: "SetupDate",
+    type: "date",
+    placeholder: "Enter Setup Date",
   },
+
   {
-    label: 'Status',
-    name: 'Status',
-    type: 'status',
+    label: "Status",
+    name: "Status",
+    type: "dropdown",
+    placeholder: "All",
+    required: true,
+    options: [
+      {
+        label: "Active",
+        value: true,
+      },
+      {
+        label: "Inactive",
+        value: false,
+      },
+    ],
+    dataLabel: "label",
+    dataValue: "value",
   },
-]
+];
 function CashFlowStatement() {
   const [editData, setEditData] = useState(null)
   const [searchlayout, setSearchLayout] = useState(false)
@@ -194,7 +209,7 @@ function CashFlowStatement() {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Cash Flow'}
+              title={"Cash Flow"}
               handleAdd={handleAddBtn}
               handleClose={handleCloseForm}
               setSearchLayout={setSearchLayout}
@@ -220,6 +235,7 @@ function CashFlowStatement() {
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
                 refetch={refetch}
+                searchValues={searchValues}
               />
             )}
 
@@ -240,7 +256,7 @@ function CashFlowStatement() {
         </div>
       </div>
     </Fragment>
-  )
+  );
 }
 
 export default CashFlowStatement
