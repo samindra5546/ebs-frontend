@@ -25,7 +25,7 @@ import {
   useTourQuery
 } from '../../tour-api/tourQueryClient'
 import { useDebounce } from '../../hooks/useDebounce'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { AppSelectControlled } from '../common/app-select-controlled.component'
 import { dateFormatter } from '../../../utils/dateFormatter'
 import { AppTextarea } from '../common/app-textarea.component'
@@ -397,8 +397,19 @@ const PackageBooking = () => {
 
       <div className="d-flex justify-content-between my-4">
         <h4 className="fs-2">Package Booking</h4>
-        {/* TODO - enable back to list view */}
-        <button className="btn btn-primary">Back to List View</button>
+        <Link
+          style={{
+            backgroundColor: '#EAE0FF',
+            height: '2.5rem',
+            width: '8rem',
+            fontSize: '0.8rem',
+            border: '2px solid #362465',
+            borderRadius: '5px'
+          }}
+          className="d-flex justify-content-center align-items-center"
+          to={bookingId ? '/booking-list' : '/inquiry-list'}>
+          Back to List View
+        </Link>
       </div>
 
       <form onSubmit={onSubmit}>
