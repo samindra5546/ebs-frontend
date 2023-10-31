@@ -9,6 +9,7 @@ import {
 	useTourQuery
 } from '../../tour-api/tourQueryClient'
 import FormLabel from '../common/FormLabel'
+import { CustomInput } from '../hook-form-components'
 
 const StepFour = ({
 	prevStep,
@@ -76,6 +77,7 @@ const StepFour = ({
 		handleSubmit,
 		setValue,
 		getValues,
+		control,
 		watch,
 		formState: { errors }
 	} = useForm({
@@ -378,23 +380,13 @@ const StepFour = ({
 						<div className="row">
 							<div className="col-lg-12">
 								<div className="form-group mb-3">
-									<FormLabel title="Cancellation" />
-									<div className="row">
-										<div className="col-lg-12">
-											<input
-												name="cancellationText      "
-												className="form-control"
-												defaultValue={stepFourDefaultData?.cancellationText}
-												placeholder="Write Cancellation"
-												{...register('cancellationText')}
-											/>
-											{errors && (
-												<p className="text-danger m-0">
-													{errors.cancellationText?.message}
-												</p>
-											)}
-										</div>
-									</div>
+									<CustomInput
+										label="Cancellation"
+										defaultValue={formData?.cancellationText}
+										placeholder="Write Cancellation"
+										control={control}
+										name="cancellationText"
+									/>
 								</div>
 							</div>
 						</div>
