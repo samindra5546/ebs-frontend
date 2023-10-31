@@ -76,27 +76,5 @@ const fields = [
       },
     ],
   },
-
-  {
-    id: 6,
-    name: "DateRange",
-    title: "Date Range",
-    options: [
-      {
-        label: "From Date",
-        name: "fromDate",
-        type: "date",
-        placeholder: "Select From Date",
-        required: true,
-      },
-      {
-        label: "To Date",
-        name: "toDate",
-        type: "date",
-        placeholder: "Select To Date",
-        required: true,
-      },
-    ],
-  },
 ];
 export default FinancialReport;

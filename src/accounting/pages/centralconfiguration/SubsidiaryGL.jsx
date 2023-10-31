@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useCallback, useMemo, useState } from "react";
 
 //import components
 import { MdDelete, MdModeEditOutline } from "react-icons/md";
@@ -19,12 +19,15 @@ import TreeTableActions from "../../components/common/TreeTableActions";
 import { API } from "../../api/endpoints";
 
 // hooks
+import { RiCheckboxCircleLine, RiCloseCircleFill } from "react-icons/ri";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
 import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
+import CommonTooltip from "../../components/common/CommonTooltip";
 import useDelete from "../../hooks/use-delete";
 import useGET from "../../hooks/use-get.hook";
 import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
+import { searchValueInColumn } from "../../utils/commonFunc";
 import { exportToExcel } from "../../utils/exportToExcel";
 
 function SubsidiaryGL() {
@@ -37,7 +40,7 @@ function SubsidiaryGL() {
   const [editData, setEditData] = useState();
   const [showModal, setShowModal] = useState(false);
 
-  console.log("EDIT DATA : ===> ", editData); 
+  console.log("EDIT DATA : ===> ", editData);
   // Get All Parent GL data
   const {
     data,
@@ -46,14 +49,53 @@ function SubsidiaryGL() {
     error,
     refetch,
   } = useGET(API.GetChartOfAccountTree);
-
+  const filterByColumn = useCallback((row, _columnId, filterValue) => {
+    return searchValueInColumn(row?.original, _columnId, filterValue);
+  }, []);
   const columns = useMemo(
     () => [
       { header: "GL Name", accessorKey: "accName" },
-      { header: "GL Code", accessorKey: "accountNo" },
-      { header: "GL Type", accessorKey: "accTypeName" },
-      { header: "Currency", accessorKey: "currencyCode" },
-      { header: "Parent GL Code", accessorKey: "accParent" },
+      { header: "GL Code", accessorKey: "accountNo", filterFn: filterByColumn },
+      {
+        header: "GL Type",
+        accessorKey: "accTypeName",
+        enableColumnFilter: false,
+      },
+      {
+        header: "Currency",
+        accessorKey: "currencyCode",
+        enableColumnFilter: false,
+      },
+      {
+        header: "Parent GL Code",
+        accessorKey: "accParent",
+        filterFn: filterByColumn,
+      },
+      {
+        accessorKey: "accStatus",
+        enableColumnFilter: false,
+        header: "Status",
+        cell: (info) => {
+          let value = info.getValue();
+          if (value === false) {
+            return (
+              <CommonTooltip text={"Inactive"}>
+                <span className="text-white p-2 rounded">
+                  <RiCloseCircleFill className="text-danger fs-2  " />
+                </span>
+              </CommonTooltip>
+            );
+          } else {
+            return (
+              <CommonTooltip text={"Active"}>
+                <span className="text-white p-2 rounded ">
+                  <RiCheckboxCircleLine className="text-success fs-2  " />
+                </span>
+              </CommonTooltip>
+            );
+          }
+        },
+      },
       {
         header: "Action",
         cell: ({ row }) => (
@@ -175,7 +217,6 @@ function SubsidiaryGL() {
               searchlayout={searchlayout}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
-              disabledFilter
               enableExport
               handleExport={handleExport}
               excelIsLoading={isLoading}
@@ -190,7 +231,11 @@ function SubsidiaryGL() {
             )}
 
             <div className="card-body">
-              <CustomTreeTable columns={columns} data={tableData} />
+              <CustomTreeTable
+                columns={columns}
+                data={tableData}
+                showColumnFilters={searchlayout}
+              />
             </div>
           </div>
         </div>

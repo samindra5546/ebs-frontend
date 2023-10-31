@@ -14,6 +14,7 @@ import CreateVoucherEntry from "../../components/voucher/voucherEntry/CreateVouc
 import useExcelDownload from "../../hooks/use-download-excel";
 import useGET from "../../hooks/use-get.hook";
 import formatDate from "../../utils/formatDate";
+import { formatDatewithTime } from "../../../utilities/dateFormatter";
 
 const searchFields = [
   {
@@ -48,13 +49,13 @@ const headings = [
     label: "TXN Date",
     className: "w-25",
     key: "transDate",
-    render: (value) => formatDate(value),
+    render: (value) => formatDatewithTime(value),
   },
   {
     label: "Clearing Date",
     className: "w-25",
     key: "clearingDate",
-    render: (value) => formatDate(value),
+    render: (value) => formatDatewithTime(value),
   },
   { label: "General Particular", className: "w-25", key: "genParticular" },
 ];

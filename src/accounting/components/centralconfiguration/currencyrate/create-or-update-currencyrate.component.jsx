@@ -10,6 +10,8 @@ import usePost from "../../../hooks/use-post.hook";
 import { CRUD_ACTION_TYPE } from "../../../utils/crudActionTypes";
 import { FORM_TEXTS } from "../../../utils/formText";
 import CurrencyRateValidationSchema from "../validation/currencyrate-validation-schema";
+import CurrencyList from "../../../utils/CurrencyList.json";
+import CommonInputFields from "../../common/CommonInputFields";
 
 export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
   const [currency, setCurrency] = useState("");
@@ -17,14 +19,17 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
   const currencydropdownyear = API.currencydropdownyear;
   const { data, isLoading: IsLoading } = useGET(currencydropdownyear);
 
-  // Get fetch currencyDate
-  const validDateCurrencyRate = API.validDateCurrencyRate;
-  const { data: currencyDate } = useGET(validDateCurrencyRate);
+  const currencyData = Object.entries(CurrencyList).map(([code, name]) => ({
+    name: name,
+    code: code,
+  }));
 
   const {
     register,
     handleSubmit,
     reset,
+    setValue,
+    control,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(CurrencyRateValidationSchema),
@@ -35,6 +40,10 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
 
   const { SUBMIT, UPDATE, CLEAR } = FORM_TEXTS;
 
+  const getSelectedValue = (obj) => {
+    console.log(obj);
+    setValue("currencyName", obj?.name);
+  };
   //success response
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -74,28 +83,36 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
                     <span className="text-danger">&nbsp;*</span>
                   </label>
                   <div className="col-lg-6">
-                    <select
-                      {...register("currencyInformationId")}
-                      className="form-control ps-3"
-                      style={{ paddingBottom: "5px", paddingTop: "0px" }}
-                      name="currencyInformationId"
-                      onChange={(e) => {
-                        const selectedName =
-                          e.target.options[e.target.selectedIndex].text;
-                        setCurrency(selectedName);
-                      }}
-                    >
-                      {data?.data?.map((item, index) => (
-                        <option key={index} value={item.id}>
-                          {item?.code}
-                        </option>
-                      ))}
-                    </select>
-                    {errors.currencyInformationId && (
-                      <p className="text-danger m-0">
-                        Please Select Currency Code
-                      </p>
-                    )}
+                    <CommonInputFields
+                      name={"currencyInformationId"}
+                      placeholder="Select Currency Code"
+                      required={true}
+                      dataLabel="code"
+                      dataValue="id"
+                      options={data?.data}
+                      type={"dropdown"}
+                      control={control}
+                      errors={errors}
+                      getSelectedValue={getSelectedValue}
+                    />
+                  </div>
+                </div>
+                <div className="form-group mb-3 row">
+                  <label
+                    className="col-lg-4 col-form-label"
+                    htmlFor="val-currencyInformationId"
+                  >
+                    Currency Name
+                  </label>
+                  <div className="col-lg-6">
+                    <CommonInputFields
+                      name={"currencyName"}
+                      placeholder="Select Currency Code"
+                      type={"text"}
+                      control={control}
+                      errors={errors}
+                      readOnly
+                    />
                   </div>
                 </div>
 

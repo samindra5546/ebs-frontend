@@ -3,7 +3,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import React, { useEffect, useState } from "react";
 
 import { useForm } from "react-hook-form";
-import currencyList from "./currencyList.json";
+
 // Internal Import
 
 import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
@@ -15,6 +15,7 @@ import { CRUD_ACTION_TYPE } from "../../../utils/crudActionTypes";
 import { FORM_TEXTS } from "../../../utils/formText";
 import CommonInputFields from "../../common/CommonInputFields";
 import CurrencyValidationSchema from "../validation/currency-validation-schema";
+import CurrencyList from "../../../utils/CurrencyList.json";
 
 export const CreateorUpdateCurrency = ({
   closebtn,
@@ -23,7 +24,7 @@ export const CreateorUpdateCurrency = ({
   id,
   refetch,
 }) => {
-  const currencyData = Object.entries(currencyList).map(([code, name]) => ({
+  const currencyData = Object.entries(CurrencyList).map(([code, name]) => ({
     name: name,
     code: code,
   }));
@@ -200,6 +201,7 @@ export const CreateorUpdateCurrency = ({
                   htmlFor="val-currencySymbol"
                 >
                   Symbol
+                  <span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="col-lg-8">
                   <input
@@ -223,6 +225,7 @@ export const CreateorUpdateCurrency = ({
               <div className="form-group mb-3 row">
                 <label className="col-lg-4 col-form-label" htmlFor="val-unit">
                   Unit
+                  <span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="col-lg-8">
                   <input

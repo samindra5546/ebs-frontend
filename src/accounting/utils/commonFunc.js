@@ -16,3 +16,27 @@ export const allowOnlyIntegerNumber = (e) => {
     e.preventDefault();
   }
 };
+
+export const searchValueInColumn = (obj, key, value) => {
+  if (
+    obj[key] &&
+    obj[key].toString().toLowerCase().includes(value.toLowerCase())
+  ) {
+    return true;
+  }
+
+  for (const prop in obj) {
+    if (typeof obj[prop] === "object" && obj[prop] !== null) {
+      if (searchValueInColumn(obj[prop], key, value)) {
+        return true;
+      }
+    } else if (Array.isArray(obj[prop])) {
+      for (const item of obj[prop]) {
+        if (searchValueInColumn(item, key, value)) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+};

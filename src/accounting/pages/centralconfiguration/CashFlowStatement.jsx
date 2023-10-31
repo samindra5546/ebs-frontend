@@ -33,10 +33,25 @@ const searchFields = [
     type: "date",
     placeholder: "Enter Setup Date",
   },
+
   {
     label: "Status",
     name: "Status",
-    type: "status",
+    type: "dropdown",
+    placeholder: "All",
+    required: true,
+    options: [
+      {
+        label: "Active",
+        value: true,
+      },
+      {
+        label: "Inactive",
+        value: false,
+      },
+    ],
+    dataLabel: "label",
+    dataValue: "value",
   },
 ];
 function CashFlowStatement() {
@@ -220,6 +235,7 @@ function CashFlowStatement() {
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
                 refetch={refetch}
+                searchValues={searchValues}
               />
             )}
 
