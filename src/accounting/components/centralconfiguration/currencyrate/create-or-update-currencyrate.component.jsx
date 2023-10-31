@@ -38,12 +38,12 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
     },
   });
 
+  const { SUBMIT, UPDATE, CLEAR } = FORM_TEXTS;
+
   const getSelectedValue = (obj) => {
     console.log(obj);
     setValue("currencyName", obj?.name);
   };
-  const { SUBMIT, UPDATE, CLEAR } = FORM_TEXTS;
-
   //success response
   const onSuccess = (message) => {
     notifySuccess(message);

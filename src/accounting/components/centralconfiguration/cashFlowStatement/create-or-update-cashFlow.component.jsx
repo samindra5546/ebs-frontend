@@ -11,6 +11,8 @@ import usePost from "../../../hooks/use-post.hook";
 import usePut from "../../../hooks/use-put.hook";
 import { CRUD_ACTION_TYPE } from "../../../utils/crudActionTypes";
 import { FORM_TEXTS } from "../../../utils/formText";
+import formatDate from "../../../utils/formatDate";
+import CommonInputFields from "../../common/CommonInputFields";
 import CashFlowValidationSchema from "../validation/cashFlow-validation-schema";
 
 export const CreateorUpdateCashFlow = ({
@@ -149,6 +151,56 @@ export const CreateorUpdateCashFlow = ({
                         {errors.description?.message}
                       </p>
                     )}
+                  </div>
+                </div>
+
+                <div className="form-group mb-3 row">
+                  <label
+                    className="col-lg-4 col-form-label"
+                    htmlFor="setupDate"
+                  >
+                    Setup Date
+                  </label>
+
+                  <div className="col-lg-6">
+                    {/* <input
+                        type="date"
+                        className="form-control"
+                        placeholder="Setup Date"
+                        {...register('setupDate')}
+                        value={formatDate(dateData?.data?.lastOpenDate)}
+                        readOnly // Add the readOnly attribute here
+
+                      /> */}
+
+                    <CommonInputFields
+                      placeholder={"select date value"}
+                      errors={errors}
+                      type="date"
+                      name="setupDate"
+                      control={control}
+                      // value={formatDate(dateData?.data?.lastOpenDate)}
+                      minDate={
+                        transectiondate?.data?.backdateTransAllowed
+                          ? new Date()
+                          : transectiondate?.data?.activeYearFromDate
+                          ? new Date(transectiondate?.data?.activeYearFromDate)
+                          : null
+                      }
+                      maxDate={
+                        transectiondate?.data?.activeYearToDate
+                          ? new Date(transectiondate?.data?.activeYearToDate)
+                          : null
+                      }
+                      filterDate={(date) =>
+                        transectiondate?.data?.weekendTransAllowed
+                          ? isWeekend(
+                              date,
+                              transectiondate?.data?.weekends.split(","),
+                            )
+                          : true
+                      }
+                    />
                   </div>
                 </div>
 

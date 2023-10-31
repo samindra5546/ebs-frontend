@@ -344,7 +344,7 @@ const fields = [
     name: "cfsparentId",
     type: "dropdown",
     placeholder: "Enter GL type",
-    required: true,
+    required: false,
     asyncOptionsUrl: API.GetDropdownForCFSParentDetails,
     dataLabel: "name",
     dataValue: "id",

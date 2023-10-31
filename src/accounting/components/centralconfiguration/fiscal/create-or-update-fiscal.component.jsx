@@ -27,8 +27,6 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
 
   const [isEffective, setIsEffective] = useState(false);
   const [chartofid, setChartOfId] = useState(data?.chartofAccountId);
-  console.log("Data ====> ", data);
-  console.log("ChartOf Id", chartofid);
 
   useEffect(() => {
     setIsEffective(false);

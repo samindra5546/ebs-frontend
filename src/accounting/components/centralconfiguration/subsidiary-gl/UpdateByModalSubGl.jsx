@@ -182,20 +182,20 @@ const fields = [
     name: "cfsparentId",
     type: "dropdown",
     placeholder: "Enter GL type",
-    required: true,
+    required: false,
     asyncOptionsUrl: API.GetDropdownForCFSParentDetails,
     dataLabel: "name",
     dataValue: "id",
   },
 
-  {
-    label: "Setup Date",
-    name: "accSetupDate",
-    type: "date",
-    placeholder: "Enter Setup Date",
-    required: true,
-    disabled: true,
-  },
+  // {
+  //   label: "Setup Date",
+  //   name: "accSetupDate",
+  //   type: "date",
+  //   placeholder: "Enter Setup Date",
+  //   required: true,
+  //   disabled: true,
+  // },
 
   {
     label: "Currency",
@@ -228,6 +228,7 @@ const fields = [
     placeholder: "Enter GL level",
     required: false,
   },
+
   {
     label: "Manual Transaction",
     name: "allowManualTransaction",
@@ -241,6 +242,7 @@ const fields = [
     placeholder: "Check Status",
     type: "status",
   },
+
   {
     label: "Auto Transaction",
     name: "allowAutoTransaction",
