@@ -36,6 +36,7 @@ import {
 } from '../common/searchable-select.component'
 import Select from 'react-select'
 import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component'
+import { AppArrayInput } from '../common/app-array-input.component'
 
 // TODO - Add this component to the navigation menu
 
@@ -155,7 +156,7 @@ const PackageBooking = () => {
     {
       onSuccess: (data) => {
         setBookingFormState(data)
-        setPackageBookingForm(data, setValue)
+        setPackageBookingForm(data, setValue, appendAdult, appendChild)
 
         // received inquiryId and bookingId may not always be present in the dropdowns
         // so appending the data to the dropdown and setting it in the form
@@ -204,7 +205,7 @@ const PackageBooking = () => {
     {
       onSuccess: (data) => {
         setBookingFormState(data)
-        setPackageBookingForm(data, setValue)
+        setPackageBookingForm(data, setValue, appendAdult, appendChild)
 
         // received inquiryId and bookingId may not always be present in the dropdowns
         // so appending the data to the dropdown and setting it in the form

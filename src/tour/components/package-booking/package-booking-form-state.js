@@ -9,7 +9,11 @@ function getPackageBookingFormSchema() {
       mobileNumber: yup.string().required(),
       emailAddress: yup.string().email().required(),
       nidCardNumber: yup.string().required(),
-      age: yup.number().min(1, 'Minimum age is 1').required('Age is required')
+      age: yup.number().min(1, 'Minimum age is 1').required('Age is required'),
+      gender: yup.object().shape({
+        name: yup.string().required(),
+        value: yup.number().required()
+      })
     })
   )
 
@@ -23,7 +27,11 @@ function getPackageBookingFormSchema() {
         .number()
         .min(1, 'Minimum age is 1')
         .max(12, 'Maximum age is 12')
-        .required('Age is required')
+        .required('Age is required'),
+      gender: yup.object().shape({
+        name: yup.string().required(),
+        value: yup.number().required()
+      })
     })
   )
 
@@ -184,7 +192,12 @@ export function getChildrenArray(formControl) {
   })
 }
 
-export function setPackageBookingForm(data, setValue) {
+export function setPackageBookingForm(
+  data,
+  setValue,
+  appendAdult,
+  appendChild
+) {
   // search info
   /**
    * This section is for populating tourBookingId when server response for tourInquiryId comes
@@ -220,6 +233,35 @@ export function setPackageBookingForm(data, setValue) {
 
   setValue('tourDescription', data?.tourDescription)
   setValue('paymentInstruction', data?.paymentInstruction)
+
+  // traveler information
+  // booking data, where the travellerInformation property is present
+  if (data?.travellerInformation) {
+    const travelerList = data?.travellerInformation
+    travelerList?.forEach((traveler) => {
+      const travelerProcessed = {
+        name: traveler?.name,
+        mobileNumber: traveler?.mobileNumber,
+        emailAddress: traveler?.email,
+        nidCardNumber: traveler?.identityInformation,
+        age: traveler?.age,
+        gender: traveler?.gender
+      }
+      if (traveler?.age > 12) {
+        appendAdult(travelerProcessed)
+      } else {
+        appendChild(travelerProcessed)
+      }
+    })
+  } else {
+    // inquiry data. where the travellerInformation is not present, only childAges is present
+    const childAgeList = data?.childAges
+    childAgeList?.forEach((age) => {
+      appendChild({
+        age: age.childAge
+      })
+    })
+  }
 
   // booking policy
   setValue('otherPolicy', data?.otherPolicy)
