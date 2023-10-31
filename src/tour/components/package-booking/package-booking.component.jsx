@@ -530,6 +530,7 @@ const PackageBooking = () => {
                       fieldName="tourCode"
                       label="Tour Code"
                       items={packageDropdown}
+                      isRequired
                       control={control}
                     />
                   )}
@@ -551,6 +552,7 @@ const PackageBooking = () => {
                       fieldName="tourLocation"
                       label="Tour Location"
                       items={locations}
+                      isRequired
                       control={control}
                     />
                   )}
@@ -572,30 +574,44 @@ const PackageBooking = () => {
                     isRequired
                     control={control}
                   />
+                  {bookingFormState?.activity === 1 ? (
+                    <AppTourReadonlyInput
+                      label="No. of Nights"
+                      isRequired
+                      dimmed
+                    />
+                  ) : (
+                    <AppInput
+                      name="noOfNights"
+                      label="No. of Nights"
+                      placeholder="Enter the number of nights"
+                      onChange={(e) => {
+                        if (!Number.isNaN(parseInt(e.target.value))) {
+                          setValue('noOfDays', parseInt(e.target.value) + 1)
+                        }
+                      }}
+                      isRequired
+                      register={register}
+                      errors={errors}
+                    />
+                  )}
 
-                  <AppInput
-                    name="noOfNights"
-                    label="No. of Nights"
-                    placeholder="Enter the number of nights"
-                    onChange={(e) => {
-                      if (!Number.isNaN(parseInt(e.target.value))) {
-                        setValue('noOfDays', parseInt(e.target.value) + 1)
-                      }
-                    }}
-                    isRequired
-                    register={register}
-                    errors={errors}
-                  />
-
-                  {/* TODO - disable activity duration when not of activity type */}
-                  <AppInput
-                    name="activityDuration"
-                    label="Activity Duration"
-                    placeholder="Enter the activity duration"
-                    isRequired
-                    register={register}
-                    errors={errors}
-                  />
+                  {bookingFormState?.activity === 1 ? (
+                    <AppInput
+                      name="activityDuration"
+                      label="Activity Duration"
+                      placeholder="Enter the activity duration"
+                      isRequired
+                      register={register}
+                      errors={errors}
+                    />
+                  ) : (
+                    <AppTourReadonlyInput
+                      label="Activity Duration"
+                      isRequired
+                      dimmed
+                    />
+                  )}
                 </div>
                 <div className="col-lg-6">
                   <AppInput
@@ -630,24 +646,33 @@ const PackageBooking = () => {
                     label="Is Hajj/Umrah"
                     register={register}
                   />
-                  <AppInput
-                    name="noOfDays"
-                    label="No. of Days"
-                    placeholder="Enter the number of days"
-                    onChange={(e) => {
-                      if (!Number.isNaN(parseInt(e.target.value))) {
-                        setValue(
-                          'noOfNights',
-                          parseInt(e.target.value) - 1 < 0
-                            ? 0
-                            : parseInt(e.target.value) - 1
-                        )
-                      }
-                    }}
-                    isRequired
-                    register={register}
-                    errors={errors}
-                  />
+
+                  {bookingFormState?.activity === 1 ? (
+                    <AppTourReadonlyInput
+                      label="No. of Days"
+                      isRequired
+                      dimmed
+                    />
+                  ) : (
+                    <AppInput
+                      name="noOfDays"
+                      label="No. of Days"
+                      placeholder="Enter the number of days"
+                      onChange={(e) => {
+                        if (!Number.isNaN(parseInt(e.target.value))) {
+                          setValue(
+                            'noOfNights',
+                            parseInt(e.target.value) - 1 < 0
+                              ? 0
+                              : parseInt(e.target.value) - 1
+                          )
+                        }
+                      }}
+                      isRequired
+                      register={register}
+                      errors={errors}
+                    />
+                  )}
 
                   <AppDateInput
                     name="journeyDate"
