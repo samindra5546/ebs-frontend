@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toFormData } from "multipart-object";
 import React, { useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -11,13 +11,14 @@ import DownloadETicket from "./Popups/DownloadETicket";
 import EditETicket from "./Popups/EditETicket";
 import SendETicketEmail from "./Popups/SendETicketEmail";
 
-const InvoiceRegistryActions = ({ bookingId }) => {
+const InvoiceRegistryActions = () => {
   const navigate = useNavigate();
   const [eTicketDownloadPreview, setETicketDownloadPreview] = useState(false);
   const [eTicketEmailPreview, setETicketEmailPreview] = useState(false);
   const [eTicketEditModal, setETicketEditModal] = useState(false);
-  const { parentMenu = "" } = useParams();
+  const { parentMenu = "", bookingId = "" } = useParams();
   const printRef = useRef();
+  const queryClient = useQueryClient();
 
   const {
     data: { data: emailConfigs = {} } = {},
@@ -30,6 +31,17 @@ const InvoiceRegistryActions = ({ bookingId }) => {
     refetch: refetchTicketReportInfo,
   } = useQuery([`/api/AllTicket/GetETicketReportInformation/${bookingId}`]);
 
+  const refetchInvoiceRegistry = async () => {
+    await refetchTicketReportInfo();
+    await refetchEmailReciverInfo();
+    await queryClient.invalidateQueries([
+      `/api/AllTicket/GetInvoiceRegistry/${bookingId}`,
+    ]);
+    await queryClient.invalidateQueries([
+      `/api/AllTicket/GetETicketHistory/${bookingId}`,
+    ]);
+  };
+
   const { mutateAsync: emailEticketMutationAsync } = useMutation((payload) =>
     mutationToaster(
       flightAPI.post("/api/Email/SendEmail", payload, {
@@ -40,19 +52,12 @@ const InvoiceRegistryActions = ({ bookingId }) => {
     ),
   );
 
-  const { mutateAsync: ticketApproveMutationAsync } = useMutation(
-    () =>
-      mutationToaster(
-        flightAPI.put(
-          `/api/TicketModeration/TicketStatusUpdateForApprove/${bookingId}`,
-        ),
+  const { mutateAsync: ticketApproveMutationAsync } = useMutation(() =>
+    mutationToaster(
+      flightAPI.put(
+        `/api/TicketModeration/TicketStatusUpdateForApprove/${bookingId}`,
       ),
-    {
-      onSuccess: () => {
-        refetchTicketReportInfo();
-        refetchEmailReciverInfo();
-      },
-    },
+    ),
   );
 
   const { mutate: ticketMutationEscalate } = useMutation(
@@ -92,6 +97,7 @@ const InvoiceRegistryActions = ({ bookingId }) => {
 
     if (isConfirmed) {
       await ticketApproveMutationAsync();
+      await refetchInvoiceRegistry();
 
       const data = {};
       data["subject"] = emailConfigs?.subject;
