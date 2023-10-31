@@ -392,8 +392,8 @@ const SpecialCoupon = () => {
                             id="val-activationStart"
                             name={"activationStart"}
                             control={control}
-                            min={watch("validFrom")}
-                            max={watch("validTo")}
+                            min={getCurrentDateTime()}
+                            max={watch("validFrom")}
                           />
                         </div>
                       </div>
