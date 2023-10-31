@@ -70,7 +70,7 @@ const PackageCategoryTable = ({
                 Status
               </th>
               <th scope="col" className="text-center sticky-col-right" style={{ width: '5%' }}>
-                Action
+                Actions
               </th>
             </tr>
           </thead>

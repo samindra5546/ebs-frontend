@@ -4,7 +4,7 @@ import * as yup from 'yup'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { useTourQuery, useTourPut } from '../../tour-api/tourQueryClient'
-import {Table} from "react-bootstrap";
+import { Table } from 'react-bootstrap'
 
 const GeneralPolicy = () => {
 	const [generalPolicyId, setGeneralPolicyId] = useState(null)
@@ -15,35 +15,72 @@ const GeneralPolicy = () => {
 				.number()
 				.required('Default markup is required')
 				.typeError('Must be a number')
-				.min(1, 'Cannot be less than 0')
+				.min(0.01, 'Cannot be less than 0')
 				.max(100, 'Cannot be more than 100'),
 			priceRange1: yup
 				.number()
-				.typeError('Must be a number')
-				.min(0, 'Cannot be less than 0'),
+				.min(0, 'Cannot be less than 0')
+				.max(1000000000, 'Cannot be greater than 1000000000')
+				.test(
+					'a1-lt-a2',
+					'Price range 1 should be less than price range 2 and price range 3',
+					function (value, testContext) {
+						const a2 = testContext?.parent?.priceRange2
+						console.log({ testContext, value })
+						return value < a2
+					}
+				),
 			priceRange2: yup
 				.number()
-				.typeError('Must be a number')
-				.min(0, 'Cannot be less than 0'),
+				.min(0, 'Cannot be less than 0')
+				.max(1000000000, 'Cannot be greater than 1000000000')
+				.test(
+					'a2-lt-a3',
+					'Price range 2 should be greater than price range 1 and less than price range 3',
+					function (value, testContext) {
+						const a1 = testContext?.parent?.priceRange1
+						const a3 = testContext?.parent?.priceRange3
+						return a1 < value && value < a3
+					}
+				),
 			priceRange3: yup
 				.number()
-				.typeError('Must be a number')
-				.min(0, 'Cannot be less than 0'),
+				.min(0, 'Cannot be less than 0')
+				.max(1000000000, 'Cannot be greater than 1000000000')
+				.test(
+					'a3-combined',
+					'Price range 3 should be greater than price range 1 and price range 2',
+					function (value, testContext) {
+						const a1 = testContext?.parent?.priceRange1
+						const a2 = testContext?.parent?.priceRange2
+						return a1 < value && a2 < value
+					}
+				)
 		})
-		.required();
+		.required()
+
+	const initialValues = {
+		defaultMarkup: 0,
+		priceRange1: 0,
+		priceRange2: 0,
+		priceRange3: 0
+	}
 
 	const {
 		register,
 		handleSubmit,
 		setValue,
 		getValues,
-		setError,
 		clearErrors,
+		trigger,
 		formState: { errors }
 	} = useForm({
 		mode: 'all',
-		resolver: yupResolver(gpSchema)
+		resolver: yupResolver(gpSchema),
+		defaultValues: initialValues
 	})
+
+	const handleRevalidate = () => trigger()
 
 	//get all general policies
 	const { refetch, data: generalPolicy } = useTourQuery(
@@ -54,58 +91,25 @@ const GeneralPolicy = () => {
 		}
 	)
 
-	const validatePriceRanges = () => {
-		const formData = getValues();
-		const {priceRange1, priceRange2, priceRange3} = formData;
-		let hasError = false;
-		let pr1Error = (priceRange3 - priceRange1) < 1 || (priceRange2 - priceRange1) < 1;
-		let pr2Error = (priceRange3 - priceRange2) < 1 || (priceRange2 - priceRange1) < 1;
-		let pr3Error = (priceRange3 - priceRange1) < 1 || (priceRange3 - priceRange2) < 1;
-		if (pr1Error || pr2Error || pr3Error) hasError = true;
-		if (pr1Error) {
-			setError("priceRange1", {
-				type: "manual",
-				message: "Price range 1 must be less than price range 2 and price range 3"
-			});
-		}
-		if (pr2Error) {
-			setError("priceRange2", {
-				type: "manual",
-				message: "Price range 2 must be greater than price range 1 and less than price range 3"
-			});
-		}
-		if (pr3Error) {
-			setError("priceRange3", {
-				type: "manual",
-				message: "Price range 3 must be greater than price range 1 and price range 2"
-			});
-		}
-
-		if (!hasError) clearErrors();
-	}
-
 	const setFormValues = (data) => {
-		clearErrors();
-		setValue("defaultMarkup", data?.defaultMarkup);
-		setValue("priceRange1", data?.priceRange1);
-		setValue("priceRange2", data?.priceRange2);
-		setValue("priceRange3", data?.priceRange3);
+		clearErrors()
+		setValue('defaultMarkup', data?.defaultMarkup)
+		setValue('priceRange1', data?.priceRange1)
+		setValue('priceRange2', data?.priceRange2)
+		setValue('priceRange3', data?.priceRange3)
 	}
 
 	if (generalPolicy && !generalPolicyId) {
-		setGeneralPolicyId(generalPolicy.id);
-		setFormValues(generalPolicy);
+		setGeneralPolicyId(generalPolicy.id)
+		setFormValues(generalPolicy)
 	}
 
-	const { mutate: gpUpdateMutate } = useTourPut(
-		'/generalPolicies',
-		{
-			onSuccess: (response) => {
-				setFormValues(response?.data);
-				refetch();
-			}
+	const { mutate: gpUpdateMutate } = useTourPut('/generalPolicies', {
+		onSuccess: (response) => {
+			setFormValues(response?.data)
+			refetch()
 		}
-	)
+	})
 
 	const onSubmit = (data) => {
 		gpUpdateMutate({ id: generalPolicyId, ...data })
@@ -122,7 +126,11 @@ const GeneralPolicy = () => {
 			<div className="col-lg-12">
 				<div className="card">
 					<div className="card-header">
-						<h1 className="card-title fw-bold fs-24" style={{color: '#362465'}}>General Policy Setup</h1>
+						<h1
+							className="card-title fw-bold fs-24"
+							style={{ color: '#362465' }}>
+							General Policy Setup
+						</h1>
 					</div>
 					<div className="card-body">
 						<div className="form-validation">
@@ -135,9 +143,15 @@ const GeneralPolicy = () => {
 									<Table className="primary-table-bordered table-bordered">
 										<thead className="thead-primary">
 											<tr>
-												<th scope="col" className="w-5">SL</th>
-												<th scope="col" className="w-25">Rule Name</th>
-												<th scope="col" className="w-25">Value</th>
+												<th scope="col" className="w-5">
+													SL
+												</th>
+												<th scope="col" className="w-25">
+													Rule Name
+												</th>
+												<th scope="col" className="w-25">
+													Value
+												</th>
 											</tr>
 										</thead>
 
@@ -175,7 +189,9 @@ const GeneralPolicy = () => {
 																className="form-control"
 																{...register('priceRange1', {
 																	valueAsNumber: true,
-																	onChange: (e) => {validatePriceRanges()}
+																	onChange: (e) => {
+																		handleRevalidate()
+																	}
 																})}
 															/>
 															{errors && (
@@ -199,7 +215,9 @@ const GeneralPolicy = () => {
 																className="form-control"
 																{...register('priceRange2', {
 																	valueAsNumber: true,
-																	onChange: (e) => {validatePriceRanges()}
+																	onChange: (e) => {
+																		handleRevalidate()
+																	}
 																})}
 															/>
 															{errors && (
@@ -223,7 +241,9 @@ const GeneralPolicy = () => {
 																className="form-control"
 																{...register('priceRange3', {
 																	valueAsNumber: true,
-																	onChange: (e) => {validatePriceRanges()}
+																	onChange: (e) => {
+																		handleRevalidate()
+																	}
 																})}
 															/>
 															{errors && (
