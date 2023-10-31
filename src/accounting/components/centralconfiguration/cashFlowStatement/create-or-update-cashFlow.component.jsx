@@ -9,6 +9,8 @@ import { API } from "../../../api/endpoints";
 import useGET from "../../../hooks/use-get.hook";
 import usePost from "../../../hooks/use-post.hook";
 import usePut from "../../../hooks/use-put.hook";
+import { CRUD_ACTION_TYPE } from "../../../utils/crudActionTypes";
+import { FORM_TEXTS } from "../../../utils/formText";
 import CashFlowValidationSchema from "../validation/cashFlow-validation-schema";
 
 export const CreateorUpdateCashFlow = ({
@@ -72,7 +74,7 @@ export const CreateorUpdateCashFlow = ({
   );
 
   const onSubmit = (data) => {
-    if (title !== "Edit") {
+    if (title !== CRUD_ACTION_TYPE.UPDATE) {
       mutate(data);
     } else {
       data.id = editItem?.id;
@@ -98,6 +100,22 @@ export const CreateorUpdateCashFlow = ({
     setAddBtn(false);
     // setEditData({})
   };
+
+  // clear form action
+  const fnClear = () => {
+    if (title === CRUD_ACTION_TYPE.UPDATE) {
+      setValue("description", editItem?.description);
+      setValue("cfsParOrder", editItem?.cfsParOrder);
+      setValue("dataStatusFlag", editItem?.dataStatusFlag);
+    } else {
+      reset();
+      setValue("dataStatusFlag", true);
+    }
+  };
+
+  // form texts
+  const { CLEAR, UPDATE, SUBMIT } = FORM_TEXTS;
+
   return (
     <div className="row">
       <div className="card-body">
@@ -177,16 +195,14 @@ export const CreateorUpdateCashFlow = ({
 
               <div className="d-flex  pt-3 gap-3">
                 <button type="submit" className="btn btn-primary mt-2">
-                  {title === "Edit" ? "Update" : "Submit"}
+                  {title === CRUD_ACTION_TYPE.UPDATE ? UPDATE : SUBMIT}
                 </button>
                 <button
-                  type="reset"
+                  type="button"
                   className="btn btn-danger mt-2"
-                  onClick={() => {
-                    reset();
-                  }}
+                  onClick={fnClear}
                 >
-                  Clear
+                  {CLEAR}
                 </button>
               </div>
             </div>

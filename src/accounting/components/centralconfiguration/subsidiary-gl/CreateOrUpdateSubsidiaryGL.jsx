@@ -27,6 +27,8 @@ import useGET from "../../../hooks/use-get.hook";
 import usePut from "../../../hooks/use-put.hook";
 import accountingAxiosInstance from "../../../utils/accountingAxiosInstance";
 import { allowOnlyIntegerNumber } from "../../../utils/commonFunc";
+import { FORM_TEXTS } from "../../../utils/formText";
+import formatDate from "../../../utils/formatDate";
 import SubParentGlValidationSchema from "../validation/sub-parent-gl-validation-schema";
 
 const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
@@ -153,6 +155,9 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
     isError: IsError,
   } = useGET(API.FinancialDateTransection);
 
+  // form text
+  const { CLEAR, UPDATE, SUBMIT } = FORM_TEXTS;
+
   return (
     <div className="card-body">
       <div className="form-validation">
@@ -261,7 +266,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <Button type="submit" variant="primary" className="mt-2">
-              {editItem?.id ? "Update" : "Submit"}
+              {editItem?.id ? UPDATE : SUBMIT}
             </Button>
             <button
               type="button"
@@ -270,8 +275,9 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
               onClick={() =>
                 reset({
                   accountNo: "",
-                  accLevel: 1,
+                  accLevel: "",
                   accName: "",
+                  accSetupDate: "",
                   accStatus: true,
                   accNo: "",
                   glType: "",
@@ -283,7 +289,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                 })
               }
             >
-              Clear
+              {CLEAR}
             </button>
           </div>
         </form>

@@ -142,7 +142,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
                 reset();
               }}
             >
-              Reset
+              Clear
             </button>
           </div>
         </form>

@@ -181,7 +181,7 @@ const CreateTransactionReport = ({ fields }) => {
                   reset();
                 }}
               >
-                Reset
+                Clear
               </button>
             </div>
           </form>

@@ -131,7 +131,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     }
   }, []);
 
-  useEffect(() => {
+  // set default value for input items
+  const fnSetDefaultValues = (data, lastYearData) => {
     if (!data && lastYearData) {
       const lastYearToDate = new Date(lastYearData?.data?.toDate);
       lastYearToDate.setDate(lastYearToDate.getDate() + 1);
@@ -155,11 +156,32 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
         "retainedEarningGlcodeName",
         lastYearData?.data?.retainedEarningGlcodeName,
       );
-      if (!data) {
-        setIsEffective(lastYearData?.data?.isEffective);
-      }
+      setIsEffective(lastYearData?.data?.isEffective);
       setChartOfId(lastYearData?.data?.chartofAccountId);
+    } else {
+      const lastYearToDate = new Date(data?.toDate);
+      lastYearToDate.setDate(lastYearToDate.getDate() + 1);
+
+      // Calculate the new toDate based on lastYearToDate + 1 year
+      const newToDate = new Date(lastYearToDate);
+      newToDate.setFullYear(newToDate.getFullYear() + 1);
+      newToDate.setDate(newToDate.getDate());
+      newToDate.setDate(newToDate.getDate() - 1);
+
+      setValue("fromDate", lastYearToDate);
+      setValue("toDate", newToDate);
+      const formattedFromDate = formatDatewithMonth(lastYearToDate);
+      const formattedToDate = formatDatewithMonth(newToDate);
+      setValue("name", `${formattedFromDate} to ${formattedToDate}`);
+      setValue("retainedEarningGlcode", data?.retainedEarningGlcode);
+      setValue("retainedEarningGlcodeName", data?.retainedEarningGlcodeName);
+      setIsEffective(data?.isEffective);
+      setChartOfId(data?.chartofAccountId);
     }
+  };
+
+  useEffect(() => {
+    fnSetDefaultValues(data, lastYearData);
   }, [lastYearData, setValue, handleFromDateChange, data]);
 
   const handleAutoCompleteChange = (selectedOption, selectedValue) => {
@@ -188,13 +210,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   };
 
   const handleClear = () => {
-    setValue("name", "");
-    setIsEffective(false);
-    setValue("retainedEarningGlcodeName", "");
-    setValue("retainedEarningGlcode", "");
-    setFocus("name");
-    setValue("fromDate", "");
-    setValue("toDate", "");
+    fnSetDefaultValues(data, lastYearData);
   };
 
   // financial create and update mutation ***************
