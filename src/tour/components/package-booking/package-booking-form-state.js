@@ -130,11 +130,11 @@ function getPackageBookingFormSchema() {
     currentMarkup: yup
       .number()
       .typeError('Current markup is required')
-      .required('Current markup is required'), // Current Markup
+      .required('Current markup is required'),
     defaultMarkup: yup
       .number()
       .typeError('Default markup is required')
-      .required('Default markup is required'), // Current Markup
+      .required('Default markup is required'),
     totalPackageSalesPrice: yup
       .number()
       .typeError('Total package sales price is required')
@@ -222,7 +222,6 @@ export function setPackageBookingForm(data, setValue) {
   setValue('paymentInstruction', data?.paymentInstruction)
 
   // booking policy
-  // TODO - have to fetch refund policy and set data
   setValue('otherPolicy', data?.otherPolicy)
   setValue('refundPolicyId', data?.refundPolicyId)
   const childPoliciesDropdownData = data?.childPolicies?.map((policy) => ({

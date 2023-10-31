@@ -35,9 +35,9 @@ import {
   reactSelectStyles
 } from '../common/searchable-select.component'
 import Select from 'react-select'
+import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component'
 
 // TODO - Add this component to the navigation menu
-// TODO - Add a "Back to List View" button to the top right
 
 const PackageBooking = () => {
   // This state is used to store the whole booking form data
@@ -149,7 +149,7 @@ const PackageBooking = () => {
   // fetches booking data by inquiry id
   // this response data has to be the same format as fetched by bookingId
   const [selectedChildPolicies, setSelectedChildPolicies] = useState([])
-  useTourQuery(
+  const { data: inquiryBasedBookingData } = useTourQuery(
     ['booking-form-data', inquiryId],
     `/tourInquiries/${inquiryId}`,
     {
@@ -198,47 +198,51 @@ const PackageBooking = () => {
   // this is invoked by query parameter "bookingId"
   // fetches booking data by booking id
   // this response data has to be the same format as fetched by inquiryId
-  useTourQuery(['booking-form-data', bookingId], `/tourBookings/${bookingId}`, {
-    onSuccess: (data) => {
-      setBookingFormState(data)
-      setPackageBookingForm(data, setValue)
+  const { data: bookingBasedBookingData } = useTourQuery(
+    ['booking-form-data', bookingId],
+    `/tourBookings/${bookingId}`,
+    {
+      onSuccess: (data) => {
+        setBookingFormState(data)
+        setPackageBookingForm(data, setValue)
 
-      // received inquiryId and bookingId may not always be present in the dropdowns
-      // so appending the data to the dropdown and setting it in the form
-      if (data?.bookingNumber && data?.bookingId) {
-        const receivedBooking = {
-          label: data?.bookingNumber,
-          value: data?.bookingId
+        // received inquiryId and bookingId may not always be present in the dropdowns
+        // so appending the data to the dropdown and setting it in the form
+        if (data?.bookingNumber && data?.bookingId) {
+          const receivedBooking = {
+            label: data?.bookingNumber,
+            value: data?.bookingId
+          }
+          setBookingDropdown((prev) => [...prev, receivedBooking])
+          setValue('bookingId', data?.bookingId)
         }
-        setBookingDropdown((prev) => [...prev, receivedBooking])
-        setValue('bookingId', data?.bookingId)
-      }
-      if (data?.inquiryNumber && data?.tourInquiryId) {
-        const receivedInquiry = {
-          label: data?.inquiryNumber,
-          value: data?.tourInquiryId
+        if (data?.inquiryNumber && data?.tourInquiryId) {
+          const receivedInquiry = {
+            label: data?.inquiryNumber,
+            value: data?.tourInquiryId
+          }
+          setTourInquiryDropdown((prev) => [...prev, receivedInquiry])
+          setValue('inquiryId', data?.tourInquiryId)
         }
-        setTourInquiryDropdown((prev) => [...prev, receivedInquiry])
-        setValue('inquiryId', data?.tourInquiryId)
-      }
 
-      // populating the child policy dropdown
-      const selectedChildPoliciesFormatted = data?.childPolicies?.map(
-        (policy) => ({
-          label: policy?.policyTitle,
-          value: policy?.id
-        })
-      )
-      setSelectedChildPolicies(selectedChildPoliciesFormatted) // this populates the default value
-      setChildPolicyDropdownResetFlag((prev) => !prev) // this re-renders the select component
-    },
-    onError: () => {
-      resetForm()
-      setBookingFormState({})
-      setInquiryDropdownResetFlag((prev) => !prev)
-    },
-    enabled: !!bookingId
-  })
+        // populating the child policy dropdown
+        const selectedChildPoliciesFormatted = data?.childPolicies?.map(
+          (policy) => ({
+            label: policy?.policyTitle,
+            value: policy?.id
+          })
+        )
+        setSelectedChildPolicies(selectedChildPoliciesFormatted) // this populates the default value
+        setChildPolicyDropdownResetFlag((prev) => !prev) // this re-renders the select component
+      },
+      onError: () => {
+        resetForm()
+        setBookingFormState({})
+        setInquiryDropdownResetFlag((prev) => !prev)
+      },
+      enabled: !!bookingId
+    }
+  )
 
   // package booking post
   // TODO - for now, the request path is set wrong intentionally to avoid posting wrong data
@@ -514,19 +518,42 @@ const PackageBooking = () => {
             <div className="form-validation">
               <div className="row">
                 <div className="col-xl-6">
-                  <SearchableCreatableSelect
-                    fieldName="tourCode"
-                    label="Tour Code"
-                    items={packageDropdown}
-                    control={control}
-                  />
+                  {bookingFormState?.packageCode ? (
+                    <AppTourReadonlyInput
+                      data={bookingFormState?.packageCode}
+                      label="Tour Code"
+                      isRequired
+                      dimmed
+                    />
+                  ) : (
+                    <SearchableCreatableSelect
+                      fieldName="tourCode"
+                      label="Tour Code"
+                      items={packageDropdown}
+                      control={control}
+                    />
+                  )}
 
-                  <SearchableCreatableSelect
-                    fieldName="tourLocation"
-                    label="Tour Location"
-                    items={locations}
-                    control={control}
-                  />
+                  {bookingFormState?.locationId ? (
+                    <AppTourReadonlyInput
+                      data={
+                        locations?.find(
+                          (location) =>
+                            location.value === bookingFormState?.locationId
+                        )?.label
+                      }
+                      label="Tour Location"
+                      isRequired
+                      dimmed
+                    />
+                  ) : (
+                    <SearchableCreatableSelect
+                      fieldName="tourLocation"
+                      label="Tour Location"
+                      items={locations}
+                      control={control}
+                    />
+                  )}
 
                   <AppSelectControlled
                     items={travelModes}
@@ -759,7 +786,6 @@ const PackageBooking = () => {
                                 }`}
                               </option>
 
-                              {/* TODO - Replace this mock data with server response */}
                               {childAges?.map(({ id, age, ageText }) => {
                                 return (
                                   <option
@@ -948,7 +974,6 @@ const PackageBooking = () => {
             <div className="form-validation">
               <div className="row">
                 <div className="col-xl-6">
-                  {/* TODO - replace this refundPolicyNames mockdata with api response */}
                   <AppSelectControlled
                     items={refundPolicyDropdown}
                     name="refundPolicyId"
