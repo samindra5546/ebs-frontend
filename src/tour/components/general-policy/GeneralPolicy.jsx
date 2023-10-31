@@ -1,153 +1,281 @@
-import React, { Fragment, useState } from 'react';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-import * as yup from 'yup';
-import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import useUrlPagination from '../../../hooks/useUrlPagination';
-import GeneralPolicyTable from './GeneralPolicyTable';
-import { useTourQuery, useTourPut } from '../../tour-api/tourQueryClient';
+import React, { Fragment, useState } from 'react'
+import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
+import * as yup from 'yup'
+import { useForm } from 'react-hook-form'
+import { yupResolver } from '@hookform/resolvers/yup'
+import { useTourQuery, useTourPut } from '../../tour-api/tourQueryClient'
+import { Table } from 'react-bootstrap'
 
 const GeneralPolicy = () => {
-  const [editingDisabled, setEditing] = useState(true);
-  const [submittingDisabled, setSubmitting] = useState(true);
-  const { rollbackPageByRecords } = useUrlPagination();
-  const [generalPolicyId, setGeneralPolicyId] = useState();
+	const [generalPolicyId, setGeneralPolicyId] = useState(null)
 
-  const [isEditable, setIsEditable] = useState(false);
+	const gpSchema = yup
+		.object({
+			defaultMarkup: yup
+				.number()
+				.required('Default markup is required')
+				.typeError('Must be a number')
+				.min(0.01, 'Cannot be less than 0')
+				.max(100, 'Cannot be more than 100'),
+			priceRange1: yup
+				.number()
+				.min(0, 'Cannot be less than 0')
+				.max(1000000000, 'Cannot be greater than 1000000000')
+				.test(
+					'a1-lt-a2',
+					'Price range 1 should be less than price range 2 and price range 3',
+					function (value, testContext) {
+						const a2 = testContext?.parent?.priceRange2
+						console.log({ testContext, value })
+						return value < a2
+					}
+				),
+			priceRange2: yup
+				.number()
+				.min(0, 'Cannot be less than 0')
+				.max(1000000000, 'Cannot be greater than 1000000000')
+				.test(
+					'a2-lt-a3',
+					'Price range 2 should be greater than price range 1 and less than price range 3',
+					function (value, testContext) {
+						const a1 = testContext?.parent?.priceRange1
+						const a3 = testContext?.parent?.priceRange3
+						return a1 < value && value < a3
+					}
+				),
+			priceRange3: yup
+				.number()
+				.min(0, 'Cannot be less than 0')
+				.max(1000000000, 'Cannot be greater than 1000000000')
+				.test(
+					'a3-combined',
+					'Price range 3 should be greater than price range 1 and price range 2',
+					function (value, testContext) {
+						const a1 = testContext?.parent?.priceRange1
+						const a2 = testContext?.parent?.priceRange2
+						return a1 < value && a2 < value
+					}
+				)
+		})
+		.required()
 
-  const gpSchema = yup
-    .object({
-      defaultMarkup: yup
-        .number()
-        .required('percentage details is required')
-        .typeError('Must be a number')
-        .min(0, ' percentage cannot be negative')
-        .max(100, ' percentage cannot exceed 100%'),
-    })
-    .required();
+	const initialValues = {
+		defaultMarkup: 0,
+		priceRange1: 0,
+		priceRange2: 0,
+		priceRange3: 0
+	}
 
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    clearErrors,
-    formState: { errors },
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(gpSchema),
-  });
+	const {
+		register,
+		handleSubmit,
+		setValue,
+		getValues,
+		clearErrors,
+		trigger,
+		formState: { errors }
+	} = useForm({
+		mode: 'all',
+		resolver: yupResolver(gpSchema),
+		defaultValues: initialValues
+	})
 
-  //get all general policies
-  const { refetch, data: allGeneralPolicies } = useTourQuery(
-    [`/generalPolicies`],
-    `/generalPolicies`,
+	const handleRevalidate = () => trigger()
 
-    {
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
-      },
-    },
-  );
+	//get all general policies
+	const { refetch, data: generalPolicy } = useTourQuery(
+		[`/general_policy_fetch`],
+		`/generalPolicies`,
+		{
+			// enabled: generalPolicyId == null
+		}
+	)
 
-  //update general policy
-  const { mutate: gpUpdateMutate } = useTourPut(
-    '/generalPolicies',
+	const setFormValues = (data) => {
+		clearErrors()
+		setValue('defaultMarkup', data?.defaultMarkup)
+		setValue('priceRange1', data?.priceRange1)
+		setValue('priceRange2', data?.priceRange2)
+		setValue('priceRange3', data?.priceRange3)
+	}
 
-    {
-      onSuccess: () => {
-        refetch();
-        reset();
-      },
-    },
-  );
+	if (generalPolicy && !generalPolicyId) {
+		setGeneralPolicyId(generalPolicy.id)
+		setFormValues(generalPolicy)
+	}
 
-  const onSubmit = (data) => {
-    setIsEditable((state) => !state);
+	const { mutate: gpUpdateMutate } = useTourPut('/generalPolicies', {
+		onSuccess: (response) => {
+			setFormValues(response?.data)
+			refetch()
+		}
+	})
 
-    if (generalPolicyId) {
-      gpUpdateMutate({ id: generalPolicyId, ...data });
-    }
-  };
+	const onSubmit = (data) => {
+		gpUpdateMutate({ id: generalPolicyId, ...data })
+	}
 
-  const updateHandler = (item) => {
-    setEditing(false);
-    setSubmitting(false);
-    setGeneralPolicyId(item?.id);
-    setValue('defaultMarkup', item.defaultMarkup);
-  };
+	return (
+		<Fragment>
+			<PageTitle
+				activeMenu="General Policy"
+				motherMenu="Tour Configuration"
+				pageContent="General Policy"
+			/>
 
-  return (
-    <Fragment>
-      <PageTitle activeMenu="General Policy" motherMenu="Tour Configuration" pageContent="General Policy" />
+			<div className="col-lg-12">
+				<div className="card">
+					<div className="card-header">
+						<h1
+							className="card-title fw-bold fs-24"
+							style={{ color: '#362465' }}>
+							General Policy Setup
+						</h1>
+					</div>
+					<div className="card-body">
+						<div className="form-validation">
+							<form
+								className="form-valide"
+								action="#"
+								method="post"
+								onSubmit={handleSubmit(onSubmit)}>
+								<div>
+									<Table className="primary-table-bordered table-bordered">
+										<thead className="thead-primary">
+											<tr>
+												<th scope="col" className="w-5">
+													SL
+												</th>
+												<th scope="col" className="w-25">
+													Rule Name
+												</th>
+												<th scope="col" className="w-25">
+													Value
+												</th>
+											</tr>
+										</thead>
 
-      <div className="row">
-        {isEditable ? (
-          <div className="col-lg-12">
-            <div className="card">
-              <div className="card-header">
-                <h4 className="card-title">General Policy</h4>
-              </div>
-              <div className="card-body">
-                <div className="form-validation">
-                  <form className="form-valide" action="#" method="post" onSubmit={handleSubmit(onSubmit)}>
-                    <div className="row">
-                      <div className="col-xl-12">
-                        <div className="form-group mb-3 row">
-                          <label className="col-lg-2 col-form-label" htmlFor="percentageDescription">
-                            Default markup percentage
-                            <span className="text-danger">&nbsp;*</span>
-                          </label>
-                          <div className="col-lg-8">
-                            <input
-                              type="number"
-                              step="1"
-                              className="form-control"
-                              id="defaultMarkup"
-                              disabled={editingDisabled}
-                              placeholder="Enter Percentage Details"
-                              {...register('defaultMarkup')}
-                            />
-                            {errors && <p className="text-danger m-0">{errors.defaultMarkup?.message}</p>}
-                          </div>
-                        </div>
-                      </div>
+										<tbody>
+											<tr>
+												<td>1</td>
+												<td>Default Markup (%)</td>
+												<td>
+													<div className="form-group row">
+														<div className="col-lg-6">
+															<input
+																type="number"
+																step="0.01"
+																className="form-control"
+																{...register('defaultMarkup')}
+															/>
+															{errors && (
+																<p className="text-danger m-0">
+																	{errors.defaultMarkup?.message}
+																</p>
+															)}
+														</div>
+													</div>
+												</td>
+											</tr>
+											<tr>
+												<td>2</td>
+												<td>Price Range 1 For Package Filtering</td>
+												<td>
+													<div className="form-group row">
+														<div className="col-lg-6">
+															<input
+																type="number"
+																step="1"
+																className="form-control"
+																{...register('priceRange1', {
+																	valueAsNumber: true,
+																	onChange: (e) => {
+																		handleRevalidate()
+																	}
+																})}
+															/>
+															{errors && (
+																<p className="text-danger m-0">
+																	{errors.priceRange1?.message}
+																</p>
+															)}
+														</div>
+													</div>
+												</td>
+											</tr>
+											<tr>
+												<td>3</td>
+												<td>Price Range 2 For Package Filtering</td>
+												<td>
+													<div className="form-group row">
+														<div className="col-lg-6">
+															<input
+																type="number"
+																step="1"
+																className="form-control"
+																{...register('priceRange2', {
+																	valueAsNumber: true,
+																	onChange: (e) => {
+																		handleRevalidate()
+																	}
+																})}
+															/>
+															{errors && (
+																<p className="text-danger m-0">
+																	{errors.priceRange2?.message}
+																</p>
+															)}
+														</div>
+													</div>
+												</td>
+											</tr>
+											<tr>
+												<td>4</td>
+												<td>Price Range 3 For Package Filtering</td>
+												<td>
+													<div className="form-group row">
+														<div className="col-lg-6">
+															<input
+																type="number"
+																step="1"
+																className="form-control"
+																{...register('priceRange3', {
+																	valueAsNumber: true,
+																	onChange: (e) => {
+																		handleRevalidate()
+																	}
+																})}
+															/>
+															{errors && (
+																<p className="text-danger m-0">
+																	{errors.priceRange3?.message}
+																</p>
+															)}
+														</div>
+													</div>
+												</td>
+											</tr>
+										</tbody>
+									</Table>
+								</div>
+								<div>
+									<div className="row">
+										<div className="form-group mt-2">
+											<div className="col-lg-12 p-0 text-end">
+												<button type="submit" className="btn btn-primary">
+													Save Policy
+												</button>
+											</div>
+										</div>
+									</div>
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</Fragment>
+	)
+}
 
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          <button type="submit" className="btn btn-primary" disabled={submittingDisabled}>
-                            submit
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="col-lg-12">
-            <div className="card">
-              <div className="card-header d-flex justify-content-between gap-2">
-                <h4 className="card-title">General Policy List</h4>
-              </div>
-              <div className="card-body">
-                <GeneralPolicyTable
-                  data={allGeneralPolicies}
-                  updateHandler={(v) => {
-                    setIsEditable((state) => !state);
-                    updateHandler(v);
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </Fragment>
-  );
-};
-
-export default GeneralPolicy;
+export default GeneralPolicy

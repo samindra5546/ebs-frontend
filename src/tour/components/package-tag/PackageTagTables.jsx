@@ -1,12 +1,12 @@
-import React, {useState} from 'react';
-import {Table} from 'react-bootstrap';
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
 import TableLoaderSkeleton from '../../../admin/Components/SharedLayouts/TableLoaderSkeleton';
 import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage';
 import Loader from '../../../admin/Components/SharedLayouts/Loader';
 import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination';
-import {deleteConfirmation} from '../../../helper/deleteConfirmation';
+import { deleteConfirmation } from '../../../helper/deleteConfirmation';
 import Swal from 'sweetalert2';
-import {useTourDelete} from '../../tour-api/tourQueryClient';
+import { useTourDelete } from '../../tour-api/tourQueryClient';
 
 const PackageTagTables = ({
   allPackageTag,
@@ -19,7 +19,6 @@ const PackageTagTables = ({
   refetch,
   reset,
   packageTagId: setPackageTagIdFromParent,
-  packageTagListTableHideHandler
 }) => {
   const [packageTagId, setPackageTagId] = useState('');
 
@@ -34,7 +33,9 @@ const PackageTagTables = ({
         reset();
         setPackageTagIdFromParent('');
       },
-      // onError: handleOnErrorValidationMessage,
+      onError : (response) => {
+        Swal.fire('Error', response.response.data.message, 'error')
+      }
     },
   );
   const packageTagDeleteHandler = (id) => {
@@ -53,18 +54,16 @@ const PackageTagTables = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: '3%' }}>
-              SL
+            <th scope="col" className="text-center" style={{ width: '4%' }}>
+              SL No
             </th>
-            <th scope="col">Tag Name</th>
-            <th scope="col">Tag Description</th>
-            <th scope="col">Tag Identifier Name</th>
-            <th scope="col">Color Code</th>
-            <th scope="col">Next Trip Tag</th>
-            <th scope="col">Applicable For Hajj and Umrah</th>
-            <th scope="col">Status</th>
+            <th scope="col">Package Tag Name</th>
+            <th scope="col">Description</th>
+            <th scope="col" className="text-center">Is Hajj/Umrah</th>
+            <th scope="col" className="text-center">Color Code</th>
+            <th scope="col" className="text-center">Status</th>
             <th scope="col" className="text-center" style={{ width: '5%' }}>
-              Action
+              Actions
             </th>
           </tr>
         </thead>
@@ -77,46 +76,34 @@ const PackageTagTables = ({
               <TableEmptyMessage />
             ) : (
               allPackageTag?.content?.map((item, idx) => {
-                const { id, tagName, tagDescription, tagIdentifierName, isNextTripTag, isApplicableForHajjUmrah, colorCode, isActive } =
+                const { id, tagName, tagDescription, isNextTripTag, isApplicableForHajjUmrah, colorCode, isActive } =
                   item;
                 return (
                   <tr key={idx}>
                     <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
                     <td>{tagName}</td>
-                    <td>{tagDescription}</td>
-                    <td>{tagIdentifierName}</td>
+                    <td className='text-break' style={{ whiteSpace: 'pre-line' }}>{tagDescription}</td>
+                    <td className="text-center">
+                      {isApplicableForHajjUmrah ? (
+                        <div className="d-flex justify-content-center align-items-center">
+                          <i className="fa fa-circle text-success me-1"></i> Yes
+                        </div>
+                      ) : (
+                        <div className="d-flex justify-content-center align-items-center">
+                          <i className="fa fa-circle text-danger me-1"></i> No
+                        </div>
+                      )}
+                    </td>
                     <td className="text-center">
                       <input type="color" className="" disabled value={colorCode} />
                     </td>
-                    <td>
-                      {isNextTripTag ? (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i> Yes
-                        </div>
-                      ) : (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i> No
-                        </div>
-                      )}
-                    </td>
-                    <td>
-                      {isApplicableForHajjUmrah ? (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i> Yes
-                        </div>
-                      ) : (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i> No
-                        </div>
-                      )}
-                    </td>
-                    <td>
+                    <td className="text-center">
                       {isActive ? (
-                        <div className="d-flex align-items-center">
+                        <div className="d-flex justify-content-center align-items-center">
                           <i className="fa fa-circle text-success me-1"></i> Active
                         </div>
                       ) : (
-                        <div className="d-flex align-items-center">
+                        <div className="d-flex justify-content-center align-items-center">
                           <i className="fa fa-circle text-danger me-1"></i> Inactive
                         </div>
                       )}
@@ -124,11 +111,7 @@ const PackageTagTables = ({
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
-                          onClick={
-                            () => {
-                              packageTagUpdateHandler(item)
-                              packageTagListTableHideHandler()
-                            }}
+                          onClick={() => packageTagUpdateHandler(item)}
                           className="btn btn-primary shadow btn-xs sharp me-1"
                         >
                           <i className="fas fa-pencil-alt"></i>

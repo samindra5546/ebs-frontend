@@ -1,13 +1,12 @@
-import { useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import React, { useState } from 'react';
 import Swal from 'sweetalert2';
 import { deleteConfirmation } from '../../../helper/deleteConfirmation';
 import Loader from '../../../admin/Components/SharedLayouts/Loader';
 import { Table } from 'react-bootstrap';
-import tourBackEnd from '../../tour-api/tourAxiosInstance';
 import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage';
 import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination';
 import { useTourDelete } from '../../tour-api/tourQueryClient';
+import TableLoaderSkeleton from "../../../admin/Components/SharedLayouts/TableLoaderSkeleton";
 
 const PackageCategoryTable = ({
   allPackageCategory,
@@ -34,6 +33,9 @@ const PackageCategoryTable = ({
         reset();
         setPackageCategoryIdFromParent('');
       },
+      onError : (response) => {
+        Swal.fire('Error', response.response.data.message, 'error')
+      }
     },
   );
   const packageCategoryDeleteHandler = (id) => {
@@ -50,30 +52,25 @@ const PackageCategoryTable = ({
   return (
     <div className="table-container">
       {allPackageCategoryLoading ? (
-        <div className="loader-indicator d-flex justify-content-center align-items-center">
-          <Loader />
-        </div>
+        <TableLoaderSkeleton rowCount={size} />
       ) : (
         <Table responsive className="primary-table-bordered table-bordered">
           <thead className="thead-primary">
             <tr>
-              <th scope="col" className="text-center sticky-col-left" style={{ width: '4%' }}>
-                SL
+              <th scope="col" className="text-center sticky-col-left" style={{width: '4%'}}>
+                SL No
               </th>
-              {/*<th scope="col" style={{ width: "10%" }}>*/}
-              {/*  Image*/}
-              {/*</th>*/}
-              <th scope="col">Category Name</th>
-              <th scope="col">Category Description</th>
-              <th scope="col">Icon Path</th>
-              <th scope="col" style={{ width: '10%' }}>
+              <th scope="col" style={{width: '10%'}}>Category Name</th>
+              <th scope="col" style={{width: '15%'}}>Category Description</th>
+              <th scope="col" style={{width: '5%'}} className="text-center">Icon</th>
+              <th scope="col" style={{ width: '5%' }} className="text-center">
                 Is Hajj/Umrah
               </th>
-              <th scope="col" style={{ width: '10%' }}>
+              <th scope="col" style={{ width: '5%' }} className="text-center">
                 Status
               </th>
               <th scope="col" className="text-center sticky-col-right" style={{ width: '5%' }}>
-                Action
+                Actions
               </th>
             </tr>
           </thead>
@@ -88,26 +85,33 @@ const PackageCategoryTable = ({
                   <tr key={idx}>
                     <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
                     <td>{categoryName}</td>
-                    <td>{description}</td>
-                    <td>{iconPath}</td>
-                    <td>
+                    <td className='text-break' style={{ whiteSpace: 'pre-line' }}>{description}</td>
+                    <td className="text-center">
+                      <img
+                          src={iconPath}
+                          alt="image"
+                          width={25}
+                          height={25}
+                      />
+                    </td>
+                    <td className="text-center">
                       {isApplicableForHajjUmrah ? (
-                        <div className="d-flex align-items-center">
+                        <div className="d-flex justify-content-center align-items-center">
                           <i className="fa fa-circle text-success me-1"></i> Yes
                         </div>
                       ) : (
-                        <div className="d-flex align-items-center">
+                        <div className="d-flex justify-content-center align-items-center">
                           <i className="fa fa-circle text-danger me-1"></i> No
                         </div>
                       )}
                     </td>
-                    <td>
+                    <td className="text-center">
                       {isActive ? (
-                        <div className="d-flex align-items-center">
+                        <div className="d-flex justify-content-center align-items-center">
                           <i className="fa fa-circle text-success me-1"></i> Active
                         </div>
                       ) : (
-                        <div className="d-flex align-items-center">
+                        <div className="d-flex justify-content-center align-items-center">
                           <i className="fa fa-circle text-danger me-1"></i> Inactive
                         </div>
                       )}

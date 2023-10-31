@@ -4,12 +4,14 @@ import { useFieldArray } from "react-hook-form";
 import SinglePointOfInterest from "./SinglePointOfInterest";
 
 function PointsOfInterest({
-  register,
-  errors,
-  control,
-  watch,
-  setValue,
-  pointsOfInterests = [],
+  setAddPoi,
+	register,
+	errors,
+	control,
+	watch,
+	setValue,
+	getValues,
+	pointsOfInterests = []
 }) {
   const { fields, append, remove } = useFieldArray({
     control,
@@ -20,29 +22,32 @@ function PointsOfInterest({
     <>
       {fields?.map((item, index, arr) => {
         return (
-          <SinglePointOfInterest
-            register={register}
-            errors={errors}
-            disableDelete={arr?.length <= 1}
-            key={item?.id}
-            index={index}
-            control={control}
-            remove={remove}
-            watch={watch}
-            setValue={setValue}
-            pointsOfInterests={pointsOfInterests}
-            pointsOfInterestContents={
-              pointsOfInterests[index]?.pointsOfInterestContents
-            }
-          />
-        );
+					<SinglePointOfInterest
+						register={register}
+						errors={errors}
+						disableDelete={arr?.length <= 1}
+						key={item?.id}
+						index={index}
+						control={control}
+						remove={remove}
+						watch={watch}
+						setValue={setValue}
+						getValues={getValues}
+						pointsOfInterests={pointsOfInterests}
+						setAddPoi={setAddPoi}
+						pointsOfInterestContents={
+							pointsOfInterests[index]?.pointsOfInterestContents
+						}
+					/>
+				)
       })}
 
       <div className="d-flex justify-content-end">
         <button
+        
           type="button"
-          style={{ backgroundColor: "#362465", marginRight: "5px" }}
-          className="btn btn-success "
+          style={{ backgroundColor: "#362465" , marginRight:"2rem" }}
+          className="btn btn-success mb-3"
           onClick={() => {
             append({});
           }}
