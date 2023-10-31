@@ -33,9 +33,6 @@ import SubParentGlValidationSchema from "../validation/sub-parent-gl-validation-
 const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
   const [showModal, setShowModal] = useState(false);
 
-  const { data: setupDate, isLoading: isLoadingSetupDate } = useGET(
-    API.GetSetupDateOfParentGL,
-  );
   // All Function
   const {
     handleSubmit,
@@ -84,16 +81,6 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
   const _handleSubmit = (data) => {
     editItem?.id ? parentGlUpdatedData(data) : mutate(data);
   };
-
-  // useEffect(() => {
-  //   !editItem?.id &&
-  //     setValue(
-  //       'accSetupDate',
-  //       setupDate?.data?.lastOpenDate
-  //         ? new Date(setupDate?.data?.lastOpenDate)
-  //         : ''
-  //     )
-  // }, [setupDate?.data?.lastOpenDate])
 
   const getSelectedValueAutoCom = (obj) => {
     obj &&
@@ -221,27 +208,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                             getSelectedValue: getSelectedValueParentGlName,
                             onKeyPress: allowOnlyIntegerNumber,
                           }
-                        : field?.name === "accSetupDate" && {
-                            minDate: transectiondate?.data?.backdateTransAllowed
-                              ? new Date()
-                              : transectiondate?.data?.activeYearFromDate
-                              ? new Date(
-                                  transectiondate?.data?.activeYearFromDate,
-                                )
-                              : null,
-                            maxDate: transectiondate?.data?.activeYearToDate
-                              ? new Date(
-                                  transectiondate?.data?.activeYearToDate,
-                                )
-                              : null,
-                            filterDate: (date) =>
-                              transectiondate?.data?.weekendTransAllowed
-                                ? isWeekend(
-                                    date,
-                                    transectiondate?.data?.weekends.split(","),
-                                  )
-                                : true,
-                          })}
+                        : null)}
                     />
                     {field?.name === "accParent" && (
                       <Button
@@ -276,7 +243,6 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                   accountNo: "",
                   accLevel: "",
                   accName: "",
-                  accSetupDate: "",
                   accStatus: true,
                   accNo: "",
                   glType: "",

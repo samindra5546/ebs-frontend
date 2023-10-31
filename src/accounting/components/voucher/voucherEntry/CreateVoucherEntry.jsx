@@ -22,13 +22,13 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState("");
   const [tempId, setTempId] = useState();
-  const { data: transDate, isLoading: isLoadingTransDate } = useGET(
-    API.GetSetupDateOfParentGL,
-  );
   const {
     data: { data: tempDropOptions } = {},
     refetch: tempDropOptionsRefetch,
   } = useGET(API.DropDownListAccountingTemplate) ?? {};
+  const { data: transDate, isLoading: isLoadingTransDate } = useGET(
+    API.GetSetupDateOfParentGL,
+  );
 
   const {
     handleSubmit,

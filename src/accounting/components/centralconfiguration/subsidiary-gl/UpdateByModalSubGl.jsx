@@ -37,7 +37,6 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       accParentName: editData?.accParentName,
       cfsparentId: editData?.cfsparentId,
       accCurrCode: editData?.accCurrCode,
-      accSetupDate: editData?.accSetupDate,
       accTypeId: editData?.accTypeId,
     },
   });

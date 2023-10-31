@@ -18,7 +18,6 @@ import useExcelDownload from "../../hooks/use-download-excel";
 import useGET from "../../hooks/use-get.hook";
 import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
 import { CRUD_ACTION_TYPE } from "../../utils/crudActionTypes";
-import formatDate from "../../utils/formatDate";
 const searchFields = [
   {
     label: "Description",
@@ -116,7 +115,7 @@ function CashFlowStatement() {
   // Get fetch all CSF Parent Details
   const { data, isLoading, isError, error, refetch } = useGET(
     API.GetAllCSFParentDetails + `PageNumber=${page}&PageSize=${size}`,
-    { ...searchValues, SetupDate: formatDate(searchValues?.SetupDate) },
+    { ...searchValues },
   );
 
   // Edit Parent Details

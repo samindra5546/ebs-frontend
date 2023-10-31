@@ -32,10 +32,6 @@ import SearchModal from "../../common/SearchModal";
 const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
   const [showModal, setShowModal] = useState(false);
 
-  const { data: setupDate, isLoading: isLoadingSetupDate } = useGET(
-    API.GetSetupDateOfParentGL,
-  );
-
   // All Function
   const {
     handleSubmit,
@@ -101,16 +97,6 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
     obj?.accountNo && setValue("accParent", obj?.accountNo);
   };
 
-  // useEffect(() => {
-  //   !editItem?.id &&
-  //     setValue(
-  //       'accSetupDate',
-  //       setupDate?.data?.lastOpenDate
-  //         ? new Date(setupDate?.data?.lastOpenDate)
-  //         : ''
-  //     )
-  // }, [setupDate?.data?.lastOpenDate])
-
   const getSelectedValueAutoCom = (obj) => {
     obj &&
       Object.entries(obj).map(([key, value]) => {
@@ -146,7 +132,6 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
       setValue("accountNo", editItem?.accountNo);
       setValue("accLevel", editItem?.accLevel);
       setValue("accName", editItem?.accName);
-      setValue("accSetupDate", editItem?.accSetupDate ?? undefined);
       setValue("accParent", editItem?.accParent);
       setValue("accParentId", editItem?.accParentId);
       setValue("accTypeId", editItem?.accTypeId);
@@ -157,7 +142,6 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
         accountNo: "",
         accLevel: "",
         accName: "",
-        accSetupDate: undefined,
         accStatus: true,
         accParent: "",
         accParentId: "",
@@ -246,27 +230,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
                             getSelectedValue: getSelectedValueParentGlName,
                             onKeyPress: allowOnlyIntegerNumber,
                           }
-                        : field?.name === "accSetupDate" && {
-                            minDate: transectiondate?.data?.backdateTransAllowed
-                              ? new Date()
-                              : transectiondate?.data?.activeYearFromDate
-                              ? new Date(
-                                  transectiondate?.data?.activeYearFromDate,
-                                )
-                              : null,
-                            maxDate: transectiondate?.data?.activeYearToDate
-                              ? new Date(
-                                  transectiondate?.data?.activeYearToDate,
-                                )
-                              : null,
-                            filterDate: (date) =>
-                              transectiondate?.data?.weekendTransAllowed
-                                ? isWeekend(
-                                    date,
-                                    transectiondate?.data?.weekends.split(","),
-                                  )
-                                : true,
-                          })}
+                        : null)}
                     />
                     {field?.name === "accParent" && (
                       <Button
