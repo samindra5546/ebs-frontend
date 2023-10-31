@@ -87,7 +87,7 @@ export const CreateOrUpdatePolicy = ({
 
   //update Policy
   const updatePolicy = API.getupdatePolicy;
-  const { mutate: PolicydUpdate, isLoading: Isloading } = usePut(
+  const { mutate: PolicydUpdate } = usePut(
     updatePolicy,
     onSuccess,
   );
@@ -152,14 +152,14 @@ export const CreateOrUpdatePolicy = ({
             method="post"
             onSubmit={handleSubmit(onSubmit)}
           >
-            <div className="row">
-              <div className="col-xl-6">
+            <div className="row p-5">
+              <div className="col-xl-6 ">
                 <div className="form-group mb-3 row">
                   <label
                     className="col-lg-4 col-form-label"
                     htmlFor="val-policyRulesName"
                   >
-                    policy RulesName
+                    Policy Rules Name
                     <span className="text-danger">&nbsp;*</span>
                   </label>
 

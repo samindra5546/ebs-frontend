@@ -6,6 +6,7 @@ import usePost from "../../../hooks/use-post.hook";
 import formatDate from "../../../utils/formatDate";
 import LoadingButton from "../../common/LoadingButton";
 import Holiday_Array_validationSchema from "./holidayarray-validation-schema";
+import { IoIosArrowDown } from "react-icons/io";
 
 // External Imports .....
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -22,13 +23,14 @@ import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toast
 import accountingAxiosInstance from "../../../utils/accountingAxiosInstance";
 import CommonDataLoader from "../../common/CommonDataLoader";
 import { SearchLoader } from "../../../assets";
+import CommonInputFields from "../../common/CommonInputFields";
 
 export const CreateHoliday = ({ closebtn, refetch }) => {
   const [fiscalYearId, setFiscalId] = useState(""); // for fiscal year Id
   const [validationErrors, setValidationErrors] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [date, setDate] = useState();
-  console.log("Date : ", date);
+
 
   // For Form Data ....
   const [formData, setFormData] = useState([]);
@@ -88,9 +90,10 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
   }, [fiscalYearId]);
 
   // For Financial Dropdown .....
-  const handleSelectChange = (e) => {
-    const selectedId = e.target.value;
-    setFiscalId(selectedId);
+  const handleSelectChange = (obj) => {
+ 
+    // const selectedId = e.target.value;
+    setFiscalId(obj?.id);
   };
 
   // For Branch DropDown and Multi Select API
@@ -277,18 +280,25 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
     <div className="card-body">
       <div className="form-validation">
         <Form onSubmit={handleSubmit(_handleSubmit)}>
-          <div className="d-flex justify-content-center w-100 ">
-            <div className="d-flex justify-content-center align-items-center text-center fw-normal">
-              Select Fiscal Year{" "}
-              <span className="text-danger" style={{ fontSize: "25px" }}>
-                *
-              </span>
-            </div>
+          <div className="d-flex justify-content-center ">
             <div
-              className=" d-flex align-items-center"
-              style={{ width: "250px", marginLeft: "15px" }}
+              className="d-flex align-items-center"
+              style={{ width: "100%", maxWidth: "550px", marginLeft: "15px" }}
             >
-              <Form.Control
+              <CommonInputFields
+                label="Financial Year Name"
+                name={"financialYearName"}
+                placeholder="Select Financial Year Name"
+                required={true}
+                dataLabel="name"
+                dataValue="id"
+                options={fiscaldata?.data}
+                type={"dropdown"}
+                control={control}
+                errors={errors}
+                getSelectedValue={handleSelectChange}
+              />
+              {/* <Form.Control
                 as="select"
                 style={{ paddingTop: "1px" }}
                 {...register("financialYearName")}
@@ -301,7 +311,15 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                       {item ? item?.name : ""}
                     </option>
                   ))}
-              </Form.Control>
+              </Form.Control> */}
+              {/* <IoIosArrowDown
+                style={{
+                  position: "absolute",
+                  right: "10px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                }}
+              /> */}
             </div>
           </div>
           <div
@@ -480,7 +498,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                                   differenceInDays(
                                                     endDate,
                                                     startDate,
-                                                  ) +2,
+                                                  ) + 2,
                                                 );
                                             }
                                           }
@@ -538,12 +556,9 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                       options={optionbranch}
                                       value={item?.branchList} // Use selectedBranchIds here
                                       onChange={(selectOption) => {
-                                        console.log("Branch id:", selectOption);
-
                                         const selectedIds = selectOption.map(
                                           (option) => parseInt(option?.value),
                                         );
-                                        console.log({ selectedIds });
 
                                         // You can also update the formData if needed
                                         setFormData((prevFormData) => {
