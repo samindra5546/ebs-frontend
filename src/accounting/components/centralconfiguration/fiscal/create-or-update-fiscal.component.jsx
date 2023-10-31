@@ -411,7 +411,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                         placeholder="Enter GL Code"
                         control={control}
                         asyncOptionsUrl={
-                          API.GetByGLCodeForGLMapping + "?glCode="
+                          API.GetByGLCodeForGLMapping + "?isActive=true&glCode="
                         }
                         dataLabel="accountNo"
                         dataValue="accountNo"

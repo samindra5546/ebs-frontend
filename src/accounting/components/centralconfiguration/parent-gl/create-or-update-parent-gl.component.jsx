@@ -53,10 +53,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
     defaultValues: {
       accStatus: true,
     },
-    values: {
-      ...editItem,
-      accSetupDate: editItem?.accSetupDate && new Date(editItem?.accSetupDate),
-    },
+    values: editItem ?? null,
   });
 
   const onSuccess = (message) => {
@@ -65,7 +62,6 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
       accountNo: "",
       accLevel: "",
       accName: "",
-      accSetupDate: undefined,
       accStatus: true,
       accParent: "",
       accParentId: "",
@@ -90,14 +86,10 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
 
   const _handleSubmit = (data) => {
     editItem?.id
-      ? parentGlUpdatedData({
-          ...data,
-          accSetupDate: formatDate(data?.accSetupDate),
-        })
+      ? parentGlUpdatedData(data)
       : mutate({
           ...data,
           accountNo: data?.accParent?.split("")[0] + data?.accountNo,
-          accSetupDate: formatDate(data?.accSetupDate),
         });
   };
 
@@ -123,7 +115,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
   const getSelectedValueAutoCom = (obj) => {
     obj &&
       Object.entries(obj).map(([key, value]) => {
-        setValue(key, key === "accSetupDate" ? new Date(value) : value);
+        setValue(key, value);
       });
   };
 
@@ -244,14 +236,14 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
                         ? {
                             asyncOptionsUrl:
                               API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                              `?typeId=${editItem?.accTypeId}&currencyInformationId=${editItem?.currencyInformationId}&glCode=`,
+                              `?isActive=true&typeId=${editItem?.accTypeId}&currencyInformationId=${editItem?.currencyInformationId}&glCode=`,
                             getSelectedValue: getSelectedValueParentGlName,
                           }
                         : field?.name === "accParent"
                         ? {
                             asyncOptionsUrl:
                               API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                              `?glCode=`,
+                              `?isActive=true&glCode=`,
                             getSelectedValue: getSelectedValueParentGlName,
                             onKeyPress: allowOnlyIntegerNumber,
                           }
@@ -339,7 +331,8 @@ const fields = [
     name: "accountNo",
     type: "autocomplete",
     placeholder: "Enter GL code",
-    asyncOptionsUrl: API.ChartOfParentAccountGetByGLCodeAndTypeId + "?glCode=",
+    asyncOptionsUrl:
+      API.ChartOfParentAccountGetByGLCodeAndTypeId + "?isActive=true&glCode=",
     dataLabel: "accountNo",
     dataValue: "accountNo",
     required: true,
@@ -372,13 +365,13 @@ const fields = [
     dataValue: "id",
     disabled: true,
   },
-  {
-    label: "Setup Date",
-    name: "accSetupDate",
-    type: "date",
-    placeholder: "Enter Setup Date",
-    required: true,
-  },
+  // {
+  //   label: "Setup Date",
+  //   name: "accSetupDate",
+  //   type: "date",
+  //   placeholder: "Enter Setup Date",
+  //   required: true,
+  // },
   {
     label: "GL Level",
     name: "accLevel",

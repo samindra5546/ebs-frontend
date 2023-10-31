@@ -89,7 +89,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
                       {...(field?.name === "accParent" && {
                         asyncOptionsUrl:
                           API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                          `?currencyInformationId=${
+                          `?isActive=true&currencyInformationId=${
                             editData?.currencyInformationId ?? ""
                           }&typeId=${editData?.accTypeId ?? ""}&glCode=`,
                         getSelectedValue: getSelectedValueParentGlName,

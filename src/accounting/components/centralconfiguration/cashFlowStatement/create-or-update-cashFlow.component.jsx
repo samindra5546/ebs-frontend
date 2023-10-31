@@ -41,7 +41,6 @@ export const CreateorUpdateCashFlow = ({
       description: editItem?.description,
       cfsParOrder: editItem?.cfsParOrder,
       dataStatusFlag: editItem?.dataStatusFlag,
-      setupDate: formatDate(editItem?.setupDate),
       id: editItem?.id,
     },
   });
@@ -77,8 +76,6 @@ export const CreateorUpdateCashFlow = ({
   );
 
   const onSubmit = (data) => {
-    data.setupDate = dateData?.data?.lastOpenDate;
-
     if (title !== CRUD_ACTION_TYPE.UPDATE) {
       mutate(data);
     } else {
