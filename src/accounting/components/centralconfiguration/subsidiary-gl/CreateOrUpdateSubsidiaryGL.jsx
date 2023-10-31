@@ -28,7 +28,6 @@ import usePut from "../../../hooks/use-put.hook";
 import accountingAxiosInstance from "../../../utils/accountingAxiosInstance";
 import { allowOnlyIntegerNumber } from "../../../utils/commonFunc";
 import { FORM_TEXTS } from "../../../utils/formText";
-import formatDate from "../../../utils/formatDate";
 import SubParentGlValidationSchema from "../validation/sub-parent-gl-validation-schema";
 
 const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
@@ -356,14 +355,6 @@ const fields = [
     placeholder: "Enter GL name",
     required: true,
   },
-  // {
-  //   label: "Setup Date",
-  //   name: "accSetupDate",
-  //   type: "date",
-  //   placeholder: "Enter Setup Date",
-  //   required: true,
-  //   // disabled: true,
-  // },
   {
     label: "GL Type",
     name: "glType",

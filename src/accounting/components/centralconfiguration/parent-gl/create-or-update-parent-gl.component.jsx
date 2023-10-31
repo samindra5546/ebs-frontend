@@ -27,7 +27,6 @@ import { BiSearch } from "react-icons/bi";
 import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
 import { allowOnlyIntegerNumber } from "../../../utils/commonFunc";
 import { FORM_TEXTS } from "../../../utils/formText";
-import formatDate from "../../../utils/formatDate";
 import SearchModal from "../../common/SearchModal";
 
 const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
@@ -365,13 +364,6 @@ const fields = [
     dataValue: "id",
     disabled: true,
   },
-  // {
-  //   label: "Setup Date",
-  //   name: "accSetupDate",
-  //   type: "date",
-  //   placeholder: "Enter Setup Date",
-  //   required: true,
-  // },
   {
     label: "GL Level",
     name: "accLevel",

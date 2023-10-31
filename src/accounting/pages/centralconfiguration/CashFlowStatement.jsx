@@ -7,7 +7,6 @@ import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster"
 
 import { RiCheckboxCircleFill, RiCloseCircleFill } from "react-icons/ri";
 import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
-import { formatDatewithMonth } from "../../../utilities/dateFormatter";
 import { API } from "../../api/endpoints";
 import { CreateorUpdateCashFlow } from "../../components/centralconfiguration/cashFlowStatement/create-or-update-cashFlow.component";
 import CommonCardHeader from "../../components/common/CommonCardHeader";
@@ -26,12 +25,6 @@ const searchFields = [
     name: "Description",
     type: "text",
     placeholder: "Enter Description",
-  },
-  {
-    label: "SetupDate",
-    name: "SetupDate",
-    type: "date",
-    placeholder: "Enter Setup Date",
   },
 
   {
@@ -69,16 +62,6 @@ function CashFlowStatement() {
   const headings = [
     { label: "Description", className: "w-25", key: "description" },
 
-    {
-      label: "Setup Date",
-      className: "w-25",
-      key: "setupDate",
-      render: (value) => {
-        if (value) {
-          return formatDatewithMonth(value);
-        }
-      },
-    },
     {
       label: "Status",
       className: "text-center",

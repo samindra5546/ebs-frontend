@@ -188,15 +188,6 @@ const fields = [
     dataValue: "id",
   },
 
-  // {
-  //   label: "Setup Date",
-  //   name: "accSetupDate",
-  //   type: "date",
-  //   placeholder: "Enter Setup Date",
-  //   required: true,
-  //   disabled: true,
-  // },
-
   {
     label: "Currency",
     name: "accCurrCode",
