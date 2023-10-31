@@ -59,6 +59,7 @@ const PackageTagTables = ({
             </th>
             <th scope="col">Package Tag Name</th>
             <th scope="col">Description</th>
+            <th scope="col">Tag Identifier</th>
             <th scope="col" className="text-center">Is Hajj/Umrah</th>
             <th scope="col" className="text-center">Color Code</th>
             <th scope="col" className="text-center">Status</th>
@@ -76,13 +77,14 @@ const PackageTagTables = ({
               <TableEmptyMessage />
             ) : (
               allPackageTag?.content?.map((item, idx) => {
-                const { id, tagName, tagDescription, isNextTripTag, isApplicableForHajjUmrah, colorCode, isActive } =
+                const { id, tagName, tagDescription, tagIdentifierName, isNextTripTag, isApplicableForHajjUmrah, colorCode, isActive } =
                   item;
                 return (
                   <tr key={idx}>
                     <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
                     <td>{tagName}</td>
                     <td className='text-break' style={{ whiteSpace: 'pre-line' }}>{tagDescription}</td>
+                    <td className='text-break'>{tagIdentifierName}</td>
                     <td className="text-center">
                       {isApplicableForHajjUmrah ? (
                         <div className="d-flex justify-content-center align-items-center">
