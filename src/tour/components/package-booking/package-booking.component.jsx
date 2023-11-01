@@ -37,6 +37,7 @@ import {
 import Select from 'react-select'
 import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component'
 import { AppArrayInput } from '../common/app-array-input.component'
+import { isTrueNumber } from '../../../utils/isTrueNumber'
 
 // TODO - Add this component to the navigation menu
 
@@ -63,6 +64,7 @@ const PackageBooking = () => {
     reset: resetForm,
     setValue,
     setFocus,
+    clearErrors,
     register,
     getValues,
     formState: { errors }
@@ -78,10 +80,6 @@ const PackageBooking = () => {
     append: appendChild,
     remove: removeChild
   } = getChildrenArray(control)
-
-  const onSubmit = handleSubmit((data) => {
-    console.log(data)
-  })
 
   const [travelerAddPanelOpenStatus, setTravelerAddPanelOpenStatus] =
     useState(false)
@@ -245,6 +243,40 @@ const PackageBooking = () => {
     }
   )
 
+  // Submit Function
+  const onSubmit = handleSubmit((data) => {
+    console.log('📢[package-booking.component.jsx:246]: data: ', data)
+    console.log(typeof data?.tourCode)
+    const payload = {
+      bookingId: bookingId, // assuming that the bookingId query param will be present in the url
+      tourInquiryId: inquiryId, // assuming that the inquiryId query param will be present in the url
+      name: data?.bookingName,
+      mobileNumber: data?.mobileNumber,
+      bookingDate: dateFormatter(data?.bookingDate),
+      email: data?.bookingEmail,
+      address: data?.invoiceAddress,
+      tourPackageId: isTrueNumber(data?.tourCode)
+        ? parseInt(data?.tourCode)
+        : packageDropdown?.find((tourPackage) => {
+            // console.log(
+            //   '📢[package-booking.component.jsx:261]: tourPackage?.value: ',
+            //   tourPackage?.value
+            // )
+            // console.log(
+            //   '📢[package-booking.component.jsx:261]: tourPackage?.value: ',
+            //   tourPackage
+            // )
+            // console.log(
+            //   '📢[package-booking.component.jsx:262]: data?.tourCode: ',
+            //   data?.tourCode
+            // )
+            return tourPackage?.value === data?.tourCode
+          })?.value
+      // packageCode: isTrueNumber(data?.tourCode) ?
+    }
+    console.log('📢[package-booking.component.jsx:248]: payload: ', payload)
+  })
+
   // package booking post
   // TODO - for now, the request path is set wrong intentionally to avoid posting wrong data
   // now it's /tourBook, but have to make it /tourBookings
@@ -376,8 +408,9 @@ const PackageBooking = () => {
 
   const [discountDisplayType, setDiscountDisplayType] = useState(1)
 
-  // Reset Handlers
-
+  /**
+   * Reset Handlers
+   */
   const [updateMode, setUpdateMode] = useState(false)
 
   const resetHandlerForAddMode = () => {
@@ -611,6 +644,7 @@ const PackageBooking = () => {
                       onChange={(e) => {
                         if (!Number.isNaN(parseInt(e.target.value))) {
                           setValue('noOfDays', parseInt(e.target.value) + 1)
+                          clearErrors(['noOfDays'])
                         }
                       }}
                       isRequired
@@ -689,6 +723,7 @@ const PackageBooking = () => {
                               ? 0
                               : parseInt(e.target.value) - 1
                           )
+                          clearErrors('noOfNights')
                         }
                       }}
                       isRequired
@@ -1146,6 +1181,7 @@ const PackageBooking = () => {
                     <TourSmallTextDisplay
                       label="Per Person Cost Price :"
                       value={12000}
+                      errors={errors}
                     />
 
                     <TourSmallInput
@@ -1156,15 +1192,18 @@ const PackageBooking = () => {
                     />
 
                     <TourSmallTextDisplay
+                      name="defaultMarkup"
                       label="Default Markup% :"
                       value={getValues('defaultMarkup')}
                       appendix="%"
+                      errors={errors}
                     />
 
                     <TourSmallTextDisplay
                       label="Package Price (Default Markup) :"
                       value={12240}
                       currency="BDT"
+                      errors={errors}
                     />
 
                     <TourSmallInput
@@ -1234,7 +1273,7 @@ const PackageBooking = () => {
                           id="discount"
                           {...register('discount', {
                             onChange: (e) => {
-                              console.log(e)
+                              // console.log(e)
                             }
                           })}
                           style={{ textAlign: 'right' }}
@@ -1251,6 +1290,7 @@ const PackageBooking = () => {
                       label="Total Package Sales Price after discount :"
                       value={12000}
                       currency="BDT"
+                      errors={errors}
                     />
                   </div>
 
@@ -1258,21 +1298,30 @@ const PackageBooking = () => {
 
                   <div className="col-12">
                     <TourSmallTextDisplay
+                      name="totalPaid"
                       label="Total Paid :"
                       value={getValues('totalPaid')}
                       currency="BDT"
+                      errors={errors}
                     />
 
                     <TourSmallTextDisplay
+                      name="totalDue"
                       label="Total Due :"
                       value={getValues('totalDue')}
                       currency="BDT"
+                      errors={errors}
                     />
                   </div>
 
                   <div className="col-12 mt-3">
                     <div className="form-group mb-3 row gap-2">
                       <div className="d-flex justify-content-end gap-1">
+                        <button
+                          type="button"
+                          onClick={() => console.log(errors)}>
+                          Print errors
+                        </button>
                         <button
                           type="submit"
                           className="btn btn-primary"

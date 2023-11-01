@@ -9,7 +9,16 @@ function getPackageBookingFormSchema() {
       mobileNumber: yup.string().notRequired(),
       emailAddress: yup.string().email().notRequired(),
       nidCardNumber: yup.string().notRequired(),
-      age: yup.number().min(1, 'Minimum age is 1').typeError('').notRequired(),
+      // age: yup.lazy((value) =>
+      //   value !== ''
+      //     ? yup.number().min(1, 'Minimum age is 1').notRequired()
+      //     : yup.string().notRequired()
+      // ),
+      age: yup
+        .number()
+        .min(1, 'Minimum age is 1')
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .notRequired(),
       // gender: yup.object().shape({
       //   name: yup.string().notRequired(),
       //   value: yup.number().typeError('').notRequired()
@@ -24,11 +33,20 @@ function getPackageBookingFormSchema() {
       mobileNumber: yup.string().notRequired(),
       emailAddress: yup.string().email().notRequired(),
       nidCardNumber: yup.string().notRequired(),
+      // age: yup.lazy((value) =>
+      //   value !== ''
+      //     ? yup
+      //         .number()
+      //         .min(1, 'Minimum age is 1')
+      //         .max(12, 'Maximum age is 12')
+      //         .notRequired()
+      //     : yup.string().notRequired()
+      // ),
       age: yup
         .number()
         .min(1, 'Minimum age is 1')
         .max(12, 'Maximum age is 12')
-        .typeError('')
+        .transform((val, orig) => (orig == '' ? undefined : val))
         .notRequired(),
       gender: yup.number().notOneOf([0]).typeError('').notRequired()
     })
@@ -82,7 +100,11 @@ function getPackageBookingFormSchema() {
     activityDuration: yup
       .number()
       .typeError('Activity duration is required')
-      .required('Activity duration is required'),
+      .when(['noOfNights', 'noOfDays'], {
+        is: (noOfNights, noOfDays) => noOfNights && noOfDays,
+        then: (schema) => schema.notRequired(),
+        otherwise: (schema) => schema.required('Activity duration is required')
+      }),
     journeyDate: yup
       .date()
       .typeError('Journey date is required')
