@@ -69,6 +69,7 @@ function getPackageBookingFormSchema() {
 
     // booking information
     tourCode: yup.mixed().required(),
+
     tourName: yup.string().required(),
     tourLocation: yup.mixed().required(),
     tourDirection: yup

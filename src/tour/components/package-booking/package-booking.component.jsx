@@ -89,11 +89,12 @@ const PackageBooking = () => {
 
   // this uses client-side react-select component search
   const [packageDropdown, setPackageDropdown] = useState([])
-  useTourQuery(['tour-packages'], '/tourPackages/packagesForInquiry', {
+  useTourQuery(['tour-packages'], '/tourPackages/package-code/active-all', {
     onSuccess: (data) => {
       const arr = data?.map((tourPackage) => ({
-        label: tourPackage?.packageNameCode,
-        value: tourPackage?.packageId
+        label: `${tourPackage?.displayName}, ${tourPackage?.tourCode}`,
+        value: tourPackage?.tourCode,
+        packageId: tourPackage?.id
       }))
       setPackageDropdown(arr)
     }
@@ -254,26 +255,29 @@ const PackageBooking = () => {
       mobileNumber: data?.mobileNumber,
       bookingDate: dateFormatter(data?.bookingDate),
       email: data?.bookingEmail,
-      address: data?.invoiceAddress,
-      tourPackageId: isTrueNumber(data?.tourCode)
-        ? parseInt(data?.tourCode)
-        : packageDropdown?.find((tourPackage) => {
-            // console.log(
-            //   '📢[package-booking.component.jsx:261]: tourPackage?.value: ',
-            //   tourPackage?.value
-            // )
-            // console.log(
-            //   '📢[package-booking.component.jsx:261]: tourPackage?.value: ',
-            //   tourPackage
-            // )
-            // console.log(
-            //   '📢[package-booking.component.jsx:262]: data?.tourCode: ',
-            //   data?.tourCode
-            // )
-            return tourPackage?.value === data?.tourCode
-          })?.value
-      // packageCode: isTrueNumber(data?.tourCode) ?
+      address: data?.invoiceAddress
+      // tourPackageId: isTrueNumber(data?.tourCode)
+      //   ? parseInt(data?.tourCode) // selected from the dropdown
+      //   : bookingFormState?.tourPackageId, // from response
+      // packageCode: !isTrueNumber(data?.tourCode)
+      //   ? data?.tourCode // from custom input, or from response
+      //   : bookingFormState?.packageCode, // from response
+      // packageName: data?.tourName,
+      // locationId: isTrueNumber(data?.tourLocation)
+      //   ? parseInt(data?.tourLocation) // selected from the dropdown
+      //   : bookingFormState?.locationId, // from response
+      // inquiryLocation: !isTrueNumber(data?.tourLocation)
+      //   ? bookingFormState?.inquiryLocation // from response
+      //   : data?.tourLocation // from custom input, or from response
     }
+    console.log(
+      '📢[package-booking.component.jsx:269]: isTrueNumber(data?.tourLocation): ',
+      isTrueNumber(data?.tourLocation)
+    )
+    console.log(
+      '📢[package-booking.component.jsx:271]: bookingFormState?.inquiryLocation: ',
+      bookingFormState?.inquiryLocation
+    )
     console.log('📢[package-booking.component.jsx:248]: payload: ', payload)
   })
 
@@ -583,6 +587,13 @@ const PackageBooking = () => {
                     />
                   ) : (
                     <SearchableCreatableSelect
+                      onChange={(e) => {
+                        console.log(
+                          '📢[package-booking.component.jsx:590]: e: ',
+                          e?.packageId
+                        )
+                        console.log('Changing tour code!')
+                      }}
                       fieldName="tourCode"
                       label="Tour Code"
                       items={packageDropdown}
