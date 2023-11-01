@@ -152,6 +152,7 @@ export const PackageTag = () => {
                     setShowTagList(!showTagList);
                     setPackageTagId('');
                     reset();
+                    refetch();
                     setPage(1);
                     setSize(10);
                 }}
