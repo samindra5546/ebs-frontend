@@ -11,7 +11,7 @@ import {
 	useTourPut,
 	useTourQuery
 } from '../../tour-api/tourQueryClient'
-import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar'
+import LocationImageTable from '../dynamic-image-table/LocationImageTable'
 
 export const LocationSetup = () => {
 	const [addPoi, setAddPoi] = useState(false)
@@ -88,6 +88,16 @@ export const LocationSetup = () => {
 		}
 	)
 
+	const { data: tagIdentifierResponse } = useTourQuery(
+		['tag_identifier'],
+		`/tourIdentifiers/active`
+	)
+
+	const { data: countryResponse } = useTourQuery(
+		['country'],
+		`/tourCountries/active`
+	)
+
 	//location create schema
 	const locationSetupScheme = yup
 		.object({
@@ -119,6 +129,15 @@ export const LocationSetup = () => {
 			locationMapLink: yup.string().required('Map link is required'),
 			weather: yup.string('please put a valid weather inofrmation'),
 			isActive: yup.boolean('status'),
+			sortOrder: yup
+				.number()
+				.nullable()
+				.typeError('Must be a number')
+				.min(1, 'Must be greater than 0')
+				.max(10000000, 'Must be less than 10000000')
+				.transform((_, val) => (val === '' ? null : Number(val))),
+			tagIdentifierId: yup.mixed().nullable(),
+			countryId: yup.string().required('Country is required'),
 			// pointsOfInterests: yup.array().of(
 			// 	yup.object({
 			// 		poiName: yup.string().nullable(),
@@ -150,6 +169,8 @@ export const LocationSetup = () => {
 		reset,
 		control,
 		watch,
+		setError,
+		clearErrors,
 		formState: { errors }
 	} = useForm({
 		mode: 'all',
@@ -158,33 +179,73 @@ export const LocationSetup = () => {
 	})
 
 	//
-	const convertToFormData = async (fileArray, jsonObject) => {
+	// const convertToFormData = async (fileArray, jsonObject) => {
+	// 	const formData = new FormData()
+	// 	formData.append('request', JSON.stringify(jsonObject, null, 2))
+	//
+	// 	if (!!fileArray && Array.isArray(fileArray)) {
+	// 		const fetchPromises = fileArray.map(async (item) => {
+	// 			const fileInputName = 'files'
+	//
+	// 			if (item.file instanceof File) {
+	// 				formData.append(fileInputName, item.file)
+	// 			}
+	// 		})
+	//
+	// 		// Wait for all fetch promises to resolve before returning the formData
+	// 		await Promise.all(fetchPromises)
+	//
+	// 		return formData
+	// 	}
+	// }
+
+	const convertToFormData = async (poiImages, locationImages, jsonObject) => {
 		const formData = new FormData()
 		formData.append('request', JSON.stringify(jsonObject, null, 2))
 
-		if (!!fileArray && Array.isArray(fileArray)) {
-			const fetchPromises = fileArray.map(async (item) => {
+		if (!!poiImages && Array.isArray(poiImages)) {
+			poiImages.forEach((item) => {
 				const fileInputName = 'files'
-
 				if (item.file instanceof File) {
 					formData.append(fileInputName, item.file)
 				}
 			})
-
-			// Wait for all fetch promises to resolve before returning the formData
-			await Promise.all(fetchPromises)
-
-			return formData
 		}
+
+		if (!!locationImages && Array.isArray(locationImages)) {
+			locationImages.forEach((item) => {
+				const fileInputName = 'locationImages'
+				if (item instanceof File) {
+					formData.append(fileInputName, item)
+				}
+			})
+		}
+
+		return formData
 	}
 
+	// const onSubmit = (data) => {
+	// 	const { imageList = [], ...rest } = data
+	// 	const arrayOfObjects = imageList?.reduce((result, innerArray) => {
+	// 		return result.concat(innerArray)
+	// 	}, [])
+	//
+	// 	convertToFormData(arrayOfObjects, rest).then((converted) => {
+	// 		if (locationSetupId) {
+	// 			locationUpdateMutate(converted)
+	// 		} else {
+	// 			locationCreateMutate(converted)
+	// 		}
+	// 	})
+	// }
+
 	const onSubmit = (data) => {
-		const { imageList = [], ...rest } = data
-		const arrayOfObjects = imageList?.reduce((result, innerArray) => {
+		const { imageList = [], locationImages = [], ...rest } = data
+		const poiImages = imageList?.reduce((result, innerArray) => {
 			return result.concat(innerArray)
 		}, [])
 
-		convertToFormData(arrayOfObjects, rest).then((converted) => {
+		convertToFormData(poiImages, locationImages, rest).then((converted) => {
 			if (locationSetupId) {
 				locationUpdateMutate(converted)
 			} else {
@@ -192,6 +253,88 @@ export const LocationSetup = () => {
 			}
 		})
 	}
+
+	// const updateHandler = async (data) => {
+	// 	setAddPoi(true)
+	// 	setInitialFormData(data)
+	// 	setLocationSetupId(data?.id)
+	// 	setValue('locationName', data.locationName)
+	// 	setValue('description', data.description)
+	// 	setValue('latitude', data.latitude)
+	// 	setValue('longitude', data.longitude)
+	// 	setValue('locationMapLink', data.locationMapLink)
+	// 	setValue('localCurrency', data.localCurrency)
+	// 	setValue('localLanguage', data.localLanguage)
+	// 	setValue('weather', data.weather)
+	// 	setValue('isActive', data.isActive)
+	//
+	// 	if (data?.pointsOfInterests && Array.isArray(data?.pointsOfInterests)) {
+	// 		await Promise.all(
+	// 			data.pointsOfInterests.map(async (item, parentIndex) => {
+	// 				setValue(`pointsOfInterests[${parentIndex}].poiName`, item.poiName)
+	// 				setValue(
+	// 					`pointsOfInterests[${parentIndex}].description`,
+	// 					item.description
+	// 				)
+	// 				setValue(`pointsOfInterests[${parentIndex}].isActive`, item.isActive)
+	// 				setValue(`pointsOfInterests[${parentIndex}].id`, item.id)
+	//
+	// 				if (
+	// 					item.pointsOfInterestContents &&
+	// 					Array.isArray(item.pointsOfInterestContents)
+	// 				) {
+	// 					const contentPromises = item.pointsOfInterestContents.map(
+	// 						async (content, index) => {
+	// 							try {
+	// 								const response = await fetch(content?.path)
+	// 								const blob = await response.blob()
+	// 								const urlObj = new URL(content?.path)
+	// 								const fileName = urlObj.pathname.split('/').pop()
+	// 								const existingFile = new File([blob], fileName, {
+	// 									type: 'image/webp'
+	// 								})
+	//
+	// 								setValue(
+	// 									`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.path`,
+	// 									existingFile?.name
+	// 								)
+	// 								setValue(
+	// 									`imageList.${parentIndex}.${index}.file`,
+	// 									existingFile
+	// 								)
+	// 								setValue(
+	// 									`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.id`,
+	// 									content?.id
+	// 								)
+	// 								setValue(
+	// 									`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`,
+	// 									content?.position
+	// 								)
+	// 								setValue(
+	// 									`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`,
+	// 									content?.videoLink
+	// 								)
+	// 							} catch (error) {
+	// 								console.error('Error fetching the image:', error)
+	// 							}
+	// 						}
+	// 					)
+	//
+	// 					// Wait for all contentPromises to resolve before continuing
+	// 					await Promise.all(contentPromises)
+	// 				}
+	// 			})
+	// 		)
+	//
+	// 		setShowLocationList(false)
+	// 	}
+	//
+	// 	setShowLocationList(false)
+	//
+	// 	if (data?.pointsOfInterests?.length === 0) {
+	// 		setAddPoi(false)
+	// 	}
+	// }
 
 	const updateHandler = async (data) => {
 		setAddPoi(true)
@@ -206,78 +349,113 @@ export const LocationSetup = () => {
 		setValue('localLanguage', data.localLanguage)
 		setValue('weather', data.weather)
 		setValue('isActive', data.isActive)
+		setValue('sortOrder', data.sortOrder)
+		setValue('tagIdentifierId', data.tagIdentifierId)
+		setValue('countryId', data.countryId)
+
+		const promises = []
 
 		if (data?.pointsOfInterests && Array.isArray(data?.pointsOfInterests)) {
-			await Promise.all(
-				data.pointsOfInterests.map(async (item, parentIndex) => {
-					setValue(`pointsOfInterests[${parentIndex}].poiName`, item.poiName)
-					setValue(
-						`pointsOfInterests[${parentIndex}].description`,
-						item.description
-					)
-					setValue(`pointsOfInterests[${parentIndex}].isActive`, item.isActive)
-					setValue(`pointsOfInterests[${parentIndex}].id`, item.id)
-
-					if (
-						item.pointsOfInterestContents &&
-						Array.isArray(item.pointsOfInterestContents)
-					) {
-						const contentPromises = item.pointsOfInterestContents.map(
-							async (content, index) => {
-								try {
-									const response = await fetch(content?.path)
-									const blob = await response.blob()
-									const urlObj = new URL(content?.path)
-									const fileName = urlObj.pathname.split('/').pop()
-									const existingFile = new File([blob], fileName, {
-										type: 'image/webp'
-									})
-
-									setValue(
-										`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.path`,
-										existingFile?.name
-									)
-									setValue(
-										`imageList.${parentIndex}.${index}.file`,
-										existingFile
-									)
-									setValue(
-										`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.id`,
-										content?.id
-									)
-									setValue(
-										`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`,
-										content?.position
-									)
-									setValue(
-										`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`,
-										content?.videoLink
-									)
-								} catch (error) {
-									console.error('Error fetching the image:', error)
-								}
-							}
+			promises.push(
+				Promise.all(
+					data.pointsOfInterests.map(async (item, parentIndex) => {
+						setValue(`pointsOfInterests[${parentIndex}].poiName`, item.poiName)
+						setValue(
+							`pointsOfInterests[${parentIndex}].description`,
+							item.description
 						)
+						setValue(
+							`pointsOfInterests[${parentIndex}].isActive`,
+							item.isActive
+						)
+						setValue(`pointsOfInterests[${parentIndex}].id`, item.id)
 
-						// Wait for all contentPromises to resolve before continuing
-						await Promise.all(contentPromises)
-					}
-				})
+						if (
+							item.pointsOfInterestContents &&
+							Array.isArray(item.pointsOfInterestContents)
+						) {
+							const contentPromises = item.pointsOfInterestContents.map(
+								async (content, index) => {
+									try {
+										const response = await fetch(content?.path)
+										const blob = await response.blob()
+										const urlObj = new URL(content?.path)
+										const fileName = urlObj.pathname.split('/').pop()
+										const existingFile = new File([blob], fileName, {
+											type: 'image/webp'
+										})
+
+										setValue(
+											`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.path`,
+											existingFile?.name
+										)
+										setValue(
+											`imageList.${parentIndex}.${index}.file`,
+											existingFile
+										)
+										setValue(
+											`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.id`,
+											content?.id
+										)
+										setValue(
+											`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`,
+											content?.position
+										)
+										setValue(
+											`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`,
+											content?.videoLink
+										)
+									} catch (error) {
+										console.error('Error fetching the image:', error)
+									}
+								}
+							)
+
+							// Wait for all contentPromises to resolve before continuing
+							await Promise.all(contentPromises)
+						}
+					})
+				)
 			)
-
-			setShowLocationList(false)
 		}
+
+		if (data?.locationContents && Array.isArray(data?.locationContents)) {
+			promises.push(
+				Promise.all(
+					data.locationContents.map(async (item, index) => {
+						setValue(`locationContents[${index}].id`, item.id)
+						setValue(`locationContents[${index}].position`, item.position)
+						setValue(`locationContents[${index}].contentType`, item.contentType)
+						setValue(`locationContents[${index}].mimeType`, item.mimeType)
+						setValue(`locationContents[${index}].path`, item.path)
+						setValue(`locationContents[${index}].isActive`, item.isActive)
+						try {
+							const response = await fetch(item.path)
+							const blob = await response?.blob()
+							const urlObj = new URL(item.path)
+							const fileName = urlObj.pathname.split('/').pop()
+							const existingFile = new File([blob], fileName, {
+								type: 'image/webp'
+							})
+
+							setValue(`locationImages[${index}]`, existingFile)
+						} catch (error) {
+							console.error('Error fetching the image:', error)
+						}
+					})
+				)
+			)
+		}
+
+		await Promise.all(promises)
 
 		setShowLocationList(false)
-
-		if (data?.pointsOfInterests?.length === 0) {
-			setAddPoi(false)
-		}
 	}
 
 	const poiToggleHandler = () => {
 		setAddPoi((addPoi) => !addPoi)
 	}
+
 	useEffect(() => {
 		refetch()
 	}, [])
@@ -295,13 +473,17 @@ export const LocationSetup = () => {
 				pageContent="Location Setup"
 			/>
 
-			<div className="d-flex justify-content-between">
-				<h3>{!showLocationList ? 'Location Setup' : 'Location List'}</h3>
+			<div className="d-flex justify-content-between mt-2 mb-3">
+				<h2>{!showLocationList ? 'Location Setup' : 'Location List'}</h2>
 				<button
 					type="button"
 					style={
 						showLocationList
-							? { backgroundColor: '#362465', marginRight: '5px' }
+							? {
+									backgroundColor: '#362465',
+									marginRight: '5px',
+									color: '#fff'
+							  }
 							: {
 									backgroundColor: '#EAE0FF',
 									marginRight: '5px',
@@ -310,7 +492,7 @@ export const LocationSetup = () => {
 									borderColor: '#362465'
 							  }
 					}
-					className="btn btn-success mb-3"
+					className="btn mb-3"
 					onClick={() => {
 						setShowLocationList(!showLocationList)
 						setAddPoi(false)
@@ -323,9 +505,6 @@ export const LocationSetup = () => {
 					{showLocationList ? 'Create' : 'Back To List View'}
 				</button>
 			</div>
-			{/* <div className="d-flex justify-content-end mb-2">
-				<TableSearchBar />
-			</div> */}
 
 			{showLocationList ? (
 				<div className="col-lg-12">
@@ -566,6 +745,88 @@ export const LocationSetup = () => {
 															<div className="form-group mb-3 row">
 																<label
 																	className="col-lg-4 col-form-label"
+																	htmlFor="tagIdentifierId">
+																	Tag Identifier
+																</label>
+																<div className="col-lg-6">
+																	<select
+																		className="form-select"
+																		defaultValue=""
+																		{...register('tagIdentifierId')}>
+																		<option value="">--Select--</option>
+																		{tagIdentifierResponse?.map((item) => (
+																			<option key={item.id} value={item.id}>
+																				{item.name}
+																			</option>
+																		))}
+																	</select>
+																	{errors && (
+																		<p className="text-danger m-0">
+																			{errors.tagIdentifierId?.message}
+																		</p>
+																	)}
+																</div>
+															</div>
+														</div>
+														<div className="col-xl-6">
+															<div className="form-group mb-3 row">
+																<label
+																	className="col-lg-4 col-form-label"
+																	htmlFor="sortOrder">
+																	Sort Order
+																</label>
+																<div className="col-lg-6">
+																	<input
+																		type="number"
+																		step="1"
+																		className="form-control"
+																		placeholder="Enter sort order"
+																		{...register('sortOrder')}
+																	/>
+																	{errors && (
+																		<p className="text-danger m-0">
+																			{errors.sortOrder?.message}
+																		</p>
+																	)}
+																</div>
+															</div>
+														</div>
+														<div className="col-xl-6">
+															<div className="form-group mb-3 row">
+																<label
+																	className="col-lg-4 col-form-label"
+																	htmlFor="tagIdentifierId">
+																	Location Country
+																	<span className="text-danger ps-1">*</span>
+																</label>
+																<div className="col-lg-6">
+																	<select
+																		className="form-select"
+																		defaultValue={''}
+																		{...register('countryId')}>
+																		<option value={''}>--Select--</option>
+																		{countryResponse?.map((item) => (
+																			<option key={item.id} value={item.id}>
+																				{item.name}
+																			</option>
+																		))}
+																	</select>
+																	{errors && (
+																		<p className="text-danger m-0">
+																			{errors.countryId?.message}
+																		</p>
+																	)}
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+												<div className="col-xl-12">
+													<div className="row">
+														<div className="col-xl-6">
+															<div className="form-group mb-3 row">
+																<label
+																	className="col-lg-4 col-form-label"
 																	htmlFor="isActive">
 																	Status
 																	<span className="text-danger ps-1">*</span>
@@ -601,8 +862,22 @@ export const LocationSetup = () => {
 													</div>
 												</div>
 											</div>
-
-											<hr />
+											<div className="row">
+												<div className="col-xl-12">
+													<div className="form-group mb-3 row">
+														<LocationImageTable
+															register={register}
+															getValues={getValues}
+															setValue={setValue}
+															setError={setError}
+															watch={watch}
+															control={control}
+															errors={errors}
+															clearErrors={clearErrors}
+														/>
+													</div>
+												</div>
+											</div>
 										</div>
 									</div>
 								</div>

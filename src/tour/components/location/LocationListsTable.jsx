@@ -14,7 +14,6 @@ const LocationListsTable = ({
 	page,
 	size,
 	refetch,
-	reset
 }) => {
 	const [locationId, setLocationId] = useState('')
 
@@ -28,7 +27,6 @@ const LocationListsTable = ({
 				onSuccess: () => {
 					Swal.fire('Deleted!', 'Location Deleted Successfully', 'success')
 					refetch()
-					reset()
 					setLocationId('')
 				},
 				onError : (response) => {
@@ -60,6 +58,9 @@ const LocationListsTable = ({
 							</th>
 							<th scope="col" className="w-25">
 								Location Name
+							</th>
+							<th scope="col" className="w-25">
+								Country
 							</th>
 							<th scope="col" className="w-50">
 								Description
@@ -105,6 +106,11 @@ const LocationListsTable = ({
 												className="text-break"
 												style={{ whiteSpace: 'pre-line' }}>
 												{item?.locationName}
+											</td>
+											<td
+												className="text-break"
+												style={{ whiteSpace: 'pre-line' }}>
+												{item?.countryName}
 											</td>
 											<td
 												className="text-break"

@@ -20,7 +20,7 @@ export const ImageItem = ({
 					<FormLabel title={`Image Upload`} required />
 					<PackageTourImageDropzone
 						control={control}
-						lengthInfo={'(Width: 240px X Height: 88px)'}
+						lengthInfo={'(Min Width:240px X Min Height:88px)'}
 						aspectRatioInfo={'450/200'}
 						widthInfo={'350px'}
 						registerName={`${name}.${index}.file`}
