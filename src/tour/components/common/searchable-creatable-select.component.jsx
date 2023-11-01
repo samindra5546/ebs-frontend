@@ -3,7 +3,14 @@ import { Controller } from 'react-hook-form'
 import CreatableSelect from 'react-select/creatable'
 import { reactSelectStyles } from './searchable-select.component'
 
-export const SearchableCreatableSelect = ({ control, fieldName, label, isRequired, items }) => {
+export const SearchableCreatableSelect = ({
+  control,
+  fieldName,
+  label,
+  isRequired,
+  items,
+  onChange
+}) => {
   return (
     <div className="form-group mb-3 row">
       <label className="col-lg-4 col-form-label" htmlFor={fieldName}>
@@ -14,14 +21,20 @@ export const SearchableCreatableSelect = ({ control, fieldName, label, isRequire
         <Controller
           control={control}
           name={fieldName}
-          render={({ field: { onChange, name, onBlur, ref, value }, fieldState }) => (
+          render={({
+            field: { onChange: hookFormChange, name, onBlur, ref, value },
+            fieldState
+          }) => (
             <>
               <CreatableSelect
                 inputId={fieldName}
                 value={items.find((c) => c.value === value)}
                 options={items}
                 ref={ref}
-                onChange={(val) => onChange(val.value)}
+                onChange={(val) => {
+                  onChange && onChange(val)
+                  hookFormChange(val.value)
+                }}
                 name={name}
                 onBlur={onBlur}
                 styles={reactSelectStyles}
@@ -29,7 +42,9 @@ export const SearchableCreatableSelect = ({ control, fieldName, label, isRequire
                   IndicatorSeparator: () => null
                 }}
               />
-              {fieldState?.error && <p className="text-danger m-0">{fieldState?.error?.message}</p>}
+              {fieldState?.error && (
+                <p className="text-danger m-0">{fieldState?.error?.message}</p>
+              )}
             </>
           )}
         />
