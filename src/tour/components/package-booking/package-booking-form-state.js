@@ -68,10 +68,11 @@ function getPackageBookingFormSchema() {
     bookingName: yup.string().required(),
 
     // booking information
-    tourCode: yup.mixed().required(),
-
+    tourCode: yup.string().required(),
+    tourPackageId: yup.number().notRequired(), // for payload use only
     tourName: yup.string().required(),
-    tourLocation: yup.mixed().required(),
+    tourLocation: yup.mixed().notRequired(),
+    inquiryLocation: yup.mixed().required(), // for payload use only
     tourDirection: yup
       .string()
       .oneOf(['IN_BOUND', 'OUT_BOUND'])
@@ -171,7 +172,9 @@ export function getPackageBookingForm() {
       adultInformation: [],
       childInformation: [],
       noOfTravelers: 0,
-      tourDescription: ''
+      tourDescription: '',
+      tourPackageId: null,
+      tourLocation: null
     }
   })
 }
@@ -214,7 +217,9 @@ export function setPackageBookingForm(
 
   // booking information
   setValue('tourCode', data?.packageCode)
+  setValue('tourPackageId', data?.tourPackageId)
   setValue('tourLocation', data?.locationId)
+  setValue('inquiryLocation', data?.inquiryLocation)
   setValue('travelMode', data?.travelMode)
   setValue('packageFor', data?.tourAudienceId)
   setValue('noOfNights', data?.noOfNights)

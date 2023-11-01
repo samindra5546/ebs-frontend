@@ -9,7 +9,8 @@ export const SearchableCreatableSelect = ({
   label,
   isRequired,
   items,
-  onChange
+  onChange,
+  onCreateOption
 }) => {
   return (
     <div className="form-group mb-3 row">
@@ -35,6 +36,7 @@ export const SearchableCreatableSelect = ({
                   onChange && onChange(val)
                   hookFormChange(val.value)
                 }}
+                onCreateOption={onCreateOption}
                 name={name}
                 onBlur={onBlur}
                 styles={reactSelectStyles}

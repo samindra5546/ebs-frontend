@@ -64,6 +64,7 @@ const PackageBooking = () => {
     reset: resetForm,
     setValue,
     setFocus,
+    resetField,
     clearErrors,
     register,
     getValues,
@@ -92,7 +93,7 @@ const PackageBooking = () => {
   useTourQuery(['tour-packages'], '/tourPackages/package-code/active-all', {
     onSuccess: (data) => {
       const arr = data?.map((tourPackage) => ({
-        label: `${tourPackage?.displayName}, ${tourPackage?.tourCode}`,
+        label: `${tourPackage?.packageName}, ${tourPackage?.tourCode}`,
         value: tourPackage?.tourCode,
         packageId: tourPackage?.id
       }))
@@ -253,14 +254,22 @@ const PackageBooking = () => {
       mobileNumber: data?.mobileNumber,
       bookingDate: dateFormatter(data?.bookingDate),
       email: data?.bookingEmail,
-      address: data?.invoiceAddress
+      address: data?.invoiceAddress,
+      packageName: data?.tourName,
+      tourPackageId: data?.tourPackageId,
+      packageCode: data?.tourCode,
+      locationId:
+        data?.tourLocation === data?.inquiryLocation // custom location
+          ? null
+          : data?.tourLocation,
+      inquiryLocation: data?.inquiryLocation
       // tourPackageId: isTrueNumber(data?.tourCode)
       //   ? parseInt(data?.tourCode) // selected from the dropdown
       //   : bookingFormState?.tourPackageId, // from response
       // packageCode: !isTrueNumber(data?.tourCode)
       //   ? data?.tourCode // from custom input, or from response
       //   : bookingFormState?.packageCode, // from response
-      // packageName: data?.tourName,
+
       // locationId: isTrueNumber(data?.tourLocation)
       //   ? parseInt(data?.tourLocation) // selected from the dropdown
       //   : bookingFormState?.locationId, // from response
@@ -572,7 +581,9 @@ const PackageBooking = () => {
                     />
                   ) : (
                     <SearchableCreatableSelect
-                      onChange={(e) => {}}
+                      onChange={(e) => {
+                        setValue('tourPackageId', e.packageId)
+                      }}
                       fieldName="tourCode"
                       label="Tour Code"
                       items={packageDropdown}
@@ -595,6 +606,9 @@ const PackageBooking = () => {
                     />
                   ) : (
                     <SearchableCreatableSelect
+                      onChange={(e) => {
+                        setValue('inquiryLocation', e?.label)
+                      }}
                       fieldName="tourLocation"
                       label="Tour Location"
                       items={locations}
@@ -1305,11 +1319,14 @@ const PackageBooking = () => {
                   <div className="col-12 mt-3">
                     <div className="form-group mb-3 row gap-2">
                       <div className="d-flex justify-content-end gap-1">
-                        {/* <button
+                        <button
                           type="button"
-                          onClick={() => console.log(errors)}>
+                          onClick={() => {
+                            console.log(formWatch)
+                            console.log(errors)
+                          }}>
                           Print errors
-                        </button> */}
+                        </button>
                         <button
                           type="submit"
                           className="btn btn-primary"
