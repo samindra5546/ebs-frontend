@@ -59,6 +59,9 @@ const LocationListsTable = ({
 							<th scope="col" className="w-25">
 								Location Name
 							</th>
+							<th scope="col" className="w-25">
+								Country
+							</th>
 							<th scope="col" className="w-50">
 								Description
 							</th>
@@ -103,6 +106,11 @@ const LocationListsTable = ({
 												className="text-break"
 												style={{ whiteSpace: 'pre-line' }}>
 												{item?.locationName}
+											</td>
+											<td
+												className="text-break"
+												style={{ whiteSpace: 'pre-line' }}>
+												{item?.countryName}
 											</td>
 											<td
 												className="text-break"

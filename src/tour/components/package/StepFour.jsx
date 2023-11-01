@@ -19,7 +19,9 @@ const StepFour = ({
   handleFormSubmission,
   changeMode,
   mode,
-  packageId
+  packageId,
+  runtimeBackup,
+  setRuntimeBackup
 }) => {
   const {
     mutate: submitForm,
@@ -93,6 +95,7 @@ const StepFour = ({
       updateStateAndSubmit({ data: updatedData })
       return updatedData
     })
+    setRuntimeBackup((prevState) => ({ ...prevState, stepFour: null }))
   }
 
   const updateStateAndSubmit = ({ data }) => {
@@ -133,20 +136,29 @@ const StepFour = ({
     const imgContent = stepOne.image?.map((item, idx) => ({
       position: item?.position,
       isActive: item?.isActive,
-      path: item?.file?.name ?? ''
+      path: typeof item?.file === 'string' ? item.file : item?.file?.name
     }))
     reqFormData.append('tourContents', JSON.stringify(imgContent))
     stepOne.image?.length &&
       stepOne.image?.map((image) => {
-        reqFormData.append('files', image?.file, image?.file?.name)
+        console.log({ image })
+        if (typeof image?.file !== 'string') {
+          reqFormData.append('files', image?.file, image?.file?.name)
+        }
       })
     if (stepOne?.brochurePath) {
+      const isNoString = typeof stepOne.brochurePath !== 'string'
+      if (isNoString) {
+        reqFormData.append(
+          'files',
+          stepOne.brochurePath,
+          stepOne.brochurePath?.name
+        )
+      }
       reqFormData.append(
-        'files',
-        stepOne.brochurePath,
-        stepOne.brochurePath?.name
+        'brochurePath',
+        isNoString ? stepOne.brochurePath?.name.trim() : stepOne.brochurePath
       )
-      reqFormData.append('brochurePath', stepOne.brochurePath?.name.trim())
     }
 
     reqFormData.append('adultMin', stepTwo.adultMin)
@@ -179,6 +191,7 @@ const StepFour = ({
       })
       return {
         ...item,
+
         itineraryContents: _content
       }
     })
@@ -273,6 +286,11 @@ const StepFour = ({
     if (!val) {
       setValue(name, '')
     }
+  }
+
+  const handlePrevious = () => {
+    setRuntimeBackup((prevState) => ({ ...prevState, stepFour: getValues() }))
+    prevStep()
   }
 
   useEffect(() => {
@@ -530,7 +548,7 @@ const StepFour = ({
               <Button
                 variant="outline-secondary"
                 className="px-5"
-                onClick={prevStep}
+                onClick={handlePrevious}
                 disabled={isLoading}>
                 Previous
               </Button>
