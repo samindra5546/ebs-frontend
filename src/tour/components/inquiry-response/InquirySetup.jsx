@@ -62,8 +62,10 @@ const InquirySetup = () => {
         .required('Response Text is required.'),
       nextReminderDate: yup
         .date()
-        .min(new Date(), 'Next Reminder Date cannot be in the past')
-        
+        .min(
+          new Date(),
+          'Next Reminder Date cannot be in the past day and minutes'
+        )
     })
     .required()
 
@@ -121,6 +123,7 @@ const InquirySetup = () => {
           : setValue('inquiryStatus', 5)
 
         setResponseStatusbyId(data?.inquiryStatus == 5)
+		setIsClosed(false)
       }
     }
   )
@@ -169,7 +172,8 @@ const InquirySetup = () => {
     inquiryResponseAdd(newObject)
 
     // If 'Close Inquiry' is selected, update the state variable
-    if (data.inquiryStatus == "5") {
+    if (data.inquiryStatus == '5') {
+		
       setIsClosed(true)
     } else {
       setIsClosed(false)
@@ -413,7 +417,6 @@ const InquirySetup = () => {
                                         }) => (
                                           <>
                                             <input
-                                              placeholder={getCurrentDateTime}
                                               id="val-validFrom"
                                               type="datetime-local"
                                               // min={getCurrentDateTime}
@@ -438,7 +441,7 @@ const InquirySetup = () => {
                             </div>
                           )}
 
-                          { !isClosed &&
+                          {!isClosed && (
                             <div className="col-xl-12">
                               <div className="row">
                                 <div className="col-xl-6">
@@ -484,7 +487,7 @@ const InquirySetup = () => {
                                 </div>
                               </div>
                             </div>
-                          }
+                          )}
 
                           <div className="d-flex justify-content-end">
                             <button
