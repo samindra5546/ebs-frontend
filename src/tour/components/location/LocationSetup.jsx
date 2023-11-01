@@ -134,9 +134,10 @@ export const LocationSetup = () => {
 				.nullable()
 				.typeError('Must be a number')
 				.min(1, 'Must be greater than 0')
+				.max(10000000, 'Must be less than 10000000')
 				.transform((_, val) => (val === '' ? null : Number(val))),
 			tagIdentifierId: yup.mixed().nullable(),
-			countryId: yup.mixed().nullable()
+			countryId: yup.string().required('Country is required'),
 			// pointsOfInterests: yup.array().of(
 			// 	yup.object({
 			// 		poiName: yup.string().nullable(),
@@ -796,13 +797,14 @@ export const LocationSetup = () => {
 																	className="col-lg-4 col-form-label"
 																	htmlFor="tagIdentifierId">
 																	Location Country
+																	<span className="text-danger ps-1">*</span>
 																</label>
 																<div className="col-lg-6">
 																	<select
 																		className="form-select"
-																		defaultValue=""
+																		defaultValue={''}
 																		{...register('countryId')}>
-																		<option value="">--Select--</option>
+																		<option value={''}>--Select--</option>
 																		{countryResponse?.map((item) => (
 																			<option key={item.id} value={item.id}>
 																				{item.name}
