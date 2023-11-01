@@ -1032,6 +1032,13 @@ const PackageBooking = () => {
                         register={register}
                         errors={errors}
                       />
+                      <AppSelectControlled
+                        name={`childInformation.${index}.gender`}
+                        items={genders}
+                        label="Gender"
+                        placeholder="Select gender"
+                        control={control}
+                      />
                     </div>
                   </div>
                 </div>

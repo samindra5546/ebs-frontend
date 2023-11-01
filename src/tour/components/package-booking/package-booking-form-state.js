@@ -95,7 +95,6 @@ function getPackageBookingFormSchema() {
       .number()
       .notOneOf([0], 'Number of travelers should not be zero')
       .required(),
-    // TODO - check if noOfTravelers shows error if its count is zero
 
     // booking policy
     refundPolicyId: yup.number().notRequired(),
