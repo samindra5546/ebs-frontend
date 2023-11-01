@@ -1,6 +1,13 @@
-import React from "react";
+import React from 'react'
 
-export const TourSmallTextDisplay = ({ label, value, appendix, currency }) => {
+export const TourSmallTextDisplay = ({
+  name,
+  label,
+  value,
+  appendix,
+  currency,
+  errors
+}) => {
   return (
     <div className="form-group row mb-2">
       <div className="col-9 col-form-label d-flex gap-2 align-items-center justify-content-end">
@@ -8,14 +15,16 @@ export const TourSmallTextDisplay = ({ label, value, appendix, currency }) => {
       </div>
       <div
         className="col-3 d-flex align-items-center justify-content-end"
-        style={{ fontSize: "1rem" }}
-      >
+        style={{ fontSize: '1rem' }}>
         <strong>
           {value}
           {appendix}
-          {currency && " " + currency}
+          {currency && ' ' + currency}
         </strong>
+        {name && errors && (
+          <p className="text-danger m-0">{errors?.[name]?.message}</p>
+        )}
       </div>
     </div>
-  );
-};
+  )
+}
