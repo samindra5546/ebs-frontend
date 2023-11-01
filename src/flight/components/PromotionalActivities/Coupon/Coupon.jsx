@@ -63,7 +63,12 @@ const Coupon = () => {
 
   //coupon create validation schema
   const couponCreateSchema = yup.object({
-    code: yup.string().trim().required("Code is required"),
+    code: yup
+      .string()
+      .trim()
+      .required("Code is required")
+      .min(6, "Coupon code can not be less than 6 characters")
+      .max(200, "Coupon code can not be more than 200 characters"),
     description: yup.string().trim().required("Description is required"),
     defaultPaymentMethodId: yup
       .number()
@@ -487,7 +492,7 @@ const Coupon = () => {
                             id="val-validTo"
                             name={"validTo"}
                             control={control}
-                            min={watch("validFrom")}
+                            min={watch("validFrom") || getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -522,7 +527,9 @@ const Coupon = () => {
                             id="val-activationEnd"
                             name={"activationEnd"}
                             control={control}
-                            min={watch("activationStart")}
+                            min={
+                              watch("activationStart") || getCurrentDateTime()
+                            }
                             max={watch("validTo")}
                           />
                         </div>

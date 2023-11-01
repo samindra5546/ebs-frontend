@@ -4,6 +4,7 @@ import { IoMdArrowRoundBack } from "react-icons/io";
 
 const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack }) => {
   let headerTitle = `${activeMenu} - ${motherMenu}`;
+
   if (subMenus?.length) {
     subMenus?.reverse()?.forEach((menu) => {
       headerTitle = `${menu} - ${headerTitle}`;
@@ -26,7 +27,7 @@ const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack }) => {
               {/* <Link to={`/${path[path.length - 1]}`}>{activeMenu}</Link> */}
               {activeMenu}
             </li>
-            {subMenus?.length &&
+            {!!subMenus?.length &&
               subMenus?.map((menu, i) => (
                 <li key={i} className="breadcrumb-item">
                   {menu}

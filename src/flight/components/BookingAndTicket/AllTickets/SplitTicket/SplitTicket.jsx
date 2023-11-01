@@ -31,8 +31,14 @@ const SplitTicket = () => {
   const splitTicketValidationSchema = yup.object().shape({
     splitTicket: yup.array().of(
       yup.object().shape({
-        supplierPnr: yup.string().required("Supplier PNR is required"),
-        airlinePnr: yup.string().required("Airline PNR is required"),
+        supplierPnr: yup
+          .string()
+          .required("Supplier PNR is required")
+          .matches(/^[a-zA-Z0-9\s]+$/, "Special characters are not allowed"),
+        airlinePnr: yup
+          .string()
+          .required("Airline PNR is required")
+          .matches(/^[a-zA-Z0-9\s]+$/, "Special characters are not allowed"),
         nextAction: yup
           .number()
           .transform((p, o) => (o === "" ? null : p))
