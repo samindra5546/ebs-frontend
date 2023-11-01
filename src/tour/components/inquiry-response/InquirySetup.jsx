@@ -20,6 +20,7 @@ const InquirySetup = () => {
   const [selectedInquiryNumber, setSelectedInquiryNumber] = useState(null)
   const [responseStatusbyId, setResponseStatusbyId] = useState(true)
   const [inquiryNumber, setInquiryNumber] = useState('')
+  const [isClosed, setIsClosed] = useState(false)
   const inputFormRef = useRef(null)
 
   //getting the state value from general inquiry list
@@ -166,6 +167,14 @@ const InquirySetup = () => {
       tourInquiryId
     }
     inquiryResponseAdd(newObject)
+
+    // If 'Close Inquiry' is selected, update the state variable
+    if (data.inquiryStatus == "5") {
+      setIsClosed(true)
+    } else {
+      setIsClosed(false)
+    }
+
     serializedFunction()
   }
 
@@ -397,13 +406,14 @@ const InquirySetup = () => {
                                       <Controller
                                         control={control}
                                         name="nextReminderDate"
-                                        defaultValue={getCurrentDateTime}
+                                        // defaultValue={getCurrentDateTime}
                                         render={({
                                           field,
                                           fieldState: { error }
                                         }) => (
                                           <>
                                             <input
+                                              placeholder={getCurrentDateTime}
                                               id="val-validFrom"
                                               type="datetime-local"
                                               // min={getCurrentDateTime}
@@ -428,51 +438,54 @@ const InquirySetup = () => {
                             </div>
                           )}
 
-                          <div className="col-xl-12">
-                            <div className="row">
-                              <div className="col-xl-6">
-                                <div className="form-group mb-3 row d-flex align-items-center">
-                                  <label
-                                    className="col-lg-4 col-form-label"
-                                    htmlFor="inquiryStatus">
-                                    Status
-                                  </label>
-                                  <div
-                                    onChange={() =>
-                                      setResponseStatusbyId((state) => !state)
-                                    }
-                                    className="col-lg-8">
-                                    <p className="d-inline-block mb-0 ">
-                                      <input
-                                        type="radio"
-                                        checked={!responseStatusbyId}
-                                        value={2}
-                                        className=" align-middle"
-                                        {...register('inquiryStatus', {
-                                          valueAsNumber: true
-                                        })}
-                                      />
-                                      <span className="px-2">Reminder</span>
-                                    </p>
-                                    <p className="d-inline-block mb-0 mx-3">
-                                      <input
-                                        checked={responseStatusbyId}
-                                        type="radio"
-                                        value={5}
-                                        className="align-middle"
-                                        {...register('inquiryStatus', {
-                                          valueAsNumber: true
-                                        })}
-                                      />
-                                      <span className="px-2">
-                                        Close Inquiry
-                                      </span>
-                                    </p>
+                          { !isClosed &&
+                            <div className="col-xl-12">
+                              <div className="row">
+                                <div className="col-xl-6">
+                                  <div className="form-group mb-3 row d-flex align-items-center">
+                                    <label
+                                      className="col-lg-4 col-form-label"
+                                      htmlFor="inquiryStatus">
+                                      Status
+                                    </label>
+                                    <div
+                                      onChange={() =>
+                                        setResponseStatusbyId((state) => !state)
+                                      }
+                                      className="col-lg-8">
+                                      <p className="d-inline-block mb-0 ">
+                                        <input
+                                          type="radio"
+                                          checked={!responseStatusbyId}
+                                          value={2}
+                                          className=" align-middle"
+                                          {...register('inquiryStatus', {
+                                            valueAsNumber: true
+                                          })}
+                                        />
+                                        <span className="px-2">Reminder</span>
+                                      </p>
+                                      <p className="d-inline-block mb-0 mx-3">
+                                        <input
+                                          checked={responseStatusbyId}
+                                          type="radio"
+                                          value={5}
+                                          className="align-middle"
+                                          {...register('inquiryStatus', {
+                                            valueAsNumber: true
+                                          })}
+                                        />
+                                        <span className="px-2">
+                                          Close Inquiry
+                                        </span>
+                                      </p>
+                                    </div>
                                   </div>
                                 </div>
                               </div>
                             </div>
-                          </div>
+                          }
+
                           <div className="d-flex justify-content-end">
                             <button
                               type="submit"

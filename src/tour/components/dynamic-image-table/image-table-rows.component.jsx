@@ -89,7 +89,6 @@ function ImageTableRows({
 							) : (
 								<span className="text-danger mx-1">*</span>
 							)}
-							<span className="text-danger ps-1">*</span>
 						</label>
 						<div className="col-lg-12">
 							<Controller
