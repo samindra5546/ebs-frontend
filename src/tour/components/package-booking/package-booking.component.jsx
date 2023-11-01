@@ -246,8 +246,6 @@ const PackageBooking = () => {
 
   // Submit Function
   const onSubmit = handleSubmit((data) => {
-    console.log('📢[package-booking.component.jsx:246]: data: ', data)
-    console.log(typeof data?.tourCode)
     const payload = {
       bookingId: bookingId, // assuming that the bookingId query param will be present in the url
       tourInquiryId: inquiryId, // assuming that the inquiryId query param will be present in the url
@@ -270,15 +268,6 @@ const PackageBooking = () => {
       //   ? bookingFormState?.inquiryLocation // from response
       //   : data?.tourLocation // from custom input, or from response
     }
-    console.log(
-      '📢[package-booking.component.jsx:269]: isTrueNumber(data?.tourLocation): ',
-      isTrueNumber(data?.tourLocation)
-    )
-    console.log(
-      '📢[package-booking.component.jsx:271]: bookingFormState?.inquiryLocation: ',
-      bookingFormState?.inquiryLocation
-    )
-    console.log('📢[package-booking.component.jsx:248]: payload: ', payload)
   })
 
   // package booking post
@@ -288,9 +277,7 @@ const PackageBooking = () => {
     ['booking-post-data'],
     `/tourBook`,
     {
-      onSuccess: (data) => {
-        console.log('📢[package-booking.component.jsx:156]: data: ', data)
-      }
+      onSuccess: (data) => {}
     }
   )
 
@@ -301,9 +288,7 @@ const PackageBooking = () => {
     ['booking-put-data'],
     `/tourBook`,
     {
-      onSuccess: (data) => {
-        console.log('📢[package-booking.component.jsx:168]: data: ', data)
-      }
+      onSuccess: (data) => {}
     }
   )
 
@@ -587,13 +572,7 @@ const PackageBooking = () => {
                     />
                   ) : (
                     <SearchableCreatableSelect
-                      onChange={(e) => {
-                        console.log(
-                          '📢[package-booking.component.jsx:590]: e: ',
-                          e?.packageId
-                        )
-                        console.log('Changing tour code!')
-                      }}
+                      onChange={(e) => {}}
                       fieldName="tourCode"
                       label="Tour Code"
                       items={packageDropdown}
@@ -1283,9 +1262,7 @@ const PackageBooking = () => {
                           className="form-control"
                           id="discount"
                           {...register('discount', {
-                            onChange: (e) => {
-                              // console.log(e)
-                            }
+                            onChange: (e) => {}
                           })}
                           style={{ textAlign: 'right' }}
                         />
@@ -1328,11 +1305,11 @@ const PackageBooking = () => {
                   <div className="col-12 mt-3">
                     <div className="form-group mb-3 row gap-2">
                       <div className="d-flex justify-content-end gap-1">
-                        <button
+                        {/* <button
                           type="button"
                           onClick={() => console.log(errors)}>
                           Print errors
-                        </button>
+                        </button> */}
                         <button
                           type="submit"
                           className="btn btn-primary"
