@@ -12,6 +12,7 @@ import PageTitle from "../../SharedLayouts/PageTitle";
 import CompanyTable from "./CompanyTable";
 import ImageDropzone from "../../Common/ImageDropzone";
 import { useConfigurationContext } from "../../../../context/ConfigurationProvider";
+import { imageDimensionChecker } from "../../../helpers/utilities";
 
 const Company = () => {
   const [companyId, setCompanyId] = useState("");
