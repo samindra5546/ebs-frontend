@@ -25,7 +25,7 @@ import {
   useTourQuery
 } from '../../tour-api/tourQueryClient'
 import { useDebounce } from '../../hooks/useDebounce'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { AppSelectControlled } from '../common/app-select-controlled.component'
 import { dateFormatter } from '../../../utils/dateFormatter'
 import { AppTextarea } from '../common/app-textarea.component'
@@ -35,9 +35,10 @@ import {
   reactSelectStyles
 } from '../common/searchable-select.component'
 import Select from 'react-select'
+import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component'
+import { AppArrayInput } from '../common/app-array-input.component'
 
 // TODO - Add this component to the navigation menu
-// TODO - Add a "Back to List View" button to the top right
 
 const PackageBooking = () => {
   // This state is used to store the whole booking form data
@@ -149,13 +150,13 @@ const PackageBooking = () => {
   // fetches booking data by inquiry id
   // this response data has to be the same format as fetched by bookingId
   const [selectedChildPolicies, setSelectedChildPolicies] = useState([])
-  useTourQuery(
+  const { data: inquiryBasedBookingData } = useTourQuery(
     ['booking-form-data', inquiryId],
     `/tourInquiries/${inquiryId}`,
     {
       onSuccess: (data) => {
         setBookingFormState(data)
-        setPackageBookingForm(data, setValue)
+        setPackageBookingForm(data, setValue, appendAdult, appendChild)
 
         // received inquiryId and bookingId may not always be present in the dropdowns
         // so appending the data to the dropdown and setting it in the form
@@ -198,47 +199,51 @@ const PackageBooking = () => {
   // this is invoked by query parameter "bookingId"
   // fetches booking data by booking id
   // this response data has to be the same format as fetched by inquiryId
-  useTourQuery(['booking-form-data', bookingId], `/tourBookings/${bookingId}`, {
-    onSuccess: (data) => {
-      setBookingFormState(data)
-      setPackageBookingForm(data, setValue)
+  const { data: bookingBasedBookingData } = useTourQuery(
+    ['booking-form-data', bookingId],
+    `/tourBookings/${bookingId}`,
+    {
+      onSuccess: (data) => {
+        setBookingFormState(data)
+        setPackageBookingForm(data, setValue, appendAdult, appendChild)
 
-      // received inquiryId and bookingId may not always be present in the dropdowns
-      // so appending the data to the dropdown and setting it in the form
-      if (data?.bookingNumber && data?.bookingId) {
-        const receivedBooking = {
-          label: data?.bookingNumber,
-          value: data?.bookingId
+        // received inquiryId and bookingId may not always be present in the dropdowns
+        // so appending the data to the dropdown and setting it in the form
+        if (data?.bookingNumber && data?.bookingId) {
+          const receivedBooking = {
+            label: data?.bookingNumber,
+            value: data?.bookingId
+          }
+          setBookingDropdown((prev) => [...prev, receivedBooking])
+          setValue('bookingId', data?.bookingId)
         }
-        setBookingDropdown((prev) => [...prev, receivedBooking])
-        setValue('bookingId', data?.bookingId)
-      }
-      if (data?.inquiryNumber && data?.tourInquiryId) {
-        const receivedInquiry = {
-          label: data?.inquiryNumber,
-          value: data?.tourInquiryId
+        if (data?.inquiryNumber && data?.tourInquiryId) {
+          const receivedInquiry = {
+            label: data?.inquiryNumber,
+            value: data?.tourInquiryId
+          }
+          setTourInquiryDropdown((prev) => [...prev, receivedInquiry])
+          setValue('inquiryId', data?.tourInquiryId)
         }
-        setTourInquiryDropdown((prev) => [...prev, receivedInquiry])
-        setValue('inquiryId', data?.tourInquiryId)
-      }
 
-      // populating the child policy dropdown
-      const selectedChildPoliciesFormatted = data?.childPolicies?.map(
-        (policy) => ({
-          label: policy?.policyTitle,
-          value: policy?.id
-        })
-      )
-      setSelectedChildPolicies(selectedChildPoliciesFormatted) // this populates the default value
-      setChildPolicyDropdownResetFlag((prev) => !prev) // this re-renders the select component
-    },
-    onError: () => {
-      resetForm()
-      setBookingFormState({})
-      setInquiryDropdownResetFlag((prev) => !prev)
-    },
-    enabled: !!bookingId
-  })
+        // populating the child policy dropdown
+        const selectedChildPoliciesFormatted = data?.childPolicies?.map(
+          (policy) => ({
+            label: policy?.policyTitle,
+            value: policy?.id
+          })
+        )
+        setSelectedChildPolicies(selectedChildPoliciesFormatted) // this populates the default value
+        setChildPolicyDropdownResetFlag((prev) => !prev) // this re-renders the select component
+      },
+      onError: () => {
+        resetForm()
+        setBookingFormState({})
+        setInquiryDropdownResetFlag((prev) => !prev)
+      },
+      enabled: !!bookingId
+    }
+  )
 
   // package booking post
   // TODO - for now, the request path is set wrong intentionally to avoid posting wrong data
@@ -393,8 +398,19 @@ const PackageBooking = () => {
 
       <div className="d-flex justify-content-between my-4">
         <h4 className="fs-2">Package Booking</h4>
-        {/* TODO - enable back to list view */}
-        <button className="btn btn-primary">Back to List View</button>
+        <Link
+          style={{
+            backgroundColor: '#EAE0FF',
+            height: '2.5rem',
+            width: '8rem',
+            fontSize: '0.8rem',
+            border: '2px solid #362465',
+            borderRadius: '5px'
+          }}
+          className="d-flex justify-content-center align-items-center"
+          to={bookingId ? '/booking-list' : '/inquiry-list'}>
+          Back to List View
+        </Link>
       </div>
 
       <form onSubmit={onSubmit}>
@@ -514,19 +530,44 @@ const PackageBooking = () => {
             <div className="form-validation">
               <div className="row">
                 <div className="col-xl-6">
-                  <SearchableCreatableSelect
-                    fieldName="tourCode"
-                    label="Tour Code"
-                    items={packageDropdown}
-                    control={control}
-                  />
+                  {bookingFormState?.packageCode ? (
+                    <AppTourReadonlyInput
+                      data={bookingFormState?.packageCode}
+                      label="Tour Code"
+                      isRequired
+                      dimmed
+                    />
+                  ) : (
+                    <SearchableCreatableSelect
+                      fieldName="tourCode"
+                      label="Tour Code"
+                      items={packageDropdown}
+                      isRequired
+                      control={control}
+                    />
+                  )}
 
-                  <SearchableCreatableSelect
-                    fieldName="tourLocation"
-                    label="Tour Location"
-                    items={locations}
-                    control={control}
-                  />
+                  {bookingFormState?.locationId ? (
+                    <AppTourReadonlyInput
+                      data={
+                        locations?.find(
+                          (location) =>
+                            location.value === bookingFormState?.locationId
+                        )?.label
+                      }
+                      label="Tour Location"
+                      isRequired
+                      dimmed
+                    />
+                  ) : (
+                    <SearchableCreatableSelect
+                      fieldName="tourLocation"
+                      label="Tour Location"
+                      items={locations}
+                      isRequired
+                      control={control}
+                    />
+                  )}
 
                   <AppSelectControlled
                     items={travelModes}
@@ -545,30 +586,44 @@ const PackageBooking = () => {
                     isRequired
                     control={control}
                   />
+                  {bookingFormState?.activity === 1 ? (
+                    <AppTourReadonlyInput
+                      label="No. of Nights"
+                      isRequired
+                      dimmed
+                    />
+                  ) : (
+                    <AppInput
+                      name="noOfNights"
+                      label="No. of Nights"
+                      placeholder="Enter the number of nights"
+                      onChange={(e) => {
+                        if (!Number.isNaN(parseInt(e.target.value))) {
+                          setValue('noOfDays', parseInt(e.target.value) + 1)
+                        }
+                      }}
+                      isRequired
+                      register={register}
+                      errors={errors}
+                    />
+                  )}
 
-                  <AppInput
-                    name="noOfNights"
-                    label="No. of Nights"
-                    placeholder="Enter the number of nights"
-                    onChange={(e) => {
-                      if (!Number.isNaN(parseInt(e.target.value))) {
-                        setValue('noOfDays', parseInt(e.target.value) + 1)
-                      }
-                    }}
-                    isRequired
-                    register={register}
-                    errors={errors}
-                  />
-
-                  {/* TODO - disable activity duration when not of activity type */}
-                  <AppInput
-                    name="activityDuration"
-                    label="Activity Duration"
-                    placeholder="Enter the activity duration"
-                    isRequired
-                    register={register}
-                    errors={errors}
-                  />
+                  {bookingFormState?.activity === 1 ? (
+                    <AppInput
+                      name="activityDuration"
+                      label="Activity Duration"
+                      placeholder="Enter the activity duration"
+                      isRequired
+                      register={register}
+                      errors={errors}
+                    />
+                  ) : (
+                    <AppTourReadonlyInput
+                      label="Activity Duration"
+                      isRequired
+                      dimmed
+                    />
+                  )}
                 </div>
                 <div className="col-lg-6">
                   <AppInput
@@ -603,24 +658,33 @@ const PackageBooking = () => {
                     label="Is Hajj/Umrah"
                     register={register}
                   />
-                  <AppInput
-                    name="noOfDays"
-                    label="No. of Days"
-                    placeholder="Enter the number of days"
-                    onChange={(e) => {
-                      if (!Number.isNaN(parseInt(e.target.value))) {
-                        setValue(
-                          'noOfNights',
-                          parseInt(e.target.value) - 1 < 0
-                            ? 0
-                            : parseInt(e.target.value) - 1
-                        )
-                      }
-                    }}
-                    isRequired
-                    register={register}
-                    errors={errors}
-                  />
+
+                  {bookingFormState?.activity === 1 ? (
+                    <AppTourReadonlyInput
+                      label="No. of Days"
+                      isRequired
+                      dimmed
+                    />
+                  ) : (
+                    <AppInput
+                      name="noOfDays"
+                      label="No. of Days"
+                      placeholder="Enter the number of days"
+                      onChange={(e) => {
+                        if (!Number.isNaN(parseInt(e.target.value))) {
+                          setValue(
+                            'noOfNights',
+                            parseInt(e.target.value) - 1 < 0
+                              ? 0
+                              : parseInt(e.target.value) - 1
+                          )
+                        }
+                      }}
+                      isRequired
+                      register={register}
+                      errors={errors}
+                    />
+                  )}
 
                   <AppDateInput
                     name="journeyDate"
@@ -759,7 +823,6 @@ const PackageBooking = () => {
                                 }`}
                               </option>
 
-                              {/* TODO - Replace this mock data with server response */}
                               {childAges?.map(({ id, age, ageText }) => {
                                 return (
                                   <option
@@ -948,7 +1011,6 @@ const PackageBooking = () => {
             <div className="form-validation">
               <div className="row">
                 <div className="col-xl-6">
-                  {/* TODO - replace this refundPolicyNames mockdata with api response */}
                   <AppSelectControlled
                     items={refundPolicyDropdown}
                     name="refundPolicyId"

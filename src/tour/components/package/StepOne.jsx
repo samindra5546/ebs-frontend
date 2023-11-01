@@ -7,7 +7,7 @@ import { useTourQuery } from '../../tour-api/tourQueryClient'
 import { BrochureUpload } from './BrochureUpload'
 import FormLabel from '../common/FormLabel'
 import { packageStepOneSchema } from './packageSchema'
-import CustomTextInput from '../hook-form-components/CustomTextInput'
+import { CustomInput, CustomSelect } from '../hook-form-components'
 
 const StepOne = ({
 	nextStep,
@@ -67,12 +67,24 @@ const StepOne = ({
 
 	const { data: dataPackageModeList } = useTourQuery(
 		['package_mode_list'],
-		`/tourPackages/packageModes`
+		`/tourPackages/packageModes`,
+		{
+			select: (res) =>
+				res?.map((i) => ({
+					label: i?.displayName,
+					value: i?.name,
+					hajjUmrah: i?.hajjUmrah
+				}))
+		}
 	)
 
 	const { data: dataSalesChannelList } = useTourQuery(
 		'sales_channel_list',
-		`/tourPackages/salesChannels`
+		`/tourPackages/salesChannels`,
+		{
+			select: (res) =>
+				res?.map((item) => ({ label: item?.value, value: item?.intValue }))
+		}
 	)
 
 	const { data: dataLocationList, refetch: refetchLocation } = useTourQuery(
@@ -142,13 +154,12 @@ const StepOne = ({
 						<div className="row">
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<CustomTextInput
+									<CustomInput
 										label="Tour Code"
 										defaultValue={formData.packageCode}
 										placeholder="Enter Tour Code"
-										error={errors?.packageCode?.message}
-										register={register}
 										name="packageCode"
+										control={control}
 										isRequired
 									/>
 								</div>
@@ -156,13 +167,12 @@ const StepOne = ({
 
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<CustomTextInput
+									<CustomInput
 										label="Package Name"
 										defaultValue={formData.packageName}
 										placeholder="Enter Package Name"
-										error={errors?.packageName?.message}
-										register={register}
 										name="packageName"
+										control={control}
 										isRequired
 									/>
 								</div>
@@ -172,54 +182,34 @@ const StepOne = ({
 						<div className="row">
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<FormLabel required title="Location/Tour for" />
-									<div className="col-lg-12">
-										<select
-											{...register('locationId')}
-											defaultValue={formData.locationId}
-											className="form-select">
-											<option value="">--Select--</option>
-											{dataLocationList?.map((location, index) => {
-												return (
-													<option key={index} value={location.id}>
-														{location.displayName}
-													</option>
-												)
-											})}
-										</select>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.locationId?.message}
-											</p>
-										)}
-									</div>
+									<CustomSelect
+										control={control}
+										defaultValue={formData?.locationId}
+										name="locationId"
+										label="Location/Tour for"
+										options={dataLocationList}
+										isRequired
+									/>
 								</div>
 							</div>
 
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<FormLabel required title="Tour Direction" />
-									<div className="col-lg-12">
-										<select
-											name="tourDirection"
-											className="form-select"
-											{...register('tourDirection')}
-											defaultValue={formData.tourDirection}>
-											<option value="">--Select--</option>
-											{dataTourDirectionList?.map((tourDirection, index) => {
-												return (
-													<option key={index} value={tourDirection.name}>
-														{tourDirection.value}
-													</option>
-												)
-											})}
-										</select>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.tourDirection?.message}
-											</p>
-										)}
-									</div>
+									<CustomSelect
+										control={control}
+										defaultValue={formData?.tourDirection}
+										name="tourDirection"
+										label="Tour Direction"
+										options={
+											dataTourDirectionList?.length
+												? dataTourDirectionList.map((i) => ({
+														value: i.name,
+														label: i.value
+												  }))
+												: []
+										}
+										isRequired
+									/>
 								</div>
 							</div>
 						</div>
@@ -227,51 +217,32 @@ const StepOne = ({
 						<div className="row">
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<FormLabel title="Country" />
-									<div className="col-lg-12">
-										<select
-											{...register('countryId')}
-											className="form-select"
-											defaultValue={formData.countryId}>
-											<option value="">--Select--</option>
-											{dataCountryList?.map((country, index) => {
-												return (
-													<option key={index} value={country.id}>
-														{country.name}
-													</option>
-												)
-											})}
-										</select>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.countryId?.message}
-											</p>
-										)}
-									</div>
+									<CustomSelect
+										control={control}
+										defaultValue={formData?.countryId}
+										name="countryId"
+										label="Country"
+										options={dataCountryList}
+									/>
 								</div>
 							</div>
 
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<FormLabel title="City" />
-									<div className="col-lg-12">
-										<select
-											{...register('cityId')}
-											defaultValue={formData.cityId}
-											className="form-select">
-											<option value="">--Select--</option>
-											{dataCityList?.map((city, index) => (
-												<option key={index} value={city.id}>
-													{city.cityName}
-												</option>
-											))}
-										</select>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.cityId?.message}
-											</p>
-										)}
-									</div>
+									<CustomSelect
+										control={control}
+										defaultValue={formData?.cityId}
+										name="cityId"
+										label="City"
+										options={
+											dataCityList?.length
+												? dataCityList.map((i) => ({
+														label: i.cityName,
+														value: i.id
+												  }))
+												: []
+										}
+									/>
 								</div>
 							</div>
 						</div>
@@ -279,65 +250,33 @@ const StepOne = ({
 						<div className="row">
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<FormLabel title="Package Category" required />
-									<div className="col-lg-12">
-										<Controller
-											control={control}
-											name={'packageCategory'}
-											render={({ field, formState: { errors } }) => (
-												<>
-													<Select
-														{...field}
-														value={field.value ? field.value : []}
-														isMulti
-														options={categories?.filter(
-															(i) => i.hajjUmrah == isHajjUmrahPackage
-														)}
-														className="basic-multi-select"
-													/>
-													{errors && (
-														<p className="text-danger m-0">
-															{errors.packageCategory?.message}
-														</p>
-													)}
-												</>
-											)}
-										/>
-									</div>
+									<CustomSelect
+										control={control}
+										defaultValue={formData?.packageCategory}
+										name="packageCategory"
+										label="Package Category"
+										options={categories?.filter(
+											(i) => i.hajjUmrah == isHajjUmrahPackage
+										)}
+										isRequired
+										isMultiSelect
+									/>
 								</div>
 							</div>
 
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<FormLabel title="Package Tag" required />
-									<div className="col-lg-12">
-										<Controller
-											control={control}
-											name={'packageTag'}
-											render={({
-												field: { onChange, value },
-												formState: { errors }
-											}) => (
-												<>
-													<Select
-														isMulti
-														onChange={onChange}
-														value={value ? value : []}
-														options={tags?.filter(
-															(i) => i.hajjUmrah == isHajjUmrahPackage
-														)}
-														defaultValue={formData.packageTag}
-														className="basic-multi-select"
-													/>
-													{errors && (
-														<p className="text-danger m-0">
-															{errors.packageTag?.message}
-														</p>
-													)}
-												</>
-											)}
-										/>
-									</div>
+									<CustomSelect
+										control={control}
+										defaultValue={formData?.packageTag}
+										name="packageTag"
+										label="Package Tag"
+										options={tags?.filter(
+											(i) => i.hajjUmrah == isHajjUmrahPackage
+										)}
+										isRequired
+										isMultiSelect
+									/>
 								</div>
 							</div>
 						</div>
@@ -345,55 +284,30 @@ const StepOne = ({
 						<div className="row">
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<FormLabel title="Suitable For" required />
-									<div className="col-lg-12">
-										<select
-											name="suitableFor"
-											className="form-select"
-											defaultValue={formData.suitableFor}
-											{...register('suitableFor')}>
-											<option value="">--Select--</option>
-											{dataSuitableForList?.map((item, index) => {
-												return (
-													<option key={index} value={item.id}>
-														{item.name}
-													</option>
-												)
-											})}
-										</select>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.suitableFor?.message}
-											</p>
-										)}
-									</div>
+									<CustomSelect
+										control={control}
+										defaultValue={formData?.suitableFor}
+										name="suitableFor"
+										label="Suitable For"
+										options={dataSuitableForList}
+										isRequired
+									/>
 								</div>
 							</div>
 
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<FormLabel title="Travel Mode" required />
-									<div className="col-lg-12">
-										<select
-											name="travelMode"
-											className="form-select"
-											defaultValue={formData.travelMode}
-											{...register('travelMode')}>
-											<option value="">--Select--</option>
-											{dataTravelModeList?.map((travelMode, index) => {
-												return (
-													<option key={index} value={travelMode.name}>
-														{travelMode.value}
-													</option>
-												)
-											})}
-										</select>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.travelMode?.message}
-											</p>
-										)}
-									</div>
+									<CustomSelect
+										control={control}
+										defaultValue={formData?.travelMode}
+										name="travelMode"
+										label="Travel Mode"
+										options={dataTravelModeList?.map((i) => ({
+											value: i?.name,
+											label: i?.value
+										}))}
+										isRequired
+									/>
 								</div>
 							</div>
 						</div>
@@ -408,35 +322,20 @@ const StepOne = ({
 						<div className="row">
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<FormLabel title="Package Mode" required />
-									<div className="col-lg-12">
-										<select
-											name="packageMode"
-											className="form-select"
-											defaultValue={formData.packageMode}
-											{...register('packageMode')}>
-											<option value="">--Select--</option>
-											{dataPackageModeList?.map((packageMode, index) => {
-												return (
-													<option
-														key={index}
-														value={packageMode.name}
-														disabled={
-															isHajjUmrahPackage
-																? !packageMode.hajjUmrah
-																: false
-														}>
-														{packageMode.displayName}
-													</option>
-												)
-											})}
-										</select>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.packageMode?.message}
-											</p>
-										)}
-									</div>
+									<CustomSelect
+										control={control}
+										defaultValue={formData?.packageMode}
+										name="packageMode"
+										label="Package Mode"
+										options={
+											isHajjUmrahPackage
+												? dataPackageModeList?.filter(
+														(item) => item?.hajjUmrah == isHajjUmrahPackage
+												  )
+												: dataPackageModeList
+										}
+										isRequired
+									/>
 								</div>
 							</div>
 
@@ -502,27 +401,16 @@ const StepOne = ({
 							) : (
 								<div className="col-lg-6">
 									<div className="form-group mb-3 row">
-										<FormLabel title="Duration" required />
-										<div className="col-lg-12">
-											<div className="d-flex gap-2 align-items-center">
-												<input
-													type="number"
-													min={0}
-													className="form-control"
-													placeholder="0"
-													defaultValue={formData?.activityDuration}
-													{...register('activityDuration')}
-												/>
-												<p className="fs-5 font-weight-bold m-0">
-													{watch('activityDuration') > 1 ? 'hours' : 'hour'}
-												</p>
-											</div>
-											{errors && (
-												<p className="text-danger m-0">
-													{errors.activityDuration?.message}
-												</p>
-											)}
-										</div>
+										<CustomInput
+											label="Duration"
+											defaultValue={formData?.activityDuration}
+											placeholder="0"
+											control={control}
+											name="activityDuration"
+											isRequired
+											type="number"
+											conditions={{ min: 0 }}
+										/>
 									</div>
 								</div>
 							)}
@@ -534,31 +422,23 @@ const StepOne = ({
 									<FormLabel title="Start" />
 									<div className="d-flex justify-content-between">
 										<div className="col-lg-5">
-											<input
+											<CustomInput
+												defaultValue={formData?.packageStartDate}
+												control={control}
+												name="packageStartDate"
 												type="date"
-												className="form-control"
-												defaultValue={formData.packageStartDate}
-												{...register('packageStartDate')}
+												hideLabel
 											/>
-											{errors && (
-												<p className="text-danger m-0">
-													{errors.packageStartDate?.message}
-												</p>
-											)}
 										</div>
 
 										<div className="col-lg-5">
-											<input
+											<CustomInput
+												defaultValue={formData?.packageEndDate}
+												control={control}
+												name="packageEndDate"
 												type="date"
-												className="form-control"
-												defaultValue={formData.packageEndDate}
-												{...register('packageEndDate')}
+												hideLabel
 											/>
-											{errors && (
-												<p className="text-danger m-0">
-													{errors.packageEndDate?.message}
-												</p>
-											)}
 										</div>
 									</div>
 								</div>
@@ -566,26 +446,15 @@ const StepOne = ({
 
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<FormLabel title="Tour Operation Days" required />
-									<div className="col-lg-12">
-										<Controller
-											name="selectionOfDays"
-											control={control}
-											defaultValue={formData?.selectionOfDays}
-											render={({ field }) => (
-												<Select
-													{...field}
-													isMulti
-													options={days}
-													className="basic-multi-select"
-												/>
-											)}></Controller>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.selectionOfDays?.message}
-											</p>
-										)}
-									</div>
+									<CustomSelect
+										control={control}
+										defaultValue={formData?.selectionOfDays}
+										name="selectionOfDays"
+										label="Tour Operation Days"
+										options={days}
+										isRequired
+										isMultiSelect
+									/>
 								</div>
 							</div>
 						</div>
@@ -593,27 +462,14 @@ const StepOne = ({
 						<div className="row">
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<FormLabel title="Sales Channel" required />
-									<div className="col-lg-12">
-										<select
-											name="salesChannel"
-											className="form-select"
-											{...register('salesChannel')}>
-											<option value="">--Select--</option>
-											{dataSalesChannelList?.map((salesChannel, index) => {
-												return (
-													<option key={index} value={salesChannel.intValue}>
-														{salesChannel.value}
-													</option>
-												)
-											})}
-										</select>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.salesChannel?.message}
-											</p>
-										)}
-									</div>
+									<CustomSelect
+										control={control}
+										defaultValue={formData?.salesChannel}
+										name="salesChannel"
+										label="Sales Channel"
+										options={dataSalesChannelList}
+										isRequired
+									/>
 								</div>
 							</div>
 
@@ -726,21 +582,13 @@ const StepOne = ({
 
 							<div className="col-lg-6">
 								<div className="form-group mb-3 row">
-									<FormLabel title="Video Link" />
-									<div className="col-lg-12">
-										<input
-											type="text"
-											className="form-control"
-											placeholder="Enter Video Link"
-											defaultValue={formData.videoLink}
-											{...register('videoLink')}
-										/>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.videoLink?.message}
-											</p>
-										)}
-									</div>
+									<CustomInput
+										label="Video Link"
+										defaultValue={formData?.videoLink}
+										placeholder="Enter Video Link"
+										control={control}
+										name="videoLink"
+									/>
 								</div>
 							</div>
 						</div>
