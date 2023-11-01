@@ -54,11 +54,25 @@ const CompanyTable = ({
               SL
             </th>
             <th scope="col" className="w-25">
+              Organization Name
+            </th>
+            <th scope="col" className="w-25">
               Company Name
             </th>
             <th scope="col" className="w-25">
-              Organization Name
+              Phone
             </th>
+            <th scope="col" className="w-25">
+              Email
+            </th>
+            <th scope="col" className="w-25">
+              Logo
+            </th>
+
+            <th scope="col" className="w-25">
+              Address
+            </th>
+
             {/* <th scope="col" className="">
                 Status
               </th> */}
@@ -81,6 +95,10 @@ const CompanyTable = ({
                     <th className="text-center">
                       {(page - 1) * size + (i + 1)}
                     </th>
+                    <td>{name}</td>
+                    <td>{name}</td>
+                    <td>{name}</td>
+                    <td>{name}</td>
                     <td>{name}</td>
                     <td>{organizationName}</td>
                     <td>

@@ -10,6 +10,8 @@ import useUrlPagination from "../../../hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import CompanyTable from "./CompanyTable";
+import ImageDropzone from "../../Common/ImageDropzone";
+import { useConfigurationContext } from "../../../../context/ConfigurationProvider";
 
 const Company = () => {
   const [companyId, setCompanyId] = useState("");
@@ -19,6 +21,10 @@ const Company = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
   const [singleCompany, setSingleCompany] = useState("");
+  const { ImageConfiguration = {} } = useConfigurationContext();
+
+  const CompanyImageWidth = ImageConfiguration?.CompanyImageWidth;
+  const CompanyImageWidthHeight = ImageConfiguration?.CompanyImageWidthHeight;
 
   const {
     isLoading: allCompaniesLoading,
@@ -58,10 +64,42 @@ const Company = () => {
         .trim()
         .required("Company name is required")
         .max(200, "Company name should be less than 200 characters"),
+      email: yup
+        .string()
+        .required("Email can not be empty")
+        .email("Must be a valid email"),
+      phone: yup
+        .string()
+        .required("Phone number can not be empty")
+        .matches(/^\d{11}$/, "Phone number must be 11 digits"),
       organizationId: yup
         .mixed()
         .oneOf(organizationData ?? [], "Choose a organization")
         .required(),
+      addressFirstLine: yup.string().required("Address one is required"),
+      addressSecondLine: yup.string().required("Address two is required"),
+      logo: yup.lazy((value) => {
+        if (typeof value === "object") {
+          return yup
+            .mixed()
+            .test("fileSize", "Maximum file size 3MB", (value) => {
+              return value?.size <= 3000000;
+            })
+            .test(
+              "fileDimension",
+              `Image should be width ${CompanyImageWidth}px and height ${CompanyImageWidthHeight}px`,
+              async (value) =>
+                await imageDimensionChecker(
+                  CompanyImageWidth,
+                  CompanyImageWidthHeight,
+                  value,
+                ),
+            )
+            .required("logo is required");
+        } else {
+          return yup.string().required();
+        }
+      }),
     })
     .required();
 
@@ -69,6 +107,7 @@ const Company = () => {
   const { mutate: companyAddMutate, isLoading: companyLoading } =
     useFlightCreate({
       endpoint: "/api/Company/Add",
+      isMultiPart: true,
       onSuccess: () => {
         reset();
         refetch();
@@ -78,6 +117,7 @@ const Company = () => {
   // company update mutation
   const { mutate: companyUpdateMutate } = useFlightUpdate({
     endpoint: "/api/Company/Update",
+    isMultiPart: true,
     onSuccess: () => {
       refetch();
       reset();
@@ -88,6 +128,7 @@ const Company = () => {
 
   // company submit form
   const {
+    control,
     register,
     handleSubmit,
     setValue,
@@ -116,7 +157,12 @@ const Company = () => {
     setCompanyId(data?.id);
     clearErrors();
     setValue("name", data.name);
+    setValue("email", data.email);
+    setValue("phone", data.phone);
     setValue("organizationId", `${data.organizationId}`);
+    setValue("addressFirstLine", data.addressFirstLine);
+    setValue("addressSecondLine", data.addressSecondLine);
+    setValue("logo", data.logo);
     setFocus("name");
     window.scrollTo({
       behavior: "smooth",
@@ -175,6 +221,77 @@ const Company = () => {
                         </div>
                       </div>
 
+                      {/* company phone number  */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-company-phone"
+                        >
+                          Phone
+                          <span className="text-danger ps-1">*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="number"
+                            className="form-control"
+                            id="val-company-phone"
+                            name="val-company-phone"
+                            placeholder="Enter company phone"
+                            {...register("phone")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.phone?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* company Email  */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-company-email"
+                        >
+                          Email
+                          <span className="text-danger ps-1">*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="email"
+                            className="form-control"
+                            id="val-company-email"
+                            name="val-company-email"
+                            placeholder="Enter company email"
+                            {...register("email")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.email?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* image */}
+                      <div className="form-group mb-3 row">
+                        <label className="col-lg-4 col-form-label">
+                          Logo
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-7">
+                          <ImageDropzone
+                            control={control}
+                            lengthInfo={`(Width: ${CompanyImageWidth}px X Height: ${CompanyImageWidthHeight}px)`}
+                            aspectRatioInfo={
+                              CompanyImageWidth / CompanyImageWidthHeight
+                            }
+                            registerName={"logo"}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-xl-6">
+                      {/* orgranization name  */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -207,6 +324,57 @@ const Company = () => {
                           )}
                         </div>
                       </div>
+                      {/* Address 1 input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-address-one"
+                        >
+                          Address 01<span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <textarea
+                            className="form-txtarea form-control  no-resize"
+                            id="val-address-one"
+                            name="address-one"
+                            rows="4"
+                            placeholder="Write your address here..."
+                            {...register("addressFirstLine")}
+                          ></textarea>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.addressFirstLine?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* Address 02 input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-address-two"
+                        >
+                          Address 02<span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <textarea
+                            className="form-txtarea form-control  no-resize"
+                            id="val-address-two"
+                            name="address-two"
+                            rows="4"
+                            placeholder="Write your address here..."
+                            {...register("addressSecondLine")}
+                          ></textarea>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.addressSecondLine?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-xl-6">
+                      {/* action button  */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
                           {!companyId ? (
