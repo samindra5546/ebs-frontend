@@ -10,10 +10,11 @@ function getPackageBookingFormSchema() {
       emailAddress: yup.string().email().notRequired(),
       nidCardNumber: yup.string().notRequired(),
       age: yup.number().min(1, 'Minimum age is 1').typeError('').notRequired(),
-      gender: yup.object().shape({
-        name: yup.string().notRequired(),
-        value: yup.number().typeError('').notRequired()
-      })
+      // gender: yup.object().shape({
+      //   name: yup.string().notRequired(),
+      //   value: yup.number().typeError('').notRequired()
+      // }),
+      gender: yup.number().notOneOf([0]).typeError('').notRequired()
     })
   )
 
@@ -29,42 +30,24 @@ function getPackageBookingFormSchema() {
         .max(12, 'Maximum age is 12')
         .typeError('')
         .notRequired(),
-      gender: yup.object().shape({
-        name: yup.string().notRequired(),
-        value: yup.number().typeError('').notRequired()
-      })
+      gender: yup.number().notOneOf([0]).typeError('').notRequired()
     })
   )
 
   return yup.object().shape({
-    discountPercentage: yup.number().required(), // Discount in Percentage
-    inquiryLocation: yup.string().required(),
-    locationId: yup.number().required(), // Tour Location
-    noOfAdults: yup.number().required(), // Taken from the panel that's expanded when "Number of Travelers" dropdown is clicked
-    noOfChilds: yup.number().required(), // Same as noOfAdults
-    noOfInfants: yup.number().required(), // Same as noOfAdults
-    packageCode: yup.string().required(), // Tour Code
-    packageName: yup.string().required(), // Tour Name
-    packageBookingMethod: yup.number().required(), // Custom / Existing / Modify - need to be sure about its dependencies
-    salesChannel: yup.number().required(), // FrontOffice, BackOffice, Agent - not present in the page - need to be sure about its dependencies
-
-    /**
-     * My Form Fields Start
-     */
-
     // search info
     inquiryId: yup.number().notRequired(),
     bookingId: yup.number().notRequired(),
 
     // booking customer info
-    invoiceAddress: yup.string().required(), // Invoice Address
+    invoiceAddress: yup.string().required(),
     bookingDate: yup.date().required(),
-    mobileNumber: yup.string().required(), // Mobile Number
+    mobileNumber: yup.string().required(),
     bookingEmail: yup
       .string()
       .email('Email is not properly formatted')
-      .required(), // Booking Email
-    bookingName: yup.string().required(), // Booking Name
+      .required(),
+    bookingName: yup.string().required(),
 
     // booking information
     tourCode: yup.mixed().required(),
@@ -111,11 +94,11 @@ function getPackageBookingFormSchema() {
     noOfTravelers: yup
       .number()
       .notOneOf([0], 'Number of travelers should not be zero')
-      .required(), // Number of Travelers
+      .required(),
     // TODO - check if noOfTravelers shows error if its count is zero
 
     // booking policy
-    refundPolicyId: yup.number().notRequired(), // Refund Policy
+    refundPolicyId: yup.number().notRequired(),
     childPolicies: yup
       .array()
       .of(
@@ -125,7 +108,7 @@ function getPackageBookingFormSchema() {
         })
       )
       .notRequired(), // Child Policy
-    otherPolicy: yup.string().notRequired(), // Other Policy
+    otherPolicy: yup.string().notRequired(),
 
     // travelers information
     adultInformation: adultSchema,
@@ -154,15 +137,7 @@ function getPackageBookingFormSchema() {
       .required('Discount is required'),
 
     // payment section
-    totalDue: yup.number().required(), // display text - Show the "Total Package Sales Price after discount" here until accounting module is integrated
-
-    /**
-     * My Form Fields End
-     */
-
-    tourPackageId: yup.number().required(), // Package Type
-    tourInquiryId: yup.number().required(), // Request ID
-    totalPaid: yup.number().required() // display text - Show the "Total Package Sales Price after discount" here until accounting module is integrated
+    totalDue: yup.number().required() // display text - Show the "Total Package Sales Price after discount" here until accounting module is integrated
   })
 }
 
@@ -216,8 +191,6 @@ export function setPackageBookingForm(
   setValue('mobileNumber', data?.mobileNumber)
 
   // booking information
-  // TODO - tourCode
-  // TODO - tourLocation
   setValue('tourCode', data?.packageCode)
   setValue('tourLocation', data?.locationId)
   setValue('travelMode', data?.travelMode)
@@ -246,7 +219,7 @@ export function setPackageBookingForm(
         emailAddress: traveler?.email,
         nidCardNumber: traveler?.identityInformation,
         age: traveler?.age,
-        gender: traveler?.gender
+        gender: traveler?.gender?.value
       }
       if (traveler?.age > 12) {
         appendAdult(travelerProcessed)

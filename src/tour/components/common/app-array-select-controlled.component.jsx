@@ -1,0 +1,45 @@
+import React from 'react'
+import { Controller } from 'react-hook-form'
+
+export const AppArraySelectControlled = ({
+  control,
+  fieldName,
+  indexNumber,
+  propertyName,
+  label,
+  items,
+  placeholder,
+  isRequired
+}) => {
+  const name = `${fieldName}.${indexNumber}.${propertyName}`
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <div className="form-group mb-3 row">
+          <label className="col-lg-4 col-form-label" htmlFor={name}>
+            {label}
+            {isRequired && <span className="text-danger">&nbsp;*</span>}
+          </label>
+          <div className="col-lg-6">
+            <select className="form-select" id={name} {...field}>
+              <option value={0} hidden>
+                {placeholder || 'Select one'}
+              </option>
+
+              {items?.map(({ name, id }) => (
+                <option value={id} key={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            {fieldState.error && (
+              <p className="text-danger m-0">{fieldState.error.message}</p>
+            )}
+          </div>
+        </div>
+      )}
+    />
+  )
+}

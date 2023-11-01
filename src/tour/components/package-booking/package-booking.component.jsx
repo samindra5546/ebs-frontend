@@ -331,6 +331,17 @@ const PackageBooking = () => {
     }
   })
 
+  const [genders, setGenders] = useState([])
+  useTourQuery(['tour-genders'], `/tourBookings/gender/list`, {
+    onSuccess: (data) => {
+      const arr = data?.map((gender) => ({
+        id: gender.value,
+        name: gender?.type
+      }))
+      setGenders(arr)
+    }
+  })
+
   // data for child policy dropdown
   const [refundPolicyDropdown, setRefundPolicyDropdown] = useState([])
   useTourQuery(['refund-policy'], '/refundPolicies/active-all', {
@@ -939,6 +950,13 @@ const PackageBooking = () => {
                         placeholder="Traveler NID card number here"
                         register={register}
                         errors={errors}
+                      />
+                      <AppSelectControlled
+                        name={`adultInformation.${index}.gender`}
+                        items={genders}
+                        label="Gender"
+                        placeholder="Select gender"
+                        control={control}
                       />
                     </div>
                   </div>
