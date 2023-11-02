@@ -11,6 +11,7 @@ import {
 import FormLabel from '../common/FormLabel'
 import { CustomInput } from '../hook-form-components'
 import MyJoditEditor from '../hook-form-components/MyJoditEditor'
+import moment from 'moment'
 
 const StepFour = ({
   prevStep,
@@ -191,7 +192,8 @@ const StepFour = ({
       })
       return {
         ...item,
-
+        startTime: moment(item?.startTime, 'HH:mm').format('h:mm A'),
+        endTime: moment(item?.endTime, 'HH:mm').format('h:mm A'),
         itineraryContents: _content
       }
     })

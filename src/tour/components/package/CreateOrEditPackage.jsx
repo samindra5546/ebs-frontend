@@ -6,6 +6,7 @@ import StepOne from '../../components/package/StepOne'
 import StepThree from '../../components/package/StepThree'
 import StepTwo from '../../components/package/StepTwo'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
+import moment from 'moment'
 
 const COLOR_CODE = '#362465'
 const DEFAULT_FORM_DATA = {
@@ -160,6 +161,8 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
         itineraries: _data?.tourPackageItinerary?.map((item) => {
           return {
             ...item,
+            startTime: moment(item?.startTime, 'h:mm A').format('HH:mm'),
+            endTime: moment(item?.endTime, 'h:mm A').format('HH:mm'),
             itineraryElementId: item?.itineraryElement?.id,
             itineraryContents: item?.itineraryContents?.map((item) => ({
               ...item,
