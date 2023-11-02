@@ -37,6 +37,7 @@ import {
 import Select from 'react-select'
 import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component'
 import { AppArrayInput } from '../common/app-array-input.component'
+import { isTrueNumber } from '../../../utils/isTrueNumber'
 
 // TODO - Add this component to the navigation menu
 
@@ -63,6 +64,7 @@ const PackageBooking = () => {
     reset: resetForm,
     setValue,
     setFocus,
+    clearErrors,
     register,
     getValues,
     formState: { errors }
@@ -79,10 +81,6 @@ const PackageBooking = () => {
     remove: removeChild
   } = getChildrenArray(control)
 
-  const onSubmit = handleSubmit((data) => {
-    console.log(data)
-  })
-
   const [travelerAddPanelOpenStatus, setTravelerAddPanelOpenStatus] =
     useState(false)
   const [travelerInfoPanelOpenStatus, setTravelerInfoPanelOpenStatus] =
@@ -91,11 +89,12 @@ const PackageBooking = () => {
 
   // this uses client-side react-select component search
   const [packageDropdown, setPackageDropdown] = useState([])
-  useTourQuery(['tour-packages'], '/tourPackages/packagesForInquiry', {
+  useTourQuery(['tour-packages'], '/tourPackages/package-code/active-all', {
     onSuccess: (data) => {
       const arr = data?.map((tourPackage) => ({
-        label: tourPackage?.packageNameCode,
-        value: tourPackage?.packageId
+        label: `${tourPackage?.displayName}, ${tourPackage?.tourCode}`,
+        value: tourPackage?.tourCode,
+        packageId: tourPackage?.id
       }))
       setPackageDropdown(arr)
     }
@@ -245,6 +244,32 @@ const PackageBooking = () => {
     }
   )
 
+  // Submit Function
+  const onSubmit = handleSubmit((data) => {
+    const payload = {
+      bookingId: bookingId, // assuming that the bookingId query param will be present in the url
+      tourInquiryId: inquiryId, // assuming that the inquiryId query param will be present in the url
+      name: data?.bookingName,
+      mobileNumber: data?.mobileNumber,
+      bookingDate: dateFormatter(data?.bookingDate),
+      email: data?.bookingEmail,
+      address: data?.invoiceAddress
+      // tourPackageId: isTrueNumber(data?.tourCode)
+      //   ? parseInt(data?.tourCode) // selected from the dropdown
+      //   : bookingFormState?.tourPackageId, // from response
+      // packageCode: !isTrueNumber(data?.tourCode)
+      //   ? data?.tourCode // from custom input, or from response
+      //   : bookingFormState?.packageCode, // from response
+      // packageName: data?.tourName,
+      // locationId: isTrueNumber(data?.tourLocation)
+      //   ? parseInt(data?.tourLocation) // selected from the dropdown
+      //   : bookingFormState?.locationId, // from response
+      // inquiryLocation: !isTrueNumber(data?.tourLocation)
+      //   ? bookingFormState?.inquiryLocation // from response
+      //   : data?.tourLocation // from custom input, or from response
+    }
+  })
+
   // package booking post
   // TODO - for now, the request path is set wrong intentionally to avoid posting wrong data
   // now it's /tourBook, but have to make it /tourBookings
@@ -252,9 +277,7 @@ const PackageBooking = () => {
     ['booking-post-data'],
     `/tourBook`,
     {
-      onSuccess: (data) => {
-        console.log('📢[package-booking.component.jsx:156]: data: ', data)
-      }
+      onSuccess: (data) => {}
     }
   )
 
@@ -265,9 +288,7 @@ const PackageBooking = () => {
     ['booking-put-data'],
     `/tourBook`,
     {
-      onSuccess: (data) => {
-        console.log('📢[package-booking.component.jsx:168]: data: ', data)
-      }
+      onSuccess: (data) => {}
     }
   )
 
@@ -331,6 +352,17 @@ const PackageBooking = () => {
     }
   })
 
+  const [genders, setGenders] = useState([])
+  useTourQuery(['tour-genders'], `/tourBookings/gender/list`, {
+    onSuccess: (data) => {
+      const arr = data?.map((gender) => ({
+        id: gender.value,
+        name: gender?.type
+      }))
+      setGenders(arr)
+    }
+  })
+
   // data for child policy dropdown
   const [refundPolicyDropdown, setRefundPolicyDropdown] = useState([])
   useTourQuery(['refund-policy'], '/refundPolicies/active-all', {
@@ -365,8 +397,9 @@ const PackageBooking = () => {
 
   const [discountDisplayType, setDiscountDisplayType] = useState(1)
 
-  // Reset Handlers
-
+  /**
+   * Reset Handlers
+   */
   const [updateMode, setUpdateMode] = useState(false)
 
   const resetHandlerForAddMode = () => {
@@ -539,6 +572,7 @@ const PackageBooking = () => {
                     />
                   ) : (
                     <SearchableCreatableSelect
+                      onChange={(e) => {}}
                       fieldName="tourCode"
                       label="Tour Code"
                       items={packageDropdown}
@@ -600,6 +634,7 @@ const PackageBooking = () => {
                       onChange={(e) => {
                         if (!Number.isNaN(parseInt(e.target.value))) {
                           setValue('noOfDays', parseInt(e.target.value) + 1)
+                          clearErrors(['noOfDays'])
                         }
                       }}
                       isRequired
@@ -678,6 +713,7 @@ const PackageBooking = () => {
                               ? 0
                               : parseInt(e.target.value) - 1
                           )
+                          clearErrors('noOfNights')
                         }
                       }}
                       isRequired
@@ -893,22 +929,28 @@ const PackageBooking = () => {
                 <div className="form-validation">
                   <div className="row">
                     <div className="col-xl-6">
-                      <AppInput
-                        name={`adultInformation.${index}.name`}
+                      <AppArrayInput
+                        fieldName="adultInformation"
+                        indexNumber={index}
+                        propertyName="name"
                         label="Name"
                         placeholder="Traveler name here"
                         register={register}
                         errors={errors}
                       />
-                      <AppInput
-                        name={`adultInformation.${index}.mobileNumber`}
+                      <AppArrayInput
+                        fieldName="adultInformation"
+                        indexNumber={index}
+                        propertyName="mobileNumber"
                         label="Mobile Number"
                         placeholder="Traveler mobile number here"
                         register={register}
                         errors={errors}
                       />
-                      <AppInput
-                        name={`adultInformation.${index}.emailAddress`}
+                      <AppArrayInput
+                        fieldName="adultInformation"
+                        indexNumber={index}
+                        propertyName="emailAddress"
                         label="Email Address"
                         placeholder="Traveler email address here"
                         register={register}
@@ -916,19 +958,30 @@ const PackageBooking = () => {
                       />
                     </div>
                     <div className="col-xl-6">
-                      <AppInput
-                        name={`adultInformation.${index}.age`}
+                      <AppArrayInput
+                        fieldName="adultInformation"
+                        indexNumber={index}
+                        propertyName="age"
                         label="Age"
                         placeholder="Traveler age here"
                         register={register}
                         errors={errors}
                       />
-                      <AppInput
-                        name={`adultInformation.${index}.nidCardNumber`}
+                      <AppArrayInput
+                        fieldName="adultInformation"
+                        indexNumber={index}
+                        propertyName="nidCardNumber"
                         label="NID Card Number"
                         placeholder="Traveler NID card number here"
                         register={register}
                         errors={errors}
+                      />
+                      <AppSelectControlled
+                        name={`adultInformation.${index}.gender`}
+                        items={genders}
+                        label="Gender"
+                        placeholder="Select gender"
+                        control={control}
                       />
                     </div>
                   </div>
@@ -957,22 +1010,28 @@ const PackageBooking = () => {
                 <div className="form-validation">
                   <div className="row">
                     <div className="col-xl-6">
-                      <AppInput
-                        name={`childInformation.${index}.name`}
+                      <AppArrayInput
+                        fieldName="childInformation"
+                        indexNumber={index}
+                        propertyName="name"
                         label="Name"
                         placeholder="Traveler name here"
                         register={register}
                         errors={errors}
                       />
-                      <AppInput
-                        name={`childInformation.${index}.mobileNumber`}
+                      <AppArrayInput
+                        fieldName="childInformation"
+                        indexNumber={index}
+                        propertyName="mobileNumber"
                         label="Mobile Number"
                         placeholder="Traveler mobile number here"
                         register={register}
                         errors={errors}
                       />
-                      <AppInput
-                        name={`childInformation.${index}.emailAddress`}
+                      <AppArrayInput
+                        fieldName="childInformation"
+                        indexNumber={index}
+                        propertyName="emailAddress"
                         label="Email Address"
                         placeholder="Traveler email address here"
                         register={register}
@@ -980,19 +1039,30 @@ const PackageBooking = () => {
                       />
                     </div>
                     <div className="col-xl-6">
-                      <AppInput
-                        name={`childInformation.${index}.age`}
+                      <AppArrayInput
+                        fieldName="childInformation"
+                        indexNumber={index}
+                        propertyName="age"
                         label="Age"
                         placeholder="Traveler age here"
                         register={register}
                         errors={errors}
                       />
-                      <AppInput
-                        name={`childInformation.${index}.nidCardNumber`}
+                      <AppArrayInput
+                        fieldName="childInformation"
+                        indexNumber={index}
+                        propertyName="nidCardNumber"
                         label="NID Card Number"
                         placeholder="Traveler NID card number here"
                         register={register}
                         errors={errors}
+                      />
+                      <AppSelectControlled
+                        name={`childInformation.${index}.gender`}
+                        items={genders}
+                        label="Gender"
+                        placeholder="Select gender"
+                        control={control}
                       />
                     </div>
                   </div>
@@ -1101,6 +1171,7 @@ const PackageBooking = () => {
                     <TourSmallTextDisplay
                       label="Per Person Cost Price :"
                       value={12000}
+                      errors={errors}
                     />
 
                     <TourSmallInput
@@ -1111,15 +1182,18 @@ const PackageBooking = () => {
                     />
 
                     <TourSmallTextDisplay
+                      name="defaultMarkup"
                       label="Default Markup% :"
                       value={getValues('defaultMarkup')}
                       appendix="%"
+                      errors={errors}
                     />
 
                     <TourSmallTextDisplay
                       label="Package Price (Default Markup) :"
                       value={12240}
                       currency="BDT"
+                      errors={errors}
                     />
 
                     <TourSmallInput
@@ -1188,9 +1262,7 @@ const PackageBooking = () => {
                           className="form-control"
                           id="discount"
                           {...register('discount', {
-                            onChange: (e) => {
-                              console.log(e)
-                            }
+                            onChange: (e) => {}
                           })}
                           style={{ textAlign: 'right' }}
                         />
@@ -1206,6 +1278,7 @@ const PackageBooking = () => {
                       label="Total Package Sales Price after discount :"
                       value={12000}
                       currency="BDT"
+                      errors={errors}
                     />
                   </div>
 
@@ -1213,21 +1286,30 @@ const PackageBooking = () => {
 
                   <div className="col-12">
                     <TourSmallTextDisplay
+                      name="totalPaid"
                       label="Total Paid :"
                       value={getValues('totalPaid')}
                       currency="BDT"
+                      errors={errors}
                     />
 
                     <TourSmallTextDisplay
+                      name="totalDue"
                       label="Total Due :"
                       value={getValues('totalDue')}
                       currency="BDT"
+                      errors={errors}
                     />
                   </div>
 
                   <div className="col-12 mt-3">
                     <div className="form-group mb-3 row gap-2">
                       <div className="d-flex justify-content-end gap-1">
+                        {/* <button
+                          type="button"
+                          onClick={() => console.log(errors)}>
+                          Print errors
+                        </button> */}
                         <button
                           type="submit"
                           className="btn btn-primary"
