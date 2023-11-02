@@ -1,8 +1,8 @@
+import { yupResolver } from '@hookform/resolvers/yup'
 import React, { useEffect, useState } from 'react'
 import { Button } from 'react-bootstrap'
 import { useForm } from 'react-hook-form'
 import * as yup from 'yup'
-import { yupResolver } from '@hookform/resolvers/yup'
 import {
   useTourPost,
   useTourPut,
@@ -141,7 +141,6 @@ const StepFour = ({
     reqFormData.append('tourContents', JSON.stringify(imgContent))
     stepOne.image?.length &&
       stepOne.image?.map((image) => {
-        console.log({ image })
         if (typeof image?.file !== 'string') {
           reqFormData.append('files', image?.file, image?.file?.name)
         }
@@ -180,11 +179,12 @@ const StepFour = ({
     // STEP 3
     const itineraryContent = stepThree.itineraries?.map((item) => {
       const _content = item?.itineraryContents?.map((img) => {
-        if (img?.file) {
+        const isNotString = typeof img?.file !== 'string'
+        if (img?.file && isNotString) {
           reqFormData.append('files', img?.file, img?.file?.name)
         }
         return {
-          path: img?.file?.name,
+          path: isNotString ? img?.file?.name : img?.file,
           position: img?.position,
           isActive: img?.isActive
         }

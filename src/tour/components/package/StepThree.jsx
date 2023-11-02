@@ -1,11 +1,10 @@
-import React, { useMemo } from 'react'
-import { useState } from 'react'
+import { yupResolver } from '@hookform/resolvers/yup'
+import React, { useMemo, useState } from 'react'
 import { Button } from 'react-bootstrap'
 import { useFieldArray, useForm } from 'react-hook-form'
 import * as yup from 'yup'
-import { yupResolver } from '@hookform/resolvers/yup'
-import ItineraryItem from './ItineraryItem'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
+import ItineraryItem from './ItineraryItem'
 
 const StepThree = ({
   nextStep,
@@ -24,10 +23,7 @@ const StepThree = ({
 
   const { data: itineraryElements } = useTourQuery(
     ['itineraryElement'],
-    '/tourPackages/itineraryElement',
-    {
-      onSuccess: (data) => console.log('itinerary elements: ', data)
-    }
+    '/tourPackages/itineraryElement'
   )
 
   const totalDays = useMemo(

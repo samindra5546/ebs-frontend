@@ -1,7 +1,7 @@
 import React from 'react'
+import { Controller } from 'react-hook-form'
 import FormLabel from '../common/FormLabel'
 import PackageTourImageDropzone from './PackageTourImageDropzone'
-import { Controller } from 'react-hook-form'
 
 export const ImageItem = ({
   name,

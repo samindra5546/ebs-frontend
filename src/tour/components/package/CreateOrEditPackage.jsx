@@ -1,10 +1,10 @@
 import React, { Fragment, useEffect, useRef, useState } from 'react'
-import StepTwo from '../../components/package/StepTwo'
+import { OverlayTrigger, Tooltip } from 'react-bootstrap'
 import Final from '../../components/package/Final'
+import StepFour from '../../components/package/StepFour'
 import StepOne from '../../components/package/StepOne'
 import StepThree from '../../components/package/StepThree'
-import StepFour from '../../components/package/StepFour'
-import { OverlayTrigger, Tooltip } from 'react-bootstrap'
+import StepTwo from '../../components/package/StepTwo'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 
 const COLOR_CODE = '#362465'
@@ -157,10 +157,16 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
       stepThree: {
         ...prevState.stepThree,
         isItineraryShown: Boolean(_data?.tourPackageItinerary?.length),
-        itineraries: _data?.tourPackageItinerary?.map((item) => ({
-          ...item,
-          itineraryElementId: item?.itineraryElement?.id
-        }))
+        itineraries: _data?.tourPackageItinerary?.map((item) => {
+          return {
+            ...item,
+            itineraryElementId: item?.itineraryElement?.id,
+            itineraryContents: item?.itineraryContents?.map((item) => ({
+              ...item,
+              file: item?.path
+            }))
+          }
+        })
       },
       stepFour: {
         ...prevState.stepFour,
@@ -433,7 +439,7 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
     handleFormDataSet()
     // updatePackageContents(packageDetails?.tourPackageContents)
     // updateBrochure(packageDetails?.brochurePath)
-    updateItineraryContent(packageDetails?.tourPackageItinerary)
+    // updateItineraryContent(packageDetails?.tourPackageItinerary)
   }, [packageDetails?.id])
 
   useEffect(() => {
