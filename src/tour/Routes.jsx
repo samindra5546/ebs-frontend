@@ -1,29 +1,29 @@
-import { lazy } from '@loadable/component'
-const PackageList = lazy(() => import('./pages/PackageList'))
-const MainOutlets = lazy(() => import('../admin/Outlets/MainOutlets'))
-const BookedPackage = lazy(() => import('../tour/pages/BookedPackage'))
-const TourDashboard = lazy(() => import('../tour/pages/TourDashboard'))
+import { lazy } from '@loadable/component';
+const PackageList = lazy(() => import('./pages/PackageList'));
+const MainOutlets = lazy(() => import('../admin/Outlets/MainOutlets'));
+const BookedPackage = lazy(() => import('../tour/pages/BookedPackage'));
+const TourDashboard = lazy(() => import('../tour/pages/TourDashboard'));
 const TourPackageInquirySetup = lazy(() =>
   import('../tour/pages/TourPackageInquirySetup')
-)
-const Package = lazy(() => import('../tour/pages/Package'))
-const ChildPolicy = lazy(() => import('../tour/pages/ChildPolicy'))
+);
+const Package = lazy(() => import('../tour/pages/Package'));
+const ChildPolicy = lazy(() => import('../tour/pages/ChildPolicy'));
 const GeneralPolicy = lazy(() =>
   import('../tour/components/general-policy/GeneralPolicy')
-)
-const PackageCategory = lazy(() => import('../tour/pages/PackageCategory'))
-const PackageTagSetup = lazy(() => import('../tour/pages/PackageTagSetup'))
-const RefundPolicySetup = lazy(() => import('../tour/pages/RefundPolicySetup'))
-const PackageInquiry = lazy(() => import('../tour/pages/PackageInquiry'))
-const Location = lazy(() => import('../tour/pages/Location'))
-const InquiryResponse = lazy(() => import('../tour/pages/InquiryResponse'))
+);
+const PackageCategory = lazy(() => import('../tour/pages/PackageCategory'));
+const PackageTagSetup = lazy(() => import('../tour/pages/PackageTagSetup'));
+const RefundPolicySetup = lazy(() => import('../tour/pages/RefundPolicySetup'));
+const PackageInquiry = lazy(() => import('../tour/pages/PackageInquiry'));
+const Location = lazy(() => import('../tour/pages/Location'));
+const InquiryResponse = lazy(() => import('../tour/pages/InquiryResponse'));
 const GeneralInquirySetup = lazy(() =>
   import('../tour/pages/GeneralInquiriesSetup')
-)
+);
 const PackageBooking = lazy(() =>
   import('../tour/components/package-booking/package-booking.component')
-)
-const MailSetup = lazy(() => import('../tour/components/Mail Setup/MailSetup'))
+);
+const MailSetup = lazy(() => import('../tour/components/Mail Setup/MailSetup'));
 
 const TourRoutes = {
   path: '',
@@ -96,6 +96,6 @@ const TourRoutes = {
       element: <MailSetup />
     }
   ]
-}
+};
 
-export default TourRoutes
+export default TourRoutes;

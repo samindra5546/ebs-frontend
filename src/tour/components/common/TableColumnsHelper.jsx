@@ -1,26 +1,26 @@
-import { createColumnHelper } from '@tanstack/react-table'
-import { useNavigate } from 'react-router-dom'
+import { createColumnHelper } from '@tanstack/react-table';
+import { useNavigate } from 'react-router-dom';
 
-const columnHelper = createColumnHelper()
+const columnHelper = createColumnHelper();
 
 const salesChannelAccessorFn = (row) => {
   if (row.salesChannel == 1) {
-    return 'Front Office'
+    return 'Front Office';
   } else if (row.salesChannel == 2) {
-    return 'Back Office'
+    return 'Back Office';
   } else if (row.salesChannel == 3) {
-    return 'Both'
+    return 'Both';
   } else if (row.salesChannel == 4) {
-    return 'B2B'
+    return 'B2B';
   } else if (row.salesChannel == 5) {
-    return 'Mobile'
+    return 'Mobile';
   } else if (row.salesChannel == 6) {
-    return 'All'
+    return 'All';
   }
   // else {
   // 	return row.salesChannel
   // }
-}
+};
 
 const isHajjUmrahPackageCell = (props) => {
   if (props.getValue()) {
@@ -28,26 +28,26 @@ const isHajjUmrahPackageCell = (props) => {
       <div className="d-flex align-items-center">
         <i className="fa fa-circle text-success me-1"></i> Yes
       </div>
-    )
+    );
   } else {
     return (
       <div className="d-flex align-items-center">
         <i className="fa fa-circle text-danger me-1"></i> No
       </div>
-    )
+    );
   }
-}
+};
 
 const isActiveCell = (props) => {
   if (props.getValue()) {
-    return <span style={{ color: '#009D81' }}>Active</span>
+    return <span style={{ color: '#009D81' }}>Active</span>;
   } else {
-    return <span style={{ color: '#FF2E74' }}>Inactive</span>
+    return <span style={{ color: '#FF2E74' }}>Inactive</span>;
   }
-}
+};
 
 const actionCell = (props) => {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   return (
     <div
       className="d-flex gap-1 justify-content-center "
@@ -56,24 +56,24 @@ const actionCell = (props) => {
           state: {
             packageId: props.getValue()
           }
-        })
+        });
       }}>
       <button className="btn btn-primary shadow btn-xs sharp me-1">
         <i className="fas fa-pencil-alt"></i>
       </button>
     </div>
-  )
-}
+  );
+};
 
 const durationAccessorFn = (row) => {
   if (row.packageMode == 'Activity Based') {
-    return row.activityDuration + ' hr'
+    return row.activityDuration + ' hr';
   }
 
   if (row.packageMode == 'Night Stay') {
-    return row.noOfNights + ' nights, ' + row.noOfDays + ' days'
+    return row.noOfNights + ' nights, ' + row.noOfDays + ' days';
   }
-}
+};
 
 export const PackageListColumns = [
   columnHelper.accessor('packageCode', {
@@ -118,4 +118,4 @@ export const PackageListColumns = [
     header: () => <span>Action</span>,
     cell: actionCell
   })
-]
+];

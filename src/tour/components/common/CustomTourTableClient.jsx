@@ -4,13 +4,13 @@ import {
   getFilteredRowModel,
   getPaginationRowModel,
   useReactTable
-} from '@tanstack/react-table'
-import React from 'react'
-import { Table } from 'react-bootstrap'
-import TourTablePaginationClient from '../common/TourTablePaginationClient'
+} from '@tanstack/react-table';
+import React from 'react';
+import { Table } from 'react-bootstrap';
+import TourTablePaginationClient from '../common/TourTablePaginationClient';
 
 export const CustomTourTableClient = ({ columns, title, data }) => {
-  const [filtering, setFiltering] = React.useState('')
+  const [filtering, setFiltering] = React.useState('');
 
   const tableInstance = useReactTable({
     data: data || [],
@@ -22,9 +22,9 @@ export const CustomTourTableClient = ({ columns, title, data }) => {
       globalFilter: filtering
     },
     onGlobalFilterChanged: setFiltering
-  })
-  const size = tableInstance?.options.state.pagination.pageSize
-  const page = tableInstance?.options.state.pagination.pageIndex + 1
+  });
+  const size = tableInstance?.options.state.pagination.pageSize;
+  const page = tableInstance?.options.state.pagination.pageIndex + 1;
 
   return (
     <div>
@@ -94,8 +94,8 @@ export const CustomTourTableClient = ({ columns, title, data }) => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
 const TableSearchBar = ({ value, setValue }) => {
   return (
@@ -108,5 +108,5 @@ const TableSearchBar = ({ value, setValue }) => {
         onChange={(e) => setValue(e.target.value)}
       />
     </div>
-  )
-}
+  );
+};

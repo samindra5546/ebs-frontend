@@ -1,14 +1,14 @@
-import React, { Fragment, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
-import CreateOrEditPackage from './CreateOrEditPackage'
+import React, { Fragment, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
+import CreateOrEditPackage from './CreateOrEditPackage';
 
 const PackagePage = () => {
-  const { state } = useLocation()
-  const [packageId, setPackageId] = useState(state?.packageId)
-  const navigate = useNavigate()
+  const { state } = useLocation();
+  const [packageId, setPackageId] = useState(state?.packageId);
+  const navigate = useNavigate();
 
-  console.log(packageId)
+  console.log(packageId);
 
   /**
    * handleUpdate
@@ -36,7 +36,7 @@ const PackagePage = () => {
 
       <CreateOrEditPackage packageId={packageId} />
     </Fragment>
-  )
-}
+  );
+};
 
-export default PackagePage
+export default PackagePage;

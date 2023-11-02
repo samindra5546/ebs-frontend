@@ -1,18 +1,17 @@
-import { Fragment } from 'react'
-import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md'
-import ReactPaginate from 'react-paginate'
-import useUrlPagination from '../../../hooks/useUrlPagination'
+import { Fragment } from 'react';
+import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
+import ReactPaginate from 'react-paginate';
 
 const TourTablePaginationClient = ({ tableInstance, dataLength }) => {
-  const size = tableInstance?.options.state.pagination.pageSize
-  const page = tableInstance?.options.state.pagination.pageIndex + 1
+  const size = tableInstance?.options.state.pagination.pageSize;
+  const page = tableInstance?.options.state.pagination.pageIndex + 1;
 
-  const totalRecords = dataLength
-  const totalPages = tableInstance?.getPageCount()
+  const totalRecords = dataLength;
+  const totalPages = tableInstance?.getPageCount();
 
-  const showingFrom = page * size - size + 1
-  const showingTo = page * size > totalRecords ? totalRecords : page * size
-  const totalRecordsCount = totalRecords ?? totalPages * size
+  const showingFrom = page * size - size + 1;
+  const showingTo = page * size > totalRecords ? totalRecords : page * size;
+  const totalRecordsCount = totalRecords ?? totalPages * size;
 
   return (
     <Fragment>
@@ -70,7 +69,7 @@ const TourTablePaginationClient = ({ tableInstance, dataLength }) => {
         </div>
       )}
     </Fragment>
-  )
-}
+  );
+};
 
-export default TourTablePaginationClient
+export default TourTablePaginationClient;

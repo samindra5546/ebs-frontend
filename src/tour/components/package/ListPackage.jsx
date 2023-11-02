@@ -1,16 +1,16 @@
-import React, { Fragment } from 'react'
-import { CustomTourTableClient } from '../common/CustomTourTableClient'
-import { PackageListColumns } from '../common/TableColumnsHelper'
-import { useTourQuery } from '../../tour-api/tourQueryClient'
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
-import { useNavigate } from 'react-router-dom'
+import React, { Fragment } from 'react';
+import { useNavigate } from 'react-router-dom';
+import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
+import { CustomTourTableClient } from '../common/CustomTourTableClient';
+import { PackageListColumns } from '../common/TableColumnsHelper';
 
 const ListPackage = () => {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const { data, isLoading, refetch } = useTourQuery(
     ['package_list'],
     `/tourPackages`
-  )
+  );
   return (
     <Fragment>
       <PageTitle
@@ -33,7 +33,7 @@ const ListPackage = () => {
         title="Package List"
       />
     </Fragment>
-  )
-}
+  );
+};
 
-export default ListPackage
+export default ListPackage;
