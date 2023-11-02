@@ -27,7 +27,7 @@ export const TourSmallTextDisplay = ({
         className="col-3 d-flex flex-column align-items-end justify-content-center"
         style={{ fontSize: '1rem' }}>
         <strong>
-          {value || '--'}
+          {value >= 0 ? value : '--'}
           {appendix}
           {currency && ' ' + currency}
         </strong>

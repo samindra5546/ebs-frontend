@@ -170,9 +170,15 @@ function getPackageBookingFormSchema() {
       .transform((val, orig) => (orig == '' ? undefined : val))
       .typeError('Discount is required')
       .required('Discount is required'),
+    totalPackageSalesPriceAfterDiscount: yup
+      .number()
+      .min(0, 'Cannot be less than zero')
+      .transform((val, orig) => (orig == '' ? undefined : val))
+      .typeError('Total package sales price is required')
+      .required('Total package sales price is required'),
 
-    // payment section
-    totalDue: yup.number().required() // display text - Show the "Total Package Sales Price after discount" here until accounting module is integrated
+    totalPaid: yup.number().required(),
+    totalDue: yup.number().required()
   })
 }
 
@@ -290,7 +296,9 @@ export function setPackageBookingForm(
   setValue('packageCostPrice', data?.packageTotalCostPrice)
   setValue('defaultMarkup', data?.defaultMarkup)
   setValue('currentMarkup', data?.currentMarkup)
-  setValue('discount', data?.discountPercentage)
-  setValue('totalPaid', data?.totalPaid)
+  setValue('totalPackageSalesPrice', data?.packageSalesPrice)
+  setValue('discount', data?.discount)
+  setValue('totalPackageSalesPriceAfterDiscount', data?.packageNetPrice)
+  setValue('totalPaid', data?.totalPaid || 0) // setting 0 for now
   setValue('totalDue', data?.totalDue)
 }

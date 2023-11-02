@@ -6,7 +6,8 @@ export const TourSmallInput = ({
   register,
   errors,
   value,
-  calculator
+  calculator,
+  onChange
 }) => {
   useEffect(() => {
     if (value) {
@@ -28,7 +29,7 @@ export const TourSmallInput = ({
           style={{ textAlign: 'right' }}
           id={name}
           name={name}
-          {...register(name)}
+          {...register(name, { onChange: onChange })}
         />
         {errors && (
           <p className="text-danger m-0 text-end fs-6">

@@ -204,6 +204,7 @@ const PackageBooking = () => {
       onSuccess: (data) => {
         setBookingFormState(data)
         setPackageBookingForm(data, setValue, appendAdult, appendChild)
+        setDiscountType(data?.isDiscountInPercentage ? 2 : 1)
 
         // received inquiryId and bookingId may not always be present in the dropdowns
         // so appending the data to the dropdown and setting it in the form
@@ -402,7 +403,31 @@ const PackageBooking = () => {
     )
   }, [formWatch?.adultInformation?.length, formWatch?.childInformation?.length])
 
-  const [discountDisplayType, setDiscountDisplayType] = useState(1)
+  /**
+   * Discount Section
+   */
+  const [discountType, setDiscountType] = useState()
+  const paymentCalculation = () => {
+    const discount = parseFloat(getValues('discount')) || 0
+    const totalPackageSalesPrice = parseFloat(
+      getValues('totalPackageSalesPrice')
+    )
+    if (totalPackageSalesPrice) {
+      if (discountType === 1) {
+        const discountByAmount = totalPackageSalesPrice - discount
+        setValue('totalPackageSalesPriceAfterDiscount', discountByAmount)
+        setValue('totalDue', discountByAmount)
+      } else {
+        const discountByPercentage =
+          totalPackageSalesPrice - totalPackageSalesPrice * (discount / 100)
+        setValue('totalPackageSalesPriceAfterDiscount', discountByPercentage)
+        setValue('totalDue', discountByPercentage)
+      }
+    }
+  }
+  useEffect(() => {
+    paymentCalculation()
+  }, [discountType, getValues('packageCostPrice')])
 
   /**
    * Reset Handlers
@@ -1179,7 +1204,6 @@ const PackageBooking = () => {
               <div className="row">
                 <div className="col-md-12 col-lg-6 offset-lg-6 d-flex flex-column align-items-end">
                   <div className="col-12">
-                    {/* TODO - Perform actual calculation */}
                     <TourSmallTextDisplay
                       name="perPersonCostPrice"
                       label="Per Person Cost Price :"
@@ -1311,11 +1335,9 @@ const PackageBooking = () => {
                               id="amount"
                               name="discountFormat"
                               value={1}
-                              checked={discountDisplayType === 1}
-                              onChange={(e) => {
-                                // TODO - determine the way of setting discount value to the input field
-                                setValue('discount', 2)
-                                setDiscountDisplayType(1)
+                              checked={discountType === 1}
+                              onChange={() => {
+                                setDiscountType(1)
                               }}
                             />
                             <label
@@ -1330,11 +1352,9 @@ const PackageBooking = () => {
                               id="percentage"
                               name="discountFormat"
                               value={2}
-                              checked={discountDisplayType === 2}
-                              onChange={(e) => {
-                                // TODO - determine the way of setting discount value to the input field
-                                setValue('discount', 10)
-                                setDiscountDisplayType(2)
+                              checked={discountType === 2}
+                              onChange={() => {
+                                setDiscountType(2)
                               }}
                             />
                           </div>
@@ -1346,7 +1366,7 @@ const PackageBooking = () => {
                           className="form-control"
                           id="discount"
                           {...register('discount', {
-                            onChange: (e) => {}
+                            onChange: paymentCalculation
                           })}
                           style={{ textAlign: 'right' }}
                         />
@@ -1360,7 +1380,8 @@ const PackageBooking = () => {
 
                     <TourSmallTextDisplay
                       label="Total Package Sales Price after discount :"
-                      value={12000}
+                      name="totalPackageSalesPriceAfterDiscount"
+                      value={getValues('totalPackageSalesPriceAfterDiscount')}
                       setValue={setValue}
                       clearErrors={clearErrors}
                       currency="BDT"
@@ -1395,14 +1416,14 @@ const PackageBooking = () => {
                   <div className="col-12 mt-3">
                     <div className="form-group mb-3 row gap-2">
                       <div className="d-flex justify-content-end gap-1">
-                        {/* <button
+                        <button
                           type="button"
                           onClick={() => {
                             console.log(formWatch)
                             console.log(errors)
                           }}>
                           Print errors
-                        </button> */}
+                        </button>
                         <button
                           type="submit"
                           className="btn btn-primary"
