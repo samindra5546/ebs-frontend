@@ -143,7 +143,7 @@ export const CreateorUpdateCurrency = ({
                 <CommonInputFields
                   label="Currency Code"
                   name={"currencyCode"}
-                  placeholder="Select Currency Code"
+                  placeholder=""
                   required={true}
                   dataLabel="code"
                   dataValue="code"

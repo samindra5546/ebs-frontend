@@ -133,6 +133,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
             size={"lg"}
             criteria={"p"}
             getItemFromParentGlTable={getItemFromParentGlTable}
+            status={true}
           />
         </div>
       </div>

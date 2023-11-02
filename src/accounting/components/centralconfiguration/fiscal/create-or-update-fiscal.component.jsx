@@ -185,7 +185,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   const handleAutoCompleteChange = (selectedOption, selectedValue) => {
     const selectedGLName = selectedOption ? selectedOption["accName"] : "";
     setValue("retainedEarningGlcodeName", selectedGLName); // Set the value of the input field
-    setChartOfId(selectedOption.id);
+    setChartOfId(selectedOption?.id);
   };
 
   // Set Form Values Effect
@@ -506,6 +506,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
           onClose={handleCloseModal}
           size={"lg"}
           criteria={"c"}
+          status={true}
           getItemFromParentGlTable={getItemFromParentGlTable}
         />
       </div>

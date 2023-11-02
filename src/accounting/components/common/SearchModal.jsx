@@ -23,7 +23,7 @@ const ShowSearchList = ({
   page,
   setPage,
 }) => {
-  console.log("Table Data " , tableData); 
+ 
   const handleEdit = (item) => {
     getItemFromParentGlTable(item)
     // setGlCode({ glCode: item?.accountNo, glname: item?.accName })
@@ -65,7 +65,7 @@ const ShowSearchList = ({
           <img
             src={SearchLoader}
             alt="SearchLoader"
-            style={{ width: '400px', height: '200px' }}
+            style={{ width: '400px', height: '400px' }}
           />
         </div>
       )}
@@ -81,10 +81,13 @@ const SearchModal = ({
   getItemFromParentGlTable,
   criteria,
   category,
+  status
 }) => {
   const [page, setPage] = useState(1)
+  const [search,setSearch] = useState(false);
   const [pagesize, setSize] = useState(10)
   const [params, setParams] = useState('')
+  const [statuss, setStatus] = useState(false); 
 
   const {
     handleSubmit,
@@ -102,15 +105,24 @@ const SearchModal = ({
 
   const { data, isLoading, isError, error } = useGET(
     API.GetChartOfAccountForSearching +
-      `?accountType=${criteria}&PageNumber=${page}&PageSize=${pagesize} + ${params}`
-  )
+      `?accountType=${criteria}
+      &pageNumber=${
+        search ? 1 : page
+      }&pageSize=${pagesize} + ${params}
+      ${
+        statuss ? `&isActive=${status}` : ""
+      }
+    `,
+  );
 
   const _handleSubmit = (formData) => {
+    setSearch(true);
+    setStatus(true); 
     const queryParams = `&categoryId=${formData.categoryId || ''}&accountNo=${
       formData.accountNo || ''
-    }&accountName=${formData.accountName || ''}&status=${
+    }&accountName=${formData.accountName || ''}&isActive=${
       formData.status || ''
-    }&PageNumber=${page}&PageSize=${pagesize}`
+    }`
     setParams(queryParams)
   }
 
@@ -120,7 +132,7 @@ const SearchModal = ({
     <CommonModal show={show} size={size}>
       <CommonFormLayout
         closebtn={onClose}
-        title={'Search Account'}
+        title={"Search Account"}
         reset={reset}
       >
         <div className="card-body">
@@ -147,18 +159,18 @@ const SearchModal = ({
                               label="Parent Account"
                               type="radio"
                               value="p"
-                              checked={field.value === 'p'}
-                              onChange={() => field.onChange('p')}
-                              disabled={criteria === 'c' ? true : false}
+                              checked={field.value === "p"}
+                              onChange={() => field.onChange("p")}
+                              disabled={criteria === "c" ? true : false}
                             />
                             <Form.Check
                               id="c"
                               label="Subsidiary Account"
                               type="radio"
                               value="c"
-                              checked={field.value === 'c'}
-                              onChange={() => field.onChange('c')}
-                              disabled={criteria === 'p' ? true : false}
+                              checked={field.value === "c"}
+                              onChange={() => field.onChange("c")}
+                              disabled={criteria === "p" ? true : false}
                             />
                           </div>
                         )}
@@ -224,8 +236,8 @@ const SearchModal = ({
                         control={control}
                         placeholder="Select Account Category"
                         asyncOptionsUrl={API.GetDropdownForAccTypes}
-                        dataLabel={'name'}
-                        dataValue={'id'}
+                        dataLabel={"name"}
+                        dataValue={"id"}
                         disabled={category ? true : false}
                       />
                     </div>
@@ -246,7 +258,7 @@ const SearchModal = ({
                           <div className="d-flex gap-3">
                             <Form.Check
                               id="yes"
-                              label="Yes"
+                              label="Active"
                               type="radio"
                               value={true}
                               checked={field.value === true}
@@ -254,11 +266,12 @@ const SearchModal = ({
                             />
                             <Form.Check
                               id="no"
-                              label="No"
+                              label="InActive"
                               type="radio"
                               value={false}
                               checked={field.value === false}
                               onChange={() => field.onChange(false)}
+                              disabled={status ? true : false}
                             />
                           </div>
                         )}
@@ -270,7 +283,6 @@ const SearchModal = ({
                     <button type="submit" className="btn btn-primary mt-2">
                       Search
                     </button>
-              
                   </div>
                 </div>
               </div>
@@ -291,7 +303,7 @@ const SearchModal = ({
         isLoading={isLoading}
       />
     </CommonModal>
-  )
+  );
 }
 
 export default SearchModal
