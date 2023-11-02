@@ -178,7 +178,10 @@ const CreateTransactionReport = ({ fields }) => {
                 type="button"
                 className="btn btn-danger mt-2"
                 onClick={() => {
-                  reset();
+                  reset({
+                    accountNo: "",
+                    transNo: "",
+                  });
                 }}
               >
                 Clear
