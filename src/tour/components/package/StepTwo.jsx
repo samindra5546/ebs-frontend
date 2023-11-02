@@ -1,322 +1,338 @@
-import { yupResolver } from '@hookform/resolvers/yup'
-import React from 'react'
-import { Button } from 'react-bootstrap'
-import { useForm } from 'react-hook-form'
-import * as yup from 'yup'
-import MyJoditEditor from '../hook-form-components/MyJoditEditor'
-import FormLabel from '../common/FormLabel'
-import { CustomInput } from '../hook-form-components'
+import { yupResolver } from '@hookform/resolvers/yup';
+import React from 'react';
+import { Button } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import MyJoditEditor from '../hook-form-components/MyJoditEditor';
+import FormLabel from '../common/FormLabel';
+import { CustomInput } from '../hook-form-components';
 
-const StepTwo = ({ nextStep, prevStep, formData, setFormData, changeMode }) => {
-	const packageStepTwoSchema = yup
-		.object({
-			adultMin: yup
-				.number()
-				.typeError('must be number field!')
-				.required('Adult minimum age required'),
-			adultMax: yup
-				.number()
-				.typeError('must be number field!')
-				.required('Adult maximum age required')
-				.min(yup.ref('adultMin'), 'Max value getter then min value'),
-			childMin: yup
-				.number()
-				.typeError('must be number field!')
-				.required('Child minimum age required'),
-			childMax: yup
-				.number()
-				.typeError('must be number field!')
-				.required('Child maximum age required')
-				.min(yup.ref('childMin'), 'Max value getter then min value'),
-			infantMin: yup
-				.number()
-				.typeError('must be number field!')
-				.required('Infant minimum age required'),
-			infantMax: yup
-				.number()
-				.typeError('must be number field!')
-				.required('Infant maximum age required')
-				.min(yup.ref('infantMax'), 'Max value getter then min value'),
-			suitableCustomerNumber: yup
-				.string()
-				.optional()
-				.typeError('Must be a string'),
+const StepTwo = ({
+  nextStep,
+  prevStep,
+  formData,
+  setFormData,
+  changeMode,
+  runtimeBackup,
+  setRuntimeBackup
+}) => {
+  const packageStepTwoSchema = yup
+    .object({
+      adultMin: yup
+        .number()
+        .typeError('must be number field!')
+        .required('Adult minimum age required'),
+      adultMax: yup
+        .number()
+        .typeError('must be number field!')
+        .required('Adult maximum age required')
+        .min(yup.ref('adultMin'), 'Max value getter then min value'),
+      childMin: yup
+        .number()
+        .typeError('must be number field!')
+        .required('Child minimum age required'),
+      childMax: yup
+        .number()
+        .typeError('must be number field!')
+        .required('Child maximum age required')
+        .min(yup.ref('childMin'), 'Max value getter then min value'),
+      infantMin: yup
+        .number()
+        .typeError('must be number field!')
+        .required('Infant minimum age required'),
+      infantMax: yup
+        .number()
+        .typeError('must be number field!')
+        .required('Infant maximum age required')
+        .min(yup.ref('infantMax'), 'Max value getter then min value'),
+      suitableCustomerNumber: yup
+        .string()
+        .optional()
+        .typeError('Must be a string'),
 
-			packageOverview: yup.string().trim(),
-			inclusion: yup.string().trim(),
-			exclusion: yup.string().trim(),
-			additionalNote: yup.string(),
-			disclaimer: yup
-				.string()
-				.nullable()
-				.max(100, 'Disclaimer should be under 100 character')
-		})
-		.required()
+      packageOverview: yup.string().trim(),
+      inclusion: yup.string().trim(),
+      exclusion: yup.string().trim(),
+      additionalNote: yup.string(),
+      disclaimer: yup
+        .string()
+        .nullable()
+        .max(100, 'Disclaimer should be under 100 character')
+    })
+    .required();
 
-	const {
-		register,
-		handleSubmit,
-		formState: { errors },
-		control
-	} = useForm({
-		mode: 'all',
-		resolver: yupResolver(packageStepTwoSchema),
-		defaultValues: formData
-	})
+  const {
+    register,
+    handleSubmit,
+    getValues,
+    formState: { errors },
+    control
+  } = useForm({
+    mode: 'all',
+    resolver: yupResolver(packageStepTwoSchema),
+    defaultValues: runtimeBackup.stepTwo ? runtimeBackup.stepTwo : formData
+  });
 
-	const onSubmit = (data) => {
-		setFormData((prev) => ({ ...prev, stepTwo: data }))
+  const onSubmit = (data) => {
+    setFormData((prev) => ({ ...prev, stepTwo: data }));
 
-		nextStep()
-	}
+    setRuntimeBackup((prevState) => ({ ...prevState, stepFour: null }));
 
-	return (
-		<>
-			<form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-				<div className="card">
-					<div className="card-body">
-						<h3>Package Details</h3>
-						<hr />
-						<div className="row">
-							<div className="col-lg-12">
-								<div className="form-group mb-3">
-									<FormLabel title="Overview" />
-									<div className="mb-5">
-										<MyJoditEditor
-											value={formData?.packageOverview ?? ''}
-											control={control}
-											name="packageOverview"
-										/>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.packageOverview?.message}
-											</p>
-										)}
-									</div>
-								</div>
-							</div>
-						</div>
+    nextStep();
+  };
 
-						<div className="row">
-							<div className="col-lg-12">
-								<div className="form-group mb-3">
-									<FormLabel title="Inclusion" />
-									<div className="">
-										<MyJoditEditor
-											value={formData?.inclusion ?? ''}
-											control={control}
-											name="inclusion"
-										/>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.inclusion?.message}
-											</p>
-										)}
-									</div>
-								</div>
-							</div>
-						</div>
+  const handlePrevious = () => {
+    setRuntimeBackup((prevState) => ({ ...prevState, stepTwo: getValues() }));
+    prevStep();
+  };
 
-						<div className="row">
-							<div className="col-lg-12">
-								<div className="form-group mb-3">
-									<FormLabel title="Exclusion" />
-									<div className="">
-										<MyJoditEditor
-											value={formData?.exclusion ?? ''}
-											control={control}
-											name="exclusion"
-										/>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.exclusion?.message}
-											</p>
-										)}
-									</div>
-								</div>
-							</div>
-						</div>
+  return (
+    <>
+      <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+        <div className="card">
+          <div className="card-body">
+            <h3>Package Details</h3>
+            <hr />
+            <div className="row">
+              <div className="col-lg-12">
+                <div className="form-group mb-3">
+                  <FormLabel title="Overview" />
+                  <div className="mb-5">
+                    <MyJoditEditor
+                      value={formData?.packageOverview ?? ''}
+                      control={control}
+                      name="packageOverview"
+                    />
+                    {errors && (
+                      <p className="text-danger m-0">
+                        {errors.packageOverview?.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
 
-						<div className="row">
-							<div className="col-lg-12">
-								<div className="form-group mb-3">
-									<FormLabel title="Travel Tips" />
-									<div className="">
-										<MyJoditEditor
-											value={formData?.travelTips ?? ''}
-											control={control}
-											name="travelTips"
-										/>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.travelTips?.message}
-											</p>
-										)}
-									</div>
-								</div>
-							</div>
-						</div>
+            <div className="row">
+              <div className="col-lg-12">
+                <div className="form-group mb-3">
+                  <FormLabel title="Inclusion" />
+                  <div className="">
+                    <MyJoditEditor
+                      value={formData?.inclusion ?? ''}
+                      control={control}
+                      name="inclusion"
+                    />
+                    {errors && (
+                      <p className="text-danger m-0">
+                        {errors.inclusion?.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
 
-						<div className="row">
-							<div className="col-lg-12">
-								<div className="form-group mb-3">
-									<FormLabel title="Additional Note" />
-									<div className="">
-										<MyJoditEditor
-											value={formData?.inclusion ?? ''}
-											control={control}
-											name="additionalNote"
-										/>
-										{errors && (
-											<p className="text-danger m-0">
-												{errors.additionalNote?.message}
-											</p>
-										)}
-									</div>
-								</div>
-							</div>
-						</div>
+            <div className="row">
+              <div className="col-lg-12">
+                <div className="form-group mb-3">
+                  <FormLabel title="Exclusion" />
+                  <div className="">
+                    <MyJoditEditor
+                      value={formData?.exclusion ?? ''}
+                      control={control}
+                      name="exclusion"
+                    />
+                    {errors && (
+                      <p className="text-danger m-0">
+                        {errors.exclusion?.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
 
-						<div className="row">
-							<div className="col-lg-12">
-								<div className="form-group mb-3">
-									<CustomInput
-										label="Disclaimer"
-										defaultValue={formData?.disclaimer}
-										placeholder="Enter Disclaimer"
-										control={control}
-										name="disclaimer"
-									/>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
+            <div className="row">
+              <div className="col-lg-12">
+                <div className="form-group mb-3">
+                  <FormLabel title="Travel Tips" />
+                  <div className="">
+                    <MyJoditEditor
+                      value={formData?.travelTips ?? ''}
+                      control={control}
+                      name="travelTips"
+                    />
+                    {errors && (
+                      <p className="text-danger m-0">
+                        {errors.travelTips?.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
 
-				<div className="card">
-					<div className="card-body">
-						<h3>More Information</h3>
-						<hr />
-						<div className="row">
-							<div className="col-lg-4">
-								<div className="form-group mb-3">
-									<FormLabel title="Number of Customer (Adult)" required />
-									<div className="row">
-										<div className="col-lg-6">
-											<CustomInput
-												defaultValue={formData?.adultMin}
-												placeholder="0"
-												control={control}
-												name="adultMin"
-												isRequired
-												hideLabel
-											/>
-										</div>
+            <div className="row">
+              <div className="col-lg-12">
+                <div className="form-group mb-3">
+                  <FormLabel title="Additional Note" />
+                  <div className="">
+                    <MyJoditEditor
+                      value={formData?.inclusion ?? ''}
+                      control={control}
+                      name="additionalNote"
+                    />
+                    {errors && (
+                      <p className="text-danger m-0">
+                        {errors.additionalNote?.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
 
-										<div className="col-lg-6">
-											<CustomInput
-												defaultValue={formData?.adultMax}
-												placeholder="0"
-												control={control}
-												name="adultMax"
-												isRequired
-												hideLabel
-											/>
-										</div>
-									</div>
-								</div>
-							</div>
+            <div className="row">
+              <div className="col-lg-12">
+                <div className="form-group mb-3">
+                  <CustomInput
+                    label="Disclaimer"
+                    defaultValue={formData?.disclaimer}
+                    placeholder="Enter Disclaimer"
+                    control={control}
+                    name="disclaimer"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-							<div className="col-lg-4">
-								<div className="form-group mb-3">
-									<FormLabel title="Number of Customer (Child)" required />
-									<div className="row">
-										<div className="col-lg-6">
-											<CustomInput
-												defaultValue={formData?.childMin}
-												placeholder="0"
-												control={control}
-												name="childMin"
-												isRequired
-												hideLabel
-											/>
-										</div>
+        <div className="card">
+          <div className="card-body">
+            <h3>More Information</h3>
+            <hr />
+            <div className="row">
+              <div className="col-lg-4">
+                <div className="form-group mb-3">
+                  <FormLabel title="Number of Customer (Adult)" required />
+                  <div className="row">
+                    <div className="col-lg-6">
+                      <CustomInput
+                        defaultValue={formData?.adultMin}
+                        placeholder="Min"
+                        control={control}
+                        name="adultMin"
+                        isRequired
+                        hideLabel
+                      />
+                    </div>
 
-										<div className="col-lg-6">
-											<CustomInput
-												defaultValue={formData?.childMax}
-												placeholder="0"
-												control={control}
-												name="childMax"
-												isRequired
-												hideLabel
-											/>
-										</div>
-									</div>
-								</div>
-							</div>
+                    <div className="col-lg-6">
+                      <CustomInput
+                        defaultValue={formData?.adultMax}
+                        placeholder="Max"
+                        control={control}
+                        name="adultMax"
+                        isRequired
+                        hideLabel
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
 
-							<div className="col-lg-4">
-								<div className="form-group mb-3">
-									<FormLabel title="Number of Customer (Infant)" required />
-									<div className="row">
-										<div className="col-lg-6">
-											<CustomInput
-												defaultValue={formData?.infantMin}
-												placeholder="0"
-												control={control}
-												name="infantMin"
-												isRequired
-												hideLabel
-											/>
-										</div>
+              <div className="col-lg-4">
+                <div className="form-group mb-3">
+                  <FormLabel title="Number of Customer (Child)" required />
+                  <div className="row">
+                    <div className="col-lg-6">
+                      <CustomInput
+                        defaultValue={formData?.childMin}
+                        placeholder="Min"
+                        control={control}
+                        name="childMin"
+                        isRequired
+                        hideLabel
+                      />
+                    </div>
 
-										<div className="col-lg-6">
-											<CustomInput
-												defaultValue={formData?.infantMax}
-												placeholder="0"
-												control={control}
-												name="infantMax"
-												isRequired
-												hideLabel
-											/>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
+                    <div className="col-lg-6">
+                      <CustomInput
+                        defaultValue={formData?.childMax}
+                        placeholder="Max"
+                        control={control}
+                        name="childMax"
+                        isRequired
+                        hideLabel
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
 
-						<div className="row">
-							<div className="col-lg-6">
-								<div className="form-group mb-3">
-									<CustomInput
-										label="Suitable Customer Number"
-										defaultValue={formData?.noOfPeopleForDisplay}
-										placeholder="Suitable Customer Number"
-										control={control}
-										name="noOfPeopleForDisplay"
-									/>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
+              <div className="col-lg-4">
+                <div className="form-group mb-3">
+                  <FormLabel title="Number of Customer (Infant)" required />
+                  <div className="row">
+                    <div className="col-lg-6">
+                      <CustomInput
+                        defaultValue={formData?.infantMin}
+                        placeholder="Min"
+                        control={control}
+                        name="infantMin"
+                        isRequired
+                        hideLabel
+                      />
+                    </div>
 
-				<div className="d-flex gap-3 float-end">
-					<Button
-						variant="outline-secondary"
-						onClick={prevStep}
-						className="px-5">
-						Previous
-					</Button>
+                    <div className="col-lg-6">
+                      <CustomInput
+                        defaultValue={formData?.infantMax}
+                        placeholder="Max"
+                        control={control}
+                        name="infantMax"
+                        isRequired
+                        hideLabel
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
 
-					<Button variant="secondary" type="submit" className="px-5">
-						Continue
-					</Button>
-				</div>
-			</form>
-		</>
-	)
-}
+            <div className="row">
+              <div className="col-lg-6">
+                <div className="form-group mb-3">
+                  <CustomInput
+                    label="Suitable Customer Number"
+                    defaultValue={formData?.noOfPeopleForDisplay}
+                    placeholder="Suitable Customer Number"
+                    control={control}
+                    name="noOfPeopleForDisplay"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-export default StepTwo
+        <div className="d-flex gap-3 float-end">
+          <Button
+            variant="outline-secondary"
+            onClick={handlePrevious}
+            className="px-5">
+            Previous
+          </Button>
+
+          <Button variant="secondary" type="submit" className="px-5">
+            Continue
+          </Button>
+        </div>
+      </form>
+    </>
+  );
+};
+
+export default StepTwo;
