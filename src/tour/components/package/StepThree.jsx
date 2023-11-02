@@ -12,7 +12,6 @@ const StepThree = ({
   formData,
   setFormData,
   getFormStateValue,
-  changeMode,
   loadingContent,
   runtimeBackup,
   setRuntimeBackup
