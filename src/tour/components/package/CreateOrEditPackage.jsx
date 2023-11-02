@@ -1,14 +1,14 @@
-import React, { Fragment, useEffect, useRef, useState } from 'react'
-import { OverlayTrigger, Tooltip } from 'react-bootstrap'
-import Final from '../../components/package/Final'
-import StepFour from '../../components/package/StepFour'
-import StepOne from '../../components/package/StepOne'
-import StepThree from '../../components/package/StepThree'
-import StepTwo from '../../components/package/StepTwo'
-import { useTourQuery } from '../../tour-api/tourQueryClient'
-import moment from 'moment'
+import React, { Fragment, useEffect, useRef, useState } from 'react';
+import { OverlayTrigger, Tooltip } from 'react-bootstrap';
+import Final from '../../components/package/Final';
+import StepFour from '../../components/package/StepFour';
+import StepOne from '../../components/package/StepOne';
+import StepThree from '../../components/package/StepThree';
+import StepTwo from '../../components/package/StepTwo';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
+import moment from 'moment';
 
-const COLOR_CODE = '#362465'
+const COLOR_CODE = '#362465';
 const DEFAULT_FORM_DATA = {
   stepOne: {
     status: true,
@@ -34,30 +34,30 @@ const DEFAULT_FORM_DATA = {
     currentMarkUp: 0,
     discount: 0
   }
-}
+};
 const stepData = [
   { id: 1, name: 'Step One', Description: 'Basic Info' },
   { id: 2, name: 'Step Two', Description: 'Additional Info' },
   { id: 3, name: 'Step Three', Description: 'Itinerary' },
   { id: 4, name: 'Step Four', Description: 'Payment & Travelers Info' }
-]
+];
 
-const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
-  const inputFormRef = useRef(null)
-  const [step, setStep] = useState(1)
-  const [formData, setFormData] = useState(DEFAULT_FORM_DATA)
+const CreateOrEditPackage = ({ packageId }) => {
+  const inputFormRef = useRef(null);
+  const [step, setStep] = useState(1);
+  const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
   const [loadingContent, setLoadingContent] = useState({
     stepOne: {
       brochure: false,
       images: false
     },
     stepThree: false
-  })
+  });
   const [runtimeBackup, setRuntimeBackup] = useState({
     stepTwo: null,
     stepThree: null,
     stepFour: null
-  })
+  });
 
   const { data: dataPackageCategoryList, refetch: refetchCategory } =
     useTourQuery(['package_category_list'], `/tourPackages/categoryDropdown`, {
@@ -68,7 +68,7 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
           label: entry?.displayName,
           hajjUmrah: entry?.hajjUmrah
         }))
-    })
+    });
 
   const { data: dataPackageTagList, refetch: refetchTag } = useTourQuery(
     ['package_tag_list'],
@@ -82,7 +82,7 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
           hajjUmrah: entry?.hajjUmrah
         }))
     }
-  )
+  );
 
   const { data: dataTourDayList } = useTourQuery(
     ['tour_days_list'],
@@ -94,7 +94,7 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
           label: item?.name
         }))
     }
-  )
+  );
 
   const { data: packageDetails = {}, refetch } = useTourQuery(
     ['package_details', packageId],
@@ -102,10 +102,10 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
     {
       enabled: !!packageId
     }
-  )
+  );
 
   const handleFormDataSet = async () => {
-    const _data = packageDetails
+    const _data = packageDetails;
 
     setFormData((prevState) => ({
       ...prevState,
@@ -168,7 +168,7 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
               ...item,
               file: item?.path
             }))
-          }
+          };
         })
       },
       stepFour: {
@@ -181,8 +181,8 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
         currentMarkUp: _data?.currentMarkUp ?? 0,
         discount: _data?.generalDiscountPercentage ?? 0
       }
-    }))
-  }
+    }));
+  };
 
   const updateCategoriesData = () => {
     setFormData((prevState) => ({
@@ -193,8 +193,8 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
           packageDetails?.packageCategoryIds?.includes(category?.id)
         )
       }
-    }))
-  }
+    }));
+  };
   const updateTagsData = () => {
     setFormData((prevState) => ({
       ...prevState,
@@ -204,8 +204,8 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
           packageDetails?.packageTagIds?.includes(tag?.id)
         )
       }
-    }))
-  }
+    }));
+  };
   const updateTourDaysData = () => {
     setFormData((prevState) => ({
       ...prevState,
@@ -215,17 +215,17 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
           packageDetails?.tourDay?.includes(day?.label)
         )
       }
-    }))
-  }
+    }));
+  };
   const updatePackageContents = async (contents = []) => {
     setLoadingContent((prevState) => ({
       ...prevState,
       stepOne: { ...prevState.stepOne, images: true }
-    }))
-    let images = []
+    }));
+    let images = [];
     for (let i = 0; i < contents?.length; i++) {
       try {
-        const content = contents[i]
+        const content = contents[i];
         const _item = {
           isActive: content?.isActive,
           position: content?.position,
@@ -233,14 +233,14 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
             path: content?.path,
             type: content?.mimeType
           })
-        }
-        images.push(_item)
+        };
+        images.push(_item);
       } catch (error) {
-        console.error('content update error: ', error)
+        console.error('content update error: ', error);
       }
     }
     if (!images.length) {
-      images.push({ isActive: true })
+      images.push({ isActive: true });
     }
     setFormData((prevState) => ({
       ...prevState,
@@ -248,42 +248,42 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
         ...prevState.stepOne,
         image: images
       }
-    }))
+    }));
     setLoadingContent((prevState) => ({
       ...prevState,
       stepOne: { ...prevState.stepOne, images: false }
-    }))
-  }
+    }));
+  };
 
   const updateBrochure = async (brochurePath) => {
     setLoadingContent((prevState) => ({
       ...prevState,
       stepOne: { ...prevState.stepOne, brochure: true }
-    }))
+    }));
     const file = await createFile({
       path: brochurePath,
       type: 'application/pdf'
-    })
+    });
     setFormData((prevState) => ({
       ...prevState,
       stepOne: {
         ...prevState.stepOne,
         brochurePath: file
       }
-    }))
+    }));
     setLoadingContent((prevState) => ({
       ...prevState,
       stepOne: { ...prevState.stepOne, brochure: false }
-    }))
-  }
+    }));
+  };
 
   const updateItineraryContent = async (data) => {
-    const isItineraryShown = Boolean(data?.length)
-    if (!isItineraryShown) return
+    const isItineraryShown = Boolean(data?.length);
+    if (!isItineraryShown) return;
 
-    setLoadingContent((prevState) => ({ ...prevState, stepThree: true }))
+    setLoadingContent((prevState) => ({ ...prevState, stepThree: true }));
 
-    let itineraryItems = []
+    let itineraryItems = [];
 
     for (let i = 0; i < data?.length; i++) {
       const {
@@ -294,25 +294,25 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
         endTime = '',
         sortOrder = 0,
         itineraryContents = []
-      } = data[i]
+      } = data[i];
 
-      let images = []
+      let images = [];
       for (let j = 0; j < itineraryContents?.length; j++) {
         const {
           mimeType = '',
           path = '',
           position = 0,
           isActive = false
-        } = itineraryContents[j]
+        } = itineraryContents[j];
 
-        const file = await createFile({ path, type: mimeType })
+        const file = await createFile({ path, type: mimeType });
 
         const imageContent = {
           file,
           position,
           isActive
-        }
-        images.push(imageContent)
+        };
+        images.push(imageContent);
       }
 
       const singleItem = {
@@ -324,15 +324,15 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
         sortOrder,
         itineraryElementId: data[i]?.itineraryElement?.id,
         itineraryContents: images
-      }
+      };
 
-      itineraryItems.push(singleItem)
+      itineraryItems.push(singleItem);
     }
 
     if (!itineraryItems.length) {
       itineraryItems.push({
         itineraryContents: [{}]
-      })
+      });
     }
 
     setFormData((prevState) => ({
@@ -341,45 +341,42 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
         isItineraryShown,
         itineraries: itineraryItems
       }
-    }))
-    setLoadingContent((prevState) => ({ ...prevState, stepThree: false }))
-  }
+    }));
+    setLoadingContent((prevState) => ({ ...prevState, stepThree: false }));
+  };
 
   const createFile = async ({ path, type }) => {
-    if (!path) return
-    const response = await fetch(path)
-    const blob = await response.blob()
-    const urlObj = new URL(path)
-    const fileName = urlObj.pathname.split('/').pop()
+    if (!path) return;
+    const response = await fetch(path);
+    const blob = await response.blob();
+    const urlObj = new URL(path);
+    const fileName = urlObj.pathname.split('/').pop();
     const existingFile = new File([blob], fileName, {
       type
-    })
-    return existingFile
-  }
+    });
+    return existingFile;
+  };
 
   const handleFormSubmission = (data) => {
     // TODO: redirect user to update package
-    setFormData(DEFAULT_FORM_DATA)
-    setStep(1)
-    handleMode('update')
+    setFormData(DEFAULT_FORM_DATA);
+    setStep(1);
     if (packageId) {
-      refetch()
+      refetch();
     }
-  }
+  };
 
   const nextStep = () => {
-    setStep((current) => current + 1)
-  }
+    setStep((current) => current + 1);
+  };
 
   const prevStep = () => {
-    setStep((current) => current - 1)
-  }
+    setStep((current) => current - 1);
+  };
 
   const getFormStateValue = ({ step, key }) => {
-    return formData?.[step]?.[key]
-  }
-
-  const pointToList = () => handleMode('list')
+    return formData?.[step]?.[key];
+  };
 
   const stepForms = [
     <StepOne
@@ -390,7 +387,6 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
       categories={dataPackageCategoryList}
       tags={dataPackageTagList}
       days={dataTourDayList}
-      changeMode={pointToList}
       loadingContent={loadingContent}
     />,
     <StepTwo
@@ -400,7 +396,6 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
       formData={formData.stepTwo}
       setFormData={setFormData}
       getFormStateValue={getFormStateValue}
-      changeMode={pointToList}
       runtimeBackup={runtimeBackup}
       setRuntimeBackup={setRuntimeBackup}
     />,
@@ -411,7 +406,6 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
       formData={formData.stepThree}
       setFormData={setFormData}
       getFormStateValue={getFormStateValue}
-      changeMode={pointToList}
       loadingContent={loadingContent}
       runtimeBackup={runtimeBackup}
       setRuntimeBackup={setRuntimeBackup}
@@ -424,49 +418,47 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
       setFormData={setFormData}
       getFormStateValue={getFormStateValue}
       handleFormSubmission={handleFormSubmission}
-      changeMode={pointToList}
-      mode={mode}
       packageId={packageId}
       runtimeBackup={runtimeBackup}
       setRuntimeBackup={setRuntimeBackup}
     />,
     <Final key={4} formData={formData} prevStep={prevStep} />
-  ]
+  ];
 
   const StepFormComponent = () => {
-    return stepForms[step - 1]
-  }
+    return stepForms[step - 1];
+  };
 
   useEffect(() => {
-    if (!Object.hasOwn(packageDetails, 'id') || mode == 'create') return
-    handleFormDataSet()
+    if (!Object.hasOwn(packageDetails, 'id') || !packageId) return;
+    handleFormDataSet();
     // updatePackageContents(packageDetails?.tourPackageContents)
     // updateBrochure(packageDetails?.brochurePath)
     // updateItineraryContent(packageDetails?.tourPackageItinerary)
-  }, [packageDetails?.id])
+  }, [packageDetails?.id]);
 
   useEffect(() => {
-    if (!Object.hasOwn(packageDetails, 'id') || mode == 'create') return
+    if (!Object.hasOwn(packageDetails, 'id') || !packageId) return;
     if (Array.isArray(dataPackageCategoryList)) {
-      updateCategoriesData()
+      updateCategoriesData();
     }
     if (Array.isArray(dataPackageTagList)) {
-      updateTagsData()
+      updateTagsData();
     }
     if (Array.isArray(dataTourDayList)) {
-      updateTourDaysData()
+      updateTourDaysData();
     }
   }, [
     packageDetails,
     dataPackageCategoryList,
     dataPackageTagList,
     dataTourDayList
-  ])
+  ]);
 
   useEffect(() => {
-    refetchTag()
-    refetchCategory()
-  }, [])
+    refetchTag();
+    refetchCategory();
+  }, []);
 
   return (
     <Fragment>
@@ -487,10 +479,10 @@ const CreateOrEditPackage = ({ handleMode, mode, packageId }) => {
         <StepFormComponent />
       </div>
     </Fragment>
-  )
-}
+  );
+};
 
-export default CreateOrEditPackage
+export default CreateOrEditPackage;
 
 const StepCountComponent = ({ stepData, step, setStep, COLOR_CODE }) => {
   return (
@@ -537,5 +529,5 @@ const StepCountComponent = ({ stepData, step, setStep, COLOR_CODE }) => {
         </div>
       ))}
     </div>
-  )
-}
+  );
+};

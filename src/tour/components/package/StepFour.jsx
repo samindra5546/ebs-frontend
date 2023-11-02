@@ -18,8 +18,6 @@ const StepFour = ({
   formData,
   setFormData,
   handleFormSubmission,
-  changeMode,
-  mode,
   packageId,
   runtimeBackup,
   setRuntimeBackup
@@ -232,7 +230,7 @@ const StepFour = ({
       reqFormData.append('files', file, 'empty');
     }
 
-    if (mode === 'update') {
+    if (packageId) {
       updateForm(reqFormData);
     } else {
       submitForm(reqFormData);
@@ -565,7 +563,7 @@ const StepFour = ({
                 className="px-5"
                 type="submit"
                 disabled={isLoading}>
-                {mode == 'update' ? 'Update' : 'Confirm'}
+                {packageId ? 'Update' : 'Confirm'}
               </Button>
             </div>
           </div>
