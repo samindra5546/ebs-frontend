@@ -3,7 +3,7 @@
 import { API } from "../../../api/endpoints";
 import useGET from "../../../hooks/use-get.hook";
 import usePost from "../../../hooks/use-post.hook";
-import formatDate from "../../../utils/formatDate";
+
 import LoadingButton from "../../common/LoadingButton";
 import Holiday_Array_validationSchema from "./holidayarray-validation-schema";
 import { IoIosArrowDown } from "react-icons/io";
@@ -24,6 +24,7 @@ import accountingAxiosInstance from "../../../utils/accountingAxiosInstance";
 import CommonDataLoader from "../../common/CommonDataLoader";
 import { SearchLoader } from "../../../assets";
 import CommonInputFields from "../../common/CommonInputFields";
+import formatDate from "../../../utils/formatDate";
 
 export const CreateHoliday = ({ closebtn, refetch }) => {
   const [fiscalYearId, setFiscalId] = useState(""); // for fiscal year Id
@@ -376,7 +377,6 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                   </p>
                                 )}
                               </td>
-
                               <td>
                                 <Controller
                                   control={control}
@@ -395,37 +395,30 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                         setFormData((prevFormData) => {
                                           const newFormData = [...prevFormData];
                                           newFormData[index].holidayStartDate =
-                                            formatDate(date);
+                                            date;
 
-                                          // Check if both start and end dates are selected
-                                          if (
-                                            date &&
-                                            newFormData[index].holidayEndDate
-                                          ) {
+                                          if (date) {
                                             const startDate = new Date(date);
                                             const endDate = new Date(
                                               newFormData[index].holidayEndDate,
                                             );
 
-                                            // Calculate noOfDays only if the start and end dates are not the same day
-                                            if (
-                                              startDate.toDateString() !==
-                                              endDate.toDateString()
-                                            ) {
+                                            if (startDate > endDate) {
+                                              // If start date is after end date, set end date to start date and noOfDays to 1
+                                              newFormData[
+                                                index
+                                              ].holidayEndDate = date;
+                                              newFormData[index].noOfDays = 1;
+                                            } else {
                                               newFormData[index].noOfDays =
-                                                Math.max(
-                                                  1,
-                                                  differenceInDays(
-                                                    endDate,
-                                                    startDate,
-                                                  ) + 1,
-                                                );
+                                                differenceInDays(
+                                                  endDate,
+                                                  startDate,
+                                                ) + 1;
                                             }
-
                                             newFormData[index].financialYearId =
                                               fiscalYearId;
                                           } else {
-                                            // If the start date is cleared, also clear the end date and noOfDays
                                             newFormData[index].holidayEndDate =
                                               null;
                                             newFormData[index].noOfDays = null;
@@ -467,9 +460,8 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                         setFormData((prevFormData) => {
                                           const newFormData = [...prevFormData];
                                           newFormData[index].holidayEndDate =
-                                            formatDate(date);
+                                            date;
 
-                                          // Check if both start and end dates are selected
                                           if (
                                             newFormData[index]
                                               .holidayStartDate &&
@@ -482,19 +474,18 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                             );
                                             const endDate = new Date(date);
 
-                                            // Calculate noOfDays only if the start and end dates are not the same day
-                                            if (
-                                              startDate.toDateString() !==
-                                              endDate.toDateString()
-                                            ) {
+                                            if (startDate > endDate) {
+                                              // If end date is before start date, set start date to end date and noOfDays to 1
+                                              newFormData[
+                                                index
+                                              ].holidayStartDate = date;
+                                              newFormData[index].noOfDays = 1;
+                                            } else {
                                               newFormData[index].noOfDays =
-                                                Math.max(
-                                                  1,
-                                                  differenceInDays(
-                                                    endDate,
-                                                    startDate,
-                                                  ) + 1,
-                                                );
+                                                differenceInDays(
+                                                  endDate,
+                                                  startDate,
+                                                ) + 1;
                                             }
                                           }
 
@@ -513,7 +504,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                       maxDate={new Date(date?.endDate)}
                                       disabled={
                                         !formData[index]?.holidayStartDate
-                                      } // Disable end date if start date is not selected
+                                      }
                                     />
                                   )}
                                 />
@@ -527,7 +518,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                 <Form.Control
                                   type="number"
                                   placeholder="number of days"
-                                  value={formData[index]?.noOfDays}
+                                  value={Math.max(0, formData[index]?.noOfDays)} // Ensure noOfDays is non-negative
                                   readOnly
                                 />
                                 {validationErrors[index]?.noOfDays && (

@@ -103,7 +103,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
   };
   const accParentWatch = watch("accParent");
   const accNoWatch = watch("accNo");
-  const accTypeIdWatch = watch("accTypeId");
+
   const getActualGlCode = async () => {
     if (
       !accParentWatch ||

@@ -1,4 +1,4 @@
-import SearchLoader from "./SearchLoader.svg"; 
+import SearchLoader from "./SearchLoader.jpg"; 
 import DataLoader from "./loader.gif";
 
 export {

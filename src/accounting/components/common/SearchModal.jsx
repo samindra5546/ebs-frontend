@@ -65,7 +65,7 @@ const ShowSearchList = ({
           <img
             src={SearchLoader}
             alt="SearchLoader"
-            style={{ width: '400px', height: '200px' }}
+            style={{ width: '400px', height: '400px' }}
           />
         </div>
       )}
@@ -108,12 +108,11 @@ const SearchModal = ({
       `?accountType=${criteria}
       &pageNumber=${
         search ? 1 : page
-      }
-      &pageSize=${pagesize} + ${params}
+      }&pageSize=${pagesize} + ${params}
       ${
         statuss ? `&isActive=${status}` : ""
       }
-    }`,
+    `,
   );
 
   const _handleSubmit = (formData) => {
@@ -133,7 +132,7 @@ const SearchModal = ({
     <CommonModal show={show} size={size}>
       <CommonFormLayout
         closebtn={onClose}
-        title={'Search Account'}
+        title={"Search Account"}
         reset={reset}
       >
         <div className="card-body">
@@ -160,18 +159,18 @@ const SearchModal = ({
                               label="Parent Account"
                               type="radio"
                               value="p"
-                              checked={field.value === 'p'}
-                              onChange={() => field.onChange('p')}
-                              disabled={criteria === 'c' ? true : false}
+                              checked={field.value === "p"}
+                              onChange={() => field.onChange("p")}
+                              disabled={criteria === "c" ? true : false}
                             />
                             <Form.Check
                               id="c"
                               label="Subsidiary Account"
                               type="radio"
                               value="c"
-                              checked={field.value === 'c'}
-                              onChange={() => field.onChange('c')}
-                              disabled={criteria === 'p' ? true : false}
+                              checked={field.value === "c"}
+                              onChange={() => field.onChange("c")}
+                              disabled={criteria === "p" ? true : false}
                             />
                           </div>
                         )}
@@ -237,8 +236,8 @@ const SearchModal = ({
                         control={control}
                         placeholder="Select Account Category"
                         asyncOptionsUrl={API.GetDropdownForAccTypes}
-                        dataLabel={'name'}
-                        dataValue={'id'}
+                        dataLabel={"name"}
+                        dataValue={"id"}
                         disabled={category ? true : false}
                       />
                     </div>
@@ -272,6 +271,7 @@ const SearchModal = ({
                               value={false}
                               checked={field.value === false}
                               onChange={() => field.onChange(false)}
+                              disabled={status ? true : false}
                             />
                           </div>
                         )}
@@ -283,7 +283,6 @@ const SearchModal = ({
                     <button type="submit" className="btn btn-primary mt-2">
                       Search
                     </button>
-              
                   </div>
                 </div>
               </div>
@@ -304,7 +303,7 @@ const SearchModal = ({
         isLoading={isLoading}
       />
     </CommonModal>
-  )
+  );
 }
 
 export default SearchModal

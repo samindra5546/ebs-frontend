@@ -14,6 +14,7 @@ const useGET = (apiEndpoint, queryParams, condition) => {
       });
       return response.data
     } catch (error) {
+      console.log("===////////>", error)
       throw new Error('Error fetching data from API')
     }
   }
