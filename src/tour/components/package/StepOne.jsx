@@ -1,13 +1,13 @@
-import { yupResolver } from '@hookform/resolvers/yup'
-import React, { useEffect, useRef } from 'react'
-import { Controller, useForm } from 'react-hook-form'
-import Select from 'react-select'
-import PackageImageTable from './PackageImageTable'
-import { useTourQuery } from '../../tour-api/tourQueryClient'
-import { BrochureUpload } from './BrochureUpload'
-import FormLabel from '../common/FormLabel'
-import { packageStepOneSchema } from './packageSchema'
-import { CustomInput, CustomSelect } from '../hook-form-components'
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useEffect, useRef } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import Select from 'react-select';
+import PackageImageTable from './PackageImageTable';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
+import { BrochureUpload } from './BrochureUpload';
+import FormLabel from '../common/FormLabel';
+import { packageStepOneSchema } from './packageSchema';
+import { CustomInput, CustomSelect } from '../hook-form-components';
 
 const StepOne = ({
   nextStep,
@@ -18,7 +18,7 @@ const StepOne = ({
   days,
   loadingContent
 }) => {
-  const stepOneData = formData?.stepOne
+  const stepOneData = formData?.stepOne;
 
   const {
     register,
@@ -33,21 +33,21 @@ const StepOne = ({
     mode: 'all',
     resolver: yupResolver(packageStepOneSchema),
     defaultValues: stepOneData
-  })
+  });
 
-  const countryId = watch('countryId')
-  const isHajjUmrahPackage = watch('isHajjUmrahPackage')
-  const packageMode = watch('packageMode')
+  const countryId = watch('countryId');
+  const isHajjUmrahPackage = watch('isHajjUmrahPackage');
+  const packageMode = watch('packageMode');
 
   const { data: dataTourDirectionList } = useTourQuery(
     ['tour_direction_list'],
     `/tourPackages/tourDirections`
-  )
+  );
 
   const { data: dataCountryList } = useTourQuery(
     ['country_list'],
     `/tourCountries`
-  )
+  );
 
   const { data: dataCityList } = useTourQuery(
     ['city_list', countryId],
@@ -55,17 +55,17 @@ const StepOne = ({
     {
       enabled: !!countryId
     }
-  )
+  );
 
   const { data: dataSuitableForList } = useTourQuery(
     ['suitable_for_list'],
     `/tourAudiences`
-  )
+  );
 
   const { data: dataTravelModeList } = useTourQuery(
     ['travel_mode_list'],
     `/tourPackages/travelModes`
-  )
+  );
 
   const { data: dataPackageModeList } = useTourQuery(
     ['package_mode_list'],
@@ -78,7 +78,7 @@ const StepOne = ({
           hajjUmrah: i?.hajjUmrah
         }))
     }
-  )
+  );
 
   const { data: dataSalesChannelList } = useTourQuery(
     'sales_channel_list',
@@ -87,31 +87,31 @@ const StepOne = ({
       select: (res) =>
         res?.map((item) => ({ label: item?.value, value: item?.intValue }))
     }
-  )
+  );
 
   const { data: dataLocationList, refetch: refetchLocation } = useTourQuery(
     'location_list',
     `/locations/locationDropdown`
-  )
+  );
 
   const onSubmit = (data) => {
-    setFormData((prev) => ({ ...prev, stepOne: data }))
+    setFormData((prev) => ({ ...prev, stepOne: data }));
 
-    nextStep()
-  }
+    nextStep();
+  };
 
   const handleIsHajjUmrahToggle = (e, handler) => {
-    setValue('packageCategory', [])
-    setValue('packageTag', [])
-    setValue('packageMode', undefined)
+    setValue('packageCategory', []);
+    setValue('packageTag', []);
+    setValue('packageMode', undefined);
 
-    handler(e)
-  }
+    handler(e);
+  };
 
   useEffect(() => {
-    if (!stepOneData?.cityId) return
-    setValue('cityId', stepOneData.cityId)
-  }, [dataCityList])
+    if (!stepOneData?.cityId) return;
+    setValue('cityId', stepOneData.cityId);
+  }, [dataCityList]);
 
   return (
     <div>
@@ -355,12 +355,12 @@ const StepOne = ({
                           {...register('noOfNights', {
                             onChange: (e) => {
                               if (parseInt(e?.target?.value) < 0) {
-                                setValue('noOfNights', 0)
+                                setValue('noOfNights', 0);
                               }
                               setValue(
                                 'noOfDays',
                                 parseInt(e?.target?.value) + 1
-                              )
+                              );
                             }
                           })}
                         />
@@ -385,7 +385,7 @@ const StepOne = ({
                           {...register('noOfDays', {
                             onChange: (e) => {
                               if (parseInt(e?.target?.value) < 0) {
-                                setValue('noOfDays', 0)
+                                setValue('noOfDays', 0);
                               }
                             }
                           })}
@@ -421,9 +421,9 @@ const StepOne = ({
             <div className="row">
               <div className="col-lg-6">
                 <div className="form-group mb-3 row">
-                  <FormLabel title="Start" />
                   <div className="d-flex justify-content-between">
                     <div className="col-lg-5">
+                      <FormLabel title="Start" />
                       <CustomInput
                         defaultValue={stepOneData?.packageStartDate}
                         control={control}
@@ -434,6 +434,7 @@ const StepOne = ({
                     </div>
 
                     <div className="col-lg-5">
+                      <FormLabel title="End" />
                       <CustomInput
                         defaultValue={stepOneData?.packageEndDate}
                         control={control}
@@ -621,7 +622,7 @@ const StepOne = ({
         </div>
       </form>
     </div>
-  )
-}
+  );
+};
 
-export default StepOne
+export default StepOne;
