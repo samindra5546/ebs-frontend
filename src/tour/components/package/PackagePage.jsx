@@ -1,50 +1,42 @@
-import React, { Fragment, useState } from 'react'
-import { ListPackage } from './ListPackage'
-import CreateOrEditPackage from './CreateOrEditPackage'
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
+import React, { Fragment, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
+import CreateOrEditPackage from './CreateOrEditPackage';
 
 const PackagePage = () => {
-	const [mode, setMode] = useState('list')
-	const [packageId, setPackageId] = useState(null)
-	const handleMode = (modeName) => {
-		setMode(modeName)
-	}
+  const { state } = useLocation();
+  const [packageId, setPackageId] = useState(state?.packageId);
+  const navigate = useNavigate();
 
-	/**
-	 * handleUpdate
-	 * @param {number} id
-	 */
-	const handleUpdate = (id) => {
-		setPackageId(id)
-		setMode('update')
-	}
-	return (
-		<Fragment>
-			<PageTitle
-				activeMenu={
-					mode === 'list' ? 'Package List' : 'Package List / Package Creation'
-				}
-				motherMenu="Package"
-				pageContent={mode === 'list' ? 'Package List' : 'Package'}
-			/>
-			<div className="d-flex justify-content-end mb-4">
-				<button
-					className="btn btn-secondary"
-					onClick={() => handleMode(mode === 'list' ? 'create' : 'list')}>
-					{mode === 'list' ? 'Create' : 'Back to List'}
-				</button>
-			</div>
-			{mode === 'list' ? (
-				<ListPackage handleMode={handleMode} handleUpdate={handleUpdate} />
-			) : (
-				<CreateOrEditPackage
-					handleMode={handleMode}
-					mode={mode}
-					packageId={packageId}
-				/>
-			)}
-		</Fragment>
-	)
-}
+  console.log(packageId);
 
-export default PackagePage
+  /**
+   * handleUpdate
+   * @param {number} id
+   */
+
+  return (
+    <Fragment>
+      <PageTitle
+        activeMenu={
+          !packageId
+            ? 'Package List / Package Creation'
+            : 'Package List / Update Package '
+        }
+        motherMenu="Package"
+        pageContent={'Package'}
+      />
+      <div className="d-flex justify-content-end mb-4">
+        <button
+          className="btn btn-secondary"
+          onClick={() => navigate('/package/list')}>
+          {'Back to List'}
+        </button>
+      </div>
+
+      <CreateOrEditPackage packageId={packageId} />
+    </Fragment>
+  );
+};
+
+export default PackagePage;

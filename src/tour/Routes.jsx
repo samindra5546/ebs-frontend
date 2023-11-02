@@ -1,0 +1,101 @@
+import { lazy } from '@loadable/component';
+const PackageList = lazy(() => import('./pages/PackageList'));
+const MainOutlets = lazy(() => import('../admin/Outlets/MainOutlets'));
+const BookedPackage = lazy(() => import('../tour/pages/BookedPackage'));
+const TourDashboard = lazy(() => import('../tour/pages/TourDashboard'));
+const TourPackageInquirySetup = lazy(() =>
+  import('../tour/pages/TourPackageInquirySetup')
+);
+const Package = lazy(() => import('../tour/pages/Package'));
+const ChildPolicy = lazy(() => import('../tour/pages/ChildPolicy'));
+const GeneralPolicy = lazy(() =>
+  import('../tour/components/general-policy/GeneralPolicy')
+);
+const PackageCategory = lazy(() => import('../tour/pages/PackageCategory'));
+const PackageTagSetup = lazy(() => import('../tour/pages/PackageTagSetup'));
+const RefundPolicySetup = lazy(() => import('../tour/pages/RefundPolicySetup'));
+const PackageInquiry = lazy(() => import('../tour/pages/PackageInquiry'));
+const Location = lazy(() => import('../tour/pages/Location'));
+const InquiryResponse = lazy(() => import('../tour/pages/InquiryResponse'));
+const GeneralInquirySetup = lazy(() =>
+  import('../tour/pages/GeneralInquiriesSetup')
+);
+const PackageBooking = lazy(() =>
+  import('../tour/components/package-booking/package-booking.component')
+);
+const MailSetup = lazy(() => import('../tour/components/Mail Setup/MailSetup'));
+
+const TourRoutes = {
+  path: '',
+  element: <MainOutlets />,
+  children: [
+    {
+      path: 'package',
+      element: <Package />
+    },
+    {
+      path: 'package/list',
+      element: <PackageList />
+    },
+    {
+      path: 'child-policy',
+      element: <ChildPolicy />
+    },
+    {
+      path: 'tour-dashboard',
+      element: <TourDashboard />
+    },
+    {
+      path: 'booked-package',
+      element: <BookedPackage />
+    },
+    {
+      path: 'general-policy',
+      element: <GeneralPolicy />
+    },
+
+    {
+      path: 'location',
+      element: <Location />
+    },
+    {
+      path: 'package-tag',
+      element: <PackageTagSetup />
+    },
+
+    {
+      path: 'package-category',
+      element: <PackageCategory />
+    },
+    {
+      path: 'package-inquiry',
+      element: <PackageInquiry />
+    },
+    {
+      path: 'inquiry-response',
+      element: <InquiryResponse />
+    },
+    {
+      path: 'tour-package-inquiry',
+      element: <TourPackageInquirySetup />
+    },
+    {
+      path: 'package-booking',
+      element: <PackageBooking />
+    },
+    {
+      path: 'refund-policy',
+      element: <RefundPolicySetup />
+    },
+    {
+      path: 'general-inquiry',
+      element: <GeneralInquirySetup />
+    },
+    {
+      path: 'email-setup',
+      element: <MailSetup />
+    }
+  ]
+};
+
+export default TourRoutes;
