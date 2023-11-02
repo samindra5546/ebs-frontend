@@ -1,10 +1,14 @@
 import React, { useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useReactToPrint } from 'react-to-print';
+import { useTourQuery } from '../../../../tour/tour-api/tourQueryClient';
 import { exportPdfAndSaveAsync } from '../../../../utils/exportPdfUtils';
-import BookingDetailsInvoiceCopy from '../../Common/ReportTemplates/BookingDetails/BookingDetailsInvoice';
+import BookingDetailsInvoiceCopy from '../../Common/ReportTemplates/BookingDetails/BookingDetailsInvoiceCopy';
+
 
 const BookingDetailsInvoice = () => {
+
+    const res = useTourQuery([], '/tourBookings/6')
     const [bookingDetailsPreview, setBookingDetailsPreview] = useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
     const myRef = useRef();
@@ -24,6 +28,8 @@ const BookingDetailsInvoice = () => {
 
         setIsDownloading(false);
     };
+
+
 
     return (
         <div>
@@ -47,7 +53,7 @@ const BookingDetailsInvoice = () => {
                     </Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                    <BookingDetailsInvoiceCopy ref={myRef} />
+                    <BookingDetailsInvoiceCopy ref={myRef} data={res} />
                 </Modal.Body>
             </Modal>
         </div>

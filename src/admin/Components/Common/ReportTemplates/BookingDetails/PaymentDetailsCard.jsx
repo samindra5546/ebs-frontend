@@ -1,6 +1,19 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react';
 
-const PaymentDetailsCard = () => {
+const PaymentDetailsCard = ({ props = {} }) => {
+    const { packageName, tourPackageId, packageSalesPrice, discountPercentage, totalPaid, totalDue } = props.data;
+    const [discountPrice, setDiscountPrice] = useState(0);
+    const [grandTotal, setGrandTotal] = useState(0);
+
+
+
+    useEffect(() => {
+        const discountAmount = (discountPercentage / 100) * packageSalesPrice;
+        const total = packageSalesPrice - discountAmount;
+        setGrandTotal(total);
+        setDiscountPrice(discountAmount)
+    }, [discountPercentage])
+
     return (
         <div className="mx-4 mt-3 ticket-card-container break-avoid">
             <table className=" custom-ticket-table table table-sm table-borderless">
@@ -24,12 +37,12 @@ const PaymentDetailsCard = () => {
                     {/* Modification start  */}
                     <tr >
                         <td className="border-right-dashed bottom-semicircle-border" style={{ verticalAlign: "top" }}>
-                            {`Cox's Bajar`}
+                            {packageName}
                         </td>
                         <td className="text-start descriptionData" style={{ verticalAlign: "top", padding: "1rem 2rem", height: "auto" }}>
                             <div className='w-50 h-100'>
                                 <div className='fw-bold'>
-                                    <p className='fw-bold' style={{ lineHeight: 0 }}>Package ID: { }</p>
+                                    <p className='fw-bold' style={{ lineHeight: 0 }}>Package ID: {tourPackageId}</p>
                                 </div>
                                 <div >
                                     Package ID: MDV01
@@ -46,27 +59,27 @@ const PaymentDetailsCard = () => {
                                 <tbody>
                                     <tr>
                                         <td></td>
-                                        <td className="text-end">36,000</td>
+                                        <td className="text-end">{packageSalesPrice}</td>
                                     </tr>
                                     <tr>
                                         <td>Sub Total</td>
-                                        <td className="text-end">36,000</td>
+                                        <td className="text-end">{packageSalesPrice.toLocaleString("en-IN")}</td>
                                     </tr>
                                     <tr>
                                         <td>Discount</td>
-                                        <td className="text-end">1,000</td>
+                                        <td className="text-end">{discountPrice.toLocaleString("en-IN")}</td>
                                     </tr>
                                     <tr>
                                         <td className='fw-bold'>Grand Total</td>
-                                        <td className="text-end">35,000</td>
+                                        <td className="text-end">{grandTotal.toLocaleString("en-IN")}</td>
                                     </tr>
                                     <tr>
                                         <td>Total Paid</td>
-                                        <td className="text-end">1,000</td>
+                                        <td className="text-end">{totalPaid.toLocaleString("en-IN")}</td>
                                     </tr>
                                     <tr>
                                         <td className='fw-bold'>Total Due</td>
-                                        <td className="text-end">34,000</td>
+                                        <td className="text-end">{totalDue.toLocaleString("en-IN")}</td>
                                     </tr>
                                 </tbody>
                             </table>

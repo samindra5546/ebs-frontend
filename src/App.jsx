@@ -10,6 +10,7 @@ import ReissueRequests from './admin/Components/ActionCenter/ReissueRequests/Rei
 import AllTicketsTable from './admin/Components/BookingAndTicket/AllTickets/AllTickets/AllTicketsTable'
 import InvoiceRegistry from './admin/Components/BookingAndTicket/AllTickets/AllTickets/InvoiceRegistry'
 import SplitTicket from './admin/Components/BookingAndTicket/AllTickets/SplitTicket/SplitTicket'
+import BookingDetailsInvoice from './admin/Components/BookingAndTicket/BookingDetails/BookingDetailsInvoice'
 import CancelledBookings from './admin/Components/BookingAndTicket/CancelledBookings/CancelledBookings'
 import ChargeManagement from './admin/Components/ChargeManagement/ChargeManagement'
 import EmailTemplate from './admin/Components/Configuration/EmailTemplate/EmailTemplate'
@@ -25,10 +26,10 @@ import ChangeDefaultPassword from './admin/Pages/Auth/ChangeDefaultPassword'
 import Overview from './admin/Pages/Overview/Overview'
 import FlownTicketPnr from './admin/Pages/Reports/FlownTicketPnr'
 import RefundReport from './admin/Pages/Reports/RefundReport'
+import MailSetup from './tour/components/Mail Setup/MailSetup'
 import BookedPackage from './tour/pages/BookedPackage'
 import TourDashboard from './tour/pages/TourDashboard'
 import TourPackageInquirySetup from './tour/pages/TourPackageInquirySetup'
-import MailSetup from './tour/components/Mail Setup/MailSetup'
 
 const PendingManualRefund = lazy(() =>
 	import(
@@ -254,6 +255,11 @@ const MainApp = () => {
 							element: <ChangeDefaultPassword />
 						}
 					]
+				},
+				{
+					path: 'test',
+					element: <BookingDetailsInvoice />
+
 				},
 
 				// main layout

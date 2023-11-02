@@ -1,6 +1,7 @@
-import React from 'react'
+import React from 'react';
 
-const CustomerDetailsCard = () => {
+const CustomerDetailsCard = ({ props = {} }) => {
+    const { name, email, mobileNumber } = props.data;
     return (
         <div className="mx-4 my-3 ticket-card-container break-avoid">
             <table className=" custom-ticket-table table table-sm table-borderless">
@@ -23,11 +24,11 @@ const CustomerDetailsCard = () => {
                 <tbody>
                     <tr >
                         <td className="border-right-dashed bottom-semicircle-border">
-                            Rafa
+                            {name}
                         </td>
-                        <td className="text-center">rafa1234</td>
-                        <td className="text-center">01631906091</td>
-                        <td className="text-center">abc@gmail.com</td>
+                        <td className="text-center">shourov1234</td>
+                        <td className="text-center">{mobileNumber}</td>
+                        <td className="text-center">{email}</td>
 
                     </tr>
                     {/* {ticketData?.eTicketPassengerInfoReport?.map((passenger, idx) => {
