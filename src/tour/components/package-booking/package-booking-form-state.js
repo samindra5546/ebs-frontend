@@ -155,7 +155,7 @@ function getPackageBookingFormSchema() {
       .number()
       .transform((val, orig) => (orig == '' ? undefined : val))
       .typeError('Package price is required')
-      .required('Package price is required'),
+      .notRequired(),
     currentMarkup: yup
       .number()
       .transform((val, orig) => (orig == '' ? undefined : val))

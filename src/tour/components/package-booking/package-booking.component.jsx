@@ -246,6 +246,31 @@ const PackageBooking = () => {
 
   // Submit Function
   const onSubmit = handleSubmit((data) => {
+    const adultListProcessed = data?.adultInformation?.map((adult) => ({
+      age: adult?.name,
+      email: adult?.emailAddress,
+      gender: adult?.gender,
+      identityInformation: adult?.nidCardNumber,
+      mobileNumber: adult?.mobileNumber,
+      name: adult?.name
+    }))
+
+    const childListProcessed = data?.childInformation?.map((child) => ({
+      age: child?.name,
+      email: child?.emailAddress,
+      gender: child?.gender,
+      identityInformation: child?.nidCardNumber,
+      mobileNumber: child?.mobileNumber,
+      name: child?.name
+    }))
+
+    const travelerListProcessed = [...adultListProcessed, ...childListProcessed]
+
+    const childPolicyListProcessed = data?.childPolicies?.map(
+      (policy) => policy.value
+    )
+    const childAgesProcessed = data?.childInformation?.map((child) => child.age)
+
     const payload = {
       bookingId: bookingId, // assuming that the bookingId query param will be present in the url
       tourInquiryId: inquiryId, // assuming that the inquiryId query param will be present in the url
@@ -261,29 +286,46 @@ const PackageBooking = () => {
         data?.tourLocation === data?.inquiryLocation // custom location
           ? null
           : data?.tourLocation,
-      inquiryLocation: data?.inquiryLocation
-      // tourPackageId: isTrueNumber(data?.tourCode)
-      //   ? parseInt(data?.tourCode) // selected from the dropdown
-      //   : bookingFormState?.tourPackageId, // from response
-      // packageCode: !isTrueNumber(data?.tourCode)
-      //   ? data?.tourCode // from custom input, or from response
-      //   : bookingFormState?.packageCode, // from response
-
-      // locationId: isTrueNumber(data?.tourLocation)
-      //   ? parseInt(data?.tourLocation) // selected from the dropdown
-      //   : bookingFormState?.locationId, // from response
-      // inquiryLocation: !isTrueNumber(data?.tourLocation)
-      //   ? bookingFormState?.inquiryLocation // from response
-      //   : data?.tourLocation // from custom input, or from response
+      inquiryLocation: data?.inquiryLocation,
+      tourDirection: data?.tourDirection,
+      packageMode: data?.packageMode,
+      travelMode: data?.travelMode,
+      audienceId: data?.packageFor,
+      activityDuration: data?.activityDuration,
+      noOfNights: data?.noOfNights,
+      noOfDays: data?.noOfDays,
+      journeyDate: dateFormatter(data?.journeyDate),
+      isHajjUmrahPackage: data?.isHajjUmrah,
+      tourDescription: data?.tourDescription,
+      packageBookingMethod: 1, // 1 for inquiry-based booking
+      refundPolicyId: data?.refundPolicyId,
+      otherPolicy: data?.otherPolicy,
+      noOfTravellers: data?.noOfTravelers,
+      noOfAdults: formWatch?.adultInformation?.length,
+      noOfChilds: formWatch?.childInformation?.length,
+      paymentInstruction: data?.paymentInstruction,
+      packageTotalCostPrice: data?.packageCostPrice,
+      defaultMarkup: data?.defaultMarkup,
+      currentMarkup: data?.currentMarkup,
+      packageSalesPrice: data?.totalPackageSalesPrice,
+      isDiscountInPercentage: discountType !== 1,
+      discount: data?.discount,
+      packageNetPrice: data?.totalPackageSalesPriceAfterDiscount,
+      totalPaid: data?.totalPaid,
+      totalDue: data?.totalDue,
+      travellerInformation: travelerListProcessed,
+      childPolicyIds: childPolicyListProcessed,
+      bookingChildAge: childAgesProcessed
     }
+    // console.log(payload)
+    tourPostMutate(payload)
   })
 
   // package booking post
   // TODO - for now, the request path is set wrong intentionally to avoid posting wrong data
   // now it's /tourBook, but have to make it /tourBookings
   const { mutate: tourPostMutate, isLoading: tourPostLoading } = useTourPost(
-    ['booking-post-data'],
-    `/tourBook`,
+    `/tourBookings`,
     {
       onSuccess: (data) => {}
     }
@@ -1416,14 +1458,14 @@ const PackageBooking = () => {
                   <div className="col-12 mt-3">
                     <div className="form-group mb-3 row gap-2">
                       <div className="d-flex justify-content-end gap-1">
-                        <button
+                        {/* <button
                           type="button"
                           onClick={() => {
                             console.log(formWatch)
                             console.log(errors)
                           }}>
                           Print errors
-                        </button>
+                        </button> */}
                         <button
                           type="submit"
                           className="btn btn-primary"
