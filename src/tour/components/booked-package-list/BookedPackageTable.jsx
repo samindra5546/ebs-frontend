@@ -3,127 +3,138 @@ import { Table } from 'react-bootstrap'
 import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
 import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
 import { Link } from 'react-router-dom'
-import { dateFormatter, prettyDateTime } from '../../../utils/dateFormatter'
-import { deleteConfirmation } from '../../../helper/deleteConfirmation'
+import { prettyDateTime } from '../../../utils/dateFormatter'
+import React from 'react'
+import { cancelConfirmation } from '../../../helper/cancelConfirmation'
+import { useTourPut } from '../../tour-api/tourQueryClient'
 
 const BookedPackageTable = ({
-	allBookedPackage,
-	allBookedPackageFilter,
-	allBookedPackageLoading,
-	page,
-	setPage,
-	size,
-	setSize,
-	refetch,
-	reset
+  allBookedPackage,
+  allBookedPackageFilter,
+  allBookedPackageLoading,
+  page,
+  setPage,
+  size,
+  setSize,
+  refetch,
+  reset
 }) => {
-	const bookedPackageDeclineHandler = (bookedPackageId) => {
-		console.log(bookedPackageId)
-		if (bookedPackageId) {
-			deleteConfirmation().then((result) => {
-				if (result.isConfirmed) {
-				}
-			})
-		}
-	}
+  const {
+    mutate: bookingPackageCancelMutate,
+    isLoading: packageCancelLoading
+  } = useTourPut('/tourBookings/cancel', {
+    onSuccess: ({ data }) => {
+      refetch()
+    }
+  })
+  const bookedPackageDeclineHandler = (bookedPackageId) => {
+    console.log(bookedPackageId)
+    if (bookedPackageId) {
+      cancelConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          const data = {
+            id: bookedPackageId,
+            cancellationRemarks: result?.value
+          }
+          bookingPackageCancelMutate(data)
+        }
+      })
+    }
+  }
 
-	return (
-		<div className="table-container">
-			{Boolean(allBookedPackageLoading) ? (
-				<div className="loader-indicator d-flex justify-content-center align-items-center">
-					<Loader />
-				</div>
-			) : (
-				<Table responsive className="primary-table-bordered table-bordered">
-					<thead className="thead-primary">
-						<tr>
-							<th
-								scope="col"
-								className="text-center sticky-col-left"
-								style={{ width: '4%' }}>
-								SL No
-							</th>
-							<th scope="col">Inquiry ID</th>
-							<th scope="col">Personal Info</th>
-							<th scope="col">Date of Booking</th>
-							<th scope="col">Booking ID</th>
-							<th scope="col">Mobile</th>
-							<th scope="col">Tour Code</th>
-							<th scope="col">Package Name</th>
-							<th scope="col">Location</th>
-							<th scope="col">Date of Travel</th>
-							<th scope="col">Tour Duration</th>
-							<th scope="col">Package Price</th>
-							<th scope="col">Total Paid</th>
-							<th scope="col">Due Amount</th>
-							<th scope="col" colSpan="3">
-								<center>Action</center>
-							</th>
-							<th scope="col">Status</th>
-						</tr>
-					</thead>
+  return (
+    <div className="table-container">
+      {Boolean(allBookedPackageLoading) ? (
+        <div className="loader-indicator d-flex justify-content-center align-items-center">
+          <Loader />
+        </div>
+      ) : (
+        <Table responsive className="primary-table-bordered table-bordered">
+          <thead className="thead-primary">
+            <tr>
+              <th
+                scope="col"
+                className="text-center sticky-col-left"
+                style={{ width: '4%' }}>
+                SL No
+              </th>
+              <th scope="col">Inquiry ID</th>
+              <th scope="col">Personal Info</th>
+              <th scope="col">Date of Booking</th>
+              <th scope="col">Booking ID</th>
+              <th scope="col">Mobile</th>
+              <th scope="col">Tour Code</th>
+              <th scope="col">Package Name</th>
+              <th scope="col">Location</th>
+              <th scope="col">Date of Travel</th>
+              <th scope="col">Tour Duration</th>
+              <th scope="col">Package Price</th>
+              <th scope="col">Total Paid</th>
+              <th scope="col">Due Amount</th>
+              <th scope="col" colSpan="3">
+                <center>Action</center>
+              </th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
 
-					<tbody>
-						{!allBookedPackage?.content?.length ? (
-							<TableEmptyMessage />
-						) : (
-							allBookedPackage?.content?.map((item, idx) => {
-								return (
-									<tr key={idx}>
-										<th className="text-center">
-											{(page - 1) * size + (idx + 1)}
-										</th>
-										<td>{item.inquiryNumber}</td>
-										<td>{item.name}</td>
-										<td>{prettyDateTime(item.bookingDate)} </td>
-										<td>{item.bookingNumber}</td>
-										<td>{item.mobileNumber}</td>
-										<td>{item.packageCode}</td>
-										<td>{item.packageName}</td>
-										<td>{item.location}</td>
-										<td>{prettyDateTime(item.journeyDate)}</td>
-										<td>{item.noOfDays}</td>
-										<td>{item.packageSalesPrice}</td>
-										<td>{item.totalPaid}</td>
-										<td>{item.totalDue}</td>
-										<td>
-											<Link
-												to={`/package-booking?bookingId=${item?.id}`}
-												className="btn btn-link underline">
-												<u>Change Package</u>
-											</Link>
-										</td>
-										<td>
-											<a href="#" className="btn btn-link">
-												<u>Resend Mail</u>
-											</a>
-										</td>
-										<td>
-											<a
-												href="#"
-												// onClick={() => {
-												// 	window.confirm('Do you want to cancel this booking?')
-												// }}
-												onClick={() => {
-													bookedPackageDeclineHandler(item?.id)
-												}}
-												className="btn btn-link">
-												<u>Cancel</u>
-											</a>
-										</td>
-										<td>{item.paymentStatus}</td>
-									</tr>
-								)
-							})
-						)}
-					</tbody>
-				</Table>
-			)}
-			<TablePagination
-				totalPages={allBookedPackage?.totalPages}
-				totalRecords={allBookedPackage?.totalElements}
-			/>
-		</div>
-	)
+          <tbody>
+            {!allBookedPackage?.content?.length ? (
+              <TableEmptyMessage />
+            ) : (
+              allBookedPackage?.content?.map((item, idx) => {
+                return (
+                  <tr key={idx}>
+                    <th className="text-center">
+                      {(page - 1) * size + (idx + 1)}
+                    </th>
+                    <td>{item.inquiryNumber}</td>
+                    <td>{item.name}</td>
+                    <td>{prettyDateTime(item.bookingDate)} </td>
+                    <td>{item.bookingNumber}</td>
+                    <td>{item.mobileNumber}</td>
+                    <td>{item.packageCode}</td>
+                    <td>{item.packageName}</td>
+                    <td>{item.location}</td>
+                    <td>{prettyDateTime(item.journeyDate)}</td>
+                    <td>{item.noOfDays}</td>
+                    <td>{item.packageSalesPrice}</td>
+                    <td>{item.totalPaid}</td>
+                    <td>{item.totalDue}</td>
+                    <td>
+                      <Link
+                        to={`/package-booking?bookingId=${item?.id}`}
+                        className="btn btn-link underline">
+                        <u>Change Package</u>
+                      </Link>
+                    </td>
+                    <td>
+                      <a href="#" className="btn btn-link">
+                        <u>Resend Mail</u>
+                      </a>
+                    </td>
+                    <td>
+                      <button
+                        className="btn btn-danger shadow sharp"
+                        onClick={() => {
+                          bookedPackageDeclineHandler(item?.id)
+                        }}>
+                        Cancel
+                      </button>
+                    </td>
+                    <td>{item.paymentStatus}</td>
+                  </tr>
+                )
+              })
+            )}
+          </tbody>
+        </Table>
+      )}
+      <TablePagination
+        totalPages={allBookedPackage?.totalPages}
+        totalRecords={allBookedPackage?.totalElements}
+      />
+    </div>
+  )
 }
 export default BookedPackageTable
