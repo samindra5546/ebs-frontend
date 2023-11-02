@@ -249,7 +249,7 @@ const PackageBooking = () => {
     const adultListProcessed = data?.adultInformation?.map((adult) => ({
       age: adult?.age,
       email: adult?.emailAddress,
-      gender: adult?.gender,
+      gender: adult?.gender || null,
       identityInformation: adult?.nidCardNumber,
       mobileNumber: adult?.mobileNumber,
       name: adult?.name
@@ -258,7 +258,7 @@ const PackageBooking = () => {
     const childListProcessed = data?.childInformation?.map((child) => ({
       age: child?.age,
       email: child?.emailAddress,
-      gender: child?.gender,
+      gender: child?.gender || null,
       identityInformation: child?.nidCardNumber,
       mobileNumber: child?.mobileNumber,
       name: child?.name
@@ -317,7 +317,6 @@ const PackageBooking = () => {
       childPolicyIds: childPolicyListProcessed,
       bookingChildAge: childAgesProcessed
     }
-    // console.log(payload)
     tourPostMutate(payload)
   })
 
