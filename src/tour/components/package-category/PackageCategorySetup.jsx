@@ -1,5 +1,4 @@
-import React, { useRef, useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import React, {Fragment, useRef, useState} from 'react';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -8,13 +7,13 @@ import useUrlPagination from '../../../hooks/useUrlPagination';
 import PackageCategoryTable from './PackageCategoryTable';
 import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryClient';
 import {PackageImageDropZone} from "./PackageImageDropZone";
-import TableSearchBar from "../../../admin/Components/Common/TableComponents/TableSearchBar";
 
 export const PackageCategorySetup = () => {
   const inputFormRef = useRef(null);
   const [packageCategoryId, setPackageCategoryId] = useState('');
   const [showCategoryList, setShowCategoryList] = useState(true);
-  const [imagePath, setImagePath] = useState("")
+  const [imagePath, setImagePath] = useState("");
+    const [singlePackageCategory, setSinglePackageCategory] = useState({});
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination();
 
   //getting all package categories
@@ -35,9 +34,6 @@ export const PackageCategorySetup = () => {
   //POST Add Package Category
   const { mutate: addPackageCategoryMutate, isLoading: addPackageCategoryLoading } = useTourPost(`/packageCategories`, {
     onSuccess: () => {
-      reset();
-      refetch();
-      setShowCategoryList(true);
     },
   });
 
@@ -46,10 +42,6 @@ export const PackageCategorySetup = () => {
       `/packageCategories/${packageCategoryId}`,
     {
       onSuccess: () => {
-        setPackageCategoryId('');
-        setShowCategoryList(true);
-        reset();
-        refetch();
       },
       onError: () => {
         setValue("image",imagePath);
@@ -60,7 +52,13 @@ export const PackageCategorySetup = () => {
   //package category create schema
   const PackageCategorySchema = yup
     .object({
-      categoryName: yup.string().required('Category Name is required'),
+      categoryName: yup
+          .string()
+          .trim()
+          .required('Category Name is required'),
+      description: yup
+          .string()
+          .max(255,"Category description must be less than 255 characters"),
       image: yup
         .mixed()
           .test("fileSize", "Maximum file size 6MB", (value) => {
@@ -78,7 +76,11 @@ export const PackageCategorySetup = () => {
       .shape({
         categoryName: yup
             .string()
+            .trim()
             .required('Category Name is required'),
+        description: yup
+            .string()
+            .max(255,"Category description must be less than 255 characters"),
         image: yup.lazy((value) => {
           if (typeof value === "object") {
             return yup
@@ -151,7 +153,7 @@ export const PackageCategorySetup = () => {
           type: 'image/webp',
         });
         formData.append('file', existingFile);
-        setValue('image', existingFile);
+        setValue('image', data?.image);
       } catch (error) {
         console.error('Error fetching the image:', error);
       }
@@ -180,6 +182,7 @@ export const PackageCategorySetup = () => {
     setShowCategoryList(false);
     clearErrors();
     setPackageCategoryId(data?.id);
+    setSinglePackageCategory(data);
     setFormValues(data);
 
     setFocus('name');
@@ -190,46 +193,48 @@ export const PackageCategorySetup = () => {
   };
 
   return (
-    <div>
+    <Fragment>
       <div ref={inputFormRef} />
-      <div className="d-flex justify-content-between">
         <PageTitle
             activeMenu={showCategoryList ? `Category List` : `Package Category List / Package Category Setup`}
             motherMenu="Policy"
             pageContent={showCategoryList ? `Category List` : `Package Category List / Package Category Setup`}
         />
-        <div style={{alignSelf: "flex-end"}}>
+        <div className="d-flex justify-content-end">
           <button
               type="button"
               style={
-                showCategoryList
-                    ? { backgroundColor: '#362465', marginRight: '5px' }
-                    : {
-                      backgroundColor: '#EAE0FF',
-                      marginRight: '5px',
-                      color: '#362465',
-                      borderWidth: '2px',
-                      borderColor: '#362465'
-                    }
+                  showCategoryList
+                      ? { backgroundColor: '#362465', marginRight: '5px',color: '#ffffff'}
+                      : {
+                          backgroundColor: '#EAE0FF',
+                          marginRight: '5px',
+                          color: '#362465',
+                          borderWidth: '2px',
+                          borderColor: '#362465'
+                      }
               }
-              className="btn btn-success mb-3"
+              className="btn mb-3"
               onClick={() => {
                 setShowCategoryList(!showCategoryList);
                 setPackageCategoryId('');
                 reset();
+                refetch();
+                setPage(1);
+                setSize(10);
               }}
           >
             {showCategoryList ? 'Create' : 'Back to List View'}
           </button>
         </div>
-      </div>
+
 
       <div className="row">
         {showCategoryList ? (
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header d-flex justify-content-between gap-2">
-                <h1 className="fw-bold" style={{color: '#362465'}}>Category List</h1>
+                <h1 className="fw-bold fs-24" style={{color: '#362465'}}>Category List</h1>
                 {/*<TableSearchBar />*/}
               </div>
               <div className="card-body">
@@ -252,7 +257,7 @@ export const PackageCategorySetup = () => {
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header">
-                <h1 className="fw-bold" style={{color: '#362465'}}>Package Category Setup</h1>
+                <h1 className="fw-bold fs-24" style={{color: '#362465'}}>Package Category Setup</h1>
               </div>
               <div className="card-body">
                 <div className="form-validation">
@@ -346,7 +351,8 @@ export const PackageCategorySetup = () => {
                               <button
                                 type="button"
                                 onClick={() => {
-                                  setFormValues({});
+                                  setFormValues(singlePackageCategory);
+                                  clearErrors();
                                 }}
                                 className="btn btn-info"
                               >
@@ -358,6 +364,7 @@ export const PackageCategorySetup = () => {
                               onClick={() => {
                                 reset();
                                 setPackageCategoryId('');
+                                setShowCategoryList(true);
                               }}
                               className="btn btn-danger"
                             >
@@ -394,6 +401,6 @@ export const PackageCategorySetup = () => {
           </div>
         )}
       </div>
-    </div>
+    </Fragment>
   );
 };

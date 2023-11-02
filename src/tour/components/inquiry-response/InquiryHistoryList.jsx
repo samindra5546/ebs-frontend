@@ -70,6 +70,11 @@ const InquiryHistoryList = ({
 													<div className="d-flex align-items-center">
 														<i className="fa  me-1"></i> Closed
 													</div>
+												)  : 
+												item?.inquiryStatus === 4 ? (
+													<div className="d-flex align-items-center">
+														<i className="fa  me-1"></i> Declined
+													</div>
 												) : (
 													<div className="d-flex align-items-center">
 														<i className="fa me-1"></i> Reminder

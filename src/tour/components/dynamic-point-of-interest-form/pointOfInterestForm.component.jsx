@@ -4,13 +4,14 @@ import { useFieldArray } from "react-hook-form";
 import SinglePointOfInterest from "./SinglePointOfInterest";
 
 function PointsOfInterest({
-  register,
-  errors,
-  control,
-  watch,
-  setValue,
-  getValues,
-  pointsOfInterests = [],
+  setAddPoi,
+	register,
+	errors,
+	control,
+	watch,
+	setValue,
+	getValues,
+	pointsOfInterests = []
 }) {
   const { fields, append, remove } = useFieldArray({
     control,
@@ -33,6 +34,7 @@ function PointsOfInterest({
 						setValue={setValue}
 						getValues={getValues}
 						pointsOfInterests={pointsOfInterests}
+						setAddPoi={setAddPoi}
 						pointsOfInterestContents={
 							pointsOfInterests[index]?.pointsOfInterestContents
 						}
