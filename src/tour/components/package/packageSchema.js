@@ -1,7 +1,7 @@
-import * as yup from 'yup'
+import * as yup from 'yup';
 
-const MAX_IMAGE_SIZE = 10485760 // 10 MB
-const MAX_PDF_SIZE = 41943040 // 40 MB
+const MAX_IMAGE_SIZE = 10485760; // 10 MB
+const MAX_PDF_SIZE = 41943040; // 40 MB
 
 export const packageStepOneSchema = yup
   .object({
@@ -47,7 +47,6 @@ export const packageStepOneSchema = yup
     noOfNights: yup
       .string()
       .nullable()
-      // .typeError('No Of Nights must be a number')
       .when('packageMode', {
         is: (v) => v == 'NIGHT_STAY',
         then: (schema) =>
@@ -58,28 +57,12 @@ export const packageStepOneSchema = yup
     noOfDays: yup
       .string()
       .nullable()
-      // .when('noOfNights', (noOfNights, schema) => {
-      // 	return schema.test({
-      // 		test: function (noOfDays) {
-      // 			if (!noOfDays) return true
-      // 			if (
-      // 				noOfDays > parseInt(noOfNights?.[0]) &&
-      // 				noOfDays == parseInt(noOfNights?.[0]) + 1
-      // 			) {
-      // 				return true
-      // 			} else {
-      // 				return false
-      // 			}
-      // 		},
-      // 		message: 'No. of Days will be No. of Night + 1'
-      // 	})
-      // }),
       .when('packageMode', {
         is: (v) => v == 'NIGHT_STAY',
         then: (schema) =>
           schema
             .min(0, 'Minimum value should be 0 Night ')
-            .required('No Of Nights required')
+            .required('No Of Days required')
       }),
     activityDuration: yup
       .number()
@@ -106,15 +89,15 @@ export const packageStepOneSchema = yup
                 ? !packageStartDate?.[0]
                 : !packageStartDate
             )
-              return true
-            if (packageStartDate == packageEndDate) return true
-            const startDateObj = new Date(packageStartDate)
-            const endDateObj = new Date(packageEndDate)
+              return true;
+            if (packageStartDate == packageEndDate) return true;
+            const startDateObj = new Date(packageStartDate);
+            const endDateObj = new Date(packageEndDate);
 
-            return startDateObj <= endDateObj
+            return startDateObj <= endDateObj;
           },
           message: 'End date must be equal to or after the start date'
-        })
+        });
       }),
     selectionOfDays: yup
       .array()
@@ -141,36 +124,39 @@ export const packageStepOneSchema = yup
           file: yup
             .mixed()
             .test('is-valid-type', 'Not valid image type', (value) => {
-              if (typeof value === 'string') return true
-              return isValidFileType(value && value.name.toLowerCase(), 'image')
+              if (typeof value === 'string') return true;
+              return isValidFileType(
+                value && value.name.toLowerCase(),
+                'image'
+              );
             })
             .test(
               'is-valid-size',
               `Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
               (value) => {
-                if (typeof value === 'string') return true
-                return value && value.size <= MAX_IMAGE_SIZE
+                if (typeof value === 'string') return true;
+                return value && value.size <= MAX_IMAGE_SIZE;
               }
             )
             .test(
               'imageDimensions',
               'Image dimensions must be at least 240x88 px',
               async (file) => {
-                if (!file) return true // If no file is provided, don't perform the validation.
-                if (typeof file === 'string') return true
-                const img = new Image()
-                img.src = URL.createObjectURL(file)
+                if (!file) return true; // If no file is provided, don't perform the validation.
+                if (typeof file === 'string') return true;
+                const img = new Image();
+                img.src = URL.createObjectURL(file);
                 return new Promise((resolve) => {
                   img.onload = () => {
-                    if (!img.width || !img.height) resolve(false) // Ensure that the width and height properties exist.
+                    if (!img.width || !img.height) resolve(false); // Ensure that the width and height properties exist.
 
                     // Define your criteria for width and height here.
-                    const minWidth = 240
-                    const minHeight = 88
+                    const minWidth = 240;
+                    const minHeight = 88;
 
-                    resolve(img.width >= minWidth && img.height >= minHeight)
-                  }
-                })
+                    resolve(img.width >= minWidth && img.height >= minHeight);
+                  };
+                });
               }
             ),
           isActive: yup.boolean().nullable(),
@@ -182,26 +168,26 @@ export const packageStepOneSchema = yup
       .mixed()
       .nonNullable('Brochure required')
       .test('brochureTest', 'Brochure required', (value) => {
-        if (!value) return false
-        return true
+        if (!value) return false;
+        return true;
       })
       .test(
         'is-valid-size',
         `Max allowed size is ${MAX_PDF_SIZE / 1024 / 1024} MB`,
         (value) => {
-          if (typeof value === 'string') return true
-          return value && value.size <= MAX_PDF_SIZE
+          if (typeof value === 'string') return true;
+          return value && value.size <= MAX_PDF_SIZE;
         }
       )
   })
-  .required()
+  .required();
 
 const validFileExtensions = {
   image: ['jpg', 'gif', 'png', 'jpeg', 'svg', 'webp']
-}
+};
 function isValidFileType(fileName, fileType) {
   return (
     fileName &&
     validFileExtensions[fileType].indexOf(fileName.split('.').pop()) > -1
-  )
+  );
 }

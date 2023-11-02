@@ -1,11 +1,11 @@
-import { yupResolver } from '@hookform/resolvers/yup'
-import React from 'react'
-import { Button } from 'react-bootstrap'
-import { useForm } from 'react-hook-form'
-import * as yup from 'yup'
-import MyJoditEditor from '../hook-form-components/MyJoditEditor'
-import FormLabel from '../common/FormLabel'
-import { CustomInput } from '../hook-form-components'
+import { yupResolver } from '@hookform/resolvers/yup';
+import React from 'react';
+import { Button } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import MyJoditEditor from '../hook-form-components/MyJoditEditor';
+import FormLabel from '../common/FormLabel';
+import { CustomInput } from '../hook-form-components';
 
 const StepTwo = ({
   nextStep,
@@ -59,7 +59,7 @@ const StepTwo = ({
         .nullable()
         .max(100, 'Disclaimer should be under 100 character')
     })
-    .required()
+    .required();
 
   const {
     register,
@@ -71,20 +71,20 @@ const StepTwo = ({
     mode: 'all',
     resolver: yupResolver(packageStepTwoSchema),
     defaultValues: runtimeBackup.stepTwo ? runtimeBackup.stepTwo : formData
-  })
+  });
 
   const onSubmit = (data) => {
-    setFormData((prev) => ({ ...prev, stepTwo: data }))
+    setFormData((prev) => ({ ...prev, stepTwo: data }));
 
-    setRuntimeBackup((prevState) => ({ ...prevState, stepFour: null }))
+    setRuntimeBackup((prevState) => ({ ...prevState, stepFour: null }));
 
-    nextStep()
-  }
+    nextStep();
+  };
 
   const handlePrevious = () => {
-    setRuntimeBackup((prevState) => ({ ...prevState, stepTwo: getValues() }))
-    prevStep()
-  }
+    setRuntimeBackup((prevState) => ({ ...prevState, stepTwo: getValues() }));
+    prevStep();
+  };
 
   return (
     <>
@@ -221,7 +221,7 @@ const StepTwo = ({
                     <div className="col-lg-6">
                       <CustomInput
                         defaultValue={formData?.adultMin}
-                        placeholder="0"
+                        placeholder="Min"
                         control={control}
                         name="adultMin"
                         isRequired
@@ -232,7 +232,7 @@ const StepTwo = ({
                     <div className="col-lg-6">
                       <CustomInput
                         defaultValue={formData?.adultMax}
-                        placeholder="0"
+                        placeholder="Max"
                         control={control}
                         name="adultMax"
                         isRequired
@@ -250,7 +250,7 @@ const StepTwo = ({
                     <div className="col-lg-6">
                       <CustomInput
                         defaultValue={formData?.childMin}
-                        placeholder="0"
+                        placeholder="Min"
                         control={control}
                         name="childMin"
                         isRequired
@@ -261,7 +261,7 @@ const StepTwo = ({
                     <div className="col-lg-6">
                       <CustomInput
                         defaultValue={formData?.childMax}
-                        placeholder="0"
+                        placeholder="Max"
                         control={control}
                         name="childMax"
                         isRequired
@@ -279,7 +279,7 @@ const StepTwo = ({
                     <div className="col-lg-6">
                       <CustomInput
                         defaultValue={formData?.infantMin}
-                        placeholder="0"
+                        placeholder="Min"
                         control={control}
                         name="infantMin"
                         isRequired
@@ -290,7 +290,7 @@ const StepTwo = ({
                     <div className="col-lg-6">
                       <CustomInput
                         defaultValue={formData?.infantMax}
-                        placeholder="0"
+                        placeholder="Max"
                         control={control}
                         name="infantMax"
                         isRequired
@@ -332,7 +332,7 @@ const StepTwo = ({
         </div>
       </form>
     </>
-  )
-}
+  );
+};
 
-export default StepTwo
+export default StepTwo;
