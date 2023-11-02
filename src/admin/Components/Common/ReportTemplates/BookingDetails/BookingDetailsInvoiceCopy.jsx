@@ -34,10 +34,11 @@ const BookingDetailsInvoiceCopy = (props, ref) => {
                 <DotterHeader headerText="Payment Details" />
                 <PaymentDetailsCard props={props?.data} />
             </div>
-            <ListView title={"Payment Instruction"} list={initialList} />
-            <ListView title={"Tour Description"} list={initialList} />
-            <ListView title={"Remarks"} list={initialList} />
-            <ListView title={"Policies"} list={initialList} />
+            {/* <ListView title={"Payment Instruction"} list={initialList} /> */}
+            <ListView htmlContent={props?.data?.data?.tourDescription} title={"Tour Description"} />
+            <ListView htmlContent={props?.data?.data?.policies} title={"Policies"} />
+            {/*<ListView title={"Remarks"} list={initialList} />
+            <ListView title={"Policies"} list={initialList} /> */}
         </div>
     )
 }
