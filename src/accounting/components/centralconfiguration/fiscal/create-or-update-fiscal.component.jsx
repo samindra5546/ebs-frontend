@@ -506,6 +506,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
           onClose={handleCloseModal}
           size={"lg"}
           criteria={"c"}
+          status={true}
           getItemFromParentGlTable={getItemFromParentGlTable}
         />
       </div>

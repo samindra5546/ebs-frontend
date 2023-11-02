@@ -505,6 +505,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
           size={"lg"}
           criteria={"c"}
           getItemFromParentGlTable={getItemFromParentGlTable}
+          status={true}
         />
       </div>
     </div>

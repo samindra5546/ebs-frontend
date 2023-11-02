@@ -31,7 +31,6 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [date, setDate] = useState();
 
-
   // For Form Data ....
   const [formData, setFormData] = useState([]);
 
@@ -91,7 +90,6 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
 
   // For Financial Dropdown .....
   const handleSelectChange = (obj) => {
- 
     // const selectedId = e.target.value;
     setFiscalId(obj?.id);
   };
@@ -401,8 +399,8 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
 
                                           // Check if both start and end dates are selected
                                           if (
-                                            newFormData[index].holidayEndDate &&
-                                            date
+                                            date &&
+                                            newFormData[index].holidayEndDate
                                           ) {
                                             const startDate = new Date(date);
                                             const endDate = new Date(
@@ -411,12 +409,8 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
 
                                             // Calculate noOfDays only if the start and end dates are not the same day
                                             if (
-                                              startDate.getDate() !==
-                                                endDate.getDate() ||
-                                              startDate.getMonth() !==
-                                                endDate.getMonth() ||
-                                              startDate.getFullYear() !==
-                                                endDate.getFullYear()
+                                              startDate.toDateString() !==
+                                              endDate.toDateString()
                                             ) {
                                               newFormData[index].noOfDays =
                                                 Math.max(
@@ -430,6 +424,11 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
 
                                             newFormData[index].financialYearId =
                                               fiscalYearId;
+                                          } else {
+                                            // If the start date is cleared, also clear the end date and noOfDays
+                                            newFormData[index].holidayEndDate =
+                                              null;
+                                            newFormData[index].noOfDays = null;
                                           }
 
                                           return newFormData;
@@ -440,7 +439,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                       placeholderText="Select Start Date"
                                       autoComplete="off"
                                       minDate={new Date(date?.startDate)}
-                                      maxDate={new Date(date?.endDate)} // Set the maximum date
+                                      maxDate={new Date(date?.endDate)}
                                     />
                                   )}
                                 />
@@ -485,20 +484,16 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
 
                                             // Calculate noOfDays only if the start and end dates are not the same day
                                             if (
-                                              startDate.getDate() !==
-                                                endDate.getDate() ||
-                                              startDate.getMonth() !==
-                                                endDate.getMonth() ||
-                                              startDate.getFullYear() !==
-                                                endDate.getFullYear()
+                                              startDate.toDateString() !==
+                                              endDate.toDateString()
                                             ) {
                                               newFormData[index].noOfDays =
                                                 Math.max(
-                                                  2,
+                                                  1,
                                                   differenceInDays(
                                                     endDate,
                                                     startDate,
-                                                  ) + 2,
+                                                  ) + 1,
                                                 );
                                             }
                                           }
@@ -510,13 +505,15 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                       className="form-control"
                                       placeholderText="Select End Date"
                                       autoComplete="off"
-                                      minDate={addDays(
+                                      minDate={
                                         new Date(
                                           formData[index]?.holidayStartDate,
-                                        ),
-                                        1,
-                                      )} // Set the minimum date to be one day after the start date
-                                      maxDate={new Date(date?.endDate)} // Set the maximum date
+                                        )
+                                      }
+                                      maxDate={new Date(date?.endDate)}
+                                      disabled={
+                                        !formData[index]?.holidayStartDate
+                                      } // Disable end date if start date is not selected
                                     />
                                   )}
                                 />

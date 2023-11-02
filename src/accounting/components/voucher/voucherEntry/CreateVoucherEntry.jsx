@@ -839,6 +839,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
           criteria={"c"}
           size={"lg"}
           getItemFromParentGlTable={getItemFromParentGlTable}
+          status={true}
         />
       </div>
     </div>

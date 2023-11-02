@@ -23,7 +23,7 @@ const ShowSearchList = ({
   page,
   setPage,
 }) => {
-  console.log("Table Data " , tableData); 
+ 
   const handleEdit = (item) => {
     getItemFromParentGlTable(item)
     // setGlCode({ glCode: item?.accountNo, glname: item?.accName })
@@ -81,10 +81,13 @@ const SearchModal = ({
   getItemFromParentGlTable,
   criteria,
   category,
+  status
 }) => {
   const [page, setPage] = useState(1)
+  const [search,setSearch] = useState(false);
   const [pagesize, setSize] = useState(10)
   const [params, setParams] = useState('')
+  const [statuss, setStatus] = useState(false); 
 
   const {
     handleSubmit,
@@ -102,15 +105,25 @@ const SearchModal = ({
 
   const { data, isLoading, isError, error } = useGET(
     API.GetChartOfAccountForSearching +
-      `?accountType=${criteria}&PageNumber=${page}&PageSize=${pagesize} + ${params}`
-  )
+      `?accountType=${criteria}
+      &pageNumber=${
+        search ? 1 : page
+      }
+      &pageSize=${pagesize} + ${params}
+      ${
+        statuss ? `&isActive=${status}` : ""
+      }
+    }`,
+  );
 
   const _handleSubmit = (formData) => {
+    setSearch(true);
+    setStatus(true); 
     const queryParams = `&categoryId=${formData.categoryId || ''}&accountNo=${
       formData.accountNo || ''
-    }&accountName=${formData.accountName || ''}&status=${
+    }&accountName=${formData.accountName || ''}&isActive=${
       formData.status || ''
-    }&PageNumber=${page}&PageSize=${pagesize}`
+    }`
     setParams(queryParams)
   }
 
@@ -246,7 +259,7 @@ const SearchModal = ({
                           <div className="d-flex gap-3">
                             <Form.Check
                               id="yes"
-                              label="Yes"
+                              label="Active"
                               type="radio"
                               value={true}
                               checked={field.value === true}
@@ -254,7 +267,7 @@ const SearchModal = ({
                             />
                             <Form.Check
                               id="no"
-                              label="No"
+                              label="InActive"
                               type="radio"
                               value={false}
                               checked={field.value === false}

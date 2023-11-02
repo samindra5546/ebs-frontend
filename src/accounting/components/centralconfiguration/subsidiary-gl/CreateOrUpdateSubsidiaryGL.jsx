@@ -264,6 +264,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
           size={"lg"}
           criteria={"p"}
           getItemFromParentGlTable={getItemFromParentGlTable}
+          status={true}
         />
       </div>
     </div>
