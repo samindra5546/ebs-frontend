@@ -1,7 +1,7 @@
 import React from 'react';
 
 const PaymentDetailsCard = ({ props = {} }) => {
-    const { packageName, packageId, totalPrice, grandTotal, discount, totalPaid, totalDue, bookingDescription } = props.data;
+    const { packageName, packageId, totalPrice, grandTotal, discount, totalPaid, totalDue, itemOverview, travellerCount } = props.data;
 
 
 
@@ -35,12 +35,13 @@ const PaymentDetailsCard = ({ props = {} }) => {
                             {packageName}
                         </td>
                         <td className="text-start descriptionData" style={{ verticalAlign: "top", padding: "1rem 2rem", height: "auto" }}>
-                            <div className='w-75 h-100'>
+                            <div className='w-100 h-100'>
                                 <div className='fw-bold'>
                                     <p className='fw-bold' style={{ lineHeight: 0 }}>Package ID: {packageId}</p>
                                 </div>
-                                <div >
-                                    {bookingDescription}
+                                <div className='pt-2'>
+                                    <p>{itemOverview}</p>
+                                    <p style={{ lineHeight: 0 }}>{travellerCount}</p>
                                 </div>
                             </div>
                         </td>
