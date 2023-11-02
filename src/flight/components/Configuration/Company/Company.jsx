@@ -21,7 +21,6 @@ const Company = () => {
   // getting company data
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [singleCompany, setSingleCompany] = useState("");
   const { ImageConfiguration = {} } = useConfigurationContext();
 
   const CompanyImageWidth = ImageConfiguration?.CompanyImageWidth;
@@ -55,6 +54,18 @@ const Company = () => {
       },
     },
   );
+
+  // getting Ticket histoy details data
+  const {
+    data: { data: companyDetailsData = {} } = {},
+    refetch: companyDetailsDataRefetch,
+  } = useQuery([`/api/Company/Get/${companyId}`], {
+    enabled: !!companyId,
+    cacheTime: 0,
+    onSuccess: ({ data: response }) => {
+      updateFormData(response);
+    },
+  });
 
   //company create schema
   let organizationData = organizations?.map((item = {}) => `${item?.id}`);
@@ -123,7 +134,6 @@ const Company = () => {
       refetch();
       reset();
       setCompanyId("");
-      setSingleCompany("");
     },
   });
 
@@ -142,28 +152,24 @@ const Company = () => {
     resolver: yupResolver(company_schema),
   });
 
+  // on submit
   const onSubmit = (data) => {
-    if (singleCompany?.id) {
-      companyUpdateMutate({
-        ...singleCompany,
-        ...data,
-      });
-    } else {
-      companyAddMutate(data);
-    }
+    setValue("logo", typeof data.logo === "object" ? data.logo : null);
+    const mutateFunction = companyId ? companyUpdateMutate : companyAddMutate;
+    mutateFunction(data);
   };
   // company update handler
-  const companyUpdateHandler = (data) => {
-    setSingleCompany(data);
+  const updateFormData = (data) => {
     setCompanyId(data?.id);
     clearErrors();
+    setValue("id", data.id);
     setValue("name", data.name);
     setValue("email", data.email);
     setValue("phone", data.phone);
     setValue("organizationId", `${data.organizationId}`);
     setValue("addressFirstLine", data.addressFirstLine);
     setValue("addressSecondLine", data.addressSecondLine);
-    setValue("logo", data.logo);
+    setValue("logo", data.logoUrl);
     setFocus("name");
     window.scrollTo({
       behavior: "smooth",
@@ -171,8 +177,8 @@ const Company = () => {
     });
   };
 
-  const singleUpdate = (data) => {
-    companyUpdateHandler(data);
+  const updateHandler = (id) => {
+    setCompanyId(id);
   };
 
   return (
@@ -306,7 +312,6 @@ const Company = () => {
                             className="form-select"
                             id="val-organizationId"
                             name="val-organizationId"
-                            defaultValue={singleCompany.organizationId}
                             {...register("organizationId")}
                           >
                             <option value={""} hidden>
@@ -395,7 +400,7 @@ const Company = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                singleUpdate(singleCompany);
+                                companyDetailsDataRefetch();
                               }}
                               className="btn btn-info"
                             >
@@ -429,16 +434,15 @@ const Company = () => {
             </div>
             <div className="card-body">
               <CompanyTable
-                allcompanies={allcompanies}
+                data={allcompanies}
                 page={page}
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                companyUpdateHandler={companyUpdateHandler}
                 allCompaniesLoading={allCompaniesLoading}
                 refetch={refetch}
                 reset={reset}
-                setCompanyId={setCompanyId}
+                updateHandler={updateHandler}
               />
             </div>
           </div>

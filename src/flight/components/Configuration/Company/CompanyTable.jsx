@@ -10,14 +10,13 @@ import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 
 const CompanyTable = ({
-  allcompanies,
+  data,
   page,
   size,
-  companyUpdateHandler,
   allCompaniesLoading,
   refetch,
   reset,
-  setCompanyId: setCompanyIdFromParent,
+  updateHandler,
 }) => {
   const [companyId, setCompanyId] = useState("");
 
@@ -29,12 +28,12 @@ const CompanyTable = ({
         Swal.fire("Deleted!", `${response.data.message}`, "success");
         refetch();
         reset();
-        setCompanyIdFromParent("");
       },
       onError: handleOnErrorValidationMessage,
     });
 
-  const companyDeleteHandler = (id) => {
+  // delete handler
+  const deleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
@@ -70,7 +69,10 @@ const CompanyTable = ({
             </th>
 
             <th scope="col" className="w-25">
-              Address
+              Address 01
+            </th>
+            <th scope="col" className="w-25">
+              Address 02
             </th>
 
             {/* <th scope="col" className="">
@@ -85,26 +87,46 @@ const CompanyTable = ({
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-            {!allcompanies?.data?.data?.length ? (
+            {!data?.data?.data?.length ? (
               <TableEmptyMessage />
             ) : (
-              allcompanies?.data?.data?.map((item, i) => {
-                const { id, name, organizationName } = item;
+              data?.data?.data?.map((item = {}, i) => {
+                const {
+                  id,
+                  name,
+                  organizationName,
+                  email,
+                  phone,
+                  logoUrl,
+                  addressFirstLine,
+                  addressSecondLine,
+                } = item;
                 return (
                   <tr key={i}>
                     <th className="text-center">
                       {(page - 1) * size + (i + 1)}
                     </th>
-                    <td>{name}</td>
-                    <td>{name}</td>
-                    <td>{name}</td>
-                    <td>{name}</td>
-                    <td>{name}</td>
                     <td>{organizationName}</td>
+                    <td>{name}</td>
+                    <td>{phone}</td>
+                    <td>{email}</td>
+                    <td>
+                      <img
+                        src={logoUrl ?? "https://via.placeholder.com/150x40"}
+                        alt=""
+                        className="rounded d-block"
+                        width={"100px"}
+                        height={"40px"}
+                      />
+                    </td>
+                    <td>{addressFirstLine}</td>
+                    <td>{addressSecondLine}</td>
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
-                          onClick={() => companyUpdateHandler(item)}
+                          onClick={() => {
+                            updateHandler(id);
+                          }}
                           className="btn btn-primary shadow btn-xs sharp me-1"
                         >
                           <i className="fas fa-pencil-alt"></i>
@@ -115,7 +137,7 @@ const CompanyTable = ({
                           <button
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
-                              companyDeleteHandler(id);
+                              deleteHandler(id);
                             }}
                           >
                             <i className="fa fa-trash"></i>
@@ -132,8 +154,8 @@ const CompanyTable = ({
       </Table>
 
       <TablePagination
-        totalPages={allcompanies?.data?.totalPages}
-        totalRecords={allcompanies?.data?.totalRecords}
+        totalPages={data?.data?.totalPages}
+        totalRecords={data?.data?.totalRecords}
       />
     </>
   );
