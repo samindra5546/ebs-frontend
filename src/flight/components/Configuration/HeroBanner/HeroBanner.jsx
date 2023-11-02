@@ -254,7 +254,7 @@ const HeroBanner = () => {
       <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Hero Banner"
-        motherMenu="Promotion"
+        motherMenu="Configuration"
         pageContent="Hero Banner"
       />
       <div className="row">
@@ -526,4 +526,3 @@ const HeroBanner = () => {
 };
 
 export default HeroBanner;
-

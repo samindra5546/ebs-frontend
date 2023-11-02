@@ -17,6 +17,8 @@
     "B2CServiceBackgroundUrlImageUrlWidth": "622",
     "B2CServiceBackgroundUrlImageUrlHeight": "200",
     "HotDealImageWidth": "622",
-    "HotDealImageWidthHeight": "200"
+    "HotDealImageWidthHeight": "200",
+    "CompanyImageWidth": "622",
+    "CompanyImageWidthHeight": "200"
   }
 }
