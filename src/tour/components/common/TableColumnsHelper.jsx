@@ -119,3 +119,106 @@ export const PackageListColumns = [
     cell: actionCell
   })
 ];
+
+// const locationActionFn = (row) => {
+//   const navigate = useNavigate();
+//   return (
+//     <div
+//       className="d-flex gap-1 justify-content-center "
+//       onClick={() => {
+//         navigate('/location', {
+//           state: {
+//             data: row
+//           }
+//         });
+//       }}>
+//       <button className="btn btn-primary shadow btn-xs sharp me-1">
+//         <i className="fas fa-pencil-alt"></i>
+//       </button>
+//     </div>
+//   );
+// };
+
+const locationActionFn = (row) => {
+  const navigate = useNavigate();
+
+  return (
+    <>
+      <div className="d-flex gap-1 justify-content-center">
+        <button
+          onClick={() => {
+            navigate('/location');
+          }}
+          className="btn btn-primary shadow btn-xs sharp me-1">
+          <i className="fas fa-pencil-alt"></i>
+        </button>
+
+        <button
+          className="btn btn-danger shadow btn-xs sharp"
+          // onClick={() => {
+          //   deleteHandler(item)
+          // }}
+        >
+          <i className="fa fa-trash"></i>
+        </button>
+      </div>
+    </>
+  );
+};
+
+export const LocationColumns = [
+  columnHelper.accessor('locationName', {
+    header: () => <span>Location Name</span>
+  }),
+  columnHelper.accessor('countryName', {
+    header: () => <span>Country</span>
+  }),
+  columnHelper.accessor('description', {
+    header: () => <span>Description</span>,
+    cell: (p) => (
+      <>
+        <div
+          className="text-break"
+          style={{ whiteSpace: 'pre-line', maxHeight: '100px' }}>
+          {' '}
+          {p.getValue()}{' '}
+        </div>
+      </>
+    )
+  }),
+  columnHelper.accessor('latitude', {
+    header: () => <span>Latitude</span>
+  }),
+  columnHelper.accessor('longitude', {
+    header: () => <span>Longitude</span>
+  }),
+  columnHelper.accessor('weather', {
+    header: () => <span>Weather Information</span>
+  }),
+  columnHelper.accessor('localCurrency', {
+    header: () => <span>Local Currency</span>
+  }),
+  columnHelper.accessor('localLanguage', {
+    header: () => <span>Local Language</span>
+  }),
+  columnHelper.accessor('isActive', {
+    header: () => <span>Status</span>,
+    cell: (props) => (
+      <>
+        {props.getValue() ? (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-success me-1"></i> Active
+          </div>
+        ) : (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-danger me-1"></i> Inactive
+          </div>
+        )}
+      </>
+    )
+  }),
+  columnHelper.accessor('id', {
+    header: () => <span>Action</span>,
+    cell: locationActionFn
+  })
+];

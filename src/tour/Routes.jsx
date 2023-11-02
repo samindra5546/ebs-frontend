@@ -1,4 +1,6 @@
 import { lazy } from '@loadable/component';
+import LocationListComponent from './components/location/LocationListComponent';
+import LocationList from './pages/LocationList';
 const PackageList = lazy(() => import('./pages/PackageList'));
 const MainOutlets = lazy(() => import('../admin/Outlets/MainOutlets'));
 const BookedPackage = lazy(() => import('../tour/pages/BookedPackage'));
@@ -57,6 +59,10 @@ const TourRoutes = {
     {
       path: 'location',
       element: <Location />
+    },
+    {
+      path: 'location/list',
+      element: <LocationList />
     },
     {
       path: 'package-tag',
