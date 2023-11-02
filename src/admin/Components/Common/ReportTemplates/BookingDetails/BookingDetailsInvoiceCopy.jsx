@@ -23,6 +23,7 @@ const initialList = [
 
 
 const BookingDetailsInvoiceCopy = (props, ref) => {
+
     return (
         <div className="bg-white container booking-invoice-container pt-4 mb-5" ref={ref}>
             <BookingDetailsHeader />

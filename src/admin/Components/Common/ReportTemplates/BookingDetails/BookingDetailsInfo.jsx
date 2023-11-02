@@ -1,18 +1,18 @@
 import React from 'react';
 
 const BookingDetailsInfo = ({ props = {} }) => {
-    const { tourPackageId } = props.data;
+    const { packageId, bookingDate, lastUpdated, bookingId } = props.data;
     return (
         <div className='row booking-info justify-content-between px-3'>
             <div className='col-7'>
                 <div className='info-container'>
                     <div className='row gap-2 booking-info-row'>
                         <p className='col-3 fw-bold booking-info-col'>Booking Date</p>
-                        <p className='col-4 booking-info-col'>Thu, 06 Jul, 2023</p>
+                        <p className='col-4 booking-info-col'>{bookingDate}</p>
                     </div>
                     <div className='row gap-2 booking-info-row' >
                         <p className='col-3 fw-bold booking-info-col'>Last Updated</p>
-                        <p className='col-4 booking-info-col'>Thu, 08 Jul, 2023</p>
+                        <p className='col-4 booking-info-col'>{lastUpdated}</p>
                     </div>
                 </div>
             </div>
@@ -20,11 +20,11 @@ const BookingDetailsInfo = ({ props = {} }) => {
                 <div className="info-container justify-content-end">
                     <div className='row gap-2 booking-info-row '>
                         <p className='col-3 fw-bold booking-info-col'>Booking ID</p>
-                        <p className='col-4 booking-info-col'>FTX12345678912345</p>
+                        <p className='col-4 booking-info-col'>{bookingId}</p>
                     </div>
                     <div className='row gap-2 booking-info-row' >
                         <p className='col-3 fw-bold booking-info-col '>Package ID</p>
-                        <p className='col-4 booking-info-col'>{tourPackageId}</p>
+                        <p className='col-4 booking-info-col'>{packageId}</p>
                     </div>
                 </div>
             </div>

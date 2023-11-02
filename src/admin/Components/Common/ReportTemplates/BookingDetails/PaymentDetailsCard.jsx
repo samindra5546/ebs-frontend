@@ -1,18 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 
 const PaymentDetailsCard = ({ props = {} }) => {
-    const { packageName, tourPackageId, packageSalesPrice, discountPercentage, totalPaid, totalDue } = props.data;
-    const [discountPrice, setDiscountPrice] = useState(0);
-    const [grandTotal, setGrandTotal] = useState(0);
+    const { packageName, packageId, totalPrice, grandTotal, discount, totalPaid, totalDue, bookingDescription } = props.data;
 
 
 
-    useEffect(() => {
-        const discountAmount = (discountPercentage / 100) * packageSalesPrice;
-        const total = packageSalesPrice - discountAmount;
-        setGrandTotal(total);
-        setDiscountPrice(discountAmount)
-    }, [discountPercentage])
+
+
+
 
     return (
         <div className="mx-4 mt-3 ticket-card-container break-avoid">
@@ -40,16 +35,12 @@ const PaymentDetailsCard = ({ props = {} }) => {
                             {packageName}
                         </td>
                         <td className="text-start descriptionData" style={{ verticalAlign: "top", padding: "1rem 2rem", height: "auto" }}>
-                            <div className='w-50 h-100'>
+                            <div className='w-75 h-100'>
                                 <div className='fw-bold'>
-                                    <p className='fw-bold' style={{ lineHeight: 0 }}>Package ID: {tourPackageId}</p>
+                                    <p className='fw-bold' style={{ lineHeight: 0 }}>Package ID: {packageId}</p>
                                 </div>
                                 <div >
-                                    Package ID: MDV01
-                                    Trip to magnificent Maldives
-                                    Air Tickets, Hotels, Activities
-                                    (2 adults, 1 child)
-
+                                    {bookingDescription}
                                 </div>
                             </div>
                         </td>
@@ -59,15 +50,15 @@ const PaymentDetailsCard = ({ props = {} }) => {
                                 <tbody>
                                     <tr>
                                         <td></td>
-                                        <td className="text-end">{packageSalesPrice}</td>
+                                        <td className="text-end">{totalPrice.toLocaleString("en-IN")}</td>
                                     </tr>
                                     <tr>
                                         <td>Sub Total</td>
-                                        <td className="text-end">{packageSalesPrice.toLocaleString("en-IN")}</td>
+                                        <td className="text-end">{totalPrice.toLocaleString("en-IN")}</td>
                                     </tr>
                                     <tr>
                                         <td>Discount</td>
-                                        <td className="text-end">{discountPrice.toLocaleString("en-IN")}</td>
+                                        <td className="text-end">{discount.toLocaleString("en-IN")}</td>
                                     </tr>
                                     <tr>
                                         <td className='fw-bold'>Grand Total</td>

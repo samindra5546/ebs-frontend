@@ -259,12 +259,7 @@ const MainApp = () => {
             }
           ]
         },
-        // For Booking Invoice Testing Purpose
-        {
-          path: 'test',
-          element: <BookingDetailsInvoice />
 
-        },
         //change default password
         {
           path: 'change-default-password',
@@ -276,6 +271,12 @@ const MainApp = () => {
               element: <ChangeDefaultPassword />
             }
           ]
+        },
+
+        {
+          path: 'test',
+          element: <BookingDetailsInvoice />
+
         },
 
         // main layout

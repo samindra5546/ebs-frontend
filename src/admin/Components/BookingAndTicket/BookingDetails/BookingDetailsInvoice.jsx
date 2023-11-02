@@ -8,9 +8,11 @@ import BookingDetailsInvoiceCopy from '../../Common/ReportTemplates/BookingDetai
 
 const BookingDetailsInvoice = () => {
 
-    const res = useTourQuery([], '/tourBookings/6')
+    const res = useTourQuery([], '/tourReports/bookingInvoice/10028')
     const [bookingDetailsPreview, setBookingDetailsPreview] = useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
+
+
     const myRef = useRef();
     const handlePrint = useReactToPrint({
         content: () => myRef.current,
