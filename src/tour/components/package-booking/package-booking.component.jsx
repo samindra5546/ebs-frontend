@@ -1,43 +1,41 @@
 import React, { Fragment, useEffect, useRef, useState } from 'react'
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 
-import { AppInput } from '../../../admin/Components/Common/FormComponents/AppInput'
 import { DevTool } from '@hookform/devtools'
+import { Controller, useWatch } from 'react-hook-form'
+import { Link, useSearchParams } from 'react-router-dom'
+import Select from 'react-select'
 import {
   AppDateInput,
-  AppSelect,
   AppSwitch
 } from '../../../admin/Components/Common/FormComponents'
-import { childAges } from './staticData/staticData'
-import { TourSmallTextDisplay } from './tour-small-text-display.component'
-import { TourSmallInput } from './tour-small-input.component'
+import { AppInput } from '../../../admin/Components/Common/FormComponents/AppInput'
+import { dateFormatter } from '../../../utils/dateFormatter'
+import { useDebounce } from '../../hooks/useDebounce'
+import {
+  useTourPost,
+  useTourPut,
+  useTourQuery
+} from '../../tour-api/tourQueryClient'
+import { AppArrayInput } from '../common/app-array-input.component'
+import { AppSelectControlled } from '../common/app-select-controlled.component'
+import { AppTextarea } from '../common/app-textarea.component'
+import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component'
+import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component'
+import {
+  SearchableSelect,
+  reactSelectStyles
+} from '../common/searchable-select.component'
 import {
   getAdultsArray,
   getChildrenArray,
   getPackageBookingForm,
   setPackageBookingForm
 } from './package-booking-form-state'
-import { Controller, useWatch } from 'react-hook-form'
+import { childAges } from './staticData/staticData'
 import { TourSmallCounter } from './tour-small-counter.component'
-import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '../../tour-api/tourQueryClient'
-import { useDebounce } from '../../hooks/useDebounce'
-import { Link, useSearchParams } from 'react-router-dom'
-import { AppSelectControlled } from '../common/app-select-controlled.component'
-import { dateFormatter } from '../../../utils/dateFormatter'
-import { AppTextarea } from '../common/app-textarea.component'
-import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component'
-import {
-  SearchableSelect,
-  reactSelectStyles
-} from '../common/searchable-select.component'
-import Select from 'react-select'
-import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component'
-import { AppArrayInput } from '../common/app-array-input.component'
-import { isTrueNumber } from '../../../utils/isTrueNumber'
+import { TourSmallInput } from './tour-small-input.component'
+import { TourSmallTextDisplay } from './tour-small-text-display.component'
 
 // TODO - Add this component to the navigation menu
 
@@ -303,10 +301,10 @@ const PackageBooking = () => {
 
   // this uses client-side react-select component search
   const [locations, setLocations] = useState([])
-  useTourQuery(['locations'], `/locations?pageNumber=1&pageSize=1000000`, {
+  useTourQuery(['locations'], `/locations/locationDropdown`, {
     onSuccess: (data) => {
-      const arr = data?.content?.map((location) => ({
-        label: location?.locationName,
+      const arr = data?.map((location) => ({
+        label: location?.displayName,
         value: location.id
       }))
       setLocations(arr)
@@ -1183,14 +1181,42 @@ const PackageBooking = () => {
                   <div className="col-12">
                     {/* TODO - Perform actual calculation */}
                     <TourSmallTextDisplay
+                      name="perPersonCostPrice"
                       label="Per Person Cost Price :"
-                      value={12000}
+                      value={getValues('perPersonCostPrice')}
+                      setValue={setValue}
+                      clearErrors={clearErrors}
                       errors={errors}
                     />
 
                     <TourSmallInput
                       name="packageCostPrice"
                       label="Package Cost Price :"
+                      value={getValues('packageCostPrice')}
+                      calculator={(inputValue) => {
+                        inputValue = parseFloat(inputValue)
+                        if (getValues('currentMarkup')) {
+                          const totalPackageSalesPrice =
+                            inputValue +
+                            inputValue *
+                              (parseFloat(getValues('currentMarkup')) / 100)
+                          totalPackageSalesPrice &&
+                            setValue(
+                              'totalPackageSalesPrice',
+                              totalPackageSalesPrice
+                            )
+                        } else if (getValues('defaultMarkup')) {
+                          const totalPackageSalesPrice =
+                            inputValue +
+                            inputValue *
+                              (parseFloat(getValues('defaultMarkup')) / 100)
+                          totalPackageSalesPrice &&
+                            setValue(
+                              'totalPackageSalesPrice',
+                              totalPackageSalesPrice
+                            )
+                        }
+                      }}
                       register={register}
                       errors={errors}
                     />
@@ -1199,13 +1225,42 @@ const PackageBooking = () => {
                       name="defaultMarkup"
                       label="Default Markup% :"
                       value={getValues('defaultMarkup')}
+                      calculator={(inputValue) => {
+                        const packageCostPrice = parseFloat(
+                          getValues('packageCostPrice')
+                        )
+                        inputValue = parseFloat(inputValue)
+                        const packagePriceAfterDefaultMarkup = inputValue
+                          ? packageCostPrice +
+                            packageCostPrice * (inputValue / 100)
+                          : packageCostPrice
+                        packagePriceAfterDefaultMarkup &&
+                          setValue(
+                            'packagePriceAfterDefaultMarkup',
+                            packagePriceAfterDefaultMarkup
+                          )
+                        // if currentMarkup is not present
+                        // defaultMarkup will calculate the totalPackageSalesPrice
+                        if (!getValues('currentMarkup')) {
+                          packagePriceAfterDefaultMarkup &&
+                            setValue(
+                              'totalPackageSalesPrice',
+                              packagePriceAfterDefaultMarkup
+                            )
+                        }
+                      }}
+                      setValue={setValue}
+                      clearErrors={clearErrors}
                       appendix="%"
                       errors={errors}
                     />
 
                     <TourSmallTextDisplay
+                      name="packagePriceAfterDefaultMarkup"
                       label="Package Price (Default Markup) :"
-                      value={12240}
+                      value={getValues('packagePriceAfterDefaultMarkup')}
+                      setValue={setValue}
+                      clearErrors={clearErrors}
                       currency="BDT"
                       errors={errors}
                     />
@@ -1213,6 +1268,21 @@ const PackageBooking = () => {
                     <TourSmallInput
                       name="currentMarkup"
                       label="Current Markup :"
+                      value={getValues('currentMarkup')}
+                      calculator={(inputValue) => {
+                        const packageCostPrice = parseFloat(
+                          getValues('packageCostPrice')
+                        )
+                        inputValue = parseFloat(inputValue)
+                        const totalPackageSalesPrice =
+                          packageCostPrice +
+                          packageCostPrice * (inputValue / 100)
+                        totalPackageSalesPrice &&
+                          setValue(
+                            'totalPackageSalesPrice',
+                            totalPackageSalesPrice
+                          )
+                      }}
                       register={register}
                       errors={errors}
                     />
@@ -1291,6 +1361,8 @@ const PackageBooking = () => {
                     <TourSmallTextDisplay
                       label="Total Package Sales Price after discount :"
                       value={12000}
+                      setValue={setValue}
+                      clearErrors={clearErrors}
                       currency="BDT"
                       errors={errors}
                     />
@@ -1303,6 +1375,8 @@ const PackageBooking = () => {
                       name="totalPaid"
                       label="Total Paid :"
                       value={getValues('totalPaid')}
+                      setValue={setValue}
+                      clearErrors={clearErrors}
                       currency="BDT"
                       errors={errors}
                     />
@@ -1311,6 +1385,8 @@ const PackageBooking = () => {
                       name="totalDue"
                       label="Total Due :"
                       value={getValues('totalDue')}
+                      setValue={setValue}
+                      clearErrors={clearErrors}
                       currency="BDT"
                       errors={errors}
                     />
@@ -1319,14 +1395,14 @@ const PackageBooking = () => {
                   <div className="col-12 mt-3">
                     <div className="form-group mb-3 row gap-2">
                       <div className="d-flex justify-content-end gap-1">
-                        <button
+                        {/* <button
                           type="button"
                           onClick={() => {
                             console.log(formWatch)
                             console.log(errors)
                           }}>
                           Print errors
-                        </button>
+                        </button> */}
                         <button
                           type="submit"
                           className="btn btn-primary"

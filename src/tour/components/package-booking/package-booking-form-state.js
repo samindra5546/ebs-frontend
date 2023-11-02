@@ -71,7 +71,7 @@ function getPackageBookingFormSchema() {
     tourCode: yup.string().required(),
     tourPackageId: yup.number().notRequired(), // for payload use only
     tourName: yup.string().required(),
-    tourLocation: yup.mixed().notRequired(),
+    tourLocation: yup.mixed().required(),
     inquiryLocation: yup.mixed().required(), // for payload use only
     tourDirection: yup
       .string()
@@ -138,24 +138,36 @@ function getPackageBookingFormSchema() {
     childInformation: childSchema,
 
     // payment details
+    perPersonCostPrice: yup
+      .number()
+      .transform((val, orig) => (orig == '' ? undefined : val))
+      .notRequired(), // for payload and calculation use only
     packageCostPrice: yup
       .number()
+      .transform((val, orig) => (orig == '' ? undefined : val))
       .typeError('Package cost price is required')
       .required('Package cost price is required'),
-    currentMarkup: yup
-      .number()
-      .typeError('Current markup is required')
-      .required('Current markup is required'),
     defaultMarkup: yup
       .number()
-      .typeError('Default markup is required')
-      .required('Default markup is required'),
+      .transform((val, orig) => (orig == '' ? undefined : val))
+      .notRequired(),
+    packagePriceAfterDefaultMarkup: yup
+      .number()
+      .transform((val, orig) => (orig == '' ? undefined : val))
+      .typeError('Package price is required')
+      .required('Package price is required'),
+    currentMarkup: yup
+      .number()
+      .transform((val, orig) => (orig == '' ? undefined : val))
+      .notRequired(),
     totalPackageSalesPrice: yup
       .number()
+      .transform((val, orig) => (orig == '' ? undefined : val))
       .typeError('Total package sales price is required')
-      .required('Total package sales price is required'), // Package Cost Price - packageNetPrice * number of tourists
+      .required('Total package sales price is required'),
     discount: yup
       .number()
+      .transform((val, orig) => (orig == '' ? undefined : val))
       .typeError('Discount is required')
       .required('Discount is required'),
 
@@ -274,9 +286,11 @@ export function setPackageBookingForm(
   setValue('childPolicies', childPoliciesDropdownData)
 
   // payment section
+  setValue('perPersonCostPrice', data?.perPersonCost)
+  setValue('packageCostPrice', data?.packageTotalCostPrice)
+  setValue('defaultMarkup', data?.defaultMarkup)
+  setValue('currentMarkup', data?.currentMarkup)
+  setValue('discount', data?.discountPercentage)
   setValue('totalPaid', data?.totalPaid)
   setValue('totalDue', data?.totalDue)
-  setValue('currentMarkup', data?.currentMarkup)
-  setValue('defaultMarkup', data?.defaultMarkup)
-  setValue('discount', data?.discountPercentage)
 }

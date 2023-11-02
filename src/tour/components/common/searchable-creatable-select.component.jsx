@@ -29,7 +29,7 @@ export const SearchableCreatableSelect = ({
             <>
               <CreatableSelect
                 inputId={fieldName}
-                value={items.find((c) => c.value === value)}
+                value={items?.find((c) => c.value === value)}
                 options={items}
                 ref={ref}
                 onChange={(val) => {
