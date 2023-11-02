@@ -33,7 +33,7 @@ const TicketImportByPNR = () => {
         .map(([key, value]) => `${key}=${value}`)
         .join("&");
       return flightAPI(
-        `/api/AllTicket/GetTicketInfoFromSupplierGateway?BookingId=${bookingId}&${searchQuery}`,
+        `/api/AllTicket/GetTicketInfoFromSupplierGatewayForReissue?BookingId=${bookingId}&${searchQuery}`,
       );
     },
     {
@@ -43,7 +43,7 @@ const TicketImportByPNR = () => {
 
   const { mutate: ticketIssueMutation, isLoading: ticketIssueMutationLoading } =
     useFlightCreate({
-      endpoint: `/api/AllTicket/TicketStatusUpdateForReIssue`,
+      endpoint: `/api/AllTicket/TicketStatusUpdateReIssue`,
       onSuccess: () => {
         navigate(`/${parentMenu}`);
       },

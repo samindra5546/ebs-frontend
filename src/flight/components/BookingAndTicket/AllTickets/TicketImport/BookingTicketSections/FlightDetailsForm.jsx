@@ -25,7 +25,7 @@ const FlightDetailsForm = ({ control = {} }) => {
 
   const formInputs = [
     {
-      name: "originAirportCode",
+      name: "originAirportId",
       label: "Origin Airport",
       controller: ReactSelectInputController,
       props: {
@@ -33,7 +33,7 @@ const FlightDetailsForm = ({ control = {} }) => {
       },
     },
     {
-      name: "destinationAirportCode",
+      name: "destinationAirportId",
       label: "Destination Airport",
       controller: ReactSelectInputController,
       props: {
@@ -52,7 +52,7 @@ const FlightDetailsForm = ({ control = {} }) => {
       name: "flightNumber",
     },
     {
-      name: "cabinClassName",
+      name: "cabinClassId",
       label: "Cabin Class",
       controller: SelectInputController,
       props: {
@@ -61,6 +61,7 @@ const FlightDetailsForm = ({ control = {} }) => {
     },
     {
       name: "bookingClass",
+      label: "RBD",
     },
     {
       name: "airlineModel",

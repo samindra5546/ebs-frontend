@@ -5,12 +5,12 @@ import PhoneInput from "react-phone-input-2";
 const PhoneNumberInputController = ({
   control = {},
   name = "",
-  countryCodeName = "",
+  countryCodeKey = "countryCode",
 }) => {
   return (
     <Controller
       control={control}
-      name={countryCodeName}
+      name={name?.replace(/[^.]+$/, countryCodeKey)}
       defaultValue={""}
       render={({
         field: { value: countryCodeValue, onChange: countryCodeOnChange },

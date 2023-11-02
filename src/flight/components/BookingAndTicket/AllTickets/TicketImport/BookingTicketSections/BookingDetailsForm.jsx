@@ -30,7 +30,7 @@ const BookingDetailsForm = ({ control = {} }) => {
       name: "airlinePNR",
     },
     {
-      name: "tripType",
+      name: "tripTypeId",
       label: "Journey Type",
       controller: SelectInputController,
       props: {
