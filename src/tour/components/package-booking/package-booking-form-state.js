@@ -192,7 +192,8 @@ export function getPackageBookingForm() {
       noOfTravelers: 0,
       tourDescription: '',
       tourPackageId: null,
-      tourLocation: null
+      tourLocation: null,
+      isHajjUmrah: false
     }
   })
 }
@@ -246,7 +247,7 @@ export function setPackageBookingForm(
   setValue('tourName', data?.packageName)
   setValue('tourDirection', data?.tourDirection)
   setValue('packageMode', data?.packageMode)
-  setValue('isHajjUmrah', data?.isHajjUmrahPackage)
+  setValue('isHajjUmrah', data?.hajjUmrahPackage)
   setValue('noOfDays', data?.noOfDays)
   setValue('journeyDate', data?.journeyDate)
 
