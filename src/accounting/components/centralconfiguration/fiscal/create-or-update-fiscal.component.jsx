@@ -48,8 +48,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       const formattedToDate = formatDatewithMonth(toDateWithOneYear);
       setValue("name", `${formattedFromDate} to ${formattedToDate}`);
     } else {
-      setValue("toDate", null);
-      setValue("name", null);
+      setValue("toDate", "");
+      setValue("name", "");
     }
   }, []);
 
@@ -82,10 +82,10 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     retainedEarningGlcode: data?.retainedEarningGlcode || "",
     isEffective: data?.isEffective ? true : false,
     name: data?.name || "",
-    fromDate: data ? new Date(data.fromDate) : null,
-    toDate: data ? new Date(data.toDate) : null,
-    retainedEarningGlcodeName: data ? data?.retainedEarningGlcodeName : null,
-    chartofAccountId: data?.setChartOfIdchartofAccountId || null,
+    fromDate: data ? new Date(data.fromDate) : "",
+    toDate: data ? new Date(data.toDate) : "",
+    retainedEarningGlcodeName: data ? data?.retainedEarningGlcodeName : "",
+    chartofAccountId: data?.setChartOfIdchartofAccountId || "",
   };
 
   // here use React.Hook.UseForm  *************
@@ -143,8 +143,10 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
 
       setValue("fromDate", lastYearToDate);
       setValue("toDate", newToDate);
+
       const formattedFromDate = formatDatewithMonth(lastYearToDate);
       const formattedToDate = formatDatewithMonth(newToDate);
+
       setValue("name", `${formattedFromDate} to ${formattedToDate}`);
       setValue(
         "retainedEarningGlcode",
@@ -157,24 +159,26 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       setIsEffective(lastYearData?.data?.isEffective);
       setChartOfId(lastYearData?.data?.chartofAccountId);
     } else {
-      const lastYearToDate = new Date(data?.toDate);
-      lastYearToDate.setDate(lastYearToDate.getDate() + 1);
+      if (data?.toDate) {
+        const lastYearToDate = new Date(data?.toDate);
+        lastYearToDate.setDate(lastYearToDate.getDate() + 1);
 
-      // Calculate the new toDate based on lastYearToDate + 1 year
-      const newToDate = new Date(lastYearToDate);
-      newToDate.setFullYear(newToDate.getFullYear() + 1);
-      newToDate.setDate(newToDate.getDate());
-      newToDate.setDate(newToDate.getDate() - 1);
+        // Calculate the new toDate based on lastYearToDate + 1 year
+        const newToDate = new Date(lastYearToDate);
+        newToDate.setFullYear(newToDate.getFullYear() + 1);
+        newToDate.setDate(newToDate.getDate());
+        newToDate.setDate(newToDate.getDate() - 1);
 
-      setValue("fromDate", lastYearToDate);
-      setValue("toDate", newToDate);
-      const formattedFromDate = formatDatewithMonth(lastYearToDate);
-      const formattedToDate = formatDatewithMonth(newToDate);
-      setValue("name", `${formattedFromDate} to ${formattedToDate}`);
-      setValue("retainedEarningGlcode", data?.retainedEarningGlcode);
-      setValue("retainedEarningGlcodeName", data?.retainedEarningGlcodeName);
-      setIsEffective(data?.isEffective);
-      setChartOfId(data?.chartofAccountId);
+        setValue("fromDate", lastYearToDate);
+        setValue("toDate", newToDate);
+        const formattedFromDate = formatDatewithMonth(lastYearToDate);
+        const formattedToDate = formatDatewithMonth(newToDate);
+        setValue("name", `${formattedFromDate} to ${formattedToDate}`);
+        setValue("retainedEarningGlcode", data?.retainedEarningGlcode);
+        setValue("retainedEarningGlcodeName", data?.retainedEarningGlcodeName);
+        setIsEffective(data?.isEffective);
+        setChartOfId(data?.chartofAccountId);
+      }
     }
   };
 
@@ -376,7 +380,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                     id="isEffective"
                     name="isEffective"
                     checked={isEffective}
-                    onClick={handleCheckboxChange}
+                    onChange={handleCheckboxChange}
                   />
                   <span className="px-2">{"Active"}</span>
                 </div>
