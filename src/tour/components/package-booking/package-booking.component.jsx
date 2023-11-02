@@ -247,7 +247,7 @@ const PackageBooking = () => {
   // Submit Function
   const onSubmit = handleSubmit((data) => {
     const adultListProcessed = data?.adultInformation?.map((adult) => ({
-      age: adult?.name,
+      age: adult?.age,
       email: adult?.emailAddress,
       gender: adult?.gender,
       identityInformation: adult?.nidCardNumber,
@@ -256,7 +256,7 @@ const PackageBooking = () => {
     }))
 
     const childListProcessed = data?.childInformation?.map((child) => ({
-      age: child?.name,
+      age: child?.age,
       email: child?.emailAddress,
       gender: child?.gender,
       identityInformation: child?.nidCardNumber,
@@ -273,7 +273,7 @@ const PackageBooking = () => {
 
     const payload = {
       bookingId: bookingId, // assuming that the bookingId query param will be present in the url
-      tourInquiryId: inquiryId, // assuming that the inquiryId query param will be present in the url
+      tourInquiryId: parseInt(inquiryId), // assuming that the inquiryId query param will be present in the url
       name: data?.bookingName,
       mobileNumber: data?.mobileNumber,
       bookingDate: dateFormatter(data?.bookingDate),
