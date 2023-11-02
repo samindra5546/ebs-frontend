@@ -1,11 +1,10 @@
-import React, { useMemo } from 'react'
-import { useState } from 'react'
-import { Button } from 'react-bootstrap'
-import { useFieldArray, useForm } from 'react-hook-form'
-import * as yup from 'yup'
-import { yupResolver } from '@hookform/resolvers/yup'
-import ItineraryItem from './ItineraryItem'
-import { useTourQuery } from '../../tour-api/tourQueryClient'
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useMemo, useState } from 'react';
+import { Button } from 'react-bootstrap';
+import { useFieldArray, useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
+import ItineraryItem from './ItineraryItem';
 
 const StepThree = ({
   nextStep,
@@ -20,24 +19,21 @@ const StepThree = ({
 }) => {
   const [isItineraryShown, setIsItineraryShown] = useState(
     formData?.isItineraryShown || !!runtimeBackup.stepThree
-  )
+  );
 
   const { data: itineraryElements } = useTourQuery(
     ['itineraryElement'],
-    '/tourPackages/itineraryElement',
-    {
-      onSuccess: (data) => console.log('itinerary elements: ', data)
-    }
-  )
+    '/tourPackages/itineraryElement'
+  );
 
   const totalDays = useMemo(
     () => getFormStateValue({ step: 'stepOne', key: 'noOfDays' }),
     []
-  )
+  );
 
   const checkboxHandler = () => {
-    setIsItineraryShown(!isItineraryShown)
-  }
+    setIsItineraryShown(!isItineraryShown);
+  };
 
   const itinerarySchema = yup.object().shape({
     itineraries: yup.array().of(
@@ -49,7 +45,7 @@ const StepThree = ({
           .typeError('Element required')
           .required('Element required'),
         startTime: yup.string().required('Start Time required'),
-        endTime: yup.string().required('End Time required'),
+        endTime: yup.string().optional().nullable(),
         description: yup.string().optional(),
         itineraryContents: yup.array().of(
           yup.object().shape({
@@ -60,7 +56,7 @@ const StepThree = ({
         )
       })
     )
-  })
+  });
 
   const {
     register,
@@ -77,27 +73,28 @@ const StepThree = ({
     mode: 'all',
     resolver: isItineraryShown ? yupResolver(itinerarySchema) : undefined,
     defaultValues: runtimeBackup.stepThree ? runtimeBackup.stepThree : formData
-  })
+  });
+  console.log('🚀 ~ file: StepThree.jsx:72 ~ getValues:', getValues());
 
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'itineraries'
-  })
+  });
 
   const onSubmit = (data) => {
     setFormData((prev) => ({
       ...prev,
       stepThree: { ...data, isItineraryShown }
-    }))
-    setRuntimeBackup((prevState) => ({ ...prevState, stepFour: null }))
+    }));
+    setRuntimeBackup((prevState) => ({ ...prevState, stepFour: null }));
 
-    nextStep()
-  }
+    nextStep();
+  };
 
   const handlePrevious = () => {
-    setRuntimeBackup((prevState) => ({ ...prevState, stepThree: getValues() }))
-    prevStep()
-  }
+    setRuntimeBackup((prevState) => ({ ...prevState, stepThree: getValues() }));
+    prevStep();
+  };
 
   return (
     <>
@@ -173,7 +170,7 @@ const StepThree = ({
         </div>
       </form>
     </>
-  )
-}
+  );
+};
 
-export default StepThree
+export default StepThree;

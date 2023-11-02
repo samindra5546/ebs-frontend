@@ -14,6 +14,7 @@ const InvoiceRegistry = () => {
   const navigate = useNavigate();
   const [modalShow, setModalShow] = useState(false);
   const [eTicketDownloadPreview, setETicketDownloadPreview] = useState(false);
+  const [bookingDetailsPreview, setBookingDetailsPreview] = useState(false);
   const [eTicketEmailPreview, setETicketEmailPreview] = useState(false);
   const [eTicketEditModal, setETicketEditModal] = useState(false);
   const { bookingId } = useParams();
@@ -85,42 +86,51 @@ const InvoiceRegistry = () => {
             <InvoiceTicketHistory bookingId={bookingId} />
           </div>
         </div>
-      </div>
+      </div >
 
       {/* Edit Confirm Modal */}
-      {!!eTicketEditModal && (
-        <EditETicket
-          open={!!eTicketEditModal}
-          handleClose={() => setETicketEditModal(false)}
-          bookingId={bookingId}
-        />
-      )}
+      {
+        !!eTicketEditModal && (
+          <EditETicket
+            open={!!eTicketEditModal}
+            handleClose={() => setETicketEditModal(false)}
+            bookingId={bookingId}
+          />
+        )
+      }
 
       {/* Download Confirm Modal */}
-      {!!eTicketDownloadPreview && (
-        <DownloadETicket
-          open={!!eTicketDownloadPreview}
-          handleClose={() => setETicketDownloadPreview(false)}
-          bookingId={bookingId}
-        />
-      )}
+      {
+        !!eTicketDownloadPreview && (
+          <DownloadETicket
+            open={!!eTicketDownloadPreview}
+            handleClose={() => setETicketDownloadPreview(false)}
+            bookingId={bookingId}
+          />
+        )
+      }
 
       {/* Email Confirm Modal */}
-      {!!eTicketEmailPreview && (
-        <SendETicketEmail
-          open={!!eTicketEmailPreview}
-          handleClose={() => setETicketEmailPreview(false)}
-          bookingId={bookingId}
-        />
-      )}
+      {
+        !!eTicketEmailPreview && (
+          <SendETicketEmail
+            open={!!eTicketEmailPreview}
+            handleClose={() => setETicketEmailPreview(false)}
+            bookingId={bookingId}
+          />
+        )
+      }
 
-      {!!modalShow && (
-        <GenerateInvoice
-          modalShow={modalShow}
-          setModalShow={setModalShow}
-          refetchAllInvoices={refetchAllInvoices}
-        />
-      )}
+      {
+        !!modalShow && (
+          <GenerateInvoice
+            modalShow={modalShow}
+            setModalShow={setModalShow}
+            refetchAllInvoices={refetchAllInvoices}
+          />
+        )
+      }
+
     </>
   );
 };

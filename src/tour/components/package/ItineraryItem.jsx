@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react'
-import { Controller, useFieldArray } from 'react-hook-form'
+import { Controller } from 'react-hook-form'
+import FormLabel from '../common/FormLabel'
 import MyJoditEditor from '../hook-form-components/MyJoditEditor'
 import PackageImageTable from './PackageImageTable'
-import FormLabel from '../common/FormLabel'
 
 const ItineraryItem = ({
   control,
@@ -187,7 +187,6 @@ const ItineraryItem = ({
                 control={control}
                 name={`itineraries.${index}.description`}
               />
-              {/* {errors && <p className="text-danger m-0">{errors.itineraryDes?.message}</p>} */}
             </div>
           </div>
         </div>
