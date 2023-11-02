@@ -227,6 +227,11 @@ const StepFour = ({
       reqFormData.append('childPolicyId', stepFour.childPolicyId)
     }
 
+    if (!reqFormData.has('files')) {
+      const file = new File([], 'empty.jpg', { type: 'images/jpg' })
+      reqFormData.append('files', file, 'empty')
+    }
+
     if (mode === 'update') {
       updateForm(reqFormData)
     } else {
