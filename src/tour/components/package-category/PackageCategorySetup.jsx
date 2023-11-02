@@ -219,6 +219,7 @@ export const PackageCategorySetup = () => {
                 setShowCategoryList(!showCategoryList);
                 setPackageCategoryId('');
                 reset();
+                refetch();
                 setPage(1);
                 setSize(10);
               }}

@@ -12,7 +12,6 @@ export const AppArrayInput = ({
   type = 'text'
 }) => {
   const name = `${fieldName}.${indexNumber}.${propertyName}`
-
   return (
     <div className="form-group mb-3 row">
       <label
@@ -30,7 +29,11 @@ export const AppArrayInput = ({
           placeholder={placeholder}
           {...(register && name && register(name, { onChange }))}
         />
-        {errors && <p className="text-danger m-0">{errors?.[name]?.message}</p>}
+        {errors && (
+          <p className="text-danger m-0">
+            {errors?.[fieldName]?.[indexNumber]?.[propertyName]?.message}
+          </p>
+        )}
       </div>
     </div>
   )
