@@ -10,6 +10,8 @@ import ReissueRequests from './admin/Components/ActionCenter/ReissueRequests/Rei
 import AllTicketsTable from './admin/Components/BookingAndTicket/AllTickets/AllTickets/AllTicketsTable';
 import InvoiceRegistry from './admin/Components/BookingAndTicket/AllTickets/AllTickets/InvoiceRegistry';
 import SplitTicket from './admin/Components/BookingAndTicket/AllTickets/SplitTicket/SplitTicket';
+
+import BookingDetailsInvoice from './admin/Components/BookingAndTicket/BookingDetails/BookingDetailsInvoice';
 import CancelledBookings from './admin/Components/BookingAndTicket/CancelledBookings/CancelledBookings';
 import ChargeManagement from './admin/Components/ChargeManagement/ChargeManagement';
 import EmailTemplate from './admin/Components/Configuration/EmailTemplate/EmailTemplate';
@@ -234,6 +236,25 @@ const MainApp = () => {
               element: <ChangeDefaultPassword />
             }
           ]
+        },
+
+        //change default password
+        {
+          path: 'change-default-password',
+          element: <RequiredPassOutlets />,
+          children: [
+            //change default password
+            {
+              path: '',
+              element: <ChangeDefaultPassword />
+            }
+          ]
+        },
+
+        {
+          path: 'test',
+          element: <BookingDetailsInvoice />
+
         },
 
         // main layout
