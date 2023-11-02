@@ -7,7 +7,6 @@ import InvoiceRegistryTable from "./InvoiceRegistryTable";
 import TicketBookingInfo from "./TicketBookingInfo";
 
 const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
-  console.log(ticket.escalatedRemarks);
   return (
     <div className="w-75 p-2 mx-auto bg-white">
       <TicketDetailsHeader text="Ticket Booking Info" />

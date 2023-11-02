@@ -123,17 +123,11 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
                     >
                       <h5 className="mb-0">{flight?.originCity}</h5>
                       <p className="mb-0">{flight?.originAirportName}</p>
-                      <p className="mb-0  ">
-                        Terminal:&nbsp;{flight?.originTerminal}
-                      </p>
                     </td>
                     <td></td>
                     <td colSpan={4}>
                       <h5 className="mb-0">{flight?.destinationCity}</h5>
                       <p className="mb-0">{flight?.destinationAirportName}</p>
-                      <p className="mb-0">
-                        Terminal:&nbsp;{flight?.destinationTerminal}
-                      </p>
                     </td>
                   </tr>
                   <tr>
