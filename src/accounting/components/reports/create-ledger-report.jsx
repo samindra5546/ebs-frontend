@@ -159,7 +159,9 @@ const CreateLedgerReport = ({ fields }) => {
                 type="button"
                 className="btn btn-danger mt-2"
                 onClick={() => {
-                  reset();
+                  reset({
+                    AccountNumber: "",
+                  });
                 }}
               >
                 Clear
