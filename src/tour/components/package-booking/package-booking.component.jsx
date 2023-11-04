@@ -119,25 +119,32 @@ const PackageBooking = () => {
         calculatedPackagePriceAfterDefaultMarkup
       );
     }
+  }, [packageCostPrice, defaultMarkup]);
 
+  useEffect(() => {
     // total package sales price
     let calculatedTotalPackageSalesPrice = 0;
 
     // if there is currentMarkup, then don't consider default markup for calculation
     // else keep the calculated package sales price with default markup.
     const currentMarkupNumeric = parseFloat(currentMarkup);
+    const defaultMarkupNumeric = parseFloat(defaultMarkup);
+    const packageCostPriceNumeric = parseFloat(packageCostPrice);
     if (currentMarkupNumeric) {
       calculatedTotalPackageSalesPrice =
         packageCostPriceNumeric +
         packageCostPriceNumeric * (currentMarkupNumeric / 100);
     } else {
       calculatedTotalPackageSalesPrice =
-        calculatedPackagePriceAfterDefaultMarkup;
+        packageCostPriceNumeric +
+        packageCostPriceNumeric * (defaultMarkupNumeric / 100);
     }
     if (calculatedTotalPackageSalesPrice) {
       setValue('totalPackageSalesPrice', calculatedTotalPackageSalesPrice);
     }
+  }, [packageCostPrice, currentMarkup, defaultMarkup]);
 
+  useEffect(() => {
     // total package sales price after discount
     // discountedTotal is totalPackageSalesPriceAfterDiscount
     const totalPackageSalesPriceNumeric = parseFloat(totalPackageSalesPrice);
@@ -152,29 +159,16 @@ const PackageBooking = () => {
         totalPackageSalesPriceNumeric -
         totalPackageSalesPriceNumeric * (discountNumeric / 100);
     }
-    if (discountedTotal) {
+    if (discountedTotal >= 0 || discountedTotal < 0) {
       setValue('totalPackageSalesPriceAfterDiscount', discountedTotal);
-    }
-    if (discountedTotal) {
+
       if (totalPaidNumeric) {
         setValue('totalDue', discountedTotal - totalPaidNumeric);
       } else {
         setValue('totalDue', discountedTotal);
       }
     }
-  }, [
-    perPersonCostPrice,
-    packageCostPrice,
-    defaultMarkup,
-    packagePriceAfterDefaultMarkup,
-    currentMarkup,
-    totalPackageSalesPrice,
-    discount,
-    totalPackageSalesPriceAfterDiscount,
-    totalPaid,
-    totalDue,
-    discountType
-  ]);
+  }, [totalPackageSalesPrice, discount, totalPaid, discountType]);
 
   const {
     fields: adults,

@@ -190,8 +190,8 @@ export function getPackageBookingFormSchema() {
       .typeError('Invalid Data')
       .required('Total package sales price is required'),
 
-    totalPaid: yup.number().required(),
-    totalDue: yup.number().required()
+    totalPaid: yup.number().min(0, 'Cannot be less than zero').required(),
+    totalDue: yup.number().min(0, 'Cannot be less than zero').required()
   });
 }
 
