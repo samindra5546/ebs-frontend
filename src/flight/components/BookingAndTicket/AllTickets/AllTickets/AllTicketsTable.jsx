@@ -188,7 +188,7 @@ const AllTicketsTable = () => {
 
       <div className="col-lg-12">
         <div className="card">
-          <div className="card-header row all-tickets-title-section">
+          <div className="card-header all-tickets-title-section">
             <div className="col-md-6">
               <h4 className="card-title">All Tickets List</h4>
             </div>
