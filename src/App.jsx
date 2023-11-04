@@ -28,6 +28,7 @@ import Overview from './admin/Pages/Overview/Overview';
 import FlownTicketPnr from './admin/Pages/Reports/FlownTicketPnr';
 import RefundReport from './admin/Pages/Reports/RefundReport';
 import TourRoutes from './tour/Routes';
+import TourPackageReport from './tour/pages/Reports/TourPackageReport';
 
 const PendingManualRefund = lazy(() =>
   import(
@@ -254,7 +255,6 @@ const MainApp = () => {
         {
           path: 'test',
           element: <BookingDetailsInvoice />
-
         },
 
         // main layout
@@ -531,6 +531,10 @@ const MainApp = () => {
             {
               path: 'pending-manual-refund',
               element: <PendingManualRefund />
+            },
+            {
+              path: 'tour-package-report',
+              element: <TourPackageReport />
             },
 
             // tour package
