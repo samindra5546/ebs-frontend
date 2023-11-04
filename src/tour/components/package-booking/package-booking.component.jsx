@@ -1355,8 +1355,6 @@ const PackageBooking = () => {
                       name="perPersonCostPrice"
                       label="Per Person Cost Price :"
                       value={perPersonCostPrice}
-                      setValue={setValue}
-                      clearErrors={clearErrors}
                       register={register}
                       errors={errors}
                     />
@@ -1372,8 +1370,6 @@ const PackageBooking = () => {
                       name="defaultMarkup"
                       label="Default Markup% :"
                       value={defaultMarkup}
-                      setValue={setValue}
-                      clearErrors={clearErrors}
                       appendix="%"
                       register={register}
                       errors={errors}
@@ -1383,8 +1379,6 @@ const PackageBooking = () => {
                       name="packagePriceAfterDefaultMarkup"
                       label="Package Price (Default Markup) :"
                       value={packagePriceAfterDefaultMarkup}
-                      setValue={setValue}
-                      clearErrors={clearErrors}
                       currency="BDT"
                       register={register}
                       errors={errors}
@@ -1471,8 +1465,6 @@ const PackageBooking = () => {
                       label="Total Package Sales Price after discount :"
                       name="totalPackageSalesPriceAfterDiscount"
                       value={totalPackageSalesPriceAfterDiscount}
-                      setValue={setValue}
-                      clearErrors={clearErrors}
                       currency="BDT"
                       register={register}
                       errors={errors}
@@ -1486,8 +1478,6 @@ const PackageBooking = () => {
                       name="totalPaid"
                       label="Total Paid :"
                       value={totalPaid}
-                      setValue={setValue}
-                      clearErrors={clearErrors}
                       currency="BDT"
                       register={register}
                       errors={errors}
@@ -1497,8 +1487,6 @@ const PackageBooking = () => {
                       name="totalDue"
                       label="Total Due :"
                       value={totalDue}
-                      setValue={setValue}
-                      clearErrors={clearErrors}
                       currency="BDT"
                       register={register}
                       errors={errors}
