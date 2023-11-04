@@ -1,8 +1,7 @@
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
 
-function getPackageBookingFormSchema() {
+export function getPackageBookingFormSchema() {
   const adultSchema = yup.array().of(
     yup.object().shape({
       name: yup.string().notRequired(),
@@ -179,22 +178,6 @@ function getPackageBookingFormSchema() {
 
     totalPaid: yup.number().required(),
     totalDue: yup.number().required()
-  });
-}
-
-export function getPackageBookingForm() {
-  return useForm({
-    mode: 'all',
-    resolver: yupResolver(getPackageBookingFormSchema()),
-    defaultValues: {
-      adultInformation: [],
-      childInformation: [],
-      noOfTravelers: 0,
-      tourDescription: '',
-      tourPackageId: null,
-      tourLocation: null,
-      isHajjUmrah: false
-    }
   });
 }
 
