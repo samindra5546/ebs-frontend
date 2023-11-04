@@ -1,7 +1,7 @@
 import React from 'react';
 
 export const HTMLContent = ({ html }) => {
-    return <div dangerouslySetInnerHTML={{ __html: html }} />;
+    return <div className='dynamic-content-body' dangerouslySetInnerHTML={{ __html: html }} />;
 };
 
 const ListView = ({ htmlContent, title }) => {
