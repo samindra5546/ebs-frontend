@@ -12,6 +12,7 @@ import useUrlPagination from "../../../../hooks/useUrlPagination";
 import CustomTable from "../../../Common/TableComponents/CustomTable";
 import TablePagination from "../../../Common/TableComponents/TablePagination";
 import PageTitle from "../../../SharedLayouts/PageTitle";
+import AdvanceFilter from "../../../Common/AdvanceFilter/AdvanceFilter";
 
 const AllTicketsTable = () => {
   const { page, size, searchParam, setSearch } = useUrlPagination();
@@ -19,6 +20,9 @@ const AllTicketsTable = () => {
   const { pathname } = useLocation();
   const searchRef = useRef(null);
   const ticketFilterRef = useRef(null);
+  const [show, setShow] = useState(false);
+  const handleClose = () => setShow(false);
+  const handleShow = () => setShow(true);
 
   //search handler
   const searchHandler = () => {
@@ -188,12 +192,12 @@ const AllTicketsTable = () => {
 
       <div className="col-lg-12">
         <div className="card">
-          <div className="card-header all-tickets-title-section">
+          <div className="card-header all-tickets-title-section flex-wrap">
             <div className="col-md-6">
               <h4 className="card-title">All Tickets List</h4>
             </div>
 
-            <div className="col-md-6 d-flex gap-2">
+            <div className="col-md-6 d-flex gap-2 align-items-center ">
               {!!ticketTypesDropdown?.length && (
                 <select
                   className="form-select"
@@ -233,7 +237,26 @@ const AllTicketsTable = () => {
               >
                 Search
               </button>
+              {!show && (
+                <div className="" onClick={handleShow}>
+                  <i
+                    className="fa fa-filter bg-primary text-white p-2 fs-4 d-flex justify-content-center align-items-center rounded-pill "
+                    role="button"
+                  ></i>
+                </div>
+              )}
+              {show && (
+                <div className="" onClick={handleClose}>
+                  <i
+                    className="fa fa-ban bg-danger text-white p-2 fs-4 d-flex justify-content-center align-items-center rounded-pill "
+                    role="button"
+                  ></i>
+                </div>
+              )}
             </div>
+          </div>
+          <div>
+            <AdvanceFilter show={show} />
           </div>
 
           <div className="card-body table-container">
