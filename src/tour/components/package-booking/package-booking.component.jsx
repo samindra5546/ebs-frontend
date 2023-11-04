@@ -173,10 +173,6 @@ const PackageBooking = () => {
         totalPackageSalesPriceNumeric -
         totalPackageSalesPriceNumeric * (discountNumeric / 100);
     }
-    console.log(
-      '📢[package-booking.component.jsx:169]: discountedTotal: ',
-      discountedTotal
-    );
     if (discountedTotal >= 0 || discountedTotal < 0) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
@@ -632,10 +628,13 @@ const PackageBooking = () => {
     resetForm();
     setBookingDropdownResetFlag((prev) => !prev);
     setInquiryDropdownResetFlag((prev) => !prev);
+    setPackageDropdownResetFlag((prev) => !prev);
+    setLocationDropdownResetFlag((prev) => !prev);
+    setChildPolicyDropdownResetFlag((prev) => !prev);
   };
 
   const resetHandlerForUpdateMode = () => {
-    setPackageBookingForm(bookingFormState);
+    setPackageBookingForm(bookingFormState, setValue, appendAdult, appendChild);
   };
 
   const cancelHandlerForUpdateMode = () => {
@@ -650,6 +649,10 @@ const PackageBooking = () => {
   const [inquiryDropdownResetFlag, setInquiryDropdownResetFlag] =
     useState(true);
   const [bookingDropdownResetFlag, setBookingDropdownResetFlag] =
+    useState(true);
+  const [packageDropdownResetFlag, setPackageDropdownResetFlag] =
+    useState(true);
+  const [locationDropdownResetFlag, setLocationDropdownResetFlag] =
     useState(true);
   const [childPolicyDropdownResetFlag, setChildPolicyDropdownResetFlag] =
     useState(true);
@@ -801,6 +804,7 @@ const PackageBooking = () => {
                     />
                   ) : (
                     <SearchableCreatableSelect
+                      key={'package_dropdown' + packageDropdownResetFlag}
                       onChange={(e) => {
                         setValue('tourPackageId', e.packageId);
                       }}
@@ -826,6 +830,7 @@ const PackageBooking = () => {
                     />
                   ) : (
                     <SearchableCreatableSelect
+                      key={'location_dropdown' + locationDropdownResetFlag}
                       onChange={(e) => {
                         setValue('inquiryLocation', e?.label);
                       }}

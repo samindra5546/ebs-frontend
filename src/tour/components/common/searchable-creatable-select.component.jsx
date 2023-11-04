@@ -1,9 +1,10 @@
-import React from 'react'
-import { Controller } from 'react-hook-form'
-import CreatableSelect from 'react-select/creatable'
-import { reactSelectStyles } from './searchable-select.component'
+import React from 'react';
+import { Controller } from 'react-hook-form';
+import CreatableSelect from 'react-select/creatable';
+import { reactSelectStyles } from './searchable-select.component';
 
 export const SearchableCreatableSelect = ({
+  key,
   control,
   fieldName,
   label,
@@ -28,13 +29,14 @@ export const SearchableCreatableSelect = ({
           }) => (
             <>
               <CreatableSelect
+                key={key}
                 inputId={fieldName}
                 value={items?.find((c) => c.value === value)}
                 options={items}
                 ref={ref}
                 onChange={(val) => {
-                  onChange && onChange(val)
-                  hookFormChange(val.value)
+                  onChange && onChange(val);
+                  hookFormChange(val.value);
                 }}
                 onCreateOption={onCreateOption}
                 name={name}
@@ -52,5 +54,5 @@ export const SearchableCreatableSelect = ({
         />
       </div>
     </div>
-  )
-}
+  );
+};
