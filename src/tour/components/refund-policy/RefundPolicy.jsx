@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useRef, useState } from 'react';
+import React, { Fragment, useRef, useState } from 'react';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
@@ -13,32 +13,21 @@ import {
   useTourQuery
 } from '../../tour-api/tourQueryClient';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
+import Swal from 'sweetalert2';
 
 export const RefundPolicy = () => {
   const [refundPolicy, setRefundPolicy] = useState({});
   const [refundPolicyId, setRefundPolicyId] = useState(null);
   const inputFormRef = useRef(null);
   const [showTable, setShowTable] = useState(true);
-  const [statusLabel, setStatusLabel] = useState('Active');
+  const [activeStatus, setActiveStatus] = useState(true);
 
-  useEffect(() => {
-    if (Object.keys(refundPolicy).length > 0) {
-      if (refundPolicy.status) {
-        setStatusLabel('Active');
-      } else {
-        setStatusLabel('Inactive');
-      }
-    } else {
-      setStatusLabel('Active');
-    }
-  }, [refundPolicy]);
   const initialFormData = {
     name: '',
     description: '',
     status: true,
     policyMethods: [
       {
-        policyDetailsId: 0,
         policyTypeId: 0,
         percentage: 0,
         priorDays: 0,
@@ -191,6 +180,7 @@ export const RefundPolicy = () => {
     setValue('name', data?.name);
     setValue('description', data?.description);
     setValue('status', data?.status);
+    setActiveStatus(data?.status);
     setValue('policyMethods', data?.policyMethods);
   };
   // refund policy create mutation
@@ -201,6 +191,7 @@ export const RefundPolicy = () => {
         refetch();
         clearErrors();
         setFormValues(data?.data);
+        setRefundPolicy(data?.data);
         setRefundPolicyId(data?.data?.id);
       }
     }
@@ -235,14 +226,27 @@ export const RefundPolicy = () => {
   });
 
   const onSubmit = (data) => {
+    console.log(data);
     clearErrors();
     if (!refundPolicyId) {
       if (data.policyMethods.length > 0) {
         refundPolicyCreate(data);
+      } else {
+        Swal.fire(
+          'Cannot Update',
+          `At least one policy Method is required.`,
+          'error'
+        );
       }
     } else {
       if (data.policyMethods.length > 0) {
         refundPolicyUpdateMutate(data);
+      } else {
+        Swal.fire(
+          'Cannot Update',
+          `At least one policy Method is required.`,
+          'error'
+        );
       }
     }
   };
@@ -282,7 +286,6 @@ export const RefundPolicy = () => {
           onClick={() => {
             clearErrors();
             setShowTable(!showTable);
-            setStatusLabel('Active');
             setFormValues(initialFormData);
             setRefundPolicy({});
             setRefundPolicyId(null);
@@ -386,27 +389,18 @@ export const RefundPolicy = () => {
                           <div className="col-lg-6">
                             <div className="form-check form-switch">
                               <input
-                                defaultChecked={
-                                  !refundPolicyId ||
-                                  (refundPolicy && refundPolicy.status)
-                                }
+                                defaultChecked={activeStatus}
                                 id="status"
                                 className="form-check-input"
                                 role="switch"
                                 type="checkbox"
                                 {...register('status')}
-                                onClick={() => {
-                                  if (event.target.checked) {
-                                    setStatusLabel('Active');
-                                  } else {
-                                    setStatusLabel('Inactive');
-                                  }
-                                }}
+                                onClick={() => setActiveStatus(!activeStatus)}
                               />
                               <label
                                 htmlFor="status"
                                 className="form-check-label">
-                                {statusLabel}
+                                {activeStatus ? 'Active' : 'Inactive'}
                               </label>
                             </div>
                             {errors && (
