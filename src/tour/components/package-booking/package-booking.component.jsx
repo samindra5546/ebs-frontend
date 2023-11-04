@@ -173,6 +173,10 @@ const PackageBooking = () => {
         totalPackageSalesPriceNumeric -
         totalPackageSalesPriceNumeric * (discountNumeric / 100);
     }
+    console.log(
+      '📢[package-booking.component.jsx:169]: discountedTotal: ',
+      discountedTotal
+    );
     if (discountedTotal >= 0 || discountedTotal < 0) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
@@ -294,7 +298,7 @@ const PackageBooking = () => {
           defaultMarkup: data?.defaultMarkup,
           totalPackageSalesPriceAfterDiscount: data?.packageNetPrice,
           totalDue: data?.totalDue,
-          totalPaid: data?.totalPaid
+          totalPaid: data?.totalPaid || 0
         });
 
         // received inquiryId and bookingId may not always be present in the dropdowns
@@ -418,9 +422,6 @@ const PackageBooking = () => {
     );
 
     const payload = {
-      // bookingId: bookingIdSearchParamValue, // assuming that the bookingId query param will be present in the url
-      // tourInquiryId: parseInt(inquiryIdSearchParamValue), // assuming that the inquiryId query param will be present in the url
-      tourInquiryId: data?.inquiryId,
       name: data?.bookingName,
       mobileNumber: data?.mobileNumber,
       bookingDate: dateFormatter(data?.bookingDate),
@@ -452,27 +453,32 @@ const PackageBooking = () => {
       noOfChilds: formWatch?.childInformation?.length,
       paymentInstruction: data?.paymentInstruction,
       packageTotalCostPrice: data?.packageCostPrice,
-      defaultMarkup: data?.defaultMarkup,
+      defaultMarkup: nonInputPaymentValues.defaultMarkup,
       currentMarkup: data?.currentMarkup,
       packageSalesPrice: data?.totalPackageSalesPrice,
       isDiscountInPercentage: discountType !== 1,
       discount: data?.discount,
-      packageNetPrice: data?.totalPackageSalesPriceAfterDiscount,
-      totalPaid: data?.totalPaid,
-      totalDue: data?.totalDue,
+      packageNetPrice:
+        nonInputPaymentValues.totalPackageSalesPriceAfterDiscount,
+      totalPaid: nonInputPaymentValues.totalPaid,
+      totalDue: nonInputPaymentValues.totalDue,
       travellerInformation: travelerListProcessed,
       childPolicyIds: childPolicyListProcessed,
       bookingChildAge: childAgesProcessed
     };
     if (bookingIdSearchParamValue) {
       Object.assign(payload, {
+        tourInquiryId: data?.inquiryId,
         bookingId: data?.bookingId
       });
       tourPutMutate(payload);
-    } else {
+    } else if (inquiryIdSearchParamValue) {
       Object.assign(payload, {
+        tourInquiryId: data?.inquiryId,
         bookingId: null
       });
+      tourPostMutate(payload);
+    } else {
       tourPostMutate(payload);
     }
   });

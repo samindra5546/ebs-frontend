@@ -8,8 +8,7 @@ export const packageBookingFormDefaultValues = {
   tourDescription: '',
   tourPackageId: null,
   tourLocation: null,
-  isHajjUmrah: false,
-  totalPaid: 0
+  isHajjUmrah: false
 };
 
 export function getPackageBookingFormSchema() {
