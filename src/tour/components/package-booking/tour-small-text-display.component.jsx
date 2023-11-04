@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect } from 'react';
 
 export const TourSmallTextDisplay = ({
   name,
@@ -9,15 +9,22 @@ export const TourSmallTextDisplay = ({
   clearErrors,
   appendix,
   currency,
+  register,
   errors
 }) => {
   useEffect(() => {
-    if (value) {
-      setValue && setValue(name, value)
-      clearErrors && clearErrors([name])
-      calculator && calculator(value)
+    if (name && register) {
+      register(name);
     }
-  }, [value])
+  }, [name, register]);
+
+  // useEffect(() => {
+  //   if (value) {
+  //     setValue && setValue(name, value)
+  //     clearErrors && clearErrors([name])
+  //     calculator && calculator(value)
+  //   }
+  // }, [value])
   return (
     <div className="form-group row mb-2">
       <div className="col-9 col-form-label d-flex gap-2 align-items-center justify-content-end">
@@ -38,5 +45,5 @@ export const TourSmallTextDisplay = ({
         )}
       </div>
     </div>
-  )
-}
+  );
+};

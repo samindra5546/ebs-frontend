@@ -1,20 +1,6 @@
-import React, { useEffect } from 'react'
+import React, { useEffect } from 'react';
 
-export const TourSmallInput = ({
-  name,
-  label,
-  register,
-  errors,
-  value,
-  calculator,
-  onChange
-}) => {
-  useEffect(() => {
-    if (value) {
-      calculator && calculator(value)
-    }
-  }, [value])
-
+export const TourSmallInput = ({ name, label, register, errors, onChange }) => {
   return (
     <div className="form-group row mb-2">
       <div className="col-9 col-form-label d-flex gap-2 align-items-center justify-content-end">
@@ -38,5 +24,5 @@ export const TourSmallInput = ({
         )}
       </div>
     </div>
-  )
-}
+  );
+};

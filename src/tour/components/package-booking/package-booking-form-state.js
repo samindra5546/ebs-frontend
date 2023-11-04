@@ -1,6 +1,17 @@
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
 
+export const packageBookingFormDefaultValues = {
+  adultInformation: [],
+  childInformation: [],
+  noOfTravelers: 0,
+  tourDescription: '',
+  tourPackageId: null,
+  tourLocation: null,
+  isHajjUmrah: false,
+  totalPaid: 0
+};
+
 export function getPackageBookingFormSchema() {
   const adultSchema = yup.array().of(
     yup.object().shape({
@@ -140,40 +151,43 @@ export function getPackageBookingFormSchema() {
     perPersonCostPrice: yup
       .number()
       .transform((val, orig) => (orig == '' ? undefined : val))
+      .typeError('Invalid Data')
       .notRequired(), // for payload and calculation use only
     packageCostPrice: yup
       .number()
       .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Package cost price is required')
+      .typeError('Invalid Data')
       .required('Package cost price is required'),
     defaultMarkup: yup
       .number()
       .transform((val, orig) => (orig == '' ? undefined : val))
+      .typeError('Invalid Data')
       .notRequired(),
     packagePriceAfterDefaultMarkup: yup
       .number()
       .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Package price is required')
+      .typeError('Invalid Data')
       .notRequired(),
     currentMarkup: yup
       .number()
       .transform((val, orig) => (orig == '' ? undefined : val))
+      .typeError('Invalid Data')
       .notRequired(),
     totalPackageSalesPrice: yup
       .number()
       .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Total package sales price is required')
+      .typeError('Invalid Data')
       .required('Total package sales price is required'),
     discount: yup
       .number()
       .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Discount is required')
+      .typeError('Invalid Data')
       .required('Discount is required'),
     totalPackageSalesPriceAfterDiscount: yup
       .number()
       .min(0, 'Cannot be less than zero')
       .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Total package sales price is required')
+      .typeError('Invalid Data')
       .required('Total package sales price is required'),
 
     totalPaid: yup.number().required(),

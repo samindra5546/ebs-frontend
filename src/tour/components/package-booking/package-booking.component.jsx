@@ -31,6 +31,7 @@ import {
   getAdultsArray,
   getChildrenArray,
   getPackageBookingFormSchema,
+  packageBookingFormDefaultValues,
   setPackageBookingForm
 } from './package-booking-form-state';
 import { childAges } from './staticData/staticData';
@@ -68,8 +69,7 @@ const PackageBooking = () => {
     handleSubmit,
     reset: resetForm,
     setValue,
-    setFocus,
-    resetField,
+    watch,
     clearErrors,
     register,
     getValues,
@@ -77,16 +77,104 @@ const PackageBooking = () => {
   } = useForm({
     mode: 'all',
     resolver: yupResolver(getPackageBookingFormSchema()),
-    defaultValues: {
-      adultInformation: [],
-      childInformation: [],
-      noOfTravelers: 0,
-      tourDescription: '',
-      tourPackageId: null,
-      tourLocation: null,
-      isHajjUmrah: false
-    }
+    defaultValues: packageBookingFormDefaultValues
   });
+
+  const [
+    perPersonCostPrice,
+    packageCostPrice,
+    defaultMarkup,
+    packagePriceAfterDefaultMarkup,
+    currentMarkup,
+    totalPackageSalesPrice,
+    discount,
+    totalPackageSalesPriceAfterDiscount,
+    totalPaid,
+    totalDue
+  ] = watch([
+    'perPersonCostPrice',
+    'packageCostPrice',
+    'defaultMarkup',
+    'packagePriceAfterDefaultMarkup',
+    'currentMarkup',
+    'totalPackageSalesPrice',
+    'discount',
+    'totalPackageSalesPriceAfterDiscount',
+    'totalPaid',
+    'totalDue'
+  ]);
+
+  const [discountType, setDiscountType] = useState(1);
+  useEffect(() => {
+    const packageCostPriceNumeric = parseFloat(packageCostPrice);
+    const defaultMarkupNumeric = parseFloat(defaultMarkup);
+
+    // package price after applying default markup
+    const calculatedPackagePriceAfterDefaultMarkup =
+      packageCostPriceNumeric +
+      packageCostPriceNumeric * (defaultMarkupNumeric / 100);
+    if (calculatedPackagePriceAfterDefaultMarkup) {
+      setValue(
+        'packagePriceAfterDefaultMarkup',
+        calculatedPackagePriceAfterDefaultMarkup
+      );
+    }
+
+    // total package sales price
+    let calculatedTotalPackageSalesPrice = 0;
+
+    // if there is currentMarkup, then don't consider default markup for calculation
+    // else keep the calculated package sales price with default markup.
+    const currentMarkupNumeric = parseFloat(currentMarkup);
+    if (currentMarkupNumeric) {
+      calculatedTotalPackageSalesPrice =
+        packageCostPriceNumeric +
+        packageCostPriceNumeric * (currentMarkupNumeric / 100);
+    } else {
+      calculatedTotalPackageSalesPrice =
+        calculatedPackagePriceAfterDefaultMarkup;
+    }
+    if (calculatedTotalPackageSalesPrice) {
+      setValue('totalPackageSalesPrice', calculatedTotalPackageSalesPrice);
+    }
+
+    // total package sales price after discount
+    // discountedTotal is totalPackageSalesPriceAfterDiscount
+    const totalPackageSalesPriceNumeric = parseFloat(totalPackageSalesPrice);
+    const discountNumeric = parseFloat(discount);
+    const totalPaidNumeric = parseFloat(totalPaid);
+
+    let discountedTotal = 0;
+    if (discountType === 1) {
+      discountedTotal = totalPackageSalesPriceNumeric - discountNumeric;
+    } else {
+      discountedTotal =
+        totalPackageSalesPriceNumeric -
+        totalPackageSalesPriceNumeric * (discountNumeric / 100);
+    }
+    if (discountedTotal) {
+      setValue('totalPackageSalesPriceAfterDiscount', discountedTotal);
+    }
+    if (discountedTotal) {
+      if (totalPaidNumeric) {
+        setValue('totalDue', discountedTotal - totalPaidNumeric);
+      } else {
+        setValue('totalDue', discountedTotal);
+      }
+    }
+  }, [
+    perPersonCostPrice,
+    packageCostPrice,
+    defaultMarkup,
+    packagePriceAfterDefaultMarkup,
+    currentMarkup,
+    totalPackageSalesPrice,
+    discount,
+    totalPackageSalesPriceAfterDiscount,
+    totalPaid,
+    totalDue,
+    discountType
+  ]);
 
   const {
     fields: adults,
@@ -120,7 +208,7 @@ const PackageBooking = () => {
 
   // this uses debounced react-select server-side search
   const [tourInquiryDropdown, setTourInquiryDropdown] = useState([]);
-  const { isSuccess: inquiryDropdownFetchSuccess } = useTourQuery(
+  useTourQuery(
     ['tour-inquiries', debouncedTourInquirySearchTerm],
     `/tourInquiryResponses/inquiryNumber/list${
       debouncedTourInquirySearchTerm &&
@@ -139,7 +227,7 @@ const PackageBooking = () => {
 
   // this uses debounced react-select server-side search
   const [bookingDropdown, setBookingDropdown] = useState([]);
-  const { isSuccess: bookingDropdownFetchSuccess } = useTourQuery(
+  useTourQuery(
     ['tour-bookings', debouncedTourBookingSearchTerm],
     `/tourBookings/bookingNumber/list${
       debouncedTourBookingSearchTerm &&
@@ -167,7 +255,7 @@ const PackageBooking = () => {
   // fetches booking data by inquiry id
   // this response data has to be the same format as fetched by bookingId
   const [selectedChildPolicies, setSelectedChildPolicies] = useState([]);
-  const { data: inquiryBasedBookingData } = useTourQuery(
+  useTourQuery(
     ['booking-form-data', inquiryId],
     `/tourInquiries/${inquiryId}`,
     {
@@ -216,52 +304,48 @@ const PackageBooking = () => {
   // this is invoked by query parameter "bookingId"
   // fetches booking data by booking id
   // this response data has to be the same format as fetched by inquiryId
-  const { data: bookingBasedBookingData } = useTourQuery(
-    ['booking-form-data', bookingId],
-    `/tourBookings/${bookingId}`,
-    {
-      onSuccess: (data) => {
-        setBookingFormState(data);
-        setPackageBookingForm(data, setValue, appendAdult, appendChild);
-        setDiscountType(data?.isDiscountInPercentage ? 2 : 1);
+  useTourQuery(['booking-form-data', bookingId], `/tourBookings/${bookingId}`, {
+    onSuccess: (data) => {
+      setBookingFormState(data);
+      setPackageBookingForm(data, setValue, appendAdult, appendChild);
+      setDiscountType(data?.isDiscountInPercentage ? 2 : 1);
 
-        // received inquiryId and bookingId may not always be present in the dropdowns
-        // so appending the data to the dropdown and setting it in the form
-        if (data?.bookingNumber && data?.bookingId) {
-          const receivedBooking = {
-            label: data?.bookingNumber,
-            value: data?.bookingId
-          };
-          setBookingDropdown((prev) => [...prev, receivedBooking]);
-          setValue('bookingId', data?.bookingId);
-        }
-        if (data?.inquiryNumber && data?.tourInquiryId) {
-          const receivedInquiry = {
-            label: data?.inquiryNumber,
-            value: data?.tourInquiryId
-          };
-          setTourInquiryDropdown((prev) => [...prev, receivedInquiry]);
-          setValue('inquiryId', data?.tourInquiryId);
-        }
+      // received inquiryId and bookingId may not always be present in the dropdowns
+      // so appending the data to the dropdown and setting it in the form
+      if (data?.bookingNumber && data?.bookingId) {
+        const receivedBooking = {
+          label: data?.bookingNumber,
+          value: data?.bookingId
+        };
+        setBookingDropdown((prev) => [...prev, receivedBooking]);
+        setValue('bookingId', data?.bookingId);
+      }
+      if (data?.inquiryNumber && data?.tourInquiryId) {
+        const receivedInquiry = {
+          label: data?.inquiryNumber,
+          value: data?.tourInquiryId
+        };
+        setTourInquiryDropdown((prev) => [...prev, receivedInquiry]);
+        setValue('inquiryId', data?.tourInquiryId);
+      }
 
-        // populating the child policy dropdown
-        const selectedChildPoliciesFormatted = data?.childPolicies?.map(
-          (policy) => ({
-            label: policy?.policyTitle,
-            value: policy?.id
-          })
-        );
-        setSelectedChildPolicies(selectedChildPoliciesFormatted); // this populates the default value
-        setChildPolicyDropdownResetFlag((prev) => !prev); // this re-renders the select component
-      },
-      onError: () => {
-        resetForm();
-        setBookingFormState({});
-        setInquiryDropdownResetFlag((prev) => !prev);
-      },
-      enabled: !!bookingId
-    }
-  );
+      // populating the child policy dropdown
+      const selectedChildPoliciesFormatted = data?.childPolicies?.map(
+        (policy) => ({
+          label: policy?.policyTitle,
+          value: policy?.id
+        })
+      );
+      setSelectedChildPolicies(selectedChildPoliciesFormatted); // this populates the default value
+      setChildPolicyDropdownResetFlag((prev) => !prev); // this re-renders the select component
+    },
+    onError: () => {
+      resetForm();
+      setBookingFormState({});
+      setInquiryDropdownResetFlag((prev) => !prev);
+    },
+    enabled: !!bookingId
+  });
 
   // Submit Function
   const onSubmit = handleSubmit((data) => {
@@ -474,28 +558,27 @@ const PackageBooking = () => {
   /**
    * Discount Section
    */
-  const [discountType, setDiscountType] = useState();
-  const paymentCalculation = () => {
-    const discount = parseFloat(getValues('discount')) || 0;
-    const totalPackageSalesPrice = parseFloat(
-      getValues('totalPackageSalesPrice')
-    );
-    if (totalPackageSalesPrice) {
-      if (discountType === 1) {
-        const discountByAmount = totalPackageSalesPrice - discount;
-        setValue('totalPackageSalesPriceAfterDiscount', discountByAmount);
-        setValue('totalDue', discountByAmount);
-      } else {
-        const discountByPercentage =
-          totalPackageSalesPrice - totalPackageSalesPrice * (discount / 100);
-        setValue('totalPackageSalesPriceAfterDiscount', discountByPercentage);
-        setValue('totalDue', discountByPercentage);
-      }
-    }
-  };
-  useEffect(() => {
-    paymentCalculation();
-  }, [discountType, getValues('packageCostPrice')]);
+  // const paymentCalculation = () => {
+  //   const discount = parseFloat(getValues('discount')) || 0;
+  //   const totalPackageSalesPrice = parseFloat(
+  //     getValues('totalPackageSalesPrice')
+  //   );
+  //   if (totalPackageSalesPrice) {
+  //     if (discountType === 1) {
+  //       const discountByAmount = totalPackageSalesPrice - discount;
+  //       setValue('totalPackageSalesPriceAfterDiscount', discountByAmount);
+  //       setValue('totalDue', discountByAmount);
+  //     } else {
+  //       const discountByPercentage =
+  //         totalPackageSalesPrice - totalPackageSalesPrice * (discount / 100);
+  //       setValue('totalPackageSalesPriceAfterDiscount', discountByPercentage);
+  //       setValue('totalDue', discountByPercentage);
+  //     }
+  //   }
+  // };
+  // useEffect(() => {
+  //   paymentCalculation();
+  // }, [discountType, getValues('packageCostPrice')]);
 
   /**
    * Reset Handlers
@@ -1277,40 +1360,16 @@ const PackageBooking = () => {
                     <TourSmallTextDisplay
                       name="perPersonCostPrice"
                       label="Per Person Cost Price :"
-                      value={getValues('perPersonCostPrice')}
+                      value={perPersonCostPrice}
                       setValue={setValue}
                       clearErrors={clearErrors}
+                      register={register}
                       errors={errors}
                     />
 
                     <TourSmallInput
                       name="packageCostPrice"
                       label="Package Cost Price :"
-                      value={getValues('packageCostPrice')}
-                      calculator={(inputValue) => {
-                        inputValue = parseFloat(inputValue);
-                        if (getValues('currentMarkup')) {
-                          const totalPackageSalesPrice =
-                            inputValue +
-                            inputValue *
-                              (parseFloat(getValues('currentMarkup')) / 100);
-                          totalPackageSalesPrice &&
-                            setValue(
-                              'totalPackageSalesPrice',
-                              totalPackageSalesPrice
-                            );
-                        } else if (getValues('defaultMarkup')) {
-                          const totalPackageSalesPrice =
-                            inputValue +
-                            inputValue *
-                              (parseFloat(getValues('defaultMarkup')) / 100);
-                          totalPackageSalesPrice &&
-                            setValue(
-                              'totalPackageSalesPrice',
-                              totalPackageSalesPrice
-                            );
-                        }
-                      }}
                       register={register}
                       errors={errors}
                     />
@@ -1318,65 +1377,28 @@ const PackageBooking = () => {
                     <TourSmallTextDisplay
                       name="defaultMarkup"
                       label="Default Markup% :"
-                      value={getValues('defaultMarkup')}
-                      calculator={(inputValue) => {
-                        const packageCostPrice = parseFloat(
-                          getValues('packageCostPrice')
-                        );
-                        inputValue = parseFloat(inputValue);
-                        const packagePriceAfterDefaultMarkup = inputValue
-                          ? packageCostPrice +
-                            packageCostPrice * (inputValue / 100)
-                          : packageCostPrice;
-                        packagePriceAfterDefaultMarkup &&
-                          setValue(
-                            'packagePriceAfterDefaultMarkup',
-                            packagePriceAfterDefaultMarkup
-                          );
-                        // if currentMarkup is not present
-                        // defaultMarkup will calculate the totalPackageSalesPrice
-                        if (!getValues('currentMarkup')) {
-                          packagePriceAfterDefaultMarkup &&
-                            setValue(
-                              'totalPackageSalesPrice',
-                              packagePriceAfterDefaultMarkup
-                            );
-                        }
-                      }}
+                      value={defaultMarkup}
                       setValue={setValue}
                       clearErrors={clearErrors}
                       appendix="%"
+                      register={register}
                       errors={errors}
                     />
 
                     <TourSmallTextDisplay
                       name="packagePriceAfterDefaultMarkup"
                       label="Package Price (Default Markup) :"
-                      value={getValues('packagePriceAfterDefaultMarkup')}
+                      value={packagePriceAfterDefaultMarkup}
                       setValue={setValue}
                       clearErrors={clearErrors}
                       currency="BDT"
+                      register={register}
                       errors={errors}
                     />
 
                     <TourSmallInput
                       name="currentMarkup"
                       label="Current Markup :"
-                      value={getValues('currentMarkup')}
-                      calculator={(inputValue) => {
-                        const packageCostPrice = parseFloat(
-                          getValues('packageCostPrice')
-                        );
-                        inputValue = parseFloat(inputValue);
-                        const totalPackageSalesPrice =
-                          packageCostPrice +
-                          packageCostPrice * (inputValue / 100);
-                        totalPackageSalesPrice &&
-                          setValue(
-                            'totalPackageSalesPrice',
-                            totalPackageSalesPrice
-                          );
-                      }}
                       register={register}
                       errors={errors}
                     />
@@ -1435,9 +1457,12 @@ const PackageBooking = () => {
                           type="text"
                           className="form-control"
                           id="discount"
-                          {...register('discount', {
-                            onChange: paymentCalculation
-                          })}
+                          {...register(
+                            'discount'
+                            // ,{
+                            //   onChange: paymentCalculation
+                            // }
+                          )}
                           style={{ textAlign: 'right' }}
                         />
                         {errors && (
@@ -1451,10 +1476,11 @@ const PackageBooking = () => {
                     <TourSmallTextDisplay
                       label="Total Package Sales Price after discount :"
                       name="totalPackageSalesPriceAfterDiscount"
-                      value={getValues('totalPackageSalesPriceAfterDiscount')}
+                      value={totalPackageSalesPriceAfterDiscount}
                       setValue={setValue}
                       clearErrors={clearErrors}
                       currency="BDT"
+                      register={register}
                       errors={errors}
                     />
                   </div>
@@ -1465,20 +1491,22 @@ const PackageBooking = () => {
                     <TourSmallTextDisplay
                       name="totalPaid"
                       label="Total Paid :"
-                      value={getValues('totalPaid')}
+                      value={totalPaid}
                       setValue={setValue}
                       clearErrors={clearErrors}
                       currency="BDT"
+                      register={register}
                       errors={errors}
                     />
 
                     <TourSmallTextDisplay
                       name="totalDue"
                       label="Total Due :"
-                      value={getValues('totalDue')}
+                      value={totalDue}
                       setValue={setValue}
                       clearErrors={clearErrors}
                       currency="BDT"
+                      register={register}
                       errors={errors}
                     />
                   </div>
