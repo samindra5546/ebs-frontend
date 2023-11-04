@@ -9,6 +9,8 @@ import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryC
 import LocationImageTable from '../dynamic-image-table/LocationImageTable';
 import locationSetupScheme from './LocationSchema';
 import { toast } from 'react-toastify';
+import { CustomTourTableClient } from '../common/CustomTourTableClient';
+import { LocationListColumns } from '../common/TableColumnsHelper';
 
 export const LocationSetup = () => {
   const [showPointOfInterest, setShowPointOfInterest] = useState(false);
@@ -50,6 +52,7 @@ export const LocationSetup = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalElements);
+
       },
     },
   );
@@ -261,7 +264,11 @@ export const LocationSetup = () => {
   return (
     <>
       <PageTitle
-        activeMenu={!!showLocationList ? `Location List` : 'Location List / Location Setup'}
+        activeMenu={
+          !!showLocationList
+            ? `Location List`
+            : 'Location List / Location Setup'
+        }
         motherMenu="Package"
         pageContent="Location Setup"
       />
@@ -304,6 +311,12 @@ export const LocationSetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-body">
+              <CustomTourTableClient
+                data={allLocationList?.content}
+                title="Location List"
+                columns={LocationListColumns}
+              />
+
               <LocationListsTable
                 refetch={refetch}
                 setLocationSetupId={setLocationSetupId}
