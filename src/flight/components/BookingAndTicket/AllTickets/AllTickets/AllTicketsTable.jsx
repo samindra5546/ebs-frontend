@@ -20,9 +20,12 @@ const AllTicketsTable = () => {
   const { pathname } = useLocation();
   const searchRef = useRef(null);
   const ticketFilterRef = useRef(null);
+  // advance filter helper state
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
+  const [advanceFilterData, setAdvanceFilterData] = useState({});
+  console.log(filterData);
 
   //search handler
   const searchHandler = () => {
