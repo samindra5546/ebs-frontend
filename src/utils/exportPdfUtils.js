@@ -34,8 +34,20 @@ export const exportPdfAndSaveAsync = async (printRef = null, fileName) => {
   const element = printRef?.current;
 
   await html2pdf()
-    .set({ ...PDF_OPTIONS, filename: fileName ?? "FastTrip_Document" })
+    .set({ ...PDF_OPTIONS, filename: fileName ?? "FastTrip_Document", marginTop: 10, })
     .from(element)
     .toPdf()
     .save();
 };
+export const exportPdfAndSaveAsync2 = async (printRef = null, anotherRef = null, fileName) => {
+  if (!printRef?.current) return;
+
+  const element1 = printRef?.current;
+  const element2 = anotherRef?.current;
+
+  await html2pdf().set({ ...PDF_OPTIONS, filename: fileName ?? "FastTrip_Document", marginTop: 10, }).from(element1).toPdf().get('pdf').then(function (pdf) {
+    pdf.addPage();
+  }).from(element2).toContainer().toCanvas().toPdf().save();
+
+}
+
