@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form'
 import useUrlPagination from '../../../hooks/useUrlPagination';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import LocationListsTable from './LocationListsTable';
@@ -20,6 +20,7 @@ export const LocationSetup = () => {
     locationName: '',
     isActive: true,
     pointsOfInterests: [],
+    tagSorts: [{ tagIdentifierId: '', sortOrder: '' }]
   };
   const [initialFormData, setInitialFormData] = useState(initialData);
 
@@ -74,6 +75,11 @@ export const LocationSetup = () => {
     mode: 'all',
     resolver: yupResolver(locationSetupScheme),
     defaultValues: initialFormData,
+  });
+
+  const { fields: tagSortFields, append: appendSortTag, remove: removeSortTag } = useFieldArray({
+    control,
+    name: 'tagSorts',
   });
 
   const convertToFormData = async (poiImages, locationImages, jsonObject) => {
@@ -477,64 +483,81 @@ export const LocationSetup = () => {
                           </div>
                         </div>
                         <div className="col-xl-12">
-                          <div className="row">
-                            <div className="col-xl-6">
-                              <div className="form-group mb-3 row">
-                                <label className="col-lg-4 col-form-label" htmlFor="tagIdentifierId">
-                                  Tag Identifier
-                                </label>
-                                <div className="col-lg-6">
-                                  <select className="form-select" defaultValue="" {...register('tagIdentifierId')}>
-                                    <option value="">--Select--</option>
-                                    {tagIdentifierResponse?.map((item) => (
-                                      <option key={item.id} value={item.id}>
-                                        {item.name}
-                                      </option>
-                                    ))}
-                                  </select>
-                                  {errors && <p className="text-danger m-0">{errors.tagIdentifierId?.message}</p>}
+                          {tagSortFields.map((field, index) => (
+                            <div key={field.id} className="row border border-2 rounded pt-3 pb-3 mb-3">
+                              <div className="col-xl-6">
+                                <div className="form-group row">
+                                  <label className="col-lg-4 col-form-label" htmlFor={`tagSorts.${index}.tagIdentifierId`}>
+                                    Tag Identifier
+                                  </label>
+                                  <div className="col-lg-6">
+                                    <select className="form-select" defaultValue="" {...register(`tagSorts.${index}.tagIdentifierId`)}>
+                                      <option value="">--Select--</option>
+                                      {tagIdentifierResponse?.map((item) => (
+                                        <option key={item.id} value={item.id}>
+                                          {item.name}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
                                 </div>
+                              </div>
+                              <div className="col-xl-6">
+                                <div className="form-group row">
+                                  <label className="col-lg-4 col-form-label" htmlFor={`tagSorts.${index}.sortOrder`}>
+                                    Sort Order
+                                  </label>
+                                  <div className="col-lg-6">
+                                    <input
+                                      type="number"
+                                      step="1"
+                                      className="form-control"
+                                      placeholder="Enter sort order"
+                                      {...register(`tagSorts.${index}.sortOrder`)}
+                                    />
+                                    {errors && <p className="text-danger m-0">{errors.tagSorts?.[index]?.sortOrder?.message}</p>}
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="text-end" style={{marginTop: `-35px`}}>
+                                <button type="button"
+                                        className="btn btn-lg btn-primary shadow p-2"
+                                        onClick={() => appendSortTag({ tagIdentifierId: '', sortOrder: '' })}>
+                                  <i className="bi bi-plus-circle-fill"></i>
+                                </button>
+                                {
+                                  index > 0 && (
+                                    <button type="button"
+                                            className="btn btn-lg btn-danger shadow p-2 ms-2"
+                                            onClick={() => removeSortTag(index)}>
+                                      <i className="bi bi-trash-fill"></i>
+                                    </button>
+                                  )
+                                }
                               </div>
                             </div>
-                            <div className="col-xl-6">
-                              <div className="form-group mb-3 row">
-                                <label className="col-lg-4 col-form-label" htmlFor="sortOrder">
-                                  Sort Order
-                                </label>
-                                <div className="col-lg-6">
-                                  <input
-                                    type="number"
-                                    step="1"
-                                    className="form-control"
-                                    placeholder="Enter sort order"
-                                    {...register('sortOrder')}
-                                  />
-                                  {errors && <p className="text-danger m-0">{errors.sortOrder?.message}</p>}
-                                </div>
-                              </div>
-                            </div>
-                            <div className="col-xl-6">
-                              <div className="form-group mb-3 row">
-                                <label className="col-lg-4 col-form-label" htmlFor="tagIdentifierId">
-                                  Location Country
-                                  <span className="text-danger ps-1">*</span>
-                                </label>
-                                <div className="col-lg-6">
-                                  <select className="form-select" defaultValue={''} {...register('countryId')}>
-                                    <option value={''}>--Select--</option>
-                                    {countryResponse?.map((item) => (
-                                      <option key={item.id} value={item.id}>
-                                        {item.name}
-                                      </option>
-                                    ))}
-                                  </select>
-                                  {errors && <p className="text-danger m-0">{errors.countryId?.message}</p>}
-                                </div>
-                              </div>
+                          ))}
+                        </div>
+                        <div className="col-xl-6">
+                          <div className="form-group mb-3 row">
+                            <label className="col-lg-4 col-form-label" htmlFor="countryId">
+                              Location Country
+                              <span className="text-danger ps-1">*</span>
+                            </label>
+                            <div className="col-lg-6">
+                              <select className="form-select" defaultValue={''} {...register('countryId')}>
+                                <option value={''}>--Select--</option>
+                                {countryResponse?.map((item) => (
+                                  <option key={item.id} value={item.id}>
+                                    {item.name}
+                                  </option>
+                                ))}
+                              </select>
+                              {errors && <p className="text-danger m-0">{errors.countryId?.message}</p>}
                             </div>
                           </div>
                         </div>
-                        <div className="col-xl-12">
+                        <div className="col-xl-6">
                           <div className="row">
                             <div className="col-xl-6">
                               <div className="form-group mb-3 row">
