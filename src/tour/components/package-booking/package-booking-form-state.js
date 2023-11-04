@@ -1,6 +1,6 @@
-import { yupResolver } from '@hookform/resolvers/yup'
-import { useForm, useFieldArray } from 'react-hook-form'
-import * as yup from 'yup'
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useForm, useFieldArray } from 'react-hook-form';
+import * as yup from 'yup';
 
 function getPackageBookingFormSchema() {
   const adultSchema = yup.array().of(
@@ -25,7 +25,7 @@ function getPackageBookingFormSchema() {
       // }),
       gender: yup.number().notOneOf([0]).typeError('').notRequired()
     })
-  )
+  );
 
   const childSchema = yup.array().of(
     yup.object().shape({
@@ -50,7 +50,7 @@ function getPackageBookingFormSchema() {
         .notRequired(),
       gender: yup.number().notOneOf([0]).typeError('').notRequired()
     })
-  )
+  );
 
   return yup.object().shape({
     // search info
@@ -179,7 +179,7 @@ function getPackageBookingFormSchema() {
 
     totalPaid: yup.number().required(),
     totalDue: yup.number().required()
-  })
+  });
 }
 
 export function getPackageBookingForm() {
@@ -195,21 +195,21 @@ export function getPackageBookingForm() {
       tourLocation: null,
       isHajjUmrah: false
     }
-  })
+  });
 }
 
 export function getAdultsArray(formControl) {
   return useFieldArray({
     name: 'adultInformation',
     control: formControl
-  })
+  });
 }
 
 export function getChildrenArray(formControl) {
   return useFieldArray({
     name: 'childInformation',
     control: formControl
-  })
+  });
 }
 
 export function setPackageBookingForm(
@@ -224,40 +224,40 @@ export function setPackageBookingForm(
    * And vice versa
    * And when the data does not come, meaning that the server sends an error, that is handled in the query function
    */
-  data?.tourInquiryId && setValue('inquiryId', data?.tourInquiryId)
-  data?.tourBookingId && setValue('bookingId', data?.tourBookingId)
+  data?.tourInquiryId && setValue('inquiryId', data?.tourInquiryId);
+  data?.tourBookingId && setValue('bookingId', data?.tourBookingId);
 
   // booking customer info
-  setValue('bookingName', data?.name)
-  setValue('bookingEmail', data?.email)
-  setValue('invoiceAddress', data?.address)
-  setValue('bookingDate', data?.bookingDate)
-  setValue('mobileNumber', data?.mobileNumber)
+  setValue('bookingName', data?.name);
+  setValue('bookingEmail', data?.email);
+  setValue('invoiceAddress', data?.address);
+  setValue('bookingDate', data?.bookingDate);
+  setValue('mobileNumber', data?.mobileNumber);
 
   // booking information
-  setValue('tourCode', data?.packageCode)
-  setValue('tourPackageId', data?.tourPackageId)
-  setValue('tourLocation', data?.locationId)
-  setValue('inquiryLocation', data?.inquiryLocation)
-  setValue('travelMode', data?.travelMode)
-  setValue('packageFor', data?.tourAudienceId)
-  setValue('noOfNights', data?.noOfNights)
-  setValue('activityDuration', data?.activityDuration)
+  setValue('tourCode', data?.packageCode);
+  setValue('tourPackageId', data?.tourPackageId);
+  setValue('tourLocation', data?.locationId);
+  setValue('inquiryLocation', data?.inquiryLocation);
+  setValue('travelMode', data?.travelMode);
+  setValue('packageFor', data?.tourAudienceId);
+  setValue('noOfNights', data?.noOfNights);
+  setValue('activityDuration', data?.activityDuration);
 
-  setValue('tourName', data?.packageName)
-  setValue('tourDirection', data?.tourDirection)
-  setValue('packageMode', data?.packageMode)
-  setValue('isHajjUmrah', data?.hajjUmrahPackage)
-  setValue('noOfDays', data?.noOfDays)
-  setValue('journeyDate', data?.journeyDate)
+  setValue('tourName', data?.packageName);
+  setValue('tourDirection', data?.tourDirection);
+  setValue('packageMode', data?.packageMode);
+  setValue('isHajjUmrah', data?.isHajjUmrahPackage);
+  setValue('noOfDays', data?.noOfDays);
+  setValue('journeyDate', data?.journeyDate);
 
-  setValue('tourDescription', data?.tourDescription)
-  setValue('paymentInstruction', data?.paymentInstruction)
+  setValue('tourDescription', data?.tourDescription);
+  setValue('paymentInstruction', data?.paymentInstruction);
 
   // traveler information
   // booking data, where the travellerInformation property is present
   if (data?.travellerInformation) {
-    const travelerList = data?.travellerInformation
+    const travelerList = data?.travellerInformation;
     travelerList?.forEach((traveler) => {
       const travelerProcessed = {
         name: traveler?.name,
@@ -266,40 +266,40 @@ export function setPackageBookingForm(
         nidCardNumber: traveler?.identityInformation,
         age: traveler?.age,
         gender: traveler?.gender?.value
-      }
+      };
       if (traveler?.age > 12) {
-        appendAdult(travelerProcessed)
+        appendAdult(travelerProcessed);
       } else {
-        appendChild(travelerProcessed)
+        appendChild(travelerProcessed);
       }
-    })
+    });
   } else {
     // inquiry data. where the travellerInformation is not present, only childAges is present
-    const childAgeList = data?.childAges
+    const childAgeList = data?.childAges;
     childAgeList?.forEach((age) => {
       appendChild({
         age: age.childAge
-      })
-    })
+      });
+    });
   }
 
   // booking policy
-  setValue('otherPolicy', data?.otherPolicy)
-  setValue('refundPolicyId', data?.refundPolicyId)
+  setValue('otherPolicy', data?.otherPolicy);
+  setValue('refundPolicyId', data?.refundPolicyId);
   const childPoliciesDropdownData = data?.childPolicies?.map((policy) => ({
     label: policy?.policyTitle,
     value: policy?.id
-  }))
-  setValue('childPolicies', childPoliciesDropdownData)
+  }));
+  setValue('childPolicies', childPoliciesDropdownData);
 
   // payment section
-  setValue('perPersonCostPrice', data?.perPersonCost)
-  setValue('packageCostPrice', data?.packageTotalCostPrice)
-  setValue('defaultMarkup', data?.defaultMarkup)
-  setValue('currentMarkup', data?.currentMarkup)
-  setValue('totalPackageSalesPrice', data?.packageSalesPrice)
-  setValue('discount', data?.discount)
-  setValue('totalPackageSalesPriceAfterDiscount', data?.packageNetPrice)
-  setValue('totalPaid', data?.totalPaid || 0) // setting 0 for now
-  setValue('totalDue', data?.totalDue)
+  setValue('perPersonCostPrice', data?.perPersonCost);
+  setValue('packageCostPrice', data?.packageTotalCostPrice);
+  setValue('defaultMarkup', data?.defaultMarkup);
+  setValue('currentMarkup', data?.currentMarkup);
+  setValue('totalPackageSalesPrice', data?.packageSalesPrice);
+  setValue('discount', data?.discount);
+  setValue('totalPackageSalesPriceAfterDiscount', data?.packageNetPrice);
+  setValue('totalPaid', data?.totalPaid || 0); // setting 0 for now
+  setValue('totalDue', data?.totalDue);
 }
