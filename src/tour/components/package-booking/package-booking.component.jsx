@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useRef, useState } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 
 import { DevTool } from '@hookform/devtools';
@@ -39,8 +39,6 @@ import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
 
-// TODO - Add this component to the navigation menu
-
 const PackageBooking = () => {
   // This state is used to store the whole booking form data
   // This data will be used to populate the form when doing update refill, after resetting the form in the update mode
@@ -48,8 +46,8 @@ const PackageBooking = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const inquiryId = searchParams.get('inquiryId');
-  const bookingId = searchParams.get('bookingId');
+  const inquiryIdSearchParamValue = searchParams.get('inquiryId');
+  const bookingIdSearchParamValue = searchParams.get('bookingId');
 
   const [tourInquirySearchTerm, setTourInquirySearchTerm] = useState('');
   const [tourBookingSearchTerm, setTourBookingSearchTerm] = useState('');
@@ -63,7 +61,6 @@ const PackageBooking = () => {
     500
   );
 
-  const inputFormRef = useRef(null);
   const {
     control,
     handleSubmit,
@@ -275,17 +272,19 @@ const PackageBooking = () => {
   // sets value to the bookingId or inquiryId input field
   // when finds these data in the query parameter
   useEffect(() => {
-    bookingId && setValue('bookingId', parseInt(bookingId));
-    inquiryId && setValue('inquiryId', parseInt(inquiryId));
-  }, [bookingId, inquiryId]);
+    bookingIdSearchParamValue &&
+      setValue('bookingId', parseInt(bookingIdSearchParamValue));
+    inquiryIdSearchParamValue &&
+      setValue('inquiryId', parseInt(inquiryIdSearchParamValue));
+  }, [bookingIdSearchParamValue, inquiryIdSearchParamValue]);
 
   // this is invoked by query parameter "inquiryId"
   // fetches booking data by inquiry id
   // this response data has to be the same format as fetched by bookingId
   const [selectedChildPolicies, setSelectedChildPolicies] = useState([]);
   useTourQuery(
-    ['booking-form-data', inquiryId],
-    `/tourInquiries/${inquiryId}`,
+    ['booking-form-data', inquiryIdSearchParamValue],
+    `/tourInquiries/${inquiryIdSearchParamValue}`,
     {
       onSuccess: (data) => {
         setBookingFormState(data);
@@ -332,55 +331,59 @@ const PackageBooking = () => {
         setBookingFormState({});
         setBookingDropdownResetFlag((prev) => !prev);
       },
-      enabled: !!inquiryId
+      enabled: !!inquiryIdSearchParamValue
     }
   );
 
   // this is invoked by query parameter "bookingId"
   // fetches booking data by booking id
   // this response data has to be the same format as fetched by inquiryId
-  useTourQuery(['booking-form-data', bookingId], `/tourBookings/${bookingId}`, {
-    onSuccess: (data) => {
-      setBookingFormState(data);
-      setPackageBookingForm(data, setValue, appendAdult, appendChild);
-      setDiscountType(data?.isDiscountInPercentage ? 2 : 1);
+  useTourQuery(
+    ['booking-form-data', bookingIdSearchParamValue],
+    `/tourBookings/${bookingIdSearchParamValue}`,
+    {
+      onSuccess: (data) => {
+        setBookingFormState(data);
+        setPackageBookingForm(data, setValue, appendAdult, appendChild);
+        setDiscountType(data?.isDiscountInPercentage ? 2 : 1);
 
-      // received inquiryId and bookingId may not always be present in the dropdowns
-      // so appending the data to the dropdown and setting it in the form
-      if (data?.bookingNumber && data?.bookingId) {
-        const receivedBooking = {
-          label: data?.bookingNumber,
-          value: data?.bookingId
-        };
-        setBookingDropdown((prev) => [...prev, receivedBooking]);
-        setValue('bookingId', data?.bookingId);
-      }
-      if (data?.inquiryNumber && data?.tourInquiryId) {
-        const receivedInquiry = {
-          label: data?.inquiryNumber,
-          value: data?.tourInquiryId
-        };
-        setTourInquiryDropdown((prev) => [...prev, receivedInquiry]);
-        setValue('inquiryId', data?.tourInquiryId);
-      }
+        // received inquiryId and bookingId may not always be present in the dropdowns
+        // so appending the data to the dropdown and setting it in the form
+        if (data?.bookingNumber && data?.bookingId) {
+          const receivedBooking = {
+            label: data?.bookingNumber,
+            value: data?.bookingId
+          };
+          setBookingDropdown((prev) => [...prev, receivedBooking]);
+          setValue('bookingId', data?.bookingId);
+        }
+        if (data?.inquiryNumber && data?.tourInquiryId) {
+          const receivedInquiry = {
+            label: data?.inquiryNumber,
+            value: data?.tourInquiryId
+          };
+          setTourInquiryDropdown((prev) => [...prev, receivedInquiry]);
+          setValue('inquiryId', data?.tourInquiryId);
+        }
 
-      // populating the child policy dropdown
-      const selectedChildPoliciesFormatted = data?.childPolicies?.map(
-        (policy) => ({
-          label: policy?.policyTitle,
-          value: policy?.id
-        })
-      );
-      setSelectedChildPolicies(selectedChildPoliciesFormatted); // this populates the default value
-      setChildPolicyDropdownResetFlag((prev) => !prev); // this re-renders the select component
-    },
-    onError: () => {
-      resetForm();
-      setBookingFormState({});
-      setInquiryDropdownResetFlag((prev) => !prev);
-    },
-    enabled: !!bookingId
-  });
+        // populating the child policy dropdown
+        const selectedChildPoliciesFormatted = data?.childPolicies?.map(
+          (policy) => ({
+            label: policy?.policyTitle,
+            value: policy?.id
+          })
+        );
+        setSelectedChildPolicies(selectedChildPoliciesFormatted); // this populates the default value
+        setChildPolicyDropdownResetFlag((prev) => !prev); // this re-renders the select component
+      },
+      onError: () => {
+        resetForm();
+        setBookingFormState({});
+        setInquiryDropdownResetFlag((prev) => !prev);
+      },
+      enabled: !!bookingIdSearchParamValue
+    }
+  );
 
   // Submit Function
   const onSubmit = handleSubmit((data) => {
@@ -415,8 +418,9 @@ const PackageBooking = () => {
     );
 
     const payload = {
-      bookingId: bookingId, // assuming that the bookingId query param will be present in the url
-      tourInquiryId: parseInt(inquiryId), // assuming that the inquiryId query param will be present in the url
+      // bookingId: bookingIdSearchParamValue, // assuming that the bookingId query param will be present in the url
+      // tourInquiryId: parseInt(inquiryIdSearchParamValue), // assuming that the inquiryId query param will be present in the url
+      tourInquiryId: data?.inquiryId,
       name: data?.bookingName,
       mobileNumber: data?.mobileNumber,
       bookingDate: dateFormatter(data?.bookingDate),
@@ -460,7 +464,17 @@ const PackageBooking = () => {
       childPolicyIds: childPolicyListProcessed,
       bookingChildAge: childAgesProcessed
     };
-    tourPostMutate(payload);
+    if (bookingIdSearchParamValue) {
+      Object.assign(payload, {
+        bookingId: data?.bookingId
+      });
+      tourPutMutate(payload);
+    } else {
+      Object.assign(payload, {
+        bookingId: null
+      });
+      tourPostMutate(payload);
+    }
   });
 
   // package booking post
@@ -469,7 +483,9 @@ const PackageBooking = () => {
   const { mutate: tourPostMutate, isLoading: tourPostLoading } = useTourPost(
     `/tourBookings`,
     {
-      onSuccess: (data) => {}
+      onSuccess: () => {
+        resetForm();
+      }
     }
   );
 
@@ -480,7 +496,13 @@ const PackageBooking = () => {
     ['booking-put-data'],
     `/tourBook`,
     {
-      onSuccess: (data) => {}
+      onSuccess: () => {
+        setUpdateMode(false);
+        resetForm();
+      },
+      onError: () => {
+        setUpdateMode(false);
+      }
     }
   );
 
@@ -591,34 +613,14 @@ const PackageBooking = () => {
   ]);
 
   /**
-   * Discount Section
-   */
-  // const paymentCalculation = () => {
-  //   const discount = parseFloat(getValues('discount')) || 0;
-  //   const totalPackageSalesPrice = parseFloat(
-  //     getValues('totalPackageSalesPrice')
-  //   );
-  //   if (totalPackageSalesPrice) {
-  //     if (discountType === 1) {
-  //       const discountByAmount = totalPackageSalesPrice - discount;
-  //       setValue('totalPackageSalesPriceAfterDiscount', discountByAmount);
-  //       setValue('totalDue', discountByAmount);
-  //     } else {
-  //       const discountByPercentage =
-  //         totalPackageSalesPrice - totalPackageSalesPrice * (discount / 100);
-  //       setValue('totalPackageSalesPriceAfterDiscount', discountByPercentage);
-  //       setValue('totalDue', discountByPercentage);
-  //     }
-  //   }
-  // };
-  // useEffect(() => {
-  //   paymentCalculation();
-  // }, [discountType, getValues('packageCostPrice')]);
-
-  /**
    * Reset Handlers
    */
   const [updateMode, setUpdateMode] = useState(false);
+  useEffect(() => {
+    if (bookingIdSearchParamValue) {
+      setUpdateMode(true);
+    }
+  }, [bookingIdSearchParamValue]);
 
   const resetHandlerForAddMode = () => {
     resetForm();
@@ -632,6 +634,7 @@ const PackageBooking = () => {
 
   const cancelHandlerForUpdateMode = () => {
     setUpdateMode(false);
+    setSearchParams((params) => params.delete('bookingId'));
     resetForm();
     setBookingDropdownResetFlag((prev) => !prev);
     setInquiryDropdownResetFlag((prev) => !prev);
@@ -661,7 +664,7 @@ const PackageBooking = () => {
             borderRadius: '5px'
           }}
           className="d-flex justify-content-center align-items-center"
-          to={bookingId ? '/booking-list' : '/inquiry-list'}>
+          to={bookingIdSearchParamValue ? '/booking-list' : '/inquiry-list'}>
           Back to List View
         </Link>
       </div>
@@ -1339,8 +1342,7 @@ const PackageBooking = () => {
                             onChange: hookFormChange,
                             name,
                             onBlur,
-                            ref: hookFormRef,
-                            value
+                            ref: hookFormRef
                           },
                           fieldState
                         }) => (
@@ -1352,9 +1354,6 @@ const PackageBooking = () => {
                               }
                               isMulti
                               inputId={name}
-                              // value={childPolicyDropdown.find(
-                              //   (c) => c.value === value
-                              // )}
                               defaultValue={selectedChildPolicies}
                               options={childPolicyDropdown}
                               ref={hookFormRef}

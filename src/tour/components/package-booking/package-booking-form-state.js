@@ -19,20 +19,11 @@ export function getPackageBookingFormSchema() {
       mobileNumber: yup.string().notRequired(),
       emailAddress: yup.string().email().notRequired(),
       nidCardNumber: yup.string().notRequired(),
-      // age: yup.lazy((value) =>
-      //   value !== ''
-      //     ? yup.number().min(1, 'Minimum age is 1').notRequired()
-      //     : yup.string().notRequired()
-      // ),
       age: yup
         .number()
         .min(1, 'Minimum age is 1')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .notRequired(),
-      // gender: yup.object().shape({
-      //   name: yup.string().notRequired(),
-      //   value: yup.number().typeError('').notRequired()
-      // }),
       gender: yup.number().notOneOf([0]).typeError('').notRequired()
     })
   );
@@ -43,15 +34,6 @@ export function getPackageBookingFormSchema() {
       mobileNumber: yup.string().notRequired(),
       emailAddress: yup.string().email().notRequired(),
       nidCardNumber: yup.string().notRequired(),
-      // age: yup.lazy((value) =>
-      //   value !== ''
-      //     ? yup
-      //         .number()
-      //         .min(1, 'Minimum age is 1')
-      //         .max(12, 'Maximum age is 12')
-      //         .notRequired()
-      //     : yup.string().notRequired()
-      // ),
       age: yup
         .number()
         .min(1, 'Minimum age is 1')
@@ -69,7 +51,10 @@ export function getPackageBookingFormSchema() {
 
     // booking customer info
     invoiceAddress: yup.string().required(),
-    bookingDate: yup.date().required(),
+    bookingDate: yup
+      .date()
+      .typeError('Invalid date')
+      .required('Booking date is required'),
     mobileNumber: yup.string().required(),
     bookingEmail: yup
       .string()
@@ -119,7 +104,7 @@ export function getPackageBookingFormSchema() {
       }),
     journeyDate: yup
       .date()
-      .typeError('Journey date is required')
+      .typeError('Invalid date')
       .required('Journey date is required'),
     isHajjUmrah: yup.boolean().notRequired(),
     tourDescription: yup.string().required(),
