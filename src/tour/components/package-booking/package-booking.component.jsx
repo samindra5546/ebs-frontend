@@ -80,46 +80,61 @@ const PackageBooking = () => {
     defaultValues: packageBookingFormDefaultValues
   });
 
+  const [nonInputPaymentValues, setNonInputPaymentValues] = useState({
+    perPersonCostPrice: null,
+    defaultMarkup: null,
+    packagePriceAfterDefaultMarkup: null,
+    totalPackageSalesPriceAfterDiscount: null,
+    totalPaid: 0,
+    totalDue: null
+  });
+
   const [
-    perPersonCostPrice,
+    // perPersonCostPrice,
     packageCostPrice,
-    defaultMarkup,
-    packagePriceAfterDefaultMarkup,
+    // defaultMarkup,
+    // packagePriceAfterDefaultMarkup,
     currentMarkup,
     totalPackageSalesPrice,
-    discount,
-    totalPackageSalesPriceAfterDiscount,
-    totalPaid,
-    totalDue
+    discount
+    // totalPackageSalesPriceAfterDiscount,
+    // totalPaid,
+    // totalDue
   ] = watch([
-    'perPersonCostPrice',
+    // 'perPersonCostPrice',
     'packageCostPrice',
-    'defaultMarkup',
-    'packagePriceAfterDefaultMarkup',
+    // 'defaultMarkup',
+    // 'packagePriceAfterDefaultMarkup',
     'currentMarkup',
     'totalPackageSalesPrice',
-    'discount',
-    'totalPackageSalesPriceAfterDiscount',
-    'totalPaid',
-    'totalDue'
+    'discount'
+    // 'totalPackageSalesPriceAfterDiscount',
+    // 'totalPaid',
+    // 'totalDue'
   ]);
 
   const [discountType, setDiscountType] = useState(1);
   useEffect(() => {
     const packageCostPriceNumeric = parseFloat(packageCostPrice);
-    const defaultMarkupNumeric = parseFloat(defaultMarkup);
+    const defaultMarkupNumeric = parseFloat(
+      nonInputPaymentValues.defaultMarkup
+    );
 
     // package price after applying default markup
     const calculatedPackagePriceAfterDefaultMarkup =
       packageCostPriceNumeric +
       packageCostPriceNumeric * (defaultMarkupNumeric / 100);
     if (calculatedPackagePriceAfterDefaultMarkup) {
-      setValue(
-        'packagePriceAfterDefaultMarkup',
-        calculatedPackagePriceAfterDefaultMarkup
-      );
+      setNonInputPaymentValues((prev) => ({
+        ...prev,
+        packagePriceAfterDefaultMarkup: calculatedPackagePriceAfterDefaultMarkup
+      }));
+      // setValue(
+      //   'packagePriceAfterDefaultMarkup',
+      //   calculatedPackagePriceAfterDefaultMarkup
+      // );
     }
-  }, [packageCostPrice, defaultMarkup]);
+  }, [packageCostPrice, nonInputPaymentValues.defaultMarkup]);
 
   useEffect(() => {
     // total package sales price
@@ -128,7 +143,9 @@ const PackageBooking = () => {
     // if there is currentMarkup, then don't consider default markup for calculation
     // else keep the calculated package sales price with default markup.
     const currentMarkupNumeric = parseFloat(currentMarkup);
-    const defaultMarkupNumeric = parseFloat(defaultMarkup);
+    const defaultMarkupNumeric = parseFloat(
+      nonInputPaymentValues.defaultMarkup
+    );
     const packageCostPriceNumeric = parseFloat(packageCostPrice);
     if (currentMarkupNumeric) {
       calculatedTotalPackageSalesPrice =
@@ -142,14 +159,14 @@ const PackageBooking = () => {
     if (calculatedTotalPackageSalesPrice) {
       setValue('totalPackageSalesPrice', calculatedTotalPackageSalesPrice);
     }
-  }, [packageCostPrice, currentMarkup, defaultMarkup]);
+  }, [packageCostPrice, currentMarkup, nonInputPaymentValues.defaultMarkup]);
 
   useEffect(() => {
     // total package sales price after discount
     // discountedTotal is totalPackageSalesPriceAfterDiscount
     const totalPackageSalesPriceNumeric = parseFloat(totalPackageSalesPrice);
     const discountNumeric = parseFloat(discount);
-    const totalPaidNumeric = parseFloat(totalPaid);
+    const totalPaidNumeric = parseFloat(nonInputPaymentValues.totalPaid);
 
     let discountedTotal = 0;
     if (discountType === 1) {
@@ -160,15 +177,32 @@ const PackageBooking = () => {
         totalPackageSalesPriceNumeric * (discountNumeric / 100);
     }
     if (discountedTotal >= 0 || discountedTotal < 0) {
-      setValue('totalPackageSalesPriceAfterDiscount', discountedTotal);
+      setNonInputPaymentValues((prev) => ({
+        ...prev,
+        totalPackageSalesPriceAfterDiscount: discountedTotal
+      }));
+      // setValue('totalPackageSalesPriceAfterDiscount', discountedTotal);
 
       if (totalPaidNumeric) {
-        setValue('totalDue', discountedTotal - totalPaidNumeric);
+        setNonInputPaymentValues((prev) => ({
+          ...prev,
+          totalDue: discountedTotal - totalPaidNumeric
+        }));
+        // setValue('totalDue', discountedTotal - totalPaidNumeric);
       } else {
-        setValue('totalDue', discountedTotal);
+        setNonInputPaymentValues((prev) => ({
+          ...prev,
+          totalDue: discountedTotal
+        }));
+        // setValue('totalDue', discountedTotal);
       }
     }
-  }, [totalPackageSalesPrice, discount, totalPaid, discountType]);
+  }, [
+    totalPackageSalesPrice,
+    discount,
+    nonInputPaymentValues.totalPaid,
+    discountType
+  ]);
 
   const {
     fields: adults,
@@ -256,6 +290,13 @@ const PackageBooking = () => {
       onSuccess: (data) => {
         setBookingFormState(data);
         setPackageBookingForm(data, setValue, appendAdult, appendChild);
+        setNonInputPaymentValues({
+          perPersonCostPrice: data?.perPersonCost,
+          defaultMarkup: data?.defaultMarkup,
+          totalPackageSalesPriceAfterDiscount: data?.packageNetPrice,
+          totalDue: data?.totalDue,
+          totalPaid: data?.totalPaid
+        });
 
         // received inquiryId and bookingId may not always be present in the dropdowns
         // so appending the data to the dropdown and setting it in the form
@@ -1354,7 +1395,7 @@ const PackageBooking = () => {
                     <TourSmallTextDisplay
                       name="perPersonCostPrice"
                       label="Per Person Cost Price :"
-                      value={perPersonCostPrice}
+                      value={nonInputPaymentValues.perPersonCostPrice}
                       register={register}
                       errors={errors}
                     />
@@ -1369,7 +1410,7 @@ const PackageBooking = () => {
                     <TourSmallTextDisplay
                       name="defaultMarkup"
                       label="Default Markup% :"
-                      value={defaultMarkup}
+                      value={nonInputPaymentValues.defaultMarkup}
                       appendix="%"
                       register={register}
                       errors={errors}
@@ -1378,7 +1419,9 @@ const PackageBooking = () => {
                     <TourSmallTextDisplay
                       name="packagePriceAfterDefaultMarkup"
                       label="Package Price (Default Markup) :"
-                      value={packagePriceAfterDefaultMarkup}
+                      value={
+                        nonInputPaymentValues.packagePriceAfterDefaultMarkup
+                      }
                       currency="BDT"
                       register={register}
                       errors={errors}
@@ -1464,7 +1507,9 @@ const PackageBooking = () => {
                     <TourSmallTextDisplay
                       label="Total Package Sales Price after discount :"
                       name="totalPackageSalesPriceAfterDiscount"
-                      value={totalPackageSalesPriceAfterDiscount}
+                      value={
+                        nonInputPaymentValues.totalPackageSalesPriceAfterDiscount
+                      }
                       currency="BDT"
                       register={register}
                       errors={errors}
@@ -1477,7 +1522,7 @@ const PackageBooking = () => {
                     <TourSmallTextDisplay
                       name="totalPaid"
                       label="Total Paid :"
-                      value={totalPaid}
+                      value={nonInputPaymentValues.totalPaid}
                       currency="BDT"
                       register={register}
                       errors={errors}
@@ -1486,7 +1531,7 @@ const PackageBooking = () => {
                     <TourSmallTextDisplay
                       name="totalDue"
                       label="Total Due :"
-                      value={totalDue}
+                      value={nonInputPaymentValues.totalDue}
                       currency="BDT"
                       register={register}
                       errors={errors}

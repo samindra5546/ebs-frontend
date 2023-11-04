@@ -148,21 +148,21 @@ export function getPackageBookingFormSchema() {
     childInformation: childSchema,
 
     // payment details
-    perPersonCostPrice: yup
-      .number()
-      .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Invalid Data')
-      .notRequired(), // for payload and calculation use only
+    // perPersonCostPrice: yup
+    //   .number()
+    //   .transform((val, orig) => (orig == '' ? undefined : val))
+    //   .typeError('Invalid Data')
+    //   .notRequired(), // for payload and calculation use only
     packageCostPrice: yup
       .number()
       .transform((val, orig) => (orig == '' ? undefined : val))
       .typeError('Invalid Data')
       .required('Package cost price is required'),
-    defaultMarkup: yup
-      .number()
-      .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Invalid Data')
-      .notRequired(),
+    // defaultMarkup: yup
+    //   .number()
+    //   .transform((val, orig) => (orig == '' ? undefined : val))
+    //   .typeError('Invalid Data')
+    //   .notRequired(),
     packagePriceAfterDefaultMarkup: yup
       .number()
       .transform((val, orig) => (orig == '' ? undefined : val))
@@ -182,16 +182,16 @@ export function getPackageBookingFormSchema() {
       .number()
       .transform((val, orig) => (orig == '' ? undefined : val))
       .typeError('Invalid Data')
-      .required('Discount is required'),
-    totalPackageSalesPriceAfterDiscount: yup
-      .number()
-      .min(0, 'Cannot be less than zero')
-      .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Invalid Data')
-      .required('Total package sales price is required'),
+      .required('Discount is required')
+    // totalPackageSalesPriceAfterDiscount: yup
+    //   .number()
+    //   .min(0, 'Cannot be less than zero')
+    //   .transform((val, orig) => (orig == '' ? undefined : val))
+    //   .typeError('Invalid Data')
+    //   .required('Total package sales price is required'),
 
-    totalPaid: yup.number().min(0, 'Cannot be less than zero').required(),
-    totalDue: yup.number().min(0, 'Cannot be less than zero').required()
+    // totalPaid: yup.number().min(0, 'Cannot be less than zero').required(),
+    // totalDue: yup.number().min(0, 'Cannot be less than zero').required()
   });
 }
 
@@ -290,13 +290,8 @@ export function setPackageBookingForm(
   setValue('childPolicies', childPoliciesDropdownData);
 
   // payment section
-  setValue('perPersonCostPrice', data?.perPersonCost);
   setValue('packageCostPrice', data?.packageTotalCostPrice);
-  setValue('defaultMarkup', data?.defaultMarkup);
   setValue('currentMarkup', data?.currentMarkup);
   setValue('totalPackageSalesPrice', data?.packageSalesPrice);
   setValue('discount', data?.discount);
-  setValue('totalPackageSalesPriceAfterDiscount', data?.packageNetPrice);
-  setValue('totalPaid', data?.totalPaid || 0); // setting 0 for now
-  setValue('totalDue', data?.totalDue);
 }
