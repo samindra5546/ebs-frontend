@@ -69,6 +69,8 @@ const PackageBooking = () => {
     watch,
     clearErrors,
     register,
+    unregister,
+    resetField,
     getValues,
     formState: { errors }
   } = useForm({
@@ -76,6 +78,19 @@ const PackageBooking = () => {
     resolver: yupResolver(getPackageBookingFormSchema()),
     defaultValues: packageBookingFormDefaultValues
   });
+
+  const [nonInputVariables, setNonInputVariables] = useState({
+    isPackageActivityBased: false
+  });
+  useEffect(() => {
+    // This is to unregister the un-needed inputs from hook-form
+    if (nonInputVariables?.isPackageActivityBased) {
+      unregister('noOfDays');
+      unregister('noOfNights');
+    } else {
+      unregister('activityDuration');
+    }
+  }, [nonInputVariables?.isPackageActivityBased]);
 
   const [nonInputPaymentValues, setNonInputPaymentValues] = useState({
     perPersonCostPrice: null,
@@ -107,7 +122,7 @@ const PackageBooking = () => {
     'discount'
     // 'totalPackageSalesPriceAfterDiscount',
     // 'totalPaid',
-    // 'totalDue'
+    // 'totalDue',
   ]);
 
   const [discountType, setDiscountType] = useState(1);
@@ -346,6 +361,10 @@ const PackageBooking = () => {
         setBookingFormState(data);
         setPackageBookingForm(data, setValue, appendAdult, appendChild);
         setDiscountType(data?.isDiscountInPercentage ? 2 : 1);
+        setNonInputVariables((prev) => ({
+          ...prev,
+          isPackageActivityBased: data?.activity === 1 ? true : false
+        }));
 
         // received inquiryId and bookingId may not always be present in the dropdowns
         // so appending the data to the dropdown and setting it in the form
@@ -790,6 +809,22 @@ const PackageBooking = () => {
         <div className="card">
           <div className="card-header">
             <h4 className="card-title">Booking Information</h4>
+            <div className="text-nowrap d-flex align-items-center gap-3">
+              <label
+                className="col-form-label user-select-none"
+                htmlFor="isHajjUmrah">
+                Is Hajj/Umrah
+              </label>
+              <div className="form-check form-switch">
+                <input
+                  className="form-check-input"
+                  type="checkbox"
+                  role="switch"
+                  id="isHajjUmrah"
+                  {...register('isHajjUmrah')}
+                />
+              </div>
+            </div>
           </div>
           <div className="card-body">
             <div className="form-validation">
@@ -859,13 +894,7 @@ const PackageBooking = () => {
                     isRequired
                     control={control}
                   />
-                  {bookingFormState?.activity === 1 ? (
-                    <AppTourReadonlyInput
-                      label="No. of Nights"
-                      isRequired
-                      dimmed
-                    />
-                  ) : (
+                  {!nonInputVariables?.isPackageActivityBased ? (
                     <AppInput
                       name="noOfNights"
                       label="No. of Nights"
@@ -874,15 +903,17 @@ const PackageBooking = () => {
                         if (!Number.isNaN(parseInt(e.target.value))) {
                           setValue('noOfDays', parseInt(e.target.value) + 1);
                           clearErrors(['noOfDays']);
+                        } else {
+                          resetField('noOfDays');
                         }
                       }}
                       isRequired
                       register={register}
                       errors={errors}
                     />
-                  )}
+                  ) : null}
 
-                  {bookingFormState?.activity === 1 ? (
+                  {nonInputVariables?.isPackageActivityBased ? (
                     <AppInput
                       name="activityDuration"
                       label="Activity Duration"
@@ -891,13 +922,7 @@ const PackageBooking = () => {
                       register={register}
                       errors={errors}
                     />
-                  ) : (
-                    <AppTourReadonlyInput
-                      label="Activity Duration"
-                      isRequired
-                      dimmed
-                    />
-                  )}
+                  ) : null}
                 </div>
                 <div className="col-lg-6">
                   <AppInput
@@ -918,49 +943,6 @@ const PackageBooking = () => {
                     control={control}
                   />
 
-                  <AppSelectControlled
-                    items={packageModes}
-                    name="packageMode"
-                    label="Package Mode"
-                    placeholder="Select package mode"
-                    isRequired
-                    control={control}
-                  />
-
-                  <AppSwitch
-                    name="isHajjUmrah"
-                    label="Is Hajj/Umrah"
-                    register={register}
-                  />
-
-                  {bookingFormState?.activity === 1 ? (
-                    <AppTourReadonlyInput
-                      label="No. of Days"
-                      isRequired
-                      dimmed
-                    />
-                  ) : (
-                    <AppInput
-                      name="noOfDays"
-                      label="No. of Days"
-                      placeholder="Enter the number of days"
-                      onChange={(e) => {
-                        if (!Number.isNaN(parseInt(e.target.value))) {
-                          setValue(
-                            'noOfNights',
-                            parseInt(e.target.value) - 1 < 0
-                              ? 0
-                              : parseInt(e.target.value) - 1
-                          );
-                          clearErrors('noOfNights');
-                        }
-                      }}
-                      isRequired
-                      register={register}
-                      errors={errors}
-                    />
-                  )}
-
                   <AppDateInput
                     name="journeyDate"
                     label="Journey Date"
@@ -970,6 +952,46 @@ const PackageBooking = () => {
                     register={register}
                     errors={errors}
                   />
+
+                  <AppSelectControlled
+                    items={packageModes}
+                    onChange={(e) => {
+                      const packageMode = e.target.value;
+                      setNonInputVariables((prev) => ({
+                        ...prev,
+                        isPackageActivityBased:
+                          packageMode === 'ACTIVITY_BASED' ? true : false
+                      }));
+                    }}
+                    name="packageMode"
+                    label="Package Mode"
+                    placeholder="Select package mode"
+                    isRequired
+                    control={control}
+                  />
+
+                  {!nonInputVariables?.isPackageActivityBased ? (
+                    <AppInput
+                      disabled
+                      name="noOfDays"
+                      label="No. of Days"
+                      placeholder="Enter the number of days"
+                      // onChange={(e) => {
+                      //   if (!Number.isNaN(parseInt(e.target.value))) {
+                      //     setValue(
+                      //       'noOfNights',
+                      //       parseInt(e.target.value) - 1 < 0
+                      //         ? 0
+                      //         : parseInt(e.target.value) - 1
+                      //     );
+                      //     clearErrors('noOfNights');
+                      //   }
+                      // }}
+                      isRequired
+                      register={register}
+                      errors={errors}
+                    />
+                  ) : null}
                 </div>
                 <div className="col-xl-12">
                   <AppTextarea
