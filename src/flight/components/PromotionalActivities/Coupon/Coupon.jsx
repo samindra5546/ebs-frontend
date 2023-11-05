@@ -17,7 +17,6 @@ import PaymentTable from "./PaymentTable";
 
 const Coupon = () => {
   // coupon id setup
-  const [couponForUpdate, setCouponForUpdate] = useState({});
   const [couponId, setCouponId] = useState("");
 
   // page and size for pagination
@@ -197,21 +196,24 @@ const Coupon = () => {
         mutationToaster(flightAPI.put("/api/Coupon/Update", payload)),
       {
         onSuccess: () => {
-          setCouponForUpdate({});
           refetch();
           reset();
+          setCouponId("");
         },
       },
     );
 
   //.........getting single coupon data.........//
-  const { data: { data: couponData = {} } = {}, isLoading: couponDataLoading } =
-    useQuery([`/api/Coupon/Get/${couponId}`, couponId], {
+  const { data: couponSingleData, refetch: singleDataRefetch } = useQuery(
+    [`/api/Coupon/Get/${couponId}`],
+    {
       enabled: !!couponId,
+      cacheTime: 0,
       onSuccess: (data) => {
-        setFormValues(data.data);
+        couponUpdateHandler(data.data);
       },
-    });
+    },
+  );
 
   //.........getting  payment Method card information data.........//
   const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery([
@@ -226,7 +228,6 @@ const Coupon = () => {
     setValue("discountValue", parseFloat(data.discountValue));
     setValue("isActive", data.isActive);
     setValue("defaultPaymentMethodId", `${data.defaultPaymentMethodId}`);
-    // setValue("isApplyWithSpecialCoupon", data.isApplyWithSpecialCoupon);
     setValue("validFrom", data.validFrom);
     setValue("validTo", data.validTo);
     setValue("validTo", data.validTo);
@@ -255,8 +256,9 @@ const Coupon = () => {
     });
   };
 
-  const couponUpdateHandler = (id) => {
-    setCouponId(id);
+  const couponUpdateHandler = (data) => {
+    setCouponId(data?.id);
+    setFormValues(data);
   };
 
   return (
@@ -269,7 +271,7 @@ const Coupon = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {couponForUpdate?.id ? "Update" : "Create"} Coupon
+                {couponId ? "Update" : "Create"} Coupon
               </h4>
             </div>
             <div className="card-body">
@@ -471,9 +473,9 @@ const Coupon = () => {
                             name={"validFrom"}
                             control={control}
                             min={
-                              !couponForUpdate?.id
+                              !couponId
                                 ? getCurrentDateTime()
-                                : couponForUpdate?.validFrom
+                                : couponSingleData?.validFrom
                             }
                           />
                         </div>
@@ -581,7 +583,7 @@ const Coupon = () => {
                     <div className="col-xl-12">
                       <div className="form-group mb-3  gap-2">
                         <div className="ms-auto d-flex gap-1">
-                          {!couponForUpdate?.id ? (
+                          {!couponId ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
@@ -599,11 +601,11 @@ const Coupon = () => {
                             </button>
                           )}
 
-                          {couponForUpdate?.id && (
+                          {couponId && (
                             <button
                               type="button"
                               onClick={() => {
-                                setFormValues(couponForUpdate);
+                                singleDataRefetch();
                               }}
                               className="btn btn-info"
                             >
@@ -614,11 +616,11 @@ const Coupon = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setCouponForUpdate({});
+                              setCouponId("");
                             }}
                             className="btn btn-danger"
                           >
-                            {couponForUpdate?.id ? "Cancel" : "Reset"}
+                            {couponId ? "Cancel" : "Reset"}
                           </button>
                         </div>
                       </div>
@@ -643,8 +645,8 @@ const Coupon = () => {
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                updateHandler={couponUpdateHandler}
                 refetch={refetch}
+                setCouponId={setCouponId}
               />
             </div>
           </div>

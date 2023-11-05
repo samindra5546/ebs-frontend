@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import React, { Fragment, useMemo } from "react";
 import { Controller } from "react-hook-form";
 import Select from "react-select";
 import { FixedSizeList as List } from "react-window";
@@ -16,29 +16,46 @@ const ReactSelectInputController = ({
       control={control}
       name={name}
       defaultValue={defaultValue}
-      render={({ field, fieldState: { error } }) => (
-        <Fragment>
-          <Select
-            isMulti={isMulti}
-            menuShouldScrollIntoView
-            inputId={field?.name}
-            components={{ MenuList: VirtualizedReactSelectMenu }}
-            isDisabled={readOnly}
-            options={options}
-            getOptionLabel={(option) => option?.name}
-            getOptionValue={(option) => option?.id}
-            classNamePrefix="select"
-            placeholder={isMulti ? "Select one or more" : "-- Select One --"}
-            {...field}
-          />
+      render={({ field: { value, onChange, name }, fieldState: { error } }) => {
+        const selectedOption = useMemo(() => {
+          return isMulti
+            ? value
+            : {
+                id: value,
+                name: options.find((o) => o.id === value)?.name,
+              };
+        }, [isMulti, value, options]);
 
-          {!!error && (
-            <p className="text-danger m-0">
-              {error?.message ?? "This field is required"}
-            </p>
-          )}
-        </Fragment>
-      )}
+        const handleSelectChange = (option) => {
+          const newValue = isMulti ? option : option?.id;
+          onChange(newValue);
+        };
+
+        return (
+          <Fragment>
+            <Select
+              isMulti={isMulti}
+              menuShouldScrollIntoView
+              inputId={name}
+              components={{ MenuList: VirtualizedReactSelectMenu }}
+              isDisabled={readOnly}
+              options={options}
+              getOptionLabel={(option) => option?.name}
+              getOptionValue={(option) => option?.id}
+              classNamePrefix="select"
+              placeholder={isMulti ? "Select one or more" : "-- Select One --"}
+              onChange={handleSelectChange}
+              value={selectedOption}
+            />
+
+            {!!error && (
+              <p className="text-danger m-0">
+                {error?.message ?? "This field is required"}
+              </p>
+            )}
+          </Fragment>
+        );
+      }}
     />
   );
 };
