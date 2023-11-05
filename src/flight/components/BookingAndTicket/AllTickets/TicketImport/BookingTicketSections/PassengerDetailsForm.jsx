@@ -41,13 +41,15 @@ const PassengerDetailsForm = ({ control = {} }) => {
       controller: DatePickerController,
     },
     {
-      name: "baseFare",
+      name: "importBasePurchasePrice",
+      label: "Base Fare",
       props: {
         type: "number",
       },
     },
     {
-      name: "taxFare",
+      name: "importTaxPurchasePrice",
+      label: "Tax Fare",
       props: {
         type: "number",
       },
