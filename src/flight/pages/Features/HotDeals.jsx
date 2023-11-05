@@ -4,11 +4,11 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
-import { useConfigurationContext } from "../../../context/ConfigurationProvider";
 import ImageDropzone from "../../components/Common/ImageDropzone";
 import TableSearchBar from "../../components/Common/TableComponents/TableSearchBar";
 import HotDealsTable from "../../components/Features/HotDeals/HotDealsTable";
 import PageTitle from "../../components/SharedLayouts/PageTitle";
+import { useConfigurationContext } from "../../context/ConfigurationProvider";
 import { imageDimensionChecker } from "../../helpers/utilities";
 import useFlightCreate from "../../hooks/useFlightCreate";
 import useFlightUpdate from "../../hooks/useFlightUpdate";
@@ -530,4 +530,3 @@ const HotDeals = () => {
 };
 
 export default HotDeals;
-
