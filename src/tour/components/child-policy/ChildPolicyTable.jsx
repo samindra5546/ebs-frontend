@@ -18,7 +18,8 @@ export const ChildPolicyTable = ({
 	reset,
 	setChildPolicyId: setChildPolicyIdFromParent,
 	cpListTableHideHandler,
-	setIsFeeApplicable
+	setIsFeeApplicable,
+	setCpEditorData
 }) => {
 	const [childPolicyId, setChildPolicyId] = useState('')
 
@@ -62,9 +63,6 @@ export const ChildPolicyTable = ({
 							Child Policy Title
 						</th>
 						<th scope="col" className="w-25">
-							Child Policy Description
-						</th>
-						<th scope="col" className="w-25">
 							Child Policy Type
 						</th>
 						<th scope="col" className="w-25">
@@ -106,11 +104,6 @@ export const ChildPolicyTable = ({
 											{(page - 1) * size + (idx + 1)}
 										</th>
 										<td>{policyTitle}</td>
-										<td
-											className="text-break"
-											style={{ whiteSpace: 'pre-line' }}>
-											{policyDescription}
-										</td>
 										<td>{policyTypeValue}</td>
 										<td>{maxAge}</td>
 										<td>{feePercentage}%</td>
@@ -128,6 +121,7 @@ export const ChildPolicyTable = ({
 												<button
 													onClick={() => {
 														cpUpdateHandler(item)
+														setCpEditorData(policyDescription)
 														cpListTableHideHandler()
 														setIsFeeApplicable(
 															policyTypeField === 'PARTIAL_FEE'
