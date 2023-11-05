@@ -30,7 +30,7 @@ const PassengerDetailsForm = ({ control = {} }) => {
       name: "email",
     },
     {
-      name: "phone",
+      name: "phoneNumber",
       controller: PhoneNumberInputController,
     },
     {
@@ -39,6 +39,20 @@ const PassengerDetailsForm = ({ control = {} }) => {
     {
       name: "ticketIssueDate",
       controller: DatePickerController,
+    },
+    {
+      name: "importBasePurchasePrice",
+      label: "Base Fare",
+      props: {
+        type: "number",
+      },
+    },
+    {
+      name: "importTaxPurchasePrice",
+      label: "Tax Fare",
+      props: {
+        type: "number",
+      },
     },
   ];
 
@@ -71,12 +85,7 @@ const PassengerDetailsForm = ({ control = {} }) => {
                   <InputController
                     control={control}
                     name={`passengerDetails[${index}].${name}`}
-                    {...(name === "phone"
-                      ? {
-                          ...props,
-                          countryCodeName: `passengerDetails[${index}].countryCode`,
-                        }
-                      : { ...props })}
+                    {...props}
                   />
                 </div>
               </div>

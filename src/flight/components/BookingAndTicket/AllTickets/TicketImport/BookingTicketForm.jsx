@@ -1,6 +1,5 @@
 import React from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
 // import * as yup from "yup";
 import BookingDetailsForm from "./BookingTicketSections/BookingDetailsForm";
 import FlightDetailsForm from "./BookingTicketSections/FlightDetailsForm";
@@ -80,10 +79,8 @@ const BookingTicketForm = ({
   onFormSubmit,
   ticketInfo,
   formSubmissionLoading,
+  isReissue,
 }) => {
-  const navigate = useNavigate();
-  const actionType = "";
-
   const { control, handleSubmit } = useForm({
     mode: "all",
     // resolver: yupResolver(ticketImportSchema),
@@ -112,9 +109,6 @@ const BookingTicketForm = ({
       </div>
 
       <div className="ticket-invoice-container">
-        <div>
-          <p className="text-accent fw-bold fs-4">Flight Details</p>
-        </div>
         <FlightDetailsForm
           flightDetails={ticketInfo?.flightDetails}
           control={control}
@@ -129,16 +123,9 @@ const BookingTicketForm = ({
         >
           {formSubmissionLoading
             ? "Saving.."
-            : actionType === "REISSUED"
+            : isReissue
             ? "Mark Re-Issued"
             : "Mark Issued"}
-        </button>
-        <button
-          type="button"
-          className="btn btn-info"
-          onClick={() => navigate(-1)}
-        >
-          Back
         </button>
       </div>
     </form>
