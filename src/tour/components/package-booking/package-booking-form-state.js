@@ -256,14 +256,6 @@ export function setPackageBookingForm(
         appendChild(travelerProcessed);
       }
     });
-  } else {
-    // inquiry data. where the travellerInformation is not present, only childAges is present
-    const childAgeList = data?.childAges;
-    childAgeList?.forEach((age) => {
-      appendChild({
-        age: age.childAge
-      });
-    });
   }
 
   // booking policy

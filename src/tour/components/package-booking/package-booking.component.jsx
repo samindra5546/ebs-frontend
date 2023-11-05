@@ -303,6 +303,7 @@ const PackageBooking = () => {
   // fetches booking data by inquiry id
   // this response data has to be the same format as fetched by bookingId
   const [selectedChildPolicies, setSelectedChildPolicies] = useState([]);
+  const [childAgesFromInquiry, setChildAgesFromInquiry] = useState([]);
   useTourQuery(
     ['booking-form-data', inquiryIdSearchParamValue],
     `/tourInquiries/${inquiryIdSearchParamValue}`,
@@ -317,6 +318,7 @@ const PackageBooking = () => {
           totalDue: data?.totalDue,
           totalPaid: data?.totalPaid || 0
         });
+        setChildAgesFromInquiry(data?.childAges);
 
         // received inquiryId and bookingId may not always be present in the dropdowns
         // so appending the data to the dropdown and setting it in the form
@@ -688,6 +690,16 @@ const PackageBooking = () => {
   const [childPolicyDropdownResetFlag, setChildPolicyDropdownResetFlag] =
     useState(true);
 
+  // Child-age add/remove
+  const handleChildAddRemove = () => {
+    // we get this length before the input is added to the array
+    // so this is not real-time
+    const childArrayLength = formWatch?.childInformation?.length;
+    setValue(
+      `childInformation.[${childArrayLength}].age`,
+      childAgesFromInquiry?.[childArrayLength]?.childAge
+    );
+  };
   return (
     <div>
       <PageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
@@ -1111,6 +1123,7 @@ const PackageBooking = () => {
                         formWatch={formWatch}
                         append={appendChild}
                         remove={removeChild}
+                        onChange={handleChildAddRemove}
                       />
                     </div>
                     {children?.length > 0 && (
