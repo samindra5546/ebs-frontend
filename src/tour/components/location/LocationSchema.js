@@ -3,11 +3,11 @@ import * as yup from 'yup';
 const MAX_IMAGE_SIZE = 2097152;
 const locationSetupScheme = yup
   .object({
-    locationName: yup.string().trim().required('Location name is required.'),
+    locationName: yup.string().trim().required('Location name is required'),
     description: yup
       .string()
       .trim()
-      .max(500, 'Location name must not exceed 50 characters'),
+      .max(500, 'Location name must not exceed 500 characters'),
     localCurrency: yup.string().trim().nullable(),
     localLanguage: yup.string().trim().nullable(),
     latitude: yup.string().nullable(),
@@ -21,22 +21,12 @@ const locationSetupScheme = yup
           sortOrder: yup
             .number()
             .typeError('Must be a number')
+            .nullable()
             .min(0, 'Must be greater than 0')
             .max(10000000, 'Must be less than 10000000')
             .transform((_, val) => (val === '' ? null : Number(val)))
       })
     ),
-    // sortOrder: yup
-    // .array()
-    // .of(
-    //   yup
-    //     .number()
-    //     .typeError('Must be a number')
-    //     .min(1, 'Must be greater than 0')
-    //     .max(10000000, 'Must be less than 10000000')
-    //     .transform((_, val) => (val === '' ? null : Number(val)))
-    // ),
-    // tagIdentifierId: yup.array().of(yup.mixed()),
     countryId: yup.string().required('Country is required'),
     locationContents: yup.array().of(
       yup.object().shape({
