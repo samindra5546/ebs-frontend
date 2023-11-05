@@ -54,7 +54,8 @@ const PaymentMethod = () => {
         .string()
         .test("channel", "Channel number must be greater then 0 ", (value) => {
           return value ? parseInt(value) > 0 : true;
-        }),
+        })
+        .required("Payment Gatway Channel is required"),
       paymentGatwayCardType: yup
         .string()
         .test("channel", "Channel number must be greater then 0 ", (value) => {
