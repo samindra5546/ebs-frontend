@@ -6,6 +6,7 @@ import DatePickerController from "../../../../Common/FormComponents/DatePickerCo
 import FormInputLabel from "../../../../Common/FormComponents/FormInputLabel";
 import ReactSelectInputController from "../../../../Common/FormComponents/ReactSelectInputController";
 import SelectInputController from "../../../../Common/FormComponents/SelectInputController";
+import SwitchInputController from "../../../../Common/FormComponents/SwitchInputController";
 import TextInputController from "../../../../Common/FormComponents/TextInputController";
 
 const FlightDetailsForm = ({ control = {} }) => {
@@ -90,6 +91,10 @@ const FlightDetailsForm = ({ control = {} }) => {
       props: {
         type: "number",
       },
+    },
+    {
+      name: "isReturning",
+      controller: SwitchInputController,
     },
   ];
 
