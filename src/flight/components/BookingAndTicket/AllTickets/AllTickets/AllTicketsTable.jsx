@@ -24,8 +24,7 @@ const AllTicketsTable = () => {
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
-  const [advanceFilterData, setAdvanceFilterData] = useState({});
-  console.log(filterData);
+  const [advanceSearchQuery, setAdvanceSearchQuery] = useState({});
 
   //search handler
   const searchHandler = () => {
@@ -47,7 +46,7 @@ const AllTicketsTable = () => {
 
   // get all tickets data
   const { data: allTickets, isLoading: allTicketsLoading } = useQuery([
-    `/api/AllTicket/GetAll?bookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&FilterTypeId=${ticketFilterType}`,
+    `/api/AllTicket/GetAll?bookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&FilterTypeId=${ticketFilterType}&${advanceSearchQuery}`,
   ]);
 
   // get filter for ticket types
@@ -221,7 +220,7 @@ const AllTicketsTable = () => {
                   className="form-control"
                   id="val-search"
                   name="val-search"
-                  placeholder="Search"
+                  placeholder="Enter booking id"
                   defaultValue={searchParam}
                   ref={searchRef}
                   onKeyDown={handleKeyDown}
@@ -241,17 +240,23 @@ const AllTicketsTable = () => {
                 Search
               </button>
               {!show && (
-                <div className="" onClick={handleShow}>
+                <div
+                  className="d-flex justify-content-center align-items-center rounded-pill bg-primary p-2"
+                  onClick={handleShow}
+                >
                   <i
-                    className="fa fa-filter bg-primary text-white p-2 fs-4 d-flex justify-content-center align-items-center rounded-pill "
+                    className="fa fa-filter text-white fs-5 d-block"
                     role="button"
                   ></i>
                 </div>
               )}
               {show && (
-                <div className="" onClick={handleClose}>
+                <div
+                  className="d-flex justify-content-center align-items-center rounded-pill bg-danger p-2"
+                  onClick={handleClose}
+                >
                   <i
-                    className="fa fa-ban bg-danger text-white p-2 fs-4 d-flex justify-content-center align-items-center rounded-pill "
+                    className="fa fa-x text-white fs-5 d-block"
                     role="button"
                   ></i>
                 </div>
@@ -259,7 +264,10 @@ const AllTicketsTable = () => {
             </div>
           </div>
           <div>
-            <AdvanceFilter show={show} />
+            <AdvanceFilter
+              show={show}
+              setAdvanceSearchQuery={setAdvanceSearchQuery}
+            />
           </div>
 
           <div className="card-body table-container">

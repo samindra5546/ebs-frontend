@@ -1,12 +1,10 @@
-import React, { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import React from "react";
+import { useForm } from "react-hook-form";
+import { useQuery } from "@tanstack/react-query";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import Select from "react-select";
-import useFlightCreate from "../../../hooks/useFlightCreate";
 
-const AdvanceFilter = ({ show }) => {
+const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
   //.........getting Flight Type data.........//
   const { data: { data: flightTypesData = [] } = {} } = useQuery([
     "/api/CommonDropdown/DropdownForFlightTypes",
@@ -16,66 +14,38 @@ const AdvanceFilter = ({ show }) => {
   const { data: { data: suppliersData = [] } = {} } = useQuery([
     "/api/CommonDropdown/DropdownForSuppliers",
   ]);
+  //.........getting platForm Type data.........//
+  const { data: { data: platFormTypesData = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForPlatformTypes",
+  ]);
 
   const filter_schema = yup.object({
-    fromDate: yup.string().trim().required("From date is required"),
-    toDate: yup.string().trim().required("To date is required"),
+    BookingStartDate: yup.string().trim(),
+    BookingEndDate: yup.string().trim(),
+    SupplierId: yup.string().trim(),
+    SupplierPNR: yup.string().trim(),
+    AirlinePNR: yup.string().trim(),
+    PlatformTypeId: yup.string().trim(),
   });
 
   //  Hook form for  validation  and  form  handling //
-  const {
-    register,
-    handleSubmit,
-    reset,
-    control,
-    watch,
-    formState: { errors },
-  } = useForm({
+  const { register, handleSubmit, reset, control, watch, formState } = useForm({
     mode: "all",
     resolver: yupResolver(filter_schema),
   });
 
   //onSubmit
   const onSubmit = (data) => {
-    const {
-      fromDate = "",
-      toDate = "",
-      tripTypeIds = [],
-      flightTypeIds = [],
-      airlinesIds = [],
-      filterTypeId = null,
-    } = data;
-
-    const payload = {
-      pageNumber: 1,
-      pageSize: 1,
-      fromDate,
-      toDate,
-      tripTypeIds: tripTypeIds.map((item) => item.id),
-      flightTypeIds: flightTypeIds.map((item) => item.id),
-      filterTypeId: filterTypeId ? parseInt(filterTypeId) : null,
-      airlineIds: airlinesIds.map((item) => item.id),
-    };
-
-    if (fromDate && toDate) {
-      setDonwloadPayload(payload);
-      filterDataMutate(payload);
+    const searchQuery = Object.entries(data)
+      .map(([key, value]) => `${key}=${value}`)
+      .join("&");
+    if (searchQuery) {
+      setAdvanceSearchQuery(searchQuery);
     }
   };
 
-  // POST search mutation
-  const {
-    mutate: filterDataMutate,
-    isLoading: filterDataLoading,
-    data: { data: filterData = {} } = {},
-    reset: queryReset,
-  } = useFlightCreate({
-    endpoint: "/api/",
-    onSuccess: () => {},
-  });
-
-  const fromDate = watch("fromDate");
-  const toDate = watch("toDate");
+  const BookingStartDate = watch("BookingStartDate");
+  const BookingEndDate = watch("BookingEndDate");
   return (
     <>
       {" "}
@@ -90,24 +60,18 @@ const AdvanceFilter = ({ show }) => {
                     <div className="form-group mb-3 row">
                       <label
                         className="col-lg-12 col-form-label"
-                        htmlFor="fromDate"
+                        htmlFor="BookingStartDate"
                       >
                         Booking From Date
-                        <span className="text-danger ps-1">*</span>
                       </label>
                       <div className="col-lg-12">
                         <input
-                          type="date"
+                          type="datetime-local"
                           className="form-control"
-                          id="fromDate"
-                          name="fromDate"
-                          {...register("fromDate")}
+                          id="BookingStartDate"
+                          name="BookingStartDate"
+                          {...register("BookingStartDate")}
                         />
-                        {errors && (
-                          <p className="text-danger m-0">
-                            {errors.fromDate?.message}
-                          </p>
-                        )}
                       </div>
                     </div>
                   </div>
@@ -116,50 +80,23 @@ const AdvanceFilter = ({ show }) => {
                     <div className="form-group mb-3 row">
                       <label
                         className="col-lg-12 col-form-label"
-                        htmlFor="toDate "
+                        htmlFor="BookingEndDate"
                       >
                         Booking To Date
-                        <span className="text-danger ps-1">*</span>
                       </label>
                       <div className="col-lg-12">
                         <input
-                          type="Date"
+                          type="datetime-local"
                           className="form-control"
-                          id="toDate"
-                          name="toDate"
-                          {...register("toDate")}
-                          min={fromDate}
-                          disabled={!fromDate}
-                        />
-                        {errors && (
-                          <p className="text-danger m-0">
-                            {errors.toDate?.message}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  {/* Booking ID*/}
-                  <div className="col-xl-3">
-                    <div className="form-group mb-3 row">
-                      <label
-                        className="col-lg-12 col-form-label"
-                        htmlFor="val-booking-id"
-                      >
-                        Booking ID
-                      </label>
-                      <div className="col-lg-12">
-                        <input
-                          type="text"
-                          className="form-control"
-                          id="val-booking-id"
-                          name="val-booking-id"
-                          placeholder="Enter booking id"
-                          disabled={!fromDate || !toDate}
+                          id="BookingEndDate"
+                          name="BookingEndDate"
+                          {...register("BookingEndDate")}
+                          min={BookingStartDate}
                         />
                       </div>
                     </div>
                   </div>
+
                   {/* Supplies   */}
                   <div className="col-xl-3">
                     <div className="form-group mb-3 row">
@@ -174,8 +111,7 @@ const AdvanceFilter = ({ show }) => {
                           className="form-select"
                           id="supplier"
                           name="supplier"
-                          {...register("supplier")}
-                          disabled={!fromDate || !toDate}
+                          {...register("SupplierId")}
                         >
                           <option value={""} hidden>
                             Select one
@@ -205,7 +141,7 @@ const AdvanceFilter = ({ show }) => {
                           id="val-airlines-pnr"
                           name="val-airlines-pnr"
                           placeholder="Enter Airlines PNR"
-                          disabled={!fromDate || !toDate}
+                          {...register("AirlinePNR")}
                         />
                       </div>
                     </div>
@@ -226,7 +162,7 @@ const AdvanceFilter = ({ show }) => {
                           id="val-supplier-pnr"
                           name="val-supplier-pnr"
                           placeholder="Enter Supplier PNR"
-                          disabled={!fromDate || !toDate}
+                          {...register("SupplierPNR")}
                         />
                       </div>
                     </div>
@@ -245,8 +181,7 @@ const AdvanceFilter = ({ show }) => {
                           className="form-select"
                           id="flightType"
                           name="flightType"
-                          {...register("flightType")}
-                          disabled={!fromDate || !toDate}
+                          {...register("PlatformTypeId")}
                         >
                           <option value={""} hidden>
                             Select one
@@ -260,22 +195,46 @@ const AdvanceFilter = ({ show }) => {
                       </div>
                     </div>
                   </div>
+                  {/* Platform Type  */}
+                  <div className="col-xl-3">
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-12 col-form-label"
+                        htmlFor="platformType"
+                      >
+                        Platform Type
+                      </label>
+                      <div className="col-lg-12">
+                        <select
+                          className="form-select"
+                          id="platformType"
+                          name="platformType"
+                          {...register("platformType")}
+                        >
+                          <option value={""} hidden>
+                            Select one
+                          </option>
+                          {platFormTypesData?.map(({ name = "", id = "" }) => (
+                            <option value={id} key={id}>
+                              {name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
                   {/* action button  */}
                   <div className="form-group mb-3 row gap-2">
                     <div className="col-lg-12  d-flex justify-content-center align-items-center flex-wrap  gap-1 ">
-                      <button
-                        type="submit"
-                        className="btn btn-primary"
-                        disabled={filterDataLoading}
-                      >
-                        {filterDataLoading ? "Filtering..." : "Filter"}
+                      <button type="submit" className="btn btn-primary">
+                        Filter
                       </button>
                       <button
                         type="button"
                         className="btn btn-danger"
                         onClick={() => {
-                          queryReset();
                           reset();
+                          setAdvanceSearchQuery({});
                         }}
                       >
                         Reset
