@@ -46,7 +46,13 @@ const PackageBooking = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const inquiryIdSearchParamValue = searchParams.get('inquiryId');
+  const tourPackageInquiryIdSearchParamValue = searchParams.get(
+    'tourPackageInquiryId'
+  );
+  const generalInquiryIdSearchParamValue = searchParams.get('generalInquiryId');
+
+  const inquiryIdSearchParamValue =
+    tourPackageInquiryIdSearchParamValue || generalInquiryIdSearchParamValue;
   const bookingIdSearchParamValue = searchParams.get('bookingId');
 
   const [tourInquirySearchTerm, setTourInquirySearchTerm] = useState('');
@@ -689,10 +695,22 @@ const PackageBooking = () => {
             width: '8rem',
             fontSize: '0.8rem',
             border: '2px solid #362465',
-            borderRadius: '5px'
+            borderRadius: '5px',
+            pointerEvents:
+              tourPackageInquiryIdSearchParamValue ||
+              generalInquiryIdSearchParamValue ||
+              bookingIdSearchParamValue
+                ? 'auto'
+                : 'none'
           }}
           className="d-flex justify-content-center align-items-center"
-          to={bookingIdSearchParamValue ? '/booking-list' : '/inquiry-list'}>
+          to={
+            bookingIdSearchParamValue
+              ? '/booking-list'
+              : tourPackageInquiryIdSearchParamValue
+              ? '/tour-package-inquiry-list'
+              : '/general-inquiry-list'
+          }>
           Back to List View
         </Link>
       </div>
