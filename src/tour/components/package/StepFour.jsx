@@ -1,7 +1,8 @@
 import { yupResolver } from '@hookform/resolvers/yup';
+import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import {
   useTourPost,
@@ -11,8 +12,6 @@ import {
 import FormLabel from '../common/FormLabel';
 import { CustomInput, CustomSelect } from '../hook-form-components';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
-import moment from 'moment';
-import { DevTool } from '@hookform/devtools';
 
 const StepFour = ({
   prevStep,
@@ -665,7 +664,6 @@ const StepFour = ({
           </div>
         </div>
       </form>
-      <DevTool control={control} />
     </>
   );
 };
