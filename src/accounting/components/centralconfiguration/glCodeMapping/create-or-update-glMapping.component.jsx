@@ -14,6 +14,8 @@ import { useUserContext } from "../../../../context/UserProvider";
 import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
 import CommonInputFields, {
   AutoComplete,
+  CustomBooleanRadio,
+  CustomCheckbox,
 } from "../../common/CommonInputFields";
 import SearchModal from "../../common/SearchModal";
 import BranchWiseGlValidationSchema from "../validation/branchWise-Gl-validation-schema";
@@ -41,9 +43,11 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     formState: { errors },
   } = useForm({
     resolver: yupResolver(BranchWiseGlValidationSchema),
-    // defaultValues: {
-    //   branchName: userData?.branchName,
-    // },
+    defaultValues: {
+      accStatus: true,
+      allowAutoTransaction: true,
+      allowManualTransaction: true,
+    },
   });
 
   // custom drop-down-label maker
@@ -251,63 +255,41 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                     />
                   </div>
                 </div>
+
                 <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-4 col-form-label"
-                    htmlFor="accStatus"
-                  >
-                    Status
-                    <span className="text-danger">&nbsp;*</span>
-                  </label>
-                  <div className="col-lg-8 d-flex align-items-center gap-2">
-                    <input
-                      type="checkbox"
-                      id="accStatus"
-                      name="accStatus"
-                      {...register("accStatus")}
+                  <div className="d-flex align-items-baseline gap-2">
+                    <label
+                      className="col-lg-4 col-form-label"
+                      htmlFor="allowAutoTransaction"
+                    >
+                      Auto Transaction
+                    </label>
+
+                    <CustomBooleanRadio
+                      control={control}
+                      name={"allowAutoTransaction"}
                     />
-                    <span> Active</span>
                   </div>
                 </div>
+
                 <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-4 col-form-label"
-                    htmlFor="allowAutoTransaction"
-                  >
-                    Auto Transaction
-                  </label>
-                  <div className="col-lg-8 d-flex align-items-center gap-2">
-                    <input
-                      type="checkbox"
-                      id="allowAutoTransaction"
-                      name="allowAutoTransaction"
-                      {...register("allowAutoTransaction")}
-                      // checked={autoTransactionApplicable}
+                  <div className="d-flex align-items-baseline  gap-2">
+                    <label
+                      className="col-lg-4 col-form-label"
+                      htmlFor="allowManualTransaction"
+                    >
+                      Manual Transaction
+                    </label>
+                    <CustomBooleanRadio
+                      control={control}
+                      name={"allowManualTransaction"}
                     />
-                    <span> Applicable</span>
-                  </div>
-                </div>
-                <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-4 col-form-label"
-                    htmlFor="allowManualTransaction"
-                  >
-                    Manual Transaction
-                  </label>
-                  <div className="col-lg-8 d-flex align-items-center gap-2">
-                    <input
-                      type="checkbox"
-                      id="allowManualTransaction"
-                      name="allowManualTransaction"
-                      {...register("allowManualTransaction")}
-                    />
-                    <span> Applicable</span>
                   </div>
                 </div>
               </div>
 
               <div className="col-xl-6">
-                <div className="form-group mb-3 row">
+                <div className="form-group row">
                   <CommonInputFields
                     label={"Branch"}
                     errors={errors}
@@ -397,6 +379,25 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                       placeholder="Currency Code"
                       {...register("accCurrCode")}
                     />
+                  </div>
+                </div>
+
+                <div className="form-group mb-3 row">
+                  <label
+                    className="col-lg-4 col-form-label"
+                    htmlFor="accStatus"
+                  >
+                    Status
+                    <span className="text-danger">&nbsp;*</span>
+                  </label>
+                  <div className="col-lg-8 d-flex align-items-center gap-2">
+                    <CustomCheckbox name={"accStatus"} control={control} />
+                    <label
+                      className="col-lg-4 col-form-label"
+                      htmlFor="accStatus"
+                    >
+                      Active
+                    </label>
                   </div>
                 </div>
               </div>
