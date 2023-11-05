@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 import {
   useTourPost,
@@ -9,9 +9,10 @@ import {
   useTourQuery
 } from '../../tour-api/tourQueryClient';
 import FormLabel from '../common/FormLabel';
-import { CustomInput } from '../hook-form-components';
+import { CustomInput, CustomSelect } from '../hook-form-components';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 import moment from 'moment';
+import { DevTool } from '@hookform/devtools';
 
 const StepFour = ({
   prevStep,
@@ -31,6 +32,21 @@ const StepFour = ({
       handleFormSubmission(data);
     }
   });
+
+  const { data: dataRefundPolicyList } = useTourQuery(
+    ['refund_policies'],
+    `/refundPolicies/dropdown`
+  );
+
+  const { data: dataGeneralPolicy } = useTourQuery(
+    ['general_policy'],
+    `/generalPolicies`
+  );
+
+  const { data: dataChildPolicy } = useTourQuery(
+    ['child_policy'],
+    `/childPolicies?page=1&size=100`
+  );
 
   const { mutate: updateForm, data: updateResponseData } = useTourPut(
     `/tourPackages/${packageId}`,
@@ -61,11 +77,39 @@ const StepFour = ({
         .max(100, 'Current Markup must be less than or equal to 100')
         .min(0, 'Current Markup must be greater than or equal to 0')
         .nullable(),
+      iIsDiscountInPercentage: yup
+        .boolean()
+        .required('Discount type is required!'),
       discount: yup
         .number()
         .typeError('Discount must be a number')
-        .max(100, 'Discount must be less than or equal to 100')
         .min(0, 'Discount must be greater than or equal to 0')
+        .when(
+          ['iIsDiscountInPercentage', 'netPrice', 'currentMarkUp'],
+          (v, schema) => {
+            return schema.test({
+              test: (discount) => {
+                const [iIsDiscountInPercentage, netPrice, currentMarkUp] = v;
+                const result = calculate({
+                  netVal: netPrice,
+                  currentMarkUp,
+                  defaultMarkup: dataGeneralPolicy?.defaultMarkup
+                    ? dataGeneralPolicy.defaultMarkup / 100
+                    : 0,
+                  discount,
+                  iIsDiscountInPercentage
+                });
+
+                if (result.discountPrice >= 0) {
+                  return true;
+                } else {
+                  return false;
+                }
+              },
+              message: 'Discount price at last 0'
+            });
+          }
+        )
         .optional(),
       cancellationText: yup
         .string()
@@ -80,6 +124,7 @@ const StepFour = ({
     setValue,
     getValues,
     control,
+    trigger,
     watch,
     formState: { errors }
   } = useForm({
@@ -87,6 +132,8 @@ const StepFour = ({
     resolver: yupResolver(stepFourSchema),
     defaultValues: stepFourDefaultData
   });
+
+  console.log('🚀 ~ file: StepFour.jsx:82 ~ getValues:', getValues());
 
   const onSubmit = async (data) => {
     setFormData((prev) => {
@@ -202,7 +249,7 @@ const StepFour = ({
       reqFormData.append('itinerarys', JSON.stringify(itineraryContent));
     }
 
-    reqFormData.append('netPrice', stepFour.netPrice);
+    reqFormData.append('packageCostPricePerPerson', stepFour.netPrice);
     reqFormData.append('cancellationText', stepFour.cancellationText);
     if (stepFour.currentMarkUp) {
       reqFormData.append('currentMarkUp', parseInt(stepFour.currentMarkUp));
@@ -211,11 +258,12 @@ const StepFour = ({
       'isGeneralDiscountApplicable',
       stepFour.discount ? true : false
     );
+    reqFormData.append(
+      'iIsDiscountInPercentage',
+      stepFour?.iIsDiscountInPercentage === 'true'
+    );
     if (stepFour.discount) {
-      reqFormData.append(
-        'generalDiscountPercentage',
-        parseInt(stepFour.discount)
-      );
+      reqFormData.append('generalDiscount', parseInt(stepFour.discount));
     }
     if (stepFour.refundPolicyId > 0) {
       reqFormData.append('refundPolicyId', stepFour.refundPolicyId);
@@ -237,47 +285,49 @@ const StepFour = ({
     }
   };
 
-  const { data: dataRefundPolicyList } = useTourQuery(
-    ['refund_policies'],
-    `/refundPolicies/dropdown`
-  );
-
-  const { data: dataGeneralPolicy } = useTourQuery(
-    ['general_policy'],
-    `/generalPolicies`
-  );
-
-  const { data: dataChildPolicy } = useTourQuery(
-    ['child_policy'],
-    `/childPolicies?page=1&size=100`
-  );
-
-  // }
   const netVal = watch('netPrice');
   const currentMarkUp = watch('currentMarkUp');
   const discount = watch('discount');
+  const iIsDiscountInPercentage = watch('iIsDiscountInPercentage');
 
-  const calculate = () => {
+  const calculate = ({
+    netVal,
+    currentMarkUp,
+    defaultMarkup,
+    discount,
+    iIsDiscountInPercentage
+  }) => {
+    console.log('calculate start', {
+      netVal,
+      currentMarkUp,
+      defaultMarkup,
+      discount,
+      iIsDiscountInPercentage
+    });
     const net = parseFloat(netVal);
     const current = parseFloat(currentMarkUp);
     const dis = parseFloat(discount);
-    const defaultMarkup = dataGeneralPolicy?.defaultMarkup
-      ? dataGeneralPolicy.defaultMarkup / 100
-      : 0;
 
     const _net = net ? net + net * parseFloat(defaultMarkup) : 0;
     const _current = current ? net + (net * current) / 100 : 0;
+    let _discount = 0;
 
-    setCalValue({
+    if (dis && current) {
+      _discount = iIsDiscountInPercentage
+        ? _current - (_current * dis) / 100
+        : _current - dis;
+    } else if (dis && !current) {
+      _discount = iIsDiscountInPercentage
+        ? _net - (_net * dis) / 100
+        : _net - dis;
+    }
+    console.log('calculate end');
+
+    return {
       netPrice: _net,
       salePrice: _current,
-      discountPrice:
-        dis && current
-          ? _current - (_current * dis) / 100
-          : dis && !current
-          ? _net - (_net * dis) / 100
-          : _net
-    });
+      discountPrice: _discount
+    };
   };
 
   const handleNumberFieldBlur = (name) => {
@@ -298,9 +348,29 @@ const StepFour = ({
     prevStep();
   };
 
+  const handleRadioChange = (e, name) => {
+    setValue(name, e.target.value);
+  };
+
   useEffect(() => {
-    calculate();
-  }, [netVal, currentMarkUp, discount, dataGeneralPolicy?.defaultMarkup]);
+    setCalValue(
+      calculate({
+        netVal,
+        currentMarkUp,
+        defaultMarkup: dataGeneralPolicy?.defaultMarkup
+          ? dataGeneralPolicy.defaultMarkup / 100
+          : 0,
+        discount,
+        iIsDiscountInPercentage
+      })
+    );
+  }, [
+    netVal,
+    currentMarkUp,
+    discount,
+    dataGeneralPolicy?.defaultMarkup,
+    iIsDiscountInPercentage
+  ]);
 
   useEffect(() => {
     if (stepFourDefaultData?.refundPolicyId) {
@@ -350,28 +420,18 @@ const StepFour = ({
 
               <div className="col-lg-6">
                 <div className="form-group mb-3">
-                  <FormLabel title="Child Policy" />
-                  <div className="row">
-                    <div className="col-lg-12">
-                      <select
-                        name="childPolicyId"
-                        className="form-select"
-                        defaultValue={stepFourDefaultData?.childPolicyId}
-                        {...register('childPolicyId')}>
-                        <option value={0}>Select</option>
-                        {dataChildPolicy?.content?.map((item) => (
-                          <option key={item?.id} value={item?.id}>
-                            {item?.policyTitle}
-                          </option>
-                        ))}
-                      </select>
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors.childPolicyId?.message}
-                        </p>
-                      )}
-                    </div>
-                  </div>
+                  <CustomSelect
+                    control={control}
+                    defaultValue={stepFourDefaultData?.childPolicyIds}
+                    name="childPolicyIds"
+                    label="Child Policy"
+                    options={dataChildPolicy?.content?.map((item) => ({
+                      value: item?.id,
+                      label: item?.policyTitle
+                    }))}
+                    isRequired
+                    isMultiSelect
+                  />
                 </div>
               </div>
             </div>
@@ -420,7 +480,7 @@ const StepFour = ({
               <div className="row">
                 <div className="offset-lg-6 col-lg-6 card border p-3">
                   <div className="row">
-                    <div className="col-6">
+                    <div className="col-8">
                       <FormLabel title="Package Cost Price :" required xl />
                       {errors && (
                         <p className="text-danger m-0">
@@ -428,7 +488,7 @@ const StepFour = ({
                         </p>
                       )}
                     </div>
-                    <div className="col-6">
+                    <div className="col-4">
                       <input
                         {...register('netPrice')}
                         type="number"
@@ -444,10 +504,10 @@ const StepFour = ({
                   </div>
 
                   <div className="row mt-3">
-                    <div className="col-6">
+                    <div className="col-8">
                       <FormLabel title="Default Mark Up% :" xl />
                     </div>
-                    <h4 className="col-6 text-end">
+                    <h4 className="col-4 text-end">
                       <span id="defaultMarkupPer">
                         {dataGeneralPolicy?.defaultMarkup}
                       </span>{' '}
@@ -456,20 +516,20 @@ const StepFour = ({
                   </div>
 
                   <div className="row mt-2">
-                    <div className="col-6">
+                    <div className="col-8">
                       <FormLabel title="Package Price (Default Markup) :" xl />
                     </div>
-                    <h4 className="col-6 text-end">
+                    <h4 className="col-4 text-end">
                       {/* <span id="priceDefaultMarkup"></span> BDT */}
                       {calcValue.netPrice.toFixed(2)} BDT
                     </h4>
                   </div>
 
                   <div className="row mt-3">
-                    <div className="col-6">
+                    <div className="col-8">
                       <FormLabel title="Current Markup :" xl />
                     </div>
-                    <div className="col-6">
+                    <div className="col-4">
                       <input
                         {...register('currentMarkUp')}
                         className="text-end form-control"
@@ -491,10 +551,10 @@ const StepFour = ({
                   </div>
 
                   <div className="row mt-2">
-                    <div className="col-6">
+                    <div className="col-8">
                       <FormLabel title="Package Sales Price (Web) :" xl />
                     </div>
-                    <h4 className="col-6 text-end">
+                    <h4 className="col-4 text-end">
                       {/* <span id="packageSalesPriceWeb"></span> BDT */}
                       {currentMarkUp
                         ? calcValue.salePrice.toFixed(2)
@@ -504,14 +564,60 @@ const StepFour = ({
                   </div>
 
                   <div className="row mt-3">
-                    <div className="col-6">
-                      <FormLabel title="Discount in Web :" xl />
+                    <div className="col-8">
+                      <div className="d-flex align-items-center gap-3">
+                        <FormLabel title="Discount in Web :" xl />
+                        <Controller
+                          name="iIsDiscountInPercentage"
+                          control={control}
+                          defaultValue={
+                            stepFourDefaultData?.iIsDiscountInPercentage
+                          }
+                          render={({ field: { value, onChange } }) => (
+                            <div>
+                              <div className="form-check form-check-inline cursor-pointer">
+                                <input
+                                  className="form-check-input me-0"
+                                  type="radio"
+                                  checked={value === false}
+                                  onChange={() => {
+                                    onChange(false);
+                                    trigger();
+                                  }}
+                                  id="inlineRadio1"
+                                />
+                                <label
+                                  className="form-check-label"
+                                  htmlFor="inlineRadio1">
+                                  Amount
+                                </label>
+                              </div>
+                              <div className="form-check form-check-inline cursor-pointer">
+                                <input
+                                  className="form-check-input me-0"
+                                  type="radio"
+                                  checked={value === true}
+                                  onChange={() => {
+                                    onChange(true);
+                                    trigger();
+                                  }}
+                                  id="inlineRadio2"
+                                />
+                                <label
+                                  className="form-check-label"
+                                  htmlFor="inlineRadio2">
+                                  Percentage
+                                </label>
+                              </div>
+                            </div>
+                          )}
+                        />
+                      </div>
                     </div>
-                    <div className="col-6">
+                    <div className="col-4">
                       <input
                         {...register('discount')}
                         type="number"
-                        max={100}
                         min={0}
                         id="discountWeb"
                         className="text-end form-control"
@@ -569,6 +675,7 @@ const StepFour = ({
           </div>
         </div>
       </form>
+      <DevTool control={control} />
     </>
   );
 };
