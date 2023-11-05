@@ -131,11 +131,13 @@ const CreateOrEditPackage = ({ packageId }) => {
         packageBookingMethod: _data?.packageBookingMethod,
         isHajjUmrahPackage: _data?.isHajjUmrahPackage,
         status: _data?.isActive,
-        image: _data?.tourPackageContents?.map((item) => ({
-          isActive: item?.isActive,
-          position: item?.position,
-          file: item?.path
-        })),
+        image: _data?.tourPackageContents?.length
+          ? _data?.tourPackageContents?.map((item) => ({
+              isActive: item?.isActive,
+              position: item?.position,
+              file: item?.path
+            }))
+          : [{ isActive: true }],
         brochurePath: _data?.brochurePath,
         videoLink: _data?.videoLink
       },
