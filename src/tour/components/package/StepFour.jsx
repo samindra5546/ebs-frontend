@@ -64,7 +64,10 @@ const StepFour = ({
 
   const stepFourSchema = yup
     .object({
-      childPolicyId: yup.number().optional(),
+      childPolicyIds: yup.array().of(yup.object().shape({
+        value: yup.number().required(),
+        label: yup.string().optional()
+      })),
       refundPolicyId: yup.number().nullable(),
       netPrice: yup
         .number()
@@ -77,7 +80,7 @@ const StepFour = ({
         .max(100, 'Current Markup must be less than or equal to 100')
         .min(0, 'Current Markup must be greater than or equal to 0')
         .nullable(),
-      iIsDiscountInPercentage: yup
+      isDiscountInPercentage: yup
         .boolean()
         .required('Discount type is required!'),
       discount: yup
@@ -85,11 +88,11 @@ const StepFour = ({
         .typeError('Discount must be a number')
         .min(0, 'Discount must be greater than or equal to 0')
         .when(
-          ['iIsDiscountInPercentage', 'netPrice', 'currentMarkUp'],
+          ['isDiscountInPercentage', 'netPrice', 'currentMarkUp'],
           (v, schema) => {
             return schema.test({
               test: (discount) => {
-                const [iIsDiscountInPercentage, netPrice, currentMarkUp] = v;
+                const [isDiscountInPercentage, netPrice, currentMarkUp] = v;
                 const result = calculate({
                   netVal: netPrice,
                   currentMarkUp,
@@ -97,7 +100,7 @@ const StepFour = ({
                     ? dataGeneralPolicy.defaultMarkup / 100
                     : 0,
                   discount,
-                  iIsDiscountInPercentage
+                  isDiscountInPercentage
                 });
 
                 if (result.discountPrice >= 0) {
@@ -133,7 +136,7 @@ const StepFour = ({
     defaultValues: stepFourDefaultData
   });
 
-  console.log('🚀 ~ file: StepFour.jsx:82 ~ getValues:', getValues());
+  console.log('🚀 ~ file: StepFour.jsx:82 ~ getValues:', {value: getValues(), errors});
 
   const onSubmit = async (data) => {
     setFormData((prev) => {
@@ -259,8 +262,8 @@ const StepFour = ({
       stepFour.discount ? true : false
     );
     reqFormData.append(
-      'iIsDiscountInPercentage',
-      stepFour?.iIsDiscountInPercentage === 'true'
+      'isDiscountInPercentage',
+      stepFour?.isDiscountInPercentage
     );
     if (stepFour.discount) {
       reqFormData.append('generalDiscount', parseInt(stepFour.discount));
@@ -269,8 +272,9 @@ const StepFour = ({
       reqFormData.append('refundPolicyId', stepFour.refundPolicyId);
     }
     reqFormData.append('otherPolicy', stepFour.otherPolicy);
-    if (stepFour.childPolicyId > 0) {
-      reqFormData.append('childPolicyId', stepFour.childPolicyId);
+    if (stepFour.childPolicyIds?.length) {
+      stepFour.childPolicyIds?.map(item => reqFormData.append('childPolicyIds', item?.value)
+        )
     }
 
     if (!reqFormData.has('files')) {
@@ -288,21 +292,21 @@ const StepFour = ({
   const netVal = watch('netPrice');
   const currentMarkUp = watch('currentMarkUp');
   const discount = watch('discount');
-  const iIsDiscountInPercentage = watch('iIsDiscountInPercentage');
+  const isDiscountInPercentage = watch('isDiscountInPercentage');
 
   const calculate = ({
     netVal,
     currentMarkUp,
     defaultMarkup,
     discount,
-    iIsDiscountInPercentage
+    isDiscountInPercentage
   }) => {
     console.log('calculate start', {
       netVal,
       currentMarkUp,
       defaultMarkup,
       discount,
-      iIsDiscountInPercentage
+      isDiscountInPercentage
     });
     const net = parseFloat(netVal);
     const current = parseFloat(currentMarkUp);
@@ -313,11 +317,11 @@ const StepFour = ({
     let _discount = 0;
 
     if (dis && current) {
-      _discount = iIsDiscountInPercentage
+      _discount = isDiscountInPercentage
         ? _current - (_current * dis) / 100
         : _current - dis;
     } else if (dis && !current) {
-      _discount = iIsDiscountInPercentage
+      _discount = isDiscountInPercentage
         ? _net - (_net * dis) / 100
         : _net - dis;
     }
@@ -348,10 +352,6 @@ const StepFour = ({
     prevStep();
   };
 
-  const handleRadioChange = (e, name) => {
-    setValue(name, e.target.value);
-  };
-
   useEffect(() => {
     setCalValue(
       calculate({
@@ -361,7 +361,7 @@ const StepFour = ({
           ? dataGeneralPolicy.defaultMarkup / 100
           : 0,
         discount,
-        iIsDiscountInPercentage
+        isDiscountInPercentage
       })
     );
   }, [
@@ -369,7 +369,7 @@ const StepFour = ({
     currentMarkUp,
     discount,
     dataGeneralPolicy?.defaultMarkup,
-    iIsDiscountInPercentage
+    isDiscountInPercentage
   ]);
 
   useEffect(() => {
@@ -568,10 +568,10 @@ const StepFour = ({
                       <div className="d-flex align-items-center gap-3">
                         <FormLabel title="Discount in Web :" xl />
                         <Controller
-                          name="iIsDiscountInPercentage"
+                          name="isDiscountInPercentage"
                           control={control}
                           defaultValue={
-                            stepFourDefaultData?.iIsDiscountInPercentage
+                            stepFourDefaultData?.isDiscountInPercentage
                           }
                           render={({ field: { value, onChange } }) => (
                             <div>
