@@ -46,6 +46,12 @@ const CreateFinancialReport = ({ fields }) => {
     setValue("BranchName", obj?.name);
   };
 
+  // custom drop-down-label maker
+  const fnCustomLabel = (label) => {
+    const fLabel = `${label.name} - ${label.code}`;
+    return fLabel;
+  };
+
   return (
     <div className="card-body">
       <div className="form-validation ">
@@ -80,6 +86,7 @@ const CreateFinancialReport = ({ fields }) => {
                             type={field?.type}
                             name={field?.name}
                             control={control}
+                            fnCustomLabel={fnCustomLabel}
                             {...field}
                             getSelectedValue={getSelectedValue}
                           />

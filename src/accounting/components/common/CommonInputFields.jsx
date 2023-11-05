@@ -374,6 +374,7 @@ export const CustomDropdown = ({
   asyncOptionsUrl,
   dataLabel,
   dataValue,
+  fnCustomLabel,
   ...props
 }) => {
   // Get fetch dropdown.
@@ -384,9 +385,10 @@ export const CustomDropdown = ({
   );
   const optionList = options ?? data?.data ?? [];
   const _options = optionList?.map((option) => ({
-    label: option[dataLabel] ?? "",
+    label: (fnCustomLabel ? option : option[dataLabel]) ?? "",
     value: option[dataValue] ?? "",
   }));
+
   return (
     <Controller
       name={name}
@@ -416,7 +418,7 @@ export const CustomDropdown = ({
             {_options?.length &&
               _options.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {fnCustomLabel ? fnCustomLabel(option.label) : option.label}
                 </option>
               ))}
           </Form.Select>

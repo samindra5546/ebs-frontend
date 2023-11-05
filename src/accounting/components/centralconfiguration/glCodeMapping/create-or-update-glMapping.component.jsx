@@ -46,6 +46,12 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     // },
   });
 
+  // custom drop-down-label maker
+  const fnCustomLabel = (label) => {
+    const fLabel = `${label.name} - ${label.code}`;
+    return fLabel;
+  };
+
   // Get Valid Transaction Date
   const validDate = API.GetValidTransactionDate;
   const {
@@ -313,6 +319,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                     getSelectedValue={getSelectedValue}
                     dataLabel="code"
                     dataValue="code"
+                    fnCustomLabel={fnCustomLabel}
                     placeholder={"Enter Branch"}
                   />
                   {/* <label
