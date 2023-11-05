@@ -61,10 +61,11 @@ const InvoiceRegistryActions = () => {
   );
 
   const { mutate: ticketMutationEscalate } = useMutation(
-    () =>
+    (payload) =>
       mutationToaster(
         flightAPI.put(
-          `/api/TicketModeration/TicketStatusUpdateForEscalate/${bookingId}`,
+          `/api/TicketModeration/TicketStatusUpdateForEscalate`,
+          payload,
         ),
       ),
     {
@@ -120,8 +121,14 @@ const InvoiceRegistryActions = () => {
   };
 
   const handleTicketEscalate = async () => {
-    const { isConfirmed } = await Swal.fire({
+    const { isConfirmed, value } = await Swal.fire({
       title: "Are you sure?",
+      input: "text",
+      inputValidator: (result) => !result && "You need to write something!",
+      inputPlaceholder: "Type your remarks here",
+      inputAttributes: {
+        autocapitalize: "off",
+      },
       text: "Are you sure you want to escalate this ticket? Escalating a ticket means it will be sent to a higher level of support for further assistance.",
       showCancelButton: true,
       confirmButtonColor: "#9568FF",
@@ -130,7 +137,12 @@ const InvoiceRegistryActions = () => {
     });
 
     if (isConfirmed) {
-      ticketMutationEscalate();
+      if (value && bookingId) {
+        ticketMutationEscalate({
+          bookingId: bookingId,
+          escalateRemarks: value,
+        });
+      }
     }
   };
 

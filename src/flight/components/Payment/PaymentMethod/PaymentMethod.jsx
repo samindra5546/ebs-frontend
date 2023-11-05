@@ -4,7 +4,7 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
-import { useConfigurationContext } from "../../../../context/ConfigurationProvider";
+import { useConfigurationContext } from "../../../context/ConfigurationProvider";
 import { imageDimensionChecker } from "../../../helpers/utilities";
 import useFlightCreate from "../../../hooks/useFlightCreate";
 import useFlightUpdate from "../../../hooks/useFlightUpdate";
@@ -50,11 +50,12 @@ const PaymentMethod = () => {
         .trim()
         .required("Payment method name is required")
         .max(200, "Payment method name can not be more than 200 characters"),
-      paymentGatwayChannel: yup
+      paymentGatewayChannel: yup
         .string()
         .test("channel", "Channel number must be greater then 0 ", (value) => {
           return value ? parseInt(value) > 0 : true;
-        }),
+        })
+        .required("Payment Gatway Channel is required"),
       paymentGatwayCardType: yup
         .string()
         .test("channel", "Channel number must be greater then 0 ", (value) => {
@@ -88,7 +89,7 @@ const PaymentMethod = () => {
         .trim()
         .required("Payment method name is required")
         .max(200, "Payment method name can not be more than 200 characters"),
-      paymentGatwayChannel: yup
+      paymentGatewayChannel: yup
         .string()
         .test("channel", "Channel number must be greater then 0 ", (value) => {
           return parseInt(value) > 0;
@@ -174,7 +175,7 @@ const PaymentMethod = () => {
   const onSubmit = (data) => {
     const formData = new FormData();
     formData.append("name", data.name);
-    formData.append("paymentGatwayChannel", data.paymentGatwayChannel);
+    formData.append("paymentGatewayChannel", data.paymentGatewayChannel);
     formData.append("paymentGatwayCardType", data.paymentGatwayCardType);
     formData.append("isCash", data.isCash);
     formData.append("isActive", data.isActive);
@@ -197,8 +198,8 @@ const PaymentMethod = () => {
     clearErrors();
     setValue("name", data.name);
     setValue("logo", data.logoUrl);
-    setValue("paymentGatwayChannel", data.paymentGatwayChannel);
-    setValue("paymentGatwayCardType", data.paymentGatwayCardType);
+    setValue("paymentGatewayChannel", `${data.paymentGatewayChannel}`);
+    setValue("paymentGatewayCardType", data.paymentGatwayCardType);
     setValue("isCash", data.isCash);
     setValue("isActive", data.isActive);
     setValue("isBank", data.isBank);
@@ -269,6 +270,7 @@ const PaymentMethod = () => {
                           htmlFor="val-channel"
                         >
                           Payment Gatway Channel
+                          <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -276,12 +278,12 @@ const PaymentMethod = () => {
                             className="form-control"
                             id="val-channel"
                             name="val-channel"
-                            placeholder="Enter channel"
-                            {...register("paymentGatwayChannel")}
+                            placeholder="Enter payment gateway channel"
+                            {...register("paymentGatewayChannel")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.paymentGatwayChannel?.message}
+                              {errors.paymentGatewayChannel?.message}
                             </p>
                           )}
                         </div>
@@ -299,7 +301,7 @@ const PaymentMethod = () => {
                             className="form-control"
                             id="val-card-channel"
                             name="val-card-channel"
-                            placeholder="Enter card channel"
+                            placeholder="Enter payment gateway card type"
                             {...register("paymentGatwayCardType")}
                           />
                           {errors && (
