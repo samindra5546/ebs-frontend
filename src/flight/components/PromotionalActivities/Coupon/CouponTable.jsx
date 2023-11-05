@@ -14,10 +14,10 @@ import { prettyDateTime } from "../../../../utilities/dateFormatter";
 const CouponTable = ({
   data,
   dataLoading,
-  updateHandler,
   page,
   size,
   refetch,
+  setCouponId: setCouponIdFromParent,
 }) => {
   const [couponId, setCouponId] = useState("");
 
@@ -156,7 +156,7 @@ const CouponTable = ({
                     <td className="sticky-col-right">
                       <div className="d-flex gap-1 justify-content-center">
                         <button
-                          onClick={() => updateHandler(coupon_id)}
+                          onClick={() => setCouponIdFromParent(coupon_id)}
                           className="btn btn-primary shadow btn-xs sharp me-1"
                         >
                           <i className="fas fa-pencil-alt"></i>
