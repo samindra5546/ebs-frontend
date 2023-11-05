@@ -48,7 +48,9 @@ const DatePickerController = ({
               format="dd MMM, yyyy - HH:mm"
               shouldDisableDate={handleDateDisable}
               value={dateValue.isValid() ? dateValue.toDate() : null}
-              onChange={(value) => onChange(value?.toISOString())}
+              onChange={(value) =>
+                onChange(value ? value?.toISOString() : null)
+              }
               {...otherProps}
             />
 

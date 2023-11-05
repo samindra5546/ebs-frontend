@@ -4,18 +4,23 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
-import useUrlPagination from "../../hooks/useUrlPagination";
+import ImageDropzone from "../../components/Common/ImageDropzone";
+import TableSearchBar from "../../components/Common/TableComponents/TableSearchBar";
+import HotDealsTable from "../../components/Features/HotDeals/HotDealsTable";
+import PageTitle from "../../components/SharedLayouts/PageTitle";
+import { useConfigurationContext } from "../../context/ConfigurationProvider";
+import { imageDimensionChecker } from "../../helpers/utilities";
 import useFlightCreate from "../../hooks/useFlightCreate";
 import useFlightUpdate from "../../hooks/useFlightUpdate";
-import PageTitle from "../../components/SharedLayouts/PageTitle";
-import TableSearchBar from "../../components/Common/TableComponents/TableSearchBar";
-import ImageDropzone from "../../components/Common/ImageDropzone";
-import HotDealsTable from "../../components/Features/HotDeals/HotDealsTable";
-import { imageDimensionChecker } from "../../helpers/utilities";
+import useUrlPagination from "../../hooks/useUrlPagination";
 
 const SpecialOffers = () => {
   const [specialOffersId, setSpecialOffersId] = useState("");
   const inputFormRef = useRef(null);
+  const { ImageConfiguration = {} } = useConfigurationContext();
+
+  const SpecialOfferImageWidth = ImageConfiguration?.SpecialOfferImageWidth;
+  const SpecialOfferImageHeight = ImageConfiguration?.SpecialOfferImageHeight;
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
@@ -74,8 +79,13 @@ const SpecialOffers = () => {
         })
         .test(
           "fileDimension",
-          "Image should be width 662px and height 200px",
-          async (value) => await imageDimensionChecker(662, 200, value),
+          `Image should be width ${SpecialOfferImageWidth}px and height ${SpecialOfferImageHeight}px`,
+          async (value) =>
+            await imageDimensionChecker(
+              SpecialOfferImageWidth,
+              SpecialOfferImageHeight,
+              value,
+            ),
         )
         .required("Image is required"),
     })
@@ -390,9 +400,10 @@ const SpecialOffers = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={"(Width: 662px X Height: 200px)"}
-                            aspectRatioInfo={"350/150"}
-                            // widthInfo={"350px"}
+                            lengthInfo={`(Width: ${SpecialOfferImageWidth}px X Height: ${SpecialOfferImageHeight}px)`}
+                            aspectRatioInfo={
+                              SpecialOfferImageWidth / SpecialOfferImageHeight
+                            }
                             registerName={"image"}
                           />
                           {singleSpecialOffers?.imageUrl && (

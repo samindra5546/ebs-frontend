@@ -3,11 +3,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Modal } from "react-bootstrap";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
+import { prettyDateTime } from "../../../../../../utilities/dateFormatter";
 import flightAPI from "../../../../../helpers/flightAPI";
 import mutationToaster from "../../../../../helpers/mutationToaster";
+import { getPassengerType } from "../../../../../helpers/utilities";
+import TextInputController from "../../../../Common/FormComponents/TextInputController";
 import CustomTable from "../../../../Common/TableComponents/CustomTable";
 import CustomLoading from "../../../../SharedLayouts/CustomLoading";
-import { prettyDateTime } from "../../../../../../utilities/dateFormatter";
 
 const EditETicket = ({
   open = false,
@@ -93,6 +95,21 @@ const EditETicket = ({
     },
     {
       field: "type",
+      renderCell: ({ index, value }) => {
+        return (
+          <Controller
+            name={`passengerInfo.${index}.type`}
+            control={control}
+            defaultValue={value}
+            render={({ field }) => (
+              <>
+                {getPassengerType(value)}
+                <input hidden {...field} />
+              </>
+            )}
+          />
+        );
+      },
     },
     {
       field: "ticketIssueDate",
@@ -100,27 +117,12 @@ const EditETicket = ({
     },
     {
       field: "email",
-      renderCell: ({ value, index }) => {
+      renderCell: ({ index, value }) => {
         return (
-          <Controller
-            name={`passengerInfo.${index}.email`}
+          <TextInputController
             control={control}
             defaultValue={value}
-            render={({ field, fieldState: { error } }) => (
-              <div>
-                <input
-                  type="email"
-                  className="form-control"
-                  placeholder="Enter passenger's email"
-                  {...field}
-                />
-                {!!error && (
-                  <p className="text-danger m-0 error-message">
-                    {error?.message}
-                  </p>
-                )}
-              </div>
-            )}
+            name={`passengerInfo.${index}.email`}
           />
         );
       },
@@ -128,27 +130,12 @@ const EditETicket = ({
     {
       field: "phone",
       headerName: "Contact Number",
-      renderCell: ({ value, index }) => {
+      renderCell: ({ index, value }) => {
         return (
-          <Controller
-            name={`passengerInfo.${index}.phone`}
+          <TextInputController
             control={control}
             defaultValue={value}
-            render={({ field, fieldState: { error } }) => (
-              <div>
-                <input
-                  type="tel"
-                  className="form-control"
-                  placeholder="Enter passenger's Contact Number"
-                  {...field}
-                />
-                {!!error && (
-                  <p className="text-danger m-0 error-message">
-                    {error?.message}
-                  </p>
-                )}
-              </div>
-            )}
+            name={`passengerInfo.${index}.phone`}
           />
         );
       },

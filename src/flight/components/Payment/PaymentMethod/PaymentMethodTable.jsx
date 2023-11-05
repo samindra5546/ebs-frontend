@@ -109,10 +109,10 @@ const PaymentMethodTable = ({
               Logo
             </th>
             <th scope="col" className="">
-              Channel
+              Payment Gateway Channel
             </th>
             <th scope="col" className="">
-             Card Channel
+              Payment Gateway Card Channel
             </th>
             <th scope="col" className="">
               Priority

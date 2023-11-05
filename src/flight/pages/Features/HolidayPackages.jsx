@@ -364,7 +364,7 @@ const HolidayPackages = () => {
                         <div className="col-lg-7" id="val-image">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={"(Width: 24px X Height: 24px)"}
+                            lengthInfo={"(Width: 24px X Height: 24px)"}
                             aspectRatioInfo={622 / 200}
                             registerName={"image"}
                           />

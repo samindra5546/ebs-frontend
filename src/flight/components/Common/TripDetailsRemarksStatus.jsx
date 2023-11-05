@@ -1,6 +1,6 @@
 import { Controller } from "react-hook-form";
 import { getCurrentDateTime } from "../../../utilities/dateFormatter";
-import DatePickerController from "./DatePickerController";
+import DatePickerController from "./FormComponents/DatePickerController";
 
 const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
   return (

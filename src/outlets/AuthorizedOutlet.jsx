@@ -2,8 +2,8 @@ import { motion } from "framer-motion";
 import React, { Suspense, useContext } from "react";
 import { Helmet } from "react-helmet-async";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import Footer from "../common/components/NavigationPanels/Footer";
 import NavigationPanels from "../common/components/NavigationPanels";
+import Footer from "../common/components/NavigationPanels/Footer";
 import { ThemeContext } from "../context/ThemeContext";
 import { useUserContext } from "../context/UserProvider";
 import CustomLoading from "../flight/components/SharedLayouts/CustomLoading";
@@ -18,7 +18,7 @@ const AuthorizedOutlet = () => {
   }
 
   if (!userFound) {
-    return <Navigate to={"/login"} replace={true} />;
+    return <Navigate to={"/login"} state={{ authSuccessRedirect: pathname }} />;
   }
 
   return (
