@@ -301,7 +301,7 @@ export const ChildPolicySetup = () => {
 																}
 															})}>
 															<option value={''} hidden>
-																Please select Type
+																--Select--
 															</option>
 															{allChildPolicyType.map((item) => (
 																<option

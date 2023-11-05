@@ -1,0 +1,1635 @@
+import React, { Fragment, useEffect, useState } from 'react';
+import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
+
+import { DevTool } from '@hookform/devtools';
+import { Link, useSearchParams } from 'react-router-dom';
+import Select from 'react-select';
+import {
+  AppDateInput,
+  AppSwitch
+} from '../../../admin/Components/Common/FormComponents';
+import { AppInput } from '../../../admin/Components/Common/FormComponents/AppInput';
+import { dateFormatter } from '../../../utils/dateFormatter';
+import { useDebounce } from '../../hooks/useDebounce';
+import {
+  useTourPost,
+  useTourPut,
+  useTourQuery
+} from '../../tour-api/tourQueryClient';
+import { AppArrayInput } from '../common/app-array-input.component';
+import { AppSelectControlled } from '../common/app-select-controlled.component';
+import { AppTextarea } from '../common/app-textarea.component';
+import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component';
+import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component';
+import {
+  SearchableSelect,
+  reactSelectStyles
+} from '../common/searchable-select.component';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import {
+  getAdultsArray,
+  getChildrenArray,
+  getPackageBookingFormSchema,
+  packageBookingFormDefaultValues,
+  setPackageBookingForm
+} from './package-booking-form-state';
+import { childAges } from './staticData/staticData';
+import { TourSmallCounter } from './tour-small-counter.component';
+import { TourSmallInput } from './tour-small-input.component';
+import { TourSmallTextDisplay } from './tour-small-text-display.component';
+
+const PackageBooking = () => {
+  // This state is used to store the whole booking form data
+  // This data will be used to populate the form when doing update refill, after resetting the form in the update mode
+  const [bookingFormState, setBookingFormState] = useState({});
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const inquiryIdSearchParamValue = searchParams.get('inquiryId');
+  const bookingIdSearchParamValue = searchParams.get('bookingId');
+
+  const [tourInquirySearchTerm, setTourInquirySearchTerm] = useState('');
+  const [tourBookingSearchTerm, setTourBookingSearchTerm] = useState('');
+
+  const debouncedTourInquirySearchTerm = useDebounce(
+    tourInquirySearchTerm,
+    500
+  );
+  const debouncedTourBookingSearchTerm = useDebounce(
+    tourBookingSearchTerm,
+    500
+  );
+
+  const {
+    control,
+    handleSubmit,
+    reset: resetForm,
+    setValue,
+    watch,
+    clearErrors,
+    register,
+    unregister,
+    resetField,
+    getValues,
+    formState: { errors }
+  } = useForm({
+    mode: 'all',
+    resolver: yupResolver(getPackageBookingFormSchema()),
+    defaultValues: packageBookingFormDefaultValues
+  });
+
+  const [nonInputVariables, setNonInputVariables] = useState({
+    isPackageActivityBased: false
+  });
+  useEffect(() => {
+    // This is to unregister the un-needed inputs from hook-form
+    if (nonInputVariables?.isPackageActivityBased) {
+      unregister('noOfDays');
+      unregister('noOfNights');
+    } else {
+      unregister('activityDuration');
+    }
+  }, [nonInputVariables?.isPackageActivityBased]);
+
+  const [nonInputPaymentValues, setNonInputPaymentValues] = useState({
+    perPersonCostPrice: null,
+    defaultMarkup: null,
+    packagePriceAfterDefaultMarkup: null,
+    totalPackageSalesPriceAfterDiscount: null,
+    totalPaid: 0,
+    totalDue: null
+  });
+
+  const [
+    // perPersonCostPrice,
+    packageCostPrice,
+    // defaultMarkup,
+    // packagePriceAfterDefaultMarkup,
+    currentMarkup,
+    totalPackageSalesPrice,
+    discount
+    // totalPackageSalesPriceAfterDiscount,
+    // totalPaid,
+    // totalDue
+  ] = watch([
+    // 'perPersonCostPrice',
+    'packageCostPrice',
+    // 'defaultMarkup',
+    // 'packagePriceAfterDefaultMarkup',
+    'currentMarkup',
+    'totalPackageSalesPrice',
+    'discount'
+    // 'totalPackageSalesPriceAfterDiscount',
+    // 'totalPaid',
+    // 'totalDue',
+  ]);
+
+  const [discountType, setDiscountType] = useState(1);
+  useEffect(() => {
+    const packageCostPriceNumeric = parseFloat(packageCostPrice);
+    const defaultMarkupNumeric = parseFloat(
+      nonInputPaymentValues.defaultMarkup
+    );
+
+    // package price after applying default markup
+    const calculatedPackagePriceAfterDefaultMarkup =
+      packageCostPriceNumeric +
+      packageCostPriceNumeric * (defaultMarkupNumeric / 100);
+    if (calculatedPackagePriceAfterDefaultMarkup) {
+      setNonInputPaymentValues((prev) => ({
+        ...prev,
+        packagePriceAfterDefaultMarkup: calculatedPackagePriceAfterDefaultMarkup
+      }));
+      // setValue(
+      //   'packagePriceAfterDefaultMarkup',
+      //   calculatedPackagePriceAfterDefaultMarkup
+      // );
+    }
+  }, [packageCostPrice, nonInputPaymentValues.defaultMarkup]);
+
+  useEffect(() => {
+    // total package sales price
+    let calculatedTotalPackageSalesPrice = 0;
+
+    // if there is currentMarkup, then don't consider default markup for calculation
+    // else keep the calculated package sales price with default markup.
+    const currentMarkupNumeric = parseFloat(currentMarkup);
+    const defaultMarkupNumeric = parseFloat(
+      nonInputPaymentValues.defaultMarkup
+    );
+    const packageCostPriceNumeric = parseFloat(packageCostPrice);
+    if (currentMarkupNumeric) {
+      calculatedTotalPackageSalesPrice =
+        packageCostPriceNumeric +
+        packageCostPriceNumeric * (currentMarkupNumeric / 100);
+    } else {
+      calculatedTotalPackageSalesPrice =
+        packageCostPriceNumeric +
+        packageCostPriceNumeric * (defaultMarkupNumeric / 100);
+    }
+    if (calculatedTotalPackageSalesPrice) {
+      setValue('totalPackageSalesPrice', calculatedTotalPackageSalesPrice);
+    }
+  }, [packageCostPrice, currentMarkup, nonInputPaymentValues.defaultMarkup]);
+
+  useEffect(() => {
+    // total package sales price after discount
+    // discountedTotal is totalPackageSalesPriceAfterDiscount
+    const totalPackageSalesPriceNumeric = parseFloat(totalPackageSalesPrice);
+    const discountNumeric = parseFloat(discount);
+    const totalPaidNumeric = parseFloat(nonInputPaymentValues.totalPaid);
+
+    let discountedTotal = 0;
+    if (discountType === 1) {
+      discountedTotal = totalPackageSalesPriceNumeric - discountNumeric;
+    } else {
+      discountedTotal =
+        totalPackageSalesPriceNumeric -
+        totalPackageSalesPriceNumeric * (discountNumeric / 100);
+    }
+    if (discountedTotal >= 0 || discountedTotal < 0) {
+      setNonInputPaymentValues((prev) => ({
+        ...prev,
+        totalPackageSalesPriceAfterDiscount: discountedTotal
+      }));
+      // setValue('totalPackageSalesPriceAfterDiscount', discountedTotal);
+
+      if (totalPaidNumeric) {
+        setNonInputPaymentValues((prev) => ({
+          ...prev,
+          totalDue: discountedTotal - totalPaidNumeric
+        }));
+        // setValue('totalDue', discountedTotal - totalPaidNumeric);
+      } else {
+        setNonInputPaymentValues((prev) => ({
+          ...prev,
+          totalDue: discountedTotal
+        }));
+        // setValue('totalDue', discountedTotal);
+      }
+    }
+  }, [
+    totalPackageSalesPrice,
+    discount,
+    nonInputPaymentValues.totalPaid,
+    discountType
+  ]);
+
+  const {
+    fields: adults,
+    append: appendAdult,
+    remove: removeAdult
+  } = getAdultsArray(control);
+  const {
+    fields: children,
+    append: appendChild,
+    remove: removeChild
+  } = getChildrenArray(control);
+
+  const [travelerAddPanelOpenStatus, setTravelerAddPanelOpenStatus] =
+    useState(false);
+  const [travelerInfoPanelOpenStatus, setTravelerInfoPanelOpenStatus] =
+    useState(true);
+  const formWatch = useWatch({ control });
+
+  // this uses client-side react-select component search
+  const [packageDropdown, setPackageDropdown] = useState([]);
+  useTourQuery(['tour-packages'], '/tourPackages/package-code/active-all', {
+    onSuccess: (data) => {
+      const arr = data?.map((tourPackage) => ({
+        label: `${tourPackage?.packageName}, ${tourPackage?.tourCode}`,
+        value: tourPackage?.tourCode,
+        packageId: tourPackage?.id
+      }));
+      setPackageDropdown(arr);
+    }
+  });
+
+  // this uses debounced react-select server-side search
+  const [tourInquiryDropdown, setTourInquiryDropdown] = useState([]);
+  useTourQuery(
+    ['tour-inquiries', debouncedTourInquirySearchTerm],
+    `/tourInquiryResponses/inquiryNumber/list${
+      debouncedTourInquirySearchTerm &&
+      `?inquiryNumber=${debouncedTourInquirySearchTerm}`
+    }`,
+    {
+      onSuccess: (data) => {
+        const arr = data?.map((tourInquiry) => ({
+          label: tourInquiry?.displayName || tourInquiry?.name,
+          value: tourInquiry?.id
+        }));
+        setTourInquiryDropdown(arr);
+      }
+    }
+  );
+
+  // this uses debounced react-select server-side search
+  const [bookingDropdown, setBookingDropdown] = useState([]);
+  useTourQuery(
+    ['tour-bookings', debouncedTourBookingSearchTerm],
+    `/tourBookings/bookingNumber/list${
+      debouncedTourBookingSearchTerm &&
+      `?bookingNumber=${debouncedTourBookingSearchTerm}`
+    }`,
+    {
+      onSuccess: (data) => {
+        const arr = data?.map((booking) => ({
+          label: booking?.displayName || booking?.name,
+          value: booking?.id
+        }));
+        setBookingDropdown(arr);
+      }
+    }
+  );
+
+  // sets value to the bookingId or inquiryId input field
+  // when finds these data in the query parameter
+  useEffect(() => {
+    bookingIdSearchParamValue &&
+      setValue('bookingId', parseInt(bookingIdSearchParamValue));
+    inquiryIdSearchParamValue &&
+      setValue('inquiryId', parseInt(inquiryIdSearchParamValue));
+  }, [bookingIdSearchParamValue, inquiryIdSearchParamValue]);
+
+  // this is invoked by query parameter "inquiryId"
+  // fetches booking data by inquiry id
+  // this response data has to be the same format as fetched by bookingId
+  const [selectedChildPolicies, setSelectedChildPolicies] = useState([]);
+  useTourQuery(
+    ['booking-form-data', inquiryIdSearchParamValue],
+    `/tourInquiries/${inquiryIdSearchParamValue}`,
+    {
+      onSuccess: (data) => {
+        setBookingFormState(data);
+        setPackageBookingForm(data, setValue, appendAdult, appendChild);
+        setNonInputPaymentValues({
+          perPersonCostPrice: data?.perPersonCost,
+          defaultMarkup: data?.defaultMarkup,
+          totalPackageSalesPriceAfterDiscount: data?.packageNetPrice,
+          totalDue: data?.totalDue,
+          totalPaid: data?.totalPaid || 0
+        });
+
+        // received inquiryId and bookingId may not always be present in the dropdowns
+        // so appending the data to the dropdown and setting it in the form
+        if (data?.bookingNumber && data?.tourBookingId) {
+          const receivedBooking = {
+            label: data?.bookingNumber,
+            value: data?.tourBookingId
+          };
+          setBookingDropdown((prev) => [...prev, receivedBooking]);
+          setValue('bookingId', data?.tourBookingId);
+        }
+        if (data?.inquiryNumber && data?.tourInquiryId) {
+          const receivedInquiry = {
+            label: data?.inquiryNumber,
+            value: data?.tourInquiryId
+          };
+          setTourInquiryDropdown((prev) => [...prev, receivedInquiry]);
+          setValue('inquiryId', data?.tourInquiryId);
+        }
+
+        // populating the child policy dropdown
+        const selectedChildPoliciesFormatted = data?.childPolicies?.map(
+          (policy) => ({
+            label: policy?.policyTitle,
+            value: policy?.id
+          })
+        );
+        setSelectedChildPolicies(selectedChildPoliciesFormatted); // this populates the default value
+        setChildPolicyDropdownResetFlag((prev) => !prev); // this re-renders the select component
+      },
+      onError: () => {
+        resetForm();
+        setBookingFormState({});
+        setBookingDropdownResetFlag((prev) => !prev);
+      },
+      enabled: !!inquiryIdSearchParamValue
+    }
+  );
+
+  // this is invoked by query parameter "bookingId"
+  // fetches booking data by booking id
+  // this response data has to be the same format as fetched by inquiryId
+  useTourQuery(
+    ['booking-form-data', bookingIdSearchParamValue],
+    `/tourBookings/${bookingIdSearchParamValue}`,
+    {
+      onSuccess: (data) => {
+        setBookingFormState(data);
+        setPackageBookingForm(data, setValue, appendAdult, appendChild);
+        setDiscountType(data?.isDiscountInPercentage ? 2 : 1);
+        setNonInputVariables((prev) => ({
+          ...prev,
+          isPackageActivityBased: data?.activity === 1 ? true : false
+        }));
+
+        // received inquiryId and bookingId may not always be present in the dropdowns
+        // so appending the data to the dropdown and setting it in the form
+        if (data?.bookingNumber && data?.bookingId) {
+          const receivedBooking = {
+            label: data?.bookingNumber,
+            value: data?.bookingId
+          };
+          setBookingDropdown((prev) => [...prev, receivedBooking]);
+          setValue('bookingId', data?.bookingId);
+        }
+        if (data?.inquiryNumber && data?.tourInquiryId) {
+          const receivedInquiry = {
+            label: data?.inquiryNumber,
+            value: data?.tourInquiryId
+          };
+          setTourInquiryDropdown((prev) => [...prev, receivedInquiry]);
+          setValue('inquiryId', data?.tourInquiryId);
+        }
+
+        // populating the child policy dropdown
+        const selectedChildPoliciesFormatted = data?.childPolicies?.map(
+          (policy) => ({
+            label: policy?.policyTitle,
+            value: policy?.id
+          })
+        );
+        setSelectedChildPolicies(selectedChildPoliciesFormatted); // this populates the default value
+        setChildPolicyDropdownResetFlag((prev) => !prev); // this re-renders the select component
+      },
+      onError: () => {
+        resetForm();
+        setBookingFormState({});
+        setInquiryDropdownResetFlag((prev) => !prev);
+      },
+      enabled: !!bookingIdSearchParamValue
+    }
+  );
+
+  // Submit Function
+  const onSubmit = handleSubmit((data) => {
+    const adultListProcessed = data?.adultInformation?.map((adult) => ({
+      age: adult?.age,
+      email: adult?.emailAddress,
+      gender: adult?.gender || null,
+      identityInformation: adult?.nidCardNumber,
+      mobileNumber: adult?.mobileNumber,
+      name: adult?.name
+    }));
+
+    const childListProcessed = data?.childInformation?.map((child) => ({
+      age: child?.age,
+      email: child?.emailAddress,
+      gender: child?.gender || null,
+      identityInformation: child?.nidCardNumber,
+      mobileNumber: child?.mobileNumber,
+      name: child?.name
+    }));
+
+    const travelerListProcessed = [
+      ...adultListProcessed,
+      ...childListProcessed
+    ];
+
+    const childPolicyListProcessed = data?.childPolicies?.map(
+      (policy) => policy.value
+    );
+    const childAgesProcessed = data?.childInformation?.map(
+      (child) => child.age
+    );
+
+    const payload = {
+      name: data?.bookingName,
+      mobileNumber: data?.mobileNumber,
+      bookingDate: dateFormatter(data?.bookingDate),
+      email: data?.bookingEmail,
+      address: data?.invoiceAddress,
+      packageName: data?.tourName,
+      tourPackageId: data?.tourPackageId,
+      packageCode: data?.tourCode,
+      locationId:
+        data?.tourLocation === data?.inquiryLocation // custom location
+          ? null
+          : data?.tourLocation,
+      inquiryLocation: data?.inquiryLocation,
+      tourDirection: data?.tourDirection,
+      packageMode: data?.packageMode,
+      travelMode: data?.travelMode,
+      audienceId: data?.packageFor,
+      activityDuration: data?.activityDuration,
+      noOfNights: data?.noOfNights,
+      noOfDays: data?.noOfDays,
+      journeyDate: dateFormatter(data?.journeyDate),
+      isHajjUmrahPackage: data?.isHajjUmrah,
+      tourDescription: data?.tourDescription,
+      packageBookingMethod: 1, // 1 for inquiry-based booking
+      refundPolicyId: data?.refundPolicyId,
+      otherPolicy: data?.otherPolicy,
+      noOfTravellers: data?.noOfTravelers,
+      noOfAdults: formWatch?.adultInformation?.length,
+      noOfChilds: formWatch?.childInformation?.length,
+      paymentInstruction: data?.paymentInstruction,
+      packageTotalCostPrice: data?.packageCostPrice,
+      defaultMarkup: nonInputPaymentValues.defaultMarkup,
+      currentMarkup: data?.currentMarkup,
+      packageSalesPrice: data?.totalPackageSalesPrice,
+      isDiscountInPercentage: discountType !== 1,
+      discount: data?.discount,
+      packageNetPrice:
+        nonInputPaymentValues.totalPackageSalesPriceAfterDiscount,
+      totalPaid: nonInputPaymentValues.totalPaid,
+      totalDue: nonInputPaymentValues.totalDue,
+      travellerInformation: travelerListProcessed,
+      childPolicyIds: childPolicyListProcessed,
+      bookingChildAge: childAgesProcessed
+    };
+    if (bookingIdSearchParamValue) {
+      Object.assign(payload, {
+        tourInquiryId: data?.inquiryId,
+        bookingId: data?.bookingId
+      });
+      tourPutMutate(payload);
+    } else if (inquiryIdSearchParamValue) {
+      Object.assign(payload, {
+        tourInquiryId: data?.inquiryId,
+        bookingId: null
+      });
+      tourPostMutate(payload);
+    } else {
+      tourPostMutate(payload);
+    }
+  });
+
+  // package booking post
+  // TODO - for now, the request path is set wrong intentionally to avoid posting wrong data
+  // now it's /tourBook, but have to make it /tourBookings
+  const { mutate: tourPostMutate, isLoading: tourPostLoading } = useTourPost(
+    `/tourBookings`,
+    {
+      onSuccess: () => {
+        resetForm();
+      }
+    }
+  );
+
+  // package booking put
+  // TODO - for now, the request path is set wrong intentionally to avoid posting wrong data
+  // now it's /tourBook, but have to make it /tourBookings
+  const { mutate: tourPutMutate, isLoading: tourPutLoading } = useTourPut(
+    ['booking-put-data'],
+    `/tourBook`,
+    {
+      onSuccess: () => {
+        setUpdateMode(false);
+        resetForm();
+      },
+      onError: () => {
+        setUpdateMode(false);
+      }
+    }
+  );
+
+  // this uses client-side react-select component search
+  const [locations, setLocations] = useState([]);
+  useTourQuery(['locations'], `/locations/locationDropdown`, {
+    onSuccess: (data) => {
+      const arr = data?.map((location) => ({
+        label: location?.displayName,
+        value: location.id
+      }));
+      setLocations(arr);
+    }
+  });
+
+  // data for tour directions
+  const [tourDirections, setTourDirections] = useState([]);
+  useTourQuery(['tour-directions'], `/tourPackages/tourDirections`, {
+    onSuccess: (data) => {
+      const arr = data?.map((location) => ({
+        id: location.name,
+        name: location?.value
+      }));
+      setTourDirections(arr);
+    }
+  });
+
+  // data for travel modes
+  const [travelModes, setTravelModes] = useState([]);
+  useTourQuery(['travel-modes'], `/tourPackages/travelModes`, {
+    onSuccess: (data) => {
+      const arr = data?.map((location) => ({
+        id: location.name,
+        name: location?.value
+      }));
+      setTravelModes(arr);
+    }
+  });
+
+  // data for travel modes
+  const [packageModes, setPackageModes] = useState([]);
+  useTourQuery(['package-modes'], `/tourPackages/packageModes`, {
+    onSuccess: (data) => {
+      const arr = data?.map((packageMode) => ({
+        id: packageMode.name,
+        name: packageMode?.displayName
+      }));
+      setPackageModes(arr);
+    }
+  });
+
+  // data for audiences / 'Package For'
+  const [audiences, setAudiences] = useState([]);
+  useTourQuery(['package-for-audiences'], `/tourPackages/audience/active-all`, {
+    onSuccess: (data) => {
+      const arr = data?.map((audience) => ({
+        id: audience.id,
+        name: audience?.audienceName
+      }));
+      setAudiences(arr);
+    }
+  });
+
+  const [genders, setGenders] = useState([]);
+  useTourQuery(['tour-genders'], `/tourBookings/gender/list`, {
+    onSuccess: (data) => {
+      const arr = data?.map((gender) => ({
+        id: gender.value,
+        name: gender?.type
+      }));
+      setGenders(arr);
+    }
+  });
+
+  // data for child policy dropdown
+  const [refundPolicyDropdown, setRefundPolicyDropdown] = useState([]);
+  useTourQuery(['refund-policy'], '/refundPolicies/active-all', {
+    onSuccess: (data) => {
+      const refundPolicyFormatted = data?.map((policy) => ({
+        id: policy?.id,
+        name: policy?.policyTitle
+      }));
+      setRefundPolicyDropdown(refundPolicyFormatted);
+    }
+  });
+
+  // data for child policy dropdown
+  const [childPolicyDropdown, setChildPolicyDropdown] = useState([]);
+  useTourQuery(['child-policies'], '/childPolicies/active-all', {
+    onSuccess: (data) => {
+      const childPoliciesFormatted = data?.map((policy) => ({
+        label: policy?.policyTitle,
+        value: policy?.id
+      }));
+      setChildPolicyDropdown(childPoliciesFormatted);
+    }
+  });
+
+  // whenever an adult or child is added, noOfTravelers gets updated
+  useEffect(() => {
+    setValue(
+      'noOfTravelers',
+      formWatch?.adultInformation?.length + formWatch?.childInformation?.length
+    );
+  }, [
+    formWatch?.adultInformation?.length,
+    formWatch?.childInformation?.length
+  ]);
+
+  /**
+   * Reset Handlers
+   */
+  const [updateMode, setUpdateMode] = useState(false);
+  useEffect(() => {
+    if (bookingIdSearchParamValue) {
+      setUpdateMode(true);
+    }
+  }, [bookingIdSearchParamValue]);
+
+  const resetHandlerForAddMode = () => {
+    resetForm();
+    setBookingDropdownResetFlag((prev) => !prev);
+    setInquiryDropdownResetFlag((prev) => !prev);
+    setPackageDropdownResetFlag((prev) => !prev);
+    setLocationDropdownResetFlag((prev) => !prev);
+    setChildPolicyDropdownResetFlag((prev) => !prev);
+  };
+
+  const resetHandlerForUpdateMode = () => {
+    setPackageBookingForm(bookingFormState, setValue, appendAdult, appendChild);
+  };
+
+  const cancelHandlerForUpdateMode = () => {
+    setUpdateMode(false);
+    setSearchParams((params) => params.delete('bookingId'));
+    resetForm();
+    setBookingDropdownResetFlag((prev) => !prev);
+    setInquiryDropdownResetFlag((prev) => !prev);
+  };
+
+  // Reset the react-select dropdown
+  const [inquiryDropdownResetFlag, setInquiryDropdownResetFlag] =
+    useState(true);
+  const [bookingDropdownResetFlag, setBookingDropdownResetFlag] =
+    useState(true);
+  const [packageDropdownResetFlag, setPackageDropdownResetFlag] =
+    useState(true);
+  const [locationDropdownResetFlag, setLocationDropdownResetFlag] =
+    useState(true);
+  const [childPolicyDropdownResetFlag, setChildPolicyDropdownResetFlag] =
+    useState(true);
+
+  return (
+    <div>
+      <PageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
+
+      <div className="d-flex justify-content-between my-4">
+        <h4 className="fs-2">Package Booking</h4>
+        <Link
+          style={{
+            backgroundColor: '#EAE0FF',
+            height: '2.5rem',
+            width: '8rem',
+            fontSize: '0.8rem',
+            border: '2px solid #362465',
+            borderRadius: '5px'
+          }}
+          className="d-flex justify-content-center align-items-center"
+          to={bookingIdSearchParamValue ? '/booking-list' : '/inquiry-list'}>
+          Back to List View
+        </Link>
+      </div>
+
+      <form onSubmit={onSubmit}>
+        {/* Section 1 */}
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Search Info</h4>
+          </div>
+          <div className="card-body">
+            <div className="form-validation">
+              <div className="row">
+                <div className="col-xl-6">
+                  <SearchableSelect
+                    key={'inquiry_dropdown' + inquiryDropdownResetFlag}
+                    fieldName="inquiryId"
+                    label="Inquiry ID"
+                    items={tourInquiryDropdown}
+                    onChange={(val) => {
+                      setSearchParams((params) => {
+                        params.delete('bookingId');
+                        params.set('inquiryId', val.value);
+                        return params;
+                      });
+                    }}
+                    onInputChange={(val) => {
+                      setTourInquirySearchTerm(val);
+                    }}
+                    control={control}
+                  />
+                </div>
+                <div className="col-xl-6">
+                  <SearchableSelect
+                    key={'booking_dropdown' + bookingDropdownResetFlag}
+                    fieldName="bookingId"
+                    label="Booking ID"
+                    items={bookingDropdown}
+                    onChange={(val) => {
+                      setSearchParams((params) => {
+                        params.delete('inquiryId');
+                        params.set('bookingId', val.value);
+                        return params;
+                      });
+                    }}
+                    onInputChange={(val) => {
+                      setTourBookingSearchTerm(val);
+                    }}
+                    control={control}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Section 2 */}
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Booking Customer Info</h4>
+          </div>
+          <div className="card-body">
+            <div className="form-validation">
+              <div className="row">
+                <div className="col-xl-6">
+                  <AppInput
+                    isRequired
+                    name="bookingName"
+                    label="Booking Name"
+                    placeholder="Name here"
+                    register={register}
+                    errors={errors}
+                  />
+                  <AppInput
+                    isRequired
+                    name="bookingEmail"
+                    label="Booking Email"
+                    placeholder="Email here"
+                    register={register}
+                    errors={errors}
+                  />
+                  <AppInput
+                    isRequired
+                    name="invoiceAddress"
+                    label="Invoice Address"
+                    placeholder="Invoice address here"
+                    register={register}
+                    errors={errors}
+                  />
+                </div>
+                <div className="col-xl-6">
+                  <AppDateInput
+                    isRequired
+                    name="bookingDate"
+                    label="Booking Date"
+                    register={register}
+                    errors={errors}
+                  />
+                  <AppInput
+                    isRequired
+                    name="mobileNumber"
+                    label="Mobile Number"
+                    placeholder="Mobile number here"
+                    register={register}
+                    errors={errors}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Section 3 */}
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Booking Information</h4>
+            <div className="text-nowrap d-flex align-items-center gap-3">
+              <label
+                className="col-form-label user-select-none"
+                htmlFor="isHajjUmrah">
+                Is Hajj/Umrah
+              </label>
+              <div className="form-check form-switch">
+                <input
+                  className="form-check-input"
+                  type="checkbox"
+                  role="switch"
+                  id="isHajjUmrah"
+                  {...register('isHajjUmrah')}
+                />
+              </div>
+            </div>
+          </div>
+          <div className="card-body">
+            <div className="form-validation">
+              <div className="row">
+                <div className="col-xl-6">
+                  {bookingFormState?.packageCode ? (
+                    <AppTourReadonlyInput
+                      data={bookingFormState?.packageCode}
+                      label="Tour Code"
+                      isRequired
+                      dimmed
+                    />
+                  ) : (
+                    <SearchableCreatableSelect
+                      key={'package_dropdown' + packageDropdownResetFlag}
+                      onChange={(e) => {
+                        setValue('tourPackageId', e.packageId);
+                      }}
+                      fieldName="tourCode"
+                      label="Tour Code"
+                      items={packageDropdown}
+                      isRequired
+                      control={control}
+                    />
+                  )}
+
+                  {bookingFormState?.locationId ? (
+                    <AppTourReadonlyInput
+                      data={
+                        locations?.find(
+                          (location) =>
+                            location.value === bookingFormState?.locationId
+                        )?.label
+                      }
+                      label="Tour Location"
+                      isRequired
+                      dimmed
+                    />
+                  ) : (
+                    <SearchableCreatableSelect
+                      key={'location_dropdown' + locationDropdownResetFlag}
+                      onChange={(e) => {
+                        setValue('inquiryLocation', e?.label);
+                      }}
+                      fieldName="tourLocation"
+                      label="Tour Location"
+                      items={locations}
+                      isRequired
+                      control={control}
+                    />
+                  )}
+
+                  <AppSelectControlled
+                    items={travelModes}
+                    name="travelMode"
+                    label="Travel Mode"
+                    placeholder="Select travel mode"
+                    isRequired
+                    control={control}
+                  />
+
+                  <AppSelectControlled
+                    items={audiences}
+                    name="packageFor"
+                    label="Package For"
+                    placeholder="Select audience"
+                    isRequired
+                    control={control}
+                  />
+                  {!nonInputVariables?.isPackageActivityBased ? (
+                    <AppInput
+                      name="noOfNights"
+                      label="No. of Nights"
+                      placeholder="Enter the number of nights"
+                      onChange={(e) => {
+                        if (!Number.isNaN(parseInt(e.target.value))) {
+                          setValue('noOfDays', parseInt(e.target.value) + 1);
+                          clearErrors(['noOfDays']);
+                        } else {
+                          resetField('noOfDays');
+                        }
+                      }}
+                      isRequired
+                      register={register}
+                      errors={errors}
+                    />
+                  ) : null}
+
+                  {nonInputVariables?.isPackageActivityBased ? (
+                    <AppInput
+                      name="activityDuration"
+                      label="Activity Duration"
+                      placeholder="Enter the activity duration"
+                      isRequired
+                      register={register}
+                      errors={errors}
+                    />
+                  ) : null}
+                </div>
+                <div className="col-lg-6">
+                  <AppInput
+                    name="tourName"
+                    label="Tour Name"
+                    placeholder="Enter tour name"
+                    isRequired
+                    register={register}
+                    errors={errors}
+                  />
+
+                  <AppSelectControlled
+                    items={tourDirections}
+                    name="tourDirection"
+                    label="Tour Direction"
+                    placeholder="Select tour direction"
+                    isRequired
+                    control={control}
+                  />
+
+                  <AppDateInput
+                    name="journeyDate"
+                    label="Journey Date"
+                    placeholder="Enter journey date"
+                    min={dateFormatter(new Date())}
+                    isRequired
+                    register={register}
+                    errors={errors}
+                  />
+
+                  <AppSelectControlled
+                    items={packageModes}
+                    onChange={(e) => {
+                      const packageMode = e.target.value;
+                      setNonInputVariables((prev) => ({
+                        ...prev,
+                        isPackageActivityBased:
+                          packageMode === 'ACTIVITY_BASED' ? true : false
+                      }));
+                    }}
+                    name="packageMode"
+                    label="Package Mode"
+                    placeholder="Select package mode"
+                    isRequired
+                    control={control}
+                  />
+
+                  {!nonInputVariables?.isPackageActivityBased ? (
+                    <AppInput
+                      disabled
+                      name="noOfDays"
+                      label="No. of Days"
+                      placeholder="Enter the number of days"
+                      // onChange={(e) => {
+                      //   if (!Number.isNaN(parseInt(e.target.value))) {
+                      //     setValue(
+                      //       'noOfNights',
+                      //       parseInt(e.target.value) - 1 < 0
+                      //         ? 0
+                      //         : parseInt(e.target.value) - 1
+                      //     );
+                      //     clearErrors('noOfNights');
+                      //   }
+                      // }}
+                      isRequired
+                      register={register}
+                      errors={errors}
+                    />
+                  ) : null}
+                </div>
+                <div className="col-xl-12">
+                  <AppTextarea
+                    name="tourDescription"
+                    label="Tour Description"
+                    placeholder="Enter tour description"
+                    rows={5}
+                    isRequired
+                    twoColumns
+                    control={control}
+                  />
+
+                  <AppInput
+                    name="paymentInstruction"
+                    label="Payment Instruction"
+                    placeholder="Enter payment instruction"
+                    twoColumns
+                    register={register}
+                    errors={errors}
+                  />
+
+                  <AppInput
+                    name="remarks"
+                    label="Remarks"
+                    placeholder="Enter remarks"
+                    twoColumns
+                    register={register}
+                    errors={errors}
+                  />
+
+                  <div className="form-group mb-3 row">
+                    <label
+                      className="col-lg-2 col-form-label"
+                      htmlFor="noOfTravelers">
+                      Number of Travelers
+                      <span className="text-danger">&nbsp;*</span>
+                    </label>
+                    <div className="col-lg-9">
+                      <div
+                        className="form-control d-flex align-items-center user-select-none justify-content-between text-muted fs-6"
+                        onClick={() =>
+                          setTravelerAddPanelOpenStatus((prev) => !prev)
+                        }>
+                        <span>
+                          {`${formWatch?.adultInformation?.length} Adult${
+                            formWatch?.adultInformation?.length > 1 ? 's' : ''
+                          }`}
+                          {` ${formWatch?.childInformation?.length} Child${
+                            formWatch?.childInformation?.length > 1 ? 'ren' : ''
+                          }`}
+                          {formWatch?.childInformation?.length +
+                            'Child' +
+                            formWatch?.childInformation?.length >
+                          1
+                            ? 's'
+                            : ''}
+                        </span>
+                        <i className="fa-solid fa-chevron-down"></i>
+                      </div>
+                      {errors && (
+                        <p className="text-danger m-0">
+                          {errors?.['noOfTravelers']?.message}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Add Traveler Section */}
+        {travelerAddPanelOpenStatus && (
+          <div className="card">
+            <div className="card-body">
+              <div className="form-validation">
+                <div className="row fs-5">
+                  <div className="col-xl-12 d-flex justify-content-between">
+                    <p>Adult (Age above 12 years)</p>
+                    <TourSmallCounter
+                      travelerSchemaName="adultInformation"
+                      formWatch={formWatch}
+                      append={appendAdult}
+                      remove={removeAdult}
+                    />
+                  </div>
+                  <div className="col-xl-12">
+                    <div className="d-flex justify-content-between">
+                      <p>Child (Age below 12 years)</p>
+                      <TourSmallCounter
+                        travelerSchemaName="childInformation"
+                        formWatch={formWatch}
+                        append={appendChild}
+                        remove={removeChild}
+                      />
+                    </div>
+                    {children?.length > 0 && (
+                      <p
+                        className="font-weight-light"
+                        style={{ fontSize: '14px' }}>
+                        Select age of child
+                      </p>
+                    )}
+                    <div className="d-flex gap-2">
+                      {children.map((child, index) => {
+                        const ageValue = getValues(
+                          `childInformation.${index}.age`
+                        );
+
+                        return (
+                          <div key={child.id}>
+                            <select
+                              className="form-select"
+                              onChange={(e) =>
+                                setValue(
+                                  `childInformation.${index}.age`,
+                                  e.target.value
+                                )
+                              }>
+                              <option value={0} hidden>
+                                {`Child ${
+                                  index + 1 > 0 && index + 1 < 10
+                                    ? `0${index + 1}`
+                                    : index + 1
+                                }`}
+                              </option>
+
+                              {childAges?.map(({ id, age, ageText }) => {
+                                return (
+                                  <option
+                                    value={age}
+                                    key={id}
+                                    selected={age === parseInt(ageValue)}>
+                                    {ageText}
+                                  </option>
+                                );
+                              })}
+                            </select>
+                            {errors && (
+                              <p className="text-danger m-0">
+                                {
+                                  errors?.[`childInformation.${index}.age`]
+                                    ?.message
+                                }
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Section 4 */}
+        <div
+          className="card overflow-hidden"
+          style={{
+            ...(travelerInfoPanelOpenStatus
+              ? { height: 'auto' }
+              : { height: '74px' })
+          }}>
+          <div className="card-header d-flex justify-content-between gap-2">
+            <h4 className="card-title">Travelers Information</h4>
+            <div className="form-check form-switch">
+              <input
+                defaultChecked={travelerInfoPanelOpenStatus}
+                className="form-check-input"
+                type="checkbox"
+                role="switch"
+                onChange={() => setTravelerInfoPanelOpenStatus((prev) => !prev)}
+              />
+            </div>
+          </div>
+
+          {adults.map((traveler, index, mainArr) => (
+            <Fragment key={traveler.id}>
+              {index !== 0 && <hr />}
+              <div className="card-body">
+                <div className="d-flex justify-content-between align-items-center pb-4">
+                  <p className="mb-0" style={{ fontSize: '1rem' }}>
+                    <strong>#Adult - {mainArr.indexOf(traveler) + 1}</strong>
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-danger shadow btn-xs sharp"
+                    onClick={() => removeAdult(index)}>
+                    <i className="fa fa-trash"></i>
+                  </button>
+                </div>
+
+                <div className="form-validation">
+                  <div className="row">
+                    <div className="col-xl-6">
+                      <AppArrayInput
+                        fieldName="adultInformation"
+                        indexNumber={index}
+                        propertyName="name"
+                        label="Name"
+                        placeholder="Traveler name here"
+                        register={register}
+                        errors={errors}
+                      />
+                      <AppArrayInput
+                        fieldName="adultInformation"
+                        indexNumber={index}
+                        propertyName="mobileNumber"
+                        label="Mobile Number"
+                        placeholder="Traveler mobile number here"
+                        register={register}
+                        errors={errors}
+                      />
+                      <AppArrayInput
+                        fieldName="adultInformation"
+                        indexNumber={index}
+                        propertyName="emailAddress"
+                        label="Email Address"
+                        placeholder="Traveler email address here"
+                        register={register}
+                        errors={errors}
+                      />
+                    </div>
+                    <div className="col-xl-6">
+                      <AppArrayInput
+                        fieldName="adultInformation"
+                        indexNumber={index}
+                        propertyName="age"
+                        label="Age"
+                        placeholder="Traveler age here"
+                        register={register}
+                        errors={errors}
+                      />
+                      <AppArrayInput
+                        fieldName="adultInformation"
+                        indexNumber={index}
+                        propertyName="nidCardNumber"
+                        label="NID Card Number"
+                        placeholder="Traveler NID card number here"
+                        register={register}
+                        errors={errors}
+                      />
+                      <AppSelectControlled
+                        name={`adultInformation.${index}.gender`}
+                        items={genders}
+                        label="Gender"
+                        placeholder="Select gender"
+                        control={control}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Fragment>
+          ))}
+          {formWatch?.adultInformation?.length > 0 &&
+            formWatch?.childInformation?.length > 0 && <hr />}
+          {children.map((traveler, index, mainArr) => (
+            <Fragment key={traveler.id}>
+              {index !== 0 && <hr />}
+              <div className="card-body">
+                <div className="d-flex justify-content-between align-items-center pb-4">
+                  <p className="mb-0" style={{ fontSize: '1rem' }}>
+                    <strong>#Child - {mainArr.indexOf(traveler) + 1}</strong>
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-danger shadow btn-xs sharp"
+                    onClick={() => removeChild(index)}>
+                    <i className="fa fa-trash"></i>
+                  </button>
+                </div>
+
+                <div className="form-validation">
+                  <div className="row">
+                    <div className="col-xl-6">
+                      <AppArrayInput
+                        fieldName="childInformation"
+                        indexNumber={index}
+                        propertyName="name"
+                        label="Name"
+                        placeholder="Traveler name here"
+                        register={register}
+                        errors={errors}
+                      />
+                      <AppArrayInput
+                        fieldName="childInformation"
+                        indexNumber={index}
+                        propertyName="mobileNumber"
+                        label="Mobile Number"
+                        placeholder="Traveler mobile number here"
+                        register={register}
+                        errors={errors}
+                      />
+                      <AppArrayInput
+                        fieldName="childInformation"
+                        indexNumber={index}
+                        propertyName="emailAddress"
+                        label="Email Address"
+                        placeholder="Traveler email address here"
+                        register={register}
+                        errors={errors}
+                      />
+                    </div>
+                    <div className="col-xl-6">
+                      <AppArrayInput
+                        fieldName="childInformation"
+                        indexNumber={index}
+                        propertyName="age"
+                        label="Age"
+                        placeholder="Traveler age here"
+                        register={register}
+                        errors={errors}
+                      />
+                      <AppArrayInput
+                        fieldName="childInformation"
+                        indexNumber={index}
+                        propertyName="nidCardNumber"
+                        label="NID Card Number"
+                        placeholder="Traveler NID card number here"
+                        register={register}
+                        errors={errors}
+                      />
+                      <AppSelectControlled
+                        name={`childInformation.${index}.gender`}
+                        items={genders}
+                        label="Gender"
+                        placeholder="Select gender"
+                        control={control}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Fragment>
+          ))}
+        </div>
+
+        {/* Section 5 */}
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Booking Policy</h4>
+          </div>
+          <div className="card-body">
+            <div className="form-validation">
+              <div className="row">
+                <div className="col-xl-6">
+                  <AppSelectControlled
+                    items={refundPolicyDropdown}
+                    name="refundPolicyId"
+                    label="Refund Policy"
+                    placeholder="Select Item"
+                    control={control}
+                  />
+                </div>
+                <div className="col-xl-6">
+                  <AppInput
+                    name="otherPolicy"
+                    label="Other Policy"
+                    placeholder="Other policy here"
+                    register={register}
+                    errors={errors}
+                  />
+                </div>
+                <div className="col-xl-6">
+                  <div className="form-group mb-3 row">
+                    <label
+                      className="col-lg-4 col-form-label"
+                      htmlFor={'childPolicies'}>
+                      Child Policy
+                    </label>
+                    <div className="col-lg-6">
+                      <Controller
+                        control={control}
+                        name="childPolicies"
+                        render={({
+                          field: {
+                            onChange: hookFormChange,
+                            name,
+                            onBlur,
+                            ref: hookFormRef
+                          },
+                          fieldState
+                        }) => (
+                          <>
+                            <Select
+                              key={
+                                'child_policy_dropdown' +
+                                childPolicyDropdownResetFlag
+                              }
+                              isMulti
+                              inputId={name}
+                              defaultValue={selectedChildPolicies}
+                              options={childPolicyDropdown}
+                              ref={hookFormRef}
+                              onChange={hookFormChange}
+                              name={name}
+                              onBlur={onBlur}
+                              styles={reactSelectStyles}
+                              components={{
+                                IndicatorSeparator: () => null
+                              }}
+                            />
+                            {fieldState?.error && (
+                              <p className="text-danger m-0">
+                                {fieldState?.error?.message}
+                              </p>
+                            )}
+                          </>
+                        )}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Section 6 */}
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Payment Details</h4>
+          </div>
+          <div className="card-body">
+            <div className="form-validation">
+              <div className="row">
+                <div className="col-md-12 col-lg-6 offset-lg-6 d-flex flex-column align-items-end">
+                  <div className="col-12">
+                    <TourSmallTextDisplay
+                      name="perPersonCostPrice"
+                      label="Per Person Cost Price :"
+                      value={nonInputPaymentValues.perPersonCostPrice}
+                      register={register}
+                      errors={errors}
+                    />
+
+                    <TourSmallInput
+                      name="packageCostPrice"
+                      label="Package Cost Price :"
+                      register={register}
+                      errors={errors}
+                    />
+
+                    <TourSmallTextDisplay
+                      name="defaultMarkup"
+                      label="Default Markup% :"
+                      value={nonInputPaymentValues.defaultMarkup}
+                      appendix="%"
+                      register={register}
+                      errors={errors}
+                    />
+
+                    <TourSmallTextDisplay
+                      name="packagePriceAfterDefaultMarkup"
+                      label="Package Price (Default Markup) :"
+                      value={
+                        nonInputPaymentValues.packagePriceAfterDefaultMarkup
+                      }
+                      currency="BDT"
+                      register={register}
+                      errors={errors}
+                    />
+
+                    <TourSmallInput
+                      name="currentMarkup"
+                      label="Current Markup :"
+                      register={register}
+                      errors={errors}
+                    />
+
+                    <TourSmallInput
+                      name="totalPackageSalesPrice"
+                      label="Total Package Sales Price :"
+                      register={register}
+                      errors={errors}
+                    />
+
+                    <div className="form-group row mb-2">
+                      <div className="col-9 col-form-label d-flex gap-2 align-items-center justify-content-end">
+                        <label htmlFor="discount" className="mb-0 d-flex gap-3">
+                          Discount :
+                          <div className="d-flex gap-2">
+                            <label
+                              className="mb-0"
+                              style={{ color: '#555' }}
+                              role="button"
+                              htmlFor="amount">
+                              Amount
+                            </label>
+                            <input
+                              type="radio"
+                              id="amount"
+                              name="discountFormat"
+                              value={1}
+                              checked={discountType === 1}
+                              onChange={() => {
+                                setDiscountType(1);
+                              }}
+                            />
+                            <label
+                              className="mb-0"
+                              style={{ color: '#555' }}
+                              role="button"
+                              htmlFor="percentage">
+                              Percentage
+                            </label>
+                            <input
+                              type="radio"
+                              id="percentage"
+                              name="discountFormat"
+                              value={2}
+                              checked={discountType === 2}
+                              onChange={() => {
+                                setDiscountType(2);
+                              }}
+                            />
+                          </div>
+                        </label>
+                      </div>
+                      <div className="col-3" style={{ fontSize: '1rem' }}>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="discount"
+                          {...register(
+                            'discount'
+                            // ,{
+                            //   onChange: paymentCalculation
+                            // }
+                          )}
+                          style={{ textAlign: 'right' }}
+                        />
+                        {errors && (
+                          <p className="text-danger m-0">
+                            {errors?.['discount']?.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <TourSmallTextDisplay
+                      label="Total Package Sales Price after discount :"
+                      name="totalPackageSalesPriceAfterDiscount"
+                      value={
+                        nonInputPaymentValues.totalPackageSalesPriceAfterDiscount
+                      }
+                      currency="BDT"
+                      register={register}
+                      errors={errors}
+                    />
+                  </div>
+
+                  <hr className="w-100" />
+
+                  <div className="col-12">
+                    <TourSmallTextDisplay
+                      name="totalPaid"
+                      label="Total Paid :"
+                      value={nonInputPaymentValues.totalPaid}
+                      currency="BDT"
+                      register={register}
+                      errors={errors}
+                    />
+
+                    <TourSmallTextDisplay
+                      name="totalDue"
+                      label="Total Due :"
+                      value={nonInputPaymentValues.totalDue}
+                      currency="BDT"
+                      register={register}
+                      errors={errors}
+                    />
+                  </div>
+
+                  <div className="col-12 mt-3">
+                    <div className="form-group mb-3 row gap-2">
+                      <div className="d-flex justify-content-end gap-1">
+                        {/* <button
+                          type="button"
+                          onClick={() => {
+                            console.log(formWatch)
+                            console.log(errors)
+                          }}>
+                          Print errors
+                        </button> */}
+                        <button
+                          type="submit"
+                          className="btn btn-primary"
+                          disabled={tourPostLoading || tourPutLoading}>
+                          {updateMode
+                            ? tourPutLoading
+                              ? 'Updating...'
+                              : 'Update'
+                            : tourPostLoading
+                            ? 'Saving...'
+                            : 'Save'}
+                        </button>
+
+                        {updateMode ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={resetHandlerForUpdateMode}
+                              className="btn btn-info">
+                              Reset
+                            </button>
+                            <button
+                              type="button"
+                              onClick={cancelHandlerForUpdateMode}
+                              className="btn btn-danger">
+                              Cancel
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={resetHandlerForAddMode}
+                            className="btn btn-danger">
+                            Reset
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <DevTool placement="bottom-left" control={control} />
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export default PackageBooking;

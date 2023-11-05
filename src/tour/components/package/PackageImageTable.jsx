@@ -4,62 +4,56 @@ import useUrlPagination from '../../../hooks/useUrlPagination'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 import { ImageItem } from './ImageItem'
 
-function PackageImageTable({
-	control,
-	watch,
-	setValue,
-	name = 'image',
-	errors
-}) {
-	const { fields, append, remove } = useFieldArray({
-		control,
-		name
-	})
+function PackageImageTable({ isEditMode, control, setValue, name = 'image' }) {
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name
+  })
 
-	const handleRemove = (index) => {
-		remove(index)
-	}
+  const handleRemove = (index) => {
+    remove(index)
+  }
 
-	const { rollbackPageByRecords } = useUrlPagination()
+  const { rollbackPageByRecords } = useUrlPagination()
 
-	//getting all image positions
-	const {
-		isLoading: allImagePositionsLoading,
-		data: allImagePosition = [],
-		refetch
-	} = useTourQuery(
-		[`image_position_dropdown`],
-		`/locations/position/dropDown`,
+  //getting all image positions
+  const {
+    isLoading: allImagePositionsLoading,
+    data: allImagePosition = [],
+    refetch
+  } = useTourQuery(
+    [`image_position_dropdown`],
+    `/locations/position/dropDown`,
 
-		{
-			onSuccess: (data) => {
-				rollbackPageByRecords(data?.totalElements)
-			}
-		}
-	)
+    {
+      onSuccess: (data) => {
+        rollbackPageByRecords(data?.totalElements)
+      }
+    }
+  )
 
-	return (
-		<div>
-			<h3>Package Image Upload</h3>
-			<hr />
-			{fields?.map((item, index) => {
-				return (
-					<ImageItem
-						key={item.id}
-						name={name}
-						control={control}
-						errors={errors}
-						index={index}
-						handleRemove={handleRemove}
-						append={append}
-						setValue={setValue}
-						allImagePosition={allImagePosition}
-						fieldsLength={fields?.length}
-					/>
-				)
-			})}
-		</div>
-	)
+  return (
+    <div>
+      <h3>Package Image Upload</h3>
+      <hr />
+      {fields?.map((item, index) => {
+        return (
+          <ImageItem
+            key={item.id}
+            name={name}
+            control={control}
+            index={index}
+            handleRemove={handleRemove}
+            append={append}
+            setValue={setValue}
+            allImagePosition={allImagePosition}
+            fieldsLength={fields?.length}
+            isEditMode={isEditMode}
+          />
+        )
+      })}
+    </div>
+  )
 }
 
 export default PackageImageTable

@@ -317,7 +317,7 @@ export const PackageInquirySetup = () => {
 														disabled={!isCreate}
 														type="radio"
 														checked={inquiryType === '2'}
-														className="align-middle"
+														className="form-check-input align-top"
 														onClick={() => {
 															updateInquiryType('2')
 															setIsTourSpecificInquiry(true)
@@ -329,7 +329,7 @@ export const PackageInquirySetup = () => {
 													<input
 														disabled={!isCreate}
 														type="radio"
-														className="align-middle"
+														className="form-check-input align-top"
 														checked={inquiryType === '1'}
 														onClick={() => {
 															updateInquiryType('1')

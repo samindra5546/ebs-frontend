@@ -1,58 +1,39 @@
-import React, { useEffect } from 'react'
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
-import useUrlPagination from '../../../hooks/useUrlPagination'
-import { useTourQuery } from '../../tour-api/tourQueryClient'
-import PackageListTable from './PackageListTable'
-import { Link } from 'react-router-dom'
-import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar'
+import React, { Fragment } from 'react';
+import { useNavigate } from 'react-router-dom';
+import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
+import { CustomTourTableClient } from '../common/CustomTourTableClient';
+import { PackageListColumns } from '../common/TableColumnsHelper';
 
-export const ListPackage = ({ handleMode, mode, handleUpdate }) => {
-	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-		useUrlPagination()
+const ListPackage = () => {
+  const navigate = useNavigate();
+  const { data, isLoading, refetch } = useTourQuery(
+    ['package_list'],
+    `/tourPackages`
+  );
+  return (
+    <Fragment>
+      <PageTitle
+        activeMenu={'Package List'}
+        motherMenu="Package"
+        pageContent={'Package List : Package'}
+      />
 
-	const {
-		data: allPackage = {},
-		isLoading: allPackageLoading,
-		refetch
-	} = useTourQuery(
-		['package_list', page, size, mode],
-		`/tourPackages?PageNumber=${page}&PageSize=${size}`,
-		{
-			onSuccess: ({ data = {} }) => {
-				rollbackPageByRecords(data?.totalElements)
-			}
-		}
-	)
+      <div className="d-flex justify-content-end mb-4">
+        <button
+          className="btn btn-secondary"
+          onClick={() => navigate('/package')}>
+          {'Create'}
+        </button>
+      </div>
 
-	useEffect(() => {
-		refetch()
-	}, [])
+      <CustomTourTableClient
+        columns={PackageListColumns}
+        data={data}
+        title="Package List"
+      />
+    </Fragment>
+  );
+};
 
-	return (
-		<div>
-			<div className="d-flex justify-content-end"></div>
-			<div className="row">
-				<div className="col-lg-12">
-					<div className="card">
-						<div className="card-header d-flex justify-content-between gap-2">
-							<h4 className="card-title">Package List</h4>
-							{/* <TableSearchBar /> */}
-						</div>
-						<div className="card-body" style={{ paddingTop: '10px' }}>
-							<PackageListTable
-								allPackage={allPackage}
-								allPackageLoading={allPackageLoading}
-								page={page}
-								setPage={setPage}
-								size={size}
-								setSize={setSize}
-								refetch={refetch}
-								handleUpdate={handleUpdate}
-							/>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	)
-}
+export default ListPackage;
