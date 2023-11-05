@@ -10,6 +10,7 @@ import {
 } from '../../tour-api/tourQueryClient'
 import TourPageTitle from '../common/TourPageTitle'
 import useTourUrlPagination from '../../hooks/useTourUrlPagination'
+import MyJoditEditor from '../hook-form-components/MyJoditEditor'
 
 export const ChildPolicySetup = () => {
 	const inputFormRef = useRef(null)
@@ -21,6 +22,7 @@ export const ChildPolicySetup = () => {
 	const [showListTable, setShowListTable] = useState(true)
 	const [isStatusActive, setIsStatusActive] = useState(true)
 	const [isFeeApplicable, setIsFeeApplicable] = useState(true)
+	const [cpEditorData, setCpEditorData] = useState('')
 
 	const {
 		data: allChildPolicy,
@@ -56,10 +58,7 @@ export const ChildPolicySetup = () => {
 				.trim()
 				.required('Policy name is required')
 				.max(100, 'Policy name should be less than 100 characters'),
-			policyDescription: yup
-				.string()
-				.trim()
-				.max(1000, 'Policy description cannot exceed 1000 characters'),
+			policyDescription: yup.string().trim(),
 			policyTypeField: yup
 				.mixed()
 				.oneOf(typeData ?? [], 'Choose a Type')
@@ -118,6 +117,7 @@ export const ChildPolicySetup = () => {
 		setFocus,
 		reset,
 		clearErrors,
+		control,
 		formState: { errors }
 	} = useForm({
 		mode: 'all',
@@ -189,6 +189,7 @@ export const ChildPolicySetup = () => {
 						setChildPolicyId('')
 						setSingleChildPolicy({})
 						setIsStatusActive(true)
+						setCpEditorData('')
 						setShowListTable(!showListTable)
 					}}>
 					{showListTable ? 'Create' : 'Back to List'}
@@ -220,6 +221,7 @@ export const ChildPolicySetup = () => {
 									setChildPolicyId={setChildPolicyId}
 									cpListTableHideHandler={cpListTableHideHandler}
 									setIsFeeApplicable={setIsFeeApplicable}
+									setCpEditorData={setCpEditorData}
 								/>
 							</div>
 						</div>
@@ -265,23 +267,15 @@ export const ChildPolicySetup = () => {
 													</div>
 												</div>
 												<div className="form-group mb-3 row">
-													<label
-														className="col-lg-4 col-form-label"
-														htmlFor="val-policyDescription">
+													<label className="col-lg-4 col-form-label">
 														Child Policy Description
 													</label>
-													<div className="col-lg-6">
-														<textarea
-															type="text"
-															className="form-txtarea form-control"
-															rows="4"
-															placeholder="Enter Child Policy Description"
-															{...register('policyDescription')}></textarea>
-														{errors && (
-															<p className="text-danger m-0">
-																{errors.policyDescription?.message}
-															</p>
-														)}
+													<div className="col-lg-8">
+														<MyJoditEditor
+															value={cpEditorData ?? ''}
+															control={control}
+															name="policyDescription"
+														/>
 													</div>
 												</div>
 												<div className="form-group mb-3 row">
@@ -439,6 +433,7 @@ export const ChildPolicySetup = () => {
 										onClick={() => {
 											reset()
 											setChildPolicyId('')
+											setCpEditorData('')
 											setSingleChildPolicy({})
 											setIsStatusActive(true)
 											setIsFeeApplicable(true)
