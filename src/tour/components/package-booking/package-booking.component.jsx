@@ -655,6 +655,7 @@ const PackageBooking = () => {
     setInquiryDropdownResetFlag((prev) => !prev);
     setPackageDropdownResetFlag((prev) => !prev);
     setLocationDropdownResetFlag((prev) => !prev);
+    setSelectedChildPolicies([]);
     setChildPolicyDropdownResetFlag((prev) => !prev);
   };
 
@@ -666,8 +667,13 @@ const PackageBooking = () => {
     setUpdateMode(false);
     setSearchParams((params) => params.delete('bookingId'));
     resetForm();
+    setBookingFormState({});
     setBookingDropdownResetFlag((prev) => !prev);
     setInquiryDropdownResetFlag((prev) => !prev);
+    setPackageDropdownResetFlag((prev) => !prev);
+    setLocationDropdownResetFlag((prev) => !prev);
+    setSelectedChildPolicies([]);
+    setChildPolicyDropdownResetFlag((prev) => !prev);
   };
 
   // Reset the react-select dropdown
