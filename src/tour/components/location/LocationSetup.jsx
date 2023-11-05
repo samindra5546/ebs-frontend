@@ -493,6 +493,49 @@ export const LocationSetup = () => {
                             </div>
                           </div>
                         </div>
+                        <div className="col-xl-6">
+                          <div className="form-group mb-3 row">
+                            <label className="col-lg-4 col-form-label" htmlFor="countryId">
+                              Location Country
+                              <span className="text-danger ps-1">*</span>
+                            </label>
+                            <div className="col-lg-6">
+                              <select className="form-select" defaultValue={''} {...register('countryId')}>
+                                <option value={''}>--Select--</option>
+                                {countryResponse?.map((item) => (
+                                  <option key={item.id} value={item.id}>
+                                    {item.name}
+                                  </option>
+                                ))}
+                              </select>
+                              {errors && <p className="text-danger m-0">{errors.countryId?.message}</p>}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="col-xl-6">
+                          <div className="form-group mb-3 row align-items-center">
+                            <label className="col-lg-4 col-form-label" htmlFor="isActive">
+                              Status
+                              <span className="text-danger ps-1">*</span>
+                            </label>
+                            <div className="col-lg-6">
+                              <div className="form-check form-switch">
+                                <input
+                                  defaultChecked={getValues('isActive') != undefined ? getValues('isActive') : true}
+                                  className="form-check-input"
+                                  type="checkbox"
+                                  role="switch"
+                                  id="isActive"
+                                  {...register('isActive')}
+                                  onClick={() => setLocationStatus(!locationStatus)}
+                                />
+                                <label htmlFor="isActive" className="form-check-label mx-2">
+                                  {getValues('isActive') == true ? 'Active' : 'Inactive'}
+                                </label>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
                         <div className={`col-xl-12 border border-2 rounded pt-3 mb-3 ${tagSortFields.length > 0 ? '' : 'd-none'}`}>
                           {tagSortFields.map((field, index) => (
                             <div key={index} className="row mb-3">
@@ -536,7 +579,7 @@ export const LocationSetup = () => {
                               </div>
                               <div className="text-end col-xl-1">
                                 <button type="button"
-                                        className="btn btn-lg btn-primary shadow px-2 py-0"
+                                        className="btn btn-lg btn-success shadow px-2 py-0"
                                         onClick={() => appendSortTag({ tagIdentifierId: '', sortOrder: '' })}>
                                   <i className="bi bi-plus-circle-fill"></i>
                                 </button>
@@ -559,53 +602,6 @@ export const LocationSetup = () => {
                               </div>
                             </div>
                           ))}
-                        </div>
-                        <div className="col-xl-6">
-                          <div className="form-group mb-3 row">
-                            <label className="col-lg-4 col-form-label" htmlFor="countryId">
-                              Location Country
-                              <span className="text-danger ps-1">*</span>
-                            </label>
-                            <div className="col-lg-6">
-                              <select className="form-select" defaultValue={''} {...register('countryId')}>
-                                <option value={''}>--Select--</option>
-                                {countryResponse?.map((item) => (
-                                  <option key={item.id} value={item.id}>
-                                    {item.name}
-                                  </option>
-                                ))}
-                              </select>
-                              {errors && <p className="text-danger m-0">{errors.countryId?.message}</p>}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="col-xl-6">
-                          <div className="row">
-                            <div className="col-xl-6">
-                              <div className="form-group mb-3 row">
-                                <label className="col-lg-4 col-form-label" htmlFor="isActive">
-                                  Status
-                                  <span className="text-danger ps-1">*</span>
-                                </label>
-                                <div className="col-lg-6 d-flex align-items-end">
-                                  <div className="form-check form-switch">
-                                    <input
-                                      defaultChecked={getValues('isActive') != undefined ? getValues('isActive') : true}
-                                      className="form-check-input"
-                                      type="checkbox"
-                                      role="switch"
-                                      id="isActive"
-                                      {...register('isActive')}
-                                      onClick={() => setLocationStatus(!locationStatus)}
-                                    />
-                                    <label htmlFor="isActive" className="form-check-label mx-2">
-                                      {getValues('isActive') == true ? 'Active' : 'Inactive'}
-                                    </label>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
                         </div>
                       </div>
                     </div>
