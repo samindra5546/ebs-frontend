@@ -2,7 +2,7 @@ import React, { Fragment, useEffect, useState } from 'react';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 
 import { DevTool } from '@hookform/devtools';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import Select from 'react-select';
 import {
   AppDateInput,
@@ -53,10 +53,18 @@ const PackageBooking = () => {
 
   // const inquiryIdSearchParamValue =
   //   tourPackageInquiryIdSearchParamValue || generalInquiryIdSearchParamValue;
-
   const inquiryIdSearchParamValue = searchParams.get('inquiryId');
   const [inquiryType, setInquiryType] = useState(); // 1 = General, 2 = Tour Spesific
   const bookingIdSearchParamValue = searchParams.get('bookingId');
+
+  // TODO - test the back-to-list-view button
+  const location = useLocation();
+  const inquiryInfoFromListPage = location?.state;
+  useEffect(() => {
+    if (inquiryInfoFromListPage) {
+      setInquiryType(inquiryInfoFromListPage?.inquiryType);
+    }
+  }, [inquiryInfoFromListPage]);
 
   const [tourInquirySearchTerm, setTourInquirySearchTerm] = useState('');
   const [tourBookingSearchTerm, setTourBookingSearchTerm] = useState('');
@@ -744,8 +752,8 @@ const PackageBooking = () => {
             bookingIdSearchParamValue
               ? '/booking-list'
               : inquiryType === 1
-              ? '/general-inquiry-list'
-              : '/tour-package-inquiry-list'
+              ? '/general-inquiry'
+              : '/tour-package-inquiry'
           }>
           Back to List View
         </Link>
@@ -1628,14 +1636,14 @@ const PackageBooking = () => {
                   <div className="col-12 mt-3">
                     <div className="form-group mb-3 row gap-2">
                       <div className="d-flex justify-content-end gap-1">
-                        <button
+                        {/* <button
                           type="button"
                           onClick={() => {
                             // console.log(formWatch)
                             console.log(errors);
                           }}>
                           Print errors
-                        </button>
+                        </button> */}
                         <button
                           type="submit"
                           className="btn btn-primary"
