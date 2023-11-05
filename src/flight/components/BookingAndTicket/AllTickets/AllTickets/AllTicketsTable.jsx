@@ -13,6 +13,7 @@ import CustomTable from "../../../Common/TableComponents/CustomTable";
 import TablePagination from "../../../Common/TableComponents/TablePagination";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import AdvanceFilter from "../../../Common/AdvanceFilter/AdvanceFilter";
+import AdvanceFilterIcon from "../../../Common/AdvanceFilter/AdvanceFilterIcon";
 
 const AllTicketsTable = () => {
   const { page, size, searchParam, setSearch } = useUrlPagination();
@@ -239,28 +240,11 @@ const AllTicketsTable = () => {
               >
                 Search
               </button>
-              {!show && (
-                <div
-                  className="d-flex justify-content-center align-items-center rounded-pill bg-primary p-2"
-                  onClick={handleShow}
-                >
-                  <i
-                    className="fa fa-filter text-white fs-5 d-block"
-                    role="button"
-                  ></i>
-                </div>
-              )}
-              {show && (
-                <div
-                  className="d-flex justify-content-center align-items-center rounded-pill bg-danger p-2"
-                  onClick={handleClose}
-                >
-                  <i
-                    className="fa fa-x text-white fs-5 d-block"
-                    role="button"
-                  ></i>
-                </div>
-              )}
+              <AdvanceFilterIcon
+                show={show}
+                handleShow={handleShow}
+                handleClose={handleClose}
+              />
             </div>
           </div>
           <div>

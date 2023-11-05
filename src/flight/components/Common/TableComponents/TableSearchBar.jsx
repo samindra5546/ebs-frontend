@@ -2,7 +2,7 @@ import React, { useRef } from "react";
 import { AiOutlineCloseCircle } from "react-icons/ai";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 
-const TableSearchBar = () => {
+const TableSearchBar = ({ placeholderText }) => {
   const searchRef = useRef(null);
   const { searchParam, setSearch } = useUrlPagination();
 
@@ -31,7 +31,7 @@ const TableSearchBar = () => {
           className="form-control"
           id="val-search"
           name="val-search"
-          placeholder="Search"
+          placeholder={placeholderText ?? "Search"}
           defaultValue={searchParam}
           ref={searchRef}
           onKeyDown={handleKeyDown}
