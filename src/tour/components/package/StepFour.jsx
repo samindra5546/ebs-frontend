@@ -136,8 +136,6 @@ const StepFour = ({
     defaultValues: stepFourDefaultData
   });
 
-  console.log('🚀 ~ file: StepFour.jsx:82 ~ getValues:', {value: getValues(), errors});
-
   const onSubmit = async (data) => {
     setFormData((prev) => {
       const updatedData = { ...prev, stepFour: data };
@@ -301,13 +299,6 @@ const StepFour = ({
     discount,
     isDiscountInPercentage
   }) => {
-    console.log('calculate start', {
-      netVal,
-      currentMarkUp,
-      defaultMarkup,
-      discount,
-      isDiscountInPercentage
-    });
     const net = parseFloat(netVal);
     const current = parseFloat(currentMarkUp);
     const dis = parseFloat(discount);
@@ -325,7 +316,6 @@ const StepFour = ({
         ? _net - (_net * dis) / 100
         : _net - dis;
     }
-    console.log('calculate end');
 
     return {
       netPrice: _net,
