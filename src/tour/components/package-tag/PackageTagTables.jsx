@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import { Table } from 'react-bootstrap';
-import TableLoaderSkeleton from '../../../admin/Components/SharedLayouts/TableLoaderSkeleton';
-import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage';
-import Loader from '../../../admin/Components/SharedLayouts/Loader';
-import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination';
-import { deleteConfirmation } from '../../../helper/deleteConfirmation';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
 import Swal from 'sweetalert2';
 import { useTourDelete } from '../../tour-api/tourQueryClient';
+import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table';
+import { deleteConfirmation } from '../../tour-utils/swal';
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 
 const PackageTagTables = ({
   allPackageTag,

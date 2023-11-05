@@ -1,7 +1,7 @@
 import React, { Fragment, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import CreateOrEditPackage from './CreateOrEditPackage';
+import TourPageTitle from '../common/TourPageTitle'
 
 const PackagePage = () => {
   const { state } = useLocation();
@@ -17,7 +17,7 @@ const PackagePage = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <TourPageTitle
         activeMenu={
           !packageId
             ? 'Package List / Package Creation'

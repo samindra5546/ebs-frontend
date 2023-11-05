@@ -1,11 +1,8 @@
-import React, { Fragment, useState } from 'react'
+import React, { Fragment } from 'react'
 import { Table } from 'react-bootstrap'
-import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
-import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
-import Swal from 'sweetalert2'
-import { handleOnErrorValidationMessage } from '../../../helper/validationMessageHandler'
-import TableLoaderSkeleton from '../../../admin/Components/SharedLayouts/TableLoaderSkeleton'
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination'
 import formatDate from '../common/dateFormatter'
+import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table'
 
 const InquiryHistoryList = ({
 	data,

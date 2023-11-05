@@ -1,13 +1,11 @@
 import React, { Fragment, useEffect, useRef, useState } from 'react'
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
-
-import { AppInput } from '../../../admin/Components/Common/FormComponents/AppInput'
+import { AppInput } from '../../components/common/AppInput'
 import { DevTool } from '@hookform/devtools'
 import {
   AppDateInput,
   AppSelect,
   AppSwitch
-} from '../../../admin/Components/Common/FormComponents'
+} from '../../../flight/components/Common/FormComponents'
 import { childAges } from './staticData/staticData'
 import { TourSmallTextDisplay } from './tour-small-text-display.component'
 import { TourSmallInput } from './tour-small-input.component'
@@ -27,7 +25,7 @@ import {
 import { useDebounce } from '../../hooks/useDebounce'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AppSelectControlled } from '../common/app-select-controlled.component'
-import { dateFormatter } from '../../../utils/dateFormatter'
+import { dateFormatter } from '../../../utilities/dateFormatter'
 import { AppTextarea } from '../common/app-textarea.component'
 import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component'
 import {
@@ -37,7 +35,7 @@ import {
 import Select from 'react-select'
 import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component'
 import { AppArrayInput } from '../common/app-array-input.component'
-import { isTrueNumber } from '../../../utils/isTrueNumber'
+import TourPageTitle from '../common/TourPageTitle'
 
 // TODO - Add this component to the navigation menu
 
@@ -427,7 +425,7 @@ const PackageBooking = () => {
 
   return (
     <div>
-      <PageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
+      <TourPageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
 
       <div className="d-flex justify-content-between my-4">
         <h4 className="fs-2">Package Booking</h4>

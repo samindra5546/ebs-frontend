@@ -1,14 +1,14 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import useUrlPagination from '../../../hooks/useUrlPagination';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import LocationListsTable from './LocationListsTable';
 import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
 import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryClient';
 import LocationImageTable from '../dynamic-image-table/LocationImageTable';
 import locationSetupScheme from './LocationSchema';
 import { toast } from 'react-toastify';
+import TourPageTitle from '../common/TourPageTitle';
+import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 
 export const LocationSetup = () => {
   const [showPointOfInterest, setShowPointOfInterest] = useState(false);
@@ -24,7 +24,7 @@ export const LocationSetup = () => {
   const [initialFormData, setInitialFormData] = useState(initialData);
 
   //pagination
-  const { page, size, setPage, setSize, rollbackPageByRecords } = useUrlPagination();
+  const { page, size, setPage, setSize, rollbackPageByRecords } = useTourUrlPagination();
 
   // location create mutation
   const { mutate: locationCreateMutate } = useTourPost(
@@ -260,7 +260,7 @@ export const LocationSetup = () => {
 
   return (
     <>
-      <PageTitle
+      <TourPageTitle
         activeMenu={!!showLocationList ? `Location List` : 'Location List / Location Setup'}
         motherMenu="Package"
         pageContent="Location Setup"

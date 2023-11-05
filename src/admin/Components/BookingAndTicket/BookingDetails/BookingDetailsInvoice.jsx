@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useReactToPrint } from 'react-to-print';
 import { useTourQuery } from '../../../../tour/tour-api/tourQueryClient';
-import { exportPdfAndSaveAsync } from '../../../../utils/exportPdfUtils';
+import { exportPdfAndSaveAsync } from '../../../../utilities/exportPdfUtils';
 import BookingDetailsInvoiceCopy from '../../Common/ReportTemplates/BookingDetails/BookingDetailsInvoiceCopy';
 
 

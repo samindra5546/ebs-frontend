@@ -1,9 +1,7 @@
 import React, { Fragment, useEffect, useRef, useState } from 'react'
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import * as yup from 'yup'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
-import useUrlPagination from '../../../hooks/useUrlPagination'
 import { PolicyTypeTable } from './PolicyTypeTable'
 
 import { RefundPolicyTable } from './RefundPolicyTable'
@@ -13,6 +11,8 @@ import {
 	useTourQuery
 } from '../../tour-api/tourQueryClient'
 import MyJoditEditor from '../hook-form-components/MyJoditEditor'
+import TourPageTitle from '../common/TourPageTitle'
+import useTourUrlPagination from '../../hooks/useTourUrlPagination'
 
 export const RefundPolicy = () => {
 	const [refundPolicy, setRefundPolicy] = useState({})
@@ -48,7 +48,7 @@ export const RefundPolicy = () => {
 	}
 
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-		useUrlPagination()
+	useTourUrlPagination()
 	const {
 		data: allRefundPolicies,
 		isLoading: allRefundPoliciesLoading,
@@ -263,7 +263,7 @@ export const RefundPolicy = () => {
 	return (
 		<Fragment>
 			<div ref={inputFormRef} />
-			<PageTitle
+			<TourPageTitle
 				activeMenu="Refund Policy"
 				motherMenu="Tour Configuration"
 				pageContent="Refund Policy"

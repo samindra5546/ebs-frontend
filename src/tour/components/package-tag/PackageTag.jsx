@@ -2,10 +2,10 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import useUrlPagination from '../../../hooks/useUrlPagination';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import PackageTagTables from './PackageTagTables';
 import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryClient';
+import TourPageTitle from '../common/TourPageTitle';
+import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 
 export const PackageTag = () => {
   const [packageTagId, setPackageTagId] = useState('');
@@ -13,7 +13,7 @@ export const PackageTag = () => {
   const [singlePackageTag, setSinglePackageTag] = useState({})
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useTourUrlPagination();
 
   //getting all package tag data
   const {
@@ -128,7 +128,7 @@ export const PackageTag = () => {
   return (
     <Fragment>
       <div ref={inputFormRef} />
-        <PageTitle
+        <TourPageTitle
             activeMenu={showTagList ? `Package Tag List` : `Package Tag List / Package Tag Setup`}
             motherMenu="Policy"
             pageContent={showTagList ? `Package Tag List` : `Package Tag List / Package Tag Setup`}

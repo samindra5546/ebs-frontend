@@ -1,15 +1,14 @@
 import React, { Fragment, useRef, useState } from 'react'
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
-import RichTextEditor from '../../../admin/Components/Common/RichTextEditor'
+import RichTextEditor from '../../../flight/components/Common/RichTextEditor'
 import * as yup from 'yup'
 import { yupResolver } from '@hookform/resolvers/yup'
-import globalAxiosInstance from '../../../../src/helper/axiosInterceptor'
-import mutationToaster from '../../../../src/utils/mutationToaster'
-import EmailTemplateTable from '../../../admin/Components/Configuration/EmailTemplate/EmailTemplateTable'
-import useUrlPagination from '../../../hooks/useUrlPagination'
-import TableSearchBar from '../../../admin/Components/Common/TableComponents/TableSearchBar'
+import mutationToaster from '../../../flight/helpers/mutationToaster'
+import EmailTemplateTable from '../../../flight/components/Configuration/EmailTemplate/EmailTemplateTable'
+import TourPageTitle from '../common/TourPageTitle'
+import useTourUrlPagination from '../../hooks/useTourUrlPagination'
+import flightAPI from '../../../flight/helpers/flightAPI'
 
 const MailSetup = () => {
 	const searchRef = useRef(null)
@@ -18,7 +17,7 @@ const MailSetup = () => {
 	const [editorData, setEditorData] = useState('')
 	const [mailFormatVal, setMailFormatVal] = useState('')
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-		useUrlPagination()
+	useTourUrlPagination()
 	const [emailTemplateUpdate, setEmailTemplateUpdate] = useState('')
 	const [isFormVisible, setShowForm] = useState(true)
 
@@ -89,7 +88,7 @@ const MailSetup = () => {
 	} = useMutation(
 		(payload) =>
 			mutationToaster(
-				globalAxiosInstance.post('/api/EmailTemplate/Add', payload)
+				flightAPI.post('/api/EmailTemplate/Add', payload)
 			),
 		{
 			onSuccess: () => {
@@ -107,7 +106,7 @@ const MailSetup = () => {
 	} = useMutation(
 		(payload) =>
 			mutationToaster(
-				globalAxiosInstance.put('/api/EmailTemplate/Update', payload)
+				flightAPI.put('/api/EmailTemplate/Update', payload)
 			),
 		{
 			onSuccess: () => {
@@ -181,8 +180,8 @@ const MailSetup = () => {
 
 	return (
 		<Fragment>
-			<PageTitle activeMenu="Mail Setup" motherMenu="Policy" />
-			<p class="h3 mb-3">Mail Setup</p>
+			<TourPageTitle activeMenu="Mail Setup" motherMenu="Policy" />
+			<p className="h3 mb-3">Mail Setup</p>
 			<div className="row">
 				{isFormVisible ? (
 					<div className="col-lg-12">

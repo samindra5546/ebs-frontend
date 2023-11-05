@@ -1,14 +1,14 @@
 import React, { Fragment, useRef, useState } from "react";
-import PageTitle from "../../../admin/Components/SharedLayouts/PageTitle";
-import TableSearchBar from "../../../admin/Components/Common/TableComponents/TableSearchBar";
-import useUrlPagination from "../../../hooks/useUrlPagination";
 import {TourPackageInquiryTable} from "./TourPackageInquiryTable";
 import {useTourQuery} from "../../tour-api/tourQueryClient";
 import {useLocation} from "react-router-dom";
+import TourPageTitle from "../common/TourPageTitle";
+import useTourUrlPagination from "../../hooks/useTourUrlPagination";
+import TableSearchBar from "../../../flight/components/Common/TableComponents/TableSearchBar";
 
 export const TourPackageInquiry = () => {
     const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-        useUrlPagination();
+    useTourUrlPagination();
 
     let search = useLocation().search;
     let paramHajj = new URLSearchParams(search).get('isHajjUmrahPackage');
@@ -39,7 +39,7 @@ export const TourPackageInquiry = () => {
 
     return (
         <Fragment>
-            <PageTitle
+            <TourPageTitle
                 activeMenu={isHajjUmrahPackage === 'false' ? `Tour Package Inquiry` : `Hajj Package Inquiry`}
                 motherMenu="Dashboard"
                 pageContent={isHajjUmrahPackage === 'false' ? `Tour Package Inquiry` : `Hajj Package Inquiry`}

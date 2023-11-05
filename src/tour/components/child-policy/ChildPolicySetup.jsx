@@ -1,20 +1,20 @@
 import React, { Fragment, useRef, useState } from 'react'
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import { ChildPolicyTable } from './ChildPolicyTable'
 import * as yup from 'yup'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
-import useUrlPagination from '../../../hooks/useUrlPagination'
 import {
 	useTourPost,
 	useTourPut,
 	useTourQuery
 } from '../../tour-api/tourQueryClient'
+import TourPageTitle from '../common/TourPageTitle'
+import useTourUrlPagination from '../../hooks/useTourUrlPagination'
 
 export const ChildPolicySetup = () => {
 	const inputFormRef = useRef(null)
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-		useUrlPagination()
+	useTourUrlPagination()
 	const [childPolicyId, setChildPolicyId] = useState('')
 	const [allChildPolicyType, setAllChildPolicyType] = useState([])
 	const [singleChildPolicy, setSingleChildPolicy] = useState({})
@@ -169,7 +169,7 @@ export const ChildPolicySetup = () => {
 		<Fragment>
 			<div ref={inputFormRef} />
 
-			<PageTitle
+			<TourPageTitle
 				activeMenu="Child Policy"
 				motherMenu="Tour Configuration"
 				pageContent="Child Policy"

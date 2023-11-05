@@ -1,16 +1,14 @@
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import { yupResolver } from '@hookform/resolvers/yup'
 import React, { Fragment, useEffect, useRef, useState } from 'react'
-import { Controller, useFieldArray, useForm } from 'react-hook-form'
-import * as yup from 'yup'
-import mutationToaster from '../../../utils/mutationToaster'
-import InquiryHistoryList from './InquiryHistoryList'
-import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient'
-import formatDate from '../common/dateFormatter'
-import useUrlPagination from '../../../hooks/useUrlPagination'
-import { getCurrentDateTime } from '../../../utils/dateFormatter'
+import { Controller, useForm } from 'react-hook-form'
 import { useLocation } from 'react-router-dom'
 import Select from 'react-select'
+import * as yup from 'yup'
+import useTourUrlPagination from '../../hooks/useTourUrlPagination'
+import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient'
+import TourPageTitle from '../common/TourPageTitle'
+import formatDate from '../common/dateFormatter'
+import InquiryHistoryList from './InquiryHistoryList'
 
 const InquirySetup = () => {
 	// const [showInquiryList, setShowInquiryList] = useState(true)
@@ -50,7 +48,7 @@ const InquirySetup = () => {
 
 	//pagination
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-		useUrlPagination()
+	useTourUrlPagination()
 
 	//location create schema
 	const inquiryResponseSchema = yup
@@ -167,7 +165,7 @@ const InquirySetup = () => {
 
 	return (
 		<>
-			<PageTitle
+			<TourPageTitle
 				activeMenu={'Package Inquiry Response'}
 				motherMenu="Package"
 				pageContent="Inquiry Setup"

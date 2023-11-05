@@ -8,6 +8,7 @@ import AuthorizedOutlet from "./outlets/AuthorizedOutlet";
 import FlightAdminOutlet from "./outlets/FlightAdminOutlet";
 import RequiredPassOutlet from "./outlets/RequiredPassOutlet";
 import UnauthorizedOutlet from "./outlets/UnauthorizedOutlet";
+import TourRoutes from './tour/Routes';
 
 // project routes
 import FlightRoutes from "./flight/FlightRoutes";
@@ -88,6 +89,7 @@ const MainApp = () => {
           path: "*",
           element: <Error404 />,
         },
+        TourRoutes
       ],
       errorElement: <ErrorComponent />,
     },
