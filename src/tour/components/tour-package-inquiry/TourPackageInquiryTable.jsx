@@ -162,6 +162,7 @@ export const TourPackageInquiryTable = ({
                                             <>
                                                 <Link className="btn btn-success shadow sharp m-1 d-inline-flex align-items-center"
                                                       to={`/package-booking?inquiryId=${item?.tourInquiryId}`}
+                                                      state={{inquiryType: 2}}
                                                 >
                                                     Tour Booking
                                                 </Link>
