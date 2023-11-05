@@ -1,6 +1,10 @@
 import { lazy } from '@loadable/component';
 import LocationListComponent from './components/location/LocationListComponent';
 import LocationList from './pages/LocationList';
+import PackageTagList from './pages/PackageTagList';
+import PackageCategoryList from './pages/PackageCategoryList';
+import ChildPolicyList from './pages/ChildPolicyList';
+import RefundPolicyList from './pages/RefundPolicyList';
 const PackageList = lazy(() => import('./pages/PackageList'));
 const MainOutlets = lazy(() => import('../admin/Outlets/MainOutlets'));
 const BookedPackage = lazy(() => import('../tour/pages/BookedPackage'));
@@ -44,6 +48,10 @@ const TourRoutes = {
       element: <ChildPolicy />
     },
     {
+      path: 'child-policy/list',
+      element: <ChildPolicyList />
+    },
+    {
       path: 'tour-dashboard',
       element: <TourDashboard />
     },
@@ -68,10 +76,17 @@ const TourRoutes = {
       path: 'package-tag',
       element: <PackageTagSetup />
     },
-
+    {
+      path: 'package-tag/list',
+      element: <PackageTagList />
+    },
     {
       path: 'package-category',
       element: <PackageCategory />
+    },
+    {
+      path: 'package-category/list',
+      element: <PackageCategoryList />
     },
     {
       path: 'package-inquiry',
@@ -92,6 +107,10 @@ const TourRoutes = {
     {
       path: 'refund-policy',
       element: <RefundPolicySetup />
+    },
+    {
+      path: 'refund-policy/list',
+      element: <RefundPolicyList />
     },
     {
       path: 'general-inquiry',

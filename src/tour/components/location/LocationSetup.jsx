@@ -14,14 +14,20 @@ import LocationImageTable from '../dynamic-image-table/LocationImageTable';
 import locationSetupScheme from './LocationSchema';
 import { toast } from 'react-toastify';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import CustomLoader from '../../../admin/Components/SharedLayouts/CustomLoader';
 
 export const LocationSetup = () => {
   const { state } = useLocation();
   const navigate = useNavigate();
-  const [showPointOfInterest, setShowPointOfInterest] = useState(false);
+  const [togglePointOfInterest, setTogglePointOfInterest] = useState(false);
   const [locationSetupId, setLocationSetupId] = useState(null);
   const [showLocationList, setShowLocationList] = useState(true);
   const [locationStatus, setLocationStatus] = useState(true);
+  const [loadingState, setLoadingState] = useState({
+    locationContents: false,
+    pointsOfInterestContents: false
+  });
   const inputFormRef = useRef(null);
   const initialData = {
     locationName: '',
@@ -182,9 +188,6 @@ export const LocationSetup = () => {
   };
 
   const updateHandler = async (data) => {
-    setShowPointOfInterest(true);
-    setInitialFormData(data);
-    setLocationSetupId(data?.id);
     setValue('locationName', data.locationName);
     setValue('description', data.description);
     setValue('latitude', data.latitude);
@@ -197,107 +200,116 @@ export const LocationSetup = () => {
     setValue('sortOrder', data.sortOrder);
     setValue('tagIdentifierId', data.tagIdentifierId);
     setValue('countryId', data.countryId);
-
-    const promises = [];
+    setTogglePointOfInterest(true);
+    setInitialFormData(data);
+    setLocationSetupId(data?.id);
 
     if (data?.pointsOfInterests && Array.isArray(data?.pointsOfInterests)) {
-      promises.push(
-        Promise.all(
-          data.pointsOfInterests.map(async (item, parentIndex) => {
-            setValue(`pointsOfInterests[${parentIndex}].poiName`, item.poiName);
-            setValue(
-              `pointsOfInterests[${parentIndex}].description`,
-              item.description
-            );
-            setValue(
-              `pointsOfInterests[${parentIndex}].isActive`,
-              item.isActive
-            );
-            setValue(`pointsOfInterests[${parentIndex}].id`, item.id);
+      setLoadingState((prev) => ({ ...prev, pointsOfInterestContents: true }));
 
-            if (
-              item.pointsOfInterestContents &&
-              Array.isArray(item.pointsOfInterestContents)
-            ) {
-              const contentPromises = item.pointsOfInterestContents.map(
-                async (content, index) => {
-                  try {
-                    const response = await fetch(content?.path);
-                    const blob = await response.blob();
-                    const urlObj = new URL(content?.path);
-                    const fileName = urlObj.pathname.split('/').pop();
-                    const existingFile = new File([blob], fileName);
+      const poiPromise = data.pointsOfInterests.map(
+        async (item, parentIndex) => {
+          setValue(`pointsOfInterests[${parentIndex}].poiName`, item.poiName);
+          setValue(
+            `pointsOfInterests[${parentIndex}].description`,
+            item.description
+          );
+          setValue(`pointsOfInterests[${parentIndex}].isActive`, item.isActive);
+          setValue(`pointsOfInterests[${parentIndex}].id`, item.id);
 
-                    setValue(
-                      `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.path`,
-                      existingFile?.name
-                    );
-                    setValue(
-                      `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.file`,
-                      existingFile
-                    );
-                    setValue(
-                      `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.id`,
-                      content?.id
-                    );
-                    setValue(
-                      `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`,
-                      content?.position
-                    );
-                    setValue(
-                      `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`,
-                      content?.videoLink
-                    );
-                  } catch (error) {
-                    toast.error('Image Loading Failed');
-                  }
+          if (
+            item.pointsOfInterestContents &&
+            Array.isArray(item.pointsOfInterestContents)
+          ) {
+            const contentPromises = item.pointsOfInterestContents.map(
+              async (content, index) => {
+                try {
+                  const response = await fetch(content?.path);
+                  const blob = await response.blob();
+                  const urlObj = new URL(content?.path);
+                  const fileName = urlObj.pathname.split('/').pop();
+                  const existingFile = new File([blob], fileName);
+
+                  setValue(
+                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.path`,
+                    existingFile?.name
+                  );
+                  setValue(
+                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.file`,
+                    existingFile
+                  );
+                  setValue(
+                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.id`,
+                    content?.id
+                  );
+                  setValue(
+                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`,
+                    content?.position
+                  );
+                  setValue(
+                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`,
+                    content?.videoLink
+                  );
+                } catch (error) {
+                  toast.error('Image Loading Failed');
                 }
-              );
+              }
+            );
 
-              // Wait for all contentPromises to resolve before continuing
-              await Promise.all(contentPromises);
-            }
-          })
-        )
+            // Wait for all contentPromises to resolve before continuing
+            await Promise.all(contentPromises);
+          }
+        }
       );
+      await Promise.all(poiPromise);
+      setLoadingState((prev) => ({
+        ...prev,
+        pointsOfInterestContents: false
+      }));
     }
 
     if (data?.locationContents && Array.isArray(data?.locationContents)) {
-      promises.push(
-        Promise.all(
-          data.locationContents.map(async (item, index) => {
-            setValue(`locationContents[${index}].id`, item.id);
-            setValue(`locationContents[${index}].position`, item.position);
-            setValue(
-              `locationContents[${index}].contentType`,
-              item.contentType
-            );
-            setValue(`locationContents[${index}].mimeType`, item.mimeType);
-            setValue(`locationContents[${index}].path`, item.path);
-            setValue(`locationContents[${index}].isActive`, item.isActive);
-            try {
-              const response = await fetch(item.path);
-              const blob = await response?.blob();
-              const urlObj = new URL(item.path);
-              const fileName = urlObj.pathname.split('/').pop();
-              const existingFile = new File([blob], fileName);
+      setLoadingState((prev) => ({ ...prev, locationContents: true }));
 
-              setValue(`locationContents[${index}].file`, existingFile);
-            } catch (error) {
-              toast.error('Image Loading Failed');
-            }
-          })
-        )
+      const locContentPromise = data.locationContents.map(
+        async (item, index) => {
+          setValue(`locationContents[${index}].id`, item.id);
+          setValue(`locationContents[${index}].position`, item.position);
+          setValue(`locationContents[${index}].contentType`, item.contentType);
+          setValue(`locationContents[${index}].mimeType`, item.mimeType);
+          setValue(`locationContents[${index}].path`, item.path);
+          setValue(`locationContents[${index}].isActive`, item.isActive);
+          try {
+            const response = await fetch(item.path);
+            const blob = await response?.blob();
+            const urlObj = new URL(item.path);
+            const fileName = urlObj.pathname.split('/').pop();
+            const existingFile = new File([blob], fileName);
+
+            setValue(`locationContents[${index}].file`, existingFile);
+          } catch (error) {
+            toast.error('Image Loading Failed');
+          }
+        }
       );
+
+      await Promise.all(locContentPromise);
+      setLoadingState((prev) => ({ ...prev, locationContents: false }));
     }
-
-    await Promise.all(promises);
-
-    setShowLocationList(false);
   };
 
+  useLayoutEffect(() => {
+    if (state) {
+      console.log(
+        '🚀 ~ file: LocationSetup.jsx:20 ~ LocationSetup ~ state:',
+        state
+      );
+      updateHandler(state);
+    }
+  }, [state]);
+
   const poiToggleHandler = () => {
-    setShowPointOfInterest((addPoi) => !addPoi);
+    setTogglePointOfInterest((addPoi) => !addPoi);
   };
 
   const firstEmptyRow = [];
@@ -678,23 +690,29 @@ export const LocationSetup = () => {
 
         <Fragment>
           <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {locationSetupId ? 'Update' : 'Upload'} Location Image
-              </h4>
-            </div>
-            <div className="py-2 px-4">
-              <LocationImageTable
-                register={register}
-                getValues={getValues}
-                setValue={setValue}
-                setError={setError}
-                watch={watch}
-                control={control}
-                errors={errors}
-                clearErrors={clearErrors}
-              />
-            </div>
+            {loadingState.locationContents ? (
+              <CustomLoader />
+            ) : (
+              <Fragment>
+                <div className="card-header">
+                  <h4 className="card-title">
+                    {locationSetupId ? 'Update' : 'Upload'} Location Image
+                  </h4>
+                </div>
+                <div className="py-2 px-4">
+                  <LocationImageTable
+                    register={register}
+                    getValues={getValues}
+                    setValue={setValue}
+                    setError={setError}
+                    watch={watch}
+                    control={control}
+                    errors={errors}
+                    clearErrors={clearErrors}
+                  />
+                </div>
+              </Fragment>
+            )}
           </div>
         </Fragment>
         <Fragment>
@@ -714,25 +732,29 @@ export const LocationSetup = () => {
                   className="form-check-input"
                   role="switch"
                   type="checkbox"
-                  checked={showPointOfInterest}
+                  checked={togglePointOfInterest}
                 />
               </div>
             </div>
 
             {/* fragment for points of interest */}
 
-            {showPointOfInterest && (
+            {togglePointOfInterest && (
               <div className="form-group mb-3 row mt-2">
-                <PointsOfInterest
-                  setAddPoi={setShowPointOfInterest}
-                  getValues={getValues}
-                  errors={errors}
-                  register={register}
-                  setValue={setValue}
-                  watch={watch}
-                  control={control}
-                  pointsOfInterests={firstEmptyRow}
-                />
+                {loadingState.pointsOfInterestContents ? (
+                  <CustomLoader />
+                ) : (
+                  <PointsOfInterest
+                    setAddPoi={setTogglePointOfInterest}
+                    getValues={getValues}
+                    errors={errors}
+                    register={register}
+                    setValue={setValue}
+                    watch={watch}
+                    control={control}
+                    pointsOfInterests={firstEmptyRow}
+                  />
+                )}
               </div>
             )}
           </div>
