@@ -16,8 +16,6 @@ const LocationImageTable = ({ control, watch, setValue, getValues, setError, err
     refetch,
   } = useTourQuery([`/locations/position/dropDown`], `/locations/position/dropDown`);
 
-  console.log({ fields });
-
   return (
     <div className="mt-3">
       <div>
