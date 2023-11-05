@@ -46,13 +46,16 @@ const PackageBooking = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const tourPackageInquiryIdSearchParamValue = searchParams.get(
-    'tourPackageInquiryId'
-  );
-  const generalInquiryIdSearchParamValue = searchParams.get('generalInquiryId');
+  // const tourPackageInquiryIdSearchParamValue = searchParams.get(
+  //   'tourPackageInquiryId'
+  // );
+  // const generalInquiryIdSearchParamValue = searchParams.get('generalInquiryId');
 
-  const inquiryIdSearchParamValue =
-    tourPackageInquiryIdSearchParamValue || generalInquiryIdSearchParamValue;
+  // const inquiryIdSearchParamValue =
+  //   tourPackageInquiryIdSearchParamValue || generalInquiryIdSearchParamValue;
+
+  const inquiryIdSearchParamValue = searchParams.get('inquiryId');
+  const [inquiryType, setInquiryType] = useState(); // 1 = General, 2 = Tour Spesific
   const bookingIdSearchParamValue = searchParams.get('bookingId');
 
   const [tourInquirySearchTerm, setTourInquirySearchTerm] = useState('');
@@ -131,7 +134,7 @@ const PackageBooking = () => {
     // 'totalDue',
   ]);
 
-  const [discountType, setDiscountType] = useState(1);
+  const [discountType, setDiscountType] = useState(1); // 1 = Amount, 2 = Percentage
   useEffect(() => {
     const packageCostPriceNumeric = parseFloat(packageCostPrice);
     const defaultMarkupNumeric = parseFloat(
@@ -186,13 +189,15 @@ const PackageBooking = () => {
     const discountNumeric = parseFloat(discount);
     const totalPaidNumeric = parseFloat(nonInputPaymentValues.totalPaid);
 
-    let discountedTotal = 0;
-    if (discountType === 1) {
-      discountedTotal = totalPackageSalesPriceNumeric - discountNumeric;
-    } else {
-      discountedTotal =
-        totalPackageSalesPriceNumeric -
-        totalPackageSalesPriceNumeric * (discountNumeric / 100);
+    let discountedTotal = totalPackageSalesPriceNumeric;
+    if (discountNumeric) {
+      if (discountType === 1) {
+        discountedTotal = totalPackageSalesPriceNumeric - discountNumeric;
+      } else if (discountType === 2) {
+        discountedTotal =
+          totalPackageSalesPriceNumeric -
+          totalPackageSalesPriceNumeric * (discountNumeric / 100);
+      }
     }
     if (discountedTotal >= 0 || discountedTotal < 0) {
       setNonInputPaymentValues((prev) => ({
@@ -319,6 +324,7 @@ const PackageBooking = () => {
           totalPaid: data?.totalPaid || 0
         });
         setChildAgesFromInquiry(data?.childAges);
+        setInquiryType(data?.inquiryType);
 
         // received inquiryId and bookingId may not always be present in the dropdowns
         // so appending the data to the dropdown and setting it in the form
@@ -462,9 +468,6 @@ const PackageBooking = () => {
       packageMode: data?.packageMode,
       travelMode: data?.travelMode,
       audienceId: data?.packageFor,
-      activityDuration: data?.activityDuration,
-      noOfNights: data?.noOfNights,
-      noOfDays: data?.noOfDays,
       journeyDate: dateFormatter(data?.journeyDate),
       isHajjUmrahPackage: data?.isHajjUmrah,
       tourDescription: data?.tourDescription,
@@ -475,6 +478,7 @@ const PackageBooking = () => {
       noOfAdults: formWatch?.adultInformation?.length,
       noOfChilds: formWatch?.childInformation?.length,
       paymentInstruction: data?.paymentInstruction,
+      remarks: data?.remarks,
       packageTotalCostPrice: data?.packageCostPrice,
       defaultMarkup: nonInputPaymentValues.defaultMarkup,
       currentMarkup: data?.currentMarkup,
@@ -489,21 +493,37 @@ const PackageBooking = () => {
       childPolicyIds: childPolicyListProcessed,
       bookingChildAge: childAgesProcessed
     };
+
+    if (nonInputVariables?.isPackageActivityBased) {
+      Object.assign(payload, {
+        activityDuration: data?.activityDuration,
+        noOfNights: null,
+        noOfDays: null
+      });
+    } else {
+      Object.assign(payload, {
+        activityDuration: null,
+        noOfNights: data?.noOfNights,
+        noOfDays: data?.noOfDays
+      });
+    }
+
     if (bookingIdSearchParamValue) {
       Object.assign(payload, {
         tourInquiryId: data?.inquiryId,
         bookingId: data?.bookingId
       });
-      tourPutMutate(payload);
+      // tourPutMutate(payload);
     } else if (inquiryIdSearchParamValue) {
       Object.assign(payload, {
         tourInquiryId: data?.inquiryId,
         bookingId: null
       });
-      tourPostMutate(payload);
+      // tourPostMutate(payload);
     } else {
-      tourPostMutate(payload);
+      // tourPostMutate(payload);
     }
+    console.log('📢[package-booking.component.jsx:504]: payload: ', payload);
   });
 
   // package booking post
@@ -715,9 +735,7 @@ const PackageBooking = () => {
             border: '2px solid #362465',
             borderRadius: '5px',
             pointerEvents:
-              tourPackageInquiryIdSearchParamValue ||
-              generalInquiryIdSearchParamValue ||
-              bookingIdSearchParamValue
+              inquiryIdSearchParamValue || bookingIdSearchParamValue
                 ? 'auto'
                 : 'none'
           }}
@@ -725,9 +743,9 @@ const PackageBooking = () => {
           to={
             bookingIdSearchParamValue
               ? '/booking-list'
-              : tourPackageInquiryIdSearchParamValue
-              ? '/tour-package-inquiry-list'
-              : '/general-inquiry-list'
+              : inquiryType === 1
+              ? '/general-inquiry-list'
+              : '/tour-package-inquiry-list'
           }>
           Back to List View
         </Link>
@@ -1610,14 +1628,14 @@ const PackageBooking = () => {
                   <div className="col-12 mt-3">
                     <div className="form-group mb-3 row gap-2">
                       <div className="d-flex justify-content-end gap-1">
-                        {/* <button
+                        <button
                           type="button"
                           onClick={() => {
-                            console.log(formWatch)
-                            console.log(errors)
+                            // console.log(formWatch)
+                            console.log(errors);
                           }}>
                           Print errors
-                        </button> */}
+                        </button>
                         <button
                           type="submit"
                           className="btn btn-primary"
