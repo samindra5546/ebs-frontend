@@ -160,7 +160,7 @@ export const TourPackageInquiryTable = ({
                                             <Loader roleDeleteLoading />
                                         ) : (
                                             <>
-                                                <Link className="btn btn-success shadow sharp m-1 d-inline-flex align-items-center" style={{lineHeight:'1'}}
+                                                <Link className="btn btn-success shadow sharp m-1 d-inline-flex align-items-center"
                                                       to={`/package-booking?inquiryId=${item?.tourInquiryId}`}
                                                 >
                                                     Tour Booking
