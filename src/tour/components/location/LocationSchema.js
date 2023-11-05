@@ -3,26 +3,30 @@ import * as yup from 'yup';
 const MAX_IMAGE_SIZE = 2097152;
 const locationSetupScheme = yup
   .object({
-    locationName: yup.string('Please enter a valid location name').trim().required('Location name is required.'),
+    locationName: yup.string().trim().required('Location name is required'),
     description: yup
-      .string('Please enter a valid location name')
+      .string()
       .trim()
-      .max(500, 'Location name must not exceed 50 characters'),
-    localCurrency: yup.string('Please enter Valid Local Currency').trim().nullable(),
-    localLanguage: yup.string('Please enter Valid Local Language').trim().nullable(),
+      .max(500, 'Location name must not exceed 500 characters'),
+    localCurrency: yup.string().trim().nullable(),
+    localLanguage: yup.string().trim().nullable(),
     latitude: yup.string().nullable(),
     longitude: yup.string().nullable(),
-    locationMapLink: yup.string().required('Map link is required'),
-    weather: yup.string('please put a valid weather information'),
-    isActive: yup.boolean('status'),
-    sortOrder: yup
-      .number()
-      .nullable()
-      .typeError('Must be a number')
-      .min(1, 'Must be greater than 0')
-      .max(10000000, 'Must be less than 10000000')
-      .transform((_, val) => (val === '' ? null : Number(val))),
-    tagIdentifierId: yup.mixed().nullable(),
+    locationMapLink: yup.string().required(),
+    weather: yup.string(),
+    isActive: yup.boolean(),
+    tagSorts: yup.array().of(
+      yup.object().shape({
+          tagIdentifierId: yup.string().required('Tag Identifier is required'),
+          sortOrder: yup
+            .number()
+            .typeError('Must be a number')
+            .nullable()
+            .min(0, 'Must be greater than 0')
+            .max(10000000, 'Must be less than 10000000')
+            .transform((_, val) => (val === '' ? null : Number(val)))
+      })
+    ),
     countryId: yup.string().required('Country is required'),
     locationContents: yup.array().of(
       yup.object().shape({
@@ -66,7 +70,7 @@ const locationSetupScheme = yup
       yup.object({
         poiName: yup.string().nullable(),
         description: yup.string().nullable(),
-        isActive: yup.boolean('status'),
+        isActive: yup.boolean(),
         pointsOfInterestContents: yup.array().of(
           yup.object().shape({
             file: yup

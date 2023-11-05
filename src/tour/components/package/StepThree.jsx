@@ -73,7 +73,6 @@ const StepThree = ({
     resolver: isItineraryShown ? yupResolver(itinerarySchema) : undefined,
     defaultValues: runtimeBackup.stepThree ? runtimeBackup.stepThree : formData
   });
-  console.log('🚀 ~ file: StepThree.jsx:72 ~ getValues:', getValues());
 
   const { fields, append, remove } = useFieldArray({
     control,
