@@ -8,6 +8,10 @@ import MultiSelectController from '../../../admin/Components/Common/TripDetailsI
 import { Controller, useForm } from 'react-hook-form';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { convertArraToString } from './convertArraytoString';
+// import {
+//   getCurrentDate,
+//   getCurrentDateTime
+// } from '../../../utils/dateFormatter';
 
 //STYLE
 const customReactSelectStyles = {
@@ -26,18 +30,31 @@ const customReactSelectStyles = {
 
 const TourPackageReport = () => {
   const [selectedDate, setSelectedDate] = useState('');
-  const onSubmit = (data) => {
-    const idPackageName = convertArraToString(data?.reportLocationList);
+  const [locationName, setLocationName] = useState('');
 
-    console.log({ idPackageName });
+  const { control, handleSubmit, reset, setValue, setFocus, register } =
+    useForm({
+      mode: 'all'
+      // resolver: yupResolver(dynamicMarkupSchema)
+    });
 
-    console.log({ data });
-  };
+  // get all packge mode list
+  const { refetch: packageModeListRefetch, data: packageModeList } =
+    useTourQuery(
+      ['package-mode-list'],
+      `/tourPackages/packageModes`,
 
-  const { control, handleSubmit, reset, setValue, setFocus } = useForm({
-    mode: 'all'
-    // resolver: yupResolver(dynamicMarkupSchema)
-  });
+      {
+        onSuccess: ({ data }) => {
+          // rollbackPageByRecords(data?.totalElements);
+        }
+      }
+    );
+
+  const packageModeListOptions = packageModeList?.map((item) => ({
+    label: item?.displayName,
+    value: item?.name
+  }));
 
   // get all used location list
   const { refetch, data: allUsedLocationList } = useTourQuery(
@@ -75,9 +92,24 @@ const TourPackageReport = () => {
       }
     );
 
+  console.log({ packageModeList });
   console.log({ allUsedLocationList });
   console.log({ packagesName });
   console.log({ packagesCategory });
+
+  const onSubmit = (data) => {
+    const idLocationName = convertArraToString(data?.reportLocationList);
+    setLocationName(idLocationName);
+
+    const idLPackageName = convertArraToString(data?.reportPackageList);
+    const idCategoryName = convertArraToString(data?.reportCategoryList);
+
+    console.log({ idLocationName, idLPackageName, idCategoryName });
+
+    console.log({ data });
+  };
+
+  console.log({ locationName });
 
   return (
     <div>
@@ -129,16 +161,24 @@ const TourPackageReport = () => {
               <div className="col-xl-6">
                 <div className="form-group mb-3 mx-3 row">
                   <label
-                    htmlFor="report_location"
+                    htmlFor="packageModeList"
                     className="col-md-4 col-lg-4 col-sm-6 col-form-label">
                     Package Type
                     <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-8">
-                    <MultiSelectController
-                      control={control}
-                      listFieldName="report_package"
-                      listOptions={['SDCCD0', 'dCSCDSC']}
+                    <Select
+                      placeholder={'Select a Package Type'}
+                      {...register('packageModeList')}
+                      options={packageModeList ? packageModeListOptions : []}
+                      onChange={(e) => {
+                        console.log(e);
+                        // setSelectedInquiryId(e.value)
+                        // setValue('tourInquiryId', e.value)
+                        setValue('packageModeList', e.value);
+                      }}
+                      // onInputChange={handleInputChange}
+                      styles={customReactSelectStyles}
                     />
                   </div>
 
@@ -177,7 +217,7 @@ const TourPackageReport = () => {
               <div className="col-xl-6">
                 <div className="form-group mb-3 mx-3 row">
                   <label
-                    htmlFor="inquiry_list"
+                    htmlFor="reportPackageList"
                     className="col-md-4 col-lg-4 col-sm-6 col-form-label">
                     Package Name
                     <span className="text-danger ps-1">*</span>
@@ -185,7 +225,7 @@ const TourPackageReport = () => {
                   <div className="col-lg-8">
                     <MultiSelectController
                       control={control}
-                      listFieldName="report-package-list"
+                      listFieldName="reportPackageList"
                       listOptions={packagesName}
                     />
 
@@ -200,7 +240,7 @@ const TourPackageReport = () => {
               <div className="col-xl-6">
                 <div className="form-group mb-3 mx-3 row">
                   <label
-                    htmlFor="inquiry_list"
+                    htmlFor="reportCategoryList"
                     className="col-md-4 col-lg-4 col-sm-6 col-form-label">
                     Package Category
                     <span className="text-danger ps-1">*</span>
@@ -208,7 +248,7 @@ const TourPackageReport = () => {
                   <div className="col-lg-8">
                     <MultiSelectController
                       control={control}
-                      listFieldName="report-category-list"
+                      listFieldName="reportCategoryList"
                       listOptions={packagesCategory}
                     />
 
@@ -237,22 +277,18 @@ const TourPackageReport = () => {
                       <input
                         type="radio"
                         checked
-                        value={2}
+                        value={true}
                         className=" align-middle"
-                        // {...register('inquiryStatus', {
-                        // 	valueAsNumber: true
-                        // })}
+                        {...register('isBookingDate')}
                       />
                       <span className="px-2">Booking Date</span>
                     </p>
                     <p className="d-inline-block mb-0 mx-3">
                       <input
                         type="radio"
-                        value={5}
+                        value={false}
                         className="align-middle"
-                        // {...register('inquiryStatus', {
-                        // 	valueAsNumber: true
-                        // })}
+                        {...register('isBookingDate')}
                       />
                       <span className="px-2">Journey Date</span>
                     </p>
@@ -264,7 +300,7 @@ const TourPackageReport = () => {
               <div className="col-xl-6">
                 <div className="form-group mb-3 mx-3 row">
                   <label
-                    htmlFor="inquiry_list"
+                    htmlFor="fromDate"
                     className="col-md-4 col-lg-4 col-sm-6 col-form-label">
                     From
                     <span className="text-danger ps-1">*</span>
@@ -272,28 +308,26 @@ const TourPackageReport = () => {
                   <div className="col-lg-8">
                     <Controller
                       control={control}
-                      name="fromTime"
-                      // defaultValue={moment(new Date()).format(
-                      //   'DD-MMM-YYYY'
-                      // )}
+                      name="fromDate"
+                      // defaultValue={getCurrentDate}
                       render={({ field, fieldState: { error } }) => (
-                        <DatePicker
-                          {...field}
-                          isClearable={false}
-                          selected={selectedDate}
-                          startDate={selectedDate}
-                          onChange={(date) => {
-                            console.log({ date });
-                            const testDate = new Date(date);
-                            console.log({ testDate });
-                            setSelectedDate(date);
-                            setValue('fromTime', date);
-                          }}
-                          wrapperClassName="d-block"
-                          className="form-control"
-                          placeholderText="Select Date"
-                          dateFormat="yyyy-MM-dd"
-                        />
+                        <>
+                          <input
+                            // onChange={(date) => {
+                            //   console.log(date);
+                            // }}
+                            id="val-validFrom"
+                            type="date"
+                            // min={getCurrentDateTime}
+                            className="form-control"
+                            {...field}
+                          />
+                          {/* {errors && (
+                            <p className="text-danger m-0">
+                              {errors?.nextReminderDate?.message}
+                            </p>
+                          )} */}
+                        </>
                       )}
                     />
 
@@ -308,23 +342,34 @@ const TourPackageReport = () => {
               <div className="col-xl-6">
                 <div className="form-group mb-3 mx-3 row">
                   <label
-                    htmlFor="inquiry_list"
+                    htmlFor="toDate"
                     className="col-md-4 col-lg-4 col-sm-6 col-form-label">
                     To
                     <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-8">
-                    <Select
-                      placeholder={'Select an Inquiry ID'}
-                      // {...register('inquiry_list')}
-                      options={[]}
-                      onChange={(e) => {
-                        // setSelectedInquiryId(e.value)
-                        // setValue('tourInquiryId', e.value)
-                        // setValue('responseText', '')
-                      }}
-                      // onInputChange={handleInputChange}
-                      styles={customReactSelectStyles}
+                    <Controller
+                      control={control}
+                      name="toDate"
+                      render={({ field, fieldState: { error } }) => (
+                        <>
+                          <input
+                            // onChange={(date) => {
+                            //   console.log(date);
+                            // }}
+                            id="val-validFrom"
+                            type="date"
+                            // min={getCurrentDateTime}
+                            className="form-control"
+                            {...field}
+                          />
+                          {/* {errors && (
+                            <p className="text-danger m-0">
+                              {errors?.nextReminderDate?.message}
+                            </p>
+                          )} */}
+                        </>
+                      )}
                     />
 
                     {/* {errors && (
