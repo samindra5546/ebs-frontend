@@ -41,7 +41,7 @@ const EditETicket = ({
                   .email("Invalid email format")
               : schema.notRequired(),
           ),
-        phoneNumber: yup
+        phone: yup
           .string()
           .when("isLeadPax", (value, schema) =>
             value[0] === true
@@ -170,14 +170,14 @@ const EditETicket = ({
       },
     },
     {
-      field: "phoneNumber",
+      field: "phone",
       headerName: "Contact Number",
       renderCell: ({ index, value }) => {
         return (
           <PhoneNumberInputController
             control={control}
             defaultValue={value}
-            name={`passengerInfo.${index}.phoneNumber`}
+            name={`passengerInfo.${index}.phone`}
             hideErrorMessage
           />
         );
