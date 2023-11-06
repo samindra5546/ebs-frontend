@@ -131,18 +131,11 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
 
   const handleAutoCompleteChange = (selectedOption, selectedValue) => {
     const selectedGLName = selectedOption ? selectedOption["accName"] : "";
-    // const selectedAccStatus = selectedOption ? selectedOption["accStatus"] : "";
     const selectedVirtualAccoundId = selectedOption ? selectedOption["id"] : "";
     const selectedVirtualAccountNo = selectedOption
       ? selectedOption["accountNo"]
       : "";
     const selectedAccLevel = selectedOption ? selectedOption["accLevel"] : "";
-    // const selectedAutoTransaction = selectedOption
-    //   ? selectedOption["allowAutoTransaction"]
-    //   : "";
-    // const selectedManualTransaction = selectedOption
-    //   ? selectedOption["allowManualTransaction"]
-    //   : "";
     const selectedAccCurrCode = selectedOption
       ? selectedOption["accCurrCode"]
       : "";
@@ -153,9 +146,6 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     setValue("virtualAccountNo", selectedVirtualAccountNo);
     setValue("accLevel", selectedAccLevel);
     setValue("accCurrCode", selectedAccCurrCode);
-    // setValue("accStatus", selectedAccStatus);
-    // setValue("allowAutoTransaction", selectedAutoTransaction);
-    // setValue("allowManualTransaction", selectedManualTransaction);
   };
 
   // Close Modal ...
