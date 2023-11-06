@@ -1,10 +1,14 @@
 import { lazy } from '@loadable/component';
+<<<<<<< HEAD
 import LocationListComponent from './components/location/LocationListComponent';
 import LocationList from './pages/LocationList';
 import PackageTagList from './pages/PackageTagList';
 import PackageCategoryList from './pages/PackageCategoryList';
 import ChildPolicyList from './pages/ChildPolicyList';
 import RefundPolicyList from './pages/RefundPolicyList';
+=======
+import BookingDetailsInvoice from '../admin/Components/BookingAndTicket/BookingDetails/BookingDetailsInvoice';
+>>>>>>> main
 const PackageList = lazy(() => import('./pages/PackageList'));
 const MainOutlets = lazy(() => import('../admin/Outlets/MainOutlets'));
 const BookedPackage = lazy(() => import('../tour/pages/BookedPackage'));
@@ -58,6 +62,11 @@ const TourRoutes = {
     {
       path: 'booked-package',
       element: <BookedPackage />
+    },
+    {
+      path: 'booking-package-invoice',
+      element: <BookingDetailsInvoice />
+
     },
     {
       path: 'general-policy',

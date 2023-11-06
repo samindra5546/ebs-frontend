@@ -1,7 +1,15 @@
-import React from 'react'
-import { Controller } from 'react-hook-form'
+import React from 'react';
+import { Controller } from 'react-hook-form';
 
-export const AppSelectControlled = ({ control, name, label, items, placeholder, isRequired }) => {
+export const AppSelectControlled = ({
+  control,
+  name,
+  label,
+  items,
+  placeholder,
+  isRequired,
+  onChange
+}) => {
   return (
     <Controller
       control={control}
@@ -13,7 +21,14 @@ export const AppSelectControlled = ({ control, name, label, items, placeholder, 
             {isRequired && <span className="text-danger">&nbsp;*</span>}
           </label>
           <div className="col-lg-6">
-            <select className="form-select" id={name} {...field}>
+            <select
+              className="form-select"
+              id={name}
+              {...field}
+              onChange={(e) => {
+                onChange(e);
+                field.onChange(e);
+              }}>
               <option value={0} hidden>
                 {placeholder || 'Select one'}
               </option>
@@ -24,10 +39,12 @@ export const AppSelectControlled = ({ control, name, label, items, placeholder, 
                 </option>
               ))}
             </select>
-            {fieldState.error && <p className="text-danger m-0">{fieldState.error.message}</p>}
+            {fieldState.error && (
+              <p className="text-danger m-0">{fieldState.error.message}</p>
+            )}
           </div>
         </div>
       )}
     />
-  )
-}
+  );
+};

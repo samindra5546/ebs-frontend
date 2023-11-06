@@ -22,11 +22,16 @@ const LocationImageTable = ({
   const {
     isLoading: allImagePositionsLoading,
     data: allImagePosition = [],
+<<<<<<< HEAD
     refetch
   } = useTourQuery(
     [`/locations/position/dropDown`],
     `/locations/position/dropDown`
   );
+=======
+    refetch,
+  } = useTourQuery([`/locations/position/dropDown`], `/locations/position/dropDown`);
+>>>>>>> main
 
   return (
     <div className="mt-3">

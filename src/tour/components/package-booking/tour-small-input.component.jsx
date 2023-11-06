@@ -1,6 +1,6 @@
-import React from 'react'
+import React from 'react';
 
-export const TourSmallInput = ({ name, label, register, errors }) => {
+export const TourSmallInput = ({ name, label, register, errors, onChange }) => {
   return (
     <div className="form-group row mb-2">
       <div className="col-9 col-form-label d-flex gap-2 align-items-center justify-content-end">
@@ -15,10 +15,14 @@ export const TourSmallInput = ({ name, label, register, errors }) => {
           style={{ textAlign: 'right' }}
           id={name}
           name={name}
-          {...register(name)}
+          {...register(name, { onChange: onChange })}
         />
-        {errors && <p className="text-danger m-0">{errors?.[name]?.message}</p>}
+        {errors && (
+          <p className="text-danger m-0 text-end fs-6">
+            {errors?.[name]?.message}
+          </p>
+        )}
       </div>
     </div>
-  )
-}
+  );
+};

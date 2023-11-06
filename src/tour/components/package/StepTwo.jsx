@@ -12,7 +12,6 @@ const StepTwo = ({
   prevStep,
   formData,
   setFormData,
-  changeMode,
   runtimeBackup,
   setRuntimeBackup
 }) => {
