@@ -32,7 +32,8 @@ const DEFAULT_FORM_DATA = {
   },
   stepFour: {
     currentMarkUp: 0,
-    discount: 0
+    discount: 0,
+    isDiscountInPercentage: true
   }
 };
 const stepData = [
@@ -131,11 +132,13 @@ const CreateOrEditPackage = ({ packageId }) => {
         packageBookingMethod: _data?.packageBookingMethod,
         isHajjUmrahPackage: _data?.isHajjUmrahPackage,
         status: _data?.isActive,
-        image: _data?.tourPackageContents?.map((item) => ({
-          isActive: item?.isActive,
-          position: item?.position,
-          file: item?.path
-        })),
+        image: _data?.tourPackageContents?.length
+          ? _data?.tourPackageContents?.map((item) => ({
+              isActive: item?.isActive,
+              position: item?.position,
+              file: item?.path
+            }))
+          : [{ isActive: true }],
         brochurePath: _data?.brochurePath,
         videoLink: _data?.videoLink
       },
@@ -174,12 +177,13 @@ const CreateOrEditPackage = ({ packageId }) => {
       stepFour: {
         ...prevState.stepFour,
         refundPolicyId: _data?.refundPolicy?.id,
-        childPolicyId: _data?.childPolicyIds?.[0],
+        childPolicyIds: _data?.childPolicyIds,
         otherPolicy: _data?.otherPolicy,
         cancellationText: _data?.cancellationText,
-        netPrice: _data?.netPrice,
+        netPrice: _data?.packageCostPricePerPerson,
         currentMarkUp: _data?.currentMarkUp ?? 0,
-        discount: _data?.generalDiscountPercentage ?? 0
+        discount: _data?.generalDiscount ?? 0,
+        isDiscountInPercentage: !!_data?.isDiscountInPercentage
       }
     }));
   };

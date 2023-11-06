@@ -7,14 +7,7 @@ const PackagePage = () => {
   const { state } = useLocation();
   const [packageId, setPackageId] = useState(state?.packageId);
   const navigate = useNavigate();
-
-  console.log(packageId);
-
-  /**
-   * handleUpdate
-   * @param {number} id
-   */
-
+  
   return (
     <Fragment>
       <PageTitle
