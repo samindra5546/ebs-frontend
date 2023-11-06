@@ -219,10 +219,26 @@ export function setPackageBookingForm(
   setValue('mobileNumber', data?.mobileNumber);
 
   // booking information
-  setValue('tourCode', data?.packageCode);
-  setValue('tourPackageId', data?.tourPackageId);
-  setValue('tourLocation', data?.locationId);
-  setValue('inquiryLocation', data?.inquiryLocation);
+  if (data?.tourPackageId && data?.packageCode) {
+    // when package is not custom
+    setValue('tourPackageId', data?.tourPackageId);
+    setValue('tourCode', data?.packageCode);
+  } else if (!data?.tourPackageId && data?.packageCode) {
+    // when the package is custom
+    setValue('tourPackageId', data?.packageCode);
+    setValue('tourCode', data?.packageCode);
+  }
+
+  if (data?.locationId && data?.inquiryLocation) {
+    // when location is not custom
+    setValue('tourLocation', data?.locationId);
+    setValue('inquiryLocation', data?.inquiryLocation);
+  } else if (!data?.locationId && data?.inquiryLocation) {
+    // when location is custom
+    setValue('tourLocation', data?.inquiryLocation);
+    setValue('inquiryLocation', data?.inquiryLocation);
+  }
+
   setValue('travelMode', data?.travelMode);
   setValue('packageFor', data?.tourAudienceId);
   setValue('noOfNights', data?.noOfNights);

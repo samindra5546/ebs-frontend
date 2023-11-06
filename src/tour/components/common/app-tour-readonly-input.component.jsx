@@ -16,7 +16,7 @@ export const AppTourReadonlyInput = ({
       </label>
       <div className={`${twoColumns ? 'col-lg-9' : 'col-lg-6'}`}>
         <div
-          className={`form-control fs-6 d-flex align-items-center`}
+          className={`form-control fs-6 d-flex align-items-center text-truncate`}
           {...(dimmed && { style: { backgroundColor: '#e9ecef' } })}>
           {data}
         </div>
