@@ -47,6 +47,10 @@ const stepData = [
 
 const CreateOrEditPackage = () => {
   const { state } = useLocation();
+  console.log(
+    '🚀 ~ file: CreateOrEditPackage.jsx:50 ~ CreateOrEditPackage ~ state:',
+    state
+  );
   const [packageId, setPackageId] = useState(state?.packageId);
   const navigate = useNavigate();
   const inputFormRef = useRef(null);
@@ -229,7 +233,7 @@ const CreateOrEditPackage = () => {
 
   const handleFormSubmission = (data) => {
     console.log({ data });
-    setPackageId(data?.data?.data);
+    data?.data?.data && setPackageId(data?.data?.data);
     // TODO: redirect user to update package
     setStep(1);
     if (packageId) {
