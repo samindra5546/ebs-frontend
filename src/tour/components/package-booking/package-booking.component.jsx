@@ -125,11 +125,10 @@ const PackageBooking = () => {
     // packagePriceAfterDefaultMarkup,
     currentMarkup,
     totalPackageSalesPrice,
-    discount,
+    discount
     // totalPackageSalesPriceAfterDiscount,
     // totalPaid,
     // totalDue
-    tourLocation
   ] = watch([
     // 'perPersonCostPrice',
     'packageCostPrice',
@@ -137,11 +136,10 @@ const PackageBooking = () => {
     // 'packagePriceAfterDefaultMarkup',
     'currentMarkup',
     'totalPackageSalesPrice',
-    'discount',
+    'discount'
     // 'totalPackageSalesPriceAfterDiscount',
     // 'totalPaid',
     // 'totalDue',
-    'tourLocation'
   ]);
 
   // Setting active tour location to show
@@ -315,10 +313,12 @@ const PackageBooking = () => {
   // sets value to the bookingId or inquiryId input field
   // when finds these data in the query parameter
   useEffect(() => {
-    bookingIdSearchParamValue &&
+    if (bookingIdSearchParamValue) {
       setValue('bookingId', parseInt(bookingIdSearchParamValue));
-    inquiryIdSearchParamValue &&
+    }
+    if (inquiryIdSearchParamValue) {
       setValue('inquiryId', parseInt(inquiryIdSearchParamValue));
+    }
   }, [bookingIdSearchParamValue, inquiryIdSearchParamValue]);
 
   // this is invoked by query parameter "inquiryId"
@@ -371,14 +371,14 @@ const PackageBooking = () => {
 
         // received inquiryId and bookingId may not always be present in the dropdowns
         // so appending the data to the dropdown and setting it in the form
-        if (data?.bookingNumber && data?.tourBookingId) {
-          const receivedBooking = {
-            label: data?.bookingNumber,
-            value: data?.tourBookingId
-          };
-          setBookingDropdown((prev) => [...prev, receivedBooking]);
-          setValue('bookingId', data?.tourBookingId);
-        }
+        // if (data?.bookingNumber && data?.tourBookingId) {
+        //   const receivedBooking = {
+        //     label: data?.bookingNumber,
+        //     value: data?.tourBookingId
+        //   };
+        //   setBookingDropdown((prev) => [...prev, receivedBooking]);
+        //   setValue('bookingId', data?.tourBookingId);
+        // }
         if (data?.inquiryNumber && data?.tourInquiryId) {
           const receivedInquiry = {
             label: data?.inquiryNumber,
@@ -447,13 +447,13 @@ const PackageBooking = () => {
 
         // received inquiryId and bookingId may not always be present in the dropdowns
         // so appending the data to the dropdown and setting it in the form
-        if (data?.bookingNumber && data?.bookingId) {
+        if (data?.bookingNumber && data?.id) {
           const receivedBooking = {
             label: data?.bookingNumber,
-            value: data?.bookingId
+            value: data?.id
           };
           setBookingDropdown((prev) => [...prev, receivedBooking]);
-          setValue('bookingId', data?.bookingId);
+          setValue('bookingId', data?.id);
         }
         if (data?.inquiryNumber && data?.tourInquiryId) {
           const receivedInquiry = {
@@ -880,6 +880,7 @@ const PackageBooking = () => {
                     label="Inquiry ID"
                     items={tourInquiryDropdown}
                     onChange={(val) => {
+                      // console.log('Inquiry onChange');
                       setSearchParams((params) => {
                         params.delete('bookingId');
                         params.set('inquiryId', val.value);
@@ -887,6 +888,7 @@ const PackageBooking = () => {
                       });
                     }}
                     onInputChange={(val) => {
+                      // console.log('Inquiry onInputChange');
                       setTourInquirySearchTerm(val);
                     }}
                     control={control}
@@ -899,6 +901,7 @@ const PackageBooking = () => {
                     label="Booking ID"
                     items={bookingDropdown}
                     onChange={(val) => {
+                      // console.log('Booking onChange');
                       setSearchParams((params) => {
                         params.delete('inquiryId');
                         params.set('bookingId', val.value);
@@ -906,6 +909,7 @@ const PackageBooking = () => {
                       });
                     }}
                     onInputChange={(val) => {
+                      // console.log('Booking onInputChange');
                       setTourBookingSearchTerm(val);
                     }}
                     control={control}
