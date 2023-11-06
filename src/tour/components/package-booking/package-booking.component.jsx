@@ -199,7 +199,6 @@ const PackageBooking = () => {
       calculatedTotalPackageSalesPrice =
         packageCostPriceNumeric +
         packageCostPriceNumeric * (defaultMarkupNumeric / 100);
-      console.log(calculatedTotalPackageSalesPrice);
     }
     if (calculatedTotalPackageSalesPrice) {
       setValue('totalPackageSalesPrice', calculatedTotalPackageSalesPrice);
