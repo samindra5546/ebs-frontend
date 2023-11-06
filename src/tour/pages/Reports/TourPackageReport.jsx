@@ -1,39 +1,85 @@
-import React from 'react'
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
-import { Fragment } from 'react'
-import Select from 'react-select'
-import MultiSelectController from '../../../admin/Components/Common/TripDetailsInputs/MultiSelectController'
-import { useForm } from 'react-hook-form'
-
+import React from 'react';
+import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
+import { Fragment } from 'react';
+import Select from 'react-select';
+import MultiSelectController from '../../../admin/Components/Common/TripDetailsInputs/MultiSelectController';
+import { useForm } from 'react-hook-form';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
+import { convertArraToString } from './convertArraytoString';
+import Daterangepicker from 'bootstrap-daterangepicker';
 
 //STYLE
-	const customReactSelectStyles = {
-		control: (defaultStyles) => ({
-			...defaultStyles,
-			padding: '0 !important',
-			fontSize: '1rem',
-			fontWeight: '400',
-			lineHeight: '1.5',
-			color: '#212529',
-			backgroundColor: '#fff',
-			border: '1px solid #9568ff !important',
-			borderRadius: '0.625rem'
-		})
-	}
-
+const customReactSelectStyles = {
+  control: (defaultStyles) => ({
+    ...defaultStyles,
+    padding: '0 !important',
+    fontSize: '1rem',
+    fontWeight: '400',
+    lineHeight: '1.5',
+    color: '#212529',
+    backgroundColor: '#fff',
+    border: '1px solid #9568ff !important',
+    borderRadius: '0.625rem'
+  })
+};
 
 const TourPackageReport = () => {
+  const onSubmit = (data) => {
+    const idPackageName = convertArraToString(data?.reportLocationList);
 
-  const onSubmit =() => {
-    console.log("test")
-  }
+    console.log({ idPackageName });
 
-    const { control, handleSubmit, reset, setValue, setFocus } = useForm({
-      mode: 'all',
-      // resolver: yupResolver(dynamicMarkupSchema)
-    })
-	
-	return (
+    console.log({ data });
+  };
+
+  const { control, handleSubmit, reset, setValue, setFocus } = useForm({
+    mode: 'all'
+    // resolver: yupResolver(dynamicMarkupSchema)
+  });
+
+  // get all used location list
+  const { refetch, data: allUsedLocationList } = useTourQuery(
+    ['used-location-list'],
+    `/locations/locationUsedDropdown`,
+
+    {
+      onSuccess: ({ data }) => {
+       
+        // rollbackPageByRecords(data?.totalElements);
+      }
+    }
+  );
+  // get all packages name list
+  const { refetch: packagesNameRefetch, data: packagesName } = useTourQuery(
+    ['package-name-list'],
+    `/tourPackages/packageNameDropdown`,
+
+    {
+      onSuccess: ({ data }) => {
+        // console.log({ data });
+        // rollbackPageByRecords(data?.totalElements);
+      }
+    }
+  );
+  // get all packages category dropdown
+  const { refetch: packagesCategoryRefetch, data: packagesCategory } =
+    useTourQuery(
+      ['package-category-list'],
+      `/tourPackages/categoryDropdown`,
+
+      {
+        onSuccess: ({ data }) => {
+          
+          // rollbackPageByRecords(data?.totalElements);
+        }
+      }
+    );
+
+  console.log({ allUsedLocationList });
+  console.log({ packagesName });
+  console.log({ packagesCategory });
+
+  return (
     <div>
       <PageTitle activeMenu="Tour Package" motherMenu="Reports" />
 
@@ -83,48 +129,39 @@ const TourPackageReport = () => {
               <div className="col-xl-6">
                 <div className="form-group mb-3 mx-3 row">
                   <label
-                    htmlFor="inquiry_list"
+                    htmlFor="report_location"
                     className="col-md-4 col-lg-4 col-sm-6 col-form-label">
                     Package Type
                     <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-8">
-                    <div className="col-lg-8">
-                      <MultiSelectController
+                    <MultiSelectController
                       control={control}
-                      listFieldName="suppliers"
-                      listOptions={["SDCCD0" , "dCSCDSC"]}
+                      listFieldName="report_package"
+                      listOptions={['SDCCD0', 'dCSCDSC']}
                     />
-                    </div>
+                  </div>
 
-                    {/* {errors && (
+                  {/* {errors && (
 									<p className="text-danger m-0">
 										{errors?.inquiry_list?.message}
 									</p>
 								)} */}
-                  </div>
                 </div>
               </div>
               <div className="col-xl-6">
                 <div className="form-group mb-3 mx-3 row">
                   <label
-                    htmlFor="inquiry_list"
+                    htmlFor="reportLocationList"
                     className="col-md-4 col-lg-4 col-sm-6 col-form-label">
                     Location
                     <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-8">
-                    <Select
-                      placeholder={'Select an Inquiry ID'}
-                      // {...register('inquiry_list')}
-                      options={[]}
-                      onChange={(e) => {
-                        // setSelectedInquiryId(e.value)
-                        // setValue('tourInquiryId', e.value)
-                        // setValue('responseText', '')
-                      }}
-                      // onInputChange={handleInputChange}
-                      styles={customReactSelectStyles}
+                    <MultiSelectController
+                      control={control}
+                      listFieldName="reportLocationList"
+                      listOptions={allUsedLocationList}
                     />
 
                     {/* {errors && (
@@ -146,17 +183,10 @@ const TourPackageReport = () => {
                     <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-8">
-                    <Select
-                      placeholder={'Select an Inquiry ID'}
-                      // {...register('inquiry_list')}
-                      options={[]}
-                      onChange={(e) => {
-                        // setSelectedInquiryId(e.value)
-                        // setValue('tourInquiryId', e.value)
-                        // setValue('responseText', '')
-                      }}
-                      // onInputChange={handleInputChange}
-                      styles={customReactSelectStyles}
+                    <MultiSelectController
+                      control={control}
+                      listFieldName="report-package-list"
+                      listOptions={packagesName}
                     />
 
                     {/* {errors && (
@@ -176,17 +206,10 @@ const TourPackageReport = () => {
                     <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-8">
-                    <Select
-                      placeholder={'Select an Inquiry ID'}
-                      // {...register('inquiry_list')}
-                      options={[]}
-                      onChange={(e) => {
-                        // setSelectedInquiryId(e.value)
-                        // setValue('tourInquiryId', e.value)
-                        // setValue('responseText', '')
-                      }}
-                      // onInputChange={handleInputChange}
-                      styles={customReactSelectStyles}
+                    <MultiSelectController
+                      control={control}
+                      listFieldName="report-category-list"
+                      listOptions={packagesCategory}
                     />
 
                     {/* {errors && (
@@ -247,18 +270,7 @@ const TourPackageReport = () => {
                     <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-8">
-                    <Select
-                      placeholder={'Select an Inquiry ID'}
-                      // {...register('inquiry_list')}
-                      options={[]}
-                      onChange={(e) => {
-                        // setSelectedInquiryId(e.value)
-                        // setValue('tourInquiryId', e.value)
-                        // setValue('responseText', '')
-                      }}
-                      // onInputChange={handleInputChange}
-                      styles={customReactSelectStyles}
-                    />
+                  
 
                     {/* {errors && (
 									<p className="text-danger m-0">
@@ -301,9 +313,10 @@ const TourPackageReport = () => {
             </div>
           </div>
         </Fragment>
+        <button onSubmit={handleSubmit}> hubcs </button>
       </form>
     </div>
-  )
-}
+  );
+};
 
-export default TourPackageReport
+export default TourPackageReport;
