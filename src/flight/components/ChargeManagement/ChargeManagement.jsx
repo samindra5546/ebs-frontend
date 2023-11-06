@@ -281,7 +281,7 @@ const ChargeManagement = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-reissuePenalty"
                         >
-                          Re Issue Penalty
+                          Re-issue Penalty Fee
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -306,7 +306,7 @@ const ChargeManagement = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-reissueServiceCharge"
                         >
-                          Re Issue Service Charge
+                          Re-issue Service Charge
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -333,7 +333,7 @@ const ChargeManagement = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-refundPenalty"
                         >
-                          Re-issue Fee Type
+                          Refund Penalty Fee
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
