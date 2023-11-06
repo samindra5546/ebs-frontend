@@ -4,11 +4,11 @@ import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
-import { useConfigurationContext } from "../../../context/ConfigurationProvider";
 import ImageDropzone from "../../components/Common/ImageDropzone";
 import TableSearchBar from "../../components/Common/TableComponents/TableSearchBar";
 import B2CServiceTable from "../../components/Features/B2CService/B2CServiceTable";
 import PageTitle from "../../components/SharedLayouts/PageTitle";
+import { useConfigurationContext } from "../../context/ConfigurationProvider";
 import { imageDimensionChecker } from "../../helpers/utilities";
 import useFlightCreate from "../../hooks/useFlightCreate";
 import useFlightUpdate from "../../hooks/useFlightUpdate";
@@ -480,4 +480,3 @@ const B2CService = () => {
 };
 
 export default B2CService;
-

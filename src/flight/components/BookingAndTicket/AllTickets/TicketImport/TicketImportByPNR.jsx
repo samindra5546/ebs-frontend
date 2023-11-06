@@ -15,7 +15,7 @@ const TicketImportByPNR = () => {
   const [searchBody, setSearchBody] = useState({});
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { bookingId = "", parentMenu = "" } = useParams();
+  const { bookingId = "" } = useParams();
 
   const pathSegments = pathname.split("/");
   const lastPath = pathSegments[pathSegments?.length - 1];
@@ -32,7 +32,7 @@ const TicketImportByPNR = () => {
         .map(([key, value]) => `${key}=${value}`)
         .join("&");
       return flightAPI(
-        `/api/AllTicket/GetTicketInfoFromSupplierGatewayForReissue?BookingId=${bookingId}&${searchQuery}`,
+        `/api/AllTicket/GetTicketInfoFromSupplierGateway?BookingId=${bookingId}&${searchQuery}`,
       );
     },
     {
@@ -42,14 +42,17 @@ const TicketImportByPNR = () => {
 
   const { mutate: ticketIssueMutation, isLoading: ticketIssueMutationLoading } =
     useFlightCreate({
-      endpoint: `/api/AllTicket/TicketStatusUpdateReIssue`,
+      endpoint: `/api/AllTicket/${
+        isReissue
+          ? "TicketStatusUpdateForReIssue"
+          : "TicketStatusUpdateForIssue"
+      }`,
       onSuccess: () => {
-        navigate(`/${parentMenu}`);
+        navigate(-1);
       },
     });
 
   const handleMarkReissued = async (data) => {
-    console.log(data);
     const { isConfirmed } = await Swal.fire({
       title: "Are you sure?",
       text: "Current booking details will be replaced permanently!",
