@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { useFieldArray, useForm } from 'react-hook-form'
+import { useFieldArray, useForm } from 'react-hook-form';
 import useUrlPagination from '../../../hooks/useUrlPagination';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import LocationListsTable from './LocationListsTable';
@@ -32,12 +32,8 @@ export const LocationSetup = () => {
   const initialData = {
     locationName: '',
     isActive: true,
-<<<<<<< HEAD
-    pointsOfInterests: []
-=======
     pointsOfInterests: [],
     locationTagSorts: [{ tagIdentifierId: '', sortOrder: '' }]
->>>>>>> main
   };
   const [initialFormData, setInitialFormData] = useState(initialData);
 
@@ -105,9 +101,13 @@ export const LocationSetup = () => {
     defaultValues: initialFormData
   });
 
-  const { fields: tagSortFields, append: appendSortTag, remove: removeSortTag } = useFieldArray({
+  const {
+    fields: tagSortFields,
+    append: appendSortTag,
+    remove: removeSortTag
+  } = useFieldArray({
     control,
-    name: 'locationTagSorts',
+    name: 'locationTagSorts'
   });
 
   const convertToFormData = async (poiImages, locationImages, jsonObject) => {
@@ -190,24 +190,14 @@ export const LocationSetup = () => {
       localLanguage: jsonData.localLanguage,
       localCurrency: jsonData.localCurrency,
       description: jsonData.description,
-<<<<<<< HEAD
-      locationName: jsonData.locationName
-=======
       locationName: jsonData.locationName,
       locationTagSorts: jsonData.locationTagSorts
->>>>>>> main
     };
 
     return cleanedData;
   };
 
   const updateHandler = async (data) => {
-<<<<<<< HEAD
-=======
-    setShowPointOfInterest(true);
-    setInitialFormData(data);
-    setLocationSetupId(data.id);
->>>>>>> main
     setValue('locationName', data.locationName);
     setValue('description', data.description);
     setValue('latitude', data.latitude);
@@ -218,11 +208,6 @@ export const LocationSetup = () => {
     setValue('weather', data.weather);
     setValue('isActive', data.isActive);
     setValue('countryId', data.countryId);
-<<<<<<< HEAD
-    setTogglePointOfInterest(true);
-    setInitialFormData(data);
-    setLocationSetupId(data?.id);
-=======
 
     if (data.locationTagSorts && Array.isArray(data.locationTagSorts)) {
       if (data.locationTagSorts.length > 0) {
@@ -230,13 +215,15 @@ export const LocationSetup = () => {
       }
       data.locationTagSorts.map((item, index) => {
         tagSortFields.push(item);
-        setValue(`locationTagSorts[${index}].tagIdentifierId`, item.tagIdentifierId);
+        setValue(
+          `locationTagSorts[${index}].tagIdentifierId`,
+          item.tagIdentifierId
+        );
         setValue(`locationTagSorts[${index}].sortOrder`, item.sortOrder);
-      })
+      });
     }
 
     const promises = [];
->>>>>>> main
 
     if (data?.pointsOfInterests && Array.isArray(data?.pointsOfInterests)) {
       setLoadingState((prev) => ({ ...prev, pointsOfInterestContents: true }));
@@ -376,16 +363,13 @@ export const LocationSetup = () => {
           }
           className="btn mb-3"
           onClick={() => {
-<<<<<<< HEAD
             navigate('/location/list');
-=======
-            setShowLocationList(!showLocationList);
-            setShowPointOfInterest(false);
-            setLocationSetupId(false);
-            tagSortFields.length = 1;
-            tagSortFields[0] = { tagIdentifierId: '', sortOrder: '' }
-            reset();
->>>>>>> main
+            // setShowLocationList(!showLocationList);
+            // setShowPointOfInterest(false);
+            // setLocationSetupId(false);
+            // tagSortFields.length = 1;
+            // tagSortFields[0] = { tagIdentifierId: '', sortOrder: '' }
+            // reset();
             refetch();
           }}>
           {'Back To List '}
@@ -430,32 +414,11 @@ export const LocationSetup = () => {
                             )}
                           </div>
                         </div>
-<<<<<<< HEAD
-                      </div>
-                      <div className="col-xl-12">
-                        <div className="form-group mb-3 row">
-                          <label
-                            htmlFor="description"
-                            className="col-lg-2 col-form-label">
-                            Description
-                          </label>
-                          <div className="col-lg-9">
-                            <textarea
-                              rows={3}
-                              type="text"
-                              className="form-txtarea form-control"
-                              placeholder="Write Location description here"
-                              {...register('description')}
-                            />
-                            {errors && (
-                              <p className="text-danger m-0">
-                                {errors?.description?.message}
-                              </p>
-                            )}
-=======
                         <div className="col-xl-12">
                           <div className="form-group mb-3 row">
-                            <label htmlFor="description" className="col-lg-2 col-form-label">
+                            <label
+                              htmlFor="description"
+                              className="col-lg-2 col-form-label">
                               Description
                             </label>
                             <div className="col-lg-9">
@@ -466,9 +429,12 @@ export const LocationSetup = () => {
                                 placeholder="Write Location description here"
                                 {...register('description')}
                               />
-                              {errors && <p className="text-danger m-0">{errors?.description?.message}</p>}
+                              {errors && (
+                                <p className="text-danger m-0">
+                                  {errors?.description?.message}
+                                </p>
+                              )}
                             </div>
->>>>>>> main
                           </div>
                         </div>
                       </div>
@@ -618,94 +584,19 @@ export const LocationSetup = () => {
                             </div>
                           </div>
                         </div>
-<<<<<<< HEAD
-                      </div>
-                      <div className="col-xl-12">
-                        <div className="row">
-                          <div className="col-xl-6">
-                            <div className="form-group mb-3 row">
-                              <label
-                                className="col-lg-4 col-form-label"
-                                htmlFor="tagIdentifierId">
-                                Tag Identifier
-                              </label>
-                              <div className="col-lg-6">
-                                <select
-                                  className="form-select"
-                                  defaultValue=""
-                                  {...register('tagIdentifierId')}>
-                                  <option value="">--Select--</option>
-                                  {tagIdentifierResponse?.map((item) => (
-                                    <option key={item.id} value={item.id}>
-                                      {item.name}
-                                    </option>
-                                  ))}
-                                </select>
-                                {errors && (
-                                  <p className="text-danger m-0">
-                                    {errors.tagIdentifierId?.message}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="col-xl-6">
-                            <div className="form-group mb-3 row">
-                              <label
-                                className="col-lg-4 col-form-label"
-                                htmlFor="sortOrder">
-                                Sort Order
-                              </label>
-                              <div className="col-lg-6">
-                                <input
-                                  type="number"
-                                  step="1"
-                                  className="form-control"
-                                  placeholder="Enter sort order"
-                                  {...register('sortOrder')}
-                                />
-                                {errors && (
-                                  <p className="text-danger m-0">
-                                    {errors.sortOrder?.message}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="col-xl-6">
-                            <div className="form-group mb-3 row">
-                              <label
-                                className="col-lg-4 col-form-label"
-                                htmlFor="tagIdentifierId">
-                                Location Country
-                                <span className="text-danger ps-1">*</span>
-                              </label>
-                              <div className="col-lg-6">
-                                <select
-                                  className="form-select"
-                                  defaultValue={''}
-                                  {...register('countryId')}>
-                                  <option value={''}>--Select--</option>
-                                  {countryResponse?.map((item) => (
-                                    <option key={item.id} value={item.id}>
-                                      {item.name}
-                                    </option>
-                                  ))}
-                                </select>
-                                {errors && (
-                                  <p className="text-danger m-0">
-                                    {errors.countryId?.message}
-                                  </p>
-                                )}
-=======
                         <div className="col-xl-6">
                           <div className="form-group mb-3 row">
-                            <label className="col-lg-4 col-form-label" htmlFor="countryId">
+                            <label
+                              className="col-lg-4 col-form-label"
+                              htmlFor="countryId">
                               Location Country
                               <span className="text-danger ps-1">*</span>
                             </label>
                             <div className="col-lg-6">
-                              <select className="form-select" defaultValue={''} {...register('countryId')}>
+                              <select
+                                className="form-select"
+                                defaultValue={''}
+                                {...register('countryId')}>
                                 <option value={''}>--Select--</option>
                                 {countryResponse?.map((item) => (
                                   <option key={item.id} value={item.id}>
@@ -713,85 +604,72 @@ export const LocationSetup = () => {
                                   </option>
                                 ))}
                               </select>
-                              {errors && <p className="text-danger m-0">{errors.countryId?.message}</p>}
+                              {errors && (
+                                <p className="text-danger m-0">
+                                  {errors.countryId?.message}
+                                </p>
+                              )}
                             </div>
                           </div>
                         </div>
                         <div className="col-xl-6">
                           <div className="form-group mb-3 row align-items-center">
-                            <label className="col-lg-4 col-form-label" htmlFor="isActive">
+                            <label
+                              className="col-lg-4 col-form-label"
+                              htmlFor="isActive">
                               Status
                               <span className="text-danger ps-1">*</span>
                             </label>
                             <div className="col-lg-6">
                               <div className="form-check form-switch">
                                 <input
-                                  defaultChecked={getValues('isActive') != undefined ? getValues('isActive') : true}
+                                  defaultChecked={
+                                    getValues('isActive') != undefined
+                                      ? getValues('isActive')
+                                      : true
+                                  }
                                   className="form-check-input"
                                   type="checkbox"
                                   role="switch"
                                   id="isActive"
                                   {...register('isActive')}
-                                  onClick={() => setLocationStatus(!locationStatus)}
+                                  onClick={() =>
+                                    setLocationStatus(!locationStatus)
+                                  }
                                 />
-                                <label htmlFor="isActive" className="form-check-label mx-2">
-                                  {getValues('isActive') == true ? 'Active' : 'Inactive'}
+                                <label
+                                  htmlFor="isActive"
+                                  className="form-check-label mx-2">
+                                  {getValues('isActive') == true
+                                    ? 'Active'
+                                    : 'Inactive'}
                                 </label>
->>>>>>> main
                               </div>
                             </div>
                           </div>
                         </div>
-<<<<<<< HEAD
-                      </div>
-                      <div className="col-xl-12">
-                        <div className="row">
-                          <div className="col-xl-6">
-                            <div className="form-group mb-3 row">
-                              <label
-                                className="col-lg-4 col-form-label"
-                                htmlFor="isActive">
-                                Status
-                                <span className="text-danger ps-1">*</span>
-                              </label>
-                              <div className="col-lg-6">
-                                <div className="form-check form-switch">
-                                  <input
-                                    defaultChecked={
-                                      getValues('isActive') != undefined
-                                        ? getValues('isActive')
-                                        : true
-                                    }
-                                    className="form-check-input"
-                                    type="checkbox"
-                                    role="switch"
-                                    id="isActive"
-                                    {...register('isActive')}
-                                    onClick={() =>
-                                      setLocationStatus(!locationStatus)
-                                    }
-                                  />
-                                  <label
-                                    htmlFor="isActive"
-                                    className="form-check-label mx-2">
-                                    {getValues('isActive') == true
-                                      ? 'Active'
-                                      : 'Inactive'}
-                                  </label>
-=======
-                        <div className={`col-xl-12 border border-2 rounded pt-3 mb-3 ${tagSortFields.length > 0 ? '' : 'd-none'}`}>
+                        <div
+                          className={`col-xl-12 border border-2 rounded pt-3 mb-3 ${
+                            tagSortFields.length > 0 ? '' : 'd-none'
+                          }`}>
                           {tagSortFields.map((field, index) => (
                             <div key={index} className="row mb-3">
                               <div className="col-xl-5">
                                 <div className="form-group row">
-                                  <label className="col-lg-4 col-form-label"
-                                         htmlFor={`locationTagSorts.${index}.tagIdentifierId`}>
+                                  <label
+                                    className="col-lg-4 col-form-label"
+                                    htmlFor={`locationTagSorts.${index}.tagIdentifierId`}>
                                     Tag Identifier
                                   </label>
-                                  <div className="col-lg-7 offset-1" style={{paddingLeft: '7px'}}>
-                                    <select className="form-select"
-                                            defaultValue=""
-                                            {...register(`locationTagSorts.${index}.tagIdentifierId`)}>
+                                  <div
+                                    className="col-lg-7 offset-1"
+                                    style={{ paddingLeft: '7px' }}>
+                                    <select
+                                      className="form-select"
+                                      defaultValue=""
+                                      {...register(
+                                        `locationTagSorts.${index}.tagIdentifierId`
+                                      )}>
                                       <option value="">--Select--</option>
                                       {tagIdentifierResponse?.map((item) => (
                                         <option key={item.id} value={item.id}>
@@ -800,47 +678,69 @@ export const LocationSetup = () => {
                                       ))}
                                     </select>
                                   </div>
->>>>>>> main
                                 </div>
                               </div>
                               <div className="col-xl-5 offset-1">
                                 <div className="form-group row">
-                                  <label className="col-lg-4 col-form-label"
-                                         htmlFor={`locationTagSorts.${index}.sortOrder`}>
+                                  <label
+                                    className="col-lg-4 col-form-label"
+                                    htmlFor={`locationTagSorts.${index}.sortOrder`}>
                                     Sort Order
                                   </label>
-                                  <div className="col-lg-7 offset-1" style={{paddingLeft: '7px'}}>
+                                  <div
+                                    className="col-lg-7 offset-1"
+                                    style={{ paddingLeft: '7px' }}>
                                     <input
                                       type="number"
                                       step="1"
                                       className="form-control"
                                       placeholder="Enter sort order"
-                                      {...register(`locationTagSorts.${index}.sortOrder`)}
+                                      {...register(
+                                        `locationTagSorts.${index}.sortOrder`
+                                      )}
                                     />
-                                    {errors && <p className="text-danger m-0">{errors.locationTagSorts?.[index]?.sortOrder?.message}</p>}
+                                    {errors && (
+                                      <p className="text-danger m-0">
+                                        {
+                                          errors.locationTagSorts?.[index]
+                                            ?.sortOrder?.message
+                                        }
+                                      </p>
+                                    )}
                                   </div>
                                 </div>
                               </div>
                               <div className="text-end col-xl-1">
-                                <button type="button"
-                                        className="btn btn-lg btn-success shadow px-2 py-0"
-                                        onClick={() => appendSortTag({ tagIdentifierId: '', sortOrder: '' })}>
+                                <button
+                                  type="button"
+                                  className="btn btn-lg btn-success shadow px-2 py-0"
+                                  onClick={() =>
+                                    appendSortTag({
+                                      tagIdentifierId: '',
+                                      sortOrder: ''
+                                    })
+                                  }>
                                   <i className="bi bi-plus-circle-fill"></i>
                                 </button>
-                                <button type="button"
-                                        className="btn btn-lg btn-danger shadow px-2 py-0 ms-2"
-                                        onClick={() => {
-                                          if (index > 0) {
-                                            removeSortTag(index)
-                                          } else {
-                                            if (tagSortFields.length == 1) {
-                                              resetField(`locationTagSorts.${index}.tagIdentifierId`)
-                                              resetField(`locationTagSorts.${index}.sortOrder`)
-                                            } else {
-                                              removeSortTag(index)
-                                            }
-                                          }
-                                        }}>
+                                <button
+                                  type="button"
+                                  className="btn btn-lg btn-danger shadow px-2 py-0 ms-2"
+                                  onClick={() => {
+                                    if (index > 0) {
+                                      removeSortTag(index);
+                                    } else {
+                                      if (tagSortFields.length == 1) {
+                                        resetField(
+                                          `locationTagSorts.${index}.tagIdentifierId`
+                                        );
+                                        resetField(
+                                          `locationTagSorts.${index}.sortOrder`
+                                        );
+                                      } else {
+                                        removeSortTag(index);
+                                      }
+                                    }
+                                  }}>
                                   <i className="bi bi-trash-fill"></i>
                                 </button>
                               </div>
