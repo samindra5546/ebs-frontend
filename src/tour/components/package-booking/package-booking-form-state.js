@@ -105,6 +105,7 @@ export function getPackageBookingFormSchema() {
       }),
     journeyDate: yup
       .date()
+      .min(new Date().toLocaleDateString(), 'Select an upcoming date')
       .typeError('Invalid date')
       .required('Journey date is required'),
     isHajjUmrah: yup.boolean().notRequired(),
@@ -168,7 +169,7 @@ export function getPackageBookingFormSchema() {
       .number()
       .transform((val, orig) => (orig == '' ? undefined : val))
       .typeError('Invalid Data')
-      .required('Discount is required')
+      .notRequired()
     // totalPackageSalesPriceAfterDiscount: yup
     //   .number()
     //   .min(0, 'Cannot be less than zero')
@@ -255,14 +256,6 @@ export function setPackageBookingForm(
       } else {
         appendChild(travelerProcessed);
       }
-    });
-  } else {
-    // inquiry data. where the travellerInformation is not present, only childAges is present
-    const childAgeList = data?.childAges;
-    childAgeList?.forEach((age) => {
-      appendChild({
-        age: age.childAge
-      });
     });
   }
 
