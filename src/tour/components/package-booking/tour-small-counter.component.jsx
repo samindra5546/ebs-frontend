@@ -1,19 +1,21 @@
-import React from 'react'
+import React from 'react';
 
 export const TourSmallCounter = ({
   formWatch,
   travelerSchemaName,
   append,
-  remove
+  remove,
+  onChange
 }) => {
   const handleAdd = () => {
-    append({}, { shouldFocus: false })
-  }
+    append({}, { shouldFocus: false });
+    onChange && onChange();
+  };
 
   const handleRemove = () => {
-    const indexToRemove = formWatch?.[travelerSchemaName]?.length - 1
-    indexToRemove >= 0 && remove(indexToRemove)
-  }
+    const indexToRemove = formWatch?.[travelerSchemaName]?.length - 1;
+    indexToRemove >= 0 && remove(indexToRemove);
+  };
 
   return (
     <div className="d-flex gap-3">
@@ -42,5 +44,5 @@ export const TourSmallCounter = ({
         </button>
       </div>
     </div>
-  )
-}
+  );
+};
