@@ -1,5 +1,5 @@
 import { Fragment, useState } from "react";
-import { AiFillMail, AiFillPrinter } from "react-icons/ai";
+import { AiFillMail, AiFillPrinter, AiFillEdit } from "react-icons/ai";
 import {
   dateFormatter,
   timeFormatter,
@@ -7,6 +7,8 @@ import {
 import CustomTable from "../../../Common/TableComponents/CustomTable";
 import DownloadInvoice from "./Popups/DownloadInvoice";
 import SendInvoiceEmail from "./Popups/SendInvoiceEmail";
+import { useQuery } from "@tanstack/react-query";
+import EditInvoicePopup from "./Popups/EditInvoicePopup";
 
 const InvoiceRegistryTable = ({
   allInvoicesLoading = false,
@@ -15,6 +17,7 @@ const InvoiceRegistryTable = ({
   const [invoiceForDownloadId, setInvoiceForDownloadId] = useState(null);
   const [invoiceForEmailId, setInvoiceForEmailId] = useState(null);
   const [invoiceTypeId, setInvoiceTypeId] = useState(null);
+  const [invoiceId, setInvoiceId] = useState(null);
 
   const columns = [
     {
@@ -106,6 +109,16 @@ const InvoiceRegistryTable = ({
         <div className="d-flex gap-1 justify-content-center">
           <button
             className="btn p-0"
+            title="Edit Invoice"
+            disabled={!row?.hasInvoiceEditable}
+            onClick={() => {
+              setInvoiceId(row.id);
+            }}
+          >
+            <AiFillEdit className="cusotom-icon" />
+          </button>
+          <button
+            className="btn p-0"
             title="Print Invoice"
             onClick={() => {
               setInvoiceForDownloadId(row?.id);
@@ -136,7 +149,6 @@ const InvoiceRegistryTable = ({
         data={allInvoices}
         tableLoading={allInvoicesLoading}
       />
-
       {/* Download Invoice Confirm Modal */}
       {!!invoiceForDownloadId && (
         <DownloadInvoice
@@ -146,7 +158,6 @@ const InvoiceRegistryTable = ({
           invoiceTypeId={invoiceTypeId}
         />
       )}
-
       {/* Email Invoice Confirm Modal */}
       {!!invoiceForEmailId && (
         <SendInvoiceEmail
@@ -154,6 +165,14 @@ const InvoiceRegistryTable = ({
           handleClose={() => setInvoiceForEmailId(null)}
           bookingInvoiceId={invoiceForEmailId}
           invoiceTypeId={invoiceTypeId}
+        />
+      )}
+      {/* invoice Edit */}
+      {!!invoiceId && (
+        <EditInvoicePopup
+          open={!!invoiceId}
+          handleClose={() => setInvoiceId(null)}
+          bookingInvoiceId={invoiceId}
         />
       )}
     </Fragment>

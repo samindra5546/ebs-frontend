@@ -112,7 +112,7 @@ const PaymentMethodTable = ({
               Payment Gateway Channel
             </th>
             <th scope="col" className="">
-              Payment Gateway Card Channel
+              Payment Gateway Card Type
             </th>
             <th scope="col" className="">
               Priority
