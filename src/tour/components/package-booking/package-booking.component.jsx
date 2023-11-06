@@ -270,8 +270,8 @@ const PackageBooking = () => {
     refetchGenderDropdown();
     refetchRefundPolicyDropdown();
     refetchChildPolicyDropdown();
-    refetchInquiryIdBasedBookingData();
-    refetchBookingIdBasedBookingData();
+    inquiryIdSearchParamValue && refetchInquiryIdBasedBookingData();
+    bookingIdSearchParamValue && refetchBookingIdBasedBookingData();
   }, []);
 
   // this uses debounced react-select server-side search
