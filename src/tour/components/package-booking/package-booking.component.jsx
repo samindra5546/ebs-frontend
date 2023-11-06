@@ -125,10 +125,11 @@ const PackageBooking = () => {
     // packagePriceAfterDefaultMarkup,
     currentMarkup,
     totalPackageSalesPrice,
-    discount
+    discount,
     // totalPackageSalesPriceAfterDiscount,
     // totalPaid,
     // totalDue
+    tourLocation
   ] = watch([
     // 'perPersonCostPrice',
     'packageCostPrice',
@@ -136,12 +137,15 @@ const PackageBooking = () => {
     // 'packagePriceAfterDefaultMarkup',
     'currentMarkup',
     'totalPackageSalesPrice',
-    'discount'
+    'discount',
     // 'totalPackageSalesPriceAfterDiscount',
     // 'totalPaid',
     // 'totalDue',
+    'tourLocation'
   ]);
 
+  // Setting active tour location to show
+  const [activeTourLocation, setActiveTourLocation] = useState();
   const [discountType, setDiscountType] = useState(1); // 1 = Amount, 2 = Percentage
   useEffect(() => {
     const packageCostPriceNumeric = parseFloat(packageCostPrice);
@@ -187,6 +191,8 @@ const PackageBooking = () => {
     }
     if (calculatedTotalPackageSalesPrice) {
       setValue('totalPackageSalesPrice', calculatedTotalPackageSalesPrice);
+    } else if (packageCostPriceNumeric) {
+      setValue('totalPackageSalesPrice', packageCostPriceNumeric);
     }
   }, [packageCostPrice, currentMarkup, nonInputPaymentValues.defaultMarkup]);
 
@@ -252,19 +258,6 @@ const PackageBooking = () => {
     useState(true);
   const formWatch = useWatch({ control });
 
-  // this uses client-side react-select component search
-  const [packageDropdown, setPackageDropdown] = useState([]);
-  useTourQuery(['tour-packages'], '/tourPackages/package-code/active-all', {
-    onSuccess: (data) => {
-      const arr = data?.map((tourPackage) => ({
-        label: `${tourPackage?.packageName}, ${tourPackage?.tourCode}`,
-        value: tourPackage?.tourCode,
-        packageId: tourPackage?.id
-      }));
-      setPackageDropdown(arr);
-    }
-  });
-
   // this uses debounced react-select server-side search
   const [tourInquiryDropdown, setTourInquiryDropdown] = useState([]);
   useTourQuery(
@@ -322,6 +315,32 @@ const PackageBooking = () => {
     `/tourInquiries/${inquiryIdSearchParamValue}`,
     {
       onSuccess: (data) => {
+        if (!data?.tourPackageId && data?.packageCode) {
+          // we can assume that this is a custom package
+          // therefore, creating an entry in the dropdown
+          setPackageDropdown((prev) => [
+            ...prev,
+            {
+              label: data?.packageCode,
+              value: data?.packageCode
+            }
+          ]);
+        }
+        if (!data?.locationId && data?.inquiryLocation) {
+          // we can assume that this is a custom location
+          // therefore, creating an entry in the dropdown
+          setLocations((prev) => [
+            ...prev,
+            {
+              label: data?.inquiryLocation,
+              value: data?.inquiryLocation
+            }
+          ]);
+        } else if (data?.locationId && data?.inquiryLocation) {
+          // When location is not custom
+          setActiveTourLocation(data?.inquiryLocation);
+        }
+
         setBookingFormState(data);
         setPackageBookingForm(data, setValue, appendAdult, appendChild);
         setNonInputPaymentValues({
@@ -380,6 +399,28 @@ const PackageBooking = () => {
     `/tourBookings/${bookingIdSearchParamValue}`,
     {
       onSuccess: (data) => {
+        if (!data?.tourPackageId && data?.packageCode) {
+          // we can assume that this is a custom package
+          // therefore, creating an entry in the dropdown
+          setPackageDropdown((prev) => [
+            ...prev,
+            {
+              label: data?.packageCode,
+              value: data?.packageCode
+            }
+          ]);
+        }
+        if (!data?.locationId && data?.inquiryLocation) {
+          // we can assume that this is a custom location
+          // therefore, creating an entry in the dropdown
+          setLocations((prev) => [
+            ...prev,
+            {
+              label: data?.inquiryLocation,
+              value: data?.inquiryLocation
+            }
+          ]);
+        }
         setBookingFormState(data);
         setPackageBookingForm(data, setValue, appendAdult, appendChild);
         setDiscountType(data?.isDiscountInPercentage ? 2 : 1);
@@ -521,17 +562,16 @@ const PackageBooking = () => {
         tourInquiryId: data?.inquiryId,
         bookingId: data?.bookingId
       });
-      // tourPutMutate(payload);
+      tourPutMutate(payload);
     } else if (inquiryIdSearchParamValue) {
       Object.assign(payload, {
         tourInquiryId: data?.inquiryId,
         bookingId: null
       });
-      // tourPostMutate(payload);
+      tourPostMutate(payload);
     } else {
-      // tourPostMutate(payload);
+      tourPostMutate(payload);
     }
-    console.log('📢[package-booking.component.jsx:504]: payload: ', payload);
   });
 
   // package booking post
@@ -562,6 +602,19 @@ const PackageBooking = () => {
       }
     }
   );
+
+  // this uses client-side react-select component search
+  const [packageDropdown, setPackageDropdown] = useState([]);
+  useTourQuery(['tour-packages'], '/tourPackages/package-code/active-all', {
+    onSuccess: (data) => {
+      const arr = data?.map((tourPackage) => ({
+        label: `${tourPackage?.packageName}, ${tourPackage?.tourCode}`,
+        value: tourPackage?.tourCode,
+        packageId: tourPackage?.id
+      }));
+      setPackageDropdown(arr);
+    }
+  });
 
   // this uses client-side react-select component search
   const [locations, setLocations] = useState([]);
@@ -750,7 +803,7 @@ const PackageBooking = () => {
           className="d-flex justify-content-center align-items-center"
           to={
             bookingIdSearchParamValue
-              ? '/booking-list'
+              ? '/booked-package'
               : inquiryType === 1
               ? '/general-inquiry'
               : '/tour-package-inquiry'
@@ -915,12 +968,7 @@ const PackageBooking = () => {
 
                   {bookingFormState?.locationId ? (
                     <AppTourReadonlyInput
-                      data={
-                        locations?.find(
-                          (location) =>
-                            location.value === bookingFormState?.locationId
-                        )?.label
-                      }
+                      data={activeTourLocation}
                       label="Tour Location"
                       isRequired
                       dimmed
@@ -1686,8 +1734,8 @@ const PackageBooking = () => {
                 </div>
               </div>
             </div>
-
-            <DevTool placement="bottom-left" control={control} />
+            {/* TODO - Remove this dev tool */}
+            <DevTool placement="bottom-right" control={control} />
           </div>
         </div>
       </form>
