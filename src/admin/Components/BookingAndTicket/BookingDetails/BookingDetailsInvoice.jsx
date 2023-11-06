@@ -8,7 +8,9 @@ import BookingDetailsInvoiceCopy from '../../Common/ReportTemplates/BookingDetai
 
 const BookingDetailsInvoice = () => {
 
-    const res = useTourQuery([], '/tourReports/bookingInvoice/10028')
+    const bookingPackageID = 10028;
+
+    const res = useTourQuery([], `/tourReports/bookingInvoice/${bookingPackageID}`)
     const [bookingDetailsPreview, setBookingDetailsPreview] = useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
 

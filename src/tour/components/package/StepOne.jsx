@@ -606,7 +606,6 @@ const StepOne = ({
                 control={control}
                 setValue={setValue}
                 watch={watch}
-                packageContent={{}}
                 name="image"
                 errors={errors}
                 isEditMode={false}

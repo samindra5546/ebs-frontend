@@ -11,6 +11,20 @@
     margin-bottom: 4rem;
   }
 
+  .dynamic-content-body {
+    & > p {
+      line-height: 1.8 !important;
+      margin-bottom: 0 !important;
+      &::before {
+        content: '>';
+
+        font-size: medium;
+
+        margin-right: 10px;
+      }
+    }
+  }
+
   .contact-information {
     display: flex;
     gap: 0.3rem;
