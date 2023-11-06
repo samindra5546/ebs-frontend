@@ -812,7 +812,7 @@ const PackageBooking = () => {
           className="d-flex justify-content-center align-items-center"
           to={
             bookingIdSearchParamValue
-              ? '/booking-list'
+              ? '/booked-package'
               : inquiryType === 1
               ? '/general-inquiry'
               : '/tour-package-inquiry'
