@@ -146,15 +146,6 @@ const PackageBooking = () => {
 
   // Setting active tour location to show
   const [activeTourLocation, setActiveTourLocation] = useState();
-  useEffect(() => {
-    if (tourLocation) {
-      // const activeTourLocationName = locations?.find(
-      //   (location) => location.value === bookingFormState?.locationId
-      // )?.label;
-      // setActiveTourLocation(activeTourLocationName);
-    }
-  }, [tourLocation]);
-
   const [discountType, setDiscountType] = useState(1); // 1 = Amount, 2 = Percentage
   useEffect(() => {
     const packageCostPriceNumeric = parseFloat(packageCostPrice);
@@ -327,7 +318,7 @@ const PackageBooking = () => {
         if (!data?.tourPackageId && data?.packageCode) {
           // we can assume that this is a custom package
           // therefore, creating an entry in the dropdown
-          setLocations((prev) => [
+          setPackageDropdown((prev) => [
             ...prev,
             {
               label: data?.packageCode,
@@ -411,7 +402,7 @@ const PackageBooking = () => {
         if (!data?.tourPackageId && data?.packageCode) {
           // we can assume that this is a custom package
           // therefore, creating an entry in the dropdown
-          setLocations((prev) => [
+          setPackageDropdown((prev) => [
             ...prev,
             {
               label: data?.packageCode,
