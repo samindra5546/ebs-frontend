@@ -1,12 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import { Fragment } from 'react';
 import Select from 'react-select';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 import MultiSelectController from '../../../admin/Components/Common/TripDetailsInputs/MultiSelectController';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { convertArraToString } from './convertArraytoString';
-import Daterangepicker from 'bootstrap-daterangepicker';
 
 //STYLE
 const customReactSelectStyles = {
@@ -24,6 +25,7 @@ const customReactSelectStyles = {
 };
 
 const TourPackageReport = () => {
+  const [selectedDate, setSelectedDate] = useState('');
   const onSubmit = (data) => {
     const idPackageName = convertArraToString(data?.reportLocationList);
 
@@ -44,7 +46,6 @@ const TourPackageReport = () => {
 
     {
       onSuccess: ({ data }) => {
-       
         // rollbackPageByRecords(data?.totalElements);
       }
     }
@@ -69,7 +70,6 @@ const TourPackageReport = () => {
 
       {
         onSuccess: ({ data }) => {
-          
           // rollbackPageByRecords(data?.totalElements);
         }
       }
@@ -270,7 +270,32 @@ const TourPackageReport = () => {
                     <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-8">
-                  
+                    <Controller
+                      control={control}
+                      name="fromTime"
+                      // defaultValue={moment(new Date()).format(
+                      //   'DD-MMM-YYYY'
+                      // )}
+                      render={({ field, fieldState: { error } }) => (
+                        <DatePicker
+                          {...field}
+                          isClearable={false}
+                          selected={selectedDate}
+                          startDate={selectedDate}
+                          onChange={(date) => {
+                            console.log({ date });
+                            const testDate = new Date(date);
+                            console.log({ testDate });
+                            setSelectedDate(date);
+                            setValue('fromTime', date);
+                          }}
+                          wrapperClassName="d-block"
+                          className="form-control"
+                          placeholderText="Select Date"
+                          dateFormat="yyyy-MM-dd"
+                        />
+                      )}
+                    />
 
                     {/* {errors && (
 									<p className="text-danger m-0">
