@@ -148,12 +148,10 @@ const PackageBooking = () => {
   const [activeTourLocation, setActiveTourLocation] = useState();
   useEffect(() => {
     if (tourLocation) {
-      const activeTourLocationName = locations?.find(
-        (location) => location.value === bookingFormState?.locationId
-      )?.label;
-      console.log(locations);
-      console.log(activeTourLocationName + ' = activeTourLocationName');
-      setActiveTourLocation(activeTourLocationName);
+      // const activeTourLocationName = locations?.find(
+      //   (location) => location.value === bookingFormState?.locationId
+      // )?.label;
+      // setActiveTourLocation(activeTourLocationName);
     }
   }, [tourLocation]);
 
@@ -347,7 +345,11 @@ const PackageBooking = () => {
               value: data?.inquiryLocation
             }
           ]);
+        } else if (data?.locationId && data?.inquiryLocation) {
+          // When location is not custom
+          setActiveTourLocation(data?.inquiryLocation);
         }
+
         setBookingFormState(data);
         setPackageBookingForm(data, setValue, appendAdult, appendChild);
         setNonInputPaymentValues({
@@ -1741,8 +1743,8 @@ const PackageBooking = () => {
                 </div>
               </div>
             </div>
-
-            <DevTool placement="bottom-left" control={control} />
+            {/* TODO - Remove this dev tool */}
+            <DevTool placement="bottom-right" control={control} />
           </div>
         </div>
       </form>
