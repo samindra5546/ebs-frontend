@@ -57,7 +57,7 @@ const StepFour = ({
   const { mutate: updateForm, data: updateResponseData } = useTourPut(
     `/tourPackages/${packageId}`,
     {
-      onSuccess: () => handleFormSubmission()
+      onSuccess: (data) => handleFormSubmission(data)
     }
   );
 
@@ -282,6 +282,8 @@ const StepFour = ({
       stepFour.childPolicyIds?.map((item) =>
         reqFormData.append('childPolicyIds', item?.value)
       );
+    } else {
+      reqFormData.append('childPolicyIds', '');
     }
 
     if (!reqFormData.has('files')) {
@@ -430,7 +432,6 @@ const StepFour = ({
                     name="childPolicyIds"
                     label="Child Policy"
                     options={dataChildPolicy}
-                    isRequired
                     isMultiSelect
                   />
                 </div>
