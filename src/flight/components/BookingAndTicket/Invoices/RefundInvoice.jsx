@@ -13,7 +13,14 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   const { bookingId } = useParams();
 
   const {
-    data: { data: { totalCustomerReceivable = 0, bookingCode = "" } = {} } = {},
+    data: {
+      data: {
+        totalCustomerReceivable = 0,
+        bookingCode = "",
+        refundPenalty = 0,
+        refundServiceCharge = 0,
+      } = {},
+    } = {},
     isLoading: isLoadingRefundInvoice,
   } = useQuery([`/api/AllTicket/GetInvoiceInfoForCancel/${bookingId}`], {
     enabled: !!bookingId,
@@ -130,7 +137,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
               <Controller
                 control={control}
                 name="airlineCharge"
-                defaultValue={0}
+                defaultValue={refundPenalty ?? 0}
                 render={({ field, fieldState: { error } }) => {
                   return (
                     <input
@@ -154,7 +161,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
               <Controller
                 control={control}
                 name="serviceCharge"
-                defaultValue={0}
+                defaultValue={refundServiceCharge ?? 0}
                 render={({ field, fieldState: { error } }) => {
                   return (
                     <input
