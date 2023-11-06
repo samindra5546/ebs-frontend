@@ -44,7 +44,14 @@ const StepFour = ({
 
   const { data: dataChildPolicy } = useTourQuery(
     ['child_policy'],
-    `/childPolicies?page=1&size=100`
+    `/childPolicies?page=1&size=100`,
+    {
+      select: (res) =>
+        res?.content?.map((item) => ({
+          value: item?.id,
+          label: item?.policyTitle
+        }))
+    }
   );
 
   const { mutate: updateForm, data: updateResponseData } = useTourPut(
@@ -63,10 +70,12 @@ const StepFour = ({
 
   const stepFourSchema = yup
     .object({
-      childPolicyIds: yup.array().of(yup.object().shape({
-        value: yup.number().required(),
-        label: yup.string().optional()
-      })),
+      childPolicyIds: yup.array().of(
+        yup.object().shape({
+          value: yup.number().required(),
+          label: yup.string().optional()
+        })
+      ),
       refundPolicyId: yup.number().nullable(),
       netPrice: yup
         .number()
@@ -270,8 +279,9 @@ const StepFour = ({
     }
     reqFormData.append('otherPolicy', stepFour.otherPolicy);
     if (stepFour.childPolicyIds?.length) {
-      stepFour.childPolicyIds?.map(item => reqFormData.append('childPolicyIds', item?.value)
-        )
+      stepFour.childPolicyIds?.map((item) =>
+        reqFormData.append('childPolicyIds', item?.value)
+      );
     }
 
     if (!reqFormData.has('files')) {
@@ -365,8 +375,13 @@ const StepFour = ({
     if (stepFourDefaultData?.refundPolicyId) {
       setValue('refundPolicyId', stepFourDefaultData?.refundPolicyId);
     }
-    if (stepFourDefaultData?.childPolicyId) {
-      setValue('childPolicyId', stepFourDefaultData?.childPolicyId);
+    if (stepFourDefaultData?.childPolicyIds?.length) {
+      setValue(
+        'childPolicyIds',
+        dataChildPolicy?.filter((item) =>
+          stepFourDefaultData.childPolicyIds.includes(item?.value)
+        )
+      );
     }
   }, [dataRefundPolicyList, dataChildPolicy]);
 
@@ -414,10 +429,7 @@ const StepFour = ({
                     defaultValue={stepFourDefaultData?.childPolicyIds}
                     name="childPolicyIds"
                     label="Child Policy"
-                    options={dataChildPolicy?.content?.map((item) => ({
-                      value: item?.id,
-                      label: item?.policyTitle
-                    }))}
+                    options={dataChildPolicy}
                     isRequired
                     isMultiSelect
                   />
