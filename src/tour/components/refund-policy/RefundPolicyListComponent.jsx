@@ -41,7 +41,7 @@ const RefundPolicyListComponent = () => {
         <div className="d-flex gap-1 justify-content-center">
           <button
             onClick={() => {
-              navigate('/child-policy', {
+              navigate('/refund-policy', {
                 state: tableInstance?.row?.original
               });
             }}
