@@ -198,6 +198,7 @@ export const LocationSetup = () => {
   };
 
   const updateHandler = async (data) => {
+    setLocationSetupId(data.id);
     setValue('locationName', data.locationName);
     setValue('description', data.description);
     setValue('latitude', data.latitude);
@@ -223,9 +224,37 @@ export const LocationSetup = () => {
       });
     }
 
-    const promises = [];
+    if (data?.locationContents && Array.isArray(data?.locationContents)) {
+      setLoadingState((prev) => ({ ...prev, locationContents: true }));
+
+      const locContentPromise = data.locationContents.map(
+        async (item, index) => {
+          setValue(`locationContents[${index}].id`, item.id);
+          setValue(`locationContents[${index}].position`, item.position);
+          setValue(`locationContents[${index}].contentType`, item.contentType);
+          setValue(`locationContents[${index}].mimeType`, item.mimeType);
+          setValue(`locationContents[${index}].path`, item.path);
+          setValue(`locationContents[${index}].isActive`, item.isActive);
+          try {
+            const response = await fetch(item.path);
+            const blob = await response?.blob();
+            const urlObj = new URL(item.path);
+            const fileName = urlObj.pathname.split('/').pop();
+            const existingFile = new File([blob], fileName);
+
+            setValue(`locationContents[${index}].file`, existingFile);
+          } catch (error) {
+            toast.error('Image Loading Failed');
+          }
+        }
+      );
+
+      await Promise.all(locContentPromise);
+      setLoadingState((prev) => ({ ...prev, locationContents: false }));
+    }
 
     if (data?.pointsOfInterests && Array.isArray(data?.pointsOfInterests)) {
+      setTogglePointOfInterest(true);
       setLoadingState((prev) => ({ ...prev, pointsOfInterestContents: true }));
 
       const poiPromise = data.pointsOfInterests.map(
@@ -287,35 +316,6 @@ export const LocationSetup = () => {
         ...prev,
         pointsOfInterestContents: false
       }));
-    }
-
-    if (data?.locationContents && Array.isArray(data?.locationContents)) {
-      setLoadingState((prev) => ({ ...prev, locationContents: true }));
-
-      const locContentPromise = data.locationContents.map(
-        async (item, index) => {
-          setValue(`locationContents[${index}].id`, item.id);
-          setValue(`locationContents[${index}].position`, item.position);
-          setValue(`locationContents[${index}].contentType`, item.contentType);
-          setValue(`locationContents[${index}].mimeType`, item.mimeType);
-          setValue(`locationContents[${index}].path`, item.path);
-          setValue(`locationContents[${index}].isActive`, item.isActive);
-          try {
-            const response = await fetch(item.path);
-            const blob = await response?.blob();
-            const urlObj = new URL(item.path);
-            const fileName = urlObj.pathname.split('/').pop();
-            const existingFile = new File([blob], fileName);
-
-            setValue(`locationContents[${index}].file`, existingFile);
-          } catch (error) {
-            toast.error('Image Loading Failed');
-          }
-        }
-      );
-
-      await Promise.all(locContentPromise);
-      setLoadingState((prev) => ({ ...prev, locationContents: false }));
     }
   };
 
