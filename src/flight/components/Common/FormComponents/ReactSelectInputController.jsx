@@ -10,6 +10,7 @@ const ReactSelectInputController = ({
   readOnly = false,
   isMulti = false,
   defaultValue = isMulti ? [] : "",
+  hideErrorMessage = false,
 }) => {
   return (
     <Controller
@@ -48,7 +49,7 @@ const ReactSelectInputController = ({
               value={selectedOption}
             />
 
-            {!!error && (
+            {!hideErrorMessage && !!error && (
               <p className="text-danger m-0">
                 {error?.message ?? "This field is required"}
               </p>

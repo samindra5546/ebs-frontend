@@ -6,6 +6,7 @@ const SelectInputController = ({
   name = "",
   defaultValue = "",
   options = [],
+  hideErrorMessage = false,
 }) => {
   const SelectOptions = useCallback(
     (field) => {
@@ -40,7 +41,7 @@ const SelectInputController = ({
         <Fragment>
           {SelectOptions(field)}
 
-          {!!error && (
+          {!hideErrorMessage && !!error && (
             <p className="text-danger m-0">
               {error?.message ?? "This field is required"}
             </p>

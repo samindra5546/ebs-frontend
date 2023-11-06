@@ -8,6 +8,7 @@ const TextInputController = ({
   defaultValue = "",
   type = "text",
   readOnly = false,
+  hideErrorMessage = false,
 }) => {
   return (
     <Controller
@@ -25,7 +26,7 @@ const TextInputController = ({
             readOnly={readOnly}
           />
 
-          {!!error && (
+          {!hideErrorMessage && !!error && (
             <p className="text-danger m-0">
               {error?.message ?? "This field is required"}
             </p>
