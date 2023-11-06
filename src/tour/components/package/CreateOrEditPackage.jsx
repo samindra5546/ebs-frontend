@@ -47,10 +47,6 @@ const stepData = [
 
 const CreateOrEditPackage = () => {
   const { state } = useLocation();
-  console.log(
-    '🚀 ~ file: CreateOrEditPackage.jsx:50 ~ CreateOrEditPackage ~ state:',
-    state
-  );
   const [packageId, setPackageId] = useState(state?.packageId);
   const navigate = useNavigate();
   const inputFormRef = useRef(null);
