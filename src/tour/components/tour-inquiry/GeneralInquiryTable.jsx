@@ -43,7 +43,11 @@ export const GeneralInquiryTable = ({
   };
 
   const bookingButtonHandler = (id) => {
-    navigate(`/package-booking?generalInquiryId=${id}`);
+    navigate(`/package-booking?inquiryId=${id}`, {
+      state: {
+        inquiryType: 1
+      }
+    });
   };
   const responseButtonHandler = (rowData) => {
     navigate('/inquiry-response', {
