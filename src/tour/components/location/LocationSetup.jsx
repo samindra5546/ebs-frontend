@@ -1,20 +1,33 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { useFieldArray, useForm } from 'react-hook-form'
+import { useFieldArray, useForm } from 'react-hook-form';
 import useUrlPagination from '../../../hooks/useUrlPagination';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import LocationListsTable from './LocationListsTable';
 import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
-import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryClient';
+import {
+  useTourPost,
+  useTourPut,
+  useTourQuery
+} from '../../tour-api/tourQueryClient';
 import LocationImageTable from '../dynamic-image-table/LocationImageTable';
 import locationSetupScheme from './LocationSchema';
 import { toast } from 'react-toastify';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import CustomLoader from '../../../admin/Components/SharedLayouts/CustomLoader';
 
 export const LocationSetup = () => {
-  const [showPointOfInterest, setShowPointOfInterest] = useState(false);
+  const { state } = useLocation();
+  const navigate = useNavigate();
+  const [togglePointOfInterest, setTogglePointOfInterest] = useState(false);
   const [locationSetupId, setLocationSetupId] = useState(null);
   const [showLocationList, setShowLocationList] = useState(true);
   const [locationStatus, setLocationStatus] = useState(true);
+  const [loadingState, setLoadingState] = useState({
+    locationContents: false,
+    pointsOfInterestContents: false
+  });
   const inputFormRef = useRef(null);
   const initialData = {
     locationName: '',
@@ -25,7 +38,8 @@ export const LocationSetup = () => {
   const [initialFormData, setInitialFormData] = useState(initialData);
 
   //pagination
-  const { page, size, setPage, setSize, rollbackPageByRecords } = useUrlPagination();
+  const { page, size, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
 
   // location create mutation
   const { mutate: locationCreateMutate } = useTourPost(
@@ -34,14 +48,17 @@ export const LocationSetup = () => {
     {
       onSuccess: (data) => {
         setLocationSetupId(data?.data?.id);
-      },
-    },
+      }
+    }
   );
 
   // location update mutation
-  const { mutate: locationUpdateMutate } = useTourPut(`/locations/${locationSetupId}`, {
-    onSuccess: (data) => {},
-  });
+  const { mutate: locationUpdateMutate } = useTourPut(
+    `/locations/${locationSetupId}`,
+    {
+      onSuccess: (data) => {}
+    }
+  );
 
   // get all location list
   const { refetch, data: allLocationList } = useTourQuery(
@@ -51,13 +68,19 @@ export const LocationSetup = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalElements);
-      },
-    },
+      }
+    }
   );
 
-  const { data: tagIdentifierResponse } = useTourQuery(['tag_identifier'], `/tourIdentifiers/active`);
+  const { data: tagIdentifierResponse } = useTourQuery(
+    ['tag_identifier'],
+    `/tourIdentifiers/active`
+  );
 
-  const { data: countryResponse } = useTourQuery(['country'], `/tourCountries/active`);
+  const { data: countryResponse } = useTourQuery(
+    ['country'],
+    `/tourCountries/active`
+  );
 
   // Location submit form
   const {
@@ -71,16 +94,20 @@ export const LocationSetup = () => {
     watch,
     setError,
     clearErrors,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
     mode: 'all',
     resolver: yupResolver(locationSetupScheme),
-    defaultValues: initialFormData,
+    defaultValues: initialFormData
   });
 
-  const { fields: tagSortFields, append: appendSortTag, remove: removeSortTag } = useFieldArray({
+  const {
+    fields: tagSortFields,
+    append: appendSortTag,
+    remove: removeSortTag
+  } = useFieldArray({
     control,
-    name: 'locationTagSorts',
+    name: 'locationTagSorts'
   });
 
   const convertToFormData = async (poiImages, locationImages, jsonObject) => {
@@ -115,17 +142,21 @@ export const LocationSetup = () => {
       const content = item?.pointsOfInterestContents || [];
       return acc.concat(content.map((contentItem) => contentItem?.file));
     }, []);
-    const locationImages = locationContents.map((contentItem) => contentItem?.file);
+    const locationImages = locationContents.map(
+      (contentItem) => contentItem?.file
+    );
 
     const sanitizedJsonObject = removeFilePropertiesFromJSON(data);
 
-    convertToFormData(poiImages, locationImages, sanitizedJsonObject).then((converted) => {
-      if (locationSetupId) {
-        locationUpdateMutate(converted);
-      } else {
-        locationCreateMutate(converted);
+    convertToFormData(poiImages, locationImages, sanitizedJsonObject).then(
+      (converted) => {
+        if (locationSetupId) {
+          locationUpdateMutate(converted);
+        } else {
+          locationCreateMutate(converted);
+        }
       }
-    });
+    );
   };
   const removeFilePropertiesFromJSON = (jsonData) => {
     const removeFileProperties = (item) => {
@@ -140,12 +171,15 @@ export const LocationSetup = () => {
 
     const removeFilePropertiesFromNestedJson = (item) => {
       const cleanedItem = { ...item };
-      cleanedItem.pointsOfInterestContents = cleanedItem.pointsOfInterestContents.map(removeFileProperties);
+      cleanedItem.pointsOfInterestContents =
+        cleanedItem.pointsOfInterestContents.map(removeFileProperties);
       return cleanedItem;
     };
 
     const cleanedData = {
-      pointsOfInterests: jsonData.pointsOfInterests?.map(removeFilePropertiesFromNestedJson),
+      pointsOfInterests: jsonData.pointsOfInterests?.map(
+        removeFilePropertiesFromNestedJson
+      ),
       locationContents: jsonData.locationContents?.map(removeFileProperties),
       countryId: jsonData.countryId,
       isActive: jsonData.isActive,
@@ -164,8 +198,6 @@ export const LocationSetup = () => {
   };
 
   const updateHandler = async (data) => {
-    setShowPointOfInterest(true);
-    setInitialFormData(data);
     setLocationSetupId(data.id);
     setValue('locationName', data.locationName);
     setValue('description', data.description);
@@ -184,24 +216,63 @@ export const LocationSetup = () => {
       }
       data.locationTagSorts.map((item, index) => {
         tagSortFields.push(item);
-        setValue(`locationTagSorts[${index}].tagIdentifierId`, item.tagIdentifierId);
+        setValue(
+          `locationTagSorts[${index}].tagIdentifierId`,
+          item.tagIdentifierId
+        );
         setValue(`locationTagSorts[${index}].sortOrder`, item.sortOrder);
-      })
+      });
     }
 
-    const promises = [];
+    if (data?.locationContents && Array.isArray(data?.locationContents)) {
+      setLoadingState((prev) => ({ ...prev, locationContents: true }));
+
+      const locContentPromise = data.locationContents.map(
+        async (item, index) => {
+          setValue(`locationContents[${index}].id`, item.id);
+          setValue(`locationContents[${index}].position`, item.position);
+          setValue(`locationContents[${index}].contentType`, item.contentType);
+          setValue(`locationContents[${index}].mimeType`, item.mimeType);
+          setValue(`locationContents[${index}].path`, item.path);
+          setValue(`locationContents[${index}].isActive`, item.isActive);
+          try {
+            const response = await fetch(item.path);
+            const blob = await response?.blob();
+            const urlObj = new URL(item.path);
+            const fileName = urlObj.pathname.split('/').pop();
+            const existingFile = new File([blob], fileName);
+
+            setValue(`locationContents[${index}].file`, existingFile);
+          } catch (error) {
+            toast.error('Image Loading Failed');
+          }
+        }
+      );
+
+      await Promise.all(locContentPromise);
+      setLoadingState((prev) => ({ ...prev, locationContents: false }));
+    }
 
     if (data?.pointsOfInterests && Array.isArray(data?.pointsOfInterests)) {
-      promises.push(
-        Promise.all(
-          data.pointsOfInterests.map(async (item, parentIndex) => {
-            setValue(`pointsOfInterests[${parentIndex}].poiName`, item.poiName);
-            setValue(`pointsOfInterests[${parentIndex}].description`, item.description);
-            setValue(`pointsOfInterests[${parentIndex}].isActive`, item.isActive);
-            setValue(`pointsOfInterests[${parentIndex}].id`, item.id);
+      setTogglePointOfInterest(true);
+      setLoadingState((prev) => ({ ...prev, pointsOfInterestContents: true }));
 
-            if (item.pointsOfInterestContents && Array.isArray(item.pointsOfInterestContents)) {
-              const contentPromises = item.pointsOfInterestContents.map(async (content, index) => {
+      const poiPromise = data.pointsOfInterests.map(
+        async (item, parentIndex) => {
+          setValue(`pointsOfInterests[${parentIndex}].poiName`, item.poiName);
+          setValue(
+            `pointsOfInterests[${parentIndex}].description`,
+            item.description
+          );
+          setValue(`pointsOfInterests[${parentIndex}].isActive`, item.isActive);
+          setValue(`pointsOfInterests[${parentIndex}].id`, item.id);
+
+          if (
+            item.pointsOfInterestContents &&
+            Array.isArray(item.pointsOfInterestContents)
+          ) {
+            const contentPromises = item.pointsOfInterestContents.map(
+              async (content, index) => {
                 try {
                   const response = await fetch(content?.path);
                   const blob = await response.blob();
@@ -211,64 +282,55 @@ export const LocationSetup = () => {
 
                   setValue(
                     `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.path`,
-                    existingFile?.name,
+                    existingFile?.name
                   );
-                  setValue(`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.file`, existingFile);
-                  setValue(`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.id`, content?.id);
+                  setValue(
+                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.file`,
+                    existingFile
+                  );
+                  setValue(
+                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.id`,
+                    content?.id
+                  );
                   setValue(
                     `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`,
-                    content?.position,
+                    content?.position
                   );
                   setValue(
                     `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`,
-                    content?.videoLink,
+                    content?.videoLink
                   );
                 } catch (error) {
                   toast.error('Image Loading Failed');
                 }
-              });
+              }
+            );
 
-              // Wait for all contentPromises to resolve before continuing
-              await Promise.all(contentPromises);
-            }
-          }),
-        ),
+            // Wait for all contentPromises to resolve before continuing
+            await Promise.all(contentPromises);
+          }
+        }
       );
+      await Promise.all(poiPromise);
+      setLoadingState((prev) => ({
+        ...prev,
+        pointsOfInterestContents: false
+      }));
     }
-
-    if (data?.locationContents && Array.isArray(data?.locationContents)) {
-      promises.push(
-        Promise.all(
-          data.locationContents.map(async (item, index) => {
-            setValue(`locationContents[${index}].id`, item.id);
-            setValue(`locationContents[${index}].position`, item.position);
-            setValue(`locationContents[${index}].contentType`, item.contentType);
-            setValue(`locationContents[${index}].mimeType`, item.mimeType);
-            setValue(`locationContents[${index}].path`, item.path);
-            setValue(`locationContents[${index}].isActive`, item.isActive);
-            try {
-              const response = await fetch(item.path);
-              const blob = await response?.blob();
-              const urlObj = new URL(item.path);
-              const fileName = urlObj.pathname.split('/').pop();
-              const existingFile = new File([blob], fileName);
-
-              setValue(`locationContents[${index}].file`, existingFile);
-            } catch (error) {
-              toast.error('Image Loading Failed');
-            }
-          }),
-        ),
-      );
-    }
-
-    await Promise.all(promises);
-
-    setShowLocationList(false);
   };
 
+  useLayoutEffect(() => {
+    if (state) {
+      console.log(
+        '🚀 ~ file: LocationSetup.jsx:20 ~ LocationSetup ~ state:',
+        state
+      );
+      updateHandler(state);
+    }
+  }, [state]);
+
   const poiToggleHandler = () => {
-    setShowPointOfInterest((addPoi) => !addPoi);
+    setTogglePointOfInterest((addPoi) => !addPoi);
   };
 
   const firstEmptyRow = [];
@@ -276,13 +338,12 @@ export const LocationSetup = () => {
   return (
     <>
       <PageTitle
-        activeMenu={!!showLocationList ? `Location List` : 'Location List / Location Setup'}
+        activeMenu={'Location List / Location Setup'}
         motherMenu="Package"
         pageContent="Location Setup"
       />
 
-      <div className="d-flex justify-content-between mt-2 mb-3">
-        <h2>{!showLocationList ? 'Location Setup' : 'Location List'}</h2>
+      <div className="d-flex justify-content-end mt-2 mb-3">
         <button
           type="button"
           style={
@@ -290,85 +351,74 @@ export const LocationSetup = () => {
               ? {
                   backgroundColor: '#362465',
                   marginRight: '5px',
-                  color: '#fff',
+                  color: '#fff'
                 }
               : {
                   backgroundColor: '#EAE0FF',
                   marginRight: '5px',
                   color: '#362465',
                   borderWidth: '2px',
-                  borderColor: '#362465',
+                  borderColor: '#362465'
                 }
           }
           className="btn mb-3"
           onClick={() => {
-            setShowLocationList(!showLocationList);
-            setShowPointOfInterest(false);
-            setLocationSetupId(false);
-            tagSortFields.length = 1;
-            tagSortFields[0] = { tagIdentifierId: '', sortOrder: '' }
-            reset();
+            navigate('/location/list');
+            // setShowLocationList(!showLocationList);
+            // setShowPointOfInterest(false);
+            // setLocationSetupId(false);
+            // tagSortFields.length = 1;
+            // tagSortFields[0] = { tagIdentifierId: '', sortOrder: '' }
+            // reset();
             refetch();
-            setPage(1);
-            setSize(10);
-          }}
-        >
-          {showLocationList ? 'Create' : 'Back To List View'}
+          }}>
+          {'Back To List '}
         </button>
       </div>
 
-      {showLocationList ? (
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-body">
-              <LocationListsTable
-                refetch={refetch}
-                setLocationSetupId={setLocationSetupId}
-                updateHandler={updateHandler}
-                data={allLocationList}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-              />
-            </div>
-          </div>
-        </div>
-      ) : (
-        <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-          <Fragment>
-            <div ref={inputFormRef} />
+      <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+        <Fragment>
+          <div ref={inputFormRef} />
 
-            <div className="row">
-              <div className="col-lg-12">
-                <div className="card">
-                  <div className="card-header">
-                    <h4 className="card-title">{locationSetupId ? 'Update' : 'Add'} Location Info</h4>
-                  </div>
+          <div className="row">
+            <div className="col-lg-12">
+              <div className="card">
+                <div className="card-header">
+                  <h4 className="card-title">
+                    {locationSetupId ? 'Update' : 'Add'} Location Info
+                  </h4>
+                </div>
 
-                  <div className="card-body">
-                    <div className="form-validation">
-                      <div className="row">
-                        <div className="col-xl-12">
-                          <div className="form-group mb-3 row">
-                            <label htmlFor="locationName" className="col-lg-2 col-form-label">
-                              Location Name
-                              <span className="text-danger ps-1">*</span>
-                            </label>
-                            <div className="col-lg-9">
-                              <input
-                                type="text"
-                                className="form-control"
-                                placeholder="Enter location name"
-                                {...register('locationName')}
-                              />
-                              {errors && <p className="text-danger m-0">{errors?.locationName?.message}</p>}
-                            </div>
+                <div className="card-body">
+                  <div className="form-validation">
+                    <div className="row">
+                      <div className="col-xl-12">
+                        <div className="form-group mb-3 row">
+                          <label
+                            htmlFor="locationName"
+                            className="col-lg-2 col-form-label">
+                            Location Name
+                            <span className="text-danger ps-1">*</span>
+                          </label>
+                          <div className="col-lg-9">
+                            <input
+                              type="text"
+                              className="form-control"
+                              placeholder="Enter location name"
+                              {...register('locationName')}
+                            />
+                            {errors && (
+                              <p className="text-danger m-0">
+                                {errors?.locationName?.message}
+                              </p>
+                            )}
                           </div>
                         </div>
                         <div className="col-xl-12">
                           <div className="form-group mb-3 row">
-                            <label htmlFor="description" className="col-lg-2 col-form-label">
+                            <label
+                              htmlFor="description"
+                              className="col-lg-2 col-form-label">
                               Description
                             </label>
                             <div className="col-lg-9">
@@ -379,128 +429,174 @@ export const LocationSetup = () => {
                                 placeholder="Write Location description here"
                                 {...register('description')}
                               />
-                              {errors && <p className="text-danger m-0">{errors?.description?.message}</p>}
+                              {errors && (
+                                <p className="text-danger m-0">
+                                  {errors?.description?.message}
+                                </p>
+                              )}
                             </div>
                           </div>
                         </div>
-                        <div className="col-xl-12">
-                          <div className="row">
-                            <div className="col-xl-6">
-                              <div className="form-group mb-3 row">
-                                <label className="col-lg-4 col-form-label" htmlFor="latitude">
-                                  Latitude
-                                </label>
-                                <div className="col-lg-6">
-                                  <input
-                                    type="text"
-                                    className="form-control"
-                                    placeholder="Enter Latitude"
-                                    {...register('latitude')}
-                                  />
-                                  {errors && <p className="text-danger m-0">{errors?.latitude?.message}</p>}
-                                </div>
+                      </div>
+                      <div className="col-xl-12">
+                        <div className="row">
+                          <div className="col-xl-6">
+                            <div className="form-group mb-3 row">
+                              <label
+                                className="col-lg-4 col-form-label"
+                                htmlFor="latitude">
+                                Latitude
+                              </label>
+                              <div className="col-lg-6">
+                                <input
+                                  type="text"
+                                  className="form-control"
+                                  placeholder="Enter Latitude"
+                                  {...register('latitude')}
+                                />
+                                {errors && (
+                                  <p className="text-danger m-0">
+                                    {errors?.latitude?.message}
+                                  </p>
+                                )}
                               </div>
                             </div>
-                            <div className="col-xl-6">
-                              <div className="form-group mb-3 row">
-                                <label className="col-lg-4 col-form-label" htmlFor="longitude">
-                                  Longitude
-                                </label>
+                          </div>
+                          <div className="col-xl-6">
+                            <div className="form-group mb-3 row">
+                              <label
+                                className="col-lg-4 col-form-label"
+                                htmlFor="longitude">
+                                Longitude
+                              </label>
 
-                                <div className="col-lg-6">
-                                  <input
-                                    type="text"
-                                    className="form-control"
-                                    placeholder="Enter Longitude"
-                                    {...register('longitude')}
-                                  />
-                                  {errors && <p className="text-danger m-0">{errors?.longitude?.message}</p>}
-                                </div>
+                              <div className="col-lg-6">
+                                <input
+                                  type="text"
+                                  className="form-control"
+                                  placeholder="Enter Longitude"
+                                  {...register('longitude')}
+                                />
+                                {errors && (
+                                  <p className="text-danger m-0">
+                                    {errors?.longitude?.message}
+                                  </p>
+                                )}
                               </div>
                             </div>
                           </div>
                         </div>
-                        <div className="col-xl-12">
-                          <div className="row">
-                            <div className="col-xl-6">
-                              <div className="form-group mb-3 row">
-                                <label className="col-lg-4 col-form-label" htmlFor="locationMapLink">
-                                  Location Map Link
-                                  <span className="text-danger ps-1">*</span>
-                                </label>
-                                <div className="col-lg-6">
-                                  <input
-                                    type="text"
-                                    className="form-control"
-                                    placeholder="Enter Map Link"
-                                    {...register('locationMapLink')}
-                                  />
-                                  {errors && <p className="text-danger m-0"> {errors?.locationMapLink?.message}</p>}
-                                </div>
+                      </div>
+                      <div className="col-xl-12">
+                        <div className="row">
+                          <div className="col-xl-6">
+                            <div className="form-group mb-3 row">
+                              <label
+                                className="col-lg-4 col-form-label"
+                                htmlFor="locationMapLink">
+                                Location Map Link
+                                <span className="text-danger ps-1">*</span>
+                              </label>
+                              <div className="col-lg-6">
+                                <input
+                                  type="text"
+                                  className="form-control"
+                                  placeholder="Enter Map Link"
+                                  {...register('locationMapLink')}
+                                />
+                                {errors && (
+                                  <p className="text-danger m-0">
+                                    {' '}
+                                    {errors?.locationMapLink?.message}
+                                  </p>
+                                )}
                               </div>
                             </div>
-                            <div className="col-xl-6">
-                              <div className="form-group mb-3 row">
-                                <label htmlFor="localCurrency" className="col-lg-4 col-form-label">
-                                  Local Currency
-                                </label>
-                                <div className="col-lg-6">
-                                  <input
-                                    type="text"
-                                    className="form-control"
-                                    placeholder="Enter Local Currency"
-                                    {...register('localCurrency')}
-                                  />
-                                  {errors && <p className="text-danger m-0">{errors?.localCurrency?.message}</p>}
-                                </div>
+                          </div>
+                          <div className="col-xl-6">
+                            <div className="form-group mb-3 row">
+                              <label
+                                htmlFor="localCurrency"
+                                className="col-lg-4 col-form-label">
+                                Local Currency
+                              </label>
+                              <div className="col-lg-6">
+                                <input
+                                  type="text"
+                                  className="form-control"
+                                  placeholder="Enter Local Currency"
+                                  {...register('localCurrency')}
+                                />
+                                {errors && (
+                                  <p className="text-danger m-0">
+                                    {errors?.localCurrency?.message}
+                                  </p>
+                                )}
                               </div>
                             </div>
                           </div>
                         </div>
-                        <div className="col-xl-12">
-                          <div className="row">
-                            <div className="col-xl-6">
-                              <div className="form-group mb-3 row">
-                                <label htmlFor="localLanguage" className="col-lg-4 col-form-label">
-                                  Language
-                                </label>
-                                <div className="col-lg-6">
-                                  <input
-                                    type="text"
-                                    className="form-control"
-                                    placeholder="Enter Local Language"
-                                    {...register('localLanguage')}
-                                  />
-                                  {errors && <p className="text-danger m-0">{errors?.localCurrency?.message}</p>}
-                                </div>
+                      </div>
+                      <div className="col-xl-12">
+                        <div className="row">
+                          <div className="col-xl-6">
+                            <div className="form-group mb-3 row">
+                              <label
+                                htmlFor="localLanguage"
+                                className="col-lg-4 col-form-label">
+                                Language
+                              </label>
+                              <div className="col-lg-6">
+                                <input
+                                  type="text"
+                                  className="form-control"
+                                  placeholder="Enter Local Language"
+                                  {...register('localLanguage')}
+                                />
+                                {errors && (
+                                  <p className="text-danger m-0">
+                                    {errors?.localCurrency?.message}
+                                  </p>
+                                )}
                               </div>
                             </div>
-                            <div className="col-xl-6">
-                              <div className="form-group mb-3 row">
-                                <label className="col-lg-4 col-form-label" htmlFor="weather">
-                                  Weather Information
-                                </label>
-                                <div className="col-lg-6">
-                                  <input
-                                    type="text"
-                                    className="form-control"
-                                    placeholder="Enter Weather Information"
-                                    {...register('weather')}
-                                  />
-                                  {errors && <p className="text-danger m-0">{errors?.weatherInformation?.message}</p>}
-                                </div>
+                          </div>
+                          <div className="col-xl-6">
+                            <div className="form-group mb-3 row">
+                              <label
+                                className="col-lg-4 col-form-label"
+                                htmlFor="weather">
+                                Weather Information
+                              </label>
+                              <div className="col-lg-6">
+                                <input
+                                  type="text"
+                                  className="form-control"
+                                  placeholder="Enter Weather Information"
+                                  {...register('weather')}
+                                />
+                                {errors && (
+                                  <p className="text-danger m-0">
+                                    {errors?.weatherInformation?.message}
+                                  </p>
+                                )}
                               </div>
                             </div>
                           </div>
                         </div>
                         <div className="col-xl-6">
                           <div className="form-group mb-3 row">
-                            <label className="col-lg-4 col-form-label" htmlFor="countryId">
+                            <label
+                              className="col-lg-4 col-form-label"
+                              htmlFor="countryId">
                               Location Country
                               <span className="text-danger ps-1">*</span>
                             </label>
                             <div className="col-lg-6">
-                              <select className="form-select" defaultValue={''} {...register('countryId')}>
+                              <select
+                                className="form-select"
+                                defaultValue={''}
+                                {...register('countryId')}>
                                 <option value={''}>--Select--</option>
                                 {countryResponse?.map((item) => (
                                   <option key={item.id} value={item.id}>
@@ -508,47 +604,72 @@ export const LocationSetup = () => {
                                   </option>
                                 ))}
                               </select>
-                              {errors && <p className="text-danger m-0">{errors.countryId?.message}</p>}
+                              {errors && (
+                                <p className="text-danger m-0">
+                                  {errors.countryId?.message}
+                                </p>
+                              )}
                             </div>
                           </div>
                         </div>
                         <div className="col-xl-6">
                           <div className="form-group mb-3 row align-items-center">
-                            <label className="col-lg-4 col-form-label" htmlFor="isActive">
+                            <label
+                              className="col-lg-4 col-form-label"
+                              htmlFor="isActive">
                               Status
                               <span className="text-danger ps-1">*</span>
                             </label>
                             <div className="col-lg-6">
                               <div className="form-check form-switch">
                                 <input
-                                  defaultChecked={getValues('isActive') != undefined ? getValues('isActive') : true}
+                                  defaultChecked={
+                                    getValues('isActive') != undefined
+                                      ? getValues('isActive')
+                                      : true
+                                  }
                                   className="form-check-input"
                                   type="checkbox"
                                   role="switch"
                                   id="isActive"
                                   {...register('isActive')}
-                                  onClick={() => setLocationStatus(!locationStatus)}
+                                  onClick={() =>
+                                    setLocationStatus(!locationStatus)
+                                  }
                                 />
-                                <label htmlFor="isActive" className="form-check-label mx-2">
-                                  {getValues('isActive') == true ? 'Active' : 'Inactive'}
+                                <label
+                                  htmlFor="isActive"
+                                  className="form-check-label mx-2">
+                                  {getValues('isActive') == true
+                                    ? 'Active'
+                                    : 'Inactive'}
                                 </label>
                               </div>
                             </div>
                           </div>
                         </div>
-                        <div className={`col-xl-12 border border-2 rounded pt-3 mb-3 ${tagSortFields.length > 0 ? '' : 'd-none'}`}>
+                        <div
+                          className={`col-xl-12 border border-2 rounded pt-3 mb-3 ${
+                            tagSortFields.length > 0 ? '' : 'd-none'
+                          }`}>
                           {tagSortFields.map((field, index) => (
                             <div key={index} className="row mb-3">
                               <div className="col-xl-5">
                                 <div className="form-group row">
-                                  <label className="col-lg-4 col-form-label"
-                                         htmlFor={`locationTagSorts.${index}.tagIdentifierId`}>
+                                  <label
+                                    className="col-lg-4 col-form-label"
+                                    htmlFor={`locationTagSorts.${index}.tagIdentifierId`}>
                                     Tag Identifier
                                   </label>
-                                  <div className="col-lg-7 offset-1" style={{paddingLeft: '7px'}}>
-                                    <select className="form-select"
-                                            defaultValue=""
-                                            {...register(`locationTagSorts.${index}.tagIdentifierId`)}>
+                                  <div
+                                    className="col-lg-7 offset-1"
+                                    style={{ paddingLeft: '7px' }}>
+                                    <select
+                                      className="form-select"
+                                      defaultValue=""
+                                      {...register(
+                                        `locationTagSorts.${index}.tagIdentifierId`
+                                      )}>
                                       <option value="">--Select--</option>
                                       {tagIdentifierResponse?.map((item) => (
                                         <option key={item.id} value={item.id}>
@@ -561,42 +682,65 @@ export const LocationSetup = () => {
                               </div>
                               <div className="col-xl-5 offset-1">
                                 <div className="form-group row">
-                                  <label className="col-lg-4 col-form-label"
-                                         htmlFor={`locationTagSorts.${index}.sortOrder`}>
+                                  <label
+                                    className="col-lg-4 col-form-label"
+                                    htmlFor={`locationTagSorts.${index}.sortOrder`}>
                                     Sort Order
                                   </label>
-                                  <div className="col-lg-7 offset-1" style={{paddingLeft: '7px'}}>
+                                  <div
+                                    className="col-lg-7 offset-1"
+                                    style={{ paddingLeft: '7px' }}>
                                     <input
                                       type="number"
                                       step="1"
                                       className="form-control"
                                       placeholder="Enter sort order"
-                                      {...register(`locationTagSorts.${index}.sortOrder`)}
+                                      {...register(
+                                        `locationTagSorts.${index}.sortOrder`
+                                      )}
                                     />
-                                    {errors && <p className="text-danger m-0">{errors.locationTagSorts?.[index]?.sortOrder?.message}</p>}
+                                    {errors && (
+                                      <p className="text-danger m-0">
+                                        {
+                                          errors.locationTagSorts?.[index]
+                                            ?.sortOrder?.message
+                                        }
+                                      </p>
+                                    )}
                                   </div>
                                 </div>
                               </div>
                               <div className="text-end col-xl-1">
-                                <button type="button"
-                                        className="btn btn-lg btn-success shadow px-2 py-0"
-                                        onClick={() => appendSortTag({ tagIdentifierId: '', sortOrder: '' })}>
+                                <button
+                                  type="button"
+                                  className="btn btn-lg btn-success shadow px-2 py-0"
+                                  onClick={() =>
+                                    appendSortTag({
+                                      tagIdentifierId: '',
+                                      sortOrder: ''
+                                    })
+                                  }>
                                   <i className="bi bi-plus-circle-fill"></i>
                                 </button>
-                                <button type="button"
-                                        className="btn btn-lg btn-danger shadow px-2 py-0 ms-2"
-                                        onClick={() => {
-                                          if (index > 0) {
-                                            removeSortTag(index)
-                                          } else {
-                                            if (tagSortFields.length == 1) {
-                                              resetField(`locationTagSorts.${index}.tagIdentifierId`)
-                                              resetField(`locationTagSorts.${index}.sortOrder`)
-                                            } else {
-                                              removeSortTag(index)
-                                            }
-                                          }
-                                        }}>
+                                <button
+                                  type="button"
+                                  className="btn btn-lg btn-danger shadow px-2 py-0 ms-2"
+                                  onClick={() => {
+                                    if (index > 0) {
+                                      removeSortTag(index);
+                                    } else {
+                                      if (tagSortFields.length == 1) {
+                                        resetField(
+                                          `locationTagSorts.${index}.tagIdentifierId`
+                                        );
+                                        resetField(
+                                          `locationTagSorts.${index}.sortOrder`
+                                        );
+                                      } else {
+                                        removeSortTag(index);
+                                      }
+                                    }
+                                  }}>
                                   <i className="bi bi-trash-fill"></i>
                                 </button>
                               </div>
@@ -609,53 +753,67 @@ export const LocationSetup = () => {
                 </div>
               </div>
             </div>
-          </Fragment>
+          </div>
+        </Fragment>
 
-          <Fragment>
-            <div className="card">
-              <div className="card-header">
-                <h4 className="card-title">{locationSetupId ? 'Update' : 'Upload'} Location Image</h4>
-              </div>
-              <div className="py-2 px-4">
-                <LocationImageTable
-                  register={register}
-                  getValues={getValues}
-                  setValue={setValue}
-                  setError={setError}
-                  watch={watch}
-                  control={control}
-                  errors={errors}
-                  clearErrors={clearErrors}
+        <Fragment>
+          <div className="card">
+            {loadingState.locationContents ? (
+              <CustomLoader />
+            ) : (
+              <Fragment>
+                <div className="card-header">
+                  <h4 className="card-title">
+                    {locationSetupId ? 'Update' : 'Upload'} Location Image
+                  </h4>
+                </div>
+                <div className="py-2 px-4">
+                  <LocationImageTable
+                    register={register}
+                    getValues={getValues}
+                    setValue={setValue}
+                    setError={setError}
+                    watch={watch}
+                    control={control}
+                    errors={errors}
+                    clearErrors={clearErrors}
+                  />
+                </div>
+              </Fragment>
+            )}
+          </div>
+        </Fragment>
+        <Fragment>
+          <div ref={inputFormRef} />
+
+          <div className="card">
+            <div className="card-header">
+              <h4 className="card-title">
+                {locationSetupId ? 'Update' : 'Add'} Point of Interest
+              </h4>
+
+              <div className="form-check form-switch">
+                <input
+                  onChange={poiToggleHandler}
+                  value={true}
+                  id="isActive"
+                  className="form-check-input"
+                  role="switch"
+                  type="checkbox"
+                  checked={togglePointOfInterest}
                 />
               </div>
             </div>
-          </Fragment>
-          <Fragment>
-            <div ref={inputFormRef} />
 
-            <div className="card">
-              <div className="card-header">
-                <h4 className="card-title">{locationSetupId ? 'Update' : 'Add'} Point of Interest</h4>
+            {/* fragment for points of interest */}
 
-                <div className="form-check form-switch">
-                  <input
-                    onChange={poiToggleHandler}
-                    value={true}
-                    id="isActive"
-                    className="form-check-input"
-                    role="switch"
-                    type="checkbox"
-                    checked={showPointOfInterest}
-                  />
-                </div>
-              </div>
-
-              {/* fragment for points of interest */}
-
-              {showPointOfInterest && (
-                <div className="form-group mb-3 row mt-2">
+            {togglePointOfInterest && (
+              <div className="form-group mb-3 row mt-2">
+                {loadingState.pointsOfInterestContents ? (
+                  <CustomLoader />
+                ) : (
                   <PointsOfInterest
-                    setAddPoi={setShowPointOfInterest}
+                    setAddPoi={setTogglePointOfInterest}
                     getValues={getValues}
                     errors={errors}
                     register={register}
@@ -664,45 +822,49 @@ export const LocationSetup = () => {
                     control={control}
                     pointsOfInterests={firstEmptyRow}
                   />
-                </div>
-              )}
-            </div>
-          </Fragment>
-          <div className="form-group mb-3 row gap-2">
-            <div className="col-lg-8 ms-auto d-flex justify-content-end gap-1">
-              {!locationSetupId ? (
-                <button type="submit" className="btn" style={{ backgroundColor: '#362465', color: 'white' }}>
-                  Save Location
-                </button>
-              ) : (
-                <button type="submit" className="btn" style={{ backgroundColor: '#362465', color: 'white' }}>
-                  Update
-                </button>
-              )}
-              {locationSetupId && (
-                <button
-                  type="button"
-                  className="btn btn-info"
-                  onClick={() => {
-                    updateHandler(initialFormData);
-                  }}
-                >
-                  Reset
-                </button>
-              )}
+                )}
+              </div>
+            )}
+          </div>
+        </Fragment>
+        <div className="form-group mb-3 row gap-2">
+          <div className="col-lg-8 ms-auto d-flex justify-content-end gap-1">
+            {!locationSetupId ? (
+              <button
+                type="submit"
+                className="btn"
+                style={{ backgroundColor: '#362465', color: 'white' }}>
+                Save Location
+              </button>
+            ) : (
+              <button
+                type="submit"
+                className="btn"
+                style={{ backgroundColor: '#362465', color: 'white' }}>
+                Update
+              </button>
+            )}
+            {locationSetupId && (
               <button
                 type="button"
+                className="btn btn-info"
                 onClick={() => {
-                  locationSetupId ? setShowLocationList(true) : reset();
-                }}
-                className="btn btn-danger"
-              >
-                {locationSetupId ? 'Cancel' : 'Reset'}
+                  updateHandler(initialFormData);
+                }}>
+                Reset
               </button>
-            </div>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                locationSetupId ? setShowLocationList(true) : reset();
+              }}
+              className="btn btn-danger">
+              {locationSetupId ? 'Cancel' : 'Reset'}
+            </button>
           </div>
-        </form>
-      )}
+        </div>
+      </form>
     </>
   );
 };

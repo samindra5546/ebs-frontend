@@ -3,18 +3,30 @@ import { useFieldArray } from 'react-hook-form';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import LocationImageTableRows from './LocationImageTableRows';
 
-const LocationImageTable = ({ control, watch, setValue, getValues, setError, errors, register, clearErrors }) => {
+const LocationImageTable = ({
+  control,
+  watch,
+  setValue,
+  getValues,
+  setError,
+  errors,
+  register,
+  clearErrors
+}) => {
   const { fields, append, remove } = useFieldArray({
     control,
-    name: `locationContents`,
+    name: `locationContents`
   });
 
   //getting all image positions
   const {
     isLoading: allImagePositionsLoading,
     data: allImagePosition = [],
-    refetch,
-  } = useTourQuery([`/locations/position/dropDown`], `/locations/position/dropDown`);
+    refetch
+  } = useTourQuery(
+    [`/locations/position/dropDown`],
+    `/locations/position/dropDown`
+  );
 
   return (
     <div className="mt-3">
@@ -48,8 +60,7 @@ const LocationImageTable = ({ control, watch, setValue, getValues, setError, err
           className="btn"
           onClick={() => {
             append();
-          }}
-        >
+          }}>
           {fields?.length > 0 ? '+ Add More' : `+ Add Image`}
         </button>
       </div>
