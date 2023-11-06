@@ -1,9 +1,12 @@
 import React, { useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
+import Tab from 'react-bootstrap/Tab';
+import Tabs from 'react-bootstrap/Tabs';
 import { useReactToPrint } from 'react-to-print';
 import { useTourQuery } from '../../../../tour/tour-api/tourQueryClient';
 import { exportPdfAndSaveAsync } from '../../../../utils/exportPdfUtils';
 import BookingDetailsInvoiceCopy from '../../Common/ReportTemplates/BookingDetails/BookingDetailsInvoiceCopy';
+import BookingDetailsEmail from './BookingDetailsEmail';
 
 
 const BookingDetailsInvoice = () => {
@@ -57,7 +60,17 @@ const BookingDetailsInvoice = () => {
                     </Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                    <BookingDetailsInvoiceCopy ref={myRef} data={res} />
+                    <Tabs
+                        defaultActiveKey="email"
+                    >
+                        <Tab eventKey="email" title="Email" >
+                            <BookingDetailsEmail />
+                        </Tab>
+                        <Tab eventKey="invoice" title="Invoice">
+                            <BookingDetailsInvoiceCopy ref={myRef} data={res} />
+                        </Tab>
+                    </Tabs>
+
                 </Modal.Body>
             </Modal>
         </div>
