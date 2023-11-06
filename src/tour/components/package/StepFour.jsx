@@ -53,7 +53,6 @@ const StepFour = ({
         }))
     }
   );
-  console.log('🚀 ~ file: StepFour.jsx:46 ~ dataChildPolicy:', dataChildPolicy);
 
   const { mutate: updateForm, data: updateResponseData } = useTourPut(
     `/tourPackages/${packageId}`,
@@ -144,7 +143,6 @@ const StepFour = ({
     resolver: yupResolver(stepFourSchema),
     defaultValues: stepFourDefaultData
   });
-  console.log('🚀 ~ file: StepFour.jsx:130 ~ getValues:', getValues());
 
   const onSubmit = async (data) => {
     setFormData((prev) => {
