@@ -229,7 +229,7 @@ const CreateOrEditPackage = () => {
 
   const handleFormSubmission = (data) => {
     console.log({ data });
-    setPackageId(data?.data?.data);
+    data?.data?.data && setPackageId(data?.data?.data);
     // TODO: redirect user to update package
     setStep(1);
     if (packageId) {
