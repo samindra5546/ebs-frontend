@@ -18,7 +18,6 @@ const StepOne = ({
   days,
   loadingContent
 }) => {
-  console.log('🚀 ~ file: StepOne.jsx:21 ~ formData:', formData);
   const stepOneData = formData?.stepOne;
 
   const {
