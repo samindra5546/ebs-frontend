@@ -177,9 +177,13 @@ const PackageBooking = () => {
         packageCostPriceNumeric * (defaultMarkupNumeric / 100);
     }
     if (calculatedTotalPackageSalesPrice) {
-      setValue('totalPackageSalesPrice', calculatedTotalPackageSalesPrice);
+      setValue('totalPackageSalesPrice', calculatedTotalPackageSalesPrice, {
+        shouldValidate: true
+      });
     } else if (packageCostPriceNumeric) {
-      setValue('totalPackageSalesPrice', packageCostPriceNumeric);
+      setValue('totalPackageSalesPrice', packageCostPriceNumeric, {
+        shouldValidate: true
+      });
     }
   }, [packageCostPrice, currentMarkup, nonInputPaymentValues.defaultMarkup]);
 
@@ -750,7 +754,8 @@ const PackageBooking = () => {
   useEffect(() => {
     setValue(
       'noOfTravelers',
-      formWatch?.adultInformation?.length + formWatch?.childInformation?.length
+      formWatch?.adultInformation?.length + formWatch?.childInformation?.length,
+      { shouldValidate: true }
     );
   }, [
     formWatch?.adultInformation?.length,
