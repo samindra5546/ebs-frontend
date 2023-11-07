@@ -1,231 +1,247 @@
-.booking-invoice-container {
-  color: '#4c4c4c';
+.buttonStyle {
+  background: white;
+  border: none;
+  margin-right: 1.5rem;
+  margin-bottom: 0px;
+}
+.active {
+  border: none;
+  border-bottom: 2px solid #ff5733;
+}
+.modalSection {
+  height: 70vh;
+  margin: auto 0;
   box-sizing: border-box;
-  .header-tag {
-    font-family: 'poppins', sans-serif;
-    font-weight: 700;
-    margin-top: 1rem;
-  }
-  .customer-details {
-    margin-top: 2rem;
-    margin-bottom: 4rem;
-  }
+  overflow-y: auto;
+  .booking-invoice-container {
+    color: '#4c4c4c';
 
-  .dynamic-content-body {
-    & > p {
-      line-height: 1.8 !important;
-      margin-bottom: 0 !important;
-      &::before {
-        content: '>';
-
-        font-size: medium;
-
-        margin-right: 10px;
-      }
+    .header-tag {
+      font-family: 'poppins', sans-serif;
+      font-weight: 700;
+      margin-top: 1rem;
     }
-  }
-
-  .contact-information {
-    display: flex;
-    gap: 0.3rem;
-    padding: 0;
-    margin: 0;
-    height: fit-content;
-    align-items: start;
-    .contact-information-icon {
-      background-color: black;
-      padding: 0.2rem;
-      margin: 1px 0px;
-      line-height: 0;
-      border-radius: 100%;
+    .customer-details {
+      margin-top: 2rem;
+      margin-bottom: 4rem;
     }
-    .contact-information-description {
-      font-weight: bold;
-      height: fit-content;
-      font-size: x-small;
-      margin-top: 0.5px;
-    }
-  }
 
-  .booking-info {
-    font-size: 0.9rem;
-    margin: 2rem 0rem;
-    .info-container {
-      display: grid;
-      line-height: 0;
-      padding: 0px;
-      margin: 0px;
-      height: fit-content;
-      box-sizing: border-box;
-      .booking-info-row {
-        line-height: 0;
-        height: fit-content;
-        padding: 0px;
-        width: fit-content;
-        .booking-info-col {
-          height: fit-content;
-          width: fit-content;
-          margin-bottom: 0rem;
+    .dynamic-content-body {
+      & > p {
+        line-height: 1.8 !important;
+        margin-bottom: 0 !important;
+        &::before {
+          content: '>';
+
+          font-size: medium;
+
+          margin-right: 10px;
         }
       }
     }
-  }
-  .booking-header-container {
-    margin: 25px 5px 35px;
-    height: 10px;
-    display: flex;
-    justify-content: center;
-    position: relative;
-    background-image: linear-gradient(
-      to right,
-      lighten($accent, 30%) 33%,
-      rgba(255, 255, 255, 0) 0%
-    );
-    background-position: bottom;
-    background-size: 18px 1.5px;
-    background-repeat: repeat-x;
 
-    @media print {
-    }
-
-    .booking-header-text {
-      position: absolute;
-      margin: 0;
-      background-color: $accent;
-      color: $white;
-      border-radius: 30px;
-      height: 35px;
+    .contact-information {
       display: flex;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 1.5px;
-      padding: 0px 20px;
-      height: 28px;
-      bottom: -12px;
-    }
-  }
-  .ticket-card-container {
-    border: 2px solid $gray-400;
-    border-radius: 5px;
-    padding: 10px;
-
-    .custom-ticket-table {
-      margin: 0;
+      gap: 0.3rem;
       padding: 0;
-      .descriptionData {
-        overflow: hidden;
-        white-space: wrap;
-        text-overflow: ellipsis;
+      margin: 0;
+      height: fit-content;
+      align-items: start;
+      .contact-information-icon {
+        background-color: black;
+        padding: 0.2rem;
+        margin: 1px 0px;
+        line-height: 0;
+        border-radius: 100%;
       }
-      .border-right-dashed {
-        background-image: linear-gradient(
-          $gray-400 50%,
-          rgba(255, 255, 255, 0) 0%
-        );
-        background-position: right;
-        background-size: 1.5px 10px;
-        background-repeat: repeat-y;
+      .contact-information-description {
+        font-weight: bold;
+        height: fit-content;
+        font-size: x-small;
+        margin-top: 0.5px;
+      }
+    }
+
+    .booking-info {
+      font-size: 0.9rem;
+      margin: 2rem 0rem;
+      .info-container {
+        display: grid;
+        line-height: 0;
+        padding: 0px;
+        margin: 0px;
+        height: fit-content;
+        box-sizing: border-box;
+        .booking-info-row {
+          line-height: 0;
+          height: fit-content;
+          padding: 0px;
+          width: fit-content;
+          .booking-info-col {
+            height: fit-content;
+            width: fit-content;
+            margin-bottom: 0rem;
+          }
+        }
+      }
+    }
+    .booking-header-container {
+      margin: 25px 5px 35px;
+      height: 10px;
+      display: flex;
+      justify-content: center;
+      position: relative;
+      background-image: linear-gradient(
+        to right,
+        lighten($accent, 30%) 33%,
+        rgba(255, 255, 255, 0) 0%
+      );
+      background-position: bottom;
+      background-size: 18px 1.5px;
+      background-repeat: repeat-x;
+
+      @media print {
       }
 
-      .inner-table {
-        width: 40%;
-        margin-left: auto;
-        border-collapse: collapse;
-        text-align: left;
+      .booking-header-text {
+        position: absolute;
+        margin: 0;
+        background-color: $accent;
+        color: $white;
+        border-radius: 30px;
+        height: 35px;
+        display: flex;
+        align-items: center;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 1.5px;
+        padding: 0px 20px;
+        height: 28px;
+        bottom: -12px;
+      }
+    }
+    .ticket-card-container {
+      border: 2px solid $gray-400;
+      border-radius: 5px;
+      padding: 10px;
+
+      .custom-ticket-table {
+        margin: 0;
+        padding: 0;
+        .descriptionData {
+          overflow: hidden;
+          white-space: wrap;
+          text-overflow: ellipsis;
+        }
+        .border-right-dashed {
+          background-image: linear-gradient(
+            $gray-400 50%,
+            rgba(255, 255, 255, 0) 0%
+          );
+          background-position: right;
+          background-size: 1.5px 10px;
+          background-repeat: repeat-y;
+        }
+
+        .inner-table {
+          width: 40%;
+          margin-left: auto;
+          border-collapse: collapse;
+          text-align: left;
+
+          tbody {
+            tr {
+              line-height: 1.2;
+              &:nth-child(even) {
+                background-color: #efefef;
+              }
+
+              td {
+                &:first-child {
+                  border-top-left-radius: 10px;
+                }
+                &.text-end {
+                  text-align: right;
+                  border-top-right-radius: 10px;
+                }
+              }
+              margin-bottom: 10px;
+            }
+          }
+        }
+
+        thead {
+          tr {
+            &:first-child {
+              .top-semicircle-border {
+                position: relative;
+
+                &::after {
+                  content: '';
+                  position: absolute;
+                  top: -18.5px;
+                  right: -7px;
+                  width: 15px;
+                  height: 15px;
+                  background-color: $white;
+                  border-bottom-right-radius: 50%;
+                  border-right: 3px solid $gray-400;
+                  border-bottom: 3px solid $gray-400;
+                  transform: rotate(45deg);
+                }
+              }
+
+              .airplane-link-logo {
+                position: relative;
+
+                &::before {
+                  content: '';
+                  position: absolute;
+                  top: 0px;
+                  right: -100px;
+                  height: 30px;
+                  width: 148px;
+                  background-image: url('@images/report/flight_arrow.png');
+                  background-size: 100%;
+                  background-repeat: no-repeat;
+                }
+              }
+            }
+
+            th {
+              background-color: #efefef;
+              color: black;
+              font-size: 14px;
+              padding: 5px 10px;
+
+              &:first-child {
+                border-top-left-radius: 5px;
+              }
+              &:last-child {
+                border-top-right-radius: 5px;
+              }
+            }
+          }
+        }
 
         tbody {
           tr {
-            line-height: 1.2;
-            &:nth-child(even) {
-              background-color: #efefef;
-            }
-
-            td {
-              &:first-child {
-                border-top-left-radius: 10px;
-              }
-              &.text-end {
-                text-align: right;
-                border-top-right-radius: 10px;
-              }
-            }
-            margin-bottom: 10px;
-          }
-        }
-      }
-
-      thead {
-        tr {
-          &:first-child {
-            .top-semicircle-border {
-              position: relative;
-
-              &::after {
-                content: '';
-                position: absolute;
-                top: -18.5px;
-                right: -7px;
-                width: 15px;
-                height: 15px;
-                background-color: $white;
-                border-bottom-right-radius: 50%;
-                border-right: 3px solid $gray-400;
-                border-bottom: 3px solid $gray-400;
-                transform: rotate(45deg);
-              }
-            }
-
-            .airplane-link-logo {
-              position: relative;
-
-              &::before {
-                content: '';
-                position: absolute;
-                top: 0px;
-                right: -100px;
-                height: 30px;
-                width: 148px;
-                background-image: url('@images/report/flight_arrow.png');
-                background-size: 100%;
-                background-repeat: no-repeat;
-              }
-            }
-          }
-
-          th {
-            background-color: #efefef;
-            color: black;
-            font-size: 14px;
-            padding: 5px 10px;
-
-            &:first-child {
-              border-top-left-radius: 5px;
-            }
             &:last-child {
-              border-top-right-radius: 5px;
-            }
-          }
-        }
-      }
-
-      tbody {
-        tr {
-          &:last-child {
-            .bottom-semicircle-border {
-              position: relative;
-              &::after {
-                content: '';
-                position: absolute;
-                bottom: -18.5px;
-                right: -7px;
-                width: 15px;
-                height: 15px;
-                background-color: $white;
-                border-top-left-radius: 50%;
-                border-left: 3px solid $gray-400;
-                border-top: 3px solid $gray-400;
-                transform: rotate(45deg);
+              .bottom-semicircle-border {
+                position: relative;
+                &::after {
+                  content: '';
+                  position: absolute;
+                  bottom: -18.5px;
+                  right: -7px;
+                  width: 15px;
+                  height: 15px;
+                  background-color: $white;
+                  border-top-left-radius: 50%;
+                  border-left: 3px solid $gray-400;
+                  border-top: 3px solid $gray-400;
+                  transform: rotate(45deg);
+                }
               }
             }
           }

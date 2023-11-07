@@ -1,11 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
-import Tab from 'react-bootstrap/Tab';
-import Tabs from 'react-bootstrap/Tabs';
 import { useReactToPrint } from 'react-to-print';
-import { useTourQuery } from '../../../../tour/tour-api/tourQueryClient';
-import { exportPdfAndSaveAsync } from '../../../../utils/exportPdfUtils';
-import BookingDetailsInvoiceCopy from '../../Common/ReportTemplates/BookingDetails/BookingDetailsInvoiceCopy';
+import BookingDetailsInvoiceCopy from '../../../admin/Components/Common/ReportTemplates/BookingDetails/BookingDetailsInvoiceCopy';
+import { exportPdfAndSaveAsync } from '../../../utils/exportPdfUtils';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
 import BookingDetailsEmail from './BookingDetailsEmail';
 
 
@@ -16,6 +14,7 @@ const BookingDetailsInvoice = () => {
     const res = useTourQuery([], `/tourReports/bookingInvoice/${bookingPackageID}`)
     const [bookingDetailsPreview, setBookingDetailsPreview] = useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
+    const [selectedComponent, setSelectedComponent] = useState('emailConfig');
 
 
     const myRef = useRef();
@@ -36,12 +35,14 @@ const BookingDetailsInvoice = () => {
         setIsDownloading(false);
     };
 
-
+    const handleButtonClick = (component) => {
+        setSelectedComponent(component);
+    };
 
     return (
         <div>
             <button onClick={handleShow}>Booking Details Preview</button>
-            <Modal show={bookingDetailsPreview} onHide={handleClose} centered size="xl">
+            <Modal show={bookingDetailsPreview} onHide={handleClose} centered size="xl" >
                 <Modal.Header closeButton>
                     <Modal.Title
                         id="download-booking-details-modal"
@@ -59,18 +60,32 @@ const BookingDetailsInvoice = () => {
                         </button>
                     </Modal.Title>
                 </Modal.Header>
-                <Modal.Body>
-                    <Tabs
-                        defaultActiveKey="email"
-                    >
-                        <Tab eventKey="email" title="Email" >
-                            <BookingDetailsEmail />
-                        </Tab>
-                        <Tab eventKey="invoice" title="Invoice">
-                            <BookingDetailsInvoiceCopy ref={myRef} data={res} />
-                        </Tab>
-                    </Tabs>
+                <Modal.Body >
+                    <div>
+                        <div className='border-bottom py-0'>
+                            <button
+                                className={`buttonStyle ${selectedComponent === 'emailConfig' ? ' active' : 'pageButton'
+                                    }`}
+                                onClick={() => handleButtonClick('emailConfig')}
+                            >
+                                Email Configuration
+                            </button>
+                            <button
+                                className={`border-0 bg-white pe-4 py-2 ${selectedComponent === 'invoicePreview' ? 'active' : ''
+                                    }`}
+                                onClick={() => handleButtonClick('invoicePreview')}
+                            >
+                                Invoice Preview
+                            </button>
+                        </div>
 
+                        <div className='modalSection'>
+                            {selectedComponent === 'emailConfig' && <BookingDetailsEmail />}
+                            {selectedComponent === 'invoicePreview' && (
+                                <BookingDetailsInvoiceCopy ref={myRef} data={res} />
+                            )}
+                        </div>
+                    </div>
                 </Modal.Body>
             </Modal>
         </div>
