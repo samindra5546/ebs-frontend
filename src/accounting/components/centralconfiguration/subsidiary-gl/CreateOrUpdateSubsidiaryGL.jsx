@@ -89,6 +89,13 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
       });
   };
 
+  const getSelectedValueAccountId = (obj)=>{
+    obj && 
+     Object.entries(obj).map(([key,value])=>{
+      setValue(key,value)
+     })
+  }
+
   const getSelectedValueParentGlName = (obj) => {
     setValue("accTypeId", obj?.accTypeId);
     setValue("accCurrCode", obj?.currencyCode);
@@ -200,6 +207,9 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                         ? { getSelectedValue: getSelectedValueAutoCom }
                         : field?.name === "accCurrCode"
                         ? { getSelectedValue: getSelectedValueCurrency }
+                        : field?.name === "accountCategoryId" ? {
+                          getSelectedValue: getSelectedValueAccountId
+                        }
                         : field?.name === "accParent"
                         ? {
                             asyncOptionsUrl:
@@ -245,12 +255,13 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                   accName: "",
                   accStatus: true,
                   accNo: "",
-                  glType: "",
+                  branchConsolidation: "",
                   accParent: "",
                   accParentId: "",
                   accTypeId: "",
                   accCurrCode: "",
                   cfsparentId: "",
+                  accountCategoryId: "",
                 })
               }
             >
@@ -285,33 +296,32 @@ const fields = [
   {
     label: "GL Code",
     name: "accNo",
-    placeholder: "Enter GL code",
+    placeholder: "GL code",
     required: true,
   },
   {
     label: "Parent GL Name",
     name: "accParentName",
     type: "text",
-    placeholder: "Enter Parent GL Name",
+    placeholder: "Parent GL Name",
     required: false,
     disabled: true,
   },
-
   {
     label: "Actual GL Code",
     name: "actualAccountNo",
     type: "text",
-    placeholder: "Enter GL code",
+    placeholder: "GL code",
     disabled: true,
     required: true,
   },
   {
-    label: "Cash Flow Caption",
-    name: "cfsparentId",
+    label: "Account Category",
+    name: "accountCategoryId",
     type: "dropdown",
-    placeholder: "Enter GL type",
-    required: false,
-    asyncOptionsUrl: API.GetDropdownForCFSParentDetails,
+    placeholder: "Account Category",
+    required: true,
+    asyncOptionsUrl: API.DropdownForAccount,
     dataLabel: "name",
     dataValue: "id",
   },
@@ -322,11 +332,22 @@ const fields = [
     placeholder: "Enter GL name",
     required: true,
   },
+
   {
-    label: "GL Type",
-    name: "glType",
+    label: "Cash Flow Caption",
+    name: "cfsparentId",
     type: "dropdown",
-    placeholder: "Enter GL type",
+    placeholder: "Select Cash Flow",
+    required: false,
+    asyncOptionsUrl: API.GetDropdownForCFSParentDetails,
+    dataLabel: "name",
+    dataValue: "id",
+  },
+  {
+    label: "Branch Consolidation",
+    name: "branchConsolidation",
+    type: "dropdown",
+    placeholder: "Select Consolidation",
     required: true,
     options: [
       { label: "Consolidate", value: "consolidate" },
@@ -335,6 +356,18 @@ const fields = [
     dataLabel: "label",
     dataValue: "value",
   },
+
+  {
+    label: "Account Type",
+    name: "accTypeId",
+    type: "dropdown",
+    placeholder: "Account Type",
+    required: true,
+    asyncOptionsUrl: API.GetDropdownForAccTypes,
+    dataLabel: "name",
+    dataValue: "id",
+    disabled: true,
+  },
   {
     label: "Currency",
     name: "accCurrCode",
@@ -342,31 +375,11 @@ const fields = [
     asyncOptionsUrl: API.currencydropdownyear,
     dataLabel: "code",
     dataValue: "code",
-    placeholder: "Enter Currency",
+    placeholder: "Currency",
     required: true,
     disabled: true,
   },
 
-  {
-    label: "GL Category",
-    name: "accTypeId",
-    type: "dropdown",
-    placeholder: "Enter GL Category",
-    required: true,
-    asyncOptionsUrl: API.GetDropdownForAccTypes,
-    dataLabel: "name",
-    dataValue: "id",
-    disabled: true,
-  },
-
-  {
-    label: "GL Level",
-    name: "accLevel",
-    type: "text",
-    disabled: true,
-    placeholder: "Enter GL level",
-    required: false,
-  },
   {
     label: "Manual Transaction",
     name: "allowManualTransaction",
@@ -375,16 +388,25 @@ const fields = [
   },
 
   {
-    label: "Status",
-    name: "accStatus",
-    placeholder: "Check Status",
-    type: "status",
+    label: "GL Level",
+    name: "accLevel",
+    type: "text",
+    disabled: true,
+    placeholder: "GL level",
+    required: false,
   },
+
   {
     label: "Auto Transaction",
     name: "allowAutoTransaction",
     placeholder: "Check Status",
     type: "booleanRadio",
+  },
+  {
+    label: "Status",
+    name: "accStatus",
+    placeholder: "Check Status",
+    type: "status",
   },
 
   // Add more field objects for other types (daterange, select, radio, checkbox) here

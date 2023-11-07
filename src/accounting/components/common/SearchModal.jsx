@@ -1,15 +1,15 @@
-import React, { useEffect, useMemo, useState } from 'react'
-import { Form } from 'react-bootstrap'
-import { Controller, useForm } from 'react-hook-form'
-import { API } from '../../api/endpoints'
-import CommonFormLayout from './CommonFormLayout'
-import { CustomDropdown } from './CommonInputFields'
-import CommonModal from './CommonModal'
+import React, { useEffect, useMemo, useState } from "react";
+import { Form } from "react-bootstrap";
+import { Controller, useForm } from "react-hook-form";
+import { API } from "../../api/endpoints";
+import CommonFormLayout from "./CommonFormLayout";
+import { CustomDropdown } from "./CommonInputFields";
+import CommonModal from "./CommonModal";
 
-import { AiOutlineSelect } from 'react-icons/ai'
-import { SearchLoader } from '../../assets'
-import useGET from '../../hooks/use-get.hook'
-import CommonTable from './CommonTable'
+import { AiOutlineSelect } from "react-icons/ai";
+import { SearchLoader } from "../../assets";
+import useGET from "../../hooks/use-get.hook";
+import CommonTable from "./CommonTable";
 
 const ShowSearchList = ({
   isLoading,
@@ -23,27 +23,26 @@ const ShowSearchList = ({
   page,
   setPage,
 }) => {
- 
   const handleEdit = (item) => {
-    getItemFromParentGlTable(item)
+    getItemFromParentGlTable(item);
     // setGlCode({ glCode: item?.accountNo, glname: item?.accName })
-    onClose()
-    reset()
-  }
+    onClose();
+    reset();
+  };
 
   const headings = [
-    { label: 'Account Name', className: 'w-25', key: 'accName' },
-    { label: 'GL Code', className: 'w-25', key: 'accountNo' },
-    { label: 'GL Type', className: 'w-25', key: 'accTypeName' },
-  ]
+    { label: "Account Name", className: "w-25", key: "accName" },
+    { label: "GL Code", className: "w-25", key: "accountNo" },
+    { label: "GL Type", className: "w-25", key: "accTypeName" },
+  ];
 
   const actionIcons = [
     {
-      icon: <AiOutlineSelect color="#610EC8" fontWeight={'800'} size={16} />,
+      icon: <AiOutlineSelect color="#610EC8" fontWeight={"800"} size={16} />,
       handler: handleEdit,
-      bgColor: '#EDE1FC',
+      bgColor: "#EDE1FC",
     },
-  ]
+  ];
 
   return (
     <div className="card-body">
@@ -61,17 +60,17 @@ const ShowSearchList = ({
           action
         />
       ) : (
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <div style={{ display: "flex", justifyContent: "center" }}>
           <img
             src={SearchLoader}
             alt="SearchLoader"
-            style={{ width: '400px', height: '400px' }}
+            style={{ width: "400px", height: "400px" }}
           />
         </div>
       )}
     </div>
-  )
-}
+  );
+};
 
 // serarch Modal Component .......................
 const SearchModal = ({
@@ -81,13 +80,13 @@ const SearchModal = ({
   getItemFromParentGlTable,
   criteria,
   category,
-  status
+  status,
 }) => {
-  const [page, setPage] = useState(1)
-  const [search,setSearch] = useState(false);
-  const [pagesize, setSize] = useState(10)
-  const [params, setParams] = useState('')
-  const [statuss, setStatus] = useState(false); 
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState(false);
+  const [pagesize, setSize] = useState(10);
+  const [params, setParams] = useState("");
+  const [statuss, setStatus] = useState(false);
 
   const {
     handleSubmit,
@@ -95,38 +94,34 @@ const SearchModal = ({
     formState: { errors },
     reset,
     setValue,
-  } = useForm({})
+  } = useForm({});
 
   useEffect(() => {
     if (category) {
-      setValue('categoryId', category ? category : null)
+      setValue("categoryId", category ? category : null);
     }
-  }, [category])
+  }, [category]);
 
   const { data, isLoading, isError, error } = useGET(
     API.GetChartOfAccountForSearching +
       `?accountType=${criteria}
-      &pageNumber=${
-        search ? 1 : page
-      }&pageSize=${pagesize} + ${params}
-      ${
-        statuss ? `&isActive=${status}` : ""
-      }
+      &pageNumber=${search ? 1 : page}&pageSize=${pagesize} + ${params}
+      ${statuss ? `&isActive=${status}` : ""}
     `,
   );
 
   const _handleSubmit = (formData) => {
     setSearch(true);
-    setStatus(true); 
-    const queryParams = `&categoryId=${formData.categoryId || ''}&accountNo=${
-      formData.accountNo || ''
-    }&accountName=${formData.accountName || ''}&isActive=${
-      formData.status || ''
-    }`
-    setParams(queryParams)
-  }
+    setStatus(true);
+    const queryParams = `&categoryId=${formData.categoryId || ""}&accountNo=${
+      formData.accountNo || ""
+    }&accountName=${formData.accountName || ""}&accountCategoryId=${formData.accountCategoryId}&isActive=${
+      formData.status || ""
+    }`;
+    setParams(queryParams);
+  };
 
-  const tableData = useMemo(() => data?.data, [data?.data])
+  const tableData = useMemo(() => data?.data, [data?.data]);
 
   return (
     <CommonModal show={show} size={size}>
@@ -228,17 +223,35 @@ const SearchModal = ({
                       className="col-lg-4 col-form-label"
                       htmlFor="fiscalyear"
                     >
-                      Account Category
+                      Account Type
                     </label>
                     <div className="col-lg-6">
                       <CustomDropdown
                         name="categoryId"
                         control={control}
-                        placeholder="Select Account Category"
+                        placeholder="Select Account Type"
                         asyncOptionsUrl={API.GetDropdownForAccTypes}
                         dataLabel={"name"}
                         dataValue={"id"}
                         disabled={category ? true : false}
+                      />
+                    </div>
+                  </div>
+                  <div className="form-group mb-3 row">
+                    <label
+                      className="col-lg-4 col-form-label"
+                      htmlFor="fiscalyear"
+                    >
+                      Account Category
+                    </label>
+                    <div className="col-lg-6">
+                      <CustomDropdown
+                        name="accountCategoryId"
+                        control={control}
+                        placeholder="Select Account Category"
+                        asyncOptionsUrl={API.DropdownForAccount}
+                        dataLabel={"name"}
+                        dataValue={"id"}
                       />
                     </div>
                   </div>
@@ -304,6 +317,6 @@ const SearchModal = ({
       />
     </CommonModal>
   );
-}
+};
 
-export default SearchModal
+export default SearchModal;

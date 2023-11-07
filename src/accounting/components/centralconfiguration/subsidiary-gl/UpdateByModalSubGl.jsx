@@ -13,6 +13,7 @@ import SearchModal from "../../common/SearchModal";
 import { SubParentGlValidationSchemaForUpdate } from "../validation/sub-parent-gl-validation-schema";
 
 function UpdateByModalSubGl({ editData, onClose, refetch }) {
+  
   const [showModal, setShowModal] = useState(false);
   console.log("Edit Data", editData);
 
@@ -38,6 +39,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       cfsparentId: editData?.cfsparentId,
       accCurrCode: editData?.accCurrCode,
       accTypeId: editData?.accTypeId,
+      accountCategoryId : editData?.accountCategoryId,
     },
   });
 
@@ -59,11 +61,14 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
     mutate(data);
   };
   const getSelectedValueParentGlName = (obj) => {
-    console.log({ obj });
+   
     setValue("chartOfParentAccountId", obj?.id);
     setValue("accParentName", obj?.accName);
     obj?.accLevel && setValue("accLevel", parseInt(obj?.accLevel) + 1);
   };
+  const getSelectedValueAccountId = (obj)=>{
+    setValue("accountCategoryId", obj?.id);
+  }
 
   const getItemFromParentGlTable = (obj) => {
     console.log(obj);
@@ -92,6 +97,9 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
                             editData?.currencyInformationId ?? ""
                           }&typeId=${editData?.accTypeId ?? ""}&glCode=`,
                         getSelectedValue: getSelectedValueParentGlName,
+                      })}
+                      {...(field?.name === "accountCategoryId" && {
+                        getSelectedValue: getSelectedValueAccountId,
                       })}
                     />
                     {field?.name === "accParent" && (
@@ -158,14 +166,14 @@ const fields = [
     label: "GL Code",
     type: "text",
     name: "accountNo",
-    placeholder: "Enter GL code",
+    placeholder: "GL code",
     disabled: true,
   },
   {
     label: "Parent GL Name",
     name: "accParentName",
     type: "text",
-    placeholder: "Enter Parent GL Name",
+    placeholder: "Parent GL Name",
     required: false,
     disabled: true,
   },
@@ -173,15 +181,25 @@ const fields = [
     label: "GL Name",
     name: "accName",
     type: "text",
-    placeholder: "Enter GL name",
+    placeholder: "GL name",
     disabled: true,
     required: false,
+  },
+  {
+    label: "Account Category",
+    name: "accountCategoryId",
+    type: "dropdown",
+    placeholder: "Account Category",
+    required: true,
+    asyncOptionsUrl: API.DropdownForAccount,
+    dataLabel: "name",
+    dataValue: "id",
   },
   {
     label: "Cash Flow Caption",
     name: "cfsparentId",
     type: "dropdown",
-    placeholder: "Enter GL type",
+    placeholder: "Select Cash Flow",
     required: false,
     asyncOptionsUrl: API.GetDropdownForCFSParentDetails,
     dataLabel: "name",
@@ -195,15 +213,15 @@ const fields = [
     asyncOptionsUrl: API.currencydropdownyear,
     dataLabel: "code",
     dataValue: "code",
-    placeholder: "Enter Currency",
+    placeholder: "Currency",
     disabled: true,
   },
 
   {
-    label: "GL Category",
+    label: "Account Type",
     name: "accTypeId",
     type: "dropdown",
-    placeholder: "Enter GL Category",
+    placeholder: "Select Account Type",
     required: true,
     asyncOptionsUrl: API.GetDropdownForAccTypes,
     dataLabel: "name",
@@ -216,7 +234,7 @@ const fields = [
     name: "accLevel",
     type: "text",
     disabled: true,
-    placeholder: "Enter GL level",
+    placeholder: "GL level",
     required: false,
   },
 
