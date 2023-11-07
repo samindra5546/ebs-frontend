@@ -155,6 +155,7 @@ const CreateOrEditPackage = () => {
         travelTips: _data?.travelTips,
         additionalNote: _data?.additionalNote,
         disclaimer: _data?.disclaimer,
+        tourShortDescription: _data?.tourShortDescription,
         adultMax: _data?.adultMax,
         adultMin: _data?.adultMin,
         childMax: _data?.childMax,

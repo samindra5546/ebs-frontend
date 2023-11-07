@@ -215,6 +215,8 @@ const StepFour = ({
       );
     }
 
+    console.log({ stepTwo });
+
     reqFormData.append('adultMin', stepTwo.adultMin);
     reqFormData.append('adultMax', stepTwo.adultMax);
     reqFormData.append('childMin', stepTwo.childMin);
@@ -228,6 +230,8 @@ const StepFour = ({
     reqFormData.append('inclusion', stepTwo.inclusion);
     reqFormData.append('exclusion', stepTwo.exclusion);
     reqFormData.append('additionalNote', stepTwo.additionalNote);
+    reqFormData.append('tourShortDescription', stepTwo.tourShortDescription);
+
     stepOne.activityDuration &&
       reqFormData.append('activityDuration', stepOne.activityDuration);
 
