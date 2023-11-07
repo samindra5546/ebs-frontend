@@ -1,6 +1,12 @@
 export const convertArraToString = (inputtedArray) => {
-  const idArray = inputtedArray.map((item) => item.id);
-  const idString = idArray.join(',');
+  console.log(inputtedArray, inputtedArray.length);
+  if (inputtedArray.length > 0) {
+    const idArray = inputtedArray.map((item) => item.id);
+    const idString = idArray.join(',');
 
-  return idString;
+    return idString;
+  } 
+  else {
+    return null
+  }
 };

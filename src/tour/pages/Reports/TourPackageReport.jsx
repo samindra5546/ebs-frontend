@@ -6,7 +6,7 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import MultiSelectController from '../../../admin/Components/Common/TripDetailsInputs/MultiSelectController';
 import { Controller, useForm } from 'react-hook-form';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
+import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
 import { convertArraToString } from './convertArraytoString';
 // import {
 //   getCurrentDate,
@@ -30,7 +30,13 @@ const customReactSelectStyles = {
 
 const TourPackageReport = () => {
   const [selectedDate, setSelectedDate] = useState('');
-  const [locationName, setLocationName] = useState('');
+  const [packageType, setPackageType] = useState('');
+  const [locationName, setLocationName] = useState(null);
+  const [packageName, setPackageName] = useState(null);
+  const [categoryName, setCategoryName] = useState(null);
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [isBookingDate, setIsBookingDate] = useState('');
 
   const { control, handleSubmit, reset, setValue, setFocus, register } =
     useForm({
@@ -50,7 +56,6 @@ const TourPackageReport = () => {
         }
       }
     );
-
   const packageModeListOptions = packageModeList?.map((item) => ({
     label: item?.displayName,
     value: item?.name
@@ -92,21 +97,39 @@ const TourPackageReport = () => {
       }
     );
 
-  console.log({ packageModeList });
-  console.log({ allUsedLocationList });
-  console.log({ packagesName });
-  console.log({ packagesCategory });
+  // report create mutation
+  const { mutate: tourDetailReportMutate } = useTourPost(
+    `tourReports/packageDetailsReport?fromDate=${fromDate}&toDate=${toDate}&isBookingDate=${isBookingDate}&tourPackageIds=${packageName}&locationIds=${locationName}&packageCategoryIds=${categoryName}&packageType=${packageType}`,
+
+    {
+      onSuccess: (data) => {
+        setLocationSetupId(data?.data?.id);
+      }
+    }
+  );
 
   const onSubmit = (data) => {
     const idLocationName = convertArraToString(data?.reportLocationList);
-    setLocationName(idLocationName);
-
-    const idLPackageName = convertArraToString(data?.reportPackageList);
+    const idPackageName = convertArraToString(data?.reportPackageList);
     const idCategoryName = convertArraToString(data?.reportCategoryList);
+    setFromDate(data?.fromDate);
+    setToDate(data?.toDate);
+    setIsBookingDate(data?.isBookingDate);
+    setPackageName(idPackageName);
+    setLocationName(idLocationName);
+    setCategoryName(idCategoryName);
+    setPackageType(data?.packageModeList);
 
-    console.log({ idLocationName, idLPackageName, idCategoryName });
+    data['reportLocationList'] = idLocationName;
+    data['reportPackageList'] = idPackageName;
+    data['reportCategoryList'] = idCategoryName;
+    setValue('reportLocationList', idLocationName);
+    setValue('reportPackageList', idPackageName);
+    setValue('reportCategoryList', idCategoryName);
 
     console.log({ data });
+
+    tourDetailReportMutate();
   };
 
   console.log({ locationName });
@@ -201,7 +224,9 @@ const TourPackageReport = () => {
                     <MultiSelectController
                       control={control}
                       listFieldName="reportLocationList"
-                      listOptions={allUsedLocationList}
+                      listOptions={
+                        allUsedLocationList ? allUsedLocationList : []
+                      }
                     />
 
                     {/* {errors && (
@@ -226,7 +251,7 @@ const TourPackageReport = () => {
                     <MultiSelectController
                       control={control}
                       listFieldName="reportPackageList"
-                      listOptions={packagesName}
+                      listOptions={packagesName ? packagesName : []}
                     />
 
                     {/* {errors && (
@@ -249,7 +274,7 @@ const TourPackageReport = () => {
                     <MultiSelectController
                       control={control}
                       listFieldName="reportCategoryList"
-                      listOptions={packagesCategory}
+                      listOptions={packagesCategory ? packagesCategory : []}
                     />
 
                     {/* {errors && (
@@ -270,9 +295,7 @@ const TourPackageReport = () => {
                     Date Range
                     <span className="text-danger ps-1">*</span>
                   </label>
-                  <div
-                    onChange={() => console.log('first')}
-                    className="col-lg-6 d-flex align-items-center p-0">
+                  <div className="col-lg-6 d-flex align-items-center p-0">
                     <p className="d-inline-block mb-0 ">
                       <input
                         type="radio"
@@ -313,9 +336,6 @@ const TourPackageReport = () => {
                       render={({ field, fieldState: { error } }) => (
                         <>
                           <input
-                            // onChange={(date) => {
-                            //   console.log(date);
-                            // }}
                             id="val-validFrom"
                             type="date"
                             // min={getCurrentDateTime}

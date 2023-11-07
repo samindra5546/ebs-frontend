@@ -77,22 +77,6 @@ const durationAccessorFn = (row) => {
   }
 };
 
-const locationIsActiveCell = (props) => {
-  console.log(props.getValue());
-  if (props.getValue()) {
-    return <span style={{ color: '#009D81' }}>Active</span>;
-  } else {
-    return <span style={{ color: '#FF2E74' }}>Inactive</span>;
-  }
-};
-const locationDescriptionCell = (props) => {
-  return (
-    <span className="text-break" style={{ whiteSpace: 'pre-line' }}>
-      {props.getValue()}
-    </span>
-  );
-};
-
 export const PackageListColumns = [
   columnHelper.accessor('packageCode', {
     header: () => <span>Package Code</span>
@@ -138,38 +122,4 @@ export const PackageListColumns = [
   })
 ];
 
-export const LocationListColumns = [
-  columnHelper.accessor('locationName', {
-    header: () => <span>Location Name</span>
-  }),
-  columnHelper.accessor('countryName', {
-    header: () => <span>Country</span>
-  }),
-  columnHelper.accessor('description', {
-    header: () => <span >Description</span>,
-    cell: locationDescriptionCell
-  }),
-  columnHelper.accessor('latitude', {
-    header: () => <span>Latitude</span>
-  }),
-  columnHelper.accessor('longitude', {
-    header: () => <span>Longitude</span>
-  }),
-  columnHelper.accessor('weather', {
-    header: () => <span>Weather Information</span>
-  }),
-  columnHelper.accessor('localCurrency', {
-    header: () => <span>Local Currency</span>
-  }),
-  columnHelper.accessor('localLanguage', {
-    header: () => <span>Local Language</span>
-  }),
-  columnHelper.accessor('isActive', {
-    header: () => <span>Status</span>,
-    cell: locationIsActiveCell
-  }),
-  columnHelper.accessor('id', {
-    header: () => <span>Action</span>,
-    cell: actionCell
-  })
-];
+
