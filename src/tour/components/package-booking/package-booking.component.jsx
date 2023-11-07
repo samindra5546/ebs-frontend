@@ -2,7 +2,7 @@ import React, { Fragment, useEffect, useState } from 'react';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 
 import { DevTool } from '@hookform/devtools';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import Select from 'react-select';
 import {
   AppDateInput,
@@ -46,8 +46,25 @@ const PackageBooking = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
 
+  // const tourPackageInquiryIdSearchParamValue = searchParams.get(
+  //   'tourPackageInquiryId'
+  // );
+  // const generalInquiryIdSearchParamValue = searchParams.get('generalInquiryId');
+
+  // const inquiryIdSearchParamValue =
+  //   tourPackageInquiryIdSearchParamValue || generalInquiryIdSearchParamValue;
   const inquiryIdSearchParamValue = searchParams.get('inquiryId');
+  const [inquiryType, setInquiryType] = useState(); // 1 = General, 2 = Tour Spesific
   const bookingIdSearchParamValue = searchParams.get('bookingId');
+
+  // TODO - test the back-to-list-view button
+  const location = useLocation();
+  const inquiryInfoFromListPage = location?.state;
+  useEffect(() => {
+    if (inquiryInfoFromListPage) {
+      setInquiryType(inquiryInfoFromListPage?.inquiryType);
+    }
+  }, [inquiryInfoFromListPage]);
 
   const [tourInquirySearchTerm, setTourInquirySearchTerm] = useState('');
   const [tourBookingSearchTerm, setTourBookingSearchTerm] = useState('');
@@ -108,10 +125,11 @@ const PackageBooking = () => {
     // packagePriceAfterDefaultMarkup,
     currentMarkup,
     totalPackageSalesPrice,
-    discount
+    discount,
     // totalPackageSalesPriceAfterDiscount,
     // totalPaid,
     // totalDue
+    tourLocation
   ] = watch([
     // 'perPersonCostPrice',
     'packageCostPrice',
@@ -119,13 +137,16 @@ const PackageBooking = () => {
     // 'packagePriceAfterDefaultMarkup',
     'currentMarkup',
     'totalPackageSalesPrice',
-    'discount'
+    'discount',
     // 'totalPackageSalesPriceAfterDiscount',
     // 'totalPaid',
     // 'totalDue',
+    'tourLocation'
   ]);
 
-  const [discountType, setDiscountType] = useState(1);
+  // Setting active tour location to show
+  const [activeTourLocation, setActiveTourLocation] = useState();
+  const [discountType, setDiscountType] = useState(1); // 1 = Amount, 2 = Percentage
   useEffect(() => {
     const packageCostPriceNumeric = parseFloat(packageCostPrice);
     const defaultMarkupNumeric = parseFloat(
@@ -170,6 +191,8 @@ const PackageBooking = () => {
     }
     if (calculatedTotalPackageSalesPrice) {
       setValue('totalPackageSalesPrice', calculatedTotalPackageSalesPrice);
+    } else if (packageCostPriceNumeric) {
+      setValue('totalPackageSalesPrice', packageCostPriceNumeric);
     }
   }, [packageCostPrice, currentMarkup, nonInputPaymentValues.defaultMarkup]);
 
@@ -180,13 +203,15 @@ const PackageBooking = () => {
     const discountNumeric = parseFloat(discount);
     const totalPaidNumeric = parseFloat(nonInputPaymentValues.totalPaid);
 
-    let discountedTotal = 0;
-    if (discountType === 1) {
-      discountedTotal = totalPackageSalesPriceNumeric - discountNumeric;
-    } else {
-      discountedTotal =
-        totalPackageSalesPriceNumeric -
-        totalPackageSalesPriceNumeric * (discountNumeric / 100);
+    let discountedTotal = totalPackageSalesPriceNumeric;
+    if (discountNumeric) {
+      if (discountType === 1) {
+        discountedTotal = totalPackageSalesPriceNumeric - discountNumeric;
+      } else if (discountType === 2) {
+        discountedTotal =
+          totalPackageSalesPriceNumeric -
+          totalPackageSalesPriceNumeric * (discountNumeric / 100);
+      }
     }
     if (discountedTotal >= 0 || discountedTotal < 0) {
       setNonInputPaymentValues((prev) => ({
@@ -233,22 +258,25 @@ const PackageBooking = () => {
     useState(true);
   const formWatch = useWatch({ control });
 
-  // this uses client-side react-select component search
-  const [packageDropdown, setPackageDropdown] = useState([]);
-  useTourQuery(['tour-packages'], '/tourPackages/package-code/active-all', {
-    onSuccess: (data) => {
-      const arr = data?.map((tourPackage) => ({
-        label: `${tourPackage?.packageName}, ${tourPackage?.tourCode}`,
-        value: tourPackage?.tourCode,
-        packageId: tourPackage?.id
-      }));
-      setPackageDropdown(arr);
-    }
-  });
+  useEffect(() => {
+    refetchTourInquiryDropdown();
+    refetchBookingDropdown();
+    refetchPackageDropdown();
+    refetchLocationDropdown();
+    refetchTourDirectionsDropdown();
+    refetchTravelModeDropdown();
+    refetchPackageModeDropdown();
+    refetchAudiencesDropdown();
+    refetchGenderDropdown();
+    refetchRefundPolicyDropdown();
+    refetchChildPolicyDropdown();
+    inquiryIdSearchParamValue && refetchInquiryIdBasedBookingData();
+    bookingIdSearchParamValue && refetchBookingIdBasedBookingData();
+  }, []);
 
   // this uses debounced react-select server-side search
   const [tourInquiryDropdown, setTourInquiryDropdown] = useState([]);
-  useTourQuery(
+  const { refetch: refetchTourInquiryDropdown } = useTourQuery(
     ['tour-inquiries', debouncedTourInquirySearchTerm],
     `/tourInquiryResponses/inquiryNumber/list${
       debouncedTourInquirySearchTerm &&
@@ -267,7 +295,7 @@ const PackageBooking = () => {
 
   // this uses debounced react-select server-side search
   const [bookingDropdown, setBookingDropdown] = useState([]);
-  useTourQuery(
+  const { refetch: refetchBookingDropdown } = useTourQuery(
     ['tour-bookings', debouncedTourBookingSearchTerm],
     `/tourBookings/bookingNumber/list${
       debouncedTourBookingSearchTerm &&
@@ -297,11 +325,38 @@ const PackageBooking = () => {
   // fetches booking data by inquiry id
   // this response data has to be the same format as fetched by bookingId
   const [selectedChildPolicies, setSelectedChildPolicies] = useState([]);
-  useTourQuery(
+  const [childAgesFromInquiry, setChildAgesFromInquiry] = useState([]);
+  const { refetch: refetchInquiryIdBasedBookingData } = useTourQuery(
     ['booking-form-data', inquiryIdSearchParamValue],
     `/tourInquiries/${inquiryIdSearchParamValue}`,
     {
       onSuccess: (data) => {
+        if (!data?.tourPackageId && data?.packageCode) {
+          // we can assume that this is a custom package
+          // therefore, creating an entry in the dropdown
+          setPackageDropdown((prev) => [
+            ...prev,
+            {
+              label: data?.packageCode,
+              value: data?.packageCode
+            }
+          ]);
+        }
+        if (!data?.locationId && data?.inquiryLocation) {
+          // we can assume that this is a custom location
+          // therefore, creating an entry in the dropdown
+          setLocations((prev) => [
+            ...prev,
+            {
+              label: data?.inquiryLocation,
+              value: data?.inquiryLocation
+            }
+          ]);
+        } else if (data?.locationId && data?.inquiryLocation) {
+          // When location is not custom
+          setActiveTourLocation(data?.inquiryLocation);
+        }
+
         setBookingFormState(data);
         setPackageBookingForm(data, setValue, appendAdult, appendChild);
         setNonInputPaymentValues({
@@ -311,6 +366,8 @@ const PackageBooking = () => {
           totalDue: data?.totalDue,
           totalPaid: data?.totalPaid || 0
         });
+        setChildAgesFromInquiry(data?.childAges);
+        setInquiryType(data?.inquiryType);
 
         // received inquiryId and bookingId may not always be present in the dropdowns
         // so appending the data to the dropdown and setting it in the form
@@ -353,11 +410,33 @@ const PackageBooking = () => {
   // this is invoked by query parameter "bookingId"
   // fetches booking data by booking id
   // this response data has to be the same format as fetched by inquiryId
-  useTourQuery(
+  const { refetch: refetchBookingIdBasedBookingData } = useTourQuery(
     ['booking-form-data', bookingIdSearchParamValue],
     `/tourBookings/${bookingIdSearchParamValue}`,
     {
       onSuccess: (data) => {
+        if (!data?.tourPackageId && data?.packageCode) {
+          // we can assume that this is a custom package
+          // therefore, creating an entry in the dropdown
+          setPackageDropdown((prev) => [
+            ...prev,
+            {
+              label: data?.packageCode,
+              value: data?.packageCode
+            }
+          ]);
+        }
+        if (!data?.locationId && data?.inquiryLocation) {
+          // we can assume that this is a custom location
+          // therefore, creating an entry in the dropdown
+          setLocations((prev) => [
+            ...prev,
+            {
+              label: data?.inquiryLocation,
+              value: data?.inquiryLocation
+            }
+          ]);
+        }
         setBookingFormState(data);
         setPackageBookingForm(data, setValue, appendAdult, appendChild);
         setDiscountType(data?.isDiscountInPercentage ? 2 : 1);
@@ -454,9 +533,6 @@ const PackageBooking = () => {
       packageMode: data?.packageMode,
       travelMode: data?.travelMode,
       audienceId: data?.packageFor,
-      activityDuration: data?.activityDuration,
-      noOfNights: data?.noOfNights,
-      noOfDays: data?.noOfDays,
       journeyDate: dateFormatter(data?.journeyDate),
       isHajjUmrahPackage: data?.isHajjUmrah,
       tourDescription: data?.tourDescription,
@@ -467,6 +543,7 @@ const PackageBooking = () => {
       noOfAdults: formWatch?.adultInformation?.length,
       noOfChilds: formWatch?.childInformation?.length,
       paymentInstruction: data?.paymentInstruction,
+      remarks: data?.remarks,
       packageTotalCostPrice: data?.packageCostPrice,
       defaultMarkup: nonInputPaymentValues.defaultMarkup,
       currentMarkup: data?.currentMarkup,
@@ -481,6 +558,21 @@ const PackageBooking = () => {
       childPolicyIds: childPolicyListProcessed,
       bookingChildAge: childAgesProcessed
     };
+
+    if (nonInputVariables?.isPackageActivityBased) {
+      Object.assign(payload, {
+        activityDuration: data?.activityDuration,
+        noOfNights: null,
+        noOfDays: null
+      });
+    } else {
+      Object.assign(payload, {
+        activityDuration: null,
+        noOfNights: data?.noOfNights,
+        noOfDays: data?.noOfDays
+      });
+    }
+
     if (bookingIdSearchParamValue) {
       Object.assign(payload, {
         tourInquiryId: data?.inquiryId,
@@ -528,99 +620,148 @@ const PackageBooking = () => {
   );
 
   // this uses client-side react-select component search
-  const [locations, setLocations] = useState([]);
-  useTourQuery(['locations'], `/locations/locationDropdown`, {
-    onSuccess: (data) => {
-      const arr = data?.map((location) => ({
-        label: location?.displayName,
-        value: location.id
-      }));
-      setLocations(arr);
+  const [packageDropdown, setPackageDropdown] = useState([]);
+  const { refetch: refetchPackageDropdown } = useTourQuery(
+    ['tour-packages'],
+    '/tourPackages/package-code/active-all',
+    {
+      onSuccess: (data) => {
+        const arr = data?.map((tourPackage) => ({
+          label: `${tourPackage?.packageName}, ${tourPackage?.tourCode}`,
+          value: tourPackage?.tourCode,
+          packageId: tourPackage?.id
+        }));
+        setPackageDropdown(arr);
+      }
     }
-  });
+  );
+
+  // this uses client-side react-select component search
+  const [locations, setLocations] = useState([]);
+  const { refetch: refetchLocationDropdown } = useTourQuery(
+    ['locations'],
+    `/locations/locationDropdown`,
+    {
+      onSuccess: (data) => {
+        const arr = data?.map((location) => ({
+          label: location?.displayName,
+          value: location.id
+        }));
+        setLocations(arr);
+      }
+    }
+  );
 
   // data for tour directions
   const [tourDirections, setTourDirections] = useState([]);
-  useTourQuery(['tour-directions'], `/tourPackages/tourDirections`, {
-    onSuccess: (data) => {
-      const arr = data?.map((location) => ({
-        id: location.name,
-        name: location?.value
-      }));
-      setTourDirections(arr);
+  const { refetch: refetchTourDirectionsDropdown } = useTourQuery(
+    ['tour-directions'],
+    `/tourPackages/tourDirections`,
+    {
+      onSuccess: (data) => {
+        const arr = data?.map((location) => ({
+          id: location.name,
+          name: location?.value
+        }));
+        setTourDirections(arr);
+      }
     }
-  });
+  );
 
   // data for travel modes
   const [travelModes, setTravelModes] = useState([]);
-  useTourQuery(['travel-modes'], `/tourPackages/travelModes`, {
-    onSuccess: (data) => {
-      const arr = data?.map((location) => ({
-        id: location.name,
-        name: location?.value
-      }));
-      setTravelModes(arr);
+  const { refetch: refetchTravelModeDropdown } = useTourQuery(
+    ['travel-modes'],
+    `/tourPackages/travelModes`,
+    {
+      onSuccess: (data) => {
+        const arr = data?.map((location) => ({
+          id: location.name,
+          name: location?.value
+        }));
+        setTravelModes(arr);
+      }
     }
-  });
+  );
 
   // data for travel modes
   const [packageModes, setPackageModes] = useState([]);
-  useTourQuery(['package-modes'], `/tourPackages/packageModes`, {
-    onSuccess: (data) => {
-      const arr = data?.map((packageMode) => ({
-        id: packageMode.name,
-        name: packageMode?.displayName
-      }));
-      setPackageModes(arr);
+  const { refetch: refetchPackageModeDropdown } = useTourQuery(
+    ['package-modes'],
+    `/tourPackages/packageModes`,
+    {
+      onSuccess: (data) => {
+        const arr = data?.map((packageMode) => ({
+          id: packageMode.name,
+          name: packageMode?.displayName
+        }));
+        setPackageModes(arr);
+      }
     }
-  });
+  );
 
   // data for audiences / 'Package For'
   const [audiences, setAudiences] = useState([]);
-  useTourQuery(['package-for-audiences'], `/tourPackages/audience/active-all`, {
-    onSuccess: (data) => {
-      const arr = data?.map((audience) => ({
-        id: audience.id,
-        name: audience?.audienceName
-      }));
-      setAudiences(arr);
+  const { refetch: refetchAudiencesDropdown } = useTourQuery(
+    ['package-for-audiences'],
+    `/tourPackages/audience/active-all`,
+    {
+      onSuccess: (data) => {
+        const arr = data?.map((audience) => ({
+          id: audience.id,
+          name: audience?.audienceName
+        }));
+        setAudiences(arr);
+      }
     }
-  });
+  );
 
   const [genders, setGenders] = useState([]);
-  useTourQuery(['tour-genders'], `/tourBookings/gender/list`, {
-    onSuccess: (data) => {
-      const arr = data?.map((gender) => ({
-        id: gender.value,
-        name: gender?.type
-      }));
-      setGenders(arr);
+  const { refetch: refetchGenderDropdown } = useTourQuery(
+    ['tour-genders'],
+    `/tourBookings/gender/list`,
+    {
+      onSuccess: (data) => {
+        const arr = data?.map((gender) => ({
+          id: gender.value,
+          name: gender?.type
+        }));
+        setGenders(arr);
+      }
     }
-  });
+  );
 
   // data for child policy dropdown
   const [refundPolicyDropdown, setRefundPolicyDropdown] = useState([]);
-  useTourQuery(['refund-policy'], '/refundPolicies/active-all', {
-    onSuccess: (data) => {
-      const refundPolicyFormatted = data?.map((policy) => ({
-        id: policy?.id,
-        name: policy?.policyTitle
-      }));
-      setRefundPolicyDropdown(refundPolicyFormatted);
+  const { refetch: refetchRefundPolicyDropdown } = useTourQuery(
+    ['refund-policy'],
+    '/refundPolicies/active-all',
+    {
+      onSuccess: (data) => {
+        const refundPolicyFormatted = data?.map((policy) => ({
+          id: policy?.id,
+          name: policy?.policyTitle
+        }));
+        setRefundPolicyDropdown(refundPolicyFormatted);
+      }
     }
-  });
+  );
 
   // data for child policy dropdown
   const [childPolicyDropdown, setChildPolicyDropdown] = useState([]);
-  useTourQuery(['child-policies'], '/childPolicies/active-all', {
-    onSuccess: (data) => {
-      const childPoliciesFormatted = data?.map((policy) => ({
-        label: policy?.policyTitle,
-        value: policy?.id
-      }));
-      setChildPolicyDropdown(childPoliciesFormatted);
+  const { refetch: refetchChildPolicyDropdown } = useTourQuery(
+    ['child-policies'],
+    '/childPolicies/active-all',
+    {
+      onSuccess: (data) => {
+        const childPoliciesFormatted = data?.map((policy) => ({
+          label: policy?.policyTitle,
+          value: policy?.id
+        }));
+        setChildPolicyDropdown(childPoliciesFormatted);
+      }
     }
-  });
+  );
 
   // whenever an adult or child is added, noOfTravelers gets updated
   useEffect(() => {
@@ -649,6 +790,7 @@ const PackageBooking = () => {
     setInquiryDropdownResetFlag((prev) => !prev);
     setPackageDropdownResetFlag((prev) => !prev);
     setLocationDropdownResetFlag((prev) => !prev);
+    setSelectedChildPolicies([]);
     setChildPolicyDropdownResetFlag((prev) => !prev);
   };
 
@@ -660,8 +802,13 @@ const PackageBooking = () => {
     setUpdateMode(false);
     setSearchParams((params) => params.delete('bookingId'));
     resetForm();
+    setBookingFormState({});
     setBookingDropdownResetFlag((prev) => !prev);
     setInquiryDropdownResetFlag((prev) => !prev);
+    setPackageDropdownResetFlag((prev) => !prev);
+    setLocationDropdownResetFlag((prev) => !prev);
+    setSelectedChildPolicies([]);
+    setChildPolicyDropdownResetFlag((prev) => !prev);
   };
 
   // Reset the react-select dropdown
@@ -676,6 +823,16 @@ const PackageBooking = () => {
   const [childPolicyDropdownResetFlag, setChildPolicyDropdownResetFlag] =
     useState(true);
 
+  // Child-age add/remove
+  const handleChildAddRemove = () => {
+    // we get this length before the input is added to the array
+    // so this is not real-time
+    const childArrayLength = formWatch?.childInformation?.length;
+    setValue(
+      `childInformation.[${childArrayLength}].age`,
+      childAgesFromInquiry?.[childArrayLength]?.childAge
+    );
+  };
   return (
     <div>
       <PageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
@@ -689,10 +846,20 @@ const PackageBooking = () => {
             width: '8rem',
             fontSize: '0.8rem',
             border: '2px solid #362465',
-            borderRadius: '5px'
+            borderRadius: '5px',
+            pointerEvents:
+              inquiryIdSearchParamValue || bookingIdSearchParamValue
+                ? 'auto'
+                : 'none'
           }}
           className="d-flex justify-content-center align-items-center"
-          to={bookingIdSearchParamValue ? '/booking-list' : '/inquiry-list'}>
+          to={
+            bookingIdSearchParamValue
+              ? '/booked-package'
+              : inquiryType === 1
+              ? '/general-inquiry'
+              : '/tour-package-inquiry'
+          }>
           Back to List View
         </Link>
       </div>
@@ -853,12 +1020,7 @@ const PackageBooking = () => {
 
                   {bookingFormState?.locationId ? (
                     <AppTourReadonlyInput
-                      data={
-                        locations?.find(
-                          (location) =>
-                            location.value === bookingFormState?.locationId
-                        )?.label
-                      }
+                      data={activeTourLocation}
                       label="Tour Location"
                       isRequired
                       dimmed
@@ -1087,6 +1249,7 @@ const PackageBooking = () => {
                         formWatch={formWatch}
                         append={appendChild}
                         remove={removeChild}
+                        onChange={handleChildAddRemove}
                       />
                     </div>
                     {children?.length > 0 && (
@@ -1576,8 +1739,8 @@ const PackageBooking = () => {
                         {/* <button
                           type="button"
                           onClick={() => {
-                            console.log(formWatch)
-                            console.log(errors)
+                            // console.log(formWatch)
+                            console.log(errors);
                           }}>
                           Print errors
                         </button> */}
@@ -1623,8 +1786,8 @@ const PackageBooking = () => {
                 </div>
               </div>
             </div>
-
-            <DevTool placement="bottom-left" control={control} />
+            {/* TODO - Remove this dev tool */}
+            <DevTool placement="bottom-right" control={control} />
           </div>
         </div>
       </form>
