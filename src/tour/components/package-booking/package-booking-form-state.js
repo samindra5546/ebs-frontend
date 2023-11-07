@@ -105,6 +105,7 @@ export function getPackageBookingFormSchema() {
       }),
     journeyDate: yup
       .date()
+      .min(new Date().toLocaleDateString(), 'Select an upcoming date')
       .typeError('Invalid date')
       .required('Journey date is required'),
     isHajjUmrah: yup.boolean().notRequired(),
@@ -168,7 +169,7 @@ export function getPackageBookingFormSchema() {
       .number()
       .transform((val, orig) => (orig == '' ? undefined : val))
       .typeError('Invalid Data')
-      .required('Discount is required')
+      .notRequired()
     // totalPackageSalesPriceAfterDiscount: yup
     //   .number()
     //   .min(0, 'Cannot be less than zero')
@@ -218,10 +219,26 @@ export function setPackageBookingForm(
   setValue('mobileNumber', data?.mobileNumber);
 
   // booking information
-  setValue('tourCode', data?.packageCode);
-  setValue('tourPackageId', data?.tourPackageId);
-  setValue('tourLocation', data?.locationId);
-  setValue('inquiryLocation', data?.inquiryLocation);
+  if (data?.tourPackageId && data?.packageCode) {
+    // when package is not custom
+    setValue('tourPackageId', data?.tourPackageId);
+    setValue('tourCode', data?.packageCode);
+  } else if (!data?.tourPackageId && data?.packageCode) {
+    // when the package is custom
+    setValue('tourPackageId', data?.packageCode);
+    setValue('tourCode', data?.packageCode);
+  }
+
+  if (data?.locationId && data?.inquiryLocation) {
+    // when location is not custom
+    setValue('tourLocation', data?.locationId);
+    setValue('inquiryLocation', data?.inquiryLocation);
+  } else if (!data?.locationId && data?.inquiryLocation) {
+    // when location is custom
+    setValue('tourLocation', data?.inquiryLocation);
+    setValue('inquiryLocation', data?.inquiryLocation);
+  }
+
   setValue('travelMode', data?.travelMode);
   setValue('packageFor', data?.tourAudienceId);
   setValue('noOfNights', data?.noOfNights);
@@ -255,14 +272,6 @@ export function setPackageBookingForm(
       } else {
         appendChild(travelerProcessed);
       }
-    });
-  } else {
-    // inquiry data. where the travellerInformation is not present, only childAges is present
-    const childAgeList = data?.childAges;
-    childAgeList?.forEach((age) => {
-      appendChild({
-        age: age.childAge
-      });
     });
   }
 

@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import LocationImageDropzone from './LocationImageDropzone';
+import React, { useState } from 'react';
 import { Controller } from 'react-hook-form';
-import FormLabel from '../common/FormLabel';
+import LocationImageDropzone from './LocationImageDropzone';
 
 const LocationImageTableRows = ({
   allImagePosition,
@@ -15,19 +14,21 @@ const LocationImageTableRows = ({
   setError,
   errors,
   clearErrors,
-  watch,
+  watch
 }) => {
   const [isStatusActive, setIsStatusActive] = useState(
     getValues(`locationContents.${index}.isActive`) === undefined
       ? true
-      : getValues(`locationContents.${index}.isActive`),
+      : getValues(`locationContents.${index}.isActive`)
   );
 
   return (
     <div key={index} className="mb-2 mt-2">
       <div className="row border border rounded">
         <div className="form-group mb-5 col-lg-6">
-          <label className="col-lg-12 col-form-label py-2" htmlFor={`locationContents.${index}.file`}>
+          <label
+            className="col-lg-12 col-form-label py-2"
+            htmlFor={`locationContents.${index}.file`}>
             {` Select Image  #${index + 1}`}
           </label>
           <div className="col-lg-12">
@@ -45,7 +46,7 @@ const LocationImageTableRows = ({
                 'image/jpeg': [],
                 'image/png': [],
                 'image/webp': [],
-                'image/svg': ['.svg'],
+                'image/svg': ['.svg']
               }}
             />
           </div>
@@ -67,7 +68,9 @@ const LocationImageTableRows = ({
                   }}
                   {...register(`locationContents.${index}.isActive`)}
                 />
-                <label className="form-check-label mx-2">{isStatusActive ? 'Active' : 'Inactive'}</label>
+                <label className="form-check-label mx-2">
+                  {isStatusActive ? 'Active' : 'Inactive'}
+                </label>
               </div>
             </div>
           </div>
@@ -85,10 +88,11 @@ const LocationImageTableRows = ({
                   render={({ field, fieldState: { error } }) => (
                     <>
                       <select
-                        className={`form-select ${error?.message ? 'border-danger' : ''}`}
+                        className={`form-select ${
+                          error?.message ? 'border-danger' : ''
+                        }`}
                         id="imagePosition-id"
-                        {...field}
-                      >
+                        {...field}>
                         <option value={''} hidden>
                           Select one
                         </option>
@@ -98,7 +102,9 @@ const LocationImageTableRows = ({
                           </option>
                         ))}
                       </select>
-                      {error && <p className="text-danger m-0">{error?.message}</p>}
+                      {error && (
+                        <p className="text-danger m-0">{error?.message}</p>
+                      )}
                     </>
                   )}
                 />
@@ -132,8 +138,7 @@ const LocationImageTableRows = ({
                 remove(index);
                 let locationImages = getValues('locationImages');
                 locationImages.splice(index, 1);
-              }}
-            >
+              }}>
               <i className="fa fa-trash px-2"></i>
               {`Image`}
             </button>

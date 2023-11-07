@@ -103,7 +103,7 @@ const TableSearchBar = ({ value, setValue }) => {
       <input
         className="form-control"
         type="text"
-        placeholder="Filter"
+        placeholder="Search"
         value={value}
         onChange={(e) => setValue(e.target.value)}
       />
