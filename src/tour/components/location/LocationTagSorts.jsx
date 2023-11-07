@@ -14,10 +14,10 @@ const LocationTagSorts = (
 		appendSortTag
 	}
 ) => {
-	const selectedItem = watch(`locationTagSorts.${index}.tagIdentifierId`)
+	const selectedTagIdentifier = watch(`locationTagSorts.${index}.tagIdentifierId`)
 	const used = useMemo(() => {
-	return usedSortOrders?.find((item) => item.tagIdentifierId === parseInt(selectedItem))
-	}, [selectedItem, usedSortOrders]);
+		return usedSortOrders?.find((item) => item.tagIdentifierId === parseInt(selectedTagIdentifier))
+	}, [selectedTagIdentifier, usedSortOrders]);
 
 	return (
 		<div className="row mb-3">
