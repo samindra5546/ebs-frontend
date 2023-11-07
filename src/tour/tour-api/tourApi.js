@@ -11,7 +11,7 @@ export const onProduction = import.meta.env.PROD
 **/
 
 // const PROD_API = 'http://192.168.168.169:8089/api/v1'
-const PROD_API = 'http://192.168.168.180:2005/api/v1'
+const PROD_API = 'http://192.168.145.158:2005/api/v1'
 const DEV_API = import.meta.env.VITE_TOUR_BASE_URL ?? PROD_API
 
 // #### THIS IS FOR TEMPORARY
