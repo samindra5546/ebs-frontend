@@ -78,6 +78,10 @@ export const PackageTag = () => {
         .nullable()
         .max(255, 'Description should be less than 255 characters'),
       colorCode: yup.string().trim().required('Color code is required'),
+      textColorCode: yup
+        .string()
+        .trim()
+        .required('Text color code is required'),
       tagIdentifierId: yup.mixed().nullable()
     })
     .required();
@@ -97,7 +101,8 @@ export const PackageTag = () => {
     defaultValues: {
       isActive: true,
       isNextTripTag: false,
-      isApplicableForHajjUmrah: false
+      isApplicableForHajjUmrah: false,
+      textColorCode: '#FFFFFF'
     }
   });
 
@@ -130,6 +135,7 @@ export const PackageTag = () => {
     setValue('tagDescription', data?.tagDescription);
     setValue('tagIdentifierId', data?.tagIdentifierId);
     setValue('colorCode', data?.colorCode);
+    setValue('textColorCode', data?.textColorCode);
     setValue('isNextTripTag', data?.isNextTripTag);
     setValue('isApplicableForHajjUmrah', data?.isApplicableForHajjUmrah);
     setValue('isActive', data?.isActive);
@@ -343,6 +349,29 @@ export const PackageTag = () => {
                           )}
                         </div>
                       </div>
+
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-textColorCode">
+                          Text Color Code
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-1">
+                          <input
+                            type="color"
+                            className="form-control"
+                            id="val-textColorCode"
+                            {...register('textColorCode')}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.textColorCode?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
                       <div className="form-group mb-3 row align-items-center">
                         <label
                           className="col-lg-4 col-form-label"
