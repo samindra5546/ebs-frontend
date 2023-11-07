@@ -4,10 +4,7 @@ import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import { DevTool } from '@hookform/devtools';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import Select from 'react-select';
-import {
-  AppDateInput,
-  AppSwitch
-} from '../../../admin/Components/Common/FormComponents';
+import { AppDateInput } from '../../../admin/Components/Common/FormComponents';
 import { AppInput } from '../../../admin/Components/Common/FormComponents/AppInput';
 import { dateFormatter } from '../../../utils/dateFormatter';
 import { useDebounce } from '../../hooks/useDebounce';
@@ -45,14 +42,6 @@ const PackageBooking = () => {
   const [bookingFormState, setBookingFormState] = useState({});
 
   const [searchParams, setSearchParams] = useSearchParams();
-
-  // const tourPackageInquiryIdSearchParamValue = searchParams.get(
-  //   'tourPackageInquiryId'
-  // );
-  // const generalInquiryIdSearchParamValue = searchParams.get('generalInquiryId');
-
-  // const inquiryIdSearchParamValue =
-  //   tourPackageInquiryIdSearchParamValue || generalInquiryIdSearchParamValue;
   const inquiryIdSearchParamValue = searchParams.get('inquiryId');
   const [inquiryType, setInquiryType] = useState(); // 1 = General, 2 = Tour Spesific
   const bookingIdSearchParamValue = searchParams.get('bookingId');
@@ -366,9 +355,19 @@ const PackageBooking = () => {
               value: data?.inquiryLocation
             }
           ]);
+        } else if (data?.locationId && data?.inquiryLocation) {
+          // When location is not custom
+          setActiveTourLocation(data?.inquiryLocation);
         }
         setBookingFormState(data);
         setPackageBookingForm(data, setValue, appendAdult, appendChild);
+        setNonInputPaymentValues({
+          perPersonCostPrice: data?.perPersonCost,
+          defaultMarkup: data?.defaultMarkup,
+          totalPackageSalesPriceAfterDiscount: data?.packageNetPrice,
+          totalDue: data?.totalDue,
+          totalPaid: data?.totalPaid || 0
+        });
         setDiscountType(data?.isDiscountInPercentage ? 2 : 1);
         setNonInputVariables((prev) => ({
           ...prev,
