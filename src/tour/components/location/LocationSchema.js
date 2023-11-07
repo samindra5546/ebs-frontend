@@ -17,14 +17,9 @@ const locationSetupScheme = yup
     isActive: yup.boolean(),
     tagSorts: yup.array().of(
       yup.object().shape({
-          tagIdentifierId: yup.string().required('Tag Identifier is required'),
-          sortOrder: yup
-            .number()
-            .typeError('Must be a number')
-            .nullable()
-            .min(0, 'Must be greater than 0')
-            .max(10000000, 'Must be less than 10000000')
-            .transform((_, val) => (val === '' ? null : Number(val)))
+        tagIdentifierId: yup.string(),
+        sortOrder: yup.string()
+        // .number().transform((_, val) => (val === '' ? null : Number(val)))
       })
     ),
     countryId: yup.string().required('Country is required'),
