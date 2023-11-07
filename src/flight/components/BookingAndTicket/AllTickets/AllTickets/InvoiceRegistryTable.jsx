@@ -8,6 +8,7 @@ import CustomTable from "../../../Common/TableComponents/CustomTable";
 import DownloadInvoice from "./Popups/DownloadInvoice";
 import SendInvoiceEmail from "./Popups/SendInvoiceEmail";
 import ReIssuedInvoice from "./AllTicketInvoice/ReIssuedInvoice";
+import RefundedInvoice from "./AllTicketInvoice/RefundedInvoice";
 
 const InvoiceRegistryTable = ({
   allInvoicesLoading = false,
@@ -18,6 +19,13 @@ const InvoiceRegistryTable = ({
   const [invoiceForEmailId, setInvoiceForEmailId] = useState(null);
   const [invoiceTypeId, setInvoiceTypeId] = useState(null);
   const [invoiceId, setInvoiceId] = useState(null);
+
+  const invoiceTypeEnum = {
+    ticketIssue: 1,
+    reissue: 2,
+    refund: 3,
+    custom: 4,
+  };
 
   const columns = [
     {
@@ -113,6 +121,7 @@ const InvoiceRegistryTable = ({
             disabled={!row?.hasInvoiceEditable}
             onClick={() => {
               setInvoiceId(row.id);
+              setInvoiceTypeId(row?.invoiceTypeId);
             }}
           >
             <AiFillEdit className="cusotom-icon" />
@@ -167,11 +176,29 @@ const InvoiceRegistryTable = ({
           invoiceTypeId={invoiceTypeId}
         />
       )}
+
       {/* invoice Edit */}
-      {!!invoiceId && (
+      {/* re-issued invoice */}
+      {!!invoiceId && invoiceTypeId === invoiceTypeEnum.reissue && (
         <ReIssuedInvoice
           open={!!invoiceId}
-          modalClose={() => setInvoiceId(null)}
+          modalClose={() => {
+            setInvoiceId(null);
+            setInvoiceTypeId(null);
+          }}
+          bookingInvoiceId={invoiceId}
+          setInvoiceId={setInvoiceId}
+          refetchAllInvoices={refetchAllInvoices}
+        />
+      )}
+      {/* re-fund invoice */}
+      {!!invoiceId && invoiceTypeId === invoiceTypeEnum.refund && (
+        <RefundedInvoice
+          open={!!invoiceId}
+          modalClose={() => {
+            setInvoiceId(null);
+            setInvoiceTypeId(null);
+          }}
           bookingInvoiceId={invoiceId}
           setInvoiceId={setInvoiceId}
           refetchAllInvoices={refetchAllInvoices}

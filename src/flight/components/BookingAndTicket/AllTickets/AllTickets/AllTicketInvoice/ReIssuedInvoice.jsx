@@ -108,23 +108,23 @@ const ReIssuedInvoice = ({
 
   return (
     <>
-      {invoiceDataLoading ? (
-        <CustomLoading fullscreen={false} />
-      ) : (
-        <Modal
-          show={open}
-          onHide={modalClose}
-          aria-labelledby="invoice-edit"
-          centered
-          size="xl"
-        >
-          <Modal.Header closeButton className="px-4">
-            <Modal.Title className="fs-5" id="invoice-edit">
-              <span className="text-primary">Re-issued: </span>
-              Invoice no. {invoiceCode ?? ""}
-            </Modal.Title>
-          </Modal.Header>
+      <Modal
+        show={open}
+        onHide={modalClose}
+        aria-labelledby="invoice-edit"
+        centered
+        size="xl"
+      >
+        <Modal.Header closeButton className="px-4">
+          <Modal.Title className="fs-5" id="invoice-edit">
+            <span className="text-primary">Re-issued: </span>
+            Invoice no. {invoiceCode ?? ""}
+          </Modal.Title>
+        </Modal.Header>
 
+        {invoiceDataLoading ? (
+          <CustomLoading fullscreen={false} />
+        ) : (
           <Modal.Body className="px-4 py-3">
             <form
               className="table-responsive"
@@ -299,8 +299,8 @@ const ReIssuedInvoice = ({
               </div>
             </form>
           </Modal.Body>
-        </Modal>
-      )}
+        )}
+      </Modal>
     </>
   );
 };

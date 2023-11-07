@@ -29,7 +29,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
     },
   });
 
-  const reissueInvoiceSchema = yup
+  const refundInvoiceSchema = yup
     .object({
       airlineCharge: yup
         .number()
@@ -72,7 +72,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
     formState: { errors },
   } = useForm({
     mode: "all",
-    resolver: yupResolver(reissueInvoiceSchema),
+    resolver: yupResolver(refundInvoiceSchema),
   });
 
   const grandTotal =
