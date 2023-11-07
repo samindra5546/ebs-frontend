@@ -62,6 +62,10 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
     } = {},
     isLoading: isLoadingReIssueInvoice,
   } = useQuery([`/api/AllTicket/GetInvoiceInfoForReissue/${bookingId}`], {
+    onSuccess: ({ data }) => {
+      setValue("airlineCharge", data?.reissuePenalty);
+      setValue("serviceCharge", data?.reissueServiceCharge);
+    },
     onError: (err) => {
       notifyError(err?.response?.reIssueInvoice?.message);
     },
