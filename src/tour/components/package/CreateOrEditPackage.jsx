@@ -166,18 +166,24 @@ const CreateOrEditPackage = () => {
       stepThree: {
         ...prevState.stepThree,
         isItineraryShown: Boolean(_data?.tourPackageItinerary?.length),
-        itineraries: _data?.tourPackageItinerary?.map((item) => {
-          return {
-            ...item,
-            startTime: moment(item?.startTime, 'h:mm A').format('HH:mm'),
-            endTime: moment(item?.endTime, 'h:mm A').format('HH:mm'),
-            itineraryElementId: item?.itineraryElement?.id,
-            itineraryContents: item?.itineraryContents?.map((item) => ({
-              ...item,
-              file: item?.path
-            }))
-          };
-        })
+        itineraries: _data?.tourPackageItinerary?.length
+          ? _data?.tourPackageItinerary?.map((item) => {
+              return {
+                ...item,
+                startTime: moment(item?.startTime, 'h:mm A').format('HH:mm'),
+                endTime: moment(item?.endTime, 'h:mm A').format('HH:mm'),
+                itineraryElementId: item?.itineraryElement?.id,
+                itineraryContents: item?.itineraryContents?.map((item) => ({
+                  ...item,
+                  file: item?.path
+                }))
+              };
+            })
+          : [
+              {
+                itineraryContents: [{}]
+              }
+            ]
       },
       stepFour: {
         ...prevState.stepFour,
