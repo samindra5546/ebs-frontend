@@ -37,58 +37,49 @@ export const CustomTourTableClient = ({ columns, title, data }) => {
               <TableSearchBar value={filtering} setValue={setFiltering} />
             </div>
             <div className="card-body" style={{ paddingTop: '10px' }}>
-              <div className="p-2">
-                <div className="table-container">
-                  <Table
-                    responsive
-                    className="primary-table-bordered table-bordered">
-                    <thead className="thead-primary">
-                      {tableInstance.getHeaderGroups().map((headerGroup) => (
-                        <tr key={headerGroup.id}>
-                          <th
-                            scope="col"
-                            className="text-center"
-                            style={{ width: '3%' }}>
-                            SL
+              <div className="custom-tour-table-container">
+                <Table className="primary-table-bordered table-bordered">
+                  <thead className="thead-primary">
+                    {tableInstance.getHeaderGroups().map((headerGroup) => (
+                      <tr key={headerGroup.id}>
+                        <th scope="col">SL</th>
+                        {headerGroup.headers.map((header) => (
+                          <th className="" key={header.id}>
+                            {header.isPlaceholder
+                              ? null
+                              : flexRender(
+                                  header.column.columnDef.header,
+                                  header.getContext()
+                                )}
                           </th>
-                          {headerGroup.headers.map((header) => (
-                            <th className="sticky-col-right" key={header.id}>
-                              {header.isPlaceholder
-                                ? null
-                                : flexRender(
-                                    header.column.columnDef.header,
-                                    header.getContext()
-                                  )}
-                            </th>
-                          ))}
-                        </tr>
-                      ))}
-                    </thead>
-                    <tbody>
-                      {tableInstance.getRowModel().rows?.map((row, idx) => (
-                        <tr key={idx}>
-                          <td className="text-center">
-                            {(page - 1) * size + (idx + 1)}
+                        ))}
+                      </tr>
+                    ))}
+                  </thead>
+                  <tbody>
+                    {tableInstance.getRowModel().rows?.map((row, idx) => (
+                      <tr key={idx}>
+                        <td className="text-center">
+                          {(page - 1) * size + (idx + 1)}
+                        </td>
+                        {row.getVisibleCells().map((cell, idx) => (
+                          <td className="sticky-col-right" key={idx}>
+                            {flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext()
+                            )}
                           </td>
-                          {row.getVisibleCells().map((cell, idx) => (
-                            <td className="sticky-col-right" key={idx}>
-                              {flexRender(
-                                cell.column.columnDef.cell,
-                                cell.getContext()
-                              )}
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </Table>
-
-                  <TourTablePaginationClient
-                    tableInstance={tableInstance}
-                    dataLength={data?.length ?? 0}
-                  />
-                </div>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
               </div>
+
+              <TourTablePaginationClient
+                tableInstance={tableInstance}
+                dataLength={data?.length ?? 0}
+              />
             </div>
           </div>
         </div>
