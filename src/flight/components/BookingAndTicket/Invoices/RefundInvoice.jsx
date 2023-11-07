@@ -24,6 +24,10 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
     isLoading: isLoadingRefundInvoice,
   } = useQuery([`/api/AllTicket/GetInvoiceInfoForCancel/${bookingId}`], {
     enabled: !!bookingId,
+    onSuccess: ({ data }) => {
+      setValue("airlineCharge", data?.refundPenalty);
+      setValue("serviceCharge", data?.refundServiceCharge);
+    },
     onError: (err) => {
       notifyError(err?.response?.data?.message);
     },
