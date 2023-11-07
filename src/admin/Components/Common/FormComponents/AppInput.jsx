@@ -7,7 +7,8 @@ export const AppInput = ({
   twoColumns, // this makes the input to span two columns with proper appearance
   register,
   errors,
-  type = 'text'
+  type = 'text',
+  disabled
 }) => {
   return (
     <div className="form-group mb-3 row">
@@ -24,10 +25,11 @@ export const AppInput = ({
           id={name}
           name={name}
           placeholder={placeholder}
+          disabled={disabled}
           {...(register && name && register(name, { onChange }))}
         />
         {errors && <p className="text-danger m-0">{errors?.[name]?.message}</p>}
       </div>
     </div>
-  )
-}
+  );
+};

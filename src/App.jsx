@@ -257,6 +257,7 @@ const MainApp = () => {
           element: <BookingDetailsInvoice />
         },
 
+
         // main layout
         {
           path: '',

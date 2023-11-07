@@ -3,6 +3,8 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import React, { Fragment, useEffect, useRef, useState } from 'react'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import * as yup from 'yup'
+import DatePicker from 'react-datepicker'
+import 'react-datepicker/dist/react-datepicker.css'
 import mutationToaster from '../../../utils/mutationToaster'
 import InquiryHistoryList from './InquiryHistoryList'
 import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient'
@@ -11,16 +13,17 @@ import useUrlPagination from '../../../hooks/useUrlPagination'
 import { getCurrentDateTime } from '../../../utils/dateFormatter'
 import { useLocation } from 'react-router-dom'
 import Select from 'react-select'
+import moment from 'moment'
 
 const InquirySetup = () => {
-  // const [showInquiryList, setShowInquiryList] = useState(true)
   const typeaheadRef = useRef(null)
-
   const [selectedInquiryId, setSelectedInquiryId] = useState(null)
   const [selectedInquiryNumber, setSelectedInquiryNumber] = useState(null)
   const [responseStatusbyId, setResponseStatusbyId] = useState(true)
   const [inquiryNumber, setInquiryNumber] = useState('')
+  const [isClosed, setIsClosed] = useState(false)
   const inputFormRef = useRef(null)
+  const [selectedJourneyDate, setSelectedJourneyDate] = useState('')
 
   //getting the state value from general inquiry list
   const location = useLocation()
@@ -59,10 +62,17 @@ const InquirySetup = () => {
         .string('Please enter a valid response text')
         .trim()
         .required('Response Text is required.'),
-      nextReminderDate: yup
-        .date()
-        .min(new Date(), 'Next Reminder Date cannot be in the past')
+        nextReminderDate: yup.date().
+          min(new Date(), 'Next Reminder Date has to be upcoming days')
         
+      // inquiryStatus: yup.number('Please select a valid inquiry status'),
+      // nextReminderDate: yup.date().when('inquiryStatus', {
+      //   is: (inquiryStatus) => inquiryStatus != 5,
+      //   then: yup
+      //     .date()
+      //     .min(new Date(), 'Next Reminder Date has to be upcoming days'),
+      //   otherwise: yup.date().notRequired()
+      // })
     })
     .required()
 
@@ -120,6 +130,7 @@ const InquirySetup = () => {
           : setValue('inquiryStatus', 5)
 
         setResponseStatusbyId(data?.inquiryStatus == 5)
+        setIsClosed(false)
       }
     }
   )
@@ -152,6 +163,11 @@ const InquirySetup = () => {
 		})
 
   const onSubmit = (data) => {
+    const formattedNextReminderDate = moment
+      .utc(data.nextReminderDate)
+      .local()
+      .format('YYYY-MM-DDTHH:mm:ss.SSS')
+    data.nextReminderDate = formattedNextReminderDate
     const {
       responseText,
       responseDate,
@@ -167,6 +183,14 @@ const InquirySetup = () => {
       tourInquiryId
     }
     inquiryResponseAdd(newObject)
+
+    // If 'Close Inquiry' is selected, update the state variable
+    if (data.inquiryStatus == '5') {
+      setIsClosed(true)
+    } else {
+      setIsClosed(false)
+    }
+
     serializedFunction()
   }
 
@@ -398,7 +422,38 @@ const InquirySetup = () => {
                                       <Controller
                                         control={control}
                                         name="nextReminderDate"
-                                        defaultValue={getCurrentDateTime}
+                                        // defaultValue={moment(new Date()).format(
+                                        //   'DD-MMM-YYYY'
+                                        // )}
+                                        render={({
+                                          field,
+                                          fieldState: { error }
+                                        }) => (
+                                          <DatePicker
+                                            {...field}
+                                            isClearable={false}
+                                            selected={selectedJourneyDate}
+                                            startDate={selectedJourneyDate}
+                                            onChange={(date) => {
+                                              setSelectedJourneyDate(date)
+                                              setValue('nextReminderDate', date)
+                                            }}
+                                            wrapperClassName="d-block"
+                                            className="form-control"
+                                            placeholderText="Select Date"
+                                            dateFormat="dd-MM-yyyy"
+                                          />
+                                        )}
+                                      />
+                                      {errors && (
+                                        <p className="text-danger m-0">
+                                          {errors?.nextReminderDate?.message}
+                                        </p>
+                                      )}
+                                      {/* <Controller
+                                        control={control}
+                                        name="nextReminderDate"
+                                        // defaultValue={getCurrentDateTime}
                                         render={({
                                           field,
                                           fieldState: { error }
@@ -421,7 +476,7 @@ const InquirySetup = () => {
                                             )}
                                           </>
                                         )}
-                                      />
+                                      /> */}
                                     </div>
                                   </div>
                                 </div>
@@ -429,51 +484,54 @@ const InquirySetup = () => {
                             </div>
                           )}
 
-                          <div className="col-xl-12">
-                            <div className="row">
-                              <div className="col-xl-6">
-                                <div className="form-group mb-3 row d-flex align-items-center">
-                                  <label
-                                    className="col-lg-4 col-form-label"
-                                    htmlFor="inquiryStatus">
-                                    Status
-                                  </label>
-                                  <div
-                                    onChange={() =>
-                                      setResponseStatusbyId((state) => !state)
-                                    }
-                                    className="col-lg-8">
-                                    <p className="d-inline-block mb-0 ">
-                                      <input
-                                        type="radio"
-                                        checked={!responseStatusbyId}
-                                        value={2}
-                                        className=" align-middle"
-                                        {...register('inquiryStatus', {
-                                          valueAsNumber: true
-                                        })}
-                                      />
-                                      <span className="px-2">Reminder</span>
-                                    </p>
-                                    <p className="d-inline-block mb-0 mx-3">
-                                      <input
-                                        checked={responseStatusbyId}
-                                        type="radio"
-                                        value={5}
-                                        className="align-middle"
-                                        {...register('inquiryStatus', {
-                                          valueAsNumber: true
-                                        })}
-                                      />
-                                      <span className="px-2">
-                                        Close Inquiry
-                                      </span>
-                                    </p>
+                          {!isClosed && (
+                            <div className="col-xl-12">
+                              <div className="row">
+                                <div className="col-xl-6">
+                                  <div className="form-group mb-3 row d-flex align-items-center">
+                                    <label
+                                      className="col-lg-4 col-form-label"
+                                      htmlFor="inquiryStatus">
+                                      Status
+                                    </label>
+                                    <div
+                                      onChange={() =>
+                                        setResponseStatusbyId((state) => !state)
+                                      }
+                                      className="col-lg-8">
+                                      <p className="d-inline-block mb-0 ">
+                                        <input
+                                          type="radio"
+                                          checked={!responseStatusbyId}
+                                          value={2}
+                                          className=" align-middle"
+                                          {...register('inquiryStatus', {
+                                            valueAsNumber: true
+                                          })}
+                                        />
+                                        <span className="px-2">Reminder</span>
+                                      </p>
+                                      <p className="d-inline-block mb-0 mx-3">
+                                        <input
+                                          checked={responseStatusbyId}
+                                          type="radio"
+                                          value={5}
+                                          className="align-middle"
+                                          {...register('inquiryStatus', {
+                                            valueAsNumber: true
+                                          })}
+                                        />
+                                        <span className="px-2">
+                                          Close Inquiry
+                                        </span>
+                                      </p>
+                                    </div>
                                   </div>
                                 </div>
                               </div>
                             </div>
-                          </div>
+                          )}
+
                           <div className="d-flex justify-content-end">
                             <button
                               type="submit"

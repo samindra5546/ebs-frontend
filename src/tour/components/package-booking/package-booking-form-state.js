@@ -1,31 +1,31 @@
-import { yupResolver } from '@hookform/resolvers/yup'
-import { useForm, useFieldArray } from 'react-hook-form'
-import * as yup from 'yup'
+import { useFieldArray } from 'react-hook-form';
+import * as yup from 'yup';
 
-function getPackageBookingFormSchema() {
+export const packageBookingFormDefaultValues = {
+  adultInformation: [],
+  childInformation: [],
+  noOfTravelers: 0,
+  tourDescription: '',
+  tourPackageId: null,
+  tourLocation: null,
+  isHajjUmrah: false
+};
+
+export function getPackageBookingFormSchema() {
   const adultSchema = yup.array().of(
     yup.object().shape({
       name: yup.string().notRequired(),
       mobileNumber: yup.string().notRequired(),
       emailAddress: yup.string().email().notRequired(),
       nidCardNumber: yup.string().notRequired(),
-      // age: yup.lazy((value) =>
-      //   value !== ''
-      //     ? yup.number().min(1, 'Minimum age is 1').notRequired()
-      //     : yup.string().notRequired()
-      // ),
       age: yup
         .number()
         .min(1, 'Minimum age is 1')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .notRequired(),
-      // gender: yup.object().shape({
-      //   name: yup.string().notRequired(),
-      //   value: yup.number().typeError('').notRequired()
-      // }),
       gender: yup.number().notOneOf([0]).typeError('').notRequired()
     })
-  )
+  );
 
   const childSchema = yup.array().of(
     yup.object().shape({
@@ -33,15 +33,6 @@ function getPackageBookingFormSchema() {
       mobileNumber: yup.string().notRequired(),
       emailAddress: yup.string().email().notRequired(),
       nidCardNumber: yup.string().notRequired(),
-      // age: yup.lazy((value) =>
-      //   value !== ''
-      //     ? yup
-      //         .number()
-      //         .min(1, 'Minimum age is 1')
-      //         .max(12, 'Maximum age is 12')
-      //         .notRequired()
-      //     : yup.string().notRequired()
-      // ),
       age: yup
         .number()
         .min(1, 'Minimum age is 1')
@@ -50,7 +41,7 @@ function getPackageBookingFormSchema() {
         .notRequired(),
       gender: yup.number().notOneOf([0]).typeError('').notRequired()
     })
-  )
+  );
 
   return yup.object().shape({
     // search info
@@ -59,7 +50,10 @@ function getPackageBookingFormSchema() {
 
     // booking customer info
     invoiceAddress: yup.string().required(),
-    bookingDate: yup.date().required(),
+    bookingDate: yup
+      .date()
+      .typeError('Invalid date')
+      .required('Booking date is required'),
     mobileNumber: yup.string().required(),
     bookingEmail: yup
       .string()
@@ -68,10 +62,11 @@ function getPackageBookingFormSchema() {
     bookingName: yup.string().required(),
 
     // booking information
-    tourCode: yup.mixed().required(),
-
+    tourCode: yup.string().required(),
+    tourPackageId: yup.number().notRequired(), // for payload use only
     tourName: yup.string().required(),
     tourLocation: yup.mixed().required(),
+    inquiryLocation: yup.mixed().required(), // for payload use only
     tourDirection: yup
       .string()
       .oneOf(['IN_BOUND', 'OUT_BOUND'])
@@ -90,12 +85,14 @@ function getPackageBookingFormSchema() {
     packageFor: yup.number().required(),
     noOfNights: yup
       .number()
-      .typeError('Invalid data')
       .min(0, 'Minimum number of nights is 0')
+      .transform((val, orig) => (orig == '' ? undefined : val))
+      .typeError('Invalid data')
       .required('Number of nights is required'),
     noOfDays: yup
       .number()
       .min(1, 'Minimum number of days is 1')
+      .transform((val, orig) => (orig == '' ? undefined : val))
       .typeError('Invalid data')
       .required('Number of days is required'),
     activityDuration: yup
@@ -108,7 +105,8 @@ function getPackageBookingFormSchema() {
       }),
     journeyDate: yup
       .date()
-      .typeError('Journey date is required')
+      .min(new Date().toLocaleDateString(), 'Select an upcoming date')
+      .typeError('Invalid date')
       .required('Journey date is required'),
     isHajjUmrah: yup.boolean().notRequired(),
     tourDescription: yup.string().required(),
@@ -137,57 +135,65 @@ function getPackageBookingFormSchema() {
     childInformation: childSchema,
 
     // payment details
+    // perPersonCostPrice: yup
+    //   .number()
+    //   .transform((val, orig) => (orig == '' ? undefined : val))
+    //   .typeError('Invalid Data')
+    //   .notRequired(), // for payload and calculation use only
     packageCostPrice: yup
       .number()
-      .typeError('Package cost price is required')
+      .transform((val, orig) => (orig == '' ? undefined : val))
+      .typeError('Invalid Data')
       .required('Package cost price is required'),
+    // defaultMarkup: yup
+    //   .number()
+    //   .transform((val, orig) => (orig == '' ? undefined : val))
+    //   .typeError('Invalid Data')
+    //   .notRequired(),
+    packagePriceAfterDefaultMarkup: yup
+      .number()
+      .transform((val, orig) => (orig == '' ? undefined : val))
+      .typeError('Invalid Data')
+      .notRequired(),
     currentMarkup: yup
       .number()
-      .typeError('Current markup is required')
-      .required('Current markup is required'),
-    defaultMarkup: yup
-      .number()
-      .typeError('Default markup is required')
-      .required('Default markup is required'),
+      .transform((val, orig) => (orig == '' ? undefined : val))
+      .typeError('Invalid Data')
+      .notRequired(),
     totalPackageSalesPrice: yup
       .number()
-      .typeError('Total package sales price is required')
-      .required('Total package sales price is required'), // Package Cost Price - packageNetPrice * number of tourists
+      .transform((val, orig) => (orig == '' ? undefined : val))
+      .typeError('Invalid Data')
+      .required('Total package sales price is required'),
     discount: yup
       .number()
-      .typeError('Discount is required')
-      .required('Discount is required'),
+      .transform((val, orig) => (orig == '' ? undefined : val))
+      .typeError('Invalid Data')
+      .notRequired()
+    // totalPackageSalesPriceAfterDiscount: yup
+    //   .number()
+    //   .min(0, 'Cannot be less than zero')
+    //   .transform((val, orig) => (orig == '' ? undefined : val))
+    //   .typeError('Invalid Data')
+    //   .required('Total package sales price is required'),
 
-    // payment section
-    totalDue: yup.number().required() // display text - Show the "Total Package Sales Price after discount" here until accounting module is integrated
-  })
-}
-
-export function getPackageBookingForm() {
-  return useForm({
-    mode: 'all',
-    resolver: yupResolver(getPackageBookingFormSchema()),
-    defaultValues: {
-      adultInformation: [],
-      childInformation: [],
-      noOfTravelers: 0,
-      tourDescription: ''
-    }
-  })
+    // totalPaid: yup.number().min(0, 'Cannot be less than zero').required(),
+    // totalDue: yup.number().min(0, 'Cannot be less than zero').required()
+  });
 }
 
 export function getAdultsArray(formControl) {
   return useFieldArray({
     name: 'adultInformation',
     control: formControl
-  })
+  });
 }
 
 export function getChildrenArray(formControl) {
   return useFieldArray({
     name: 'childInformation',
     control: formControl
-  })
+  });
 }
 
 export function setPackageBookingForm(
@@ -202,38 +208,56 @@ export function setPackageBookingForm(
    * And vice versa
    * And when the data does not come, meaning that the server sends an error, that is handled in the query function
    */
-  data?.tourInquiryId && setValue('inquiryId', data?.tourInquiryId)
-  data?.tourBookingId && setValue('bookingId', data?.tourBookingId)
+  data?.tourInquiryId && setValue('inquiryId', data?.tourInquiryId);
+  data?.tourBookingId && setValue('bookingId', data?.tourBookingId);
 
   // booking customer info
-  setValue('bookingName', data?.name)
-  setValue('bookingEmail', data?.email)
-  setValue('invoiceAddress', data?.address)
-  setValue('bookingDate', data?.bookingDate)
-  setValue('mobileNumber', data?.mobileNumber)
+  setValue('bookingName', data?.name);
+  setValue('bookingEmail', data?.email);
+  setValue('invoiceAddress', data?.address);
+  setValue('bookingDate', data?.bookingDate);
+  setValue('mobileNumber', data?.mobileNumber);
 
   // booking information
-  setValue('tourCode', data?.packageCode)
-  setValue('tourLocation', data?.locationId)
-  setValue('travelMode', data?.travelMode)
-  setValue('packageFor', data?.tourAudienceId)
-  setValue('noOfNights', data?.noOfNights)
-  setValue('activityDuration', data?.activityDuration)
+  if (data?.tourPackageId && data?.packageCode) {
+    // when package is not custom
+    setValue('tourPackageId', data?.tourPackageId);
+    setValue('tourCode', data?.packageCode);
+  } else if (!data?.tourPackageId && data?.packageCode) {
+    // when the package is custom
+    setValue('tourPackageId', data?.packageCode);
+    setValue('tourCode', data?.packageCode);
+  }
 
-  setValue('tourName', data?.packageName)
-  setValue('tourDirection', data?.tourDirection)
-  setValue('packageMode', data?.packageMode)
-  setValue('isHajjUmrah', data?.isHajjUmrahPackage)
-  setValue('noOfDays', data?.noOfDays)
-  setValue('journeyDate', data?.journeyDate)
+  if (data?.locationId && data?.inquiryLocation) {
+    // when location is not custom
+    setValue('tourLocation', data?.locationId);
+    setValue('inquiryLocation', data?.inquiryLocation);
+  } else if (!data?.locationId && data?.inquiryLocation) {
+    // when location is custom
+    setValue('tourLocation', data?.inquiryLocation);
+    setValue('inquiryLocation', data?.inquiryLocation);
+  }
 
-  setValue('tourDescription', data?.tourDescription)
-  setValue('paymentInstruction', data?.paymentInstruction)
+  setValue('travelMode', data?.travelMode);
+  setValue('packageFor', data?.tourAudienceId);
+  setValue('noOfNights', data?.noOfNights);
+  setValue('activityDuration', data?.activityDuration);
+
+  setValue('tourName', data?.packageName);
+  setValue('tourDirection', data?.tourDirection);
+  setValue('packageMode', data?.packageMode);
+  setValue('isHajjUmrah', data?.isHajjUmrahPackage);
+  setValue('noOfDays', data?.noOfDays);
+  setValue('journeyDate', data?.journeyDate);
+
+  setValue('tourDescription', data?.tourDescription);
+  setValue('paymentInstruction', data?.paymentInstruction);
 
   // traveler information
   // booking data, where the travellerInformation property is present
   if (data?.travellerInformation) {
-    const travelerList = data?.travellerInformation
+    const travelerList = data?.travellerInformation;
     travelerList?.forEach((traveler) => {
       const travelerProcessed = {
         name: traveler?.name,
@@ -242,36 +266,27 @@ export function setPackageBookingForm(
         nidCardNumber: traveler?.identityInformation,
         age: traveler?.age,
         gender: traveler?.gender?.value
-      }
+      };
       if (traveler?.age > 12) {
-        appendAdult(travelerProcessed)
+        appendAdult(travelerProcessed);
       } else {
-        appendChild(travelerProcessed)
+        appendChild(travelerProcessed);
       }
-    })
-  } else {
-    // inquiry data. where the travellerInformation is not present, only childAges is present
-    const childAgeList = data?.childAges
-    childAgeList?.forEach((age) => {
-      appendChild({
-        age: age.childAge
-      })
-    })
+    });
   }
 
   // booking policy
-  setValue('otherPolicy', data?.otherPolicy)
-  setValue('refundPolicyId', data?.refundPolicyId)
+  setValue('otherPolicy', data?.otherPolicy);
+  setValue('refundPolicyId', data?.refundPolicyId);
   const childPoliciesDropdownData = data?.childPolicies?.map((policy) => ({
     label: policy?.policyTitle,
     value: policy?.id
-  }))
-  setValue('childPolicies', childPoliciesDropdownData)
+  }));
+  setValue('childPolicies', childPoliciesDropdownData);
 
   // payment section
-  setValue('totalPaid', data?.totalPaid)
-  setValue('totalDue', data?.totalDue)
-  setValue('currentMarkup', data?.currentMarkup)
-  setValue('defaultMarkup', data?.defaultMarkup)
-  setValue('discount', data?.discountPercentage)
+  setValue('packageCostPrice', data?.packageTotalCostPrice);
+  setValue('currentMarkup', data?.currentMarkup);
+  setValue('totalPackageSalesPrice', data?.packageSalesPrice);
+  setValue('discount', data?.discount);
 }

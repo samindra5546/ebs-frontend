@@ -7,6 +7,8 @@ import StepThree from '../../components/package/StepThree';
 import StepTwo from '../../components/package/StepTwo';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import moment from 'moment';
+import { useLocation, useNavigate } from 'react-router-dom';
+import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 
 const COLOR_CODE = '#362465';
 const DEFAULT_FORM_DATA = {
@@ -32,7 +34,8 @@ const DEFAULT_FORM_DATA = {
   },
   stepFour: {
     currentMarkUp: 0,
-    discount: 0
+    discount: 0,
+    isDiscountInPercentage: true
   }
 };
 const stepData = [
@@ -42,7 +45,10 @@ const stepData = [
   { id: 4, name: 'Step Four', Description: 'Payment & Travelers Info' }
 ];
 
-const CreateOrEditPackage = ({ packageId }) => {
+const CreateOrEditPackage = () => {
+  const { state } = useLocation();
+  const [packageId, setPackageId] = useState(state?.packageId);
+  const navigate = useNavigate();
   const inputFormRef = useRef(null);
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
@@ -131,11 +137,13 @@ const CreateOrEditPackage = ({ packageId }) => {
         packageBookingMethod: _data?.packageBookingMethod,
         isHajjUmrahPackage: _data?.isHajjUmrahPackage,
         status: _data?.isActive,
-        image: _data?.tourPackageContents?.map((item) => ({
-          isActive: item?.isActive,
-          position: item?.position,
-          file: item?.path
-        })),
+        image: _data?.tourPackageContents?.length
+          ? _data?.tourPackageContents?.map((item) => ({
+              isActive: item?.isActive,
+              position: item?.position,
+              file: item?.path
+            }))
+          : [{ isActive: true }],
         brochurePath: _data?.brochurePath,
         videoLink: _data?.videoLink
       },
@@ -174,12 +182,13 @@ const CreateOrEditPackage = ({ packageId }) => {
       stepFour: {
         ...prevState.stepFour,
         refundPolicyId: _data?.refundPolicy?.id,
-        childPolicyId: _data?.childPolicyIds?.[0],
+        childPolicyIds: _data?.childPolicyIds,
         otherPolicy: _data?.otherPolicy,
         cancellationText: _data?.cancellationText,
-        netPrice: _data?.netPrice,
+        netPrice: _data?.packageCostPricePerPerson,
         currentMarkUp: _data?.currentMarkUp ?? 0,
-        discount: _data?.generalDiscountPercentage ?? 0
+        discount: _data?.generalDiscount ?? 0,
+        isDiscountInPercentage: !!_data?.isDiscountInPercentage
       }
     }));
   };
@@ -217,149 +226,11 @@ const CreateOrEditPackage = ({ packageId }) => {
       }
     }));
   };
-  const updatePackageContents = async (contents = []) => {
-    setLoadingContent((prevState) => ({
-      ...prevState,
-      stepOne: { ...prevState.stepOne, images: true }
-    }));
-    let images = [];
-    for (let i = 0; i < contents?.length; i++) {
-      try {
-        const content = contents[i];
-        const _item = {
-          isActive: content?.isActive,
-          position: content?.position,
-          file: await createFile({
-            path: content?.path,
-            type: content?.mimeType
-          })
-        };
-        images.push(_item);
-      } catch (error) {
-        console.error('content update error: ', error);
-      }
-    }
-    if (!images.length) {
-      images.push({ isActive: true });
-    }
-    setFormData((prevState) => ({
-      ...prevState,
-      stepOne: {
-        ...prevState.stepOne,
-        image: images
-      }
-    }));
-    setLoadingContent((prevState) => ({
-      ...prevState,
-      stepOne: { ...prevState.stepOne, images: false }
-    }));
-  };
-
-  const updateBrochure = async (brochurePath) => {
-    setLoadingContent((prevState) => ({
-      ...prevState,
-      stepOne: { ...prevState.stepOne, brochure: true }
-    }));
-    const file = await createFile({
-      path: brochurePath,
-      type: 'application/pdf'
-    });
-    setFormData((prevState) => ({
-      ...prevState,
-      stepOne: {
-        ...prevState.stepOne,
-        brochurePath: file
-      }
-    }));
-    setLoadingContent((prevState) => ({
-      ...prevState,
-      stepOne: { ...prevState.stepOne, brochure: false }
-    }));
-  };
-
-  const updateItineraryContent = async (data) => {
-    const isItineraryShown = Boolean(data?.length);
-    if (!isItineraryShown) return;
-
-    setLoadingContent((prevState) => ({ ...prevState, stepThree: true }));
-
-    let itineraryItems = [];
-
-    for (let i = 0; i < data?.length; i++) {
-      const {
-        itineraryDay = 0,
-        itineraryTitle = '',
-        description = '',
-        startTime = '',
-        endTime = '',
-        sortOrder = 0,
-        itineraryContents = []
-      } = data[i];
-
-      let images = [];
-      for (let j = 0; j < itineraryContents?.length; j++) {
-        const {
-          mimeType = '',
-          path = '',
-          position = 0,
-          isActive = false
-        } = itineraryContents[j];
-
-        const file = await createFile({ path, type: mimeType });
-
-        const imageContent = {
-          file,
-          position,
-          isActive
-        };
-        images.push(imageContent);
-      }
-
-      const singleItem = {
-        itineraryDay,
-        itineraryTitle,
-        description,
-        startTime,
-        endTime,
-        sortOrder,
-        itineraryElementId: data[i]?.itineraryElement?.id,
-        itineraryContents: images
-      };
-
-      itineraryItems.push(singleItem);
-    }
-
-    if (!itineraryItems.length) {
-      itineraryItems.push({
-        itineraryContents: [{}]
-      });
-    }
-
-    setFormData((prevState) => ({
-      ...prevState,
-      stepThree: {
-        isItineraryShown,
-        itineraries: itineraryItems
-      }
-    }));
-    setLoadingContent((prevState) => ({ ...prevState, stepThree: false }));
-  };
-
-  const createFile = async ({ path, type }) => {
-    if (!path) return;
-    const response = await fetch(path);
-    const blob = await response.blob();
-    const urlObj = new URL(path);
-    const fileName = urlObj.pathname.split('/').pop();
-    const existingFile = new File([blob], fileName, {
-      type
-    });
-    return existingFile;
-  };
 
   const handleFormSubmission = (data) => {
+    console.log({ data });
+    data?.data?.data && setPackageId(data?.data?.data);
     // TODO: redirect user to update package
-    setFormData(DEFAULT_FORM_DATA);
     setStep(1);
     if (packageId) {
       refetch();
@@ -462,6 +333,22 @@ const CreateOrEditPackage = ({ packageId }) => {
 
   return (
     <Fragment>
+      <PageTitle
+        activeMenu={
+          !packageId
+            ? 'Package List / Package Creation'
+            : 'Package List / Update Package '
+        }
+        motherMenu="Package"
+        pageContent={'Package'}
+      />
+      <div className="d-flex justify-content-end mb-4">
+        <button
+          className="btn btn-secondary"
+          onClick={() => navigate('/package/list')}>
+          {'Back to List'}
+        </button>
+      </div>
       <div ref={inputFormRef} />
 
       <div className="d-flex justify-content-between mb-3 gap-3">

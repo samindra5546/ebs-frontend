@@ -1,8 +1,8 @@
-import React from 'react'
-import PackagePage from '../components/package/PackagePage'
+import React from 'react';
+import CreateOrEditPackage from '../components/package/CreateOrEditPackage';
 
 const Package = () => {
-	return <PackagePage />
-}
+  return <CreateOrEditPackage />;
+};
 
-export default Package
+export default Package;
