@@ -1,5 +1,5 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { API } from "../../../api/endpoints";
 import useGET from "../../../hooks/use-get.hook";
@@ -12,8 +12,11 @@ import { Button, Table } from "react-bootstrap";
 import { BiSearch } from "react-icons/bi";
 import { useUserContext } from "../../../../context/UserProvider";
 import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
+import { FORM_TEXTS } from "../../../utils/formText";
 import CommonInputFields, {
   AutoComplete,
+  CustomBooleanRadio,
+  CustomCheckbox,
 } from "../../common/CommonInputFields";
 import SearchModal from "../../common/SearchModal";
 import BranchWiseGlValidationSchema from "../validation/branchWise-Gl-validation-schema";
@@ -32,19 +35,30 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     register,
     handleSubmit,
     setValue,
-    watch: watchGlValue,
+    watch,
     setFocus,
     reset,
     clearErrors,
-
+    getValues,
     control,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(BranchWiseGlValidationSchema),
-    // defaultValues: {
-    //   branchName: userData?.branchName,
-    // },
+    defaultValues: {
+      accStatus: true,
+      allowAutoTransaction: true,
+      allowManualTransaction: true,
+    },
   });
+
+  // custom drop-down-label maker
+  const fnCustomLabel = (label) => {
+    const fLabel = `${label.name} - ${label.code}`;
+    return fLabel;
+  };
+
+  // form-text
+  const { CLEAR, ADD, SAVE } = FORM_TEXTS;
 
   // Get Valid Transaction Date
   const validDate = API.GetValidTransactionDate;
@@ -75,8 +89,11 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
   const { mutate, isLoading } = usePost(AddGlCodeMapping, onSuccess);
 
   const onSubmit = (data) => {
+    const cTableData = JSON.parse(localStorage.getItem("tableData")) ?? [];
+
     if (
-      tableData.some(
+      cTableData &&
+      cTableData.some(
         (submittedData) =>
           submittedData.virtualAccountNo === data.virtualAccountNo &&
           submittedData.branchValue?.id === data.branchValue?.id,
@@ -85,14 +102,17 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
       setAddSameData(true);
     } else {
       if (data.glCode.length !== 0 && data.branchValue) {
-        setTableData([...tableData, data]);
+        const newTableData = [...cTableData, data];
+        localStorage.setItem("tableData", JSON.stringify(newTableData));
+        const fTableData = JSON.parse(localStorage.getItem("tableData"));
+        setTableData(fTableData);
         setAddSameData(false);
       }
     }
   };
 
   //checking if empty field is trying to push into the table
-  const isFieldEmpty = watchGlValue("virtualAccountNo");
+  const isFieldEmpty = watch("virtualAccountNo") && watch("branchValue");
 
   const submitToServer = () => {
     const preparedData = tableData.map(
@@ -117,22 +137,18 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     );
 
     mutate(preparedData);
+    // clear storage data
+    localStorage.removeItem("tableData");
+    setTableData([]);
   };
 
   const handleAutoCompleteChange = (selectedOption, selectedValue) => {
     const selectedGLName = selectedOption ? selectedOption["accName"] : "";
-    const selectedAccStatus = selectedOption ? selectedOption["accStatus"] : "";
     const selectedVirtualAccoundId = selectedOption ? selectedOption["id"] : "";
     const selectedVirtualAccountNo = selectedOption
       ? selectedOption["accountNo"]
       : "";
     const selectedAccLevel = selectedOption ? selectedOption["accLevel"] : "";
-    const selectedAutoTransaction = selectedOption
-      ? selectedOption["allowAutoTransaction"]
-      : "";
-    const selectedManualTransaction = selectedOption
-      ? selectedOption["allowManualTransaction"]
-      : "";
     const selectedAccCurrCode = selectedOption
       ? selectedOption["accCurrCode"]
       : "";
@@ -143,9 +159,6 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     setValue("virtualAccountNo", selectedVirtualAccountNo);
     setValue("accLevel", selectedAccLevel);
     setValue("accCurrCode", selectedAccCurrCode);
-    setValue("accStatus", selectedAccStatus);
-    setValue("allowAutoTransaction", selectedAutoTransaction);
-    setValue("allowManualTransaction", selectedManualTransaction);
   };
 
   // Close Modal ...
@@ -180,6 +193,14 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
   const getSelectedValue = (obj) => {
     setValue("branchValue", obj);
   };
+
+  // side-effects
+  useEffect(() => {
+    const cTableData = JSON.parse(localStorage.getItem("tableData")) ?? [];
+
+    setTableData(cTableData);
+  }, []);
+
   return (
     <div className="card">
       <h4 className="card-title p-4">Add Branch Wise Gl Mapping</h4>
@@ -245,63 +266,41 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                     />
                   </div>
                 </div>
+
                 <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-4 col-form-label"
-                    htmlFor="accStatus"
-                  >
-                    Status
-                    <span className="text-danger">&nbsp;*</span>
-                  </label>
-                  <div className="col-lg-8 d-flex align-items-center gap-2">
-                    <input
-                      type="checkbox"
-                      id="accStatus"
-                      name="accStatus"
-                      {...register("accStatus")}
+                  <div className="d-flex align-items-baseline gap-2">
+                    <label
+                      className="col-lg-4 col-form-label"
+                      htmlFor="allowAutoTransaction"
+                    >
+                      Auto Transaction
+                    </label>
+
+                    <CustomBooleanRadio
+                      control={control}
+                      name={"allowAutoTransaction"}
                     />
-                    <span> Active</span>
                   </div>
                 </div>
+
                 <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-4 col-form-label"
-                    htmlFor="allowAutoTransaction"
-                  >
-                    Auto Transaction
-                  </label>
-                  <div className="col-lg-8 d-flex align-items-center gap-2">
-                    <input
-                      type="checkbox"
-                      id="allowAutoTransaction"
-                      name="allowAutoTransaction"
-                      {...register("allowAutoTransaction")}
-                      // checked={autoTransactionApplicable}
+                  <div className="d-flex align-items-baseline  gap-2">
+                    <label
+                      className="col-lg-4 col-form-label"
+                      htmlFor="allowManualTransaction"
+                    >
+                      Manual Transaction
+                    </label>
+                    <CustomBooleanRadio
+                      control={control}
+                      name={"allowManualTransaction"}
                     />
-                    <span> Applicable</span>
-                  </div>
-                </div>
-                <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-4 col-form-label"
-                    htmlFor="allowManualTransaction"
-                  >
-                    Manual Transaction
-                  </label>
-                  <div className="col-lg-8 d-flex align-items-center gap-2">
-                    <input
-                      type="checkbox"
-                      id="allowManualTransaction"
-                      name="allowManualTransaction"
-                      {...register("allowManualTransaction")}
-                    />
-                    <span> Applicable</span>
                   </div>
                 </div>
               </div>
 
               <div className="col-xl-6">
-                <div className="form-group mb-3 row">
+                <div className="form-group row">
                   <CommonInputFields
                     label={"Branch"}
                     errors={errors}
@@ -313,6 +312,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                     getSelectedValue={getSelectedValue}
                     dataLabel="code"
                     dataValue="code"
+                    fnCustomLabel={fnCustomLabel}
                     placeholder={"Enter Branch"}
                   />
                   {/* <label
@@ -392,30 +392,51 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                     />
                   </div>
                 </div>
+
+                <div className="form-group mb-3 row">
+                  <label
+                    className="col-lg-4 col-form-label"
+                    htmlFor="accStatus"
+                  >
+                    Status
+                    <span className="text-danger">&nbsp;*</span>
+                  </label>
+                  <div className="col-lg-8 d-flex align-items-center gap-2">
+                    <CustomCheckbox name={"accStatus"} control={control} />
+                    <label
+                      className="col-lg-4 col-form-label"
+                      htmlFor="accStatus"
+                    >
+                      Active
+                    </label>
+                  </div>
+                </div>
               </div>
 
               <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
                 {}
                 <button
                   type="submit"
-                  // onClick={() => {
-                  //   setTableData((prev) => [...prev, getValues("root")]);
-                  //   onSubmit(tableData);
-                  // }}
                   className="btn btn-primary mt-2"
                   disabled={isFieldEmpty === undefined}
                 >
-                  Add
+                  {ADD}
                 </button>
                 <button
                   type="reset"
                   className="btn btn-danger mt-2"
                   onClick={() => {
                     setAddSameData(false);
-                    reset();
+                    reset({
+                      accStatus: true,
+                      allowAutoTransaction: true,
+                      allowManualTransaction: true,
+                    });
+                    localStorage.removeItem("tableData");
+                    setTableData([]);
                   }}
                 >
-                  Clear
+                  {CLEAR}
                 </button>
               </div>
 
@@ -458,13 +479,20 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                       <td> {item?.accCurrCode}</td>
                       <td> {item?.branchValue?.code}</td>
                       <td> {item?.branchValue?.name}</td>
-
                       <td>
                         <div
                           onClick={() => {
                             tableData.length !== 1 &&
                               setTableData((prevFormData) =>
                                 prevFormData.filter((_, i) => i !== index),
+                              );
+
+                            tableData.length !== 1 &&
+                              localStorage.setItem(
+                                "tableData",
+                                JSON.stringify(
+                                  tableData.filter((_, i) => i !== index),
+                                ),
                               );
                           }}
                           style={{
@@ -492,7 +520,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
               {tableData.length > 0 && (
                 <div style={{ display: "flex", justifyContent: "center" }}>
                   <Button style={{ width: "20%" }} onClick={submitToServer}>
-                    Save
+                    {SAVE}
                   </Button>
                 </div>
               )}
