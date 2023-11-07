@@ -445,23 +445,51 @@ const PackageBooking = () => {
 
   // Submit Function
   const onSubmit = handleSubmit((data) => {
-    const adultListProcessed = data?.adultInformation?.map((adult) => ({
-      age: adult?.age,
-      email: adult?.emailAddress,
-      gender: adult?.gender || null,
-      identityInformation: adult?.nidCardNumber,
-      mobileNumber: adult?.mobileNumber,
-      name: adult?.name
-    }));
+    const adultListProcessed = [];
 
-    const childListProcessed = data?.childInformation?.map((child) => ({
-      age: child?.age,
-      email: child?.emailAddress,
-      gender: child?.gender || null,
-      identityInformation: child?.nidCardNumber,
-      mobileNumber: child?.mobileNumber,
-      name: child?.name
-    }));
+    data?.adultInformation?.forEach((adult) => {
+      if (
+        adult?.age ||
+        adult?.emailAddress ||
+        adult?.gender ||
+        adult?.nidCardNumber ||
+        adult?.mobileNumber ||
+        adult?.name
+      ) {
+        const payloadAdult = {
+          age: adult?.age,
+          email: adult?.emailAddress,
+          gender: adult?.gender || null,
+          identityInformation: adult?.nidCardNumber,
+          mobileNumber: adult?.mobileNumber,
+          name: adult?.name
+        };
+        adultListProcessed?.push(payloadAdult);
+      }
+    });
+
+    const childListProcessed = [];
+
+    data?.childInformation?.forEach((child) => {
+      if (
+        child?.age ||
+        child?.emailAddress ||
+        child?.gender ||
+        child?.nidCardNumber ||
+        child?.mobileNumber ||
+        child?.name
+      ) {
+        const payloadChild = {
+          age: child?.age,
+          email: child?.emailAddress,
+          gender: child?.gender || null,
+          identityInformation: child?.nidCardNumber,
+          mobileNumber: child?.mobileNumber,
+          name: child?.name
+        };
+        childListProcessed?.push(payloadChild);
+      }
+    });
 
     const travelerListProcessed = [
       ...adultListProcessed,
@@ -514,10 +542,15 @@ const PackageBooking = () => {
         nonInputPaymentValues.totalPackageSalesPriceAfterDiscount,
       totalPaid: nonInputPaymentValues.totalPaid,
       totalDue: nonInputPaymentValues.totalDue,
-      travellerInformation: travelerListProcessed,
       childPolicyIds: childPolicyListProcessed,
       bookingChildAge: childAgesProcessed
     };
+
+    if (travelerListProcessed?.length > 0) {
+      Object.assign(payload, {
+        travellerInformation: travelerListProcessed
+      });
+    }
 
     if (nonInputVariables?.isPackageActivityBased) {
       Object.assign(payload, {

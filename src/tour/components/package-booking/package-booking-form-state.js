@@ -250,7 +250,7 @@ export function setPackageBookingForm(
 
   setValue('tourName', data?.packageName);
   setValue('tourDirection', data?.tourDirection);
-  setValue('packageMode', data?.packageMode);
+  setValue('packageMode', data?.packageMode ? data?.packageMode : 'NIGHT_STAY');
   setValue('isHajjUmrah', data?.isHajjUmrahPackage ? true : false);
   setValue('noOfDays', data?.noOfDays);
   setValue('journeyDate', data?.journeyDate);
