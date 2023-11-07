@@ -245,6 +245,39 @@ const PackageBooking = () => {
     useState(true);
   const formWatch = useWatch({ control });
 
+  // This sets data to the form based on the inquiry/booking response
+  const bookingFormSetValues = (data) => {
+    if (data?.locationId && data?.inquiryLocation) {
+      // When location is not custom
+      setActiveTourLocation(data?.inquiryLocation);
+    }
+    setBookingFormState(data);
+    setPackageBookingForm(data, setValue, appendAdult, appendChild);
+    setNonInputPaymentValues({
+      perPersonCostPrice: data?.perPersonCost,
+      defaultMarkup: data?.defaultMarkup,
+      totalPackageSalesPriceAfterDiscount: data?.packageNetPrice,
+      totalDue: data?.totalDue,
+      totalPaid: data?.totalPaid || 0
+    });
+    setNonInputVariables((prev) => ({
+      ...prev,
+      isPackageActivityBased: data?.activity === 1 ? true : false
+    }));
+    if (data?.inquiryNumber && data?.tourInquiryId) {
+      setValue('inquiryId', data?.tourInquiryId);
+    }
+    // populating the child policy dropdown
+    const selectedChildPoliciesFormatted = data?.childPolicies?.map(
+      (policy) => ({
+        label: policy?.policyTitle,
+        value: policy?.id
+      })
+    );
+    setSelectedChildPolicies(selectedChildPoliciesFormatted); // this populates the default value
+    setChildPolicyDropdownResetFlag((prev) => !prev); // this re-renders the select component
+  };
+
   // this is invoked by query parameter "inquiryId"
   // fetches booking data by inquiry id
   // this response data has to be the same format as fetched by bookingId
@@ -255,68 +288,9 @@ const PackageBooking = () => {
     `/tourInquiries/${inquiryIdSearchParamValue}`,
     {
       onSuccess: (data) => {
-        // if (!data?.tourPackageId && data?.packageCode) {
-        //   // we can assume that this is a custom package
-        //   // therefore, creating an entry in the dropdown
-        //   setPackageDropdown((prev) => [
-        //     ...prev,
-        //     {
-        //       label: data?.packageCode,
-        //       value: data?.packageCode
-        //     }
-        //   ]);
-        // }
-        // if (!data?.locationId && data?.inquiryLocation) {
-        //   // we can assume that this is a custom location
-        //   // therefore, creating an entry in the dropdown
-        //   setLocations((prev) => [
-        //     ...prev,
-        //     {
-        //       label: data?.inquiryLocation,
-        //       value: data?.inquiryLocation
-        //     }
-        //   ]);
-        // } else
-        if (data?.locationId && data?.inquiryLocation) {
-          // When location is not custom
-          setActiveTourLocation(data?.inquiryLocation);
-        }
-
-        setBookingFormState(data);
-        setPackageBookingForm(data, setValue, appendAdult, appendChild);
-        setNonInputPaymentValues({
-          perPersonCostPrice: data?.perPersonCost,
-          defaultMarkup: data?.defaultMarkup,
-          totalPackageSalesPriceAfterDiscount: data?.packageNetPrice,
-          totalDue: data?.totalDue,
-          totalPaid: data?.totalPaid || 0
-        });
+        bookingFormSetValues(data);
         setChildAgesFromInquiry(data?.childAges);
         setInquiryType(data?.inquiryType);
-
-        // received inquiryId and bookingId may not always be present in the dropdowns
-        // so appending the data to the dropdown and setting it in the form
-        // if (data?.bookingNumber && data?.tourBookingId) {
-        //   const receivedBooking = {
-        //     label: data?.bookingNumber,
-        //     value: data?.tourBookingId
-        //   };
-        //   setBookingDropdown((prev) => [...prev, receivedBooking]);
-        //   setValue('bookingId', data?.tourBookingId);
-        // }
-        if (data?.inquiryNumber && data?.tourInquiryId) {
-          setValue('inquiryId', data?.tourInquiryId);
-        }
-
-        // populating the child policy dropdown
-        const selectedChildPoliciesFormatted = data?.childPolicies?.map(
-          (policy) => ({
-            label: policy?.policyTitle,
-            value: policy?.id
-          })
-        );
-        setSelectedChildPolicies(selectedChildPoliciesFormatted); // this populates the default value
-        setChildPolicyDropdownResetFlag((prev) => !prev); // this re-renders the select component
       },
       onError: () => {
         resetForm();
@@ -335,70 +309,44 @@ const PackageBooking = () => {
     `/tourBookings/${bookingIdSearchParamValue}`,
     {
       onSuccess: (data) => {
-        // if (!data?.tourPackageId && data?.packageCode) {
-        //   // we can assume that this is a custom package
-        //   // therefore, creating an entry in the dropdown
-        //   setPackageDropdown((prev) => [
-        //     ...prev,
-        //     {
-        //       label: data?.packageCode,
-        //       value: data?.packageCode
-        //     }
-        //   ]);
+        // if (data?.locationId && data?.inquiryLocation) {
+        //   // When location is not custom
+        //   setActiveTourLocation(data?.inquiryLocation);
         // }
-        // if (!data?.locationId && data?.inquiryLocation) {
-        //   // we can assume that this is a custom location
-        //   // therefore, creating an entry in the dropdown
-        //   setLocations((prev) => [
-        //     ...prev,
-        //     {
-        //       label: data?.inquiryLocation,
-        //       value: data?.inquiryLocation
-        //     }
-        //   ]);
-        // } else
-        if (data?.locationId && data?.inquiryLocation) {
-          // When location is not custom
-          setActiveTourLocation(data?.inquiryLocation);
-        }
-        setBookingFormState(data);
-        setPackageBookingForm(data, setValue, appendAdult, appendChild);
-        setNonInputPaymentValues({
-          perPersonCostPrice: data?.perPersonCost,
-          defaultMarkup: data?.defaultMarkup,
-          totalPackageSalesPriceAfterDiscount: data?.packageNetPrice,
-          totalDue: data?.totalDue,
-          totalPaid: data?.totalPaid || 0
-        });
+        // setBookingFormState(data);
+        // setPackageBookingForm(data, setValue, appendAdult, appendChild);
+        // setNonInputPaymentValues({
+        //   perPersonCostPrice: data?.perPersonCost,
+        //   defaultMarkup: data?.defaultMarkup,
+        //   totalPackageSalesPriceAfterDiscount: data?.packageNetPrice,
+        //   totalDue: data?.totalDue,
+        //   totalPaid: data?.totalPaid || 0
+        // });
+        bookingFormSetValues(data);
         setDiscountType(data?.isDiscountInPercentage ? 2 : 1);
-        setNonInputVariables((prev) => ({
-          ...prev,
-          isPackageActivityBased: data?.activity === 1 ? true : false
-        }));
+        // setNonInputVariables((prev) => ({
+        //   ...prev,
+        //   isPackageActivityBased: data?.activity === 1 ? true : false
+        // }));
 
         // received inquiryId and bookingId may not always be present in the dropdowns
         // so appending the data to the dropdown and setting it in the form
         if (data?.bookingNumber && data?.id) {
-          // const receivedBooking = {
-          //   label: data?.bookingNumber,
-          //   value: data?.id
-          // };
-          // setBookingDropdown((prev) => [...prev, receivedBooking]);
           setValue('bookingId', data?.id);
         }
-        if (data?.inquiryNumber && data?.tourInquiryId) {
-          setValue('inquiryId', data?.tourInquiryId);
-        }
+        // if (data?.inquiryNumber && data?.tourInquiryId) {
+        //   setValue('inquiryId', data?.tourInquiryId);
+        // }
 
         // populating the child policy dropdown
-        const selectedChildPoliciesFormatted = data?.childPolicies?.map(
-          (policy) => ({
-            label: policy?.policyTitle,
-            value: policy?.id
-          })
-        );
-        setSelectedChildPolicies(selectedChildPoliciesFormatted); // this populates the default value
-        setChildPolicyDropdownResetFlag((prev) => !prev); // this re-renders the select component
+        // const selectedChildPoliciesFormatted = data?.childPolicies?.map(
+        //   (policy) => ({
+        //     label: policy?.policyTitle,
+        //     value: policy?.id
+        //   })
+        // );
+        // setSelectedChildPolicies(selectedChildPoliciesFormatted); // this populates the default value
+        // setChildPolicyDropdownResetFlag((prev) => !prev); // this re-renders the select component
       },
       onError: () => {
         resetForm();
@@ -417,13 +365,6 @@ const PackageBooking = () => {
       `?inquiryNumber=${debouncedTourInquirySearchTerm}`
     }`,
     {
-      // onSuccess: (data) => {
-      //   const arr = data?.map((tourInquiry) => ({
-      //     label: tourInquiry?.displayName || tourInquiry?.name,
-      //     value: tourInquiry?.id
-      //   }));
-      //   setTourInquiryDropdown(arr);
-      // }
       select: (data) => {
         const dropdownData = data?.map((tourInquiry) => ({
           label: tourInquiry?.displayName || tourInquiry?.name,
@@ -458,7 +399,6 @@ const PackageBooking = () => {
   );
 
   // this uses debounced react-select server-side search
-  // const [bookingDropdown, setBookingDropdown] = useState([]);
   const { data: bookingDropdown } = useTourQuery(
     ['tour-bookings', debouncedTourBookingSearchTerm],
     `/tourBookings/bookingNumber/list${
@@ -466,13 +406,6 @@ const PackageBooking = () => {
       `?bookingNumber=${debouncedTourBookingSearchTerm}`
     }`,
     {
-      // onSuccess: (data) => {
-      //   const arr = data?.map((booking) => ({
-      //     label: booking?.displayName || booking?.name,
-      //     value: booking?.id
-      //   }));
-      //   setBookingDropdown(arr);
-      // }
       select: (data) => {
         const dropdownData = data?.map((tourBooking) => ({
           label: tourBooking?.displayName || tourBooking?.name,
