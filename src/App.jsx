@@ -11,6 +11,8 @@ import UnauthorizedOutlet from "./outlets/UnauthorizedOutlet";
 
 // project routes
 import FlightRoutes from "./flight/FlightRoutes";
+import InsuranceRoutes from "./insurance/InsuranceRoutes";
+import InsuranceAdminOutlet from "./outlets/InsuranceAdminOutlet";
 
 //#region Lazy imports
 const ChangeDefaultPassword = lazy(() =>
@@ -79,6 +81,11 @@ const MainApp = () => {
               path: "",
               element: <FlightAdminOutlet />,
               children: FlightRoutes,
+            },
+            {
+              path: "",
+              element: <InsuranceAdminOutlet />,
+              children: InsuranceRoutes,
             },
           ],
         },
