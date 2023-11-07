@@ -7,12 +7,12 @@ import {
 import CustomTable from "../../../Common/TableComponents/CustomTable";
 import DownloadInvoice from "./Popups/DownloadInvoice";
 import SendInvoiceEmail from "./Popups/SendInvoiceEmail";
-import { useQuery } from "@tanstack/react-query";
-import EditInvoicePopup from "./Popups/EditInvoicePopup";
+import ReIssuedInvoice from "./AllTicketInvoice/ReIssuedInvoice";
 
 const InvoiceRegistryTable = ({
   allInvoicesLoading = false,
   allInvoices = [],
+  refetchAllInvoices,
 }) => {
   const [invoiceForDownloadId, setInvoiceForDownloadId] = useState(null);
   const [invoiceForEmailId, setInvoiceForEmailId] = useState(null);
@@ -169,10 +169,12 @@ const InvoiceRegistryTable = ({
       )}
       {/* invoice Edit */}
       {!!invoiceId && (
-        <EditInvoicePopup
+        <ReIssuedInvoice
           open={!!invoiceId}
-          handleClose={() => setInvoiceId(null)}
+          modalClose={() => setInvoiceId(null)}
           bookingInvoiceId={invoiceId}
+          setInvoiceId={setInvoiceId}
+          refetchAllInvoices={refetchAllInvoices}
         />
       )}
     </Fragment>

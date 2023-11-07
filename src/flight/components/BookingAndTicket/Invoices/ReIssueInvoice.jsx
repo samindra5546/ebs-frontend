@@ -74,7 +74,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
     parseInt(watch("otherCharge") || 0);
 
   // refundinvoice create mutation
-  const { mutate: reIssueInvoiceAddMutate, isLoading: refundLoading } =
+  const { mutate: reIssueInvoiceAddMutate, isLoading: reissueLoading } =
     useMutation(
       (payload) =>
         mutationToaster(
@@ -264,7 +264,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
             ))}
         </div>
         <button className="btn btn-primary" type="submit">
-          {refundLoading ? "Saving..." : "Save"}
+          {reissueLoading ? "Saving..." : "Save"}
         </button>
       </div>
     </form>
