@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import { useConfigurationContext } from "../../../../context/ConfigurationProvider";
+import { useConfigurationContext } from "../../../context/ConfigurationProvider";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import { imageDimensionChecker } from "../../../helpers/utilities";
@@ -254,7 +254,7 @@ const HeroBanner = () => {
       <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Hero Banner"
-        motherMenu="Promotion"
+        motherMenu="Configuration"
         pageContent="Hero Banner"
       />
       <div className="row">
@@ -445,7 +445,7 @@ const HeroBanner = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={`(Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`}
+                            lengthInfo={`(Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`}
                             aspectRatioInfo={
                               HeroBannerImageUrlWidthForWeb /
                               HeroBannerImageUrlHeightForWeb
@@ -472,7 +472,7 @@ const HeroBanner = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={`(Width: ${HeroBannerAdsUrlWidth}px X Height: ${HeroBannerAdsUrlHeight}px)`}
+                            lengthInfo={`(Width: ${HeroBannerAdsUrlWidth}px X Height: ${HeroBannerAdsUrlHeight}px)`}
                             aspectRatioInfo={
                               HeroBannerAdsUrlWidth / HeroBannerAdsUrlHeight
                             }

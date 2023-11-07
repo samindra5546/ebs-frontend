@@ -4,25 +4,32 @@ import FlightDetails from "../../Shared/FlightDetails";
 import PassengerDetails from "../../Shared/PassengerDetails";
 import TicketDetailsHeader from "../../Shared/TicketDetailsHeader";
 import InvoiceRegistryTable from "./InvoiceRegistryTable";
+import TicketBookingInfo from "./TicketBookingInfo";
 
 const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
   return (
     <div className="w-75 p-2 mx-auto bg-white">
-      <TicketDetailsHeader text="Passenger Details" />
+      <TicketDetailsHeader text="Ticket Booking Info" />
+      <TicketBookingInfo bookingInfo={ticket} />
 
+      <TicketDetailsHeader text="Passenger Details" />
       <PassengerDetails passengers={ticket?.eTicketHistoryPassengerInfo} />
 
       <TicketDetailsHeader text="Flight Details" />
-
       <FlightDetails
         flights={ticket?.eTicketHistoryFlightDetails}
         currentTicket={currentTicket}
         bookingId={ticket?.bookingId}
       />
+      {ticket?.escalatedRemarks && (
+        <p className="   text-danger">N.B: &nbsp;{ticket?.escalatedRemarks}</p>
+      )}
 
       <TicketDetailsHeader text="Fare Details" />
 
       <FareDetails ticket={ticket} />
+
+      <br />
 
       {!currentTicket && (
         <Fragment>

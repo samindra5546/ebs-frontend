@@ -2,13 +2,19 @@ import React from "react";
 import { Helmet } from "react-helmet-async";
 import { IoMdArrowRoundBack } from "react-icons/io";
 
-const PageTitle = ({ motherMenu, activeMenu, subMenus, isBack }) => {
+const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack }) => {
+  let headerTitle = `${activeMenu} - ${motherMenu}`;
+
+  if (subMenus?.length) {
+    subMenus?.reverse()?.forEach((menu) => {
+      headerTitle = `${menu} - ${headerTitle}`;
+    });
+  }
+
   return (
     <>
       <Helmet>
-        <title>
-          {activeMenu} - {motherMenu} - FirstTrip - Admin
-        </title>
+        <title>{headerTitle} - FirstTrip - Admin</title>
       </Helmet>
       <div className="row page-titles mx-0">
         <div className="d-flex justify-content-between align-items-center">
@@ -21,7 +27,7 @@ const PageTitle = ({ motherMenu, activeMenu, subMenus, isBack }) => {
               {/* <Link to={`/${path[path.length - 1]}`}>{activeMenu}</Link> */}
               {activeMenu}
             </li>
-            {subMenus?.length &&
+            {!!subMenus?.length &&
               subMenus?.map((menu, i) => (
                 <li key={i} className="breadcrumb-item">
                   {menu}

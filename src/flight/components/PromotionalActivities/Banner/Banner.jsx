@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import { useConfigurationContext } from "../../../../context/ConfigurationProvider";
+import { useConfigurationContext } from "../../../context/ConfigurationProvider";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import { imageDimensionChecker } from "../../../helpers/utilities";
@@ -345,7 +345,7 @@ const Banner = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={`(Width: ${BannerImageUrlWidth}px X Height: ${BannerImageUrlHeight}px)`}
+                            lengthInfo={`(Width: ${BannerImageUrlWidth}px X Height: ${BannerImageUrlHeight}px)`}
                             aspectRatioInfo={
                               BannerImageUrlWidth / BannerImageUrlHeight
                             }

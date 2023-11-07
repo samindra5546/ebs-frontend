@@ -1,0 +1,100 @@
+import React from "react";
+import { useFieldArray } from "react-hook-form";
+import { convertToTitleCase } from "../../../../../../utilities/helperUtils";
+import DatePickerController from "../../../../Common/FormComponents/DatePickerController";
+import FormInputLabel from "../../../../Common/FormComponents/FormInputLabel";
+import PhoneNumberInputController from "../../../../Common/FormComponents/PhoneNumberInputController";
+import TextInputController from "../../../../Common/FormComponents/TextInputController";
+
+const PassengerDetailsForm = ({ control = {} }) => {
+  const { fields: passengerDetails = [] } = useFieldArray({
+    control,
+    name: "passengerDetails",
+    exact: true,
+  });
+
+  const formInputs = [
+    {
+      name: "passengerName",
+      props: {
+        readOnly: true,
+      },
+    },
+    {
+      name: "passengerType",
+      props: {
+        readOnly: true,
+      },
+    },
+    {
+      name: "email",
+    },
+    {
+      name: "phoneNumber",
+      controller: PhoneNumberInputController,
+    },
+    {
+      name: "eTicketNumber",
+    },
+    {
+      name: "ticketIssueDate",
+      controller: DatePickerController,
+    },
+    {
+      name: "importBasePurchasePrice",
+      label: "Base Fare",
+      props: {
+        type: "number",
+      },
+    },
+    {
+      name: "importTaxPurchasePrice",
+      label: "Tax Fare",
+      props: {
+        type: "number",
+      },
+    },
+  ];
+
+  return (
+    <div>
+      {passengerDetails?.map((passenger, index) => (
+        <div key={passenger?.bookingPassengerId} className="row">
+          {index !== 0 && <hr className="mt-3" />}
+          <div className="col-xl-12">
+            <h5>
+              <u>Passenger {index + 1}:</u>
+            </h5>
+          </div>
+
+          {formInputs?.map(
+            ({
+              name,
+              label,
+              controller: InputController = TextInputController,
+              props = {},
+            }) => (
+              <div className="col-xl-6 form-group mb-2 row " key={name}>
+                <div className="col-lg-4">
+                  <FormInputLabel
+                    label={label || convertToTitleCase(name)}
+                    inputName={`passengerDetails[${index}].${name}`}
+                  />
+                </div>
+                <div className="col-lg-6">
+                  <InputController
+                    control={control}
+                    name={`passengerDetails[${index}].${name}`}
+                    {...props}
+                  />
+                </div>
+              </div>
+            ),
+          )}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+export default PassengerDetailsForm;

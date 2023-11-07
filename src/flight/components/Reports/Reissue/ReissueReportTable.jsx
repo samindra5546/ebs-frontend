@@ -7,6 +7,7 @@ import {
   dateFormatter,
   timeFormatter,
 } from "../../../../utilities/dateFormatter";
+import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 
 const ReissueReportTable = ({
   allReissueReportData,
@@ -97,6 +98,7 @@ const ReissueReportTable = ({
           <TableLoaderSkeleton />
         ) : (
           <tbody>
+            {allReissueReportData?.data?.length === 0 && <TableEmptyMessage />}
             {allReissueReportData?.data?.map((data, i) => (
               <React.Fragment key={i}>
                 <tr>

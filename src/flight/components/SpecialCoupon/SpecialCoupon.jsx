@@ -7,7 +7,7 @@ import { getCurrentDateTime } from "../../../utilities/dateFormatter";
 import flightAPI from "../../helpers/flightAPI";
 import mutationToaster from "../../helpers/mutationToaster";
 import useUrlPagination from "../../hooks/useUrlPagination";
-import DatePickerController from "../Common/DatePickerController";
+import DatePickerController from "../Common/FormComponents/DatePickerController";
 import TableSearchBar from "../Common/TableComponents/TableSearchBar";
 import PageTitle from "../SharedLayouts/PageTitle";
 import SpecialCouponTable from "./SpecialCouponTable";
@@ -63,13 +63,13 @@ const SpecialCoupon = () => {
         })
         .test(
           "greaterThanZero",
-          "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+          "Min 1 digit, Max input value 99, after Decimal point 2 digits.",
           (value, context) => {
             // Check the condition based on type
             if (context.parent.discountType === "P") {
               return (
                 parseInt(value) > 0 &&
-                parseInt(value) <= 100 &&
+                parseInt(value) < 100 &&
                 value.match(/^\d+(?:\.\d{1,2})?$/)
               );
             }
@@ -104,7 +104,14 @@ const SpecialCoupon = () => {
           },
         )
         .required("Valid To is required"),
-      maximumUseLimit: yup.number().typeError("Maximum use limit is required"),
+      maximumUseLimit: yup
+        .string()
+        .required("Maximum use limit is required")
+        .matches(
+          /^(?!0)[1-9][0-9]{0,15}$/,
+          "Must be min 1 digit, max 16 digits",
+        ),
+      // .max(16, "Maximum use limit Max 16 digits or less"),
     })
     .required();
 
@@ -375,7 +382,7 @@ const SpecialCoupon = () => {
                             id="val-validTo"
                             name={"validTo"}
                             control={control}
-                            min={watch("validFrom")}
+                            min={watch("validFrom") || getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -392,8 +399,8 @@ const SpecialCoupon = () => {
                             id="val-activationStart"
                             name={"activationStart"}
                             control={control}
-                            min={watch("validFrom")}
-                            max={watch("validTo")}
+                            min={getCurrentDateTime()}
+                            max={watch("validFrom")}
                           />
                         </div>
                       </div>
@@ -410,7 +417,9 @@ const SpecialCoupon = () => {
                             id="val-activationEnd"
                             name={"activationEnd"}
                             control={control}
-                            min={watch("activationStart")}
+                            min={
+                              watch("activationStart") || getCurrentDateTime()
+                            }
                             max={watch("validTo")}
                           />
                         </div>

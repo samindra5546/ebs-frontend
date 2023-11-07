@@ -12,6 +12,7 @@ import useUrlPagination from "../../../../hooks/useUrlPagination";
 import CustomTable from "../../../Common/TableComponents/CustomTable";
 import TablePagination from "../../../Common/TableComponents/TablePagination";
 import PageTitle from "../../../SharedLayouts/PageTitle";
+import AdvanceFilter from "../../../Common/AdvanceFilter/AdvanceFilter";
 
 const AllTicketsTable = () => {
   const { page, size, searchParam, setSearch } = useUrlPagination();
@@ -19,6 +20,11 @@ const AllTicketsTable = () => {
   const { pathname } = useLocation();
   const searchRef = useRef(null);
   const ticketFilterRef = useRef(null);
+  // advance filter helper state
+  const [show, setShow] = useState(false);
+  const handleClose = () => setShow(false);
+  const handleShow = () => setShow(true);
+  const [advanceSearchQuery, setAdvanceSearchQuery] = useState({});
 
   //search handler
   const searchHandler = () => {
@@ -40,7 +46,7 @@ const AllTicketsTable = () => {
 
   // get all tickets data
   const { data: allTickets, isLoading: allTicketsLoading } = useQuery([
-    `/api/AllTicket/GetAll?bookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&FilterTypeId=${ticketFilterType}`,
+    `/api/AllTicket/GetAll?bookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&FilterTypeId=${ticketFilterType}&${advanceSearchQuery}`,
   ]);
 
   // get filter for ticket types
@@ -188,12 +194,12 @@ const AllTicketsTable = () => {
 
       <div className="col-lg-12">
         <div className="card">
-          <div className="card-header row all-tickets-title-section">
+          <div className="card-header all-tickets-title-section flex-wrap">
             <div className="col-md-6">
               <h4 className="card-title">All Tickets List</h4>
             </div>
 
-            <div className="col-md-6 d-flex gap-2">
+            <div className="col-md-6 d-flex gap-2 align-items-center ">
               {!!ticketTypesDropdown?.length && (
                 <select
                   className="form-select"
@@ -214,7 +220,7 @@ const AllTicketsTable = () => {
                   className="form-control"
                   id="val-search"
                   name="val-search"
-                  placeholder="Search"
+                  placeholder="Enter booking id"
                   defaultValue={searchParam}
                   ref={searchRef}
                   onKeyDown={handleKeyDown}
@@ -233,7 +239,35 @@ const AllTicketsTable = () => {
               >
                 Search
               </button>
+              {!show && (
+                <div
+                  className="d-flex justify-content-center align-items-center rounded-pill bg-primary p-2"
+                  onClick={handleShow}
+                >
+                  <i
+                    className="fa fa-filter text-white fs-5 d-block"
+                    role="button"
+                  ></i>
+                </div>
+              )}
+              {show && (
+                <div
+                  className="d-flex justify-content-center align-items-center rounded-pill bg-danger p-2"
+                  onClick={handleClose}
+                >
+                  <i
+                    className="fa fa-x text-white fs-5 d-block"
+                    role="button"
+                  ></i>
+                </div>
+              )}
             </div>
+          </div>
+          <div>
+            <AdvanceFilter
+              show={show}
+              setAdvanceSearchQuery={setAdvanceSearchQuery}
+            />
           </div>
 
           <div className="card-body table-container">
