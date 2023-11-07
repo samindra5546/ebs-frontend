@@ -44,9 +44,9 @@ const ReactSelectInputController = ({
               getOptionLabel={(option) => option?.name}
               getOptionValue={(option) => option?.id}
               classNamePrefix="select"
-              placeholder={isMulti ? "Select one or more" : "-- Select One --"}
+              placeholder={isMulti ? "Select one or more" : "--- Select ---"}
               onChange={handleSelectChange}
-              value={selectedOption}
+              value={!value ? value : selectedOption}
             />
 
             {!hideErrorMessage && !!error && (

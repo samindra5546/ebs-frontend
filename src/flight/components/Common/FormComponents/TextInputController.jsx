@@ -1,5 +1,6 @@
 import React, { Fragment } from "react";
 import { Controller } from "react-hook-form";
+import { convertToTitleCase } from "../../../../utilities/helperUtils";
 
 const TextInputController = ({
   control = {},
@@ -21,7 +22,7 @@ const TextInputController = ({
             type={type}
             className="form-control"
             id={`input-${name}`}
-            placeholder={placeholder}
+            placeholder={placeholder || `Enter ${convertToTitleCase(name)}`}
             {...field}
             readOnly={readOnly}
           />
