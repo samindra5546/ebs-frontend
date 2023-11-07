@@ -7,50 +7,12 @@ import CustomLoading from "../../../../SharedLayouts/CustomLoading";
 import { Modal } from "react-bootstrap";
 import useFlightUpdate from "../../../../../hooks/useFlightUpdate";
 
-const reissueInvoiceSchema = yup
-  .object({
-    adjustmentPrice: yup
-      .number()
-      .transform((p, o) => (o === "" ? 0 : p))
-      .min(1)
-      .max(999999999999999),
-    airlineCharge: yup
-      .number()
-      .transform((p, o) => (o === "" ? 0 : p))
-      .min(0)
-      .max(999999999999999),
-    serviceCharge: yup
-      .number()
-      .transform((p, o) => (o === "" ? 0 : p))
-      .min(0)
-      .max(999999999999999),
-    otherCharge: yup
-      .number()
-      .transform((p, o) => (o === "" ? 0 : p))
-      .min(0)
-      .max(999999999999999),
-    remarks: yup.string(),
-  })
-  .required();
-
-const ReIssuedInvoice = ({
+const EditRefundedInvoice = ({
   modalClose,
   bookingInvoiceId,
   setInvoiceId,
   refetchAllInvoices,
 }) => {
-  //   react hook form
-  const {
-    control,
-    handleSubmit,
-    watch,
-    setValue,
-    formState: { errors },
-  } = useForm({
-    mode: "all",
-    resolver: yupResolver(reissueInvoiceSchema),
-  });
-
   const {
     data: {
       data: {
@@ -73,7 +35,6 @@ const ReIssuedInvoice = ({
       enabled: !!bookingInvoiceId,
       cacheTime: 0,
       onSuccess: ({ data }) => {
-        setValue("adjustmentPrice", data?.adjustmentPrice);
         setValue("airlineCharge", data?.airlineCharge);
         setValue("serviceCharge", data?.serviceCharge);
         setValue("otherCharge", data?.otherCharge);
@@ -81,20 +42,67 @@ const ReIssuedInvoice = ({
       },
     },
   );
+  // refund schema
+  const refundInvoiceSchema = yup
+    .object({
+      airlineCharge: yup
+        .number()
+        .transform((p, o) => (o === "" ? 0 : p))
+        .min(0)
+        .max(999999999999999)
+        .test(
+          "maximumPenalty",
+          "Totol refund amount cannot be negetive",
+          (value, context) => {
+            if (
+              value +
+                context.parent?.serviceCharge +
+                context.parent?.otherCharge >
+              websitePrice
+            ) {
+              return false;
+            }
+            return true;
+          },
+        ),
+      serviceCharge: yup
+        .number()
+        .transform((p, o) => (o === "" ? 0 : p))
+        .min(0)
+        .max(999999999999999),
+      otherCharge: yup
+        .number()
+        .transform((p, o) => (o === "" ? 0 : p))
+        .min(0)
+        .max(999999999999999),
+      remarks: yup.string(),
+    })
+    .required();
+  //   react hook form
+  const {
+    control,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm({
+    mode: "all",
+    resolver: yupResolver(refundInvoiceSchema),
+  });
 
   //   grand total
   const grandTotal =
-    parseInt(watch("airlineCharge") || 0) +
-    parseInt(watch("serviceCharge") || 0) +
-    parseInt(watch("adjustmentPrice") || 0) +
+    websitePrice -
+    parseInt(watch("airlineCharge") || 0) -
+    parseInt(watch("serviceCharge") || 0) -
     parseInt(watch("otherCharge") || 0);
 
   // PUT mutation
   const {
-    mutate: reIssuedInvoiceAddMutate,
-    isLoading: isLoadingReIssuedInvoiceMutate,
+    mutate: refundedInvoiceUpdateMutate,
+    isLoading: isLoadingRefundedInvoiceUpdate,
   } = useFlightUpdate({
-    endpoint: "/api/AllTicket/UpdateInvoiceForReIssue",
+    endpoint: "/api/AllTicket/UpdateInvoiceForRefund",
     onSuccess: () => {
       refetchAllInvoices();
       setInvoiceId(null);
@@ -103,7 +111,7 @@ const ReIssuedInvoice = ({
   });
 
   const handleFormSubmit = (data) => {
-    reIssuedInvoiceAddMutate({ ...data, invoiceId });
+    refundedInvoiceUpdateMutate({ ...data, invoiceId });
   };
 
   return (
@@ -117,7 +125,7 @@ const ReIssuedInvoice = ({
       >
         <Modal.Header closeButton className="px-4">
           <Modal.Title className="fs-5" id="invoice-edit">
-            <span className="text-primary">Re-issued: </span>
+            <span className="text-primary">Re-fund: </span>
             Invoice no. {invoiceCode ?? ""}
           </Modal.Title>
         </Modal.Header>
@@ -133,62 +141,27 @@ const ReIssuedInvoice = ({
               <table className="table table-information table-borderless">
                 <tbody className="title">
                   <tr className="text-center">
-                    <td>Item</td>
+                    <td style={{ width: "10%" }}>Item</td>
                     <td>Description</td>
-                    <td>Base Fare (BDT)</td>
-                    <td>Tax (BDT)</td>
-                    <td>Supplier Price (BDT)</td>
-                    <td>Website Price (BDT)</td>
-                    <td>Item Cost (BDT)</td>
+                    <td></td>
+                    <td style={{ width: "10%" }}>Item Cost (BDT)</td>
                   </tr>
                 </tbody>
                 <tbody>
                   <tr>
-                    <td>Previous Ticket Price</td>
+                    <td>Original Ticket Price</td>
                     <td className="text-center">
                       Booking ID <br /> {bookingCode}
                     </td>
-                    <td className="text-center">
-                      {basePurchasePrice?.toLocaleString("en-IN") ?? 0}
-                    </td>
-                    <td className="text-center">
-                      {taxPurchasePrice?.toLocaleString("en-IN") ?? 0}
-                    </td>
-                    <td className="text-center">
-                      {supplierPrice?.toLocaleString("en-IN") ?? 0}
-                    </td>
+                    <td></td>
                     <td className="text-center">
                       {websitePrice?.toLocaleString("en-IN") ?? 0}
                     </td>
+                  </tr>
+                  <tr>
+                    <td>Refund Penalty</td>
                     <td></td>
-                  </tr>
-
-                  <tr>
-                    <td>Price Adjustment For Re-issue</td>
-                    <td colSpan={5}></td>
-                    <td className="text-center">
-                      <Controller
-                        control={control}
-                        name="adjustmentPrice"
-                        defaultValue={0}
-                        render={({ field, fieldState: { error } }) => {
-                          return (
-                            <input
-                              className={`form-control text-center table-input ${
-                                error ? "border-danger" : ""
-                              }`}
-                              type="number"
-                              min={1}
-                              {...field}
-                            />
-                          );
-                        }}
-                      />
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Re-issue Penalty</td>
-                    <td colSpan={5}></td>
+                    <td></td>
                     <td>
                       <Controller
                         control={control}
@@ -211,7 +184,8 @@ const ReIssuedInvoice = ({
                   </tr>
                   <tr>
                     <td>Service Charge</td>
-                    <td colSpan={5}></td>
+                    <td></td>
+                    <td></td>
                     <td>
                       <Controller
                         control={control}
@@ -234,7 +208,7 @@ const ReIssuedInvoice = ({
                   </tr>
                   <tr>
                     <td>Others Charge</td>
-                    <td colSpan={4}>
+                    <td>
                       <Controller
                         control={control}
                         name="remarks"
@@ -273,10 +247,11 @@ const ReIssuedInvoice = ({
                     </td>
                   </tr>
                   <tr>
-                    <td colSpan={5}></td>
-                    <td className="text-center fw-bolder">Grand Total:</td>
-                    <td className="text-center fs-5">
-                      {grandTotal?.toLocaleString("en-IN")}
+                    <td></td>
+                    <td></td>
+                    <td className="text-center">Grand Total</td>
+                    <td className="text-center">
+                      {grandTotal?.toLocaleString("en-IN") ?? 0}
                     </td>
                   </tr>
                 </tbody>
@@ -294,7 +269,7 @@ const ReIssuedInvoice = ({
                     ))}
                 </div>
                 <button className="btn btn-primary" type="submit">
-                  {isLoadingReIssuedInvoiceMutate ? "Updating..." : "Update"}
+                  {isLoadingRefundedInvoiceUpdate ? "Updating..." : "Update"}
                 </button>
               </div>
             </form>
@@ -305,4 +280,4 @@ const ReIssuedInvoice = ({
   );
 };
 
-export default ReIssuedInvoice;
+export default EditRefundedInvoice;

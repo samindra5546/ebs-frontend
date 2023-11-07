@@ -7,8 +7,8 @@ import {
 import CustomTable from "../../../Common/TableComponents/CustomTable";
 import DownloadInvoice from "./Popups/DownloadInvoice";
 import SendInvoiceEmail from "./Popups/SendInvoiceEmail";
-import ReIssuedInvoice from "./AllTicketInvoice/ReIssuedInvoice";
-import RefundedInvoice from "./AllTicketInvoice/RefundedInvoice";
+import EditReIssuedInvoice from "./AllTicketInvoice/EditReIssuedInvoice";
+import EditRefundedInvoice from "./AllTicketInvoice/EditRefundedInvoice";
 import EditCustomInvoice from "./AllTicketInvoice/EditCustomInvoice";
 
 const InvoiceRegistryTable = ({
@@ -181,7 +181,7 @@ const InvoiceRegistryTable = ({
       {/* invoice Edit */}
       {/* re-issued invoice */}
       {!!invoiceId && invoiceTypeId === invoiceTypeEnum.reissue && (
-        <ReIssuedInvoice
+        <EditReIssuedInvoice
           open={!!invoiceId}
           modalClose={() => {
             setInvoiceId(null);
@@ -194,7 +194,7 @@ const InvoiceRegistryTable = ({
       )}
       {/* re-fund invoice */}
       {!!invoiceId && invoiceTypeId === invoiceTypeEnum.refund && (
-        <RefundedInvoice
+        <EditRefundedInvoice
           open={!!invoiceId}
           modalClose={() => {
             setInvoiceId(null);
