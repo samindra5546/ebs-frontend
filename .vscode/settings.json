@@ -5,7 +5,7 @@
   "editor.insertSpaces": true,
   "editor.detectIndentation": true,
   "editor.wordWrap": "on",
-  "editor.minimap.enabled": false,
+  "editor.minimap.enabled": true,
   "editor.multiCursorModifier": "alt",
   "editor.formatOnPaste": true,
   "editor.tokenColorCustomizations": {

@@ -1,5 +1,5 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { API } from "../../../api/endpoints";
 import useGET from "../../../hooks/use-get.hook";
@@ -12,6 +12,7 @@ import { Button, Table } from "react-bootstrap";
 import { BiSearch } from "react-icons/bi";
 import { useUserContext } from "../../../../context/UserProvider";
 import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
+import { FORM_TEXTS } from "../../../utils/formText";
 import CommonInputFields, {
   AutoComplete,
   CustomBooleanRadio,
@@ -34,11 +35,11 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     register,
     handleSubmit,
     setValue,
-    watch: watchGlValue,
+    watch,
     setFocus,
     reset,
     clearErrors,
-
+    getValues,
     control,
     formState: { errors },
   } = useForm({
@@ -55,6 +56,9 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     const fLabel = `${label.name} - ${label.code}`;
     return fLabel;
   };
+
+  // form-text
+  const { CLEAR, ADD, SAVE } = FORM_TEXTS;
 
   // Get Valid Transaction Date
   const validDate = API.GetValidTransactionDate;
@@ -85,8 +89,11 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
   const { mutate, isLoading } = usePost(AddGlCodeMapping, onSuccess);
 
   const onSubmit = (data) => {
+    const cTableData = JSON.parse(localStorage.getItem("tableData")) ?? [];
+
     if (
-      tableData.some(
+      cTableData &&
+      cTableData.some(
         (submittedData) =>
           submittedData.virtualAccountNo === data.virtualAccountNo &&
           submittedData.branchValue?.id === data.branchValue?.id,
@@ -95,14 +102,17 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
       setAddSameData(true);
     } else {
       if (data.glCode.length !== 0 && data.branchValue) {
-        setTableData([...tableData, data]);
+        const newTableData = [...cTableData, data];
+        localStorage.setItem("tableData", JSON.stringify(newTableData));
+        const fTableData = JSON.parse(localStorage.getItem("tableData"));
+        setTableData(fTableData);
         setAddSameData(false);
       }
     }
   };
 
   //checking if empty field is trying to push into the table
-  const isFieldEmpty = watchGlValue("virtualAccountNo");
+  const isFieldEmpty = watch("virtualAccountNo") && watch("branchValue");
 
   const submitToServer = () => {
     const preparedData = tableData.map(
@@ -127,6 +137,9 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     );
 
     mutate(preparedData);
+    // clear storage data
+    localStorage.removeItem("tableData");
+    setTableData([]);
   };
 
   const handleAutoCompleteChange = (selectedOption, selectedValue) => {
@@ -180,6 +193,14 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
   const getSelectedValue = (obj) => {
     setValue("branchValue", obj);
   };
+
+  // side-effects
+  useEffect(() => {
+    const cTableData = JSON.parse(localStorage.getItem("tableData")) ?? [];
+
+    setTableData(cTableData);
+  }, []);
+
   return (
     <div className="card">
       <h4 className="card-title p-4">Add Branch Wise Gl Mapping</h4>
@@ -396,14 +417,10 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                 {}
                 <button
                   type="submit"
-                  // onClick={() => {
-                  //   setTableData((prev) => [...prev, getValues("root")]);
-                  //   onSubmit(tableData);
-                  // }}
                   className="btn btn-primary mt-2"
                   disabled={isFieldEmpty === undefined}
                 >
-                  Add
+                  {ADD}
                 </button>
                 <button
                   type="reset"
@@ -415,9 +432,11 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                       allowAutoTransaction: true,
                       allowManualTransaction: true,
                     });
+                    localStorage.removeItem("tableData");
+                    setTableData([]);
                   }}
                 >
-                  Clear
+                  {CLEAR}
                 </button>
               </div>
 
@@ -460,13 +479,20 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                       <td> {item?.accCurrCode}</td>
                       <td> {item?.branchValue?.code}</td>
                       <td> {item?.branchValue?.name}</td>
-
                       <td>
                         <div
                           onClick={() => {
                             tableData.length !== 1 &&
                               setTableData((prevFormData) =>
                                 prevFormData.filter((_, i) => i !== index),
+                              );
+
+                            tableData.length !== 1 &&
+                              localStorage.setItem(
+                                "tableData",
+                                JSON.stringify(
+                                  tableData.filter((_, i) => i !== index),
+                                ),
                               );
                           }}
                           style={{
@@ -494,7 +520,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
               {tableData.length > 0 && (
                 <div style={{ display: "flex", justifyContent: "center" }}>
                   <Button style={{ width: "20%" }} onClick={submitToServer}>
-                    Save
+                    {SAVE}
                   </Button>
                 </div>
               )}
