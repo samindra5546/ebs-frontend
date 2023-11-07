@@ -132,7 +132,7 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
                     <br />
                     {prettyDateTime(flight?.depatureDate, true)}
                     <br />
-                    Terminal:&nbsp;{flight?.originTerminal}
+                    Terminal:&nbsp;{flight?.originTerminal ?? "N/A"}
                   </td>
                   <td>
                     {flight?.destinationAirportCode} ({flight?.destinationCity},
@@ -140,7 +140,7 @@ const FlightDetails = ({ bookingId, flights = [], currentTicket = false }) => {
                     {flight?.destinationAirportName} <br />
                     {prettyDateTime(flight?.arivalDate, true)}
                     <br />
-                    Terminal:&nbsp;{flight?.destinationTerminal}
+                    Terminal:&nbsp;{flight?.destinationTerminal ?? "N/A"}
                   </td>
                   <td>
                     {flight?.airlineCode} - {flight?.flightNumber} <br />
