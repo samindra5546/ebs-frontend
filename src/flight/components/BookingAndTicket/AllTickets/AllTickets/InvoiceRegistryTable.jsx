@@ -9,6 +9,7 @@ import DownloadInvoice from "./Popups/DownloadInvoice";
 import SendInvoiceEmail from "./Popups/SendInvoiceEmail";
 import ReIssuedInvoice from "./AllTicketInvoice/ReIssuedInvoice";
 import RefundedInvoice from "./AllTicketInvoice/RefundedInvoice";
+import EditCustomInvoice from "./AllTicketInvoice/EditCustomInvoice";
 
 const InvoiceRegistryTable = ({
   allInvoicesLoading = false,
@@ -194,6 +195,19 @@ const InvoiceRegistryTable = ({
       {/* re-fund invoice */}
       {!!invoiceId && invoiceTypeId === invoiceTypeEnum.refund && (
         <RefundedInvoice
+          open={!!invoiceId}
+          modalClose={() => {
+            setInvoiceId(null);
+            setInvoiceTypeId(null);
+          }}
+          bookingInvoiceId={invoiceId}
+          setInvoiceId={setInvoiceId}
+          refetchAllInvoices={refetchAllInvoices}
+        />
+      )}
+      {/* custom invoice */}
+      {!!invoiceId && invoiceTypeId === invoiceTypeEnum.custom && (
+        <EditCustomInvoice
           open={!!invoiceId}
           modalClose={() => {
             setInvoiceId(null);
