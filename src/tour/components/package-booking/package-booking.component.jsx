@@ -255,28 +255,29 @@ const PackageBooking = () => {
     `/tourInquiries/${inquiryIdSearchParamValue}`,
     {
       onSuccess: (data) => {
-        if (!data?.tourPackageId && data?.packageCode) {
-          // we can assume that this is a custom package
-          // therefore, creating an entry in the dropdown
-          setPackageDropdown((prev) => [
-            ...prev,
-            {
-              label: data?.packageCode,
-              value: data?.packageCode
-            }
-          ]);
-        }
-        if (!data?.locationId && data?.inquiryLocation) {
-          // we can assume that this is a custom location
-          // therefore, creating an entry in the dropdown
-          setLocations((prev) => [
-            ...prev,
-            {
-              label: data?.inquiryLocation,
-              value: data?.inquiryLocation
-            }
-          ]);
-        } else if (data?.locationId && data?.inquiryLocation) {
+        // if (!data?.tourPackageId && data?.packageCode) {
+        //   // we can assume that this is a custom package
+        //   // therefore, creating an entry in the dropdown
+        //   setPackageDropdown((prev) => [
+        //     ...prev,
+        //     {
+        //       label: data?.packageCode,
+        //       value: data?.packageCode
+        //     }
+        //   ]);
+        // }
+        // if (!data?.locationId && data?.inquiryLocation) {
+        //   // we can assume that this is a custom location
+        //   // therefore, creating an entry in the dropdown
+        //   setLocations((prev) => [
+        //     ...prev,
+        //     {
+        //       label: data?.inquiryLocation,
+        //       value: data?.inquiryLocation
+        //     }
+        //   ]);
+        // } else
+        if (data?.locationId && data?.inquiryLocation) {
           // When location is not custom
           setActiveTourLocation(data?.inquiryLocation);
         }
@@ -334,28 +335,29 @@ const PackageBooking = () => {
     `/tourBookings/${bookingIdSearchParamValue}`,
     {
       onSuccess: (data) => {
-        if (!data?.tourPackageId && data?.packageCode) {
-          // we can assume that this is a custom package
-          // therefore, creating an entry in the dropdown
-          setPackageDropdown((prev) => [
-            ...prev,
-            {
-              label: data?.packageCode,
-              value: data?.packageCode
-            }
-          ]);
-        }
-        if (!data?.locationId && data?.inquiryLocation) {
-          // we can assume that this is a custom location
-          // therefore, creating an entry in the dropdown
-          setLocations((prev) => [
-            ...prev,
-            {
-              label: data?.inquiryLocation,
-              value: data?.inquiryLocation
-            }
-          ]);
-        } else if (data?.locationId && data?.inquiryLocation) {
+        // if (!data?.tourPackageId && data?.packageCode) {
+        //   // we can assume that this is a custom package
+        //   // therefore, creating an entry in the dropdown
+        //   setPackageDropdown((prev) => [
+        //     ...prev,
+        //     {
+        //       label: data?.packageCode,
+        //       value: data?.packageCode
+        //     }
+        //   ]);
+        // }
+        // if (!data?.locationId && data?.inquiryLocation) {
+        //   // we can assume that this is a custom location
+        //   // therefore, creating an entry in the dropdown
+        //   setLocations((prev) => [
+        //     ...prev,
+        //     {
+        //       label: data?.inquiryLocation,
+        //       value: data?.inquiryLocation
+        //     }
+        //   ]);
+        // } else
+        if (data?.locationId && data?.inquiryLocation) {
           // When location is not custom
           setActiveTourLocation(data?.inquiryLocation);
         }
@@ -641,29 +643,92 @@ const PackageBooking = () => {
   );
 
   // this uses client-side react-select component search
-  const [packageDropdown, setPackageDropdown] = useState([]);
-  useTourQuery(['tour-packages'], '/tourPackages/package-code/active-all', {
-    onSuccess: (data) => {
-      const arr = data?.map((tourPackage) => ({
-        label: `${tourPackage?.packageName}, ${tourPackage?.tourCode}`,
-        value: tourPackage?.tourCode,
-        packageId: tourPackage?.id
-      }));
-      setPackageDropdown(arr);
+  // const [packageDropdown, setPackageDropdown] = useState([]);
+  const { data: packageDropdown } = useTourQuery(
+    ['tour-packages'],
+    '/tourPackages/package-code/active-all',
+    {
+      // onSuccess: (data) => {
+      //   const arr = data?.map((tourPackage) => ({
+      //     label: `${tourPackage?.packageName}, ${tourPackage?.tourCode}`,
+      //     value: tourPackage?.tourCode,
+      //     packageId: tourPackage?.id
+      //   }));
+      //   setPackageDropdown(arr);
+      // },
+      select: (data) => {
+        const dropdownData = data?.map((tourPackage) => ({
+          label: `${tourPackage?.packageName}, ${tourPackage?.tourCode}`,
+          value: tourPackage?.tourCode,
+          packageId: tourPackage?.id
+        }));
+
+        if (
+          !inquiryIdBasedBookingData?.tourPackageId &&
+          inquiryIdBasedBookingData?.packageCode
+        ) {
+          dropdownData?.push({
+            label: inquiryIdBasedBookingData?.packageCode,
+            value: inquiryIdBasedBookingData?.packageCode
+          });
+        }
+        if (
+          !bookingIdBasedBookingData?.tourPackageId &&
+          bookingIdBasedBookingData?.packageCode
+        ) {
+          dropdownData?.push({
+            label: bookingIdBasedBookingData?.packageCode,
+            value: bookingIdBasedBookingData?.packageCode
+          });
+        }
+
+        return dropdownData;
+      }
     }
-  });
+  );
 
   // this uses client-side react-select component search
-  const [locations, setLocations] = useState([]);
-  useTourQuery(['locations'], `/locations/locationDropdown`, {
-    onSuccess: (data) => {
-      const arr = data?.map((location) => ({
-        label: location?.displayName,
-        value: location.id
-      }));
-      setLocations(arr);
+  // const [locations, setLocations] = useState([]);
+  const { data: locations } = useTourQuery(
+    ['locations'],
+    `/locations/locationDropdown`,
+    {
+      // onSuccess: (data) => {
+      //   const arr = data?.map((location) => ({
+      //     label: location?.displayName,
+      //     value: location.id
+      //   }));
+      //   setLocations(arr);
+      // },
+      select: (data) => {
+        const dropdownData = data?.map((location) => ({
+          label: location?.displayName,
+          value: location.id
+        }));
+
+        if (
+          !inquiryIdBasedBookingData?.locationId &&
+          inquiryIdBasedBookingData?.inquiryLocation
+        ) {
+          dropdownData?.push({
+            label: inquiryIdBasedBookingData?.inquiryLocation,
+            value: inquiryIdBasedBookingData?.inquiryLocation
+          });
+        }
+        if (
+          !bookingIdBasedBookingData?.locationId &&
+          bookingIdBasedBookingData?.inquiryLocation
+        ) {
+          dropdownData?.push({
+            label: bookingIdBasedBookingData?.inquiryLocation,
+            value: bookingIdBasedBookingData?.inquiryLocation
+          });
+        }
+
+        return dropdownData;
+      }
     }
-  });
+  );
 
   // data for tour directions
   const [tourDirections, setTourDirections] = useState([]);
