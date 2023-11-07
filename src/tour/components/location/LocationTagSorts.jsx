@@ -37,7 +37,7 @@ const LocationTagSorts = (
 							{...register(`locationTagSorts.${index}.tagIdentifierId`)}>
 							<option value="">--Select--</option>
 							{tagIdentifierResponse?.map((item) => (
-								<option key={item.id} value={item.id} disabled={getValues(`locationTagSorts`)?.find(i => i?.tagIdentifierId == item.id)}>
+								<option key={item.id} value={item.id} hidden={getValues(`locationTagSorts`)?.find(i => i?.tagIdentifierId == item.id)}>
 									{item.name}
 								</option>
 							))}
@@ -64,7 +64,7 @@ const LocationTagSorts = (
 									<option value="">--Select--</option>
 									{sortOrderItems.map((item) => {
 										return (
-											<option key={item} value={item} disabled={used?.sortOrders?.includes(item)}>
+											<option key={item} value={item} hidden={used?.sortOrders?.includes(item)}>
 												{item}
 											</option>
 										)}
