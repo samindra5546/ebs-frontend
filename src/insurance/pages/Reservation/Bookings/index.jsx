@@ -19,7 +19,7 @@ const Bookings = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1),
     },
     {
-      field: "requestID",
+      field: "requestId",
     },
     {
       field: "countryName",
@@ -78,6 +78,69 @@ const Bookings = () => {
     },
   ];
 
+  const dummyData = [
+    {
+      id: 1,
+      requestId: "REQ001",
+      countryName: "USA",
+      journeyDate: "2023-11-10",
+      returnDate: "2023-11-20",
+      numberOfTravllers: 2,
+      supplierName: "ABC Travel Agency",
+      nameOfCustomer: "John Doe",
+      contactInfo: "john.doe@example.com",
+      totalInvoiceAmount: 1500,
+    },
+    {
+      id: 2,
+      requestId: "REQ002",
+      countryName: "France",
+      journeyDate: "2023-12-05",
+      returnDate: "2023-12-15",
+      numberOfTravllers: 1,
+      supplierName: "XYZ Tours",
+      nameOfCustomer: "Jane Smith",
+      contactInfo: "jane.smith@example.com",
+      totalInvoiceAmount: 1200,
+    },
+    {
+      id: 3,
+      requestId: "REQ003",
+      countryName: "Japan",
+      journeyDate: "2023-11-25",
+      returnDate: "2023-12-05",
+      numberOfTravllers: 3,
+      supplierName: "Global Adventures",
+      nameOfCustomer: "Bob Johnson",
+      contactInfo: "bob.johnson@example.com",
+      totalInvoiceAmount: 2500,
+    },
+    {
+      id: 4,
+      requestId: "REQ004",
+      countryName: "Australia",
+      journeyDate: "2023-12-01",
+      returnDate: "2023-12-10",
+      numberOfTravllers: 2,
+      supplierName: "Sunshine Travel",
+      nameOfCustomer: "Mary Brown",
+      contactInfo: "mary.brown@example.com",
+      totalInvoiceAmount: 1800,
+    },
+    {
+      id: 5,
+      requestId: "REQ005",
+      countryName: "Spain",
+      journeyDate: "2023-12-08",
+      returnDate: "2023-12-18",
+      numberOfTravllers: 4,
+      supplierName: "Dream Destinations",
+      nameOfCustomer: "Michael Davis",
+      contactInfo: "michael.davis@example.com",
+      totalInvoiceAmount: 3000,
+    },
+  ];
+
   return (
     <div>
       <PageTitle
@@ -96,7 +159,7 @@ const Bookings = () => {
             <div className="card-body">
               <CustomTable
                 columns={tableColumns}
-                data={[]}
+                data={dummyData}
                 // tableLoading={allOrganizationsLoading}
               />
 
