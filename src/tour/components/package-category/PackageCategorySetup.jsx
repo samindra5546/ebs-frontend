@@ -33,7 +33,11 @@ export const PackageCategorySetup = () => {
 
   //POST Add Package Category
   const { mutate: addPackageCategoryMutate, isLoading: addPackageCategoryLoading } = useTourPost(`/packageCategories`, {
-    onSuccess: () => {
+    onSuccess: (response) => {
+        refetch()
+        setPackageCategoryId(response?.data?.id);
+        setSinglePackageCategory(response?.data);
+        setFormValues(response?.data);
     },
   });
 
@@ -41,7 +45,11 @@ export const PackageCategorySetup = () => {
   const { isLoading: packageCategoryUpdateLoading, mutate: packageCategoryUpdateMutate } = useTourPut(
       `/packageCategories/${packageCategoryId}`,
     {
-      onSuccess: () => {
+      onSuccess: (response) => {
+          refetch()
+          setPackageCategoryId(response?.data?.id);
+          setSinglePackageCategory(response?.data);
+          setFormValues(response?.data);
       },
       onError: () => {
         setValue("image",imagePath);
@@ -362,9 +370,7 @@ export const PackageCategorySetup = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                reset();
-                                setPackageCategoryId('');
-                                setShowCategoryList(true);
+                                  packageCategoryId ? setShowCategoryList(true) : reset();
                               }}
                               className="btn btn-danger"
                             >

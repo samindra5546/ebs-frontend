@@ -150,7 +150,7 @@ export const TourPackageInquiryTable = ({
                                     <td className="text-center">{tourCode}</td>
                                     <td className="text-center">{packageName}</td>
                                     <td className="text-center">{inquiryLocation}</td>
-                                    <td className="text-center">{preferredJourneyDate}</td>
+                                    <td className="text-center">{formatDate(preferredJourneyDate)}</td>
                                     <td className="text-center">{formatDate(nextReminderDate)}</td>
                                     <td className="text-center">{requirement}</td>
                                     <td className="text-center">{inquiryStatus === 'NEW' ? 'New' : 'Lead'}</td>

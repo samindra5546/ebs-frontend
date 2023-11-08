@@ -26,7 +26,7 @@ export const AppSelectControlled = ({
               id={name}
               {...field}
               onChange={(e) => {
-                onChange(e);
+                onChange && onChange(e);
                 field.onChange(e);
               }}>
               <option value={0} hidden>
