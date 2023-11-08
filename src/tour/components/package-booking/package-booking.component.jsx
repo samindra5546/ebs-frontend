@@ -2,6 +2,8 @@ import React, { Fragment, useEffect, useState } from 'react';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 
 import { DevTool } from '@hookform/devtools';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import Select from 'react-select';
 import { AppDateInput } from '../../../admin/Components/Common/FormComponents';
@@ -22,8 +24,6 @@ import {
   SearchableSelect,
   reactSelectStyles
 } from '../common/searchable-select.component';
-import { Controller, useForm, useWatch } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
 import {
   getAdultsArray,
   getChildrenArray,
@@ -46,7 +46,6 @@ const PackageBooking = () => {
   const [inquiryType, setInquiryType] = useState(); // 1 = General, 2 = Tour Spesific
   const bookingIdSearchParamValue = searchParams.get('bookingId');
 
-  // TODO - test the back-to-list-view button
   const location = useLocation();
   const inquiryInfoFromListPage = location?.state;
   useEffect(() => {
@@ -113,18 +112,19 @@ const PackageBooking = () => {
     totalPackageSalesPrice,
     discount,
     childPolicies,
-    tourCode
+    tourCode,
+    inquiryLocation
   ] = watch([
     'packageCostPrice',
     'currentMarkup',
     'totalPackageSalesPrice',
     'discount',
     'childPolicies',
-    'tourCode'
+    'tourCode',
+    'inquiryLocation'
   ]);
 
   // Setting active tour location to show
-  const [activeTourLocation, setActiveTourLocation] = useState();
   const [discountType, setDiscountType] = useState(1); // 1 = Amount, 2 = Percentage
   useEffect(() => {
     const packageCostPriceNumeric = parseFloat(packageCostPrice);
@@ -141,10 +141,6 @@ const PackageBooking = () => {
         ...prev,
         packagePriceAfterDefaultMarkup: calculatedPackagePriceAfterDefaultMarkup
       }));
-      // setValue(
-      //   'packagePriceAfterDefaultMarkup',
-      //   calculatedPackagePriceAfterDefaultMarkup
-      // );
     }
   }, [packageCostPrice, nonInputPaymentValues.defaultMarkup]);
 
@@ -201,20 +197,17 @@ const PackageBooking = () => {
         ...prev,
         totalPackageSalesPriceAfterDiscount: discountedTotal
       }));
-      // setValue('totalPackageSalesPriceAfterDiscount', discountedTotal);
 
       if (totalPaidNumeric) {
         setNonInputPaymentValues((prev) => ({
           ...prev,
           totalDue: discountedTotal - totalPaidNumeric
         }));
-        // setValue('totalDue', discountedTotal - totalPaidNumeric);
       } else {
         setNonInputPaymentValues((prev) => ({
           ...prev,
           totalDue: discountedTotal
         }));
-        // setValue('totalDue', discountedTotal);
       }
     }
   }, [
@@ -243,10 +236,6 @@ const PackageBooking = () => {
 
   // This sets data to the form based on the inquiry/booking response
   const bookingFormSetValues = (data) => {
-    if (data?.locationId && data?.inquiryLocation) {
-      // When location is not custom
-      setActiveTourLocation(data?.inquiryLocation);
-    }
     setBookingFormState(data);
     setPackageBookingForm(data, setValue, appendAdult, appendChild);
     setNonInputPaymentValues({
@@ -263,21 +252,11 @@ const PackageBooking = () => {
     if (data?.inquiryNumber && data?.tourInquiryId) {
       setValue('inquiryId', data?.tourInquiryId);
     }
-    // populating the child policy dropdown
-    // const selectedChildPoliciesFormatted = data?.childPolicies?.map(
-    //   (policy) => ({
-    //     label: policy?.policyTitle,
-    //     value: policy?.id
-    //   })
-    // );
-    // setSelectedChildPolicies(selectedChildPoliciesFormatted); // this populates the default value
-    // setChildPolicyDropdownResetFlag((prev) => !prev); // this re-renders the select component
   };
 
   // this is invoked by query parameter "inquiryId"
   // fetches booking data by inquiry id
   // this response data has to be the same format as fetched by bookingId
-  // const [selectedChildPolicies, setSelectedChildPolicies] = useState([]);
   const [childAgesFromInquiry, setChildAgesFromInquiry] = useState([]);
   const { data: inquiryIdBasedBookingData } = useTourQuery(
     ['booking-form-data', inquiryIdSearchParamValue],
@@ -291,7 +270,6 @@ const PackageBooking = () => {
       onError: () => {
         resetForm();
         setBookingFormState({});
-        // setBookingDropdownResetFlag((prev) => !prev);
       },
       enabled: !!inquiryIdSearchParamValue
     }
@@ -745,19 +723,26 @@ const PackageBooking = () => {
     }
   }, [bookingIdSearchParamValue]);
 
-  const resetHandlerForAddMode = () => {
+  const commonReset = () => {
     resetForm();
+    setNonInputVariables({ isPackageActivityBased: false });
+    setNonInputPaymentValues({});
+    setBookingFormState({});
   };
 
-  const resetHandlerForUpdateMode = () => {
+  const resetHandlerForAddMode = () => {
+    commonReset();
+    setSearchParams((params) => params.delete('inquiryId'));
+  };
+
+  const refillHandlerForUpdateMode = () => {
     setPackageBookingForm(bookingFormState, setValue, appendAdult, appendChild);
   };
 
   const cancelHandlerForUpdateMode = () => {
     setUpdateMode(false);
+    commonReset();
     setSearchParams((params) => params.delete('bookingId'));
-    resetForm();
-    setBookingFormState({});
   };
 
   // Child-age add/remove
@@ -951,7 +936,7 @@ const PackageBooking = () => {
 
                   {bookingFormState?.locationId ? (
                     <AppTourReadonlyInput
-                      data={activeTourLocation}
+                      data={inquiryLocation}
                       label="Tour Location"
                       isRequired
                       dimmed
@@ -1678,7 +1663,7 @@ const PackageBooking = () => {
                           <>
                             <button
                               type="button"
-                              onClick={resetHandlerForUpdateMode}
+                              onClick={refillHandlerForUpdateMode}
                               className="btn btn-info">
                               Reset
                             </button>
