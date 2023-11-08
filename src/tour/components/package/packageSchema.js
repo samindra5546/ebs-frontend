@@ -1,7 +1,9 @@
 import * as yup from 'yup';
-
-const MAX_IMAGE_SIZE = 10485760; // 10 MB
-const MAX_PDF_SIZE = 41943040; // 40 MB
+import {
+  MAX_IMAGE_SIZE,
+  MAX_PDF_SIZE,
+  isValidFileType
+} from '../../tour-utils/validation';
 
 export const packageStepOneSchema = yup
   .object({
@@ -158,10 +160,19 @@ export const packageStepOneSchema = yup
                   };
                 });
               }
-            ),
+            )
+            .required('Image required'),
           isActive: yup.boolean().nullable(),
           position: yup.string().required('Image position required')
         })
+      )
+      .test(
+        'unique-cover-position',
+        '* only one item can have the "COVER" position, and at least one item must have the "COVER" position',
+        (value) => {
+          const coverCount = value.filter((item) => item.position == 2).length;
+          return coverCount === 1;
+        }
       )
       .min(1, 'Image must have at least 1 item'),
     brochurePath: yup
@@ -181,13 +192,3 @@ export const packageStepOneSchema = yup
       )
   })
   .required();
-
-const validFileExtensions = {
-  image: ['jpg', 'gif', 'png', 'jpeg', 'svg', 'webp']
-};
-function isValidFileType(fileName, fileType) {
-  return (
-    fileName &&
-    validFileExtensions[fileType].indexOf(fileName.split('.').pop()) > -1
-  );
-}
