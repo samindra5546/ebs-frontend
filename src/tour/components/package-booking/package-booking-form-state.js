@@ -208,8 +208,12 @@ export function setPackageBookingForm(
    * And vice versa
    * And when the data does not come, meaning that the server sends an error, that is handled in the query function
    */
-  data?.tourInquiryId && setValue('inquiryId', data?.tourInquiryId);
-  data?.tourBookingId && setValue('bookingId', data?.tourBookingId);
+  if (data?.tourInquiryId) {
+    setValue('inquiryId', data?.tourInquiryId);
+  }
+  if (data?.tourBookingId) {
+    setValue('bookingId', data?.tourBookingId);
+  }
 
   // booking customer info
   setValue('bookingName', data?.name);
