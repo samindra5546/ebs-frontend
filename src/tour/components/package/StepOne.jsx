@@ -127,6 +127,7 @@ const StepOne = ({
                   <Controller
                     name="isHajjUmrahPackage"
                     control={control}
+                    defaultValue={stepOneData?.isHajjUmrahPackage}
                     render={({ field }) => (
                       <>
                         <input
@@ -139,6 +140,7 @@ const StepOne = ({
                           type="checkbox"
                           role="switch"
                           id="isHajjUmrahPackage"
+                          defaultChecked={stepOneData?.isHajjUmrahPackage}
                         />
                         {errors && (
                           <p className="text-danger m-0">
