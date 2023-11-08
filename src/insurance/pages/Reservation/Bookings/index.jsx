@@ -1,10 +1,10 @@
-import { useNavigate } from "react-router-dom";
 import React from "react";
-import useUrlPagination from "../../../../flight/hooks/useUrlPagination";
-import PageTitle from "../../../../flight/components/SharedLayouts/PageTitle";
-import TablePagination from "../../../../flight/components/Common/TableComponents/TablePagination";
+import { useNavigate } from "react-router-dom";
 import CustomTable from "../../../../flight/components/Common/TableComponents/CustomTable";
+import TablePagination from "../../../../flight/components/Common/TableComponents/TablePagination";
 import TableSearchBar from "../../../../flight/components/Common/TableComponents/TableSearchBar";
+import PageTitle from "../../../../flight/components/SharedLayouts/PageTitle";
+import useUrlPagination from "../../../../flight/hooks/useUrlPagination";
 
 const Bookings = () => {
   const { page, size } = useUrlPagination();
@@ -156,7 +156,7 @@ const Bookings = () => {
               <TableSearchBar />
             </div>
 
-            <div className="card-body">
+            <div className="card-body table-container">
               <CustomTable
                 columns={tableColumns}
                 data={dummyData}
@@ -176,4 +176,3 @@ const Bookings = () => {
 };
 
 export default Bookings;
-
