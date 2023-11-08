@@ -17,6 +17,7 @@ const SimpleFormBuilder = ({
   control = {},
   formInputs = [],
   onFormSubmit = console.log,
+  isSingleList = false,
 }) => {
   if (!control?.handleSubmit) {
     return (
@@ -32,7 +33,7 @@ const SimpleFormBuilder = ({
         className="form-valide"
         onSubmit={control?.handleSubmit(onFormSubmit)}
       >
-        <div className="form-group row">
+        <div className={`form-group row ${isSingleList ? "col-xl-8" : ""}`}>
           {formInputs?.map(
             ({
               name = "",
@@ -41,7 +42,12 @@ const SimpleFormBuilder = ({
               controller: InputController = TextInputController,
               inputProps = {},
             }) => (
-              <div className="col-xl-6 form-group mb-3 row" key={name}>
+              <div
+                className={`col-xl-${
+                  isSingleList ? "12" : "6"
+                } form-group mb-3 row`}
+                key={name}
+              >
                 <div className="col-lg-4">
                   <FormInputLabel
                     label={label || convertToTitleCase(name)}
@@ -61,8 +67,10 @@ const SimpleFormBuilder = ({
           )}
         </div>
 
-        <div className="form-group my-2 row gap-2">
-          <div className="col-lg-10 ms-auto d-flex gap-1">
+        <div
+          className={`form-group my-2 row ${isSingleList ? "col-xl-8" : ""}`}
+        >
+          <div className={`col-lg-${isSingleList ? "8" : "10"} ps-1 ms-auto`}>
             <button
               type="submit"
               className="btn btn-primary"
@@ -73,7 +81,7 @@ const SimpleFormBuilder = ({
             <button
               type="button"
               onClick={() => control?._reset()}
-              className="btn btn-danger"
+              className="btn btn-danger ms-2"
             >
               Reset
             </button>

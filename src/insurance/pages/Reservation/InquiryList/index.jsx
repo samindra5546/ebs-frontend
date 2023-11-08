@@ -1,4 +1,5 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import CustomTable from "../../../../flight/components/Common/TableComponents/CustomTable";
 import TablePagination from "../../../../flight/components/Common/TableComponents/TablePagination";
 import TableSearchBar from "../../../../flight/components/Common/TableComponents/TableSearchBar";
@@ -85,6 +86,7 @@ const dummyInquiryList = [
 
 const InquiryList = () => {
   const { page, size } = useUrlPagination();
+  const navigate = useNavigate();
 
   const tableColumns = [
     {
@@ -147,12 +149,13 @@ const InquiryList = () => {
       headerName: "Action",
       headerClasses: "text-center sticky-col-right",
       bodyClasses: "text-center sticky-col-right",
-      renderCell: () => {
+      renderCell: ({ index }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
             <button
               className="btn btn-primary shadow btn-xs sharp me-1"
               title="Response"
+              onClick={() => navigate(`/inquiry-list/response/${index}`)}
             >
               <i className="fas fa-reply"></i>
             </button>
@@ -173,8 +176,6 @@ const InquiryList = () => {
       },
     },
   ];
-
-  console.log(tableColumns.map((e) => e.field));
 
   return (
     <div>

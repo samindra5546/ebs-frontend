@@ -10,6 +10,9 @@ const SupplierMapping = lazy(() => import("./pages/Admin/SupplierMapping"));
 
 // -- Reservation
 const InquiryList = lazy(() => import("./pages/Reservation/InquiryList"));
+const InquiryRequestResponse = lazy(() =>
+  import("./pages/Reservation/InquiryList/InquiryRequestResponse"),
+);
 const InquiryCreation = lazy(() =>
   import("./pages/Reservation/InquiryCreation"),
 );
@@ -25,6 +28,10 @@ const InsuranceRoutes = [
   {
     path: "inquiry-list",
     element: <InquiryList />,
+  },
+  {
+    path: "inquiry-list/response/:inquiryId",
+    element: <InquiryRequestResponse />,
   },
   {
     path: "inquiry-creation",
