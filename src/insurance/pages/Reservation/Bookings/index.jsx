@@ -1,26 +1,14 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import CustomTable from "../../../../flight/components/Common/TableComponents/CustomTable";
 import TablePagination from "../../../../flight/components/Common/TableComponents/TablePagination";
 import TableSearchBar from "../../../../flight/components/Common/TableComponents/TableSearchBar";
 import PageTitle from "../../../../flight/components/SharedLayouts/PageTitle";
 import useUrlPagination from "../../../../flight/hooks/useUrlPagination";
-import SelectInputController from "../../../../flight/components/Common/FormComponents/SelectInputController";
-import DatePickerController from "../../../../flight/components/Common/FormComponents/DatePickerController";
-import SimpleFormBuilder from "../../../../flight/components/Common/FormComponents/SimpleFormBuilder";
-import { useForm } from "react-hook-form";
+import BookingListFilters from "../../../components/Reservation/Bookings/BookingListFilters";
 
 const Bookings = () => {
   const { page, size } = useUrlPagination();
-  const navigate = useNavigate();
   const [show, setShow] = useState(false);
-  const { control } = useForm();
-  const handleShow = () => {
-    setShow(true);
-  };
-  const handleClose = () => {
-    setShow(false);
-  };
 
   const tableColumns = [
     {
@@ -62,13 +50,12 @@ const Bookings = () => {
       headerName: "Action",
       headerClasses: "text-center sticky-col-right",
       bodyClasses: "text-center sticky-col-right",
-      renderCell: ({ index }) => {
+      renderCell: () => {
         return (
           <div className="d-flex gap-1 justify-content-center">
             <button
               className="btn btn-primary shadow btn-xs sharp me-1"
               title="Response"
-              onClick={() => navigate(`/inquiry-list/response/${index}`)}
             >
               <i className="fas fa-reply"></i>
             </button>
@@ -153,28 +140,6 @@ const Bookings = () => {
     },
   ];
 
-  const searchColumns = [
-    {
-      name: "visaPackageName",
-      controller: SelectInputController,
-    },
-    {
-      name: "country",
-      controller: SelectInputController,
-    },
-    {
-      name: "visaMode",
-      controller: SelectInputController,
-    },
-    {
-      name: "bookingCustomerName",
-    },
-    {
-      name: "requestDateRange",
-      controller: DatePickerController,
-    },
-  ];
-
   return (
     <div>
       <PageTitle
@@ -185,51 +150,43 @@ const Bookings = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Travel Insurance Booking List</h4>
-              <div className="d-flex gap-2 align-items-center">
-                <TableSearchBar placeholder="Enter Request ID" />
-                {!show && (
+            <div className="card-header d-block">
+              <div className="d-flex justify-content-between">
+                <h4 className="card-title">Travel Insurance Booking List</h4>
+                <div className="d-flex gap-2 align-items-center">
+                  <TableSearchBar placeholder="Enter Request ID" />
                   <div
-                    className="d-flex justify-content-center align-items-center rounded-pill bg-primary p-2"
-                    onClick={handleShow}
+                    className={`d-flex justify-content-center align-items-center rounded-pill p-2 ${
+                      show ? "bg-danger" : "bg-primary"
+                    }`}
+                    onClick={() => setShow((prev) => !prev)}
                   >
                     <i
-                      className="fa fa-filter text-white fs-5 d-block"
+                      className={`fa ${
+                        show ? "fa-times" : "fa-filter"
+                      } text-white fs-5 d-block`}
                       role="button"
                     ></i>
                   </div>
-                )}
-                {show && (
-                  <div
-                    className="d-flex justify-content-center align-items-center rounded-pill bg-danger p-2"
-                    onClick={handleClose}
-                  >
-                    <i
-                      className="fa fa-x text-white fs-5 d-block"
-                      role="button"
-                    ></i>
-                  </div>
-                )}
-              </div>
-            </div>
-            {show && (
-              <div className="card-body">
-                <div className="form-validation">
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={searchColumns}
-                  />
                 </div>
               </div>
-            )}
 
-            <div className="card-body table-container">
-              <CustomTable
-                columns={tableColumns}
-                data={dummyData}
-                // tableLoading={allOrganizationsLoading}
-              />
+              {show && (
+                <>
+                  <hr />
+                  <BookingListFilters />
+                </>
+              )}
+            </div>
+
+            <div className="card-body">
+              <div className="table-container">
+                <CustomTable
+                  columns={tableColumns}
+                  data={dummyData}
+                  // tableLoading={allOrganizationsLoading}
+                />
+              </div>
 
               <TablePagination
               // totalPages={allOrganizations?.data?.totalPages}
@@ -244,4 +201,3 @@ const Bookings = () => {
 };
 
 export default Bookings;
-
