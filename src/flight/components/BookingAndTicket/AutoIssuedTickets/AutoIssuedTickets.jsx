@@ -168,7 +168,7 @@ const AutoIssuedTickets = () => {
     <Fragment>
       <PageTitle
         activeMenu={"Auto Issued Tickets"}
-        motherMenu={"Action Center"}
+        motherMenu={"Bookings & Tickets"}
       />
       <div className="col-lg-12">
         <div className="card">

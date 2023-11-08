@@ -169,7 +169,10 @@ const VoidTickets = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu={"Void Tickets"} motherMenu={"Action Center"} />
+      <PageTitle
+        activeMenu={"Void Tickets"}
+        motherMenu={"Bookings & Tickets"}
+      />
       <div className="col-lg-12">
         <div className="card">
           <div className="card-header d-flex justify-content-between gap-2">

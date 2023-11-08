@@ -190,7 +190,7 @@ const AllTicketsTable = () => {
     <div className="all-ticket-page-container">
       <PageTitle
         activeMenu="All Tickets"
-        motherMenu="Action Center"
+        motherMenu="Bookings & Tickets"
       ></PageTitle>
 
       <div className="col-lg-12">
