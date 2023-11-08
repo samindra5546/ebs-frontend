@@ -9,6 +9,9 @@ const ReportTable = ({ data }) => {
     columnHelper.accessor('bookingNumber', {
       header: () => <span>Booking ID</span>
     }),
+    columnHelper.accessor('userCode', {
+      header: () => <span>User ID</span>
+    }),
     columnHelper.accessor('name', {
       header: () => <span>User Name</span>
     }),
@@ -19,10 +22,9 @@ const ReportTable = ({ data }) => {
     columnHelper.accessor('mobileNumber', {
       header: () => <span>Contact Number</span>
     }),
-    //PackegE ID HAHAHAHAHA
-    // columnHelper.accessor('discountPercentage', {
-    //   header: () => <span>Tour Mode</span>
-    // }),
+    columnHelper.accessor('packageCode', {
+      header: () => <span>Package ID</span>
+    }),
     columnHelper.accessor('packageName', {
       header: () => <span>Package Name</span>
     }),
@@ -92,8 +94,6 @@ const ReportTable = ({ data }) => {
     //   accessorFn: salesChannelAccessorFn
     // }),
   ];
-
-  console.log({ data });
   return (
     <div>
       <CustomTourTableClient

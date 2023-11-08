@@ -7,7 +7,6 @@ import 'react-datepicker/dist/react-datepicker.css';
 import MultiSelectController from '../../../admin/Components/Common/TripDetailsInputs/MultiSelectController';
 import { Controller, useForm } from 'react-hook-form';
 import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
-import { convertArraToString } from './convertArraytoString';
 import ReportTable from './ReportTable';
 import {
   CustomInput,
@@ -232,11 +231,10 @@ const TourPackageReport = () => {
                   <div className="col-lg-8">
                     <CustomSelect
                       control={control}
-                      // defaultValue={stepOneData?.packageTag}
                       name="packageModeList"
                       label="Package Type"
                       options={packageModeList}
-                      // isRequired
+                      isRequired
                     />
 
                     {/* {errors && (
@@ -358,11 +356,11 @@ const TourPackageReport = () => {
                   <div className="col-lg-5">
                     <FormLabel title="From" />
                     <CustomInput
-                      // defaultValue={stepOneData?.packageStartDate}
                       control={control}
                       name="fromDate"
                       type="date"
                       hideLabel
+                      // isRequired = {true}
                     />
                   </div>
                 </div>
