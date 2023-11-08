@@ -251,6 +251,7 @@ export const CreateorUpdateCurrency = ({
                   htmlFor="val-currencySubUnitName"
                 >
                   Sub Unit
+                  <span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="col-lg-8">
                   <input

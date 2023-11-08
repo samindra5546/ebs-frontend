@@ -85,8 +85,9 @@ const SearchModal = ({
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState(false);
   const [pagesize, setSize] = useState(10);
-  const [params, setParams] = useState("");
-  const [statuss, setStatus] = useState(false);
+  const [params, setParams] = useState(
+    { isActive:{status}}
+  );
 
   const {
     handleSubmit,
@@ -104,20 +105,20 @@ const SearchModal = ({
 
   const { data, isLoading, isError, error } = useGET(
     API.GetChartOfAccountForSearching +
-      `?accountType=${criteria}
-      &pageNumber=${search ? 1 : page}&pageSize=${pagesize} + ${params}
-      ${statuss ? `&isActive=${status}` : ""}
+      `?accountCriteria="${criteria}"
+      &pageNumber=${search ? 1 : page}
+      &pageSize=${pagesize} + ${params}
+      
     `,
   );
 
   const _handleSubmit = (formData) => {
     setSearch(true);
-    setStatus(true);
-    const queryParams = `&categoryId=${formData.categoryId || ""}&accountNo=${
-      formData.accountNo || ""
-    }&accountName=${formData.accountName || ""}&accountCategoryId=${formData.accountCategoryId}&isActive=${
-      formData.status || ""
-    }`;
+    const queryParams = `&accountType=${formData?.accountType}&categoryId=${
+      formData.categoryId || ""
+    }&accountNo=${formData.accountNo || ""}&accountName="${
+      formData.accountName || ""
+    }"&isActive=${formData.status || ""}`;
     setParams(queryParams);
   };
 
@@ -144,7 +145,7 @@ const SearchModal = ({
                     </label>
                     <div className="col-lg-8">
                       <Controller
-                        name="accountType"
+                        name="criteria"
                         control={control}
                         defaultValue={criteria ? criteria : null} // Set the default value to
                         render={({ field }) => (
@@ -227,7 +228,7 @@ const SearchModal = ({
                     </label>
                     <div className="col-lg-6">
                       <CustomDropdown
-                        name="categoryId"
+                        name="accountType"
                         control={control}
                         placeholder="Select Account Type"
                         asyncOptionsUrl={API.GetDropdownForAccTypes}
@@ -246,7 +247,7 @@ const SearchModal = ({
                     </label>
                     <div className="col-lg-6">
                       <CustomDropdown
-                        name="accountCategoryId"
+                        name="categoryId"
                         control={control}
                         placeholder="Select Account Category"
                         asyncOptionsUrl={API.DropdownForAccount}
