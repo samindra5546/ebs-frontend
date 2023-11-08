@@ -1,14 +1,26 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import CustomTable from "../../../../flight/components/Common/TableComponents/CustomTable";
 import TablePagination from "../../../../flight/components/Common/TableComponents/TablePagination";
 import TableSearchBar from "../../../../flight/components/Common/TableComponents/TableSearchBar";
 import PageTitle from "../../../../flight/components/SharedLayouts/PageTitle";
 import useUrlPagination from "../../../../flight/hooks/useUrlPagination";
+import SelectInputController from "../../../../flight/components/Common/FormComponents/SelectInputController";
+import DatePickerController from "../../../../flight/components/Common/FormComponents/DatePickerController";
+import SimpleFormBuilder from "../../../../flight/components/Common/FormComponents/SimpleFormBuilder";
+import { useForm } from "react-hook-form";
 
 const Bookings = () => {
   const { page, size } = useUrlPagination();
   const navigate = useNavigate();
+  const [show, setShow] = useState(false);
+  const { control } = useForm();
+  const handleShow = () => {
+    setShow(true);
+  };
+  const handleClose = () => {
+    setShow(false);
+  };
 
   const tableColumns = [
     {
@@ -141,6 +153,28 @@ const Bookings = () => {
     },
   ];
 
+  const searchColumns = [
+    {
+      name: "visaPackageName",
+      controller: SelectInputController,
+    },
+    {
+      name: "country",
+      controller: SelectInputController,
+    },
+    {
+      name: "visaMode",
+      controller: SelectInputController,
+    },
+    {
+      name: "bookingCustomerName",
+    },
+    {
+      name: "requestDateRange",
+      controller: DatePickerController,
+    },
+  ];
+
   return (
     <div>
       <PageTitle
@@ -153,8 +187,42 @@ const Bookings = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Travel Insurance Booking List</h4>
-              <TableSearchBar />
+              <div className="d-flex gap-2 align-items-center">
+                <TableSearchBar placeholder="Enter Request ID" />
+                {!show && (
+                  <div
+                    className="d-flex justify-content-center align-items-center rounded-pill bg-primary p-2"
+                    onClick={handleShow}
+                  >
+                    <i
+                      className="fa fa-filter text-white fs-5 d-block"
+                      role="button"
+                    ></i>
+                  </div>
+                )}
+                {show && (
+                  <div
+                    className="d-flex justify-content-center align-items-center rounded-pill bg-danger p-2"
+                    onClick={handleClose}
+                  >
+                    <i
+                      className="fa fa-x text-white fs-5 d-block"
+                      role="button"
+                    ></i>
+                  </div>
+                )}
+              </div>
             </div>
+            {show && (
+              <div className="card-body">
+                <div className="form-validation">
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={searchColumns}
+                  />
+                </div>
+              </div>
+            )}
 
             <div className="card-body table-container">
               <CustomTable
@@ -176,3 +244,4 @@ const Bookings = () => {
 };
 
 export default Bookings;
+
