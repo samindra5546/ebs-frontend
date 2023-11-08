@@ -1,7 +1,179 @@
+import { useNavigate } from "react-router-dom";
 import React from "react";
+import useUrlPagination from "../../../../flight/hooks/useUrlPagination";
+import PageTitle from "../../../../flight/components/SharedLayouts/PageTitle";
+import TablePagination from "../../../../flight/components/Common/TableComponents/TablePagination";
+import CustomTable from "../../../../flight/components/Common/TableComponents/CustomTable";
+import TableSearchBar from "../../../../flight/components/Common/TableComponents/TableSearchBar";
 
 const Bookings = () => {
-  return <div>Bookings</div>;
+  const { page, size } = useUrlPagination();
+  const navigate = useNavigate();
+
+  const tableColumns = [
+    {
+      field: "id",
+      headerName: "SL No",
+      headerClasses: "w-5 text-center",
+      bodyClasses: "text-center fw-bold",
+      renderCell: ({ index }) => (page - 1) * size + (index + 1),
+    },
+    {
+      field: "requestId",
+    },
+    {
+      field: "countryName",
+    },
+    {
+      field: "journeyDate",
+    },
+    {
+      field: "returnDate",
+    },
+    {
+      field: "numberOfTravllers",
+    },
+    {
+      field: "supplierName",
+    },
+    {
+      field: "nameOfCustomer",
+    },
+    {
+      field: "contactInfo",
+    },
+    {
+      field: "totalInvoiceAmount",
+    },
+    {
+      field: "action",
+      headerName: "Action",
+      headerClasses: "text-center sticky-col-right",
+      bodyClasses: "text-center sticky-col-right",
+      renderCell: ({ index }) => {
+        return (
+          <div className="d-flex gap-1 justify-content-center">
+            <button
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              title="Response"
+              onClick={() => navigate(`/inquiry-list/response/${index}`)}
+            >
+              <i className="fas fa-reply"></i>
+            </button>
+            <button
+              className="btn btn-info shadow btn-xs sharp me-1"
+              title="Booking"
+            >
+              <i className="fas fa-calendar-plus"></i>
+            </button>
+            <button
+              className="btn btn-danger shadow btn-xs sharp"
+              title="Decline"
+            >
+              <i className="fas fa-times"></i>
+            </button>
+          </div>
+        );
+      },
+    },
+  ];
+
+  const dummyData = [
+    {
+      id: 1,
+      requestId: "REQ001",
+      countryName: "USA",
+      journeyDate: "2023-11-10",
+      returnDate: "2023-11-20",
+      numberOfTravllers: 2,
+      supplierName: "ABC Travel Agency",
+      nameOfCustomer: "John Doe",
+      contactInfo: "john.doe@example.com",
+      totalInvoiceAmount: 1500,
+    },
+    {
+      id: 2,
+      requestId: "REQ002",
+      countryName: "France",
+      journeyDate: "2023-12-05",
+      returnDate: "2023-12-15",
+      numberOfTravllers: 1,
+      supplierName: "XYZ Tours",
+      nameOfCustomer: "Jane Smith",
+      contactInfo: "jane.smith@example.com",
+      totalInvoiceAmount: 1200,
+    },
+    {
+      id: 3,
+      requestId: "REQ003",
+      countryName: "Japan",
+      journeyDate: "2023-11-25",
+      returnDate: "2023-12-05",
+      numberOfTravllers: 3,
+      supplierName: "Global Adventures",
+      nameOfCustomer: "Bob Johnson",
+      contactInfo: "bob.johnson@example.com",
+      totalInvoiceAmount: 2500,
+    },
+    {
+      id: 4,
+      requestId: "REQ004",
+      countryName: "Australia",
+      journeyDate: "2023-12-01",
+      returnDate: "2023-12-10",
+      numberOfTravllers: 2,
+      supplierName: "Sunshine Travel",
+      nameOfCustomer: "Mary Brown",
+      contactInfo: "mary.brown@example.com",
+      totalInvoiceAmount: 1800,
+    },
+    {
+      id: 5,
+      requestId: "REQ005",
+      countryName: "Spain",
+      journeyDate: "2023-12-08",
+      returnDate: "2023-12-18",
+      numberOfTravllers: 4,
+      supplierName: "Dream Destinations",
+      nameOfCustomer: "Michael Davis",
+      contactInfo: "michael.davis@example.com",
+      totalInvoiceAmount: 3000,
+    },
+  ];
+
+  return (
+    <div>
+      <PageTitle
+        activeMenu="Travel Insurance Booking List"
+        motherMenu="Travel Insurance Service"
+      />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title">Travel Insurance Booking List</h4>
+              <TableSearchBar />
+            </div>
+
+            <div className="card-body">
+              <CustomTable
+                columns={tableColumns}
+                data={dummyData}
+                // tableLoading={allOrganizationsLoading}
+              />
+
+              <TablePagination
+              // totalPages={allOrganizations?.data?.totalPages}
+              // totalRecords={allOrganizations?.data?.totalRecords}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default Bookings;
+
