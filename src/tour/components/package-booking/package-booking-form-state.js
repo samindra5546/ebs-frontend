@@ -45,8 +45,20 @@ export function getPackageBookingFormSchema() {
 
   return yup.object().shape({
     // search info
-    inquiryId: yup.number().notRequired(),
-    bookingId: yup.number().notRequired(),
+    inquiryId: yup
+      .object()
+      .shape({
+        label: yup.string().notRequired(),
+        value: yup.number().notRequired()
+      })
+      .notRequired(),
+    bookingId: yup
+      .object()
+      .shape({
+        label: yup.string().notRequired(),
+        value: yup.number().notRequired()
+      })
+      .notRequired(),
 
     // booking customer info
     invoiceAddress: yup.string().required(),

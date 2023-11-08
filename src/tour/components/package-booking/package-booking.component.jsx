@@ -116,7 +116,8 @@ const PackageBooking = () => {
     discount,
     childPolicies,
     tourCode,
-    inquiryLocation
+    inquiryLocation,
+    bookingId
   ] = watch([
     'packageCostPrice',
     'currentMarkup',
@@ -124,7 +125,8 @@ const PackageBooking = () => {
     'discount',
     'childPolicies',
     'tourCode',
-    'inquiryLocation'
+    'inquiryLocation',
+    'bookingId'
   ]);
 
   // Setting active tour location to show
@@ -1466,30 +1468,19 @@ const PackageBooking = () => {
                       <Controller
                         control={control}
                         name="childPolicies"
-                        render={({
-                          field: {
-                            onChange: hookFormChange,
-                            name,
-                            onBlur,
-                            ref: hookFormRef
-                          },
-                          fieldState
-                        }) => (
+                        render={({ field, fieldState }) => (
                           <>
                             <Select
                               isMulti
-                              inputId={name}
-                              value={childPolicies}
+                              inputId={field.name}
+                              {...field}
+                              value={field.value ? field.value : []}
                               options={childPolicyDropdown}
-                              ref={hookFormRef}
-                              onChange={hookFormChange}
-                              name={name}
-                              onBlur={onBlur}
                               styles={reactSelectStyles}
                               components={{
                                 IndicatorSeparator: () => null
                               }}
-                              isClearable
+                              isClearable={false}
                             />
                             {fieldState?.error && (
                               <p className="text-danger m-0">
