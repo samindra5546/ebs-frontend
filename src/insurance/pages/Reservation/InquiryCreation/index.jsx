@@ -4,6 +4,7 @@ import PhoneNumberInputController from "../../../../flight/components/Common/For
 import SelectInputController from "../../../../flight/components/Common/FormComponents/SelectInputController";
 import PageTitle from "../../../../flight/components/SharedLayouts/PageTitle";
 import SimpleFormBuilder from "../../../../flight/components/Common/FormComponents/SimpleFormBuilder";
+import DatePickerController from "../../../../flight/components/Common/FormComponents/DatePickerController";
 
 const InquiryCreation = () => {
   const { control } = useForm();
@@ -14,9 +15,7 @@ const InquiryCreation = () => {
     },
     {
       name: "requestDate",
-      inputProps: {
-        type: "date",
-      },
+      controller: DatePickerController,
     },
     {
       name: "customerName",
@@ -37,12 +36,11 @@ const InquiryCreation = () => {
     },
     {
       name: "journeyDate",
+      controller: DatePickerController,
     },
     {
       name: "returnDate",
-      inputProps: {
-        type: "date",
-      },
+      controller: DatePickerController,
     },
     {
       name: "numberOfTravellers",
