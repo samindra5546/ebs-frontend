@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import React from "react";
 import useUrlPagination from "../../../../flight/hooks/useUrlPagination";
 import PageTitle from "../../../../flight/components/SharedLayouts/PageTitle";
@@ -7,6 +8,7 @@ import TableSearchBar from "../../../../flight/components/Common/TableComponents
 
 const Bookings = () => {
   const { page, size } = useUrlPagination();
+  const navigate = useNavigate();
 
   const tableColumns = [
     {
@@ -45,6 +47,34 @@ const Bookings = () => {
     },
     {
       field: "action",
+      headerName: "Action",
+      headerClasses: "text-center sticky-col-right",
+      bodyClasses: "text-center sticky-col-right",
+      renderCell: ({ index }) => {
+        return (
+          <div className="d-flex gap-1 justify-content-center">
+            <button
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              title="Response"
+              onClick={() => navigate(`/inquiry-list/response/${index}`)}
+            >
+              <i className="fas fa-reply"></i>
+            </button>
+            <button
+              className="btn btn-info shadow btn-xs sharp me-1"
+              title="Booking"
+            >
+              <i className="fas fa-calendar-plus"></i>
+            </button>
+            <button
+              className="btn btn-danger shadow btn-xs sharp"
+              title="Decline"
+            >
+              <i className="fas fa-times"></i>
+            </button>
+          </div>
+        );
+      },
     },
   ];
 
