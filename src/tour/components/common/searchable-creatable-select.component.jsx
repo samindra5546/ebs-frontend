@@ -22,23 +22,18 @@ export const SearchableCreatableSelect = ({
         <Controller
           control={control}
           name={fieldName}
-          render={({
-            field: { onChange: hookFormChange, name, onBlur, ref, value },
-            fieldState
-          }) => (
+          render={({ field, fieldState }) => (
             <>
               <CreatableSelect
                 inputId={fieldName}
-                value={items?.find((c) => c.value === value)}
                 options={items}
-                ref={ref}
+                {...field}
+                value={items?.find((c) => c.value === field.value)}
                 onChange={(val) => {
                   onChange && onChange(val);
-                  hookFormChange(val.value);
+                  field.onChange(val.value);
                 }}
                 onCreateOption={onCreateOption}
-                name={name}
-                onBlur={onBlur}
                 styles={reactSelectStyles}
                 components={{
                   IndicatorSeparator: () => null

@@ -37,34 +37,23 @@ export const SearchableSelect = ({
         <Controller
           control={control}
           name={fieldName}
-          render={({
-            field: {
-              onChange: hookFormChange,
-              name,
-              onBlur,
-              ref: hookFormRef,
-              value
-            },
-            fieldState
-          }) => (
+          render={({ field, fieldState }) => (
             <>
               <Select
                 inputId={fieldName}
-                value={items.find((c) => c.value === value)}
                 options={items}
-                ref={hookFormRef}
-                onInputChange={onInputChange}
+                {...field}
+                value={items.find((c) => c.value === field.value)}
                 onChange={(val) => {
-                  onChange(val);
-                  hookFormChange(val.value);
+                  onChange && onChange(val);
+                  field.onChange(val.value);
                 }}
-                name={name}
-                onBlur={onBlur}
+                onInputChange={onInputChange}
+                isClearable
                 styles={reactSelectStyles}
                 components={{
                   IndicatorSeparator: () => null
                 }}
-                isClearable
               />
               {fieldState?.error && (
                 <p className="text-danger m-0">{fieldState?.error?.message}</p>
