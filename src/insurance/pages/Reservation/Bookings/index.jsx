@@ -17,7 +17,7 @@ const Bookings = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1),
     },
     {
-      field: "Request ID",
+      field: "requestID",
     },
     {
       field: "countryName",
