@@ -4,7 +4,7 @@ import * as yup from 'yup';
 export const packageBookingFormDefaultValues = {
   adultInformation: [],
   childInformation: [],
-  noOfTravelers: 0,
+  // noOfTravelers: 0,
   tourDescription: '',
   tourPackageId: null,
   tourLocation: null,
@@ -112,10 +112,10 @@ export function getPackageBookingFormSchema() {
     tourDescription: yup.string().required(),
     paymentInstruction: yup.string().notRequired(),
     remarks: yup.string().notRequired(),
-    noOfTravelers: yup
-      .number()
-      .notOneOf([0], 'Number of travelers should not be zero')
-      .required(),
+    // noOfTravelers: yup
+    //   .number()
+    //   .notOneOf([0], 'Number of travelers should not be zero')
+    //   .required(),
 
     // booking policy
     refundPolicyId: yup.number().notRequired(),

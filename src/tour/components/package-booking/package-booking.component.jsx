@@ -85,7 +85,10 @@ const PackageBooking = () => {
   });
 
   const [nonInputVariables, setNonInputVariables] = useState({
-    isPackageActivityBased: false
+    isPackageActivityBased: false,
+    noOfTravelers: 0,
+    noOfAdults: 0,
+    noOfChilds: 0
   });
   useEffect(() => {
     // This is to unregister the un-needed inputs from hook-form
@@ -231,7 +234,7 @@ const PackageBooking = () => {
   const [travelerAddPanelOpenStatus, setTravelerAddPanelOpenStatus] =
     useState(false);
   const [travelerInfoPanelOpenStatus, setTravelerInfoPanelOpenStatus] =
-    useState(true);
+    useState(false);
   const formWatch = useWatch({ control });
 
   // This sets data to the form based on the inquiry/booking response
@@ -247,7 +250,10 @@ const PackageBooking = () => {
     });
     setNonInputVariables((prev) => ({
       ...prev,
-      isPackageActivityBased: data?.activity === 1 ? true : false
+      isPackageActivityBased: data?.activity === 1 ? true : false,
+      noOfTravelers: data?.noOfTravellers,
+      noOfAdults: data?.noOfAdults,
+      noOfChilds: data?.noOfChilds
     }));
     if (data?.inquiryNumber && data?.tourInquiryId) {
       setValue('inquiryId', data?.tourInquiryId);
@@ -466,9 +472,11 @@ const PackageBooking = () => {
       packageBookingMethod: 1, // 1 for inquiry-based booking
       refundPolicyId: data?.refundPolicyId,
       otherPolicy: data?.otherPolicy,
-      noOfTravellers: data?.noOfTravelers,
-      noOfAdults: formWatch?.adultInformation?.length,
-      noOfChilds: formWatch?.childInformation?.length,
+      // noOfTravellers: data?.noOfTravelers,
+      noOfTravellers: nonInputVariables?.noOfTravelers,
+      travellerInformation: travelerListProcessed,
+      noOfAdults: nonInputVariables?.noOfAdults,
+      noOfChilds: nonInputVariables?.noOfChilds,
       paymentInstruction: data?.paymentInstruction,
       remarks: data?.remarks,
       packageTotalCostPrice: data?.packageCostPrice,
@@ -484,12 +492,6 @@ const PackageBooking = () => {
       childPolicyIds: childPolicyListProcessed,
       bookingChildAge: childAgesProcessed
     };
-
-    if (travelerListProcessed?.length > 0) {
-      Object.assign(payload, {
-        travellerInformation: travelerListProcessed
-      });
-    }
 
     if (nonInputVariables?.isPackageActivityBased) {
       Object.assign(payload, {
@@ -703,15 +705,17 @@ const PackageBooking = () => {
 
   // whenever an adult or child is added, noOfTravelers gets updated
   useEffect(() => {
-    setValue(
-      'noOfTravelers',
-      formWatch?.adultInformation?.length + formWatch?.childInformation?.length,
-      { shouldValidate: true }
-    );
-  }, [
-    formWatch?.adultInformation?.length,
-    formWatch?.childInformation?.length
-  ]);
+    // setValue(
+    //   'noOfTravelers',
+    //   formWatch?.adultInformation?.length + formWatch?.childInformation?.length,
+    //   { shouldValidate: true }
+    // );
+    setNonInputVariables((prev) => ({
+      ...prev,
+      noOfTravelers:
+        nonInputVariables?.noOfChilds + nonInputVariables?.noOfAdults
+    }));
+  }, [nonInputVariables?.noOfChilds, nonInputVariables?.noOfAdults]);
 
   /**
    * Reset Handlers
@@ -1089,9 +1093,7 @@ const PackageBooking = () => {
                   />
 
                   <div className="form-group mb-3 row">
-                    <label
-                      className="col-lg-2 col-form-label"
-                      htmlFor="noOfTravelers">
+                    <label className="col-lg-2 col-form-label">
                       Number of Travelers
                       <span className="text-danger">&nbsp;*</span>
                     </label>
@@ -1102,24 +1104,24 @@ const PackageBooking = () => {
                           setTravelerAddPanelOpenStatus((prev) => !prev)
                         }>
                         <span>
-                          {`${formWatch?.adultInformation?.length} Adult${
-                            formWatch?.adultInformation?.length > 1 ? 's' : ''
+                          {`${nonInputVariables?.noOfAdults} Adult${
+                            nonInputVariables?.noOfAdults > 1 ? 's' : ''
                           }`}
-                          {` ${formWatch?.childInformation?.length} Child${
-                            formWatch?.childInformation?.length > 1 ? 'ren' : ''
+                          {` ${nonInputVariables?.noOfChilds} Child${
+                            nonInputVariables?.noOfChilds > 1 ? 'ren' : ''
                           }`}
-                          {formWatch?.childInformation?.length +
+                          {/* {formWatch?.childInformation?.length +
                             'Child' +
                             formWatch?.childInformation?.length >
                           1
                             ? 's'
-                            : ''}
+                            : ''} */}
                         </span>
                         <i className="fa-solid fa-chevron-down"></i>
                       </div>
                       {errors && (
                         <p className="text-danger m-0">
-                          {errors?.['noOfTravelers']?.message}
+                          {/* {errors?.['noOfTravelers']?.message} */}
                         </p>
                       )}
                     </div>
@@ -1138,21 +1140,18 @@ const PackageBooking = () => {
                   <div className="col-xl-12 d-flex justify-content-between">
                     <p>Adult (Age above 12 years)</p>
                     <TourSmallCounter
-                      travelerSchemaName="adultInformation"
-                      formWatch={formWatch}
-                      append={appendAdult}
-                      remove={removeAdult}
+                      setNonInputVariables={setNonInputVariables}
+                      nonInputVariables={nonInputVariables}
+                      itemToModify="noOfAdults"
                     />
                   </div>
                   <div className="col-xl-12">
                     <div className="d-flex justify-content-between">
                       <p>Child (Age below 12 years)</p>
                       <TourSmallCounter
-                        travelerSchemaName="childInformation"
-                        formWatch={formWatch}
-                        append={appendChild}
-                        remove={removeChild}
-                        onChange={handleChildAddRemove}
+                        setNonInputVariables={setNonInputVariables}
+                        nonInputVariables={nonInputVariables}
+                        itemToModify="noOfChilds"
                       />
                     </div>
                     {children?.length > 0 && (
@@ -1396,6 +1395,39 @@ const PackageBooking = () => {
               </div>
             </Fragment>
           ))}
+          <div className="row">
+            <div className="col-lg-6 offset-lg-5 card-body ">
+              <div className="col-lg-10 d-flex gap-3 justify-content-end">
+                <button
+                  onClick={() => {
+                    if (
+                      formWatch?.childInformation?.length <
+                      nonInputVariables?.noOfChilds
+                    ) {
+                      appendChild({}, { shouldFocus: false });
+                      handleChildAddRemove();
+                    }
+                  }}
+                  type="button"
+                  className="btn btn-primary">
+                  Add Child
+                </button>
+                <button
+                  onClick={() => {
+                    if (
+                      formWatch?.adultInformation?.length <
+                      nonInputVariables?.noOfAdults
+                    ) {
+                      appendAdult({}, { shouldFocus: false });
+                    }
+                  }}
+                  type="button"
+                  className="btn btn-primary">
+                  Add Adult
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="card">
@@ -1631,6 +1663,7 @@ const PackageBooking = () => {
                         {/* Buttons for testing --> */}
                         {/* <button
                           type="button"
+                          className="btn btn-success"
                           onClick={() => {
                             console.log(formWatch);
                             console.log(errors);
@@ -1639,6 +1672,7 @@ const PackageBooking = () => {
                         </button>
                         <button
                           type="button"
+                          className="btn btn-warning me-5"
                           onClick={() => {
                             resetForm();
                           }}>
