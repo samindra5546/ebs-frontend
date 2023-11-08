@@ -1,13 +1,11 @@
 import React from "react";
 import { useForm } from "react-hook-form";
-import useUrlPagination from "../../../../flight/hooks/useUrlPagination";
 import PhoneNumberInputController from "../../../../flight/components/Common/FormComponents/PhoneNumberInputController";
 import SelectInputController from "../../../../flight/components/Common/FormComponents/SelectInputController";
 import PageTitle from "../../../../flight/components/SharedLayouts/PageTitle";
 import SimpleFormBuilder from "../../../../flight/components/Common/FormComponents/SimpleFormBuilder";
 
 const InquiryList = () => {
-  const { page, size } = useUrlPagination();
   const { control } = useForm();
 
   const formInputs = [
