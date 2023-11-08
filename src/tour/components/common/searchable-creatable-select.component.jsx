@@ -4,7 +4,6 @@ import CreatableSelect from 'react-select/creatable';
 import { reactSelectStyles } from './searchable-select.component';
 
 export const SearchableCreatableSelect = ({
-  key,
   control,
   fieldName,
   label,
@@ -29,7 +28,6 @@ export const SearchableCreatableSelect = ({
           }) => (
             <>
               <CreatableSelect
-                key={key}
                 inputId={fieldName}
                 value={items?.find((c) => c.value === value)}
                 options={items}
@@ -45,6 +43,7 @@ export const SearchableCreatableSelect = ({
                 components={{
                   IndicatorSeparator: () => null
                 }}
+                isClearable
               />
               {fieldState?.error && (
                 <p className="text-danger m-0">{fieldState?.error?.message}</p>

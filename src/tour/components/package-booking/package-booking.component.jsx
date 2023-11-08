@@ -114,7 +114,8 @@ const PackageBooking = () => {
     // packagePriceAfterDefaultMarkup,
     currentMarkup,
     totalPackageSalesPrice,
-    discount
+    discount,
+    childPolicies
     // totalPackageSalesPriceAfterDiscount,
     // totalPaid,
     // totalDue
@@ -125,10 +126,11 @@ const PackageBooking = () => {
     // 'packagePriceAfterDefaultMarkup',
     'currentMarkup',
     'totalPackageSalesPrice',
-    'discount'
+    'discount',
     // 'totalPackageSalesPriceAfterDiscount',
     // 'totalPaid',
     // 'totalDue',
+    'childPolicies'
   ]);
 
   // Setting active tour location to show
@@ -272,20 +274,20 @@ const PackageBooking = () => {
       setValue('inquiryId', data?.tourInquiryId);
     }
     // populating the child policy dropdown
-    const selectedChildPoliciesFormatted = data?.childPolicies?.map(
-      (policy) => ({
-        label: policy?.policyTitle,
-        value: policy?.id
-      })
-    );
-    setSelectedChildPolicies(selectedChildPoliciesFormatted); // this populates the default value
-    setChildPolicyDropdownResetFlag((prev) => !prev); // this re-renders the select component
+    // const selectedChildPoliciesFormatted = data?.childPolicies?.map(
+    //   (policy) => ({
+    //     label: policy?.policyTitle,
+    //     value: policy?.id
+    //   })
+    // );
+    // setSelectedChildPolicies(selectedChildPoliciesFormatted); // this populates the default value
+    // setChildPolicyDropdownResetFlag((prev) => !prev); // this re-renders the select component
   };
 
   // this is invoked by query parameter "inquiryId"
   // fetches booking data by inquiry id
   // this response data has to be the same format as fetched by bookingId
-  const [selectedChildPolicies, setSelectedChildPolicies] = useState([]);
+  // const [selectedChildPolicies, setSelectedChildPolicies] = useState([]);
   const [childAgesFromInquiry, setChildAgesFromInquiry] = useState([]);
   const { data: inquiryIdBasedBookingData } = useTourQuery(
     ['booking-form-data', inquiryIdSearchParamValue],
@@ -299,7 +301,7 @@ const PackageBooking = () => {
       onError: () => {
         resetForm();
         setBookingFormState({});
-        setBookingDropdownResetFlag((prev) => !prev);
+        // setBookingDropdownResetFlag((prev) => !prev);
       },
       enabled: !!inquiryIdSearchParamValue
     }
@@ -355,7 +357,7 @@ const PackageBooking = () => {
       onError: () => {
         resetForm();
         setBookingFormState({});
-        setInquiryDropdownResetFlag((prev) => !prev);
+        // setInquiryDropdownResetFlag((prev) => !prev);
       },
       enabled: !!bookingIdSearchParamValue
     }
@@ -805,14 +807,18 @@ const PackageBooking = () => {
     }
   }, [bookingIdSearchParamValue]);
 
-  const resetHandlerForAddMode = () => {
+  const commonReset = () => {
     resetForm();
-    setBookingDropdownResetFlag((prev) => !prev);
-    setInquiryDropdownResetFlag((prev) => !prev);
-    setPackageDropdownResetFlag((prev) => !prev);
-    setLocationDropdownResetFlag((prev) => !prev);
-    setSelectedChildPolicies([]);
-    setChildPolicyDropdownResetFlag((prev) => !prev);
+    // setBookingDropdownResetFlag((prev) => !prev);
+    // setInquiryDropdownResetFlag((prev) => !prev);
+    // setPackageDropdownResetFlag((prev) => !prev);
+    // setLocationDropdownResetFlag((prev) => !prev);
+    // setSelectedChildPolicies([]);
+    // setChildPolicyDropdownResetFlag((prev) => !prev);
+  };
+
+  const resetHandlerForAddMode = () => {
+    commonReset();
   };
 
   const resetHandlerForUpdateMode = () => {
@@ -822,27 +828,28 @@ const PackageBooking = () => {
   const cancelHandlerForUpdateMode = () => {
     setUpdateMode(false);
     setSearchParams((params) => params.delete('bookingId'));
-    resetForm();
+    commonReset();
+    // resetForm();
     setBookingFormState({});
-    setBookingDropdownResetFlag((prev) => !prev);
-    setInquiryDropdownResetFlag((prev) => !prev);
-    setPackageDropdownResetFlag((prev) => !prev);
-    setLocationDropdownResetFlag((prev) => !prev);
-    setSelectedChildPolicies([]);
-    setChildPolicyDropdownResetFlag((prev) => !prev);
+    // setBookingDropdownResetFlag((prev) => !prev);
+    // setInquiryDropdownResetFlag((prev) => !prev);
+    // setPackageDropdownResetFlag((prev) => !prev);
+    // setLocationDropdownResetFlag((prev) => !prev);
+    // setSelectedChildPolicies([]);
+    // setChildPolicyDropdownResetFlag((prev) => !prev);
   };
 
   // Reset the react-select dropdown
-  const [inquiryDropdownResetFlag, setInquiryDropdownResetFlag] =
-    useState(true);
-  const [bookingDropdownResetFlag, setBookingDropdownResetFlag] =
-    useState(true);
-  const [packageDropdownResetFlag, setPackageDropdownResetFlag] =
-    useState(true);
-  const [locationDropdownResetFlag, setLocationDropdownResetFlag] =
-    useState(true);
-  const [childPolicyDropdownResetFlag, setChildPolicyDropdownResetFlag] =
-    useState(true);
+  // const [inquiryDropdownResetFlag, setInquiryDropdownResetFlag] =
+  //   useState(true);
+  // const [bookingDropdownResetFlag, setBookingDropdownResetFlag] =
+  //   useState(true);
+  // const [packageDropdownResetFlag, setPackageDropdownResetFlag] =
+  //   useState(true);
+  // const [locationDropdownResetFlag, setLocationDropdownResetFlag] =
+  //   useState(true);
+  // const [childPolicyDropdownResetFlag, setChildPolicyDropdownResetFlag] =
+  //   useState(true);
 
   // Child-age add/remove
   const handleChildAddRemove = () => {
@@ -896,7 +903,7 @@ const PackageBooking = () => {
               <div className="row">
                 <div className="col-xl-6">
                   <SearchableSelect
-                    key={'inquiry_dropdown' + inquiryDropdownResetFlag}
+                    // key={'inquiry_dropdown' + inquiryDropdownResetFlag}
                     fieldName="inquiryId"
                     label="Inquiry ID"
                     items={tourInquiryDropdown}
@@ -917,7 +924,7 @@ const PackageBooking = () => {
                 </div>
                 <div className="col-xl-6">
                   <SearchableSelect
-                    key={'booking_dropdown' + bookingDropdownResetFlag}
+                    // key={'booking_dropdown' + bookingDropdownResetFlag}
                     fieldName="bookingId"
                     label="Booking ID"
                     items={bookingDropdown}
@@ -1031,7 +1038,7 @@ const PackageBooking = () => {
                     />
                   ) : (
                     <SearchableCreatableSelect
-                      key={'package_dropdown' + packageDropdownResetFlag}
+                      // key={'package_dropdown' + packageDropdownResetFlag}
                       onChange={(e) => {
                         setValue('tourPackageId', e.packageId);
                       }}
@@ -1052,7 +1059,7 @@ const PackageBooking = () => {
                     />
                   ) : (
                     <SearchableCreatableSelect
-                      key={'location_dropdown' + locationDropdownResetFlag}
+                      // key={'location_dropdown' + locationDropdownResetFlag}
                       onChange={(e) => {
                         setValue('inquiryLocation', e?.label);
                       }}
@@ -1563,19 +1570,20 @@ const PackageBooking = () => {
                             onChange: hookFormChange,
                             name,
                             onBlur,
-                            ref: hookFormRef
+                            ref: hookFormRef,
+                            value
                           },
                           fieldState
                         }) => (
                           <>
                             <Select
-                              key={
-                                'child_policy_dropdown' +
-                                childPolicyDropdownResetFlag
-                              }
+                              // key={
+                              //   'child_policy_dropdown' +
+                              //   childPolicyDropdownResetFlag
+                              // }
                               isMulti
                               inputId={name}
-                              defaultValue={selectedChildPolicies}
+                              value={childPolicies}
                               options={childPolicyDropdown}
                               ref={hookFormRef}
                               onChange={hookFormChange}
@@ -1585,6 +1593,7 @@ const PackageBooking = () => {
                               components={{
                                 IndicatorSeparator: () => null
                               }}
+                              isClearable
                             />
                             {fieldState?.error && (
                               <p className="text-danger m-0">
@@ -1761,14 +1770,24 @@ const PackageBooking = () => {
                   <div className="col-12 mt-3">
                     <div className="form-group mb-3 row gap-2">
                       <div className="d-flex justify-content-end gap-1">
-                        {/* <button
+                        {/* Buttons for testing --> */}
+                        <button
                           type="button"
                           onClick={() => {
-                            // console.log(formWatch)
+                            console.log(formWatch);
                             console.log(errors);
                           }}>
-                          Print errors
-                        </button> */}
+                          Test Status
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            commonReset();
+                          }}>
+                          Test Reset
+                        </button>
+                        {/* <-- Buttons for testing */}
+
                         <button
                           type="submit"
                           className="btn btn-primary"
