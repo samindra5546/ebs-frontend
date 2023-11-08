@@ -1,8 +1,22 @@
 import React from 'react';
 import { CustomTourTableClient } from '../../components/common/CustomTourTableClient';
 import { createColumnHelper } from '@tanstack/react-table';
+import * as XLSX from 'xlsx';
 
 const ReportTable = ({ data }) => {
+  const exportToExcel = () => {
+    // const exportData = modifiedData.map((row) => ({
+    //   Parent: row.parent,
+    //   'Column 1': row.col1,
+    //   'Column 2': row.col2,
+    //   'Column 3': row.col3
+    // }));
+
+    const ws = XLSX.utils.json_to_sheet(data?.reportList);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Sheet 1');
+    XLSX.writeFile(wb, 'table_with_parent_column.xlsx');
+  };
   const columnHelper = createColumnHelper();
 
   const ReportListColumns = [
@@ -43,15 +57,30 @@ const ReportTable = ({ data }) => {
     columnHelper.accessor('returnDate', {
       header: () => <span>Return Date</span>
     }),
-    columnHelper.accessor('noOfAdults', {
-      header: () => <span>Adult</span>
+    columnHelper.group({
+      header: "People",
+      columns: [
+        columnHelper.accessor('noOfAdults', {
+          header: () => <span> Adults</span>
+        }),
+        columnHelper.accessor('noOfChilds', {
+          header: () => <span> Childs</span>
+        }),
+        columnHelper.accessor('noOfInfants', {
+          header: () => <span> Infants</span>
+        })
+      ]
     }),
-    columnHelper.accessor('noOfChilds', {
-      header: () => <span>Child</span>
-    }),
-    columnHelper.accessor('noOfInfants', {
-      header: () => <span>Infant</span>
-    }),
+
+    // columnHelper.accessor('noOfAdults', {
+    //   header: () => <span>Adult</span>
+    // }),
+    // columnHelper.accessor('noOfChilds', {
+    //   header: () => <span>Child</span>
+    // }),
+    // columnHelper.accessor('noOfInfants', {
+    //   header: () => <span>Infant</span>
+    // }),
     columnHelper.accessor('packagePricePerPerson', {
       header: () => <span>Listed Price Per Pax</span>
     }),
@@ -96,6 +125,8 @@ const ReportTable = ({ data }) => {
   ];
   return (
     <div>
+      <button onClick={exportToExcel}>Export to Excel</button>
+
       <CustomTourTableClient
         columns={ReportListColumns}
         data={data?.reportList}
