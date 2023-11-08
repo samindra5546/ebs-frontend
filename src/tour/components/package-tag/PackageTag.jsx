@@ -458,6 +458,7 @@ export const PackageTag = () => {
                               type="button"
                               onClick={() => {
                                 setFormValues(singlePackageTag);
+                                clearErrors();
                               }}
                               className="btn btn-info">
                               Reset
@@ -466,9 +467,7 @@ export const PackageTag = () => {
                           <button
                             type="button"
                             onClick={() => {
-                              reset();
-                              setPackageTagId('');
-                              setShowTagList(true);
+                                packageTagId ? setShowTagList(true) : reset();
                             }}
                             className="btn btn-danger">
                             {packageTagId ? 'Cancel' : 'Reset'}
