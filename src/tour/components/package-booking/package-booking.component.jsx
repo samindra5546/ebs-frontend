@@ -108,29 +108,19 @@ const PackageBooking = () => {
   });
 
   const [
-    // perPersonCostPrice,
     packageCostPrice,
-    // defaultMarkup,
-    // packagePriceAfterDefaultMarkup,
     currentMarkup,
     totalPackageSalesPrice,
     discount,
-    childPolicies
-    // totalPackageSalesPriceAfterDiscount,
-    // totalPaid,
-    // totalDue
+    childPolicies,
+    tourCode
   ] = watch([
-    // 'perPersonCostPrice',
     'packageCostPrice',
-    // 'defaultMarkup',
-    // 'packagePriceAfterDefaultMarkup',
     'currentMarkup',
     'totalPackageSalesPrice',
     'discount',
-    // 'totalPackageSalesPriceAfterDiscount',
-    // 'totalPaid',
-    // 'totalDue',
-    'childPolicies'
+    'childPolicies',
+    'tourCode'
   ]);
 
   // Setting active tour location to show
@@ -1031,7 +1021,7 @@ const PackageBooking = () => {
                 <div className="col-xl-6">
                   {bookingFormState?.packageCode ? (
                     <AppTourReadonlyInput
-                      data={bookingFormState?.packageCode}
+                      data={tourCode}
                       label="Tour Code"
                       isRequired
                       dimmed
@@ -1570,8 +1560,7 @@ const PackageBooking = () => {
                             onChange: hookFormChange,
                             name,
                             onBlur,
-                            ref: hookFormRef,
-                            value
+                            ref: hookFormRef
                           },
                           fieldState
                         }) => (
