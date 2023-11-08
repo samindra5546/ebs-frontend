@@ -612,6 +612,9 @@ const StepOne = ({
                 errors={errors}
                 isEditMode={false}
               />
+              {errors && (
+                <p className="text-danger m-0">{errors.image?.root?.message}</p>
+              )}
             </div>
           </div>
         </div>
