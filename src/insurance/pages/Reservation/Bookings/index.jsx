@@ -155,8 +155,8 @@ const Bookings = () => {
                 <h4 className="card-title">Travel Insurance Booking List</h4>
                 <div className="d-flex gap-2 align-items-center">
                   <TableSearchBar placeholder="Enter Request ID" />
-                  <div
-                    className={`d-flex justify-content-center align-items-center rounded-pill p-2 ${
+                  <button
+                    className={`action-btn-rounded ${
                       show ? "bg-danger" : "bg-primary"
                     }`}
                     onClick={() => setShow((prev) => !prev)}
@@ -165,18 +165,14 @@ const Bookings = () => {
                       className={`fa ${
                         show ? "fa-times" : "fa-filter"
                       } text-white fs-5 d-block`}
-                      role="button"
-                    ></i>
-                  </div>
+                    />
+                  </button>
                 </div>
               </div>
-
-              {show && (
-                <>
-                  <hr />
-                  <BookingListFilters />
-                </>
-              )}
+              <div className={`collapsible ${show ? "open" : ""}`}>
+                <hr />
+                <BookingListFilters />
+              </div>
             </div>
 
             <div className="card-body">
