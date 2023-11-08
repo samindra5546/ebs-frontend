@@ -450,7 +450,7 @@ table.dataTable.display tbody td {
     color: strong {
       color: $dark;
     }
-    thead th {
+    thead tr th {
       border-bottom: 0.0625rem solid $border-color;
       text-transform: capitalize;
       // color: $dark ;
@@ -463,6 +463,16 @@ table.dataTable.display tbody td {
       }
       position: sticky;
       top: 0;
+      &:first-child {
+        position: sticky;
+        left: -1px;
+        z-index: 1;
+      }
+      &:last-child {
+        position: sticky;
+        right: -1px;
+        z-index: 1;
+      }
     }
     tbody tr td {
       // color: $l-ctd;
@@ -477,13 +487,11 @@ table.dataTable.display tbody td {
         background-color: white;
         position: sticky;
         left: -1px;
-        z-index: 1;
       }
       &:last-child {
         background-color: white;
         position: sticky;
         right: -1px;
-        z-index: 1;
       }
     }
     th,
@@ -528,8 +536,6 @@ table.dataTable.display tbody td {
       @at-root [data-theme-version='dark'] & {
         border-color: $d-border !important;
       }
-      position: sticky;
-      top: 0;
     }
     tbody tr td {
       // color: $l-ctd;
@@ -544,8 +550,8 @@ table.dataTable.display tbody td {
   }
   &::-webkit-scrollbar {
     background-color: #f5f5f5;
-    width: 0.625rem;
-    height: 0.625rem;
+    width: 0.5rem;
+    height: 0.5rem;
   }
 
   &::-webkit-scrollbar-track {
