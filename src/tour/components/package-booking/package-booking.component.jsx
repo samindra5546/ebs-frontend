@@ -35,6 +35,7 @@ import { childAges } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
+import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 
 const PackageBooking = () => {
   // This state is used to store the whole booking form data
@@ -117,19 +118,17 @@ const PackageBooking = () => {
     currentMarkup,
     totalPackageSalesPrice,
     discount,
-    childPolicies,
     tourCode,
     inquiryLocation,
-    bookingId
+    otherPolicy
   ] = watch([
     'packageCostPrice',
     'currentMarkup',
     'totalPackageSalesPrice',
     'discount',
-    'childPolicies',
     'tourCode',
     'inquiryLocation',
-    'bookingId'
+    'otherPolicy'
   ]);
 
   // Setting active tour location to show
@@ -1166,9 +1165,9 @@ const PackageBooking = () => {
                       </div>
                       {errors && (
                         <p className="text-danger m-0">
-                          {nonInputVariables?.noOfTravelers === 0 &&
+                          {nonInputVariables?.noOfAdults === 0 &&
                             showZeroTravelerError &&
-                            'Minimum one traveler is required'}
+                            'Minimum one adult is required'}
                         </p>
                       )}
                       {travelerAddPanelOpenStatus && (
@@ -1506,15 +1505,6 @@ const PackageBooking = () => {
                   />
                 </div>
                 <div className="col-xl-6">
-                  <AppInput
-                    name="otherPolicy"
-                    label="Other Policy"
-                    placeholder="Other policy here"
-                    register={register}
-                    errors={errors}
-                  />
-                </div>
-                <div className="col-xl-6">
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
@@ -1546,6 +1536,31 @@ const PackageBooking = () => {
                             )}
                           </>
                         )}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="row">
+                <div className="col-xl-12">
+                  {/* <AppInput
+                    name="otherPolicy"
+                    label="Other Policy"
+                    placeholder="Other policy here"
+                    register={register}
+                    errors={errors}
+                  /> */}
+                  <div className="form-group mb-3 row">
+                    <label
+                      className="col-lg-2 col-form-label"
+                      htmlFor={'childPolicies'}>
+                      Other Policy
+                    </label>
+                    <div className="col-lg-9">
+                      <MyJoditEditor
+                        value={otherPolicy ?? ''}
+                        control={control}
+                        name="otherPolicy"
                       />
                     </div>
                   </div>
