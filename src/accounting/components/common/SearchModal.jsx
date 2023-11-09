@@ -85,9 +85,7 @@ const SearchModal = ({
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState(false);
   const [pagesize, setSize] = useState(10);
-  const [params, setParams] = useState(
-    { isActive:{status}}
-  );
+  const [params, setParams] = useState(null);
 
   const {
     handleSubmit,
@@ -103,26 +101,35 @@ const SearchModal = ({
     }
   }, [category]);
 
-  const { data, isLoading, isError, error } = useGET(
+  const {
+    data: searchData,
+    isLoading,
+    isError,
+    error,
+  } = useGET(
     API.GetChartOfAccountForSearching +
-      `?accountCriteria="${criteria}"
+      `?accountCriteria=${criteria}
       &pageNumber=${search ? 1 : page}
-      &pageSize=${pagesize} + ${params}
-      
-    `,
+      &pageSize=${pagesize}
+    ` +
+      `${params ? params : ""}`,
   );
+  const handleReset = () => {
+    reset();
+    setParams("");
+  };
 
   const _handleSubmit = (formData) => {
     setSearch(true);
-    const queryParams = `&accountType=${formData?.accountType}&categoryId=${
-      formData.categoryId || ""
-    }&accountNo=${formData.accountNo || ""}&accountName="${
-      formData.accountName || ""
-    }"&isActive=${formData.status || ""}`;
+    const queryParams = `&accountType=${
+      formData?.accountType || ""
+    }&categoryId=${formData.categoryId || ""}
+    &accountNo=${formData.accountNo || ""}
+    &accountName="${formData.accountName || ""}"
+    `+
+    `&isActive=${ status ? status : formData.status}`;
     setParams(queryParams);
   };
-
-  const tableData = useMemo(() => data?.data, [data?.data]);
 
   return (
     <CommonModal show={show} size={size}>
@@ -297,6 +304,13 @@ const SearchModal = ({
                     <button type="submit" className="btn btn-primary mt-2">
                       Search
                     </button>
+                    <button
+                      type="submit"
+                      className="btn btn-danger mt-2"
+                      onClick={() => handleReset()}
+                    >
+                      Reset
+                    </button>
                   </div>
                 </div>
               </div>
@@ -307,7 +321,7 @@ const SearchModal = ({
 
       <ShowSearchList
         getItemFromParentGlTable={getItemFromParentGlTable}
-        tableData={tableData}
+        tableData={searchData?.data}
         onClose={onClose}
         reset={reset}
         page={page}

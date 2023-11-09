@@ -128,26 +128,26 @@ const FiscalYearSetup = () => {
   };
 
   //delete api call
-  const onSuccess = (message) => {
-    notifySuccess(message);
-    refetch();
-  };
+  // const onSuccess = (message) => {
+  //   notifySuccess(message);
+  //   refetch();
+  // };
 
-  const fiscalDeleteEndpoint = API.DeleteFiscalYear;
-  const { mutate: fiscalYearDelete, isLoading: Loading } = useDelete(
-    fiscalDeleteEndpoint,
-    onSuccess,
-  );
+  // const fiscalDeleteEndpoint = API.DeleteFiscalYear;
+  // const { mutate: fiscalYearDelete, isLoading: Loading } = useDelete(
+  //   fiscalDeleteEndpoint,
+  //   onSuccess,
+  // );
 
-  const handleDelete = (item) => {
-    if (item?.id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          fiscalYearDelete(item?.id);
-        }
-      });
-    }
-  };
+  // const handleDelete = (item) => {
+  //   if (item?.id) {
+  //     deleteConfirmation().then((result) => {
+  //       if (result.isConfirmed) {
+  //         fiscalYearDelete(item?.id);
+  //       }
+  //     });
+  //   }
+  // };
 
   const actionIcons = [
     {
