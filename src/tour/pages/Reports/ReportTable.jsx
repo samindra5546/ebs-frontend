@@ -7,10 +7,10 @@ const ReportTable = ({ data, reportValue }) => {
  
   const detailReportListColumns = [
     columnHelper.accessor('bookingNumber', {
-      header: () => <span>Booking ID</span>
+      header: 'Booking ID'
     }),
     columnHelper.accessor('userCode', {
-      header: () => <span>User ID</span>
+      header: 'ser ID'
     }),
     columnHelper.accessor('name', {
       header: () => <span>User Name</span>
@@ -47,10 +47,10 @@ const ReportTable = ({ data, reportValue }) => {
       header: 'People',
       columns: [
         columnHelper.accessor('noOfAdults', {
-          header: () => <span> Adults</span>
+          header: 'Adults'
         }),
         columnHelper.accessor('noOfChilds', {
-          header: () => <span> Childs</span>
+          header:  'Childs'
         }),
         columnHelper.accessor('noOfInfants', {
           header: () => <span> Infants</span>

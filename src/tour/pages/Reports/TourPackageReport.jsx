@@ -185,8 +185,8 @@ const TourPackageReport = () => {
     XLSX.writeFile(
       wb,
       getValues('reportType') == '1'
-        ? 'DetailReport.csv'
-        : 'Summary Report.csv'
+        ? 'DetailReport.xlsx'
+        : 'Summary Report.xlsx'
     );
   };
 
@@ -241,7 +241,7 @@ const TourPackageReport = () => {
             <div className="row mb-3">
               <div className="col-xl-6">
                 <div className="form-group mb-3 mx-3 row">
-                  <div className="col-lg-8">
+                  <div className="col-lg-10">
                     <CustomSelect
                       control={control}
                       name="packageModeList"
@@ -266,7 +266,7 @@ const TourPackageReport = () => {
               </div>
               <div className="col-xl-6">
                 <div className="form-group mb-3 mx-3 row">
-                  <div className="col-lg-8">
+                  <div className="col-lg-10">
                     <CustomSelect
                       control={control}
                       // defaultValue={stepOneData?.packageTag}
