@@ -12,7 +12,7 @@ export const useTourQuery = (queryKey, apiEndPoint, options = {}) => {
 
     {
       ...options,
-      refetchOnMount: false,
+      refetchOnMount: true,
       refetchOnReconnect: false,
       refetchOnWindowFocus: false
     }

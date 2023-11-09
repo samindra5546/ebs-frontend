@@ -1,9 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-import LocationListsTable from './LocationListsTable';
 import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
 import {
   useTourPost,
@@ -14,9 +12,9 @@ import LocationImageTable from '../dynamic-image-table/LocationImageTable';
 import locationSetupScheme from './LocationSchema';
 import { toast } from 'react-toastify';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useLayoutEffect } from 'react';
 import CustomLoader from '../../../admin/Components/SharedLayouts/CustomLoader';
 import { CreateOrBackToList } from '../common/TableActionComponent';
+import LocationTagSorts from './LocationTagSorts';
 
 export const LocationSetup = () => {
   const { state } = useLocation();
@@ -37,21 +35,14 @@ export const LocationSetup = () => {
     locationTagSorts: [{ tagIdentifierId: '', sortOrder: '' }]
   };
   const [initialFormData, setInitialFormData] = useState(initialData);
-
-  //pagination
-  const { page, size, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
+  const sortOrderItems = [1, 2, 3, 4, 5, 6];
 
   // location create mutation
-  const { mutate: locationCreateMutate } = useTourPost(
-    '/locations',
-
-    {
-      onSuccess: (data) => {
-        setLocationSetupId(data?.data?.id);
-      }
+  const { mutate: locationCreateMutate } = useTourPost('/locations', {
+    onSuccess: (data) => {
+      setLocationSetupId(data?.data?.id);
     }
-  );
+  });
 
   // location update mutation
   const { mutate: locationUpdateMutate } = useTourPut(
@@ -61,21 +52,21 @@ export const LocationSetup = () => {
     }
   );
 
-  // get all location list
-  const { refetch, data: allLocationList } = useTourQuery(
-    ['location-list', page, size],
-    `/locations?pageNumber=${page}&pageSize=${size}`,
-
+  const { data: tagIdentifierResponse, refetch } = useTourQuery(
+    ['tag_identifier'],
+    `/tourIdentifiers/active`,
     {
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalElements);
+      onSuccess: (response) => {
+        // response.forEach(item => {
+        //   setTagIdentifierIds(prevState => [...prevState, item.id]);
+        // });
       }
     }
   );
 
-  const { data: tagIdentifierResponse } = useTourQuery(
-    ['tag_identifier'],
-    `/tourIdentifiers/active`
+  const { data: usedSortOrders, refetch: refetchUsedSortOrders } = useTourQuery(
+    ['used_sort_orders'],
+    `/tourIdentifiers/usedSortOrders`
   );
 
   const { data: countryResponse } = useTourQuery(
@@ -110,6 +101,19 @@ export const LocationSetup = () => {
     control,
     name: 'locationTagSorts'
   });
+
+  const handleTagSortDelete = (index) => {
+    if (index > 0) {
+      removeSortTag(index);
+    } else {
+      if (tagSortFields.length == 1) {
+        resetField(`locationTagSorts.${index}.tagIdentifierId`);
+        resetField(`locationTagSorts.${index}.sortOrder`);
+      } else {
+        removeSortTag(index);
+      }
+    }
+  };
 
   const convertToFormData = async (poiImages, locationImages, jsonObject) => {
     const formData = new FormData();
@@ -159,6 +163,7 @@ export const LocationSetup = () => {
       }
     );
   };
+
   const removeFilePropertiesFromJSON = (jsonData) => {
     const removeFileProperties = (item) => {
       const newItem = { ...item };
@@ -212,11 +217,13 @@ export const LocationSetup = () => {
     setValue('countryId', data.countryId);
 
     if (data.locationTagSorts && Array.isArray(data.locationTagSorts)) {
-      if (data.locationTagSorts.length > 0) {
-        tagSortFields.pop();
+      if (data.locationTagSorts.length === 0) {
+        tagSortFields.length = 1;
+      } else {
+        tagSortFields.length = 0;
       }
+      tagSortFields.push(...data.locationTagSorts);
       data.locationTagSorts.map((item, index) => {
-        tagSortFields.push(item);
         setValue(
           `locationTagSorts[${index}].tagIdentifierId`,
           item.tagIdentifierId
@@ -320,15 +327,11 @@ export const LocationSetup = () => {
     }
   };
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (state) {
-      console.log(
-        '🚀 ~ file: LocationSetup.jsx:20 ~ LocationSetup ~ state:',
-        state
-      );
       updateHandler(state);
     }
-  }, [state]);
+  }, [state, tagIdentifierResponse]);
 
   const poiToggleHandler = () => {
     setTogglePointOfInterest((addPoi) => !addPoi);
@@ -554,169 +557,94 @@ export const LocationSetup = () => {
                             </div>
                           </div>
                         </div>
-                        <div className="col-xl-6">
-                          <div className="form-group mb-3 row">
-                            <label
-                              className="col-lg-4 col-form-label"
-                              htmlFor="countryId">
-                              Location Country
-                              <span className="text-danger ps-1">*</span>
-                            </label>
-                            <div className="col-lg-6">
-                              <select
-                                className="form-select"
-                                defaultValue={''}
-                                {...register('countryId')}>
-                                <option value={''}>--Select--</option>
-                                {countryResponse?.map((item) => (
-                                  <option key={item.id} value={item.id}>
-                                    {item.name}
-                                  </option>
-                                ))}
-                              </select>
-                              {errors && (
-                                <p className="text-danger m-0">
-                                  {errors.countryId?.message}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="col-xl-6">
-                          <div className="form-group mb-3 row align-items-center">
-                            <label
-                              className="col-lg-4 col-form-label"
-                              htmlFor="isActive">
-                              Status
-                              <span className="text-danger ps-1">*</span>
-                            </label>
-                            <div className="col-lg-6">
-                              <div className="form-check form-switch">
-                                <input
-                                  defaultChecked={
-                                    getValues('isActive') != undefined
-                                      ? getValues('isActive')
-                                      : true
-                                  }
-                                  className="form-check-input"
-                                  type="checkbox"
-                                  role="switch"
-                                  id="isActive"
-                                  {...register('isActive')}
-                                  onClick={() =>
-                                    setLocationStatus(!locationStatus)
-                                  }
-                                />
-                                <label
-                                  htmlFor="isActive"
-                                  className="form-check-label mx-2">
-                                  {getValues('isActive') == true
-                                    ? 'Active'
-                                    : 'Inactive'}
-                                </label>
+                        <div className="row">
+                          <div className="col-xl-6">
+                            <div className="form-group mb-3 row">
+                              <label
+                                className="col-lg-4 col-form-label"
+                                htmlFor="countryId">
+                                Location Country
+                                <span className="text-danger ps-1">*</span>
+                              </label>
+                              <div className="col-lg-6">
+                                <select
+                                  className="form-select"
+                                  defaultValue={''}
+                                  {...register('countryId')}>
+                                  <option value={''}>--Select--</option>
+                                  {countryResponse?.map((item) => (
+                                    <option key={item.id} value={item.id}>
+                                      {item.name}
+                                    </option>
+                                  ))}
+                                </select>
+                                {errors && (
+                                  <p className="text-danger m-0">
+                                    {errors.countryId?.message}
+                                  </p>
+                                )}
                               </div>
                             </div>
                           </div>
                         </div>
-                        <div
-                          className={`col-xl-12 border border-2 rounded pt-3 mb-3 ${
-                            tagSortFields.length > 0 ? '' : 'd-none'
-                          }`}>
-                          {tagSortFields.map((field, index) => (
-                            <div key={index} className="row mb-3">
-                              <div className="col-xl-5">
-                                <div className="form-group row">
-                                  <label
-                                    className="col-lg-4 col-form-label"
-                                    htmlFor={`locationTagSorts.${index}.tagIdentifierId`}>
-                                    Tag Identifier
-                                  </label>
-                                  <div
-                                    className="col-lg-7 offset-1"
-                                    style={{ paddingLeft: '7px' }}>
-                                    <select
-                                      className="form-select"
-                                      defaultValue=""
-                                      {...register(
-                                        `locationTagSorts.${index}.tagIdentifierId`
-                                      )}>
-                                      <option value="">--Select--</option>
-                                      {tagIdentifierResponse?.map((item) => (
-                                        <option key={item.id} value={item.id}>
-                                          {item.name}
-                                        </option>
-                                      ))}
-                                    </select>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="col-xl-5 offset-1">
-                                <div className="form-group row">
-                                  <label
-                                    className="col-lg-4 col-form-label"
-                                    htmlFor={`locationTagSorts.${index}.sortOrder`}>
-                                    Sort Order
-                                  </label>
-                                  <div
-                                    className="col-lg-7 offset-1"
-                                    style={{ paddingLeft: '7px' }}>
-                                    <input
-                                      type="number"
-                                      step="1"
-                                      className="form-control"
-                                      placeholder="Enter sort order"
-                                      {...register(
-                                        `locationTagSorts.${index}.sortOrder`
-                                      )}
-                                    />
-                                    {errors && (
-                                      <p className="text-danger m-0">
-                                        {
-                                          errors.locationTagSorts?.[index]
-                                            ?.sortOrder?.message
-                                        }
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="text-end col-xl-1">
-                                <button
-                                  type="button"
-                                  className="btn btn-lg btn-success shadow px-2 py-0"
-                                  onClick={() =>
-                                    appendSortTag({
-                                      tagIdentifierId: '',
-                                      sortOrder: ''
-                                    })
-                                  }>
-                                  <i className="bi bi-plus-circle-fill"></i>
-                                </button>
-                                <button
-                                  type="button"
-                                  className="btn btn-lg btn-danger shadow px-2 py-0 ms-2"
-                                  onClick={() => {
-                                    if (index > 0) {
-                                      removeSortTag(index);
-                                    } else {
-                                      if (tagSortFields.length == 1) {
-                                        resetField(
-                                          `locationTagSorts.${index}.tagIdentifierId`
-                                        );
-                                        resetField(
-                                          `locationTagSorts.${index}.sortOrder`
-                                        );
-                                      } else {
-                                        removeSortTag(index);
-                                      }
+                        <div className="row">
+                          <div className="col-xl-6">
+                            <div className="form-group mb-3 row align-items-center">
+                              <label
+                                className="col-lg-4 col-form-label"
+                                htmlFor="isActive">
+                                Status
+                                <span className="text-danger ps-1">*</span>
+                              </label>
+                              <div className="col-lg-6">
+                                <div className="form-check form-switch">
+                                  <input
+                                    defaultChecked={
+                                      getValues('isActive') != undefined
+                                        ? getValues('isActive')
+                                        : true
                                     }
-                                  }}>
-                                  <i className="bi bi-trash-fill"></i>
-                                </button>
+                                    className="form-check-input"
+                                    type="checkbox"
+                                    role="switch"
+                                    id="isActive"
+                                    {...register('isActive')}
+                                    onClick={() =>
+                                      setLocationStatus(!locationStatus)
+                                    }
+                                  />
+                                  <label
+                                    htmlFor="isActive"
+                                    className="form-check-label mx-2">
+                                    {getValues('isActive') == true
+                                      ? 'Active'
+                                      : 'Inactive'}
+                                  </label>
+                                </div>
                               </div>
                             </div>
-                          ))}
+                          </div>
                         </div>
+                      </div>
+                      <div
+                        className={`col-xl-12 border border-2 rounded pt-3 mb-3 ${
+                          tagSortFields.length > 0 ? '' : 'd-none'
+                        }`}>
+                        {tagSortFields.map((field, index) => (
+                          <LocationTagSorts
+                            key={index}
+                            index={index}
+                            errors={errors}
+                            register={register}
+                            getValues={getValues}
+                            watch={watch}
+                            handleTagSortDelete={handleTagSortDelete}
+                            usedSortOrders={usedSortOrders}
+                            sortOrderItems={sortOrderItems}
+                            tagIdentifierResponse={tagIdentifierResponse}
+                            appendSortTag={appendSortTag}
+                          />
+                        ))}
                       </div>
                     </div>
                   </div>

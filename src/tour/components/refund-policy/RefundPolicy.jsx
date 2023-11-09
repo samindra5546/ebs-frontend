@@ -1,52 +1,33 @@
-import { yupResolver } from '@hookform/resolvers/yup';
-import React, {
-  Fragment,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState
-} from 'react';
-import { useForm } from 'react-hook-form';
-import * as yup from 'yup';
+import React, { Fragment, useRef, useState } from 'react';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
+import * as yup from 'yup';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
 import useUrlPagination from '../../../hooks/useUrlPagination';
 import { PolicyTypeTable } from './PolicyTypeTable';
 
-import { useLocation, useNavigate } from 'react-router-dom';
+import { RefundPolicyTable } from './RefundPolicyTable';
 import {
   useTourPost,
   useTourPut,
   useTourQuery
 } from '../../tour-api/tourQueryClient';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
+import Swal from 'sweetalert2';
 
 export const RefundPolicy = () => {
-  const { state } = useLocation();
-  const navigate = useNavigate();
   const [refundPolicy, setRefundPolicy] = useState({});
   const [refundPolicyId, setRefundPolicyId] = useState(null);
   const inputFormRef = useRef(null);
   const [showTable, setShowTable] = useState(true);
-  const [statusLabel, setStatusLabel] = useState('Active');
+  const [activeStatus, setActiveStatus] = useState(true);
 
-  useEffect(() => {
-    if (Object.keys(refundPolicy).length > 0) {
-      if (refundPolicy.status) {
-        setStatusLabel('Active');
-      } else {
-        setStatusLabel('Inactive');
-      }
-    } else {
-      setStatusLabel('Active');
-    }
-  }, [refundPolicy]);
   const initialFormData = {
     name: '',
     description: '',
     status: true,
     policyMethods: [
       {
-        policyDetailsId: 0,
         policyTypeId: 0,
         percentage: 0,
         priorDays: 0,
@@ -127,10 +108,7 @@ export const RefundPolicy = () => {
             ),
           priorDays: yup
             .number()
-            .min(
-              0,
-              'Minimum number of days for prior notice should be at least 0'
-            )
+            .min(0, 'Minimum number of days should be at least 0')
             .max(365, 'Max Value 365')
             .test(
               'is-positive-integer',
@@ -138,8 +116,8 @@ export const RefundPolicy = () => {
               (value, scheme) => {
                 const policyTypeId = scheme.parent.policyTypeId;
                 const customMessages = {
-                  1: 'Prior Days should be greater than 0 when refund type is full',
-                  2: `Prior Days should be greater than 0 when refund type is partial`
+                  1: 'should be greater than 0 when refund type is full',
+                  2: `should be greater than 0 when refund type is partial`
                 };
                 if (
                   (policyTypeId === 1 || policyTypeId === 2) &&
@@ -165,8 +143,8 @@ export const RefundPolicy = () => {
               (value, scheme) => {
                 const policyTypeId = scheme.parent.policyTypeId;
                 const customMessages = {
-                  1: 'Adj. Days should be greater than 0 when refund type is full',
-                  2: `Adj. Days should be greater than 0 when refund type is partial`
+                  1: 'should be greater than 0 when refund type is full',
+                  2: `should be greater than 0 when refund type is partial`
                 };
                 if (
                   (policyTypeId === 1 || policyTypeId === 2) &&
@@ -174,12 +152,6 @@ export const RefundPolicy = () => {
                 ) {
                   return scheme.createError({
                     message: customMessages[policyTypeId]
-                  });
-                }
-                if (policyTypeId === 3 && value !== 0) {
-                  return scheme.createError({
-                    message:
-                      'Adj. days should be 0 when policy type is no refund'
                   });
                 }
                 return Number.isInteger(value) && value >= 0;
@@ -199,6 +171,7 @@ export const RefundPolicy = () => {
     setValue('name', data?.name);
     setValue('description', data?.description);
     setValue('status', data?.status);
+    setActiveStatus(data?.status);
     setValue('policyMethods', data?.policyMethods);
   };
   // refund policy create mutation
@@ -209,6 +182,7 @@ export const RefundPolicy = () => {
         refetch();
         clearErrors();
         setFormValues(data?.data);
+        setRefundPolicy(data?.data);
         setRefundPolicyId(data?.data?.id);
       }
     }
@@ -243,13 +217,28 @@ export const RefundPolicy = () => {
   });
 
   const onSubmit = (data) => {
+    console.log(data);
     clearErrors();
     if (!refundPolicyId) {
       if (data.policyMethods.length > 0) {
         refundPolicyCreate(data);
+      } else {
+        Swal.fire(
+          'Cannot Update',
+          `At least one policy Method is required.`,
+          'error'
+        );
       }
     } else {
-      refundPolicyUpdateMutate(data);
+      if (data.policyMethods.length > 0) {
+        refundPolicyUpdateMutate(data);
+      } else {
+        Swal.fire(
+          'Cannot Update',
+          `At least one policy Method is required.`,
+          'error'
+        );
+      }
     }
   };
 
@@ -268,13 +257,6 @@ export const RefundPolicy = () => {
     });
   };
 
-  useLayoutEffect(() => {
-    if (state) {
-      console.log('🚀 state:', state);
-      refundPolicyUpdateHandler(state);
-    }
-  }, [state]);
-
   return (
     <Fragment>
       <div ref={inputFormRef} />
@@ -283,7 +265,7 @@ export const RefundPolicy = () => {
         motherMenu="Tour Configuration"
         pageContent="Refund Policy"
       />
-      {/* <div className="d-flex justify-content-end">
+      <div className="d-flex justify-content-end">
         <button
           type="button"
           style={{
@@ -295,216 +277,191 @@ export const RefundPolicy = () => {
           onClick={() => {
             clearErrors();
             setShowTable(!showTable);
-            setStatusLabel('Active');
             setFormValues(initialFormData);
             setRefundPolicy({});
             setRefundPolicyId(null);
           }}>
           {showTable ? 'Add Refund Policy' : 'Refund Policy List'}
         </button>
-      </div> */}
-
-      <div className="d-flex justify-content-end mt-2 mb-3">
-        <button
-          type="button"
-          style={{
-            backgroundColor: '#362465',
-            color: '#ffffff',
-            marginRight: '5px'
-          }}
-          className="btn mb-3"
-          onClick={() => {
-            navigate('/refund-policy/list');
-            refetch();
-          }}>
-          {'Back To List '}
-        </button>
       </div>
-
       <div className="row">
-        {/* {showTable ? (
-					<div className="col-lg-12">
-						<div className="card">
-							<div className="card-header d-flex justify-content-between gap-2">
-								<h1
-									className="card-title fw-bold fs-24"
-									style={{ color: '#362465' }}>
-									Refund Policy List
-								</h1>
-							</div>
-							<div className="card-body">
-								<RefundPolicyTable
-									allRefundPolicies={allRefundPolicies}
-									refundPoliciesLoading={allRefundPoliciesLoading}
-									page={page}
-									setPage={setPage}
-									size={size}
-									setSize={setSize}
-									refundPolicyUpdateHandler={refundPolicyUpdateHandler}
-									reset={reset}
-									refetch={refetch}
-									showTableHandler={showTableHandler}
-								/>
-							</div>
-						</div>
-					</div>
-				) : ( */}
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h1
-                className="card-title fw-bold fs-24"
-                style={{ color: '#362465' }}>
-                {refundPolicyId ? 'Update' : 'Add'} Refund Policy
-              </h1>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form
-                  className="form-valide"
-                  action="#"
-                  method="post"
-                  onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row">
-                    <div className="col-xl-12">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-policy-name">
-                          Refund Policy Name
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-policy-name"
-                            name="val-policy-name"
-                            placeholder="Enter policy name"
-                            {...register('name')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-description">
-                          Description
-                        </label>
-                        <div className="col-lg-6">
-                          <MyJoditEditor control={control} name="description" />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.description?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-status">
-                          Status
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              defaultChecked={
-                                !refundPolicyId ||
-                                (refundPolicy && refundPolicy.status)
-                              }
-                              id="status"
-                              className="form-check-input"
-                              role="switch"
-                              type="checkbox"
-                              {...register('status')}
-                              onClick={() => {
-                                if (event.target.checked) {
-                                  setStatusLabel('Active');
-                                } else {
-                                  setStatusLabel('Inactive');
-                                }
-                              }}
-                            />
-                            <label
-                              htmlFor="status"
-                              className="form-check-label">
-                              {statusLabel}
-                            </label>
-                          </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.status?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div>
-                        <PolicyTypeTable
-                          control={control}
-                          errors={errors}
-                          setValue={setValue}
-                          cleanErrors={clearErrors}
-                        />
-                      </div>
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!refundPolicyId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={createLoading}>
-                              {createLoading ? `Saving` : `Save`}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={updateLoading}>
-                              {updateLoading ? 'Updating' : 'Update'}
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              clearErrors();
-                              if (refundPolicyId) {
-                                setFormValues(refundPolicy);
-                              } else {
-                                setFormValues(initialFormData);
-                              }
-                            }}
-                            className="btn btn-info">
-                            Reset
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              clearErrors();
-                              setShowTable(true);
-                              setRefundPolicy({});
-                              setRefundPolicyId(null);
-                              setFormValues(initialFormData);
-                              reset();
-                            }}
-                            className="btn btn-danger">
-                            Cancel
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </form>
+        {showTable ? (
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-flex justify-content-between gap-2">
+                <h1
+                  className="card-title fw-bold fs-24"
+                  style={{ color: '#362465' }}>
+                  Refund Policy List
+                </h1>
+              </div>
+              <div className="card-body">
+                <RefundPolicyTable
+                  allRefundPolicies={allRefundPolicies}
+                  refundPoliciesLoading={allRefundPoliciesLoading}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refundPolicyUpdateHandler={refundPolicyUpdateHandler}
+                  reset={reset}
+                  refetch={refetch}
+                  showTableHandler={showTableHandler}
+                />
               </div>
             </div>
           </div>
-        </div>
-        {/* )} */}
+        ) : (
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header">
+                <h1
+                  className="card-title fw-bold fs-24"
+                  style={{ color: '#362465' }}>
+                  {refundPolicyId ? 'Update' : 'Add'} Refund Policy
+                </h1>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    action="#"
+                    method="post"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <div className="row">
+                      <div className="col-xl-12">
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-4 col-form-label"
+                            htmlFor="val-policy-name">
+                            Refund Policy Name
+                            <span className="text-danger ps-1">*</span>
+                          </label>
+                          <div className="col-lg-6">
+                            <input
+                              type="text"
+                              className="form-control"
+                              id="val-policy-name"
+                              name="val-policy-name"
+                              placeholder="Enter policy name"
+                              {...register('name')}
+                            />
+                            {errors && (
+                              <p className="text-danger m-0">
+                                {errors.name?.message}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-4 col-form-label"
+                            htmlFor="val-description">
+                            Description
+                          </label>
+                          <div className="col-lg-6">
+                            <MyJoditEditor
+                              control={control}
+                              name="description"
+                            />
+                            {errors && (
+                              <p className="text-danger m-0">
+                                {errors.description?.message}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-4 col-form-label"
+                            htmlFor="val-status">
+                            Status
+                          </label>
+                          <div className="col-lg-6">
+                            <div className="form-check form-switch">
+                              <input
+                                defaultChecked={activeStatus}
+                                id="status"
+                                className="form-check-input"
+                                role="switch"
+                                type="checkbox"
+                                {...register('status')}
+                                onClick={() => setActiveStatus(!activeStatus)}
+                              />
+                              <label
+                                htmlFor="status"
+                                className="form-check-label">
+                                {activeStatus ? 'Active' : 'Inactive'}
+                              </label>
+                            </div>
+                            {errors && (
+                              <p className="text-danger m-0">
+                                {errors.status?.message}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <div>
+                          <PolicyTypeTable
+                            control={control}
+                            errors={errors}
+                            setValue={setValue}
+                            cleanErrors={clearErrors}
+                          />
+                        </div>
+                        <div className="form-group mb-3 row gap-2">
+                          <div className="col-lg-8 ms-auto d-flex gap-1">
+                            {!refundPolicyId ? (
+                              <button
+                                type="submit"
+                                className="btn btn-primary"
+                                disabled={createLoading}>
+                                {createLoading ? `Saving` : `Save`}
+                              </button>
+                            ) : (
+                              <button
+                                type="submit"
+                                className="btn btn-primary"
+                                disabled={updateLoading}>
+                                {updateLoading ? 'Updating' : 'Update'}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                clearErrors();
+                                if (refundPolicyId) {
+                                  setFormValues(refundPolicy);
+                                } else {
+                                  setFormValues(initialFormData);
+                                }
+                              }}
+                              className="btn btn-info">
+                              Reset
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                clearErrors();
+                                setShowTable(true);
+                                setRefundPolicy({});
+                                setRefundPolicyId(null);
+                                setFormValues(initialFormData);
+                                reset();
+                              }}
+                              className="btn btn-danger">
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </Fragment>
   );
