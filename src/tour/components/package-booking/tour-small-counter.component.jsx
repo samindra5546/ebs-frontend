@@ -8,7 +8,7 @@ export const TourSmallCounter = ({
   // travelerSchemaName,
   // append,
   // remove,
-  onChange
+  onButtonClick
 }) => {
   const handleAdd = () => {
     // append({}, { shouldFocus: false });
@@ -17,7 +17,7 @@ export const TourSmallCounter = ({
         ...prev,
         [itemToModify]: prev?.[itemToModify] + 1
       }));
-    onChange && onChange();
+    onButtonClick && onButtonClick();
   };
 
   const handleRemove = () => {
@@ -28,6 +28,7 @@ export const TourSmallCounter = ({
         ...prev,
         [itemToModify]: prev?.[itemToModify] - 1
       }));
+    onButtonClick && onButtonClick();
   };
 
   return (
@@ -42,7 +43,9 @@ export const TourSmallCounter = ({
           <i className="fa-solid fa-minus" />
         </button>
       </div>
-      <div className="user-select-none">
+      <div
+        className="user-select-none"
+        style={{ width: '1.6rem', textAlign: 'center' }}>
         {nonInputVariables?.[itemToModify] > 0 &&
         nonInputVariables?.[itemToModify] < 10
           ? `0${nonInputVariables?.[itemToModify]}`

@@ -33,7 +33,7 @@ export const SearchableCreatableSelect = ({
                 //   onChange && onChange(val);
                 //   field.onChange(val.value);
                 // }}
-                value={items?.find((c) => c?.value === field?.value) || null}
+                value={items?.find((c) => c?.value === field?.value)}
                 onChange={(val) => {
                   field.onChange(val?.value ? val.value : null);
                   onChange(val);
