@@ -255,6 +255,9 @@ export function setPackageBookingForm(
     // when location is custom
     setValue('tourLocation', data?.inquiryLocation);
     setValue('inquiryLocation', data?.inquiryLocation);
+  } else if (data?.locationId && !data?.inquiryLocation) {
+    // for single tour-package api response, where inquiryLocation is not present
+    setValue('tourLocation', data?.locationId);
   }
 
   setValue('travelMode', data?.travelMode);
@@ -269,8 +272,9 @@ export function setPackageBookingForm(
   setValue('noOfDays', data?.noOfDays);
   setValue('journeyDate', data?.journeyDate);
 
-  setValue('tourDescription', data?.tourDescription);
-  setValue('paymentInstruction', data?.paymentInstruction);
+  setValue('tourDescription', data?.tourDescription || null);
+  setValue('paymentInstruction', data?.paymentInstruction || null);
+  setValue('remarks', data?.remarks || null);
 
   // traveler information
   // booking data, where the travellerInformation property is present

@@ -554,6 +554,27 @@ const PackageBooking = () => {
     }
   );
 
+  // Don't fetch package data initially, it already comes with booking or inquiry response
+  // Or it will be blank for new form
+  const [packageFetchId, setPackageFetchId] = useState(null);
+  useTourQuery(
+    [`single-package-for-package-booking-form ${packageFetchId}`],
+    `/tourPackages/package-code/${packageFetchId}`,
+    {
+      enabled: packageFetchId !== null,
+      onSuccess: (data) => {
+        const modifiedData = {
+          ...data,
+          tourPackageId: data?.id
+        };
+        if (modifiedData.id) {
+          delete modifiedData.id;
+        }
+        setPackageBookingForm(modifiedData, setValue, appendAdult, appendChild);
+      }
+    }
+  );
+
   // this uses client-side react-select component search
   const { data: packageDropdown } = useTourQuery(
     ['tour-packages'],
@@ -565,7 +586,8 @@ const PackageBooking = () => {
           value: tourPackage?.tourCode,
           packageId: tourPackage?.id
         }));
-
+        // TODO - check if tourpackage already exists in the dropdown, if exists, then don't append
+        // Appends new tourPackage data (if it doesn't already exist in the list)
         if (
           !inquiryIdBasedBookingData?.tourPackageId &&
           inquiryIdBasedBookingData?.packageCode
@@ -942,7 +964,11 @@ const PackageBooking = () => {
                   ) : (
                     <SearchableCreatableSelect
                       onChange={(e) => {
-                        setValue('tourPackageId', e.packageId);
+                        setValue('tourPackageId', e?.packageId);
+                        if (e?.packageId) {
+                          // this if check is for not calling api for custom packages (with no id)
+                          setPackageFetchId(e?.packageId);
+                        }
                       }}
                       fieldName="tourCode"
                       label="Tour Code"
