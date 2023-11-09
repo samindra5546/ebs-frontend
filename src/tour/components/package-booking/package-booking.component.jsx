@@ -511,29 +511,40 @@ const PackageBooking = () => {
       });
     }
 
-    if (bookingIdSearchParamValue) {
-      Object.assign(payload, {
-        tourInquiryId: data?.inquiryId,
-        bookingId: data?.bookingId
-      });
-      tourPutMutate(payload);
-    } else if (inquiryIdSearchParamValue) {
-      Object.assign(payload, {
-        tourInquiryId: data?.inquiryId,
-        bookingId: null
-      });
-      tourPostMutate(payload);
-    } else {
-      tourPostMutate(payload);
+    if (manualValidationCheck()) {
+      if (bookingIdSearchParamValue) {
+        Object.assign(payload, {
+          tourInquiryId: data?.inquiryId,
+          bookingId: data?.bookingId
+        });
+        tourPutMutate(payload);
+      } else if (inquiryIdSearchParamValue) {
+        Object.assign(payload, {
+          tourInquiryId: data?.inquiryId,
+          bookingId: null
+        });
+        tourPostMutate(payload);
+      } else {
+        tourPostMutate(payload);
+      }
     }
   });
+
+  const manualValidationCheck = () => {
+    if (nonInputVariables?.noOfTravelers <= 0) {
+      return false;
+    }
+    return true;
+  };
 
   // package booking post
   const { mutate: tourPostMutate, isLoading: tourPostLoading } = useTourPost(
     `/tourBookings`,
     {
       onSuccess: () => {
-        resetForm();
+        commonReset();
+        setSearchParams((params) => params.delete('inquiryId'));
+        setSearchParams((params) => params.delete('bookingId'));
       }
     }
   );
@@ -544,10 +555,9 @@ const PackageBooking = () => {
     {
       onSuccess: () => {
         setUpdateMode(false);
-        resetForm();
-      },
-      onError: () => {
-        setUpdateMode(false);
+        commonReset();
+        setSearchParams((params) => params.delete('bookingId'));
+        setSearchParams((params) => params.delete('inquiryId'));
       }
     }
   );
