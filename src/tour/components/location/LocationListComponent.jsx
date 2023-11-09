@@ -73,16 +73,6 @@ const LocationListComponent = () => {
     columnHelper.accessor('countryName', {
       header: () => <span>Country</span>
     }),
-    columnHelper.accessor('description', {
-      header: () => <span>Description</span>,
-      cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
-          </div>
-        </>
-      )
-    }),
     columnHelper.accessor('latitude', {
       header: () => <span>Latitude</span>
     }),

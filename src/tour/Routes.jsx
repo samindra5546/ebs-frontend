@@ -5,6 +5,8 @@ import LocationList from './pages/LocationList';
 import PackageCategoryList from './pages/PackageCategoryList';
 import PackageTagList from './pages/PackageTagList';
 import RefundPolicyList from './pages/RefundPolicyList';
+
+const TourPackageReport = lazy(() => import('./pages/Reports/TourPackageReport'));
 const PackageList = lazy(() => import('./pages/PackageList'));
 const MainOutlets = lazy(() => import('../admin/Outlets/MainOutlets'));
 const BookedPackage = lazy(() => import('../tour/pages/BookedPackage'));
@@ -123,6 +125,10 @@ const TourRoutes = {
     {
       path: 'email-setup',
       element: <MailSetup />
+    },
+    {
+      path: 'tour-package-report',
+      element: <TourPackageReport />
     }
   ]
 };
