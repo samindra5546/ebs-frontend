@@ -24,19 +24,13 @@ const dayList = ["Fri", "Sat", "Sun", "Mon", "Tus", "Wed", "Ths"];
 const searchFields = [
   {
     label: "Fiscal Year Name",
-    name: "Name",
+    name: "FinancialYearId",
     type: "dropdown",
     asyncOptionsUrl: API.fiscaldropdownyear,
     dataLabel: "name",
-    dataValue: "name",
+    dataValue: "id",
     placeholder: "Enter Financial Year Name",
   },
-  // {
-  //   label: 'Selected Date',
-  //   name: 'DaTe',
-  //   type: 'date',
-  //   placeholder: 'Enter Selected Date',
-  // },
 ];
 
 const Weekend = () => {

@@ -106,6 +106,7 @@ const SearchModal = ({
     isLoading,
     isError,
     error,
+    refetch
   } = useGET(
     API.GetChartOfAccountForSearching +
       `?accountCriteria=${criteria}
@@ -114,10 +115,7 @@ const SearchModal = ({
     ` +
       `${params ? params : ""}`,
   );
-  const handleReset = () => {
-    reset();
-    setParams("");
-  };
+  
 
   const _handleSubmit = (formData) => {
     setSearch(true);
@@ -125,18 +123,22 @@ const SearchModal = ({
       formData?.accountType || ""
     }&categoryId=${formData.categoryId || ""}
     &accountNo=${formData.accountNo || ""}
-    &accountName="${formData.accountName || ""}"
+    &accountName=${formData.accountName || ""}
     `+
     `&isActive=${ status ? status : formData.status}`;
     setParams(queryParams);
   };
+  const resetClose=()=>{
+    reset();
+    setParams("");
+  } 
 
   return (
     <CommonModal show={show} size={size}>
       <CommonFormLayout
         closebtn={onClose}
         title={"Search Account"}
-        reset={reset}
+        reset={resetClose}
       >
         <div className="card-body">
           <div className="form-validation">
@@ -194,7 +196,7 @@ const SearchModal = ({
                         control={control}
                         render={({ field }) => (
                           <input
-                            type="text"
+                            type="number"
                             className="form-control"
                             {...field}
                             placeholder="Account No."
@@ -303,13 +305,6 @@ const SearchModal = ({
                   <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
                     <button type="submit" className="btn btn-primary mt-2">
                       Search
-                    </button>
-                    <button
-                      type="submit"
-                      className="btn btn-danger mt-2"
-                      onClick={() => handleReset()}
-                    >
-                      Reset
                     </button>
                   </div>
                 </div>
