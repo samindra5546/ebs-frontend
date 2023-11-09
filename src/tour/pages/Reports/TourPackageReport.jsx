@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import { Fragment } from 'react';
-import Select from 'react-select';
-import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import MultiSelectController from '../../../admin/Components/Common/TripDetailsInputs/MultiSelectController';
 import { Controller, useForm } from 'react-hook-form';
 import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup'
 import ReportTable from './ReportTable';
 import * as XLSX from 'xlsx';
 
@@ -20,37 +19,29 @@ import FormLabel from '../../components/common/FormLabel';
 //   getCurrentDateTime
 // } from '../../../utils/dateFormatter';
 
-//STYLE
-const customReactSelectStyles = {
-  control: (defaultStyles) => ({
-    ...defaultStyles,
-    padding: '0 !important',
-    fontSize: '1rem',
-    fontWeight: '400',
-    lineHeight: '1.5',
-    color: '#212529',
-    backgroundColor: '#fff',
-    border: '1px solid #9568ff !important',
-    borderRadius: '0.625rem'
-  })
-};
 
 const TourPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
   const [summaryReportData, setSummaryReportData] = useState('');
-  const [isDetailsReport, setIsDetailsReport] = useState(true);
+
+  const tourReportSchema = yup
+    .object({
+      packageModeList : yup.mixed().required("Select a package type"),
+      fromDate: yup.date().required('Select a start date'),
+      toDate: yup.date().required('Select an end date')
+    })
+    .required();
 
   const {
     control,
     handleSubmit,
     reset,
     setValue,
-    setFocus,
     register,
     getValues
   } = useForm({
-    mode: 'all'
-    // resolver: yupResolver(dynamicMarkupSchema)
+    mode: 'all',
+    resolver: yupResolver(tourReportSchema)
   });
 
   // get all packge mode list
@@ -119,8 +110,6 @@ const TourPackageReport = () => {
 
     {
       onSuccess: (data) => {
-        console.log(data?.data);
-
         setDetailsReportData(data?.data);
       }
     }
@@ -132,13 +121,11 @@ const TourPackageReport = () => {
 
     {
       onSuccess: (data) => {
-        console.log(data?.data);
         setSummaryReportData(data?.data);
       }
     }
   );
 
-  // console.log({ isDetailsReport });
 
   const onSubmit = (data) => {
     const reportPackageList = data?.reportPackageList
@@ -160,7 +147,6 @@ const TourPackageReport = () => {
       packageType: data?.packageModeList
     };
 
-    // console.log({ data });
 
     getValues('reportType') == '1'
       ? tourDetailReportMutate(reqBody)
@@ -249,19 +235,7 @@ const TourPackageReport = () => {
                       options={packageModeList}
                       isRequired
                     />
-
-                    {/* {errors && (
-									<p className="text-danger m-0">
-										{errors?.inquiry_list?.message}
-									</p>
-								)} */}
                   </div>
-
-                  {/* {errors && (
-									<p className="text-danger m-0">
-										{errors?.inquiry_list?.message}
-									</p>
-								)} */}
                 </div>
               </div>
               <div className="col-xl-6">
@@ -276,17 +250,11 @@ const TourPackageReport = () => {
                       // isRequired
                       isMultiSelect
                     />
-
-                    {/* {errors && (
-									<p className="text-danger m-0">
-										{errors?.inquiry_list?.message}
-									</p>
-								)} */}
                   </div>
                 </div>
               </div>
             </div>
-            <div className="row">
+            <div className="row mb-3">
               <div className="col-xl-6">
                 <div className="form-group mb-3 mx-3 row">
                   <div className="col-lg-10">
@@ -330,12 +298,12 @@ const TourPackageReport = () => {
                 </div>
               </div>
             </div>
-            <div className="row">
-              <div className="col-xl-12">
-                <div className="form-group mb-3 mx-3 row">
+            <div className="row mb-4">
+              <div className="col-xl-6">
+                <div className="form-group mx-3 row">
                   <label
                     htmlFor="inquiry_list"
-                    className="col-md-4 col-lg-2 col-sm-6 col-form-label">
+                    className="col-md-4 col-lg-5 col-sm-6 col-form-label form-label fw-bold text-black-50">
                     Date Range
                     <span className="text-danger ps-1">*</span>
                   </label>
@@ -345,7 +313,7 @@ const TourPackageReport = () => {
                         type="radio"
                         defaultChecked
                         value={true}
-                        className=" align-middle"
+                        className="form-check-input me-0"
                         {...register('isBookingDate')}
                       />
                       <span className="px-2">Booking Date</span>
@@ -354,7 +322,7 @@ const TourPackageReport = () => {
                       <input
                         type="radio"
                         value={false}
-                        className="align-middle"
+                        className="form-check-input me-0 "
                         {...register('isBookingDate')}
                       />
                       <span className="px-2">Journey Date</span>
@@ -363,11 +331,13 @@ const TourPackageReport = () => {
                 </div>
               </div>
             </div>
-            <div className="row">
+            <div className="row mb-3">
               <div className="col-xl-6">
-                <div className="form-group mb-3 mx-3 row">
-                  <div className="col-lg-5">
+                <div className="form-group mx-3 row">
+                  <div className="col-xl-4">
                     <FormLabel title="From" />
+                  </div>
+                  <div className="col-xl-6">
                     <CustomInput
                       control={control}
                       name="fromDate"
@@ -379,9 +349,12 @@ const TourPackageReport = () => {
                 </div>
               </div>
               <div className="col-xl-6">
-                <div className="form-group mb-3 mx-3 row">
-                  <div className="col-lg-5">
+                <div className="form-group mx-3 row">
+                  <div className="col-lg-4">
                     <FormLabel title="To" />
+                  </div>
+                  <div className="col-xl-6">
+                    {' '}
                     <CustomInput
                       // defaultValue={stepOneData?.packageStartDate}
                       control={control}
@@ -393,7 +366,7 @@ const TourPackageReport = () => {
                 </div>
               </div>
             </div>
-            <div className="d-flex justify-content-center gap-2 card-body">
+            <div className="d-flex justify-content-center gap-3 card-body">
               <button className="btn btn-success" onClick={exportToExcel}>
                 {' '}
                 Download{' '}
