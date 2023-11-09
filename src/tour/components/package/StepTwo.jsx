@@ -197,7 +197,7 @@ const StepTwo = ({
             </div>
 
             <div className="row">
-              <div className="col-lg-12">
+              <div className="col-lg-6">
                 <div className="form-group mb-3">
                   <CustomInput
                     label="Disclaimer"
@@ -205,12 +205,12 @@ const StepTwo = ({
                     placeholder="Enter Disclaimer"
                     control={control}
                     name="disclaimer"
+                    isMultiline
+                    conditions={{ rows: 2 }}
                   />
                 </div>
               </div>
-            </div>
-            <div className="row">
-              <div className="col-lg-12">
+              <div className="col-lg-6">
                 <div className="form-group mb-3">
                   <CustomInput
                     label="Tour Description"
@@ -220,6 +220,7 @@ const StepTwo = ({
                     name="tourShortDescription"
                     isRequired
                     isMultiline
+                    conditions={{ rows: 2 }}
                   />
                 </div>
               </div>
