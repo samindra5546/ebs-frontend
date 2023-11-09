@@ -1,0 +1,78 @@
+import React, { Fragment } from 'react';
+import { Controller } from 'react-hook-form';
+import FormLabel from '../common/FormLabel';
+import Select from 'react-select';
+
+const CustomSelect = ({
+  name,
+  label = '',
+  defaultValue,
+  options,
+  control,
+  isRequired = false,
+  conditions = {},
+  isMultiSelect = false,
+  inlineLabel = true
+}) => {
+  return (
+    <div className="row align-items-center">
+      <div className={inlineLabel ? 'col-lg-4' : 'col-lg-12'}>
+        <FormLabel title={label} required={isRequired} />
+      </div>
+      <div className={inlineLabel ? 'col-lg-8' : 'col-lg-12'}>
+        <Controller
+          name={name}
+          control={control}
+          defaultValue={defaultValue}
+          render={({ field, fieldState: { error } }) => (
+            <Fragment>
+              {isMultiSelect ? (
+                <Select
+                  {...field}
+                  value={field.value ? field.value : []}
+                  isMulti
+                  options={options}
+                  className="basic-multi-select"
+                  styles={{
+                    control: (baseStyles, state) => ({
+                      ...baseStyles,
+                      borderColor: error?.message ? 'red' : 'var(--primary)'
+                    })
+                  }}
+                />
+              ) : (
+                <select
+                  {...field}
+                  {...conditions}
+                  type="select"
+                  className={`form-select ${
+                    error?.message && 'border-danger'
+                  }`}>
+                  <option value="">--Select--</option>
+                  {options?.length > 0 &&
+                    options.map((item, index) => {
+                      const value = 'value' in item ? item.value : item?.id;
+                      const label =
+                        'label' in item
+                          ? item.label
+                          : 'displayName' in item
+                          ? item.displayName
+                          : item?.name;
+                      return (
+                        <option key={`${index}-${value}`} value={value}>
+                          {label}
+                        </option>
+                      );
+                    })}
+                </select>
+              )}
+              {error && <p className="text-danger m-0">{error?.message}</p>}
+            </Fragment>
+          )}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default CustomSelect;

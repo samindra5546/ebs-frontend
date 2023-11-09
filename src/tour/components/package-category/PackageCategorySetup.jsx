@@ -33,7 +33,11 @@ export const PackageCategorySetup = () => {
 
   //POST Add Package Category
   const { mutate: addPackageCategoryMutate, isLoading: addPackageCategoryLoading } = useTourPost(`/packageCategories`, {
-    onSuccess: () => {
+    onSuccess: (response) => {
+        refetch()
+        setPackageCategoryId(response?.data?.id);
+        setSinglePackageCategory(response?.data);
+        setFormValues(response?.data);
     },
   });
 
@@ -41,7 +45,11 @@ export const PackageCategorySetup = () => {
   const { isLoading: packageCategoryUpdateLoading, mutate: packageCategoryUpdateMutate } = useTourPut(
       `/packageCategories/${packageCategoryId}`,
     {
-      onSuccess: () => {
+      onSuccess: (response) => {
+          refetch()
+          setPackageCategoryId(response?.data?.id);
+          setSinglePackageCategory(response?.data);
+          setFormValues(response?.data);
       },
       onError: () => {
         setValue("image",imagePath);
@@ -219,6 +227,7 @@ export const PackageCategorySetup = () => {
                 setShowCategoryList(!showCategoryList);
                 setPackageCategoryId('');
                 reset();
+                refetch();
                 setPage(1);
                 setSize(10);
               }}
@@ -233,7 +242,7 @@ export const PackageCategorySetup = () => {
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header d-flex justify-content-between gap-2">
-                <h1 className="fw-bold" style={{color: '#362465'}}>Category List</h1>
+                <h1 className="fw-bold fs-24" style={{color: '#362465'}}>Category List</h1>
                 {/*<TableSearchBar />*/}
               </div>
               <div className="card-body">
@@ -256,7 +265,7 @@ export const PackageCategorySetup = () => {
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header">
-                <h1 className="fw-bold" style={{color: '#362465'}}>Package Category Setup</h1>
+                <h1 className="fw-bold fs-24" style={{color: '#362465'}}>Package Category Setup</h1>
               </div>
               <div className="card-body">
                 <div className="form-validation">
@@ -361,9 +370,7 @@ export const PackageCategorySetup = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                reset();
-                                setPackageCategoryId('');
-                                setShowCategoryList(true);
+                                  packageCategoryId ? setShowCategoryList(true) : reset();
                               }}
                               className="btn btn-danger"
                             >
