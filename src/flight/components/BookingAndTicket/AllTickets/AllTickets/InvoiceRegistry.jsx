@@ -42,6 +42,7 @@ const InvoiceRegistry = () => {
                 bookingId={bookingId}
                 allInvoices={allInvoices}
                 allInvoicesLoading={allInvoicesLoading}
+                refetchAllInvoices={refetchAllInvoices}
               />
             </div>
 

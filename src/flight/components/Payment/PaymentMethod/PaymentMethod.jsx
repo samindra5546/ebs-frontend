@@ -56,7 +56,7 @@ const PaymentMethod = () => {
           return value ? parseInt(value) > 0 : true;
         })
         .required("Payment Gatway Channel is required"),
-      paymentGatwayCardType: yup
+      paymentGatewayCardType: yup
         .string()
         .test("channel", "Channel number must be greater then 0 ", (value) => {
           return value ? parseInt(value) > 0 : true;
@@ -176,7 +176,7 @@ const PaymentMethod = () => {
     const formData = new FormData();
     formData.append("name", data.name);
     formData.append("paymentGatewayChannel", data.paymentGatewayChannel);
-    formData.append("paymentGatwayCardType", data.paymentGatwayCardType);
+    formData.append("paymentGatewayCardType", data.paymentGatewayCardType);
     formData.append("isCash", data.isCash);
     formData.append("isActive", data.isActive);
     formData.append("isBank", data.isBank);
@@ -199,7 +199,7 @@ const PaymentMethod = () => {
     setValue("name", data.name);
     setValue("logo", data.logoUrl);
     setValue("paymentGatewayChannel", `${data.paymentGatewayChannel}`);
-    setValue("paymentGatewayCardType", data.paymentGatwayCardType);
+    setValue("paymentGatewayCardType", `${data.paymentGatewayCardType}`);
     setValue("isCash", data.isCash);
     setValue("isActive", data.isActive);
     setValue("isBank", data.isBank);
@@ -302,11 +302,11 @@ const PaymentMethod = () => {
                             id="val-card-channel"
                             name="val-card-channel"
                             placeholder="Enter payment gateway card type"
-                            {...register("paymentGatwayCardType")}
+                            {...register("paymentGatewayCardType")}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.paymentGatwayCardType?.message}
+                              {errors.paymentGatewayCardType?.message}
                             </p>
                           )}
                         </div>

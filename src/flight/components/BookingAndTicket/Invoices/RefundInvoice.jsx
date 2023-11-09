@@ -13,16 +13,27 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   const { bookingId } = useParams();
 
   const {
-    data: { data: { totalCustomerReceivable = 0, bookingCode = "" } = {} } = {},
+    data: {
+      data: {
+        totalCustomerReceivable = 0,
+        bookingCode = "",
+        refundPenalty = 0,
+        refundServiceCharge = 0,
+      } = {},
+    } = {},
     isLoading: isLoadingRefundInvoice,
   } = useQuery([`/api/AllTicket/GetInvoiceInfoForCancel/${bookingId}`], {
     enabled: !!bookingId,
+    onSuccess: ({ data }) => {
+      setValue("airlineCharge", data?.refundPenalty);
+      setValue("serviceCharge", data?.refundServiceCharge);
+    },
     onError: (err) => {
       notifyError(err?.response?.data?.message);
     },
   });
 
-  const reissueInvoiceSchema = yup
+  const refundInvoiceSchema = yup
     .object({
       airlineCharge: yup
         .number()
@@ -65,7 +76,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
     formState: { errors },
   } = useForm({
     mode: "all",
-    resolver: yupResolver(reissueInvoiceSchema),
+    resolver: yupResolver(refundInvoiceSchema),
   });
 
   const grandTotal =
@@ -130,7 +141,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
               <Controller
                 control={control}
                 name="airlineCharge"
-                defaultValue={0}
+                defaultValue={refundPenalty ?? 0}
                 render={({ field, fieldState: { error } }) => {
                   return (
                     <input
@@ -154,7 +165,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
               <Controller
                 control={control}
                 name="serviceCharge"
-                defaultValue={0}
+                defaultValue={refundServiceCharge ?? 0}
                 render={({ field, fieldState: { error } }) => {
                   return (
                     <input
