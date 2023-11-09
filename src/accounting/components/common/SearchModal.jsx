@@ -1,15 +1,15 @@
-import React, { useEffect, useMemo, useState } from 'react'
-import { Form } from 'react-bootstrap'
-import { Controller, useForm } from 'react-hook-form'
-import { API } from '../../api/endpoints'
-import CommonFormLayout from './CommonFormLayout'
-import { CustomDropdown } from './CommonInputFields'
-import CommonModal from './CommonModal'
+import React, { useEffect, useMemo, useState } from "react";
+import { Form } from "react-bootstrap";
+import { Controller, useForm } from "react-hook-form";
+import { API } from "../../api/endpoints";
+import CommonFormLayout from "./CommonFormLayout";
+import { CustomDropdown } from "./CommonInputFields";
+import CommonModal from "./CommonModal";
 
-import { AiOutlineSelect } from 'react-icons/ai'
-import { SearchLoader } from '../../assets'
-import useGET from '../../hooks/use-get.hook'
-import CommonTable from './CommonTable'
+import { AiOutlineSelect } from "react-icons/ai";
+import { SearchLoader } from "../../assets";
+import useGET from "../../hooks/use-get.hook";
+import CommonTable from "./CommonTable";
 
 const ShowSearchList = ({
   isLoading,
@@ -23,27 +23,26 @@ const ShowSearchList = ({
   page,
   setPage,
 }) => {
- 
   const handleEdit = (item) => {
-    getItemFromParentGlTable(item)
+    getItemFromParentGlTable(item);
     // setGlCode({ glCode: item?.accountNo, glname: item?.accName })
-    onClose()
-    reset()
-  }
+    onClose();
+    reset();
+  };
 
   const headings = [
-    { label: 'Account Name', className: 'w-25', key: 'accName' },
-    { label: 'GL Code', className: 'w-25', key: 'accountNo' },
-    { label: 'GL Type', className: 'w-25', key: 'accTypeName' },
-  ]
+    { label: "Account Name", className: "w-25", key: "accName" },
+    { label: "GL Code", className: "w-25", key: "accountNo" },
+    { label: "GL Type", className: "w-25", key: "accTypeName" },
+  ];
 
   const actionIcons = [
     {
-      icon: <AiOutlineSelect color="#610EC8" fontWeight={'800'} size={16} />,
+      icon: <AiOutlineSelect color="#610EC8" fontWeight={"800"} size={16} />,
       handler: handleEdit,
-      bgColor: '#EDE1FC',
+      bgColor: "#EDE1FC",
     },
-  ]
+  ];
 
   return (
     <div className="card-body">
@@ -61,17 +60,17 @@ const ShowSearchList = ({
           action
         />
       ) : (
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <div style={{ display: "flex", justifyContent: "center" }}>
           <img
             src={SearchLoader}
             alt="SearchLoader"
-            style={{ width: '400px', height: '400px' }}
+            style={{ width: "400px", height: "400px" }}
           />
         </div>
       )}
     </div>
-  )
-}
+  );
+};
 
 // serarch Modal Component .......................
 const SearchModal = ({
@@ -81,13 +80,12 @@ const SearchModal = ({
   getItemFromParentGlTable,
   criteria,
   category,
-  status
+  status,
 }) => {
-  const [page, setPage] = useState(1)
-  const [search,setSearch] = useState(false);
-  const [pagesize, setSize] = useState(10)
-  const [params, setParams] = useState('')
-  const [statuss, setStatus] = useState(false); 
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState(false);
+  const [pagesize, setSize] = useState(10);
+  const [params, setParams] = useState(null);
 
   const {
     handleSubmit,
@@ -95,45 +93,52 @@ const SearchModal = ({
     formState: { errors },
     reset,
     setValue,
-  } = useForm({})
+  } = useForm({});
 
   useEffect(() => {
     if (category) {
-      setValue('categoryId', category ? category : null)
+      setValue("categoryId", category ? category : null);
     }
-  }, [category])
+  }, [category]);
 
-  const { data, isLoading, isError, error } = useGET(
+  const {
+    data: searchData,
+    isLoading,
+    isError,
+    error,
+    refetch
+  } = useGET(
     API.GetChartOfAccountForSearching +
-      `?accountType=${criteria}
-      &pageNumber=${
-        search ? 1 : page
-      }&pageSize=${pagesize} + ${params}
-      ${
-        statuss ? `&isActive=${status}` : ""
-      }
-    `,
+      `?accountCriteria=${criteria}
+      &pageNumber=${search ? 1 : page}
+      &pageSize=${pagesize}
+    ` +
+      `${params ? params : ""}`,
   );
+  
 
   const _handleSubmit = (formData) => {
     setSearch(true);
-    setStatus(true); 
-    const queryParams = `&categoryId=${formData.categoryId || ''}&accountNo=${
-      formData.accountNo || ''
-    }&accountName=${formData.accountName || ''}&isActive=${
-      formData.status || ''
-    }`
-    setParams(queryParams)
-  }
-
-  const tableData = useMemo(() => data?.data, [data?.data])
+    const queryParams = `&accountType=${
+      formData?.accountType || ""
+    }&categoryId=${formData.categoryId || ""}
+    &accountNo=${formData.accountNo || ""}
+    &accountName=${formData.accountName || ""}
+    `+
+    `&isActive=${ status ? status : formData.status}`;
+    setParams(queryParams);
+  };
+  const resetClose=()=>{
+    reset();
+    setParams("");
+  } 
 
   return (
     <CommonModal show={show} size={size}>
       <CommonFormLayout
         closebtn={onClose}
         title={"Search Account"}
-        reset={reset}
+        reset={resetClose}
       >
         <div className="card-body">
           <div className="form-validation">
@@ -149,7 +154,7 @@ const SearchModal = ({
                     </label>
                     <div className="col-lg-8">
                       <Controller
-                        name="accountType"
+                        name="criteria"
                         control={control}
                         defaultValue={criteria ? criteria : null} // Set the default value to
                         render={({ field }) => (
@@ -191,7 +196,7 @@ const SearchModal = ({
                         control={control}
                         render={({ field }) => (
                           <input
-                            type="text"
+                            type="number"
                             className="form-control"
                             {...field}
                             placeholder="Account No."
@@ -228,6 +233,25 @@ const SearchModal = ({
                       className="col-lg-4 col-form-label"
                       htmlFor="fiscalyear"
                     >
+                      Account Type
+                    </label>
+                    <div className="col-lg-6">
+                      <CustomDropdown
+                        name="accountType"
+                        control={control}
+                        placeholder="Select Account Type"
+                        asyncOptionsUrl={API.GetDropdownForAccTypes}
+                        dataLabel={"name"}
+                        dataValue={"id"}
+                        disabled={category ? true : false}
+                      />
+                    </div>
+                  </div>
+                  <div className="form-group mb-3 row">
+                    <label
+                      className="col-lg-4 col-form-label"
+                      htmlFor="fiscalyear"
+                    >
                       Account Category
                     </label>
                     <div className="col-lg-6">
@@ -235,10 +259,9 @@ const SearchModal = ({
                         name="categoryId"
                         control={control}
                         placeholder="Select Account Category"
-                        asyncOptionsUrl={API.GetDropdownForAccTypes}
+                        asyncOptionsUrl={API.DropdownForAccount}
                         dataLabel={"name"}
                         dataValue={"id"}
-                        disabled={category ? true : false}
                       />
                     </div>
                   </div>
@@ -293,7 +316,7 @@ const SearchModal = ({
 
       <ShowSearchList
         getItemFromParentGlTable={getItemFromParentGlTable}
-        tableData={tableData}
+        tableData={searchData?.data}
         onClose={onClose}
         reset={reset}
         page={page}
@@ -304,6 +327,6 @@ const SearchModal = ({
       />
     </CommonModal>
   );
-}
+};
 
-export default SearchModal
+export default SearchModal;
