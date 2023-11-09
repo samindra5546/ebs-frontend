@@ -18,8 +18,6 @@ export const allowOnlyIntegerNumber = (e) => {
 };
 
 export const searchValueInColumn = (obj, key, value) => {
-  console.log({ obj, key, value });
-
   if (key === "accStatus") {
     let statusVal = "";
 
