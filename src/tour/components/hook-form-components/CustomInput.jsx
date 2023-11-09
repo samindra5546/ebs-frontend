@@ -12,12 +12,17 @@ const CustomInput = ({
   type = 'text',
   conditions = {},
   hideLabel = false,
-  isMultiline = false
+  isMultiline = false,
+  inlineLabel = true
 }) => {
   return (
-    <Fragment>
-      {!hideLabel && <FormLabel title={label} required={isRequired} />}
-      <div className="col-lg-12">
+    <div className="row align-items-center">
+      {!hideLabel && (
+        <div className={inlineLabel ? 'col-lg-4' : 'col-lg-12'}>
+          <FormLabel title={label} required={isRequired} />
+        </div>
+      )}
+      <div className={inlineLabel && !hideLabel ? 'col-lg-8' : 'col-lg-12'}>
         <Controller
           name={name}
           control={control}
@@ -37,11 +42,11 @@ const CustomInput = ({
               ) : (
                 <textarea
                   {...field}
-                  {...conditions}
                   rows={5}
                   type="text"
                   className="form-txtarea form-control"
                   placeholder={placeholder}
+                  {...conditions}
                 />
               )}
               {error && <p className="text-danger m-0">{error?.message}</p>}
@@ -49,7 +54,7 @@ const CustomInput = ({
           )}
         />
       </div>
-    </Fragment>
+    </div>
   );
 };
 

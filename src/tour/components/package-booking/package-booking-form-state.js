@@ -4,7 +4,7 @@ import * as yup from 'yup';
 export const packageBookingFormDefaultValues = {
   adultInformation: [],
   childInformation: [],
-  noOfTravelers: 0,
+  // noOfTravelers: 0,
   tourDescription: '',
   tourPackageId: null,
   tourLocation: null,
@@ -43,143 +43,135 @@ export function getPackageBookingFormSchema() {
     })
   );
 
-  return yup.object().shape({
-    // search info
-    inquiryId: yup.number().notRequired(),
-    bookingId: yup.number().notRequired(),
+  return yup.object().shape(
+    {
+      // search info
+      inquiryId: yup.number().notRequired(),
+      bookingId: yup.number().notRequired(),
 
-    // booking customer info
-    invoiceAddress: yup.string().required(),
-    bookingDate: yup
-      .date()
-      .typeError('Invalid date')
-      .required('Booking date is required'),
-    mobileNumber: yup.string().required(),
-    bookingEmail: yup
-      .string()
-      .email('Email is not properly formatted')
-      .required(),
-    bookingName: yup.string().required(),
+      // booking customer info
+      invoiceAddress: yup.string().required(),
+      bookingDate: yup
+        .date()
+        .typeError('Invalid date')
+        .required('Booking date is required'),
+      mobileNumber: yup.string().required(),
+      bookingEmail: yup
+        .string()
+        .email('Email is not properly formatted')
+        .required(),
+      bookingName: yup.string().required(),
 
-    // booking information
-    tourCode: yup.string().required(),
-    tourPackageId: yup.number().notRequired(), // for payload use only
-    tourName: yup.string().required(),
-    tourLocation: yup.mixed().required(),
-    inquiryLocation: yup.mixed().required(), // for payload use only
-    tourDirection: yup
-      .string()
-      .oneOf(['IN_BOUND', 'OUT_BOUND'])
-      .notOneOf([0])
-      .required(),
-    travelMode: yup
-      .string()
-      .oneOf(['WITH_FLIGHT', 'WITHOUT_FLIGHT'])
-      .notOneOf([0])
-      .required(),
-    packageMode: yup
-      .string()
-      .oneOf(['NIGHT_STAY', 'ACTIVITY_BASED'])
-      .notOneOf([0])
-      .required(),
-    packageFor: yup.number().required(),
-    noOfNights: yup
-      .number()
-      .min(0, 'Minimum number of nights is 0')
-      .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Invalid data')
-      .required('Number of nights is required'),
-    noOfDays: yup
-      .number()
-      .min(1, 'Minimum number of days is 1')
-      .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Invalid data')
-      .required('Number of days is required'),
-    activityDuration: yup
-      .number()
-      .typeError('Activity duration is required')
-      .when(['noOfNights', 'noOfDays'], {
-        is: (noOfNights, noOfDays) => noOfNights && noOfDays,
-        then: (schema) => schema.notRequired(),
-        otherwise: (schema) => schema.required('Activity duration is required')
-      }),
-    journeyDate: yup
-      .date()
-      .min(new Date().toLocaleDateString(), 'Select an upcoming date')
-      .typeError('Invalid date')
-      .required('Journey date is required'),
-    isHajjUmrah: yup.boolean().notRequired(),
-    tourDescription: yup.string().required(),
-    paymentInstruction: yup.string().notRequired(),
-    remarks: yup.string().notRequired(),
-    noOfTravelers: yup
-      .number()
-      .notOneOf([0], 'Number of travelers should not be zero')
-      .required(),
+      // booking information
+      tourCode: yup.string().required(),
+      tourPackageId: yup.number().notRequired(), // for payload use only
+      tourName: yup.string().required(),
+      tourLocation: yup.mixed().required(),
+      inquiryLocation: yup.mixed().required(), // for payload use only
+      tourDirection: yup
+        .string()
+        .oneOf(['IN_BOUND', 'OUT_BOUND'])
+        .notOneOf([0])
+        .required(),
+      travelMode: yup
+        .string()
+        .oneOf(['WITH_FLIGHT', 'WITHOUT_FLIGHT'])
+        .notOneOf([0])
+        .required(),
+      packageMode: yup
+        .string()
+        .oneOf(['NIGHT_STAY', 'ACTIVITY_BASED'])
+        .notOneOf([0])
+        .required(),
+      packageFor: yup.number().required(),
+      noOfNights: yup
+        .number()
+        .min(0, 'Minimum number of nights is 0')
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .typeError('Invalid data')
+        .when(['activityDuration'], {
+          is: (activityDuration) => activityDuration,
+          then: (schema) => schema.notRequired(),
+          otherwise: (schema) => schema.required('Number of nights is required')
+        }),
+      noOfDays: yup
+        .number()
+        .min(1, 'Minimum number of days is 1')
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .typeError('Invalid data')
+        .when(['activityDuration'], {
+          is: (activityDuration) => activityDuration,
+          then: (schema) => schema.notRequired(),
+          otherwise: (schema) => schema.required('Number of days is required')
+        }),
+      activityDuration: yup
+        .number()
+        .typeError('Activity duration is required')
+        .when(['noOfNights', 'noOfDays'], {
+          is: (noOfNights, noOfDays) => noOfNights && noOfDays,
+          then: (schema) => schema.notRequired(),
+          otherwise: (schema) =>
+            schema.required('Activity duration is required')
+        }),
+      journeyDate: yup
+        .date()
+        .min(new Date().toLocaleDateString(), 'Select an upcoming date')
+        .typeError('Invalid date')
+        .required('Journey date is required'),
+      isHajjUmrah: yup.boolean().notRequired(),
+      tourDescription: yup.string().required(),
+      paymentInstruction: yup.string().notRequired(),
+      remarks: yup.string().notRequired(),
 
-    // booking policy
-    refundPolicyId: yup.number().notRequired(),
-    childPolicies: yup
-      .array()
-      .of(
-        yup.object().shape({
-          label: yup.string().notRequired(),
-          value: yup.number().notRequired()
-        })
-      )
-      .notRequired(), // Child Policy
-    otherPolicy: yup.string().notRequired(),
+      // booking policy
+      refundPolicyId: yup.number().notRequired(),
+      childPolicies: yup
+        .array()
+        .of(
+          yup.object().shape({
+            label: yup.string().notRequired(),
+            value: yup.number().notRequired()
+          })
+        )
+        .notRequired(),
+      otherPolicy: yup.string().notRequired(),
 
-    // travelers information
-    adultInformation: adultSchema,
-    childInformation: childSchema,
+      // travelers information
+      adultInformation: adultSchema,
+      childInformation: childSchema,
 
-    // payment details
-    // perPersonCostPrice: yup
-    //   .number()
-    //   .transform((val, orig) => (orig == '' ? undefined : val))
-    //   .typeError('Invalid Data')
-    //   .notRequired(), // for payload and calculation use only
-    packageCostPrice: yup
-      .number()
-      .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Invalid Data')
-      .required('Package cost price is required'),
-    // defaultMarkup: yup
-    //   .number()
-    //   .transform((val, orig) => (orig == '' ? undefined : val))
-    //   .typeError('Invalid Data')
-    //   .notRequired(),
-    packagePriceAfterDefaultMarkup: yup
-      .number()
-      .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Invalid Data')
-      .notRequired(),
-    currentMarkup: yup
-      .number()
-      .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Invalid Data')
-      .notRequired(),
-    totalPackageSalesPrice: yup
-      .number()
-      .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Invalid Data')
-      .required('Total package sales price is required'),
-    discount: yup
-      .number()
-      .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Invalid Data')
-      .notRequired()
-    // totalPackageSalesPriceAfterDiscount: yup
-    //   .number()
-    //   .min(0, 'Cannot be less than zero')
-    //   .transform((val, orig) => (orig == '' ? undefined : val))
-    //   .typeError('Invalid Data')
-    //   .required('Total package sales price is required'),
-
-    // totalPaid: yup.number().min(0, 'Cannot be less than zero').required(),
-    // totalDue: yup.number().min(0, 'Cannot be less than zero').required()
-  });
+      // payment details
+      packageCostPrice: yup
+        .number()
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .typeError('Invalid Data')
+        .required('Package cost price is required'),
+      packagePriceAfterDefaultMarkup: yup
+        .number()
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .typeError('Invalid Data')
+        .notRequired(),
+      currentMarkup: yup
+        .number()
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .typeError('Invalid Data')
+        .notRequired(),
+      totalPackageSalesPrice: yup
+        .number()
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .typeError('Invalid Data')
+        .required('Total package sales price is required'),
+      discount: yup
+        .number()
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .typeError('Invalid Data')
+        .notRequired()
+    },
+    [
+      ['activityDuration', 'noOfNights'],
+      ['activityDuration', 'noOfDays']
+    ]
+  );
 }
 
 export function getAdultsArray(formControl) {
@@ -241,6 +233,9 @@ export function setPackageBookingForm(
     // when location is custom
     setValue('tourLocation', data?.inquiryLocation);
     setValue('inquiryLocation', data?.inquiryLocation);
+  } else if (data?.locationId && !data?.inquiryLocation) {
+    // for single tour-package api response, where inquiryLocation is not present
+    setValue('tourLocation', data?.locationId);
   }
 
   setValue('travelMode', data?.travelMode);
@@ -255,8 +250,9 @@ export function setPackageBookingForm(
   setValue('noOfDays', data?.noOfDays);
   setValue('journeyDate', data?.journeyDate);
 
-  setValue('tourDescription', data?.tourDescription);
-  setValue('paymentInstruction', data?.paymentInstruction);
+  setValue('tourDescription', data?.tourDescription || null);
+  setValue('paymentInstruction', data?.paymentInstruction || null);
+  setValue('remarks', data?.remarks || null);
 
   // traveler information
   // booking data, where the travellerInformation property is present

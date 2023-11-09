@@ -162,6 +162,7 @@ export const PackageInquirySetup = () => {
 		} else {
 			data.locationId = null
 			data.packageId = null
+			data.isHajjUmrah = false
 		}
 		data.journeyDate = moment(data.journeyDate).format(
 			'YYYY-MM-DDTHH:mm:ss.SSS'
@@ -341,24 +342,26 @@ export const PackageInquirySetup = () => {
 											</div>
 										</div>
 
-										<div className="form-group mb-3 row">
-											<label
-												className="col-lg-4 col-form-label"
-												htmlFor="isHajjUmrah">
-												Hajj/Umrah
-											</label>
-											<div className="col-lg-8">
-												<input
-													disabled={!isCreate}
-													defaultChecked={false}
-													className="form-check-input align-bottom"
-													role="switch"
-													type="checkbox"
-													{...register('isHajjUmrah')}
-												/>
-												<span className="px-3">Yes</span>
+										{isTourSpecificInquiry && (
+											<div className="form-group mb-3 row">
+												<label
+													className="col-lg-4 col-form-label"
+													htmlFor="isHajjUmrah">
+													Hajj/Umrah
+												</label>
+												<div className="col-lg-8">
+													<input
+														disabled={!isCreate}
+														defaultChecked={false}
+														className="form-check-input align-bottom"
+														role="switch"
+														type="checkbox"
+														{...register('isHajjUmrah')}
+													/>
+													<span className="px-3">Yes</span>
+												</div>
 											</div>
-										</div>
+										)}
 									</div>
 								</div>
 							</div>
