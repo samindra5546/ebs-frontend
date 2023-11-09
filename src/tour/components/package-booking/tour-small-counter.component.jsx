@@ -1,20 +1,33 @@
 import React from 'react';
 
 export const TourSmallCounter = ({
-  formWatch,
-  travelerSchemaName,
-  append,
-  remove,
+  nonInputVariables,
+  setNonInputVariables,
+  itemToModify,
+  // formWatch,
+  // travelerSchemaName,
+  // append,
+  // remove,
   onChange
 }) => {
   const handleAdd = () => {
-    append({}, { shouldFocus: false });
+    // append({}, { shouldFocus: false });
+    setNonInputVariables &&
+      setNonInputVariables((prev) => ({
+        ...prev,
+        [itemToModify]: prev?.[itemToModify] + 1
+      }));
     onChange && onChange();
   };
 
   const handleRemove = () => {
-    const indexToRemove = formWatch?.[travelerSchemaName]?.length - 1;
-    indexToRemove >= 0 && remove(indexToRemove);
+    // const indexToRemove = formWatch?.[travelerSchemaName]?.length - 1;
+    // indexToRemove >= 0 && remove(indexToRemove);
+    setNonInputVariables &&
+      setNonInputVariables((prev) => ({
+        ...prev,
+        [itemToModify]: prev?.[itemToModify] - 1
+      }));
   };
 
   return (
@@ -23,17 +36,17 @@ export const TourSmallCounter = ({
         <button
           type="button"
           className={`btn btn-primary shadow btn-xs sharp btn-circle ${
-            formWatch?.[travelerSchemaName]?.length <= 0 && 'disabled'
+            nonInputVariables?.[itemToModify] <= 0 && 'disabled'
           }`}
           onClick={handleRemove}>
           <i className="fa-solid fa-minus" />
         </button>
       </div>
       <div className="user-select-none">
-        {formWatch?.[travelerSchemaName]?.length > 0 &&
-        formWatch?.[travelerSchemaName]?.length < 10
-          ? `0${formWatch?.[travelerSchemaName]?.length}`
-          : formWatch?.[travelerSchemaName]?.length}
+        {nonInputVariables?.[itemToModify] > 0 &&
+        nonInputVariables?.[itemToModify] < 10
+          ? `0${nonInputVariables?.[itemToModify]}`
+          : nonInputVariables?.[itemToModify]}
       </div>
       <div>
         <button
