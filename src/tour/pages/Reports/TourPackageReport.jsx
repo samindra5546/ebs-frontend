@@ -34,14 +34,22 @@ const customReactSelectStyles = {
 };
 
 const TourPackageReport = () => {
-  const [reportData, setReportData] = useState('');
+  const [detailsReportData, setDetailsReportData] = useState('');
+  const [summaryReportData, setSummaryReportData] = useState('');
   const [isDetailsReport, setIsDetailsReport] = useState(true);
 
-  const { control, handleSubmit, reset, setValue, setFocus, register } =
-    useForm({
-      mode: 'all'
-      // resolver: yupResolver(dynamicMarkupSchema)
-    });
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setValue,
+    setFocus,
+    register,
+    getValues
+  } = useForm({
+    mode: 'all'
+    // resolver: yupResolver(dynamicMarkupSchema)
+  });
 
   // get all packge mode list
   const { refetch: packageModeListRefetch, data: packageModeList } =
@@ -58,10 +66,6 @@ const TourPackageReport = () => {
           }))
       }
     );
-  const packageModeListOptions = packageModeList?.map((item) => ({
-    label: item?.displayName,
-    value: item?.name
-  }));
 
   // get all used location list
   const { refetch, data: allUsedLocationList } = useTourQuery(
@@ -107,19 +111,29 @@ const TourPackageReport = () => {
       }
     );
 
-  // report create mutation
+  // detail report create mutation
   const { mutate: tourDetailReportMutate } = useTourPost(
     `tourReports/packageDetailsReport`,
 
     {
       onSuccess: (data) => {
-        console.log(data?.data);
-        setReportData(data?.data);
+        setDetailsReportData(data?.data);
       }
     }
   );
 
-  console.log({ reportData });
+  // summary report create mutation
+  const { mutate: tourSummaryReportMutate } = useTourPost(
+    `tourReports/packageDetailsSummaryReport`,
+
+    {
+      onSuccess: (data) => {
+        setSummaryReportData(data?.data);
+      }
+    }
+  );
+
+  console.log({ isDetailsReport });
 
   const onSubmit = (data) => {
     const reportPackageList = data?.reportPackageList
@@ -140,25 +154,12 @@ const TourPackageReport = () => {
       packageCategoryIds: reportCategoryList,
       packageType: data?.packageModeList
     };
-    // const idCategoryName = convertArraToString(data?.reportCategoryList);
-    // setFromDate(data?.fromDate);
-    // setToDate(data?.toDate);
-    // setIsBookingDate(data?.isBookingDate);
-    // setPackageName(idPackageName);
-    // setLocationName(idLocationName);
-    // setCategoryName(idCategoryName);
-    // setPackageType(data?.packageModeList);
-
-    // data['reportLocationList'] = idLocationName;
-    // data['reportPackageList'] = idPackageName;
-    // data['reportCategoryList'] = idCategoryName;
-    // setValue('reportLocationList', idLocationName);
-    // setValue('reportPackageList', idPackageName);
-    // setValue('reportCategoryList', idCategoryName);
 
     console.log({ data });
 
-    tourDetailReportMutate(reqBody);
+    getValues('reportType') == '1'
+      ? tourDetailReportMutate(reqBody)
+      : tourSummaryReportMutate(reqBody);
   };
 
   return (
@@ -173,49 +174,33 @@ const TourPackageReport = () => {
             </div>
 
             <div className="col-lg-12 d-flex justify-content-center align-items-center my-5">
-              <Controller
-                name="isBookingDate"
-                control={control}
-                // defaultValue={stepFourDefaultData?.isDiscountInPercentage}
-                render={({ field: { value, onChange } }) => (
-                  <div>
-                    <div className="form-check form-check-inline cursor-pointer">
-                      <input
-                        className="form-check-input me-0"
-                        type="radio"
-                        checked={value === false}
-                        onChange={() => {
-                          onChange(false);
-                          trigger();
-                        }}
-                        id="inlineRadio1"
-                      />
-                      <label
-                        className="form-check-label"
-                        htmlFor="inlineRadio1">
-                        Tour Package Details Report
-                      </label>
-                    </div>
-                    <div className="form-check form-check-inline cursor-pointer">
-                      <input
-                        className="form-check-input me-0"
-                        type="radio"
-                        checked={value === true}
-                        onChange={() => {
-                          onChange(true);
-                          trigger();
-                        }}
-                        id="inlineRadio2"
-                      />
-                      <label
-                        className="form-check-label"
-                        htmlFor="inlineRadio2">
-                        Tour Package Summary Report
-                      </label>
-                    </div>
-                  </div>
-                )}
-              />
+              <div>
+                <div className="form-check form-check-inline cursor-pointer">
+                  <input
+                    className="form-check-input me-0"
+                    type="radio"
+                    value={1}
+                    {...register('reportType')}
+                    defaultChecked
+                    id="inlineRadio1"
+                  />
+                  <label className="form-check-label" htmlFor="inlineRadio1">
+                    Tour Package Details Report
+                  </label>
+                </div>
+                <div className="form-check form-check-inline cursor-pointer">
+                  <input
+                    className="form-check-input me-0"
+                    type="radio"
+                    value={2}
+                    {...register('reportType')}
+                    id="inlineRadio2"
+                  />
+                  <label className="form-check-label" htmlFor="inlineRadio2">
+                    Tour Package Summary Report
+                  </label>
+                </div>
+              </div>
             </div>
           </div>
         </Fragment>
@@ -391,7 +376,13 @@ const TourPackageReport = () => {
 
         <Fragment>
           <div className="card">
-            <ReportTable data={reportData} />
+            <ReportTable
+              data={
+                getValues('reportType') == '1'
+                  ? detailsReportData
+                  : summaryReportData
+              }
+            />
           </div>
         </Fragment>
       </form>
