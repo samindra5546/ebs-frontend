@@ -1,5 +1,6 @@
 import React, { Fragment } from "react";
 import { Controller } from "react-hook-form";
+import { convertToTitleCase } from "../../../../utilities/helperUtils";
 
 const TextInputController = ({
   control = {},
@@ -8,6 +9,7 @@ const TextInputController = ({
   defaultValue = "",
   type = "text",
   readOnly = false,
+  hideErrorMessage = false,
 }) => {
   return (
     <Controller
@@ -20,12 +22,12 @@ const TextInputController = ({
             type={type}
             className="form-control"
             id={`input-${name}`}
-            placeholder={placeholder}
+            placeholder={placeholder || `Enter ${convertToTitleCase(name)}`}
             {...field}
             readOnly={readOnly}
           />
 
-          {!!error && (
+          {!hideErrorMessage && !!error && (
             <p className="text-danger m-0">
               {error?.message ?? "This field is required"}
             </p>

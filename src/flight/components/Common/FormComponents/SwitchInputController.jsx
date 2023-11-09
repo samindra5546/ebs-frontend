@@ -5,6 +5,7 @@ const SwitchInputController = ({
   control = {},
   name = "",
   defaultValue = true,
+  activeText = "",
   readOnly = false,
 }) => {
   return (
@@ -22,6 +23,12 @@ const SwitchInputController = ({
             checked={value}
             onChange={onChange}
           />
+
+          {!!activeText && (
+            <label className="form-check-label" htmlFor={`input-${name}`}>
+              {activeText}
+            </label>
+          )}
         </div>
       )}
     />

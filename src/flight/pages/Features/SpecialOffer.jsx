@@ -2,17 +2,17 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
 import * as yup from "yup";
 import ImageDropzone from "../../components/Common/ImageDropzone";
 import TableSearchBar from "../../components/Common/TableComponents/TableSearchBar";
-import HotDealsTable from "../../components/Features/HotDeals/HotDealsTable";
 import PageTitle from "../../components/SharedLayouts/PageTitle";
 import { useConfigurationContext } from "../../context/ConfigurationProvider";
 import { imageDimensionChecker } from "../../helpers/utilities";
 import useFlightCreate from "../../hooks/useFlightCreate";
 import useFlightUpdate from "../../hooks/useFlightUpdate";
 import useUrlPagination from "../../hooks/useUrlPagination";
+import { handleOnErrorValidationMessage } from "../../helpers/validationMessageHandler";
+import SpecialOffersTable from "../../components/Features/SpecialOffers/SpecialOffersTable";
 
 const SpecialOffers = () => {
   const [specialOffersId, setSpecialOffersId] = useState("");
@@ -32,7 +32,7 @@ const SpecialOffers = () => {
     data: allSpecialOffers,
   } = useQuery(
     [
-      `/api/SpecialOffers/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/SpecialOffer/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -43,19 +43,30 @@ const SpecialOffers = () => {
 
   //getting plaform types
   const { data: { data: platformTypes = [] } = {} } = useQuery(
-    [`/api/Organization/DropdownForOrganizations`],
+    [`/api/CommonDropdown/DropdownForPlatformTypes`],
 
     {
       cacheTime: 0,
-      onError: (error) => {
-        console.log(error);
-        toast.error(error.response.data.message);
+      onError: () => {
+        handleOnErrorValidationMessage;
+      },
+    },
+  );
+
+  //getting b2c service code
+  const { data: { data: serviceCodes = [] } = {} } = useQuery(
+    [`/api/CommonDropdown/DropdownForB2CServiceCode`],
+    {
+      cacheTime: 0,
+      onError: () => {
+        handleOnErrorValidationMessage;
       },
     },
   );
 
   //Special Offers create schema
   let platformTypesData = platformTypes?.map((item = {}) => `${item?.id}`);
+  let serviceCodesData = serviceCodes?.map((item = {}) => `${item?.id}`);
   const specialoffers_create_schema = yup
     .object({
       name: yup
@@ -64,9 +75,13 @@ const SpecialOffers = () => {
         .required("Special Offers name is required")
         .max(200, "Special Offers name should be less than 200 characters"),
       description: yup.string().trim().required("Description is required"),
-      platformTypeId: yup
+      platformType: yup
         .mixed()
         .oneOf(platformTypesData ?? [], "Choose a platform type")
+        .required(),
+      serviceCode: yup
+        .mixed()
+        .oneOf(serviceCodesData ?? [], "Choose a service code")
         .required(),
       webUrl: yup
         .string()
@@ -98,9 +113,13 @@ const SpecialOffers = () => {
         .required("Special Offers name is required")
         .max(200, "Special Offers name should be less than 200 characters"),
       description: yup.string().trim().required("Description is required"),
-      platformTypeId: yup
+      platformType: yup
         .mixed()
         .oneOf(platformTypesData ?? [], "Choose a platform type")
+        .required(),
+      serviceCode: yup
+        .mixed()
+        .oneOf(serviceCodesData ?? [], "Choose a service code")
         .required(),
       webUrl: yup
         .string()
@@ -115,8 +134,13 @@ const SpecialOffers = () => {
             })
             .test(
               "fileDimension",
-              "Image should be width 662px and height 200px",
-              async (value) => await imageDimensionChecker(662, 200, value),
+              `Image should be width ${SpecialOfferImageWidth}px and height ${SpecialOfferImageHeight}px`,
+              async (value) =>
+                await imageDimensionChecker(
+                  SpecialOfferImageWidth,
+                  SpecialOfferImageHeight,
+                  value,
+                ),
             )
             .required("Image is required");
         } else {
@@ -126,10 +150,30 @@ const SpecialOffers = () => {
     })
     .required();
 
+  //getting Single Data
+  const {
+    data: { data: specialOffersSingleData = {} } = {},
+    refetch: specialOffersSingleRefetch,
+  } = useQuery(
+    [`/api/SpecialOffer/Get/${specialOffersId}`],
+
+    {
+      enabled: !!specialOffersId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        specialOffersUpdateHandler(data);
+      },
+      onError: () => {
+        handleOnErrorValidationMessage;
+      },
+    },
+  );
+
   // special offers create mutation
   const { mutate: specialOffersAddMutate, isLoading: specialOffersLoading } =
     useFlightCreate({
-      endpoint: "/api/SpecialOffers/Add",
+      endpoint: "/api/SpecialOffer/Add",
+      isMultiPart: true,
       onSuccess: () => {
         reset();
         refetch();
@@ -138,7 +182,8 @@ const SpecialOffers = () => {
 
   // special offers update mutation
   const { mutate: specialOffersUpdateMutate } = useFlightUpdate({
-    endpoint: "/api/SpecialOffers/Update",
+    endpoint: "/api/SpecialOffer/Update",
+    isMultiPart: true,
     onSuccess: () => {
       refetch();
       reset();
@@ -167,13 +212,25 @@ const SpecialOffers = () => {
   });
 
   const onSubmit = (data) => {
-    if (singleSpecialOffers?.id) {
-      specialOffersUpdateMutate({
-        ...singleSpecialOffers,
-        ...data,
-      });
+    const formData = new FormData();
+    formData.append("name", data.name);
+    formData.append("description", data.description);
+    formData.append("webUrl", data.webUrl);
+    formData.append("platformType", `${data.platformType}`);
+    formData.append("serviceCode", `${data.serviceCode}`);
+    formData.append("isTrending", data.isTrending);
+
+    if (typeof data.image === "object") {
+      formData.append("image", data.image);
     } else {
-      specialOffersAddMutate(data);
+      formData.append("image", null);
+    }
+
+    if (specialOffersId) {
+      formData.append("id", specialOffersId);
+      specialOffersUpdateMutate(formData);
+    } else {
+      specialOffersAddMutate(formData);
     }
   };
   // special offers update handler
@@ -184,17 +241,15 @@ const SpecialOffers = () => {
     setValue("name", data.name);
     setValue("description", data.description);
     setValue("webUrl", data.webUrl);
-    setValue("imageUrl", data.imageUrl);
-    setValue("platformTypeId", `${data.platformTypeId}`);
+    setValue("image", data.imageUrl);
+    setValue("platformType", `${data.platformType}`);
+    setValue("serviceCode", `${data.serviceCode}`);
+    setValue("isTrending", data.isTrending);
     setFocus("name");
     window.scrollTo({
       behavior: "smooth",
       top: inputFormRef.current?.offsetTop,
     });
-  };
-
-  const singleUpdate = (data) => {
-    specialOffersUpdateHandler(data);
   };
 
   return (
@@ -282,8 +337,8 @@ const SpecialOffers = () => {
                             className="form-select"
                             id="val-platform"
                             name="val-platform"
-                            defaultValue={singleSpecialOffers.platformTypeId}
-                            {...register("platformTypeId")}
+                            defaultValue={singleSpecialOffers.platformType}
+                            {...register("platformType")}
                           >
                             <option value={""} hidden>
                               Please select platform type
@@ -296,7 +351,40 @@ const SpecialOffers = () => {
                           </select>
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.platformTypeId?.message}
+                              {errors.platformType?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-serviceCode"
+                        >
+                          Service Code
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <select
+                            className="form-select"
+                            id="val-serviceCode"
+                            name="val-serviceCode"
+                            defaultValue={specialOffersSingleData.serviceCode}
+                            {...register("serviceCode")}
+                          >
+                            <option value={""} hidden>
+                              Please select service code
+                            </option>
+                            {serviceCodes?.map(({ name, id }) => (
+                              <option value={id} key={id}>
+                                {name}
+                              </option>
+                            ))}
+                          </select>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.serviceCode?.message}
                             </p>
                           )}
                         </div>
@@ -329,9 +417,9 @@ const SpecialOffers = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="isActive"
+                          htmlFor="isTrending"
                         >
-                          Status
+                          Is Trending
                         </label>
                         <div className="col-lg-6">
                           <div className="form-check form-switch">
@@ -340,14 +428,14 @@ const SpecialOffers = () => {
                               className="form-check-input"
                               type="checkbox"
                               role="switch"
-                              id="isActive"
-                              {...register("isActive")}
+                              id="isTrending"
+                              {...register("isTrending")}
                             />
                             <label
                               className="form-check-label"
-                              htmlFor="isActive"
+                              htmlFor="isTrending"
                             >
-                              Active
+                              Yes
                             </label>
                           </div>
                         </div>
@@ -371,7 +459,7 @@ const SpecialOffers = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                singleUpdate(singleSpecialOffers);
+                                specialOffersSingleRefetch();
                               }}
                               className="btn btn-info"
                             >
@@ -431,15 +519,15 @@ const SpecialOffers = () => {
               <TableSearchBar />
             </div>
             <div className="card-body">
-              <HotDealsTable
-                data={allSpecialOffers}
+              <SpecialOffersTable
+                data={allSpecialOffers?.data}
                 dataLoading={allSpecialOffersLoading}
                 page={page}
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                updateHandler={specialOffersUpdateHandler}
                 refetch={refetch}
+                setSpecialOffersId={setSpecialOffersId}
               />
             </div>
           </div>
@@ -450,3 +538,10 @@ const SpecialOffers = () => {
 };
 
 export default SpecialOffers;
+
+
+
+
+
+
+

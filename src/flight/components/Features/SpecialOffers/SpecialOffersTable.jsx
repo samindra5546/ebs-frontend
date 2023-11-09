@@ -10,13 +10,13 @@ import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
 
-const SpecialOfferTable = ({
+const SpecialOffersTable = ({
   data,
   dataLoading,
   page,
   size,
   refetch,
-  setSpecialOfferId: setSpecialOfferIdFromParent,
+  setSpecialOffersId: setSpecialOffersIdFromParent,
 }) => {
   const [SpecialOfferId, setSpecialOfferId] = useState("");
 
@@ -89,10 +89,10 @@ const SpecialOfferTable = ({
                   id,
                   name,
                   description,
-                  serviceName,
-                  platformType,
+                  serviceCodeName,
+                  platformTypeName,
                   webUrl,
-                  image,
+                  imageUrl,
                   isTrending,
                 } = item;
 
@@ -103,11 +103,11 @@ const SpecialOfferTable = ({
                     </th>
                     <td>{name}</td>
                     <td>{description}</td>
-                    <td>{serviceName}</td>
-                    <td>{platformType}</td>
+                    <td>{serviceCodeName}</td>
+                    <td>{platformTypeName}</td>
                     <td>{webUrl}</td>
                     <td>
-                      <img src={image} alt="" height={40} />
+                      <img src={imageUrl} alt="" height={40} />
                     </td>
                     <td>
                       {isTrending ? (
@@ -123,7 +123,7 @@ const SpecialOfferTable = ({
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
-                          onClick={() => setSpecialOfferIdFromParent(id)}
+                          onClick={() => setSpecialOffersIdFromParent(id)}
                           className="btn btn-primary shadow btn-xs sharp me-1"
                         >
                           <i className="fas fa-pencil-alt"></i>
@@ -158,5 +158,7 @@ const SpecialOfferTable = ({
   );
 };
 
-export default SpecialOfferTable;
+export default SpecialOffersTable;
+
+
 
