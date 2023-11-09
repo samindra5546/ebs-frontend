@@ -127,6 +127,7 @@ const StepOne = ({
                   <Controller
                     name="isHajjUmrahPackage"
                     control={control}
+                    defaultValue={stepOneData?.isHajjUmrahPackage}
                     render={({ field }) => (
                       <>
                         <input
@@ -139,6 +140,7 @@ const StepOne = ({
                           type="checkbox"
                           role="switch"
                           id="isHajjUmrahPackage"
+                          defaultChecked={stepOneData?.isHajjUmrahPackage}
                         />
                         {errors && (
                           <p className="text-danger m-0">
@@ -606,11 +608,13 @@ const StepOne = ({
                 control={control}
                 setValue={setValue}
                 watch={watch}
-                packageContent={{}}
                 name="image"
                 errors={errors}
                 isEditMode={false}
               />
+              {errors && (
+                <p className="text-danger m-0">{errors.image?.root?.message}</p>
+              )}
             </div>
           </div>
         </div>

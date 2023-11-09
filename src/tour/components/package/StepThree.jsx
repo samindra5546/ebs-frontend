@@ -1,10 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useMemo, useState } from 'react';
+import React, { Fragment, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import ItineraryItem from './ItineraryItem';
+import { MAX_IMAGE_SIZE, isValidFileType } from '../../tour-utils/validation';
 
 const StepThree = ({
   nextStep,
@@ -46,13 +47,65 @@ const StepThree = ({
         startTime: yup.string().required('Start Time required'),
         endTime: yup.string().optional().nullable(),
         description: yup.string().optional(),
-        itineraryContents: yup.array().of(
-          yup.object().shape({
-            file: yup.mixed().required('Image required'),
-            position: yup.number().required('Image Position required'),
-            isActive: yup.boolean().optional()
-          })
-        )
+        itineraryContents: yup
+          .array()
+          .of(
+            yup.object().shape({
+              file: yup
+                .mixed()
+                .test('is-valid-type', 'Not valid image type', (value) => {
+                  if (typeof value === 'string') return true;
+                  return isValidFileType(
+                    value && value.name.toLowerCase(),
+                    'image'
+                  );
+                })
+                .test(
+                  'is-valid-size',
+                  `Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
+                  (value) => {
+                    if (typeof value === 'string') return true;
+                    return value && value.size <= MAX_IMAGE_SIZE;
+                  }
+                )
+                .test(
+                  'imageDimensions',
+                  'Image dimensions must be at least 240x88 px',
+                  async (file) => {
+                    if (!file) return true; // If no file is provided, don't perform the validation.
+                    if (typeof file === 'string') return true;
+                    const img = new Image();
+                    img.src = URL.createObjectURL(file);
+                    return new Promise((resolve) => {
+                      img.onload = () => {
+                        if (!img.width || !img.height) resolve(false); // Ensure that the width and height properties exist.
+
+                        // Define your criteria for width and height here.
+                        const minWidth = 240;
+                        const minHeight = 88;
+
+                        resolve(
+                          img.width >= minWidth && img.height >= minHeight
+                        );
+                      };
+                    });
+                  }
+                )
+                .required('Image required'),
+              position: yup.number().required('Image Position required'),
+              isActive: yup.boolean().optional()
+            })
+          )
+          .test(
+            'unique-cover-position',
+            '* only one item can have the "COVER" position, and at least one item must have the "COVER" position',
+            (value) => {
+              const coverCount = value.filter(
+                (item) => item.position == 2
+              ).length;
+              return coverCount === 1;
+            }
+          )
       })
     )
   });
@@ -73,7 +126,6 @@ const StepThree = ({
     resolver: isItineraryShown ? yupResolver(itinerarySchema) : undefined,
     defaultValues: runtimeBackup.stepThree ? runtimeBackup.stepThree : formData
   });
-  console.log('🚀 ~ file: StepThree.jsx:72 ~ getValues:', getValues());
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -123,19 +175,29 @@ const StepThree = ({
                 <hr />
                 {fields.length > 0 &&
                   fields.map((item, index) => (
-                    <ItineraryItem
-                      key={item.id}
-                      control={control}
-                      register={register}
-                      setValue={setValue}
-                      totalDays={totalDays}
-                      watch={watch}
-                      itineraryElements={itineraryElements}
-                      fieldsLength={fields?.length}
-                      index={index}
-                      remove={remove}
-                      isLoadingContent={loadingContent.stepThree}
-                    />
+                    <Fragment key={item.id}>
+                      <ItineraryItem
+                        key={item.id}
+                        control={control}
+                        register={register}
+                        setValue={setValue}
+                        totalDays={totalDays}
+                        watch={watch}
+                        itineraryElements={itineraryElements}
+                        fieldsLength={fields?.length}
+                        index={index}
+                        remove={remove}
+                        isLoadingContent={loadingContent.stepThree}
+                      />
+                      {errors && (
+                        <p className="text-danger m-0">
+                          {
+                            errors.itineraries?.[index]?.itineraryContents
+                              ?.message
+                          }
+                        </p>
+                      )}
+                    </Fragment>
                   ))}
 
                 <div className="d-flex justify-content-end">

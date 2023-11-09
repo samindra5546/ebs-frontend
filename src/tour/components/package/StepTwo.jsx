@@ -56,7 +56,11 @@ const StepTwo = ({
       disclaimer: yup
         .string()
         .nullable()
-        .max(100, 'Disclaimer should be under 100 character')
+        .max(100, 'Disclaimer should be under 100 character'),
+      tourShortDescription: yup
+        .string()
+        .required('Tour Description required')
+        .max(200, 'Tour Description should be under 200 character')
     })
     .required();
 
@@ -201,6 +205,21 @@ const StepTwo = ({
                     placeholder="Enter Disclaimer"
                     control={control}
                     name="disclaimer"
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="row">
+              <div className="col-lg-12">
+                <div className="form-group mb-3">
+                  <CustomInput
+                    label="Tour Description"
+                    defaultValue={formData?.tourShortDescription}
+                    placeholder="Enter Disclaimer"
+                    control={control}
+                    name="tourShortDescription"
+                    isRequired
+                    isMultiline
                   />
                 </div>
               </div>

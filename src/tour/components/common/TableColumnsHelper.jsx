@@ -1,5 +1,7 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import { useNavigate } from 'react-router-dom';
+import { deleteConfirmation } from '../../../helper/deleteConfirmation';
+import { useTourDelete } from '../../tour-api/tourQueryClient';
 
 const columnHelper = createColumnHelper();
 
@@ -119,3 +121,5 @@ export const PackageListColumns = [
     cell: actionCell
   })
 ];
+
+

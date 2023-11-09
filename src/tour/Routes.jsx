@@ -1,4 +1,12 @@
 import { lazy } from '@loadable/component';
+import LocationListComponent from './components/location/LocationListComponent';
+import LocationList from './pages/LocationList';
+import PackageTagList from './pages/PackageTagList';
+import PackageCategoryList from './pages/PackageCategoryList';
+import ChildPolicyList from './pages/ChildPolicyList';
+import RefundPolicyList from './pages/RefundPolicyList';
+import BookingDetailsInvoice from '../admin/Components/BookingAndTicket/BookingDetails/BookingDetailsInvoice';
+const TourPackageReport = lazy(() => import('./pages/Reports/TourPackageReport'));
 const PackageList = lazy(() => import('./pages/PackageList'));
 const MainOutlets = lazy(() => import('../admin/Outlets/MainOutlets'));
 const BookedPackage = lazy(() => import('../tour/pages/BookedPackage'));
@@ -42,12 +50,20 @@ const TourRoutes = {
       element: <ChildPolicy />
     },
     {
+      path: 'child-policy/list',
+      element: <ChildPolicyList />
+    },
+    {
       path: 'tour-dashboard',
       element: <TourDashboard />
     },
     {
       path: 'booked-package',
       element: <BookedPackage />
+    },
+    {
+      path: 'booking-package-invoice',
+      element: <BookingDetailsInvoice />
     },
     {
       path: 'general-policy',
@@ -59,13 +75,24 @@ const TourRoutes = {
       element: <Location />
     },
     {
+      path: 'location/list',
+      element: <LocationList />
+    },
+    {
       path: 'package-tag',
       element: <PackageTagSetup />
     },
-
+    {
+      path: 'package-tag/list',
+      element: <PackageTagList />
+    },
     {
       path: 'package-category',
       element: <PackageCategory />
+    },
+    {
+      path: 'package-category/list',
+      element: <PackageCategoryList />
     },
     {
       path: 'package-inquiry',
@@ -88,12 +115,20 @@ const TourRoutes = {
       element: <RefundPolicySetup />
     },
     {
+      path: 'refund-policy/list',
+      element: <RefundPolicyList />
+    },
+    {
       path: 'general-inquiry',
       element: <GeneralInquirySetup />
     },
     {
       path: 'email-setup',
       element: <MailSetup />
+    },
+    {
+      path: 'tour-package-report',
+      element: <TourPackageReport />
     }
   ]
 };
