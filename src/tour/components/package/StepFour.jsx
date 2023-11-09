@@ -1,17 +1,20 @@
+import {
+  useTourPost,
+  useTourPut,
+  useTourQuery
+} from '$tour-api/tourQueryClient';
+import {
+  CustomEditor,
+  CustomInput,
+  CustomSelect
+} from '$tour-components/hook-form-components/index';
+import FormLabel from '$tour-components/common/FormLabel';
 import { yupResolver } from '@hookform/resolvers/yup';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
-import FormLabel from '../common/FormLabel';
-import { CustomInput, CustomSelect } from '../hook-form-components';
-import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 
 const StepFour = ({
   prevStep,
@@ -19,14 +22,9 @@ const StepFour = ({
   setFormData,
   handleFormSubmission,
   packageId,
-  runtimeBackup,
   setRuntimeBackup
 }) => {
-  const {
-    mutate: submitForm,
-    isLoading,
-    data: responseData
-  } = useTourPost('/tourPackages', {
+  const { mutate: submitForm, isLoading } = useTourPost('/tourPackages', {
     onSuccess: (data) => {
       handleFormSubmission(data);
     }
@@ -54,12 +52,9 @@ const StepFour = ({
     }
   );
 
-  const { mutate: updateForm, data: updateResponseData } = useTourPut(
-    `/tourPackages/${packageId}`,
-    {
-      onSuccess: (data) => handleFormSubmission(data)
-    }
-  );
+  const { mutate: updateForm } = useTourPut(`/tourPackages/${packageId}`, {
+    onSuccess: (data) => handleFormSubmission(data)
+  });
 
   const { stepFour: stepFourDefaultData } = formData;
   const [calcValue, setCalValue] = useState({
@@ -398,34 +393,18 @@ const StepFour = ({
           <div className="card-body">
             <h4 className="mt-3 fw-bold fs-3">Policy Setup</h4>
             <hr />
-            <div className="row">
+            <div className="row mb-3">
               <div className="col-lg-6">
-                <div className="form-group mb-3">
-                  <FormLabel title="Refund Policy" />
-                  <div className="row">
-                    <div className="col-lg-12">
-                      <select
-                        name="refundPolicyId"
-                        className="form-select"
-                        defaultValue={stepFourDefaultData?.refundPolicyId}
-                        {...register('refundPolicyId')}>
-                        <option value={0}>--Select--</option>
-                        {dataRefundPolicyList?.map((refundPolicy, index) => {
-                          return (
-                            <option key={index} value={refundPolicy.id}>
-                              {refundPolicy.displayName}
-                            </option>
-                          );
-                        })}
-                      </select>
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors.refundPolicyId?.message}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                <CustomSelect
+                  name="refundPolicyId"
+                  control={control}
+                  label="Refund Policy"
+                  options={dataRefundPolicyList?.map((refundPolicy) => ({
+                    value: refundPolicy?.id,
+                    label: refundPolicy?.displayName
+                  }))}
+                  defaultValue={stepFourDefaultData?.refundPolicyId}
+                />
               </div>
 
               <div className="col-lg-6">
@@ -442,36 +421,31 @@ const StepFour = ({
               </div>
             </div>
 
-            <div className="row">
-              <div className="col-lg-12">
-                <div className="form-group mb-3">
-                  <FormLabel title="Other Policy" />
-                  <div className="row">
-                    <div className="col-lg-12">
-                      <MyJoditEditor control={control} name="otherPolicy" />
-
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors.otherPolicy?.message}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
+            <div className="row mb-3">
+              <div className="col-lg-6">
+                <CustomInput
+                  label="Cancellation"
+                  defaultValue={formData?.cancellationText}
+                  placeholder="Write Cancellation"
+                  control={control}
+                  name="cancellationText"
+                  isMultiline
+                  conditions={{ rows: 2 }}
+                />
               </div>
             </div>
 
             <div className="row">
               <div className="col-lg-12">
-                <div className="form-group mb-3">
-                  <CustomInput
-                    label="Cancellation"
-                    defaultValue={formData?.cancellationText}
-                    placeholder="Write Cancellation"
-                    control={control}
-                    name="cancellationText"
-                  />
+                <div className="mb-2">
+                  <FormLabel title="Other Policy" />
                 </div>
+                <CustomEditor control={control} name="otherPolicy" />
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.otherPolicy?.message}
+                  </p>
+                )}
               </div>
             </div>
           </div>
