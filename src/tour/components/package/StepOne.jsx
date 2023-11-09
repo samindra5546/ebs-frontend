@@ -10,7 +10,7 @@ import { packageStepOneSchema } from './packageSchema';
 import {
   CustomInput,
   CustomSelect
-} from '$tour-components/hook-form-components';
+} from '$tour-components/hook-form-components/index';
 
 const StepOne = ({
   nextStep,
@@ -566,15 +566,13 @@ const StepOne = ({
               </div>
 
               <div className="col-lg-6">
-                <div className="form-group mb-3 row">
-                  <CustomInput
-                    label="Video Link"
-                    defaultValue={stepOneData?.videoLink}
-                    placeholder="Enter Video Link"
-                    control={control}
-                    name="videoLink"
-                  />
-                </div>
+                <CustomInput
+                  label="Video Link"
+                  defaultValue={stepOneData?.videoLink}
+                  placeholder="Enter Video Link"
+                  control={control}
+                  name="videoLink"
+                />
               </div>
             </div>
           </div>
