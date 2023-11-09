@@ -1147,12 +1147,6 @@ const PackageBooking = () => {
                           {` ${nonInputVariables?.noOfChilds} Child${
                             nonInputVariables?.noOfChilds > 1 ? 'ren' : ''
                           }`}
-                          {/* {formWatch?.childInformation?.length +
-                            'Child' +
-                            formWatch?.childInformation?.length >
-                          1
-                            ? 's'
-                            : ''} */}
                         </span>
                         <i className="fa-solid fa-chevron-down"></i>
                       </div>
@@ -1161,6 +1155,89 @@ const PackageBooking = () => {
                           {/* {errors?.['noOfTravelers']?.message} */}
                         </p>
                       )}
+                      {travelerAddPanelOpenStatus && (
+                        <div className="form-validation mt-4">
+                          <div className="row fs-5">
+                            <div className="col-xl-12 d-flex justify-content-between">
+                              <p>Adult (Age above 12 years)</p>
+                              <TourSmallCounter
+                                setNonInputVariables={setNonInputVariables}
+                                nonInputVariables={nonInputVariables}
+                                itemToModify="noOfAdults"
+                              />
+                            </div>
+                            <div className="col-xl-12">
+                              <div className="d-flex justify-content-between">
+                                <p>Child (Age below 12 years)</p>
+                                <TourSmallCounter
+                                  setNonInputVariables={setNonInputVariables}
+                                  nonInputVariables={nonInputVariables}
+                                  itemToModify="noOfChilds"
+                                />
+                              </div>
+                              {children?.length > 0 && (
+                                <p
+                                  className="font-weight-light"
+                                  style={{ fontSize: '14px' }}>
+                                  Select age of child
+                                </p>
+                              )}
+                              <div className="d-flex gap-2">
+                                {children.map((child, index) => {
+                                  const ageValue = getValues(
+                                    `childInformation.${index}.age`
+                                  );
+
+                                  return (
+                                    <div key={child.id}>
+                                      <select
+                                        className="form-select"
+                                        onChange={(e) =>
+                                          setValue(
+                                            `childInformation.${index}.age`,
+                                            e.target.value
+                                          )
+                                        }>
+                                        <option value={0} hidden>
+                                          {`Child ${
+                                            index + 1 > 0 && index + 1 < 10
+                                              ? `0${index + 1}`
+                                              : index + 1
+                                          }`}
+                                        </option>
+
+                                        {childAges?.map(
+                                          ({ id, age, ageText }) => {
+                                            return (
+                                              <option
+                                                value={age}
+                                                key={id}
+                                                selected={
+                                                  age === parseInt(ageValue)
+                                                }>
+                                                {ageText}
+                                              </option>
+                                            );
+                                          }
+                                        )}
+                                      </select>
+                                      {errors && (
+                                        <p className="text-danger m-0">
+                                          {
+                                            errors?.[
+                                              `childInformation.${index}.age`
+                                            ]?.message
+                                          }
+                                        </p>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1168,89 +1245,6 @@ const PackageBooking = () => {
             </div>
           </div>
         </div>
-
-        {travelerAddPanelOpenStatus && (
-          <div className="card">
-            <div className="card-body">
-              <div className="form-validation">
-                <div className="row fs-5">
-                  <div className="col-xl-12 d-flex justify-content-between">
-                    <p>Adult (Age above 12 years)</p>
-                    <TourSmallCounter
-                      setNonInputVariables={setNonInputVariables}
-                      nonInputVariables={nonInputVariables}
-                      itemToModify="noOfAdults"
-                    />
-                  </div>
-                  <div className="col-xl-12">
-                    <div className="d-flex justify-content-between">
-                      <p>Child (Age below 12 years)</p>
-                      <TourSmallCounter
-                        setNonInputVariables={setNonInputVariables}
-                        nonInputVariables={nonInputVariables}
-                        itemToModify="noOfChilds"
-                      />
-                    </div>
-                    {children?.length > 0 && (
-                      <p
-                        className="font-weight-light"
-                        style={{ fontSize: '14px' }}>
-                        Select age of child
-                      </p>
-                    )}
-                    <div className="d-flex gap-2">
-                      {children.map((child, index) => {
-                        const ageValue = getValues(
-                          `childInformation.${index}.age`
-                        );
-
-                        return (
-                          <div key={child.id}>
-                            <select
-                              className="form-select"
-                              onChange={(e) =>
-                                setValue(
-                                  `childInformation.${index}.age`,
-                                  e.target.value
-                                )
-                              }>
-                              <option value={0} hidden>
-                                {`Child ${
-                                  index + 1 > 0 && index + 1 < 10
-                                    ? `0${index + 1}`
-                                    : index + 1
-                                }`}
-                              </option>
-
-                              {childAges?.map(({ id, age, ageText }) => {
-                                return (
-                                  <option
-                                    value={age}
-                                    key={id}
-                                    selected={age === parseInt(ageValue)}>
-                                    {ageText}
-                                  </option>
-                                );
-                              })}
-                            </select>
-                            {errors && (
-                              <p className="text-danger m-0">
-                                {
-                                  errors?.[`childInformation.${index}.age`]
-                                    ?.message
-                                }
-                              </p>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
 
         <div
           className="card overflow-hidden"
