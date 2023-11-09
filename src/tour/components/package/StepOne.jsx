@@ -155,164 +155,144 @@ const StepOne = ({
             </div>
 
             <hr />
-            <div className="row">
+            <div className="row mb-3">
               <div className="col-lg-6">
-                <div className="form-group mb-3 row">
-                  <CustomInput
-                    label="Tour Code"
-                    defaultValue={stepOneData.packageCode}
-                    placeholder="Enter Tour Code"
-                    name="packageCode"
-                    control={control}
-                    isRequired
-                  />
-                </div>
+                <CustomInput
+                  label="Tour Code"
+                  defaultValue={stepOneData.packageCode}
+                  placeholder="Enter Tour Code"
+                  name="packageCode"
+                  control={control}
+                  isRequired
+                />
               </div>
 
               <div className="col-lg-6">
-                <div className="form-group mb-3 row">
-                  <CustomInput
-                    label="Package Name"
-                    defaultValue={stepOneData.packageName}
-                    placeholder="Enter Package Name"
-                    name="packageName"
-                    control={control}
-                    isRequired
-                  />
-                </div>
+                <CustomInput
+                  label="Package Name"
+                  defaultValue={stepOneData.packageName}
+                  placeholder="Enter Package Name"
+                  name="packageName"
+                  control={control}
+                  isRequired
+                />
               </div>
             </div>
 
-            <div className="row">
+            <div className="row mb-3">
               <div className="col-lg-6">
-                <div className="form-group mb-3 row">
-                  <CustomSelect
-                    control={control}
-                    defaultValue={stepOneData?.locationId}
-                    name="locationId"
-                    label="Location/Tour for"
-                    options={dataLocationList}
-                    isRequired
-                  />
-                </div>
+                <CustomSelect
+                  control={control}
+                  defaultValue={stepOneData?.locationId}
+                  name="locationId"
+                  label="Location/Tour for"
+                  options={dataLocationList}
+                  isRequired
+                />
               </div>
 
               <div className="col-lg-6">
-                <div className="form-group mb-3 row">
-                  <CustomSelect
-                    control={control}
-                    defaultValue={stepOneData?.tourDirection}
-                    name="tourDirection"
-                    label="Tour Direction"
-                    options={
-                      dataTourDirectionList?.length
-                        ? dataTourDirectionList.map((i) => ({
-                            value: i.name,
-                            label: i.value
-                          }))
-                        : []
-                    }
-                    isRequired
-                  />
-                </div>
+                <CustomSelect
+                  control={control}
+                  defaultValue={stepOneData?.tourDirection}
+                  name="tourDirection"
+                  label="Tour Direction"
+                  options={
+                    dataTourDirectionList?.length
+                      ? dataTourDirectionList.map((i) => ({
+                          value: i.name,
+                          label: i.value
+                        }))
+                      : []
+                  }
+                  isRequired
+                />
               </div>
             </div>
 
-            <div className="row">
+            <div className="row mb-3">
               <div className="col-lg-6">
-                <div className="form-group mb-3 row">
-                  <CustomSelect
-                    control={control}
-                    defaultValue={stepOneData?.countryId}
-                    name="countryId"
-                    label="Country"
-                    options={dataCountryList}
-                  />
-                </div>
+                <CustomSelect
+                  control={control}
+                  defaultValue={stepOneData?.countryId}
+                  name="countryId"
+                  label="Country"
+                  options={dataCountryList}
+                />
               </div>
 
               <div className="col-lg-6">
-                <div className="form-group mb-3 row">
-                  <CustomSelect
-                    control={control}
-                    defaultValue={stepOneData?.cityId}
-                    name="cityId"
-                    label="City"
-                    options={
-                      dataCityList?.length
-                        ? dataCityList.map((i) => ({
-                            label: i.cityName,
-                            value: i.id
-                          }))
-                        : []
-                    }
-                  />
-                </div>
+                <CustomSelect
+                  control={control}
+                  defaultValue={stepOneData?.cityId}
+                  name="cityId"
+                  label="City"
+                  options={
+                    dataCityList?.length
+                      ? dataCityList.map((i) => ({
+                          label: i.cityName,
+                          value: i.id
+                        }))
+                      : []
+                  }
+                />
               </div>
             </div>
 
-            <div className="row">
+            <div className="row mb-3">
               <div className="col-lg-6">
-                <div className="form-group mb-3 row">
-                  <CustomSelect
-                    control={control}
-                    defaultValue={stepOneData?.packageCategory}
-                    name="packageCategory"
-                    label="Package Category"
-                    options={categories?.filter(
-                      (i) => i.hajjUmrah == isHajjUmrahPackage
-                    )}
-                    isRequired
-                    isMultiSelect
-                  />
-                </div>
+                <CustomSelect
+                  control={control}
+                  defaultValue={stepOneData?.packageCategory}
+                  name="packageCategory"
+                  label="Package Category"
+                  options={categories?.filter(
+                    (i) => i.hajjUmrah == isHajjUmrahPackage
+                  )}
+                  isRequired
+                  isMultiSelect
+                />
               </div>
 
               <div className="col-lg-6">
-                <div className="form-group mb-3 row">
-                  <CustomSelect
-                    control={control}
-                    defaultValue={stepOneData?.packageTag}
-                    name="packageTag"
-                    label="Package Tag"
-                    options={tags?.filter(
-                      (i) => i.hajjUmrah == isHajjUmrahPackage
-                    )}
-                    isRequired
-                    isMultiSelect
-                  />
-                </div>
+                <CustomSelect
+                  control={control}
+                  defaultValue={stepOneData?.packageTag}
+                  name="packageTag"
+                  label="Package Tag"
+                  options={tags?.filter(
+                    (i) => i.hajjUmrah == isHajjUmrahPackage
+                  )}
+                  isRequired
+                  isMultiSelect
+                />
               </div>
             </div>
 
-            <div className="row">
+            <div className="row mb-3">
               <div className="col-lg-6">
-                <div className="form-group mb-3 row">
-                  <CustomSelect
-                    control={control}
-                    defaultValue={stepOneData?.suitableFor}
-                    name="suitableFor"
-                    label="Suitable For"
-                    options={dataSuitableForList}
-                    isRequired
-                  />
-                </div>
+                <CustomSelect
+                  control={control}
+                  defaultValue={stepOneData?.suitableFor}
+                  name="suitableFor"
+                  label="Suitable For"
+                  options={dataSuitableForList}
+                  isRequired
+                />
               </div>
 
               <div className="col-lg-6">
-                <div className="form-group mb-3 row">
-                  <CustomSelect
-                    control={control}
-                    defaultValue={stepOneData?.travelMode}
-                    name="travelMode"
-                    label="Travel Mode"
-                    options={dataTravelModeList?.map((i) => ({
-                      value: i?.name,
-                      label: i?.value
-                    }))}
-                    isRequired
-                  />
-                </div>
+                <CustomSelect
+                  control={control}
+                  defaultValue={stepOneData?.travelMode}
+                  name="travelMode"
+                  label="Travel Mode"
+                  options={dataTravelModeList?.map((i) => ({
+                    value: i?.name,
+                    label: i?.value
+                  }))}
+                  isRequired
+                />
               </div>
             </div>
           </div>
@@ -323,24 +303,22 @@ const StepOne = ({
             <h3>Validity Period</h3>
             <hr />
 
-            <div className="row">
+            <div className="row mb-3">
               <div className="col-lg-6">
-                <div className="form-group mb-3 row">
-                  <CustomSelect
-                    control={control}
-                    defaultValue={stepOneData?.packageMode}
-                    name="packageMode"
-                    label="Package Mode"
-                    options={
-                      isHajjUmrahPackage
-                        ? dataPackageModeList?.filter(
-                            (item) => item?.hajjUmrah == isHajjUmrahPackage
-                          )
-                        : dataPackageModeList
-                    }
-                    isRequired
-                  />
-                </div>
+                <CustomSelect
+                  control={control}
+                  defaultValue={stepOneData?.packageMode}
+                  name="packageMode"
+                  label="Package Mode"
+                  options={
+                    isHajjUmrahPackage
+                      ? dataPackageModeList?.filter(
+                          (item) => item?.hajjUmrah == isHajjUmrahPackage
+                        )
+                      : dataPackageModeList
+                  }
+                  isRequired
+                />
               </div>
 
               {packageMode === 'NIGHT_STAY' ? (
@@ -404,78 +382,77 @@ const StepOne = ({
                 </>
               ) : (
                 <div className="col-lg-6">
-                  <div className="form-group mb-3 row">
-                    <CustomInput
-                      label="Duration"
-                      defaultValue={stepOneData?.activityDuration}
-                      placeholder="0"
-                      control={control}
-                      name="activityDuration"
-                      isRequired
-                      type="number"
-                      conditions={{ min: 0 }}
-                    />
-                  </div>
+                  <CustomInput
+                    label="Duration"
+                    defaultValue={stepOneData?.activityDuration}
+                    placeholder="0"
+                    control={control}
+                    name="activityDuration"
+                    isRequired
+                    type="number"
+                    conditions={{ min: 0 }}
+                  />
                 </div>
               )}
             </div>
 
-            <div className="row">
+            <div className="row mb-3">
               <div className="col-lg-6">
-                <div className="form-group mb-3 row">
-                  <div className="d-flex justify-content-between">
-                    <div className="col-lg-5">
-                      <FormLabel title="Start" />
-                      <CustomInput
-                        defaultValue={stepOneData?.packageStartDate}
-                        control={control}
-                        name="packageStartDate"
-                        type="date"
-                        hideLabel
-                      />
-                    </div>
+                <div className="form-group row align-items-center">
+                  <div className="col-lg-4">
+                    <FormLabel title="Tour Operation Duration" />
+                  </div>
+                  <div className="col-lg-8">
+                    <div className="row align-items-center">
+                      <div className="col-lg-6">
+                        <CustomInput
+                          defaultValue={stepOneData?.packageStartDate}
+                          control={control}
+                          name="packageStartDate"
+                          type="date"
+                          label="Start"
+                          hideLabel
+                        />
+                      </div>
 
-                    <div className="col-lg-5">
-                      <FormLabel title="End" />
-                      <CustomInput
-                        defaultValue={stepOneData?.packageEndDate}
-                        control={control}
-                        name="packageEndDate"
-                        type="date"
-                        hideLabel
-                      />
+                      <div className="col-lg-6">
+                        <CustomInput
+                          defaultValue={stepOneData?.packageEndDate}
+                          control={control}
+                          name="packageEndDate"
+                          type="date"
+                          label="End"
+                          hideLabel
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
 
               <div className="col-lg-6">
-                <div className="form-group mb-3 row">
-                  <CustomSelect
-                    control={control}
-                    defaultValue={stepOneData?.selectionOfDays}
-                    name="selectionOfDays"
-                    label="Tour Operation Days"
-                    options={days}
-                    isRequired
-                    isMultiSelect
-                  />
-                </div>
+                <CustomSelect
+                  control={control}
+                  defaultValue={stepOneData?.selectionOfDays}
+                  name="selectionOfDays"
+                  label="Tour Operation Days"
+                  options={days}
+                  isRequired
+                  isMultiSelect
+                />
               </div>
             </div>
 
-            <div className="row">
+            <div className="row mb-3">
               <div className="col-lg-6">
-                <div className="form-group mb-3 row">
-                  <CustomSelect
-                    control={control}
-                    defaultValue={stepOneData?.salesChannel}
-                    name="salesChannel"
-                    label="Sales Channel"
-                    options={dataSalesChannelList}
-                    isRequired
-                  />
-                </div>
+                <CustomSelect
+                  control={control}
+                  defaultValue={stepOneData?.salesChannel}
+                  name="salesChannel"
+                  label="Sales Channel"
+                  options={dataSalesChannelList}
+                  isRequired
+                />
               </div>
 
               <div className="col-lg-3">
@@ -563,12 +540,13 @@ const StepOne = ({
             <hr />
             <div className="row">
               <div className="col-lg-6">
-                <div className="form-group mb-3 row">
-                  <FormLabel title="Brochure Upload" required />
+                <div className="row">
+                  <div className="col-lg-4">
+                    <FormLabel title="Brochure Upload" required />
+                  </div>
                   <div
-                    className="col-lg-12"
+                    className="col-lg-8"
                     style={{
-                      width: '550px',
                       maxHeight: 200
                     }}>
                     <BrochureUpload control={control} />
