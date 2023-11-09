@@ -8,6 +8,8 @@ import MultiSelectController from '../../../admin/Components/Common/TripDetailsI
 import { Controller, useForm } from 'react-hook-form';
 import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
 import ReportTable from './ReportTable';
+import * as XLSX from 'xlsx';
+
 import {
   CustomInput,
   CustomSelect
@@ -117,6 +119,8 @@ const TourPackageReport = () => {
 
     {
       onSuccess: (data) => {
+        console.log(data?.data);
+
         setDetailsReportData(data?.data);
       }
     }
@@ -128,12 +132,13 @@ const TourPackageReport = () => {
 
     {
       onSuccess: (data) => {
+        console.log(data?.data);
         setSummaryReportData(data?.data);
       }
     }
   );
 
-  console.log({ isDetailsReport });
+  // console.log({ isDetailsReport });
 
   const onSubmit = (data) => {
     const reportPackageList = data?.reportPackageList
@@ -155,11 +160,34 @@ const TourPackageReport = () => {
       packageType: data?.packageModeList
     };
 
-    console.log({ data });
+    // console.log({ data });
 
     getValues('reportType') == '1'
       ? tourDetailReportMutate(reqBody)
       : tourSummaryReportMutate(reqBody);
+  };
+
+  const exportToExcel = () => {
+    // const exportData = modifiedData.map((row) => ({
+    //   Parent: row.parent,
+    //   'Column 1': row.col1,
+    //   'Column 2': row.col2,
+    //   'Column 3': row.col3
+    // }));
+
+    const ws = XLSX.utils.json_to_sheet(
+      getValues('reportType') == '1'
+        ? detailsReportData?.reportList
+        : summaryReportData?.summaryReport
+    );
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Sheet 1');
+    XLSX.writeFile(
+      wb,
+      getValues('reportType') == '1'
+        ? 'DetailReport.csv'
+        : 'Summary Report.csv'
+    );
   };
 
   return (
@@ -365,10 +393,17 @@ const TourPackageReport = () => {
                 </div>
               </div>
             </div>
-            <div className="d-flex justify-content-end card-body">
+            <div className="d-flex justify-content-center gap-2 card-body">
+              <button className="btn btn-success" onClick={exportToExcel}>
+                {' '}
+                Download{' '}
+              </button>
               <button className="btn btn-primary" onSubmit={handleSubmit}>
                 {' '}
                 Search{' '}
+              </button>
+              <button className="btn btn-info" onClick={() => reset()}>
+                Reset
               </button>
             </div>
           </div>
@@ -377,6 +412,8 @@ const TourPackageReport = () => {
         <Fragment>
           <div className="card">
             <ReportTable
+              reportValue={getValues('reportType')}
+              exportToExcel={exportToExcel}
               data={
                 getValues('reportType') == '1'
                   ? detailsReportData

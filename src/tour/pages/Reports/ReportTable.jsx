@@ -1,25 +1,11 @@
 import React from 'react';
 import { CustomTourTableClient } from '../../components/common/CustomTourTableClient';
 import { createColumnHelper } from '@tanstack/react-table';
-import * as XLSX from 'xlsx';
 
-const ReportTable = ({ data }) => {
-  const exportToExcel = () => {
-    // const exportData = modifiedData.map((row) => ({
-    //   Parent: row.parent,
-    //   'Column 1': row.col1,
-    //   'Column 2': row.col2,
-    //   'Column 3': row.col3
-    // }));
-
-    const ws = XLSX.utils.json_to_sheet(data?.reportList);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Sheet 1');
-    XLSX.writeFile(wb, 'table_with_parent_column.xlsx');
-  };
+const ReportTable = ({ data, reportValue }) => {
   const columnHelper = createColumnHelper();
-
-  const ReportListColumns = [
+ 
+  const detailReportListColumns = [
     columnHelper.accessor('bookingNumber', {
       header: () => <span>Booking ID</span>
     }),
@@ -58,7 +44,7 @@ const ReportTable = ({ data }) => {
       header: () => <span>Return Date</span>
     }),
     columnHelper.group({
-      header: "People",
+      header: 'People',
       columns: [
         columnHelper.accessor('noOfAdults', {
           header: () => <span> Adults</span>
@@ -123,13 +109,47 @@ const ReportTable = ({ data }) => {
     //   accessorFn: salesChannelAccessorFn
     // }),
   ];
+
+  const summaryReportListColumns = [
+    columnHelper.accessor('numberOfPackage', {
+      header: () => <span>Number Of Package</span>
+    }),
+    columnHelper.accessor('totalBuyingPrice', {
+      header: () => <span>Total Buying Price</span>
+    }),
+    columnHelper.accessor('appliedMarkupValue', {
+      header: () => <span>Applied Markup Value</span>
+    }),
+    columnHelper.accessor('totalSellingPrice', {
+      header: () => <span>Total Selling Price</span>
+    }),
+    columnHelper.accessor('discountAmount', {
+      header: () => <span>Discount In Amount</span>
+    }),
+    columnHelper.accessor('netInvoiceAmount', {
+      header: () => <span>Net Invoiced Amount</span>
+    }),
+    columnHelper.accessor('totalPaid', {
+      header: () => <span>Total Paid Amount</span>
+    }),
+    columnHelper.accessor('totalDueAmount', {
+      header: () => <span>Total Due Amount</span>
+    }),
+    columnHelper.accessor('grossMargin', {
+      header: () => <span>Gross Margin</span>
+    })
+  ];
+
   return (
     <div>
-      <button onClick={exportToExcel}>Export to Excel</button>
 
       <CustomTourTableClient
-        columns={ReportListColumns}
-        data={data?.reportList}
+        columns={
+          reportValue == '1'
+            ? detailReportListColumns
+            : summaryReportListColumns
+        }
+        data={reportValue == '1' ? data?.reportList : data?.summaryReport}
         title="Tour Package Details Report"
       />
     </div>
