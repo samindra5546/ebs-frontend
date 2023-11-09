@@ -578,6 +578,10 @@ const PackageBooking = () => {
           delete modifiedData.id;
         }
         setPackageBookingForm(modifiedData, setValue, appendAdult, appendChild);
+        setNonInputVariables((prev) => ({
+          ...prev,
+          isPackageActivityBased: data?.activity === 1 ? true : false
+        }));
       }
     }
   );
