@@ -8,7 +8,7 @@ export const TourSmallCounter = ({
   // travelerSchemaName,
   // append,
   // remove,
-  onChange
+  onButtonClick
 }) => {
   const handleAdd = () => {
     // append({}, { shouldFocus: false });
@@ -17,7 +17,7 @@ export const TourSmallCounter = ({
         ...prev,
         [itemToModify]: prev?.[itemToModify] + 1
       }));
-    onChange && onChange();
+    onButtonClick && onButtonClick();
   };
 
   const handleRemove = () => {
@@ -28,6 +28,7 @@ export const TourSmallCounter = ({
         ...prev,
         [itemToModify]: prev?.[itemToModify] - 1
       }));
+    onButtonClick && onButtonClick();
   };
 
   return (

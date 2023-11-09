@@ -727,6 +727,10 @@ const PackageBooking = () => {
     }
   });
 
+  /**
+   * Number of travelers
+   */
+  const [showZeroTravelerError, setShowZeroTravelerError] = useState(false);
   // whenever an adult or child is added, noOfTravelers gets updated
   useEffect(() => {
     // setValue(
@@ -1152,7 +1156,9 @@ const PackageBooking = () => {
                       </div>
                       {errors && (
                         <p className="text-danger m-0">
-                          {/* {errors?.['noOfTravelers']?.message} */}
+                          {nonInputVariables?.noOfTravelers === 0 &&
+                            showZeroTravelerError &&
+                            'Minimum one traveler is required'}
                         </p>
                       )}
                       {travelerAddPanelOpenStatus && (
@@ -1164,6 +1170,12 @@ const PackageBooking = () => {
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
                                 itemToModify="noOfAdults"
+                                onButtonClick={() => {
+                                  !showZeroTravelerError &&
+                                    setTimeout(() => {
+                                      setShowZeroTravelerError(true);
+                                    }, 500);
+                                }}
                               />
                             </div>
                             <div className="col-xl-12">
@@ -1173,6 +1185,12 @@ const PackageBooking = () => {
                                   setNonInputVariables={setNonInputVariables}
                                   nonInputVariables={nonInputVariables}
                                   itemToModify="noOfChilds"
+                                  onButtonClick={() => {
+                                    !showZeroTravelerError &&
+                                      setTimeout(() => {
+                                        setShowZeroTravelerError(true);
+                                      }, 500);
+                                  }}
                                 />
                               </div>
                               {children?.length > 0 && (
