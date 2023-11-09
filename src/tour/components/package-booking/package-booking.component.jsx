@@ -477,7 +477,6 @@ const PackageBooking = () => {
       packageBookingMethod: 1, // 1 for inquiry-based booking
       refundPolicyId: data?.refundPolicyId,
       otherPolicy: data?.otherPolicy,
-      // noOfTravellers: data?.noOfTravelers,
       noOfTravellers: nonInputVariables?.noOfTravelers,
       travellerInformation: travelerListProcessed,
       noOfAdults: nonInputVariables?.noOfAdults,
@@ -541,7 +540,6 @@ const PackageBooking = () => {
 
   // package booking put
   const { mutate: tourPutMutate, isLoading: tourPutLoading } = useTourPut(
-    ['booking-put-data'],
     `/tourBookings`,
     {
       onSuccess: () => {
@@ -586,7 +584,6 @@ const PackageBooking = () => {
           value: tourPackage?.tourCode,
           packageId: tourPackage?.id
         }));
-        // TODO - check if tourpackage already exists in the dropdown, if exists, then don't append
         // Appends new tourPackage data (if it doesn't already exist in the list)
         if (
           !inquiryIdBasedBookingData?.tourPackageId &&
