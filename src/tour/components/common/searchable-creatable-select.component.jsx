@@ -33,10 +33,10 @@ export const SearchableCreatableSelect = ({
                 //   onChange && onChange(val);
                 //   field.onChange(val.value);
                 // }}
-                value={items?.find((c) => c?.value === field?.value)}
+                value={items?.find((c) => c?.value === field?.value) || null}
                 onChange={(val) => {
-                  field.onChange(val?.value ? val.value : null);
                   onChange(val);
+                  field.onChange(val?.value ? val.value : null);
                 }}
                 onCreateOption={onCreateOption}
                 styles={reactSelectStyles}

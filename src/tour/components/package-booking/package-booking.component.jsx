@@ -587,6 +587,7 @@ const PackageBooking = () => {
   );
 
   // this uses client-side react-select component search
+  const [customPackage, setCustomPackage] = useState(null);
   const { data: packageDropdown } = useTourQuery(
     ['tour-packages'],
     '/tourPackages/package-code/active-all',
@@ -617,12 +618,17 @@ const PackageBooking = () => {
           });
         }
 
+        if (customPackage) {
+          dropdownData?.push(customPackage);
+        }
+
         return dropdownData;
       }
     }
   );
 
   // this uses client-side react-select component search
+  const [customLocation, setCustomLocation] = useState(null);
   const { data: locations } = useTourQuery(
     ['locations'],
     `/locations/locationDropdown`,
@@ -650,6 +656,9 @@ const PackageBooking = () => {
             label: bookingIdBasedBookingData?.inquiryLocation,
             value: bookingIdBasedBookingData?.inquiryLocation
           });
+        }
+        if (customLocation) {
+          dropdownData?.push(customLocation);
         }
 
         return dropdownData;
@@ -978,6 +987,9 @@ const PackageBooking = () => {
                   ) : (
                     <SearchableCreatableSelect
                       onChange={(e) => {
+                        if (e?.__isNew__) {
+                          setCustomPackage(e);
+                        }
                         setValue('tourPackageId', e?.packageId);
                         if (e?.packageId) {
                           // this if check is for not calling api for custom packages (with no id)
@@ -1002,6 +1014,9 @@ const PackageBooking = () => {
                   ) : (
                     <SearchableCreatableSelect
                       onChange={(e) => {
+                        if (e?.__isNew__) {
+                          setCustomLocation(e);
+                        }
                         setValue('inquiryLocation', e?.label);
                       }}
                       fieldName="tourLocation"
