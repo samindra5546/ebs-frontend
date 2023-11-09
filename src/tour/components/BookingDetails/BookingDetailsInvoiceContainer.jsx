@@ -6,7 +6,7 @@ import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import EmailConfigurations from '../../../admin/Components/BookingAndTicket/AllTickets/AllTickets/Popups/EmailConfigurations';
-import BookingDetailsInvoiceCopy from '../../../admin/Components/Common/ReportTemplates/BookingDetails/BookingDetailsInvoiceCopy';
+import BookingDetailsInvoiceCopy from './BookingDetailsComponents/BookingDetailsInvoiceCopy';
 import globalAxiosInstance from '../../../helper/axiosInterceptor';
 import mailLogo from "../../../images/ticket/mail.svg";
 import { exportPdfToBase64Async } from '../../../utils/exportPdfUtils';
@@ -21,7 +21,7 @@ const schema = yup.object().shape({
     attachment: yup.mixed(),
 });
 
-const BookingDetailsInvoice = () => {
+const BookingDetailsInvoiceConatiner = () => {
 
     const bookingPackageID = 10028;
 
@@ -146,4 +146,4 @@ const BookingDetailsInvoice = () => {
     );
 }
 
-export default BookingDetailsInvoice;
+export default BookingDetailsInvoiceConatiner;

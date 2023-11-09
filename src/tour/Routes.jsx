@@ -1,5 +1,4 @@
 import { lazy } from '@loadable/component';
-import BookingDetailsInvoice from './components/BookingDetails/BookingDetailsInvoice';
 import ChildPolicyList from './pages/ChildPolicyList';
 import LocationList from './pages/LocationList';
 import PackageCategoryList from './pages/PackageCategoryList';
@@ -33,6 +32,8 @@ const PackageBooking = lazy(() =>
 );
 const MailSetup = lazy(() => import('../tour/components/Mail Setup/MailSetup'));
 
+const BookingPackageInvoicePage = lazy(() => import('./pages/bookingPackageInvoicePage'))
+
 const TourRoutes = {
   path: '',
   element: <MainOutlets />,
@@ -63,7 +64,7 @@ const TourRoutes = {
     },
     {
       path: 'booking-package-invoice',
-      element: <BookingDetailsInvoice />
+      element: <BookingPackageInvoicePage />
     },
     {
       path: 'general-policy',

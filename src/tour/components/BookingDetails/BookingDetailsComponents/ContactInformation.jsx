@@ -1,9 +1,11 @@
 import React from 'react';
-import locationIcon from "../../../../../icons/BookingDetailsInvoice/location.svg";
-import logo from "../../../../../icons/BookingDetailsInvoice/logo.svg";
-import mail from "../../../../../icons/BookingDetailsInvoice/mail.svg";
-import phone from "../../../../../icons/BookingDetailsInvoice/phone.svg";
-const ContactInformation = () => {
+import locationIcon from "../../../../icons/BookingDetailsInvoice/location.svg";
+import logo from "../../../../icons/BookingDetailsInvoice/logo.svg";
+import mail from "../../../../icons/BookingDetailsInvoice/mail.svg";
+import phone from "../../../../icons/BookingDetailsInvoice/phone.svg";
+const ContactInformation = ({ props = {} }) => {
+    const { companyName, companyMobile, companyEmail, companyAddress
+    } = props;
     return (
         <>
             <div className='contact-information'>
@@ -11,7 +13,7 @@ const ContactInformation = () => {
                     <img src={logo} alt="" width={8} height={8} />
                 </p>
                 <span className='contact-information-description'>
-                    FirstTrip LTD - WC
+                    {companyName}
                 </span>
             </div>
             <div className='contact-information'>
@@ -19,8 +21,7 @@ const ContactInformation = () => {
                     <img src={locationIcon} alt="" width={8} height={8} />
                 </p>
                 <span className='contact-information-description'>
-                    Sharif Plaza (Level-3), 39 Kemal
-                    Ataturk Avenue, Banani, Dhaka 1213
+                    {companyAddress}
                 </span>
             </div>
             <div className='contact-information'>
@@ -28,7 +29,7 @@ const ContactInformation = () => {
                     <img src={phone} alt="" width={8} height={8} />
                 </p>
                 <span className='contact-information-description'>
-                    01777707577
+                    {companyMobile}
                 </span>
             </div>
             <div className='contact-information'>
@@ -36,7 +37,7 @@ const ContactInformation = () => {
                     <img src={mail} alt="" width={8} height={8} />
                 </p>
                 <span className='contact-information-description'>
-                    <a href='mailto: reservation@firsttrip.com' style={{ color: "rgb(61, 61, 61)" }} >reservation@firsttrip.com</a>
+                    <a href='mailto: reservation@firsttrip.com' style={{ color: "rgb(61, 61, 61)" }} >{companyEmail}</a>
                 </span>
             </div>
         </>

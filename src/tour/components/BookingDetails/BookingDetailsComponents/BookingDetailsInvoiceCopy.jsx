@@ -8,25 +8,13 @@ import DotterHeader from './DotterHeader';
 import ListView from './ListView';
 import PaymentDetailsCard from './PaymentDetailsCard';
 
-const initialList = [
-    "Visit Gulmarg, Pahalgam, and Sonmarg hill stations",
-    "Enjoy a shikara ride on Dal Lake or sail on a traditional Kashmiri boat in Srinagar.",
-    "Stay in a houseboat.",
-    "Visit the Amarnath Cave.",
-    "Gulmarg: Enjoy skiing and snowboarding in winter or take a gondola ride in summer.",
-    "Pahalgam: Go trekking or fishing in Lidder River.",
-    "Sonmarg: Explore Thajiwas Glacier or take a pony ride.",
-    "Dal Lake: Take a shikara ride or stay in a houseboat.",
-    "Amarnath Cave: Visit the holy cave and pay your respects to Lord Shiva",
-]
-
 
 
 const BookingDetailsInvoiceCopy = (props, ref) => {
 
     return (
         <div className="bg-white container booking-invoice-container pt-4 mb-5" ref={ref}>
-            <BookingDetailsHeader />
+            <BookingDetailsHeader props={props?.data} />
             <BookingDetailsInfo props={props?.data} />
             <div className='customer-details'>
                 <DotterHeader headerText="Customer Details" />
