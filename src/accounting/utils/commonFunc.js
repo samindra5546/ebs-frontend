@@ -18,6 +18,25 @@ export const allowOnlyIntegerNumber = (e) => {
 };
 
 export const searchValueInColumn = (obj, key, value) => {
+  console.log({ obj, key, value });
+
+  if (key === "accStatus") {
+    let statusVal = "";
+
+    if (obj[key] === false) {
+      statusVal = "inactive";
+    } else {
+      statusVal = "active";
+    }
+
+    if (
+      statusVal.includes(value.toLowerCase()) ||
+      statusVal.includes(value.toLowerCase().replace("-", ""))
+    ) {
+      return true;
+    }
+  }
+
   if (
     obj[key] &&
     obj[key].toString().toLowerCase().includes(value.toLowerCase())

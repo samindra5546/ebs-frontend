@@ -9,6 +9,40 @@ import React, { memo, useMemo, useState } from "react";
 import { Table } from "react-bootstrap";
 import { BsChevronDown, BsChevronRight } from "react-icons/bs";
 
+function Filter({ column }) {
+  const columnFilterValue = column.getFilterValue();
+
+  return (
+    <input
+      style={{ color: "black" }}
+      type="text"
+      value={columnFilterValue ?? ""}
+      onChange={(e) => column.setFilterValue(e.target.value)}
+      placeholder={`Search...`}
+      className="form-control"
+    />
+  );
+}
+
+function IndeterminateCheckbox({ indeterminate, className = "", ...rest }) {
+  const ref = React.useRef(null);
+
+  React.useEffect(() => {
+    if (typeof indeterminate === "boolean") {
+      ref.current.indeterminate = !rest.checked && indeterminate;
+    }
+  }, [ref, indeterminate]);
+
+  return (
+    <input
+      type="checkbox"
+      ref={ref}
+      className={className + " cursor-pointer"}
+      {...rest}
+    />
+  );
+}
+
 function CustomTreeTable({
   columns,
   data,
@@ -280,37 +314,4 @@ function CustomTreeTable({
   );
 }
 
-function Filter({ column }) {
-  const columnFilterValue = column.getFilterValue();
-
-  return (
-    <input
-      style={{ color: "black" }}
-      type="text"
-      value={columnFilterValue ?? ""}
-      onChange={(e) => column.setFilterValue(e.target.value)}
-      placeholder={`Search...`}
-      className="form-control"
-    />
-  );
-}
-
-function IndeterminateCheckbox({ indeterminate, className = "", ...rest }) {
-  const ref = React.useRef(null);
-
-  React.useEffect(() => {
-    if (typeof indeterminate === "boolean") {
-      ref.current.indeterminate = !rest.checked && indeterminate;
-    }
-  }, [ref, indeterminate]);
-
-  return (
-    <input
-      type="checkbox"
-      ref={ref}
-      className={className + " cursor-pointer"}
-      {...rest}
-    />
-  );
-}
 export default memo(CustomTreeTable);
