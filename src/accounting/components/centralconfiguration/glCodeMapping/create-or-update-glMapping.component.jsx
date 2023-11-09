@@ -192,6 +192,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
 
   const getSelectedValue = (obj) => {
     setValue("branchValue", obj);
+    setAddSameData(false);
   };
 
   // side-effects
