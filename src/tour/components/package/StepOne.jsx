@@ -1,13 +1,16 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import Select from 'react-select';
-import PackageImageTable from './PackageImageTable';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
+import { useTourQuery } from '$tour-api/tourQueryClient';
+import FormLabel from '$tour-components/common/FormLabel';
 import { BrochureUpload } from './BrochureUpload';
-import FormLabel from '../common/FormLabel';
+import PackageImageTable from './PackageImageTable';
 import { packageStepOneSchema } from './packageSchema';
-import { CustomInput, CustomSelect } from '../hook-form-components';
+
+import {
+  CustomInput,
+  CustomSelect
+} from '$tour-components/hook-form-components';
 
 const StepOne = ({
   nextStep,
