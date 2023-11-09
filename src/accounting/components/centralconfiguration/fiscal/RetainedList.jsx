@@ -16,7 +16,7 @@ const RetainedList = ({ tableData, show, setShow }) => {
 
   const { data, isLoading, isError, error, refetch } = useGET(
     API.GetAllRetaindedGL +
-      `?FinancialYearId=${tableData?.id}&PageNumber=${page}&PageSize=${size}`,
+      `?FinancialYearId=${tableData ? tableData?.id : 0 }&PageNumber=${page}&PageSize=${size}`,
   );
   
   const headings = [

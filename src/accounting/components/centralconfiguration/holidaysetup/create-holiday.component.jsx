@@ -25,6 +25,7 @@ import CommonDataLoader from "../../common/CommonDataLoader";
 import { SearchLoader } from "../../../assets";
 import CommonInputFields from "../../common/CommonInputFields";
 import formatDate from "../../../utils/formatDate";
+import { formatDatewithMonth } from "../../../../utilities/dateFormatter";
 
 export const CreateHoliday = ({ closebtn, refetch }) => {
   const [fiscalYearId, setFiscalId] = useState(""); // for fiscal year Id
@@ -42,7 +43,6 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
       const response = await accountingAxiosInstance.get(
         API.GetHolidayYearById + fid,
       );
-      console.log("response: ====>", response);
       setDate({
         startDate: response?.data?.data?.financialYearStartDate,
         endDate: response?.data?.data?.financialYearEndDate,
@@ -121,7 +121,8 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
 
   // For Initial FIscalYear Id Set ...
   useEffect(() => {
-    setFiscalId(fiscaldata?.data ? fiscaldata.data[0]?.id : "");
+    setFiscalId(fiscaldata && fiscaldata?.data[0]?.id);
+    setValue("financialYearName", fiscaldata && fiscaldata?.data[0]?.id);
   }, [fiscaldata]);
 
   // For handle Add Row...
@@ -133,7 +134,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
           holidayName: "",
           holidayStartDate: null,
           holidayEndDate: null,
-          noOfDays: null,
+          noOfDays: 0,
           branchId: [],
           branchList: [],
           financialYearId: fiscalYearId,
@@ -169,7 +170,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
     handleSubmit,
     control,
     formState: { errors },
-    register,
+    setValue,
     reset,
   } = useForm({
     resolver: yupResolver(Holiday_Array_validationSchema),
@@ -221,10 +222,22 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
     );
   };
 
+  const modifyFormDate = (formData) => {
+    return formData?.map((item) => {
+      return {
+        ...item,
+        holidayStartDate: formatDate(item.holidayStartDate),
+        holidayEndDate: formatDate(item.holidayEndDate),
+      };
+    });
+  };
+
   const _handleSubmit = async () => {
     try {
       if (validateForm()) {
-        submitHoliday(formData);
+        const modifiedFormData = modifyFormDate(formData);
+
+        submitHoliday(modifiedFormData);
         setValidationErrors([]);
       }
     } catch (validationError) {
@@ -268,13 +281,6 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
     return "";
   };
 
-  const customStyles = {
-    control: (provided) => ({
-      ...provided,
-      zIndex: 9999, // Adjust the z-index value as needed
-    }),
-    // You can add other styles for other elements as needed
-  };
   return (
     <div className="card-body">
       <div className="form-validation">
@@ -291,7 +297,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                 required={true}
                 dataLabel="name"
                 dataValue="id"
-                options={fiscaldata?.data}
+                options={fiscaldata && fiscaldata?.data}
                 type={"dropdown"}
                 control={control}
                 errors={errors}

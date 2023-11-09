@@ -17,7 +17,7 @@ const CommonFormLayout = ({ children, title, closebtn, reset}) => {
                     className="btn btn-danger d-inine-flex text-center p-2"
                     onClick={() => {
                       closebtn(); 
-                      reset ? reset(): "";
+                      reset && reset();
                     }}
                   >
                     <AiOutlineClose className="p-1" size={25} color="#f0f0f0" />

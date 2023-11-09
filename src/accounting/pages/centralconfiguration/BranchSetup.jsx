@@ -224,7 +224,7 @@ const BranchSetup = () => {
       address: yup
         .string()
         .trim()
-        .required("address is required")
+        .required("Address is required")
         .max(200, "Youtube url can not be more than 200 characters"),
       notiEmail: yup
         .string()
@@ -559,10 +559,10 @@ const BranchSetup = () => {
                           Currency
                           <span className="text-danger">&nbsp;*</span>
                         </label>
-                        <div className="col-lg-6">
+                        <div className="col-lg-6 ">
                           <select
                             {...register("currencyInformationId")}
-                            className="form-control"
+                            className=" form-select"
                             name="currencyInformationId"
                             onChange={(e) => {
                               const selectedName =
