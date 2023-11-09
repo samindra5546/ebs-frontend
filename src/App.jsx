@@ -87,10 +87,16 @@ const MainApp = () => {
               element: <InsuranceAdminOutlet />,
               children: InsuranceRoutes,
             },
+
+            // not found page
+            {
+              path: "*",
+              element: <Error404 />,
+            },
           ],
         },
 
-        // not found page
+        // global not found page
         {
           path: "*",
           element: <Error404 />,

@@ -41,12 +41,12 @@ const InsuranceRoutes = [
     element: <InquiryCreation />,
   },
   {
-    path: "insurance-bookings",
-    element: <Bookings />,
-  },
-  {
     path: "insurance-bookings/invoices/:bookingId",
     element: <BookingInvoices />,
+  },
+  {
+    path: "insurance-bookings",
+    element: <Bookings />,
   },
 ];
 
