@@ -8,6 +8,7 @@ const DatePickerController = ({
   control = {},
   min,
   max,
+  readOnly = false,
   ...otherProps
 }) => {
   const handleDateDisable = (date) => {
@@ -43,6 +44,7 @@ const DatePickerController = ({
               block
               size="lg"
               editable={false}
+              disabled={readOnly}
               placeholder="DD MMM, YYYY - HH:MM"
               classPrefix="date-picker"
               format="dd MMM, yyyy - HH:mm"

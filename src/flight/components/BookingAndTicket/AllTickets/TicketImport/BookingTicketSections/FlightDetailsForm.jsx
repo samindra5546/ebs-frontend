@@ -95,6 +95,9 @@ const FlightDetailsForm = ({ control = {} }) => {
     {
       name: "isReturning",
       controller: SwitchInputController,
+      props: {
+        defaultValue: false,
+      },
     },
   ];
 

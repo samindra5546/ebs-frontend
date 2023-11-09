@@ -1,10 +1,10 @@
 import { lazy } from "@loadable/component";
+import DynamicDiscount from "./components/Markup/DynamicDiscount/DynamicDiscount";
 import TicketIssueReport from "./components/Reports/TicketIssueReport/TicketIssueReport";
 import B2CService from "./pages/Features/B2CService";
 import AirlinesWiseSalesReports from "./pages/Reports/AirlinesWiseSalesReports";
 import RoutesWiseSalesReports from "./pages/Reports/RoutesWiseSalesReports";
 import SuppliersWiseSalesReports from "./pages/Reports/SupplierWiseSalesReports.jsx";
-import DynamicDiscount from "./components/Markup/DynamicDiscount/DynamicDiscount";
 
 /**
 Always convert imports to lazy imports
@@ -15,6 +15,11 @@ Always convert imports to lazy imports
 // -- Admin
 const Organization = lazy(() =>
   import("./pages/AdminPanel/Admin/Organization"),
+);
+
+// -- General
+const CommonSupplier = lazy(() =>
+  import("./pages/AdminPanel/General/CommonSupplier"),
 );
 
 const PaymentMethodBankInformation = lazy(() =>
@@ -529,6 +534,10 @@ const FlightRoutes = [
   {
     path: "dynamic-discount",
     element: <DynamicDiscount />,
+  },
+  {
+    path: "common-supplier",
+    element: <CommonSupplier />,
   },
 ];
 
