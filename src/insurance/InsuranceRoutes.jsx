@@ -1,4 +1,5 @@
 import { lazy } from "@loadable/component";
+import BookingSetup from "./pages/Reservation/BookingSetup/BookingSetup";
 
 /**
 Always convert imports to lazy imports
@@ -41,6 +42,11 @@ const InsuranceRoutes = [
     path: "insurance-bookings",
     element: <Bookings />,
   },
+  {
+    path: "insurance-booking-setup",
+    element: <BookingSetup />,
+  },
 ];
 
 export default InsuranceRoutes;
+
