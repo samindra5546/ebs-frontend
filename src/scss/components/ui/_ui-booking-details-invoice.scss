@@ -13,7 +13,10 @@
     align-items: center;
     padding: 0.5rem 0;
     position: relative;
-
+    i {
+      font-size: 1rem;
+      color: #9568ff;
+    }
     &.active {
       border: none;
       padding: 0.5rem 0;

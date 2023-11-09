@@ -6,12 +6,11 @@ import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import EmailConfigurations from '../../../admin/Components/BookingAndTicket/AllTickets/AllTickets/Popups/EmailConfigurations';
-import BookingDetailsInvoiceCopy from './BookingDetailsComponents/BookingDetailsInvoiceCopy';
 import globalAxiosInstance from '../../../helper/axiosInterceptor';
-import mailLogo from "../../../images/ticket/mail.svg";
 import { exportPdfToBase64Async } from '../../../utils/exportPdfUtils';
 import mutationToaster from '../../../utils/mutationToaster';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
+import BookingDetailsInvoiceCopy from './BookingDetailsComponents/BookingDetailsInvoiceCopy';
 
 const schema = yup.object().shape({
     to: yup.array().required('To is required'),
@@ -111,7 +110,7 @@ const BookingDetailsInvoiceConatiner = () => {
                                     }`}
                                 onClick={() => handleButtonClick('emailConfig')}
                             >
-                                <img src={mailLogo} alt="mail logo" width={14} height={14} />
+                                <i className="material-icons">mail</i>
                                 <span className='ms-1'>Email Configuration</span>
                             </button>
                             <button
@@ -119,7 +118,7 @@ const BookingDetailsInvoiceConatiner = () => {
                                     }`}
                                 onClick={() => handleButtonClick('invoicePreview')}
                             >
-                                <img src={mailLogo} alt="mail logo" width={14} height={14} />
+                                <i className="material-icons">confirmation_number</i>
                                 <span className='ms-1'>Invoice Preview</span>
                             </button>
                         </div>
