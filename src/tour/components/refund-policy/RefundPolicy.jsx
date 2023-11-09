@@ -108,10 +108,7 @@ export const RefundPolicy = () => {
             ),
           priorDays: yup
             .number()
-            .min(
-              0,
-              'Minimum number of days for prior notice should be at least 0'
-            )
+            .min(0, 'Minimum number of days should be at least 0')
             .max(365, 'Max Value 365')
             .test(
               'is-positive-integer',
@@ -119,8 +116,8 @@ export const RefundPolicy = () => {
               (value, scheme) => {
                 const policyTypeId = scheme.parent.policyTypeId;
                 const customMessages = {
-                  1: 'Prior Days should be greater than 0 when refund type is full',
-                  2: `Prior Days should be greater than 0 when refund type is partial`
+                  1: 'should be greater than 0 when refund type is full',
+                  2: `should be greater than 0 when refund type is partial`
                 };
                 if (
                   (policyTypeId === 1 || policyTypeId === 2) &&
@@ -146,8 +143,8 @@ export const RefundPolicy = () => {
               (value, scheme) => {
                 const policyTypeId = scheme.parent.policyTypeId;
                 const customMessages = {
-                  1: 'Adj. Days should be greater than 0 when refund type is full',
-                  2: `Adj. Days should be greater than 0 when refund type is partial`
+                  1: 'should be greater than 0 when refund type is full',
+                  2: `should be greater than 0 when refund type is partial`
                 };
                 if (
                   (policyTypeId === 1 || policyTypeId === 2) &&
@@ -155,12 +152,6 @@ export const RefundPolicy = () => {
                 ) {
                   return scheme.createError({
                     message: customMessages[policyTypeId]
-                  });
-                }
-                if (policyTypeId === 3 && value !== 0) {
-                  return scheme.createError({
-                    message:
-                      'Adj. days should be 0 when policy type is no refund'
                   });
                 }
                 return Number.isInteger(value) && value >= 0;
