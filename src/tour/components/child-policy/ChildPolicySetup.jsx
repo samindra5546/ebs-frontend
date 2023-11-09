@@ -10,8 +10,9 @@ import {
   useTourQuery
 } from '../../tour-api/tourQueryClient';
 import { CreateOrBackToList } from '../common/TableActionComponent';
-import { CustomSelect } from '../hook-form-components';
+import { CustomInput, CustomSelect } from '../hook-form-components/index';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
+import FormLabel from '../common/FormLabel';
 
 export const ChildPolicySetup = () => {
   const { state } = useLocation();
@@ -182,12 +183,10 @@ export const ChildPolicySetup = () => {
                   <div className="row">
                     <div className="col-xl-10">
                       <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-policyTitle">
-                          Child Policy Title
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
+                        <div className="col-lg-4">
+                          <FormLabel required title="Child Policy Title" />
+                        </div>
+
                         <div className="col-lg-6">
                           <input
                             type="text"
@@ -203,9 +202,13 @@ export const ChildPolicySetup = () => {
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Child Policy Description
-                        </label>
+                        <div className="col-lg-4">
+                          <FormLabel
+                            required
+                            title="Child Policy Description"
+                          />
+                        </div>
+
                         <div className="col-lg-8">
                           <MyJoditEditor
                             value={cpEditorData ?? ''}
@@ -215,12 +218,9 @@ export const ChildPolicySetup = () => {
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-policyTypeField">
-                          Child Policy Type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
+                        <div className="col-lg-2">
+                          <FormLabel required title="Child Policy Type" />
+                        </div>
                         <div className="col-lg-6">
                           <CustomSelect
                             control={control}
@@ -231,61 +231,38 @@ export const ChildPolicySetup = () => {
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-maxAge">
-                          Maximum Age Up To (Year)
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
+                        <div className="col-lg-2">
+                          <FormLabel required title="Maximum Age (Year)" />
+                        </div>
                         <div className="col-lg-6">
-                          <input
-                            type="number"
-                            step="1"
-                            className="form-control"
+                          <CustomInput
+                            control={control}
+                            name="maxAge"
                             placeholder="Enter Max Child Age"
-                            {...register('maxAge')}
+                            type="number"
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.maxAge?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-feePercentage">
-                          Fee Percentage
-                          {isFeeApplicable !== 'NO_FEE' && (
-                            <span className="text-danger">&nbsp;*</span>
-                          )}
-                        </label>
+                        <div className="col-lg-2 ">
+                          <FormLabel required title=" Fee Percentage" />
+                        </div>
+
                         <div className="col-lg-6">
-                          <input
-                            disabled={isFeeApplicable === 'NO_FEE'}
-                            type="number"
-                            step="0.01"
-                            className="form-control"
+                          <CustomInput
+                            control={control}
+                            name="feePercentage"
                             placeholder="Enter Fee Percentage"
-                            {...register('feePercentage', {
-                              valueAsNumber: true
-                            })}
+                            type="number"
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.feePercentage?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
 
                       <div className="form-group mb-3 row align-items-center">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-isActive">
-                          Status
-                        </label>
+                        <div className="col-lg-4 ">
+                          <FormLabel required title="Status" />
+                        </div>
+
                         <div className="col-lg-6">
                           <div className="form-check form-switch">
                             <input
