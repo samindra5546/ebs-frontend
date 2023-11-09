@@ -42,12 +42,11 @@ export const SearchableSelect = ({
               <Select
                 inputId={fieldName}
                 options={items}
-                {...field}
-                value={items.find((c) => c.value === field.value)}
-                // onChange={(val) => {
-                //   onChange && onChange(val);
-                //   field.onChange(val.value);
-                // }}
+                value={items?.find((c) => c?.value === field?.value) || null}
+                onChange={(val) => {
+                  field.onChange(val?.value ? val.value : null);
+                  onChange(val);
+                }}
                 onInputChange={onInputChange}
                 isClearable
                 styles={reactSelectStyles}

@@ -84,12 +84,15 @@ const PackageBooking = () => {
     defaultValues: packageBookingFormDefaultValues
   });
 
-  const [nonInputVariables, setNonInputVariables] = useState({
+  const nonInputVariablesInitial = {
     isPackageActivityBased: false,
     noOfTravelers: 0,
     noOfAdults: 0,
     noOfChilds: 0
-  });
+  };
+  const [nonInputVariables, setNonInputVariables] = useState(
+    nonInputVariablesInitial
+  );
   useEffect(() => {
     // This is to unregister the un-needed inputs from hook-form
     if (nonInputVariables?.isPackageActivityBased) {
@@ -731,7 +734,7 @@ const PackageBooking = () => {
 
   const commonReset = () => {
     resetForm();
-    setNonInputVariables({ isPackageActivityBased: false });
+    setNonInputVariables(nonInputVariablesInitial);
     setNonInputPaymentValues({});
     setBookingFormState({});
   };
@@ -808,7 +811,12 @@ const PackageBooking = () => {
                     onChange={(val) => {
                       setSearchParams((params) => {
                         params.delete('bookingId');
-                        params.set('inquiryId', val.value);
+                        if (val) {
+                          params.set('inquiryId', val?.value);
+                        } else {
+                          params.delete('inquiryId');
+                          cancelHandlerForUpdateMode();
+                        }
                         return params;
                       });
                     }}
@@ -826,7 +834,11 @@ const PackageBooking = () => {
                     onChange={(val) => {
                       setSearchParams((params) => {
                         params.delete('inquiryId');
-                        params.set('bookingId', val.value);
+                        if (val) {
+                          params.set('bookingId', val?.value);
+                        } else {
+                          cancelHandlerForUpdateMode();
+                        }
                         return params;
                       });
                     }}
@@ -1480,7 +1492,7 @@ const PackageBooking = () => {
                               components={{
                                 IndicatorSeparator: () => null
                               }}
-                              isClearable={false}
+                              isClearable
                             />
                             {fieldState?.error && (
                               <p className="text-danger m-0">
