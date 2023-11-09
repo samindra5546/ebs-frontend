@@ -6,6 +6,13 @@ import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { deleteConfirmation } from '../../../helper/deleteConfirmation';
 import Swal from 'sweetalert2';
 import { createColumnHelper } from '@tanstack/react-table';
+import {
+  ActiveInactive,
+  CreateOrBackToList,
+  CustomCell,
+  DeleteAction,
+  EditAction
+} from '../common/TableActionComponent';
 
 const LocationListComponent = () => {
   const navigate = useNavigate();
@@ -16,51 +23,26 @@ const LocationListComponent = () => {
     `/locations?pageNumber=${1}&pageSize=${1000}`
   );
 
-  const locationActionFn = (tableInstance) => {
+  const locationActionFn = ({ row }) => {
     const navigate = useNavigate();
-    const { mutate: deleteMutate, isLoading: deleteLoading } = useTourDelete(
-      `/locations`,
-      {
-        onSuccess: () => {
-          Swal.fire('Deleted!', 'Location Deleted Successfully', 'success');
-          refetch();
-        },
-        onError: (response) => {
-          Swal.fire('Error', response.response.data.message, 'error');
-        }
-      }
-    );
-
-    const deleteHandler = (id) => {
-      if (id) {
-        deleteConfirmation().then((result) => {
-          if (result.isConfirmed) {
-            deleteMutate(id);
-          }
-        });
-      }
-    };
 
     return (
       <>
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            onClick={() => {
+          <EditAction
+            onCLick={() => {
               navigate('/location', {
-                state: tableInstance?.row?.original
+                state: row?.original
               });
             }}
-            className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-pencil-alt"></i>
-          </button>
+          />
 
-          <button
-            className="btn btn-danger shadow btn-xs sharp"
-            onClick={() => {
-              deleteHandler(tableInstance?.row?.original?.id);
-            }}>
-            <i className="fa fa-trash"></i>
-          </button>
+          <DeleteAction
+            apiEndpoint={`/locations`}
+            title={'Location'}
+            id={row?.original.id}
+            refetch={refetch}
+          />
         </div>
       </>
     );
@@ -75,13 +57,7 @@ const LocationListComponent = () => {
     }),
     columnHelper.accessor('description', {
       header: () => <span>Description</span>,
-      cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
-          </div>
-        </>
-      )
+      cell: (props) => <CustomCell props={props} />
     }),
     columnHelper.accessor('latitude', {
       header: () => <span>Latitude</span>
@@ -91,13 +67,7 @@ const LocationListComponent = () => {
     }),
     columnHelper.accessor('weather', {
       header: () => <span>Weather Information</span>,
-      cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
-          </div>
-        </>
-      )
+      cell: (props) => <CustomCell props={props} />
     }),
     columnHelper.accessor('localCurrency', {
       header: () => <span>Local Currency</span>
@@ -107,19 +77,7 @@ const LocationListComponent = () => {
     }),
     columnHelper.accessor('isActive', {
       header: () => <span>Status</span>,
-      cell: (props) => (
-        <>
-          {props.getValue() ? (
-            <div className="d-flex align-items-center">
-              <i className="fa fa-circle text-success me-1"></i> Active
-            </div>
-          ) : (
-            <div className="d-flex align-items-center">
-              <i className="fa fa-circle text-danger me-1"></i> Inactive
-            </div>
-          )}
-        </>
-      )
+      cell: (props) => <ActiveInactive props={props} />
     }),
     columnHelper.accessor('id', {
       header: () => <span>Action</span>,
@@ -134,15 +92,7 @@ const LocationListComponent = () => {
         motherMenu="Location"
         pageContent={'Location List : Location'}
       />
-
-      <div className="d-flex justify-content-end mb-4">
-        <button
-          className="btn btn-secondary"
-          onClick={() => navigate('/location')}>
-          {'Create'}
-        </button>
-      </div>
-
+      <CreateOrBackToList path="/location" title="Create" />
       <CustomTourTableClient
         columns={LocationColumns}
         data={data?.content}

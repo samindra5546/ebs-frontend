@@ -2,12 +2,12 @@ import React, { Fragment, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import CreateOrEditPackage from './CreateOrEditPackage';
+import { CreateOrBackToList } from '../common/TableActionComponent';
 
 const PackagePage = () => {
   const { state } = useLocation();
   const [packageId, setPackageId] = useState(state?.packageId);
-  const navigate = useNavigate();
-  
+
   return (
     <Fragment>
       <PageTitle
@@ -19,13 +19,7 @@ const PackagePage = () => {
         motherMenu="Package"
         pageContent={'Package'}
       />
-      <div className="d-flex justify-content-end mb-4">
-        <button
-          className="btn btn-secondary"
-          onClick={() => navigate('/package/list')}>
-          {'Back to List'}
-        </button>
-      </div>
+      <CreateOrBackToList path="/package/list" title="Back to List" />
 
       <CreateOrEditPackage packageId={packageId} />
     </Fragment>

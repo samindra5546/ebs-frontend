@@ -1,7 +1,6 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import { useNavigate } from 'react-router-dom';
-import { deleteConfirmation } from '../../../helper/deleteConfirmation';
-import { useTourDelete } from '../../tour-api/tourQueryClient';
+import { ActiveInactive, EditAction } from './TableActionComponent';
 
 const columnHelper = createColumnHelper();
 
@@ -24,46 +23,18 @@ const salesChannelAccessorFn = (row) => {
   // }
 };
 
-const isHajjUmrahPackageCell = (props) => {
-  if (props.getValue()) {
-    return (
-      <div className="d-flex align-items-center">
-        <i className="fa fa-circle text-success me-1"></i> Yes
-      </div>
-    );
-  } else {
-    return (
-      <div className="d-flex align-items-center">
-        <i className="fa fa-circle text-danger me-1"></i> No
-      </div>
-    );
-  }
-};
-
-const isActiveCell = (props) => {
-  if (props.getValue()) {
-    return <span style={{ color: '#009D81' }}>Active</span>;
-  } else {
-    return <span style={{ color: '#FF2E74' }}>Inactive</span>;
-  }
-};
-
 const actionCell = (props) => {
   const navigate = useNavigate();
   return (
-    <div
-      className="d-flex gap-1 justify-content-center "
-      onClick={() => {
+    <EditAction
+      onCLick={() => {
         navigate('/package', {
           state: {
             packageId: props.getValue()
           }
         });
-      }}>
-      <button className="btn btn-primary shadow btn-xs sharp me-1">
-        <i className="fas fa-pencil-alt"></i>
-      </button>
-    </div>
+      }}
+    />
   );
 };
 
@@ -110,11 +81,13 @@ export const PackageListColumns = [
   }),
   columnHelper.accessor('isHajjUmrahPackage', {
     header: () => <span>Is Hajj/Umrah</span>,
-    cell: isHajjUmrahPackageCell
+    cell: (props) => (
+      <ActiveInactive props={props} active={'Yes'} inactive={'No'} />
+    )
   }),
   columnHelper.accessor('isActive', {
     header: () => <span>Status</span>,
-    cell: isActiveCell
+    cell: (props) => <ActiveInactive props={props} />
   }),
   columnHelper.accessor('id', {
     header: () => <span>Action</span>,

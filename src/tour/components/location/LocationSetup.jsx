@@ -16,6 +16,7 @@ import { toast } from 'react-toastify';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLayoutEffect } from 'react';
 import CustomLoader from '../../../admin/Components/SharedLayouts/CustomLoader';
+import { CreateOrBackToList } from '../common/TableActionComponent';
 
 export const LocationSetup = () => {
   const { state } = useLocation();
@@ -343,38 +344,7 @@ export const LocationSetup = () => {
         pageContent="Location Setup"
       />
 
-      <div className="d-flex justify-content-end mt-2 mb-3">
-        <button
-          type="button"
-          style={
-            showLocationList
-              ? {
-                  backgroundColor: '#362465',
-                  marginRight: '5px',
-                  color: '#fff'
-                }
-              : {
-                  backgroundColor: '#EAE0FF',
-                  marginRight: '5px',
-                  color: '#362465',
-                  borderWidth: '2px',
-                  borderColor: '#362465'
-                }
-          }
-          className="btn mb-3"
-          onClick={() => {
-            navigate('/location/list');
-            // setShowLocationList(!showLocationList);
-            // setShowPointOfInterest(false);
-            // setLocationSetupId(false);
-            // tagSortFields.length = 1;
-            // tagSortFields[0] = { tagIdentifierId: '', sortOrder: '' }
-            // reset();
-            refetch();
-          }}>
-          {'Back To List '}
-        </button>
-      </div>
+      <CreateOrBackToList path="/location/list" title="Back to List" />
 
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <Fragment>

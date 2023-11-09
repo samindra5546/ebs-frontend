@@ -1,65 +1,36 @@
-import React, {
-  Fragment,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState
-} from 'react';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-import { ChildPolicyTable } from './ChildPolicyTable';
-import * as yup from 'yup';
-import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import useUrlPagination from '../../../hooks/useUrlPagination';
+import React, { Fragment, useEffect, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useLocation } from 'react-router-dom';
+import * as yup from 'yup';
+import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import {
   useTourPost,
   useTourPut,
   useTourQuery
 } from '../../tour-api/tourQueryClient';
+import { CreateOrBackToList } from '../common/TableActionComponent';
+import { CustomSelect } from '../hook-form-components';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
-import { useLocation, useNavigate } from 'react-router-dom';
 
 export const ChildPolicySetup = () => {
   const { state } = useLocation();
-  const navigate = useNavigate();
   const inputFormRef = useRef(null);
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
   const [childPolicyId, setChildPolicyId] = useState('');
-  const [allChildPolicyType, setAllChildPolicyType] = useState([]);
   const [singleChildPolicy, setSingleChildPolicy] = useState({});
-  const [showListTable, setShowListTable] = useState(true);
   const [isStatusActive, setIsStatusActive] = useState(true);
-  const [isFeeApplicable, setIsFeeApplicable] = useState(true);
   const [cpEditorData, setCpEditorData] = useState('');
 
-  const {
-    data: allChildPolicy,
-    isLoading: allChildPolicyLoading,
-    refetch
-  } = useTourQuery(
-    ['child_policies', page, size],
-    `/childPolicies?page=${page}&size=${size}&search=${searchParam}`,
-    {
-      onSuccess: (data) => {
-        rollbackPageByRecords(data?.totalElements);
-      }
-    }
-  );
-
-  const { data: { data: policyTypes = [] } = {} } = useTourQuery(
+  const { data: policyTypes } = useTourQuery(
     'policyTypes',
     `/childPolicies/policyTypes`,
     {
-      cacheTime: 0,
-      onSuccess: (data = []) => {
-        setAllChildPolicyType(data);
-      }
+      select: (data) =>
+        data?.map((item) => ({
+          label: item?.policyTypeValue,
+          value: item?.policyTypeField
+        }))
     }
-  );
-
-  const typeData = allChildPolicyType?.map(
-    (item = {}) => item?.policyTypeField
   );
 
   const cpSchema = yup
@@ -70,10 +41,7 @@ export const ChildPolicySetup = () => {
         .required('Policy name is required')
         .max(100, 'Policy name should be less than 100 characters'),
       policyDescription: yup.string().trim(),
-      policyTypeField: yup
-        .mixed()
-        .oneOf(typeData ?? [], 'Choose a Type')
-        .required('Policy type is required'),
+      policyTypeField: yup.string().required('Policy type is required'),
       maxAge: yup
         .number()
         .required('Max age is required')
@@ -101,7 +69,6 @@ export const ChildPolicySetup = () => {
     '/childPolicies/create',
     {
       onSuccess: (response) => {
-        refetch();
         setFormValues(response?.data);
         setChildPolicyId(response?.data?.id);
         setSingleChildPolicy(response?.data);
@@ -113,7 +80,6 @@ export const ChildPolicySetup = () => {
     `childPolicies/update/${childPolicyId}`,
     {
       onSuccess: (response) => {
-        refetch();
         setFormValues(response?.data);
         setChildPolicyId(response?.data?.id);
         setSingleChildPolicy(response?.data);
@@ -129,8 +95,10 @@ export const ChildPolicySetup = () => {
     reset,
     clearErrors,
     control,
+    watch,
     formState: { errors }
   } = useForm({
+    defaultValues: state,
     mode: 'all',
     resolver: yupResolver(cpSchema)
   });
@@ -155,17 +123,7 @@ export const ChildPolicySetup = () => {
     setSingleChildPolicy(data);
     setFormValues(data);
     setCpEditorData(data?.policyDescription);
-    // setIsFeeApplicable(data?.policyTypeField === 'PARTIAL_FEE');
-    // setIsFeeApplicable(true);
-    if (data?.policyTypeField === 'PARTIAL_FEE') {
-      console.log('---------PARTIAL_FEE');
-      setIsFeeApplicable(true);
-    } else {
-      console.log('----------No freeeeeeeeee');
-      setIsFeeApplicable(false);
-      setValue('feePercentage', 0);
-      clearErrors('feePercentage');
-    }
+
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop
@@ -184,18 +142,13 @@ export const ChildPolicySetup = () => {
     setFocus('policyTitle');
   };
 
-  const cpListTableHideHandler = () => {
-    setShowListTable(false);
-  };
-
   useEffect(() => {
     if (state) {
-      console.log('🚀 state:', state);
       cpUpdateHandler(state);
     }
   }, [state]);
 
-  console.log('singleChildPolicy', singleChildPolicy);
+  const isFeeApplicable = watch('policyTypeField');
 
   return (
     <Fragment>
@@ -207,75 +160,9 @@ export const ChildPolicySetup = () => {
         pageContent="Child Policy"
       />
 
-      {/* <div className="d-flex justify-content-end">
-        <button
-          type="button"
-          style={{
-            backgroundColor: '#362465',
-            color: '#ffffff',
-            marginRight: '5px'
-          }}
-          className="btn mb-4"
-          onClick={() => {
-            reset();
-            setChildPolicyId('');
-            setSingleChildPolicy({});
-            setIsStatusActive(true);
-            setCpEditorData('');
-            setShowListTable(!showListTable);
-          }}>
-          {showListTable ? 'Create' : 'Back to List'}
-        </button>
-      </div> */}
-
-      <div className="d-flex justify-content-end mt-2 mb-3">
-        <button
-          type="button"
-          style={{
-            backgroundColor: '#362465',
-            color: '#ffffff',
-            marginRight: '5px'
-          }}
-          className="btn mb-3"
-          onClick={() => {
-            navigate('/child-policy/list');
-            refetch();
-          }}>
-          {'Back To List '}
-        </button>
-      </div>
+      <CreateOrBackToList path={'/child-policy/list'} title={'Back To List'} />
 
       <div className="row">
-        {/* {showListTable ? (
-          <div className="col-lg-12">
-            <div className="card">
-              <div className="card-header d-flex justify-content-between gap-2">
-                <h1
-                  className="card-title fw-bold fs-24"
-                  style={{ color: '#362465' }}>
-                  Child Policy List
-                </h1>
-              </div>
-              <div className="card-body">
-                <ChildPolicyTable
-                  allChildPolicy={allChildPolicy}
-                  allChildPolicyLoading={allChildPolicyLoading}
-                  page={page}
-                  setPage={setPage}
-                  size={size}
-                  setSize={setSize}
-                  cpUpdateHandler={cpUpdateHandler}
-                  refetch={refetch}
-                  reset={reset}
-                  setChildPolicyId={setChildPolicyId}
-                  cpListTableHideHandler={cpListTableHideHandler}
-                  setIsFeeApplicable={setIsFeeApplicable}
-                  setCpEditorData={setCpEditorData}
-                />
-              </div>
-            </div>
-          </div>
-        ) : ( */}
         <form
           className="form-valide"
           action="#"
@@ -335,36 +222,12 @@ export const ChildPolicySetup = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            defaultValue={''}
-                            {...register('policyTypeField', {
-                              onChange: (e) => {
-                                if (e.target.value === 'NO_FEE') {
-                                  setIsFeeApplicable(false);
-                                  setValue('feePercentage', 0);
-                                  clearErrors('feePercentage');
-                                } else {
-                                  setIsFeeApplicable(true);
-                                }
-                              }
-                            })}>
-                            <option value={''} hidden>
-                              --Select--
-                            </option>
-                            {allChildPolicyType.map((item) => (
-                              <option
-                                key={item.policyTypeField}
-                                value={item.policyTypeField}>
-                                {item.policyTypeValue}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.policyTypeField?.message}
-                            </p>
-                          )}
+                          <CustomSelect
+                            control={control}
+                            name={'policyTypeField'}
+                            options={policyTypes}
+                            defaultValue={state?.policyTypeField}
+                          />
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
@@ -394,13 +257,13 @@ export const ChildPolicySetup = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-feePercentage">
                           Fee Percentage
-                          {isFeeApplicable && (
+                          {isFeeApplicable !== 'NO_FEE' && (
                             <span className="text-danger">&nbsp;*</span>
                           )}
                         </label>
                         <div className="col-lg-6">
                           <input
-                            disabled={!isFeeApplicable}
+                            disabled={isFeeApplicable === 'NO_FEE'}
                             type="number"
                             step="0.01"
                             className="form-control"
@@ -485,7 +348,6 @@ export const ChildPolicySetup = () => {
                     setCpEditorData('');
                     setSingleChildPolicy({});
                     setIsStatusActive(true);
-                    setIsFeeApplicable(true);
                   }}
                   className="btn btn-danger">
                   {childPolicyId ? 'Cancel' : 'Reset'}

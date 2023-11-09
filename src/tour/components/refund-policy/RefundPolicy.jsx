@@ -1,3 +1,4 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import React, {
   Fragment,
   useEffect,
@@ -5,21 +6,19 @@ import React, {
   useRef,
   useState
 } from 'react';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
+import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../hooks/useUrlPagination';
 import { PolicyTypeTable } from './PolicyTypeTable';
 
-import { RefundPolicyTable } from './RefundPolicyTable';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   useTourPost,
   useTourPut,
   useTourQuery
 } from '../../tour-api/tourQueryClient';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
-import { useLocation, useNavigate } from 'react-router-dom';
 
 export const RefundPolicy = () => {
   const { state } = useLocation();

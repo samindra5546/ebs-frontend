@@ -514,7 +514,7 @@ const StepCountComponent = ({ stepData, step, setStep, COLOR_CODE }) => {
           <OverlayTrigger
             placement="top"
             overlay={
-              <Tooltip placement="top" className="in" id="tooltip-top">
+              <Tooltip  placement="top" className="in" id="tooltip-top">
                 {' '}
                 {item.Description}
               </Tooltip>
