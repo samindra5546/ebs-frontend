@@ -17,6 +17,9 @@ const InquiryCreation = lazy(() =>
   import("./pages/Reservation/InquiryCreation"),
 );
 const Bookings = lazy(() => import("./pages/Reservation/Bookings"));
+const BookingInvoices = lazy(() =>
+  import("./pages/Reservation/Bookings/BookingInvoices"),
+);
 
 //#endregion
 
@@ -40,6 +43,10 @@ const InsuranceRoutes = [
   {
     path: "insurance-bookings",
     element: <Bookings />,
+  },
+  {
+    path: "insurance-bookings/invoices/:bookingId",
+    element: <BookingInvoices />,
   },
 ];
 
