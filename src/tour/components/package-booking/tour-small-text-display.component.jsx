@@ -1,19 +1,6 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 
-export const TourSmallTextDisplay = ({
-  name,
-  label,
-  value,
-  appendix,
-  currency,
-  register,
-  errors
-}) => {
-  // useEffect(() => {
-  //   if (name && register) {
-  //     register(name);
-  //   }
-  // }, [name, register]);
+export const TourSmallTextDisplay = ({ label, value, appendix, currency }) => {
   return (
     <div className="form-group row mb-2">
       <div className="col-9 col-form-label d-flex gap-2 align-items-center justify-content-end">
@@ -24,14 +11,9 @@ export const TourSmallTextDisplay = ({
         style={{ fontSize: '1rem' }}>
         <strong>
           {value != null && value >= 0 ? value : '--'}
-          {appendix}
+          {appendix && ' ' + appendix}
           {currency && ' ' + currency}
         </strong>
-        {/* {name && errors && (
-          <p className="text-danger m-0 text-end fs-6">
-            {errors?.[name]?.message}
-          </p>
-        )} */}
       </div>
     </div>
   );
