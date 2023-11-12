@@ -48,6 +48,17 @@ const PackageBooking = () => {
   const [inquiryType, setInquiryType] = useState(); // 1 = General, 2 = Tour Spesific
   const bookingIdSearchParamValue = searchParams.get('bookingId');
 
+  /**
+   * When the form has data
+   * clicking 'Package Booking' navbar menu doesn't clear the form fields
+   * The following code clears them
+   */
+  useEffect(() => {
+    if (!inquiryIdSearchParamValue && !bookingIdSearchParamValue) {
+      fullReset();
+    }
+  }, [inquiryIdSearchParamValue, bookingIdSearchParamValue]);
+
   const location = useLocation();
   const inquiryInfoFromListPage = location?.state;
   useEffect(() => {
@@ -778,27 +789,51 @@ const PackageBooking = () => {
     }
   }, [bookingIdSearchParamValue]);
 
-  const commonReset = () => {
-    resetForm();
-    setNonInputVariables(nonInputVariablesInitial);
-    setNonInputPaymentValues({});
+  const allStatesReset = () => {
     setBookingFormState({});
+    setCustomLocation({});
+    setCustomPackage({});
+    setDiscountType(1);
+    setInquiryType(null);
+    setNonInputPaymentValues({});
+    setNonInputVariables(nonInputVariablesInitial);
+    setPackageFetchId(null);
+    setShowZeroTravelerError(false);
+    setTourBookingSearchTerm('');
+    setTourInquirySearchTerm('');
+    setTravelerAddPanelOpenStatus(false);
+    setTravelerInfoPanelOpenStatus(false);
+    setUpdateMode(false);
   };
 
-  const resetHandlerForAddMode = () => {
+  const commonReset = () => {
+    resetForm();
+    allStatesReset();
+    // setNonInputVariables(nonInputVariablesInitial);
+    // setNonInputPaymentValues({});
+    // setBookingFormState({});
+  };
+
+  const fullReset = () => {
     commonReset();
     setSearchParams((params) => params.delete('inquiryId'));
+    setSearchParams((params) => params.delete('bookingId'));
   };
+
+  // const resetHandlerForAddMode = () => {
+  //   commonReset();
+  //   setSearchParams((params) => params.delete('inquiryId'));
+  // };
 
   const refillHandlerForUpdateMode = () => {
     setPackageBookingForm(bookingFormState, setValue, appendAdult, appendChild);
   };
 
-  const cancelHandlerForUpdateMode = () => {
-    setUpdateMode(false);
-    commonReset();
-    setSearchParams((params) => params.delete('bookingId'));
-  };
+  // const cancelHandlerForUpdateMode = () => {
+  //   // setUpdateMode(false);
+  //   commonReset();
+  //   setSearchParams((params) => params.delete('bookingId'));
+  // };
 
   // Child-age add/remove
   const handleChildAddRemove = () => {
@@ -860,8 +895,10 @@ const PackageBooking = () => {
                         if (val) {
                           params.set('inquiryId', val?.value);
                         } else {
-                          params.delete('inquiryId');
-                          cancelHandlerForUpdateMode();
+                          // params.delete('inquiryId');
+                          // cancelHandlerForUpdateMode();
+                          // clear (x) button is clicked
+                          fullReset();
                         }
                         return params;
                       });
@@ -883,7 +920,9 @@ const PackageBooking = () => {
                         if (val) {
                           params.set('bookingId', val?.value);
                         } else {
-                          cancelHandlerForUpdateMode();
+                          // cancelHandlerForUpdateMode();
+                          // clear (x) button is clicked
+                          fullReset();
                         }
                         return params;
                       });
@@ -1825,7 +1864,7 @@ const PackageBooking = () => {
                             </button>
                             <button
                               type="button"
-                              onClick={cancelHandlerForUpdateMode}
+                              onClick={fullReset}
                               className="btn btn-danger">
                               Cancel
                             </button>
@@ -1833,7 +1872,7 @@ const PackageBooking = () => {
                         ) : (
                           <button
                             type="button"
-                            onClick={resetHandlerForAddMode}
+                            onClick={fullReset}
                             className="btn btn-danger">
                             Reset
                           </button>
