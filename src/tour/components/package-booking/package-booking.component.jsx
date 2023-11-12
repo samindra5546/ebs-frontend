@@ -790,11 +790,6 @@ const PackageBooking = () => {
   const [showZeroTravelerError, setShowZeroTravelerError] = useState(false);
   // whenever an adult or child is added, noOfTravelers gets updated
   useEffect(() => {
-    // setValue(
-    //   'noOfTravelers',
-    //   formWatch?.adultInformation?.length + formWatch?.childInformation?.length,
-    //   { shouldValidate: true }
-    // );
     setNonInputVariables((prev) => ({
       ...prev,
       noOfTravelers:
@@ -942,8 +937,7 @@ const PackageBooking = () => {
                         if (val) {
                           params.set('bookingId', val?.value);
                         } else {
-                          // cancelHandlerForUpdateMode();
-                          // clear (x) button is clicked
+                          // when clear (x) button is clicked
                           fullReset();
                         }
                         return params;
@@ -1650,13 +1644,6 @@ const PackageBooking = () => {
               </div>
               <div className="row">
                 <div className="col-xl-12">
-                  {/* <AppInput
-                    name="otherPolicy"
-                    label="Other Policy"
-                    placeholder="Other policy here"
-                    register={register}
-                    errors={errors}
-                  /> */}
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-2 col-form-label"

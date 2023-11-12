@@ -136,6 +136,7 @@ export function getPackageBookingFormSchema() {
         }),
       activityDuration: yup
         .number()
+        .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Activity duration is required')
         .when(['noOfNights', 'noOfDays'], {
           is: (noOfNights, noOfDays) => noOfNights && noOfDays,
@@ -284,24 +285,24 @@ export function setPackageBookingForm(
 
   // traveler information
   // booking data, where the travellerInformation property is present
-  if (data?.travellerInformation) {
-    const travelerList = data?.travellerInformation;
-    travelerList?.forEach((traveler) => {
-      const travelerProcessed = {
-        name: traveler?.name,
-        mobileNumber: traveler?.mobileNumber,
-        emailAddress: traveler?.email,
-        nidCardNumber: traveler?.identityInformation,
-        age: traveler?.age,
-        gender: traveler?.gender?.value
-      };
-      if (traveler?.age > 12) {
-        appendAdult(travelerProcessed);
-      } else {
-        appendChild(travelerProcessed);
-      }
-    });
-  }
+  // if (data?.travellerInformation) {
+  //   const travelerList = data?.travellerInformation;
+  //   travelerList?.forEach((traveler) => {
+  //     const travelerProcessed = {
+  //       name: traveler?.name,
+  //       mobileNumber: traveler?.mobileNumber,
+  //       emailAddress: traveler?.email,
+  //       nidCardNumber: traveler?.identityInformation,
+  //       age: traveler?.age,
+  //       gender: traveler?.gender?.value
+  //     };
+  //     if (traveler?.age > 12) {
+  //       appendAdult(travelerProcessed);
+  //     } else {
+  //       appendChild(travelerProcessed);
+  //     }
+  //   });
+  // }
 
   // booking policy
   setValue('otherPolicy', data?.otherPolicy);
