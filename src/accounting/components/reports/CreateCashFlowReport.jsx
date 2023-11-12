@@ -4,10 +4,17 @@ import { Button, Col, Row } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import { useUserContext } from "../../../context/UserProvider";
 import { dateFormatter } from "../../../utilities/dateFormatter";
+import { CASH_FLOW_REPORT_PREVIEW_PATH } from "../../../utilities/pathName";
+import { FORM_TEXTS } from "../../utils/formText";
 import CashFlowReportValidationSchema from "../centralconfiguration/validation/cashFlowReportValidationSchema";
 import CommonInputFields from "../common/CommonInputFields";
-const CreateFinancialReport = ({ fields }) => {
+
+// form texts
+const { PREVIEW, CLEAR } = FORM_TEXTS;
+
+const CreateCashFlowReport = ({ fields }) => {
   const { userData } = useUserContext();
+
   const {
     register,
     handleSubmit,
@@ -38,7 +45,7 @@ const CreateFinancialReport = ({ fields }) => {
     });
     console.log(searchParams);
     window.open(
-      `/financial-report-preview?${searchParams.toString()}`,
+      `/${CASH_FLOW_REPORT_PREVIEW_PATH}?${searchParams.toString()}`,
       "_blank",
     );
   };
@@ -140,7 +147,7 @@ const CreateFinancialReport = ({ fields }) => {
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <Button type="submit" variant="primary" className="mt-2">
-              Preview
+              {PREVIEW}
             </Button>
 
             <button
@@ -150,7 +157,7 @@ const CreateFinancialReport = ({ fields }) => {
                 reset();
               }}
             >
-              Clear
+              {CLEAR}
             </button>
           </div>
         </form>
@@ -159,4 +166,4 @@ const CreateFinancialReport = ({ fields }) => {
   );
 };
 
-export default CreateFinancialReport;
+export default CreateCashFlowReport;

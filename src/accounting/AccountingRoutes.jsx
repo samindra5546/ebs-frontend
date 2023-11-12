@@ -1,4 +1,8 @@
 import { lazy } from "@loadable/component";
+import {
+  CASH_FLOW_REPORT_PATH,
+  CASH_FLOW_REPORT_PREVIEW_PATH,
+} from "../utilities/pathName";
 /**
 Always convert imports to lazy imports
 **/
@@ -169,11 +173,11 @@ const AccountingRoutes = [
     element: <FinancialReportPreview />,
   },
   {
-    path: "cash-flow-report",
+    path: CASH_FLOW_REPORT_PATH,
     element: <CashFlowReport />,
   },
   {
-    path: "cash-flow-report-preview",
+    path: CASH_FLOW_REPORT_PREVIEW_PATH,
     element: <CashFlowReportPreview />,
   },
   {

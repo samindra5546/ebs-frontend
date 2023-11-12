@@ -14,4 +14,5 @@ export const FORM_TEXTS = {
   DELETE: "Delete",
   CLOSE: "Close",
   DOWNLOAD: "Download",
+  PREVIEW: 'Preview'
 };
