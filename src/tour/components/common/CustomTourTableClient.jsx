@@ -52,7 +52,10 @@ export const CustomTourTableClient = ({ columns, title, data }) => {
                             SL
                           </th>
                           {headerGroup.headers.map((header) => (
-                            <th className="sticky-col-right" key={header.id}>
+                            <th
+                              colSpan={header.colSpan}
+                              className="sticky-col-right"
+                              key={header.id}>
                               {header.isPlaceholder
                                 ? null
                                 : flexRender(

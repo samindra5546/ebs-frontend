@@ -1,11 +1,11 @@
+import { useTourQuery } from '$tour-api/tourQueryClient';
+import { MAX_IMAGE_SIZE, isValidFileType } from '$tour-utils/validation';
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
 import ItineraryItem from './ItineraryItem';
-import { MAX_IMAGE_SIZE, isValidFileType } from '../../tour-utils/validation';
 
 const StepThree = ({
   nextStep,
@@ -114,9 +114,6 @@ const StepThree = ({
     register,
     handleSubmit,
     setValue,
-    setFocus,
-    reset,
-    clearErrors,
     watch,
     formState: { errors },
     control,

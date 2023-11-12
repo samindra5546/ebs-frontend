@@ -2,10 +2,10 @@ import React from 'react';
 import { CustomTourTableClient } from '../../components/common/CustomTourTableClient';
 import { createColumnHelper } from '@tanstack/react-table';
 
-const ReportTable = ({ data }) => {
+const ReportTable = ({ data, reportValue }) => {
   const columnHelper = createColumnHelper();
-
-  const ReportListColumns = [
+ 
+  const detailReportListColumns = [
     columnHelper.accessor('bookingNumber', {
       header: () => <span>Booking ID</span>
     }),
@@ -43,15 +43,30 @@ const ReportTable = ({ data }) => {
     columnHelper.accessor('returnDate', {
       header: () => <span>Return Date</span>
     }),
-    columnHelper.accessor('noOfAdults', {
-      header: () => <span>Adult</span>
+    columnHelper.group({
+      header: 'People',
+      columns: [
+        columnHelper.accessor('noOfAdults', {
+          header: () => <span> Adults</span>
+        }),
+        columnHelper.accessor('noOfChilds', {
+          header: () => <span> Childs</span>
+        }),
+        columnHelper.accessor('noOfInfants', {
+          header: () => <span> Infants</span>
+        })
+      ]
     }),
-    columnHelper.accessor('noOfChilds', {
-      header: () => <span>Child</span>
-    }),
-    columnHelper.accessor('noOfInfants', {
-      header: () => <span>Infant</span>
-    }),
+
+    // columnHelper.accessor('noOfAdults', {
+    //   header: () => <span>Adult</span>
+    // }),
+    // columnHelper.accessor('noOfChilds', {
+    //   header: () => <span>Child</span>
+    // }),
+    // columnHelper.accessor('noOfInfants', {
+    //   header: () => <span>Infant</span>
+    // }),
     columnHelper.accessor('packagePricePerPerson', {
       header: () => <span>Listed Price Per Pax</span>
     }),
@@ -94,11 +109,47 @@ const ReportTable = ({ data }) => {
     //   accessorFn: salesChannelAccessorFn
     // }),
   ];
+
+  const summaryReportListColumns = [
+    columnHelper.accessor('numberOfPackage', {
+      header: () => <span>Number Of Package</span>
+    }),
+    columnHelper.accessor('totalBuyingPrice', {
+      header: () => <span>Total Buying Price</span>
+    }),
+    columnHelper.accessor('appliedMarkupValue', {
+      header: () => <span>Applied Markup Value</span>
+    }),
+    columnHelper.accessor('totalSellingPrice', {
+      header: () => <span>Total Selling Price</span>
+    }),
+    columnHelper.accessor('discountAmount', {
+      header: () => <span>Discount In Amount</span>
+    }),
+    columnHelper.accessor('netInvoiceAmount', {
+      header: () => <span>Net Invoiced Amount</span>
+    }),
+    columnHelper.accessor('totalPaid', {
+      header: () => <span>Total Paid Amount</span>
+    }),
+    columnHelper.accessor('totalDueAmount', {
+      header: () => <span>Total Due Amount</span>
+    }),
+    columnHelper.accessor('grossMargin', {
+      header: () => <span>Gross Margin</span>
+    })
+  ];
+
   return (
     <div>
+
       <CustomTourTableClient
-        columns={ReportListColumns}
-        data={data?.reportList}
+        columns={
+          reportValue == '1'
+            ? detailReportListColumns
+            : summaryReportListColumns
+        }
+        data={reportValue == '1' ? data?.reportList : data?.summaryReport}
         title="Tour Package Details Report"
       />
     </div>

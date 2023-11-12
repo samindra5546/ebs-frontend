@@ -1,11 +1,13 @@
+import FormLabel from '$tour-components/common/FormLabel';
+import {
+  CustomEditor,
+  CustomInput
+} from '$tour-components/hook-form-components';
 import { yupResolver } from '@hookform/resolvers/yup';
 import React from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import MyJoditEditor from '../hook-form-components/MyJoditEditor';
-import FormLabel from '../common/FormLabel';
-import { CustomInput } from '../hook-form-components';
 
 const StepTwo = ({
   nextStep,
@@ -65,7 +67,6 @@ const StepTwo = ({
     .required();
 
   const {
-    register,
     handleSubmit,
     getValues,
     formState: { errors },
@@ -101,7 +102,7 @@ const StepTwo = ({
                 <div className="form-group mb-3">
                   <FormLabel title="Overview" />
                   <div className="mb-5">
-                    <MyJoditEditor
+                    <CustomEditor
                       value={formData?.packageOverview ?? ''}
                       control={control}
                       name="packageOverview"
@@ -121,7 +122,7 @@ const StepTwo = ({
                 <div className="form-group mb-3">
                   <FormLabel title="Inclusion" />
                   <div className="">
-                    <MyJoditEditor
+                    <CustomEditor
                       value={formData?.inclusion ?? ''}
                       control={control}
                       name="inclusion"
@@ -141,7 +142,7 @@ const StepTwo = ({
                 <div className="form-group mb-3">
                   <FormLabel title="Exclusion" />
                   <div className="">
-                    <MyJoditEditor
+                    <CustomEditor
                       value={formData?.exclusion ?? ''}
                       control={control}
                       name="exclusion"
@@ -161,7 +162,7 @@ const StepTwo = ({
                 <div className="form-group mb-3">
                   <FormLabel title="Travel Tips" />
                   <div className="">
-                    <MyJoditEditor
+                    <CustomEditor
                       value={formData?.travelTips ?? ''}
                       control={control}
                       name="travelTips"
@@ -181,7 +182,7 @@ const StepTwo = ({
                 <div className="form-group mb-3">
                   <FormLabel title="Additional Note" />
                   <div className="">
-                    <MyJoditEditor
+                    <CustomEditor
                       value={formData?.inclusion ?? ''}
                       control={control}
                       name="additionalNote"
@@ -197,7 +198,7 @@ const StepTwo = ({
             </div>
 
             <div className="row">
-              <div className="col-lg-12">
+              <div className="col-lg-6">
                 <div className="form-group mb-3">
                   <CustomInput
                     label="Disclaimer"
@@ -205,21 +206,22 @@ const StepTwo = ({
                     placeholder="Enter Disclaimer"
                     control={control}
                     name="disclaimer"
+                    isMultiline
+                    conditions={{ rows: 2 }}
                   />
                 </div>
               </div>
-            </div>
-            <div className="row">
-              <div className="col-lg-12">
+              <div className="col-lg-6">
                 <div className="form-group mb-3">
                   <CustomInput
                     label="Tour Description"
                     defaultValue={formData?.tourShortDescription}
-                    placeholder="Enter Disclaimer"
+                    placeholder="Enter Tour Description"
                     control={control}
                     name="tourShortDescription"
                     isRequired
                     isMultiline
+                    conditions={{ rows: 2 }}
                   />
                 </div>
               </div>
