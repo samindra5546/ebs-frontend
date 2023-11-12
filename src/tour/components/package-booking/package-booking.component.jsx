@@ -908,9 +908,10 @@ const PackageBooking = () => {
                     label="Inquiry ID"
                     items={tourInquiryDropdown}
                     onChange={(val) => {
+                      fullReset();
                       setSearchParams((params) => {
-                        params.delete('bookingId');
-                        resetField('bookingId');
+                        // params.delete('bookingId');
+                        // resetField('bookingId');
                         if (val) {
                           params.set('inquiryId', val?.value);
                         } else {
@@ -932,8 +933,9 @@ const PackageBooking = () => {
                     label="Booking ID"
                     items={bookingDropdown}
                     onChange={(val) => {
+                      fullReset();
                       setSearchParams((params) => {
-                        params.delete('inquiryId');
+                        // params.delete('inquiryId');
                         if (val) {
                           params.set('bookingId', val?.value);
                         } else {
@@ -1044,6 +1046,7 @@ const PackageBooking = () => {
                     <SearchableCreatableSelect
                       onChange={(e) => {
                         if (!e) {
+                          // when clear (x) button clicked
                           const fieldsToReset = [
                             'tourPackageId',
                             'tourCode',
