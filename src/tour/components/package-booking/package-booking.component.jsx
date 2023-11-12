@@ -1220,7 +1220,7 @@ const PackageBooking = () => {
                         <div className="form-validation mt-4">
                           <div className="row fs-5">
                             <div className="col-xl-12 d-flex justify-content-between">
-                              <p>Adult (Age above 12 years)</p>
+                              <label>Adult (Age above 12 years)</label>
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1234,8 +1234,8 @@ const PackageBooking = () => {
                               />
                             </div>
                             <div className="col-xl-12">
-                              <div className="d-flex justify-content-between">
-                                <p>Child (Age below 12 years)</p>
+                              <div className="d-flex justify-content-between mt-2">
+                                <label>Child (Age below 12 years)</label>
                                 <TourSmallCounter
                                   setNonInputVariables={setNonInputVariables}
                                   nonInputVariables={nonInputVariables}

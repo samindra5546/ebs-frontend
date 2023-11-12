@@ -175,7 +175,7 @@ export function getPackageBookingFormSchema() {
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
-        .required('Package cost price is required'),
+        .required('Required'),
       packagePriceAfterDefaultMarkup: yup
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
@@ -190,7 +190,7 @@ export function getPackageBookingFormSchema() {
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
-        .required('Total package sales price is required'),
+        .required('Required'),
       discount: yup
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
