@@ -29,6 +29,7 @@ import {
   getChildrenArray,
   getPackageBookingFormSchema,
   packageBookingFormDefaultValues,
+  resetFormFields,
   setPackageBookingForm
 } from './package-booking-form-state';
 import { childAges } from './staticData/staticData';
@@ -987,13 +988,39 @@ const PackageBooking = () => {
                   ) : (
                     <SearchableCreatableSelect
                       onChange={(e) => {
-                        if (e?.__isNew__) {
-                          setCustomPackage(e);
-                        }
-                        setValue('tourPackageId', e?.packageId);
-                        if (e?.packageId) {
-                          // this if check is for not calling api for custom packages (with no id)
-                          setPackageFetchId(e?.packageId);
+                        if (!e) {
+                          const fieldsToReset = [
+                            'tourPackageId',
+                            'tourCode',
+
+                            'tourLocation',
+                            'inquiryLocation',
+
+                            'travelMode',
+                            'packageFor',
+                            'noOfNights',
+                            'activityDuration',
+
+                            'tourName',
+                            'tourDirection',
+                            'packageMode',
+                            'noOfDays',
+
+                            'tourDescription',
+                            'paymentInstruction',
+                            'remarks'
+                          ];
+
+                          resetFormFields(fieldsToReset, resetField);
+                        } else {
+                          if (e?.__isNew__) {
+                            setCustomPackage(e);
+                          }
+                          setValue('tourPackageId', e?.packageId);
+                          if (e?.packageId) {
+                            // this if check is for not calling api for custom packages (with no id)
+                            setPackageFetchId(e?.packageId);
+                          }
                         }
                       }}
                       fieldName="tourCode"

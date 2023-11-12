@@ -2,12 +2,43 @@ import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
 
 export const packageBookingFormDefaultValues = {
-  adultInformation: [],
-  childInformation: [],
-  tourDescription: '',
+  inquiryId: null,
+  bookingId: null,
+
+  invoiceAddress: null,
+  bookingDate: Date,
+  mobileNumber: null,
+  bookingEmail: null,
+  bookingName: null,
+
+  tourCode: null,
   tourPackageId: null,
+  tourName: null,
   tourLocation: null,
-  isHajjUmrah: false
+  inquiryLocation: null,
+  tourDirection: 0,
+  travelMode: 0,
+  packageFor: 0,
+  packageMode: 0,
+  noOfNights: null,
+  noOfDays: null,
+  activityDuration: null,
+  journeyDate: Date,
+  isHajjUmrah: false,
+  tourDescription: '',
+  paymentInstruction: null,
+  remarks: null,
+  refundPolicyId: 0,
+  childPolicies: [],
+  otherPolicy: null,
+  packageCostPrice: null,
+  packagePriceAfterDefaultMarkup: null,
+  currentMarkup: null,
+  totalPackageSalesPrice: null,
+  discount: null,
+
+  adultInformation: [],
+  childInformation: []
 };
 
 export function getPackageBookingFormSchema() {
@@ -187,6 +218,54 @@ export function getChildrenArray(formControl) {
   });
 }
 
+export function resetFormFields(fieldsToReset, resetField = () => {}) {
+  Array.isArray(fieldsToReset) &&
+    fieldsToReset.forEach((field) => {
+      resetField(field);
+    });
+}
+
+export function setTourPackageFormSection(data, setValue) {
+  setValue('isHajjUmrah', data?.isHajjUmrahPackage ? true : false);
+
+  // booking information
+  if (data?.tourPackageId && data?.packageCode) {
+    // when package is not custom
+    setValue('tourPackageId', data?.tourPackageId);
+    setValue('tourCode', data?.packageCode);
+  } else if (!data?.tourPackageId && data?.packageCode) {
+    // when the package is custom
+    setValue('tourPackageId', data?.packageCode);
+    setValue('tourCode', data?.packageCode);
+  }
+
+  if (data?.locationId && data?.inquiryLocation) {
+    // when location is not custom
+    setValue('tourLocation', data?.locationId);
+    setValue('inquiryLocation', data?.inquiryLocation);
+  } else if (!data?.locationId && data?.inquiryLocation) {
+    // when location is custom
+    setValue('tourLocation', data?.inquiryLocation);
+    setValue('inquiryLocation', data?.inquiryLocation);
+  } else if (data?.locationId && !data?.inquiryLocation) {
+    // for single tour-package api response, where inquiryLocation is not present
+    setValue('tourLocation', data?.locationId);
+  }
+  setValue('travelMode', data?.travelMode);
+  setValue('packageFor', data?.tourAudienceId);
+  setValue('noOfNights', data?.noOfNights);
+  setValue('activityDuration', data?.activityDuration);
+
+  setValue('tourName', data?.packageName);
+  setValue('tourDirection', data?.tourDirection);
+  setValue('packageMode', data?.packageMode ? data?.packageMode : 'NIGHT_STAY');
+  setValue('noOfDays', data?.noOfDays);
+
+  setValue('tourDescription', data?.tourDescription || null);
+  setValue('paymentInstruction', data?.paymentInstruction || null);
+  setValue('remarks', data?.remarks || null);
+}
+
 export function setPackageBookingForm(
   data,
   setValue,
@@ -213,45 +292,8 @@ export function setPackageBookingForm(
   setValue('bookingDate', data?.bookingDate);
   setValue('mobileNumber', data?.mobileNumber);
 
-  // booking information
-  if (data?.tourPackageId && data?.packageCode) {
-    // when package is not custom
-    setValue('tourPackageId', data?.tourPackageId);
-    setValue('tourCode', data?.packageCode);
-  } else if (!data?.tourPackageId && data?.packageCode) {
-    // when the package is custom
-    setValue('tourPackageId', data?.packageCode);
-    setValue('tourCode', data?.packageCode);
-  }
-
-  if (data?.locationId && data?.inquiryLocation) {
-    // when location is not custom
-    setValue('tourLocation', data?.locationId);
-    setValue('inquiryLocation', data?.inquiryLocation);
-  } else if (!data?.locationId && data?.inquiryLocation) {
-    // when location is custom
-    setValue('tourLocation', data?.inquiryLocation);
-    setValue('inquiryLocation', data?.inquiryLocation);
-  } else if (data?.locationId && !data?.inquiryLocation) {
-    // for single tour-package api response, where inquiryLocation is not present
-    setValue('tourLocation', data?.locationId);
-  }
-
-  setValue('travelMode', data?.travelMode);
-  setValue('packageFor', data?.tourAudienceId);
-  setValue('noOfNights', data?.noOfNights);
-  setValue('activityDuration', data?.activityDuration);
-
-  setValue('tourName', data?.packageName);
-  setValue('tourDirection', data?.tourDirection);
-  setValue('packageMode', data?.packageMode ? data?.packageMode : 'NIGHT_STAY');
-  setValue('isHajjUmrah', data?.isHajjUmrahPackage ? true : false);
-  setValue('noOfDays', data?.noOfDays);
+  setTourPackageFormSection(data, setValue);
   setValue('journeyDate', data?.journeyDate);
-
-  setValue('tourDescription', data?.tourDescription || null);
-  setValue('paymentInstruction', data?.paymentInstruction || null);
-  setValue('remarks', data?.remarks || null);
 
   // traveler information
   // booking data, where the travellerInformation property is present
