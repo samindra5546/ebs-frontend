@@ -207,7 +207,11 @@ const EditETicket = ({
           <CustomLoading />
         ) : (
           <form className="m-3" onSubmit={handleSubmit(handleFormSubmit)}>
-            <CustomTable columns={columns} data={passengerInfo} />
+            <CustomTable
+              columns={columns}
+              data={passengerInfo}
+              responsive={false}
+            />
             <div>
               {errors?.passengerInfo?.length &&
                 errors?.passengerInfo?.map((err, idx) => {
