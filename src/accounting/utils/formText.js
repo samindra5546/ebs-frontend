@@ -1,4 +1,8 @@
 export const FORM_TEXTS = {
+  // names
+  FINANCE: "Financial",
+  CASHFLOW: "Cash Flow",
+  // actions
   SUBMIT: "Submit",
   ADD: "Add",
   SAVE: "Save",
