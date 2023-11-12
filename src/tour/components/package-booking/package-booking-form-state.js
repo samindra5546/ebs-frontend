@@ -261,7 +261,7 @@ export function setTourPackageFormSection(data, setValue) {
   setValue('packageMode', data?.packageMode ? data?.packageMode : 'NIGHT_STAY');
   setValue('noOfDays', data?.noOfDays);
 
-  setValue('tourDescription', data?.tourDescription || null);
+  setValue('tourDescription', data?.tourDescription || '');
   setValue('paymentInstruction', data?.paymentInstruction || null);
   setValue('remarks', data?.remarks || null);
 }
