@@ -915,12 +915,11 @@ const PackageBooking = () => {
                     onChange={(val) => {
                       setSearchParams((params) => {
                         params.delete('bookingId');
+                        resetField('bookingId');
                         if (val) {
                           params.set('inquiryId', val?.value);
                         } else {
-                          // params.delete('inquiryId');
-                          // cancelHandlerForUpdateMode();
-                          // clear (x) button is clicked
+                          // when clear (x) button is clicked
                           fullReset();
                         }
                         return params;
