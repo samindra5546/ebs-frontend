@@ -34,7 +34,7 @@ const locationSetupScheme = yup
           .test(
             'is-valid-size',
             `Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
-            (value) => value && value.size <= MAX_IMAGE_SIZE,
+            (value) => value && value.size <= MAX_IMAGE_SIZE
           ),
         // .test(
         // 	'imageDimensions',
@@ -77,7 +77,7 @@ const locationSetupScheme = yup
               .test(
                 'is-valid-size',
                 `Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
-                (value) => value && value.size <= MAX_IMAGE_SIZE,
+                (value) => value && value.size <= MAX_IMAGE_SIZE
               ),
             //   .test('imageDimensions', 'Image dimensions must be at least 240x88 px', async (file) => {
             //     if (!file) return true; // If no file is provided, don't perform the validation.
@@ -95,12 +95,12 @@ const locationSetupScheme = yup
             //       };
             //     });
             //   }),
-            videoLink: yup.string().nullable(),
-            position: yup.string().required('Image position required'),
-          }),
-        ),
-      }),
-    ),
+            videoLink: yup.string().nullable()
+            // position: yup.string().required('Image position required'),
+          })
+        )
+      })
+    )
   })
   .required();
 

@@ -253,7 +253,7 @@ export const LocationSetup = () => {
 
             setValue(`locationContents[${index}].file`, existingFile);
           } catch (error) {
-            toast.error('Image Loading Failed');
+            // toast.error('Image Loading Failed');
           }
         }
       );
@@ -310,7 +310,7 @@ export const LocationSetup = () => {
                     content?.videoLink
                   );
                 } catch (error) {
-                  toast.error('Image Loading Failed');
+                  // toast.error('Image Loading Failed');
                 }
               }
             );
@@ -746,6 +746,8 @@ export const LocationSetup = () => {
                     setAddPoi={setTogglePointOfInterest}
                     getValues={getValues}
                     errors={errors}
+                    clearErrors={clearErrors}
+                    setError={setError}
                     register={register}
                     setValue={setValue}
                     watch={watch}
@@ -772,7 +774,7 @@ export const LocationSetup = () => {
                 className="btn"
                 disabled={locationUpdateLoading}
                 style={{ backgroundColor: '#362465', color: 'white' }}>
-                {locationUpdateLoading ? "Updating" : "Update"}
+                {locationUpdateLoading ? 'Updating' : 'Update'}
               </button>
             )}
             {locationSetupId && (

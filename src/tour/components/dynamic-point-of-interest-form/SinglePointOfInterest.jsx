@@ -10,6 +10,8 @@ function SinglePointOfInterest({
   addPoi,
   register,
   errors,
+  setError,
+  clearErrors,
   index,
   disableDelete,
   control,
@@ -114,7 +116,8 @@ function SinglePointOfInterest({
                     <div className="form-check form-switch">
                       <input
                         defaultChecked={
-                          getValues(`pointsOfInterests.${index}.isActive`) != undefined
+                          getValues(`pointsOfInterests.${index}.isActive`) !=
+                          undefined
                             ? getValues(`pointsOfInterests.${index}.isActive`)
                             : true
                         }
@@ -140,6 +143,8 @@ function SinglePointOfInterest({
                   register={register}
                   index={index}
                   errors={errors}
+                  setError={setError}
+                  clearErrors={clearErrors}
                   getValues={getValues}
                   setValue={setValue}
                   watch={watch}
