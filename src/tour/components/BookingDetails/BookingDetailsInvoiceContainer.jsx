@@ -4,10 +4,11 @@ import { toFormData } from 'multipart-object';
 import React, { useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
+import { useReactToPrint } from "react-to-print";
 import * as yup from 'yup';
 import EmailConfigurations from '../../../admin/Components/BookingAndTicket/AllTickets/AllTickets/Popups/EmailConfigurations';
 import globalAxiosInstance from '../../../helper/axiosInterceptor';
-import { exportPdfToBase64Async } from '../../../utils/exportPdfUtils';
+import { exportPdfAndSaveAsync, exportPdfToBase64Async } from '../../../utils/exportPdfUtils';
 import mutationToaster from '../../../utils/mutationToaster';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import BookingDetailsInvoiceCopy from './BookingDetailsComponents/BookingDetailsInvoiceCopy';
@@ -24,11 +25,12 @@ const BookingDetailsInvoiceConatiner = () => {
 
     const bookingPackageID = 10028;
 
-    const res = useTourQuery([], `/tourReports/bookingInvoice/${bookingPackageID}`)
+    const { data } = useTourQuery([], `/tourReports/bookingInvoice/${bookingPackageID}`)
+
     const [bookingDetailsPreview, setBookingDetailsPreview] = useState(false);
-    // const [isDownloading, setIsDownloading] = useState(false);
+    const [isDownloading, setIsDownloading] = useState(false);
     const [isMailSending, setIsMailSending] = useState(false);
-    const [selectedComponent, setSelectedComponent] = useState('emailConfig');
+    const [selectedComponent, setSelectedComponent] = useState('invoicePreview');
     const {
         control,
         handleSubmit,
@@ -40,22 +42,21 @@ const BookingDetailsInvoiceConatiner = () => {
 
 
     const printRef = useRef();
-    // const handlePrint = useReactToPrint({
-    //     content: () => myRef.current,
-    // });
+    const handlePrint = useReactToPrint({
+        content: () => printRef.current,
+    });
     const handleClose = () => setBookingDetailsPreview(false);
     const handleShow = () => setBookingDetailsPreview(true);
 
-    // const handleDownloadPdf = async () => {
-    //     setIsDownloading(true);
+    const handleDownloadPdf = async () => {
+        setIsDownloading(true);
+        await exportPdfAndSaveAsync(
+            printRef,
+            `Booking Details `,
+        );
 
-    //     await exportPdfAndSaveAsync(
-    //         myRef,
-    //         `Booking Details `,
-    //     );
-
-    //     setIsDownloading(false);
-    // };
+        setIsDownloading(false);
+    };
 
     const handleButtonClick = (component) => {
         setSelectedComponent(component);
@@ -100,6 +101,7 @@ const BookingDetailsInvoiceConatiner = () => {
                         id="download-booking-details-modal"
                         className="d-flex gap-3"
                     >
+                        <button onClick={() => handleDownloadPdf()}>download</button>
                     </Modal.Title>
                 </Modal.Header>
                 <Modal.Body >
@@ -135,7 +137,7 @@ const BookingDetailsInvoiceConatiner = () => {
                                 />
                             </form>}
                             {selectedComponent === 'invoicePreview' && (
-                                <BookingDetailsInvoiceCopy ref={printRef} data={res} />
+                                <BookingDetailsInvoiceCopy ref={printRef} data={data} />
                             )}
                         </div>
                     </div>

@@ -1,6 +1,4 @@
 import React, { forwardRef } from 'react';
-
-
 import BookingDetailsHeader from './BookingDetailsHeader';
 import BookingDetailsInfo from './BookingDetailsInfo';
 import CustomerDetailsCard from './CustomerDetailsCard';
@@ -10,23 +8,25 @@ import PaymentDetailsCard from './PaymentDetailsCard';
 
 
 
-const BookingDetailsInvoiceCopy = (props, ref) => {
+
+
+const BookingDetailsInvoiceCopy = ({ data, ref }) => {
+    const { tourDescription, policies } = data;
 
     return (
         <div className="bg-white container booking-invoice-container pt-4 mb-5" ref={ref}>
-            <BookingDetailsHeader props={props?.data} />
-            <BookingDetailsInfo props={props?.data} />
+            <BookingDetailsHeader data={data} />
+            <BookingDetailsInfo data={data} />
             <div className='customer-details'>
                 <DotterHeader headerText="Customer Details" />
-                <CustomerDetailsCard props={props?.data} />
+                <CustomerDetailsCard data={data} />
                 <DotterHeader headerText="Payment Details" />
-                <PaymentDetailsCard props={props?.data} />
+                <PaymentDetailsCard props={data} />
             </div>
-            {/* <ListView title={"Payment Instruction"} list={initialList} /> */}
-            <ListView htmlContent={props?.data?.data?.tourDescription} title={"Tour Description"} />
-            <ListView htmlContent={props?.data?.data?.policies} title={"Policies"} />
-            {/*<ListView title={"Remarks"} list={initialList} />
-            <ListView title={"Policies"} list={initialList} /> */}
+
+            <ListView htmlContent={tourDescription} title={"Tour Description"} />
+            <ListView htmlContent={policies} title={"Policies"} />
+
         </div>
     )
 }

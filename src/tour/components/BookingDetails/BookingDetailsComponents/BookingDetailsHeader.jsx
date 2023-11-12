@@ -1,8 +1,9 @@
 import React from 'react';
 import ContactInformation from './ContactInformation';
 
-const BookingDetailsHeader = ({ props = {} }) => {
-    const { companyLogoUrl } = props.data
+const BookingDetailsHeader = ({ data = {} }) => {
+    console.log(data);
+    const { companyLogoUrl } = data
     return (
         <div className='row align-items-center justify-content-between px-4'>
             <div className='col'>
@@ -12,7 +13,7 @@ const BookingDetailsHeader = ({ props = {} }) => {
                 <h3 className='header-tag'>Booking Details</h3>
             </div>
             <div className='col row gap-1'>
-                <ContactInformation props={props.data} />
+                <ContactInformation data={data} />
             </div>
         </div>
     )

@@ -1,7 +1,7 @@
 import React from 'react';
 
 const PaymentDetailsCard = ({ props = {} }) => {
-    const { packageName, packageId, totalPrice, grandTotal, discount, totalPaid, totalDue, itemOverview, travellerCount } = props.data;
+    const { packageName, packageId, totalPrice, grandTotal, discount, totalPaid, totalDue, itemOverview, travellerCount } = props;
 
 
 

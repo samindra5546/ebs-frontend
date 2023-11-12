@@ -1,7 +1,7 @@
 import React from 'react';
 
-const BookingDetailsInfo = ({ props = {} }) => {
-    const { packageId, bookingDate, lastUpdated, bookingId } = props.data;
+const BookingDetailsInfo = ({ data = {} }) => {
+    const { packageId, bookingDate, lastUpdated, bookingId } = data;
     return (
         <div className='row booking-info justify-content-between px-3'>
             <div className='col-7'>

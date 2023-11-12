@@ -3,9 +3,9 @@ import locationIcon from "../../../../icons/BookingDetailsInvoice/location.svg";
 import logo from "../../../../icons/BookingDetailsInvoice/logo.svg";
 import mail from "../../../../icons/BookingDetailsInvoice/mail.svg";
 import phone from "../../../../icons/BookingDetailsInvoice/phone.svg";
-const ContactInformation = ({ props = {} }) => {
+const ContactInformation = ({ data = {} }) => {
     const { companyName, companyMobile, companyEmail, companyAddress
-    } = props;
+    } = data;
     return (
         <>
             <div className='contact-information'>
