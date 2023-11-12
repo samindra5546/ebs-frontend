@@ -271,9 +271,6 @@ const PackageBooking = () => {
       noOfAdults: data?.noOfAdults,
       noOfChilds: data?.noOfChilds
     }));
-    if (data?.inquiryNumber && data?.tourInquiryId) {
-      setValue('inquiryId', data?.tourInquiryId);
-    }
   };
 
   // this is invoked by query parameter "inquiryId"
@@ -285,13 +282,15 @@ const PackageBooking = () => {
     `/tourInquiries/${inquiryIdSearchParamValue}`,
     {
       onSuccess: (data) => {
+        if (data?.inquiryNumber && data?.tourInquiryId) {
+          setValue('inquiryId', data?.tourInquiryId);
+        }
         bookingFormSetValues(data);
         setChildAgesFromInquiry(data?.childAges);
         setInquiryType(data?.inquiryType);
       },
       onError: () => {
-        resetForm();
-        setBookingFormState({});
+        fullReset();
       },
       enabled: !!inquiryIdSearchParamValue
     }
@@ -305,18 +304,17 @@ const PackageBooking = () => {
     `/tourBookings/${bookingIdSearchParamValue}`,
     {
       onSuccess: (data) => {
-        bookingFormSetValues(data);
-        setDiscountType(data?.isDiscountInPercentage ? 2 : 1);
-
-        // received inquiryId and bookingId may not always be present in the dropdowns
-        // so appending the data to the dropdown and setting it in the form
         if (data?.bookingNumber && data?.id) {
           setValue('bookingId', data?.id);
         }
+        if (data?.inquiryNumber && data?.tourInquiryId) {
+          setValue('inquiryId', data?.tourInquiryId);
+        }
+        bookingFormSetValues(data);
+        setDiscountType(data?.isDiscountInPercentage ? 2 : 1);
       },
       onError: () => {
-        resetForm();
-        setBookingFormState({});
+        fullReset();
       },
       enabled: !!bookingIdSearchParamValue
     }
@@ -335,27 +333,44 @@ const PackageBooking = () => {
           label: tourInquiry?.displayName || tourInquiry?.name,
           value: tourInquiry?.id
         }));
-
         if (
           inquiryIdBasedBookingData?.inquiryNumber &&
           inquiryIdBasedBookingData?.tourInquiryId
         ) {
-          const receivedInquiry = {
-            label: inquiryIdBasedBookingData?.inquiryNumber,
-            value: inquiryIdBasedBookingData?.tourInquiryId
-          };
-          dropdownData.push(receivedInquiry);
+          // Inquiry id may not always exist in the dropdown data
+          const inquiryExists =
+            data?.findIndex(
+              (inquiry) =>
+                inquiry?.id === inquiryIdBasedBookingData?.tourInquiryId
+            ) !== -1
+              ? true
+              : false;
+          if (!inquiryExists) {
+            dropdownData.push({
+              label: inquiryIdBasedBookingData?.inquiryNumber,
+              value: inquiryIdBasedBookingData?.tourInquiryId
+            });
+          }
         }
 
         if (
           bookingIdBasedBookingData?.inquiryNumber &&
           bookingIdBasedBookingData?.tourInquiryId
         ) {
-          const receivedInquiry = {
-            label: bookingIdBasedBookingData?.inquiryNumber,
-            value: bookingIdBasedBookingData?.tourInquiryId
-          };
-          dropdownData.push(receivedInquiry);
+          // Inquiry id may not always exist in the dropdown data
+          const inquiryExists =
+            data?.findIndex(
+              (inquiry) =>
+                inquiry?.id === bookingIdBasedBookingData?.tourInquiryId
+            ) !== -1
+              ? true
+              : false;
+          if (!inquiryExists) {
+            dropdownData.push({
+              label: bookingIdBasedBookingData?.inquiryNumber,
+              value: bookingIdBasedBookingData?.tourInquiryId
+            });
+          }
         }
 
         return dropdownData;
@@ -381,11 +396,19 @@ const PackageBooking = () => {
           bookingIdBasedBookingData?.bookingNumber &&
           bookingIdBasedBookingData?.id
         ) {
-          const receivedBooking = {
-            label: bookingIdBasedBookingData?.bookingNumber,
-            value: bookingIdBasedBookingData?.id
-          };
-          dropdownData.push(receivedBooking);
+          // bookingId may not always exist inside the dropdown data
+          const bookingExists =
+            data?.findIndex(
+              (booking) => booking?.id === bookingIdBasedBookingData?.id
+            ) !== -1
+              ? true
+              : false;
+          if (!bookingExists) {
+            dropdownData.push({
+              label: bookingIdBasedBookingData?.bookingNumber,
+              value: bookingIdBasedBookingData?.id
+            });
+          }
         }
 
         return dropdownData;
@@ -395,14 +418,14 @@ const PackageBooking = () => {
 
   // sets value to the bookingId or inquiryId input field
   // when finds these data in the query parameter
-  useEffect(() => {
-    if (bookingIdSearchParamValue) {
-      setValue('bookingId', parseInt(bookingIdSearchParamValue));
-    }
-    if (inquiryIdSearchParamValue) {
-      setValue('inquiryId', parseInt(inquiryIdSearchParamValue));
-    }
-  }, [bookingIdSearchParamValue, inquiryIdSearchParamValue]);
+  // useEffect(() => {
+  //   if (bookingIdSearchParamValue) {
+  //     setValue('bookingId', parseInt(bookingIdSearchParamValue));
+  //   }
+  //   if (inquiryIdSearchParamValue) {
+  //     setValue('inquiryId', parseInt(inquiryIdSearchParamValue));
+  //   }
+  // }, [bookingIdSearchParamValue, inquiryIdSearchParamValue]);
 
   // Submit Function
   const onSubmit = handleSubmit((data) => {
