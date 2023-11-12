@@ -9,6 +9,7 @@ const DatePickerController = ({
   min,
   max,
   readOnly = false,
+  dateOnly = false,
   ...otherProps
 }) => {
   const handleDateDisable = (date) => {
@@ -47,7 +48,7 @@ const DatePickerController = ({
               disabled={readOnly}
               placeholder="DD MMM, YYYY - HH:MM"
               classPrefix="date-picker"
-              format="dd MMM, yyyy - HH:mm"
+              format={dateOnly ? "dd MMM, yyyy" : "dd MMM, yyyy - HH:mm"}
               shouldDisableDate={handleDateDisable}
               value={dateValue.isValid() ? dateValue.toDate() : null}
               onChange={(value) =>
