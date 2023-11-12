@@ -47,7 +47,7 @@ export const LocationSetup = () => {
   );
 
   // location update mutation
-  const { mutate: locationUpdateMutate } = useTourPut(
+  const { mutate: locationUpdateMutate , isLoading : locationUpdateLoading  } = useTourPut(
     `/locations/${locationSetupId}`,
     {
       onSuccess: (data) => {}
@@ -253,7 +253,7 @@ export const LocationSetup = () => {
 
             setValue(`locationContents[${index}].file`, existingFile);
           } catch (error) {
-            toast.error('Image Loading Failed');
+            // toast.error('Image Loading Failed');
           }
         }
       );
@@ -310,7 +310,7 @@ export const LocationSetup = () => {
                     content?.videoLink
                   );
                 } catch (error) {
-                  toast.error('Image Loading Failed');
+                  // toast.error('Image Loading Failed');
                 }
               }
             );
@@ -589,7 +589,7 @@ export const LocationSetup = () => {
                             </div>
                           </div>
                         </div>
-                        <div className='row'>
+                        <div className="row">
                           <div className="col-xl-6">
                             <div className="form-group mb-3 row">
                               <label
@@ -619,7 +619,7 @@ export const LocationSetup = () => {
                             </div>
                           </div>
                         </div>
-                        <div className='row'>
+                        <div className="row">
                           <div className="col-xl-6">
                             <div className="form-group mb-3 row align-items-center">
                               <label
@@ -746,6 +746,8 @@ export const LocationSetup = () => {
                     setAddPoi={setTogglePointOfInterest}
                     getValues={getValues}
                     errors={errors}
+                    clearErrors={clearErrors}
+                    setError={setError}
                     register={register}
                     setValue={setValue}
                     watch={watch}
@@ -770,8 +772,9 @@ export const LocationSetup = () => {
               <button
                 type="submit"
                 className="btn"
+                disabled={locationUpdateLoading}
                 style={{ backgroundColor: '#362465', color: 'white' }}>
-                Update
+                {locationUpdateLoading ? 'Updating' : 'Update'}
               </button>
             )}
             {locationSetupId && (
