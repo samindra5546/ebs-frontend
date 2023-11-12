@@ -1652,13 +1652,6 @@ const PackageBooking = () => {
                         <label htmlFor="discount" className="mb-0 d-flex gap-3">
                           Discount :
                           <div className="d-flex gap-2">
-                            <label
-                              className="mb-0"
-                              style={{ color: '#555' }}
-                              role="button"
-                              htmlFor="amount">
-                              Amount
-                            </label>
                             <input
                               type="radio"
                               id="amount"
@@ -1670,12 +1663,19 @@ const PackageBooking = () => {
                               }}
                             />
                             <label
-                              className="mb-0"
-                              style={{ color: '#555' }}
+                              className={`mb-0 ${
+                                discountType === 1 ? 'fw-bold' : ''
+                              }`}
+                              style={
+                                discountType === 1
+                                  ? { color: '#000' }
+                                  : { color: '#555' }
+                              }
                               role="button"
-                              htmlFor="percentage">
-                              Percentage
+                              htmlFor="amount">
+                              Amount
                             </label>
+
                             <input
                               type="radio"
                               id="percentage"
@@ -1686,6 +1686,19 @@ const PackageBooking = () => {
                                 setDiscountType(2);
                               }}
                             />
+                            <label
+                              className={`mb-0 ${
+                                discountType === 2 ? 'fw-bold' : ''
+                              }`}
+                              style={
+                                discountType === 2
+                                  ? { color: '#000' }
+                                  : { color: '#555' }
+                              }
+                              role="button"
+                              htmlFor="percentage">
+                              Percentage
+                            </label>
                           </div>
                         </label>
                       </div>
