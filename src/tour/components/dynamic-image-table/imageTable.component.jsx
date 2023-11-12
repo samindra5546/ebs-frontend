@@ -41,7 +41,9 @@ function ImageTable({
   return (
     <div>
       <div className="card-header  mb-2">
-        <h4 className="card-title ">Upload Image</h4>
+        <h4 className="card-title ">
+          Upload Image <span className="text-danger">*</span>
+        </h4>
       </div>
 
       <div className="px-3 mb-2">

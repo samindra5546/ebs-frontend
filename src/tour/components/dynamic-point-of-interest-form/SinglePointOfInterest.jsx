@@ -65,6 +65,7 @@ function SinglePointOfInterest({
                 <div className="form-group mb-4 row">
                   <label className="col-lg-6 col-form-label" htmlFor="poiName">
                     Point Of Interest Name
+                    <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-6">
                     <input
