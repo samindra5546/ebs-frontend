@@ -26,7 +26,7 @@ const BookingCustomerInfo = ({ control }) => {
           name = " ",
           label = "",
           required = false,
-          controller: InputCotroller = TextInputController,
+          controller: InputController = TextInputController,
           inputProps = {},
         }) => (
           <div
@@ -42,7 +42,7 @@ const BookingCustomerInfo = ({ control }) => {
               />
             </div>
             <div className="col-lg-6">
-              <InputCotroller control={control} name={name} {...inputProps} />
+              <InputController control={control} name={name} {...inputProps} />
             </div>
           </div>
         ),

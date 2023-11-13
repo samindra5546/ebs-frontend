@@ -85,6 +85,7 @@ const PassengerDetailsForm = ({ control = {} }) => {
                   <InputController
                     control={control}
                     name={`passengerDetails[${index}].${name}`}
+                    placeholder={`Enter ${label || convertToTitleCase(name)}`}
                     {...props}
                   />
                 </div>

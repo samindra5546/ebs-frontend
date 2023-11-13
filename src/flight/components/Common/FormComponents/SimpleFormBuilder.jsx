@@ -17,6 +17,10 @@ const SimpleFormBuilder = ({
   control = {},
   formInputs = [],
   onFormSubmit = console.log,
+  onUpdateCancel = () => {},
+  onUpdateReset = () => {},
+  isUpdating = false,
+  isLoading = false,
   isSingleList = false,
 }) => {
   if (!control?.handleSubmit) {
@@ -67,23 +71,42 @@ const SimpleFormBuilder = ({
           )}
         </div>
 
+        {/* to-do: seperate action buttons */}
         <div
           className={`form-group my-2 row ${isSingleList ? "col-xl-8" : ""}`}
         >
           <div className={`col-lg-${isSingleList ? "8" : "10"} ps-1 ms-auto`}>
-            <button
-              type="submit"
-              className="btn btn-primary"
-              //   disabled={isLoading}
-            >
-              Save
-            </button>
+            {!isUpdating ? (
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={isLoading}
+              >
+                {isLoading ? `Saving...` : "Save"}
+              </button>
+            ) : (
+              <button type="submit" className="btn btn-primary">
+                {isLoading ? `Updating...` : "Update"}
+              </button>
+            )}
+            {!!isUpdating && (
+              <button
+                type="button"
+                onClick={() => onUpdateReset()}
+                className="btn btn-info ms-2"
+              >
+                Reset
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => control?._reset()}
+              onClick={() => {
+                if (isUpdating) onUpdateCancel();
+                control?._reset(null);
+              }}
               className="btn btn-danger ms-2"
             >
-              Reset
+              {isUpdating ? "Cancel" : "Reset"}
             </button>
           </div>
         </div>

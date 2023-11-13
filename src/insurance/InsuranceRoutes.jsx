@@ -7,7 +7,7 @@ Always convert imports to lazy imports
 //#region Components Lazy Imports
 
 // -- Admin
-const SupplierMapping = lazy(() => import("./pages/Admin/SupplierMapping"));
+const InsuranceSupplier = lazy(() => import("./pages/Admin/InsuranceSupplier"));
 
 // -- Reservation
 const InquiryList = lazy(() => import("./pages/Reservation/InquiryList"));
@@ -26,8 +26,8 @@ const BookingInvoices = lazy(() =>
 
 const InsuranceRoutes = [
   {
-    path: "insurance-supplier-mapping",
-    element: <SupplierMapping />,
+    path: "insurance-supplier",
+    element: <InsuranceSupplier />,
   },
   {
     path: "inquiry-list",
@@ -56,4 +56,3 @@ const InsuranceRoutes = [
 ];
 
 export default InsuranceRoutes;
-
