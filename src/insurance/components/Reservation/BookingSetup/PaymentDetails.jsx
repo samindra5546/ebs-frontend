@@ -21,9 +21,9 @@ const PaymentDetails = ({ control }) => {
   return (
     <div>
       <h4>Payment Details</h4>
-      <div className="row">
-        <div className="col-lg-8"></div>
-        <div className="col-lg-4">
+      <div className="d-flex justify-content-end ">
+        {/* <div className=""></div> */}
+        <div className="">
           {formInputs.map(
             ({
               name = "",
@@ -32,20 +32,24 @@ const PaymentDetails = ({ control }) => {
               controller: InputController = TextInputController,
               inputProps = {},
             }) => (
-              <div key={name}>
-                <div className="mb-3 row">
+              <div
+                className="col-xl-12
+                 form-group mb-3 row"
+                key={name}
+              >
+                <div className="col-lg-6">
                   <FormInputLabel
                     label={label || convertToTitleCase(name)}
                     inputName={name}
                     required={required}
                   />
-                  <div className="col-sm-7">
-                    <InputController
-                      control={control}
-                      name={name}
-                      {...inputProps}
-                    />
-                  </div>
+                </div>
+                <div className="col-lg-6">
+                  <InputController
+                    control={control}
+                    name={name}
+                    {...inputProps}
+                  />
                 </div>
               </div>
             ),
@@ -57,4 +61,5 @@ const PaymentDetails = ({ control }) => {
 };
 
 export default PaymentDetails;
+
 
