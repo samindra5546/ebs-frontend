@@ -45,6 +45,7 @@ const BookingDetailsInvoiceConatiner = () => {
 
     const handlePrint = useReactToPrint({
         content: () => myRef.current,
+        bodyClass: "mt-2"
     });
     const handleClose = () => setBookingDetailsPreview(false);
     const handleShow = () => setBookingDetailsPreview(true);
@@ -114,7 +115,7 @@ const BookingDetailsInvoiceConatiner = () => {
                     </Modal.Title>
                 </Modal.Header>
                 <Modal.Body >
-                    <div>
+                    <div className='modal-body'>
                         <div className='pageButtonSection py-0'>
                             <button
                                 className={`buttonStyle ${selectedComponent === 'emailConfig' ? ' active' : 'pageButton'
