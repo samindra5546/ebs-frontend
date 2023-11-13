@@ -15,16 +15,13 @@ export const CreateOrUpdatePolicy = ({
   title,
   edititem,
   refetch,
-  setClearObj,
   handleEdit,
 }) => {
   const [currency, setCurrency] = useState("");
   // Get fetch policydropdown
   const {
     data: policydata,
-    isLoading: policyisLoading,
-    isError: policyisError,
-    error: policyerror,
+    
   } = useGET(API.policyDropdown);
 
   const fetchApiData = async (id) => {
@@ -156,7 +153,7 @@ export const CreateOrUpdatePolicy = ({
               <div className="col-xl-6 ">
                 <div className="form-group mb-3 row">
                   <label
-                    className="col-lg-4 col-form-label"
+                    className="col-lg-5 col-form-label"
                     htmlFor="val-policyRulesName"
                   >
                     Policy Rules Name
@@ -169,7 +166,7 @@ export const CreateOrUpdatePolicy = ({
                         required: true,
                       })}
                       style={{ lineHeight: "100%" }}
-                      className={"form-control px-5 p-1"}
+                      className={"form-control px-3 p-1"}
                       name="policyRuleId"
                       onChange={(e) => {
                         const selectedName =
@@ -216,7 +213,7 @@ export const CreateOrUpdatePolicy = ({
                       control={control}
                       render={({ field }) => (
                         <Select
-                          placeholder="select Branch"
+                          placeholder="Select Branch"
                           {...field}
                           closeMenuOnSelect={false}
                           isMulti

@@ -3,6 +3,7 @@ import {
   CASH_FLOW_REPORT_PATH,
   CASH_FLOW_REPORT_PREVIEW_PATH,
 } from "../utilities/pathName";
+
 /**
 Always convert imports to lazy imports
 **/
@@ -81,6 +82,10 @@ const TransactionReportPreview = lazy(() =>
 
 const LedgerReportPreview = lazy(() =>
   import("./pages/reports/LedgerReportPreview"),
+);
+
+const DayOpenClose = lazy(() =>
+  import("./pages/periodicalprocess/DayOpenClose"),
 );
 
 //#endregion
@@ -188,6 +193,10 @@ const AccountingRoutes = [
   {
     path: "ledger-report-preview",
     element: <LedgerReportPreview />,
+  },
+  {
+    path: "day-open-close",
+    element: <DayOpenClose />,
   },
 ];
 

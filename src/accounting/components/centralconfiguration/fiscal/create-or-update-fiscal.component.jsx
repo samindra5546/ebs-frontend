@@ -54,20 +54,12 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   }, []);
 
   // Get Status
-  // const { data: isStatus, isLoading, isError } = useGET(API.IsActive)
+  
 
   // For Status Checkbox Selection
   const handleCheckboxChange = useCallback((e) => {
     const isChecked = e.target.checked;
-    //     if (isError) {
-    //       console.error('Error calling API:', isError)
-    //       return
-    //     }
-
-    //     if (isStatus === false && isChecked) {
-    //       notifyError('Active Status limit exceeded')
-    //       return // Stop further processing if error notification is shown.
-    //     }
+   
 
     setIsEffective(isChecked);
   }, []);
@@ -82,8 +74,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     retainedEarningGlcode: data?.retainedEarningGlcode || "",
     isEffective: data?.isEffective ? true : false,
     name: data?.name || "",
-    fromDate: data ? new Date(data.fromDate) : "",
-    toDate: data ? new Date(data.toDate) : "",
+    fromDate: data ? formatDatewithMonth(new Date(data?.fromDate)) : "",
+    toDate: data ? formatDatewithMonth(new Date(data?.toDate)) : "",
     retainedEarningGlcodeName: data ? data?.retainedEarningGlcodeName : "",
     chartofAccountId: data?.setChartOfIdchartofAccountId || "",
   };
@@ -159,21 +151,23 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       setIsEffective(lastYearData?.data?.isEffective);
       setChartOfId(lastYearData?.data?.chartofAccountId);
     } else {
-      if (data?.toDate) {
+      if (data) {
         const lastYearToDate = new Date(data?.toDate);
-        lastYearToDate.setDate(lastYearToDate.getDate() + 1);
+        // lastYearToDate.setDate(lastYearToDate.getDate() + 1);
 
         // Calculate the new toDate based on lastYearToDate + 1 year
         const newToDate = new Date(lastYearToDate);
-        newToDate.setFullYear(newToDate.getFullYear() + 1);
-        newToDate.setDate(newToDate.getDate());
-        newToDate.setDate(newToDate.getDate() - 1);
+        const fromDate = formatDatewithMonth(lastYearToDate); 
+        const tooDate = formatDatewithMonth(newToDate);
+        // newToDate.setFullYear(newToDate.getFullYear() + 1);
+        // newToDate.setDate(newToDate.getDate());
+        // newToDate.setDate(newToDate.getDate() - 1);
 
-        setValue("fromDate", lastYearToDate);
-        setValue("toDate", newToDate);
-        const formattedFromDate = formatDatewithMonth(lastYearToDate);
-        const formattedToDate = formatDatewithMonth(newToDate);
-        setValue("name", `${formattedFromDate} to ${formattedToDate}`);
+        setValue("fromDate", fromDate);
+        setValue("toDate", tooDate);
+        // const formattedFromDate = formatDatewithMonth(lastYearToDate);
+        // const formattedToDate = formatDatewithMonth(newToDate);
+        setValue("name", `${fromDate} to ${tooDate}`);
         setValue("retainedEarningGlcode", data?.retainedEarningGlcode);
         setValue("retainedEarningGlcodeName", data?.retainedEarningGlcodeName);
         setIsEffective(data?.isEffective);
@@ -186,7 +180,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     fnSetDefaultValues(data, lastYearData);
   }, [lastYearData, setValue, handleFromDateChange, data]);
 
-  const handleAutoCompleteChange = (selectedOption, selectedValue) => {
+  const handleAutoCompleteChange = (selectedOption) => {
     const selectedGLName = selectedOption ? selectedOption["accName"] : "";
     setValue("retainedEarningGlcodeName", selectedGLName); // Set the value of the input field
     setChartOfId(selectedOption?.id);
@@ -239,10 +233,10 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     );
   // Handle Form Submit
   const _handleSubmit = (formData) => {
-    console.log("FormData", formData);
+   
     const payload = {
-      fromDate: formatDate(formData.fromDate),
-      toDate: formatDate(formData.toDate),
+      fromDate: formatDatewithMonth(formData.fromDate),
+      toDate: formatDatewithMonth(formData.toDate),
       name: formData.name,
       isEffective: isEffective,
       retainedEarningGlcode: formData.retainedEarningGlcode,
@@ -288,9 +282,9 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                             onChange(date);
                             handleFromDateChange(date);
                           }}
-                          dateFormat="dd-MMM-yyyy"
+                          dateFormat="dd MMM, yyyy"
                           className="form-control"
-                          placeholderText="dd-MMM-yyyy"
+                          placeholderText="dd MMM, yyyy"
                           disabled={
                             data?.hasDependency ||
                             data?.totalRows > 1 ||
@@ -327,9 +321,9 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                           rest.onChange(date);
                           handleEndDateChange(date); // Call handleFromDateChange to update the name field
                         }}
-                        dateFormat="dd-MMM-yyyy"
+                        dateFormat="dd MMM, yyyy"
                         className="form-control"
-                        placeholderText="dd-MMM-yyyy"
+                        placeholderText="dd MMM, yyyy"
                         disabled={data?.hasDependency ? true : false}
                       />
                     )}
