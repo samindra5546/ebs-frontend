@@ -1,66 +1,46 @@
+import { useQuery } from "@tanstack/react-query";
 import React from "react";
 import { useForm } from "react-hook-form";
 import SelectInputController from "../../../../flight/components/Common/FormComponents/SelectInputController";
 import SimpleFormBuilder from "../../../../flight/components/Common/FormComponents/SimpleFormBuilder";
-import SwitchInputController from "../../../../flight/components/Common/FormComponents/SwitchInputController";
 import TextAreaInputController from "../../../../flight/components/Common/FormComponents/TextAreaInputController";
 import CustomTable from "../../../../flight/components/Common/TableComponents/CustomTable";
+import TablePagination from "../../../../flight/components/Common/TableComponents/TablePagination";
 import PageTitle from "../../../../flight/components/SharedLayouts/PageTitle";
+import useUrlPagination from "../../../../flight/hooks/useUrlPagination";
 
-const dummyData = [
-  {
-    id: 1,
-    supplier: "Supplier A",
-    remarks: "Lorem ipsum dolor sit amet",
-    status: "Pending",
-  },
-  {
-    id: 2,
-    supplier: "Supplier B",
-    remarks: "Consectetur adipiscing elit",
-    status: "Approved",
-  },
-  {
-    id: 3,
-    supplier: "Supplier C",
-    remarks:
-      "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua",
-    status: "Rejected",
-  },
-  {
-    id: 4,
-    supplier: "Supplier D",
-    remarks: "Ut enim ad minim veniam",
-    status: "Pending",
-  },
-  {
-    id: 5,
-    supplier: "Supplier E",
-    remarks: "Quis nostrud exercitation ullamco laboris",
-    status: "Approved",
-  },
-];
-
-const SupplierMapping = () => {
+const InsuranceSupplier = () => {
+  const { page, size } = useUrlPagination();
   const { control } = useForm();
+
+  //#region Insurance Supplier Mutations
+  const { data: { data: commonSuppliers = [] } = {} } = useQuery([
+    "/api/CommonSupplier/DropdownForSuppliers",
+  ]);
 
   const formInputs = [
     {
-      name: "supplier",
+      name: "commonSupplierId",
+      label: "Common Supplier",
       controller: SelectInputController,
+      inputProps: {
+        options: commonSuppliers,
+      },
     },
     {
       name: "remarks",
       controller: TextAreaInputController,
     },
-    {
-      name: "status",
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: "Active",
-      },
-    },
   ];
+  //#endregion
+
+  //#region Insurance Supplier Queries
+  const {
+    data: { data: allInsuranceSupplier = {} } = {},
+    isLoading: allInsuranceSupplierLoading,
+  } = useQuery([
+    `/api/InsuranceSupplier/GetAll?PageNumber=${page}&PageSize=${size}`,
+  ]);
 
   const tableColumns = [
     {
@@ -71,18 +51,15 @@ const SupplierMapping = () => {
       renderCell: ({ index }) => index + 1,
     },
     {
-      field: "supplier",
+      field: "commonSupplierName",
+      headerName: "Supplier Name",
     },
     {
       field: "remarks",
     },
     {
-      field: "status",
-    },
-    {
-      field: "action",
-      headerName: "Action",
-      headerClasses: "text-center sticky-col-right",
+      field: "actions",
+      headerClasses: "text-center sticky-col-right w-10",
       bodyClasses: "text-center sticky-col-right",
       renderCell: () => {
         return (
@@ -104,14 +81,15 @@ const SupplierMapping = () => {
       },
     },
   ];
+  //#endregion
 
   return (
     <div>
-      <PageTitle activeMenu="Supplier Mapping" motherMenu="Configuration" />
+      <PageTitle activeMenu="Insurance Supplier" motherMenu="Configuration" />
 
       <div className="card">
         <div className="card-header">
-          <h4 className="card-title">Add Supplier Mapping</h4>
+          <h4 className="card-title">Add Insurance Supplier</h4>
         </div>
         <div className="card-body">
           <SimpleFormBuilder
@@ -125,13 +103,18 @@ const SupplierMapping = () => {
 
       <div className="card">
         <div className="card-header">
-          <h4 className="card-title">Supplier Mapping List</h4>
+          <h4 className="card-title">Insurance Supplier List</h4>
         </div>
         <div className="card-body">
           <CustomTable
             columns={tableColumns}
-            data={dummyData}
-            // tableLoading={allOrganizationsLoading}
+            data={allInsuranceSupplier?.data}
+            tableLoading={allInsuranceSupplierLoading}
+          />
+
+          <TablePagination
+            totalPages={allInsuranceSupplier?.totalPages}
+            totalRecords={allInsuranceSupplier?.totalRecords}
           />
         </div>
       </div>
@@ -139,4 +122,4 @@ const SupplierMapping = () => {
   );
 };
 
-export default SupplierMapping;
+export default InsuranceSupplier;

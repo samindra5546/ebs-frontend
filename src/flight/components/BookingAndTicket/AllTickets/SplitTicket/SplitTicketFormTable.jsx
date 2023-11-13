@@ -31,7 +31,15 @@ const SplitTicketFormTable = ({
     ];
 
     const leadPaxExists = targetTable.some((pax) => pax.isLeadPax === true);
-    if (!leadPaxExists && movedItem.type === "ADT" && !movedItem.isLeadPax) {
+    if (
+      !leadPaxExists &&
+      Boolean(
+        movedItem.type === "ADT" ||
+          movedItem.type === "CHD" ||
+          movedItem.type === "CNN",
+      ) &&
+      !movedItem.isLeadPax
+    ) {
       movedItem.isLeadPax = true;
     }
 
@@ -99,7 +107,11 @@ const SplitTicketFormTable = ({
                   className="form-check-input"
                   type="radio"
                   role="button"
-                  disabled={row?.type !== "ADT"}
+                  disabled={
+                    row?.type !== "ADT" &&
+                    row?.type !== "CHD" &&
+                    row?.type !== "CNN"
+                  }
                   checked={value}
                   onChange={() => switchLeadPax(index)}
                 />
@@ -131,6 +143,7 @@ const SplitTicketFormTable = ({
             control={control}
             defaultValue={value}
             name={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].phone]`}
+            countryCodeKey="phoneCountryCode"
             hideErrorMessage
           />
         );

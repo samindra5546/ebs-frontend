@@ -135,6 +135,7 @@ const SplitTicket = () => {
         isLeadPax: passenger?.isLeadPax,
         email: passenger?.email,
         phone: passenger?.phone,
+        phoneCountryCode: passenger?.phoneCountryCode,
       })),
     }));
 
