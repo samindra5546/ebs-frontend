@@ -151,6 +151,9 @@ const FlightDetailsForm = ({ control = {} }) => {
                       <InputController
                         control={control}
                         name={`flightDetails[${index}].${name}`}
+                        placeholder={`Enter ${
+                          label || convertToTitleCase(name)
+                        }`}
                         {...props}
                       />
                     </div>
@@ -174,12 +177,14 @@ const FlightDetailsForm = ({ control = {} }) => {
                           control={control}
                           type="number"
                           name={`flightDetails[${index}].${type}BaggageAmount`}
+                          placeholder="Amount"
                         />
                       </div>
                       <div className="col-5">
                         <TextInputController
                           control={control}
                           name={`flightDetails[${index}].${type}BaggageUnit`}
+                          placeholder="Unit"
                         />
                       </div>
                     </div>
