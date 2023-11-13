@@ -1,8 +1,6 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import TourImageDropzone from './TourImageDropzone';
-import { set } from 'nprogress';
-import Select from 'react-select';
 
 function ImageTableRows({
   allImagePosition,
@@ -13,40 +11,59 @@ function ImageTableRows({
   getValues,
   watch,
   errors,
+  setError,
+  clearErrors,
   setValue,
   register,
   parentIndex,
-  image = [],
+  image = []
 }) {
   // const [imageIndex, setImageIndex] = useState(0)
+  const [errorState, setErrorState] = useState('');
 
-  const imageWatch = watch(`imageList.${parentIndex}.${index}.file`);
-  const positionWatch = watch(`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`);
+  const positionWatch = watch(
+    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`
+  );
 
-  const [selected, setSelected] = useState(() => {
-    return {};
-  });
+  const poiContentsWatch = watch(
+    `pointsOfInterests.${parentIndex}.pointsOfInterestContents`
+  );
 
-  const changeHandler = (type, values) => {
-    setSelected((prev) => ({
-      ...prev,
-      [type]: values,
-    }));
+  useEffect(() => {
+    positionValidation();
+  }, [positionWatch]);
+
+  const positionValidation = () => {
+    if (
+      poiContentsWatch
+        ?.map((item) => item?.position)
+        ?.filter((item) => item == '2').length < 1 &&
+      positionWatch == 1
+    ) {
+      setError(
+        `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.positionError`,
+        {
+          message: `At Least One Image Should be Cover`,
+          type: 'custom'
+        }
+      );
+    } else if (
+      poiContentsWatch
+        ?.map((item) => item?.position)
+        ?.filter((item) => item == '2').length > 1 &&
+      positionWatch == 2
+    ) {
+      setError(
+        `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.positionError`,
+        {
+          message: `Only One Image Should be Cover`,
+          type: 'custom'
+        }
+      );
+    } else {
+      clearErrors(`pointsOfInterests.${parentIndex}.pointsOfInterestContents`);
+    }
   };
-
-  // const filterPosition = (pix) => {
-  // 	const positionArray = getValues(
-  // 		`pointsOfInterests.${pix}.pointsOfInterestContents.`
-  // 	)
-  // 	console.log(positionArray?.map((item) => item.position).includes(2))
-  // 	return [positionArray?.map((item) => item.position)].includes(2)
-  // }
-
-  const filterPosition = useCallback((pix) => {
-    const positionArray = getValues(`pointsOfInterests.${pix}.pointsOfInterestContents.`);
-    console.log(positionArray?.map((item) => item.position).includes(2));
-    return [positionArray?.map((item) => item.position)].includes(2);
-  }, []);
 
   return (
     <div key={index} className="mb-1">
@@ -70,7 +87,7 @@ function ImageTableRows({
                 'image/jpeg': [],
                 'image/png': [],
                 'image/webp': [],
-                'image/svg': ['.svg'],
+                'image/svg': ['.svg']
               }}
             />
           </div>
@@ -101,7 +118,20 @@ function ImageTableRows({
                         </option>
                       ))}
                     </select>
-                    {error && <p className="text-danger m-0">{error?.message}</p>}
+
+                    {errors && (
+                      <p className="text-danger m-0">
+                        {errors?.pointsOfInterests?.hasOwnProperty(
+                          parentIndex
+                        ) &&
+                          errors?.pointsOfInterests[
+                            parentIndex
+                          ]?.pointsOfInterestContents?.hasOwnProperty(index) &&
+                          errors?.pointsOfInterests[parentIndex]
+                            ?.pointsOfInterestContents[index]?.positionError
+                            ?.message}
+                      </p>
+                    )}
                   </>
                 )}
               />
@@ -126,12 +156,8 @@ function ImageTableRows({
               className="btn btn-danger"
               disabled={disableDelete}
               onClick={() => {
-                let imageList = getValues('imageList');
-                let poiImages = imageList[parentIndex];
-                poiImages.splice(index, 1);
                 remove(index);
-              }}
-            >
+              }}>
               <i className="fa fa-trash px-2"></i>
               Image
             </button>
