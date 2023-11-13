@@ -32,7 +32,7 @@ const BookingDetailsInvoiceConatiner = () => {
     const [bookingDetailsPreview, setBookingDetailsPreview] = useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
     const [isMailSending, setIsMailSending] = useState(false);
-    const [selectedComponent, setSelectedComponent] = useState('invoicePreview');
+    const [selectedComponent, setSelectedComponent] = useState('emailConfig');
     const {
         control,
         handleSubmit,
