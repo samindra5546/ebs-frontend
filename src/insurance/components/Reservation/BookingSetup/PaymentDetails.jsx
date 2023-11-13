@@ -22,8 +22,7 @@ const PaymentDetails = ({ control }) => {
     <div>
       <h4>Payment Details</h4>
       <div className="d-flex justify-content-end ">
-        {/* <div className=""></div> */}
-        <div className="">
+        <div>
           {formInputs.map(
             ({
               name = "",
@@ -54,6 +53,54 @@ const PaymentDetails = ({ control }) => {
               </div>
             ),
           )}
+
+          <hr />
+
+          <div className="mb-2 row">
+            <label
+              htmlFor="totalPaidAmount"
+              className="col-sm-6 col-form-label"
+            >
+              Total Paid Amount
+            </label>
+            <div className="col-sm-6">
+              <input
+                type="text"
+                readOnly
+                className="form-control-plaintext mt-1"
+                id="totalPaidAmount"
+                value={"0.0"}
+              />
+            </div>
+          </div>
+          <div className="mb-2 row">
+            <label htmlFor="totalDueAmount" className="col-sm-6 col-form-label">
+              Total Due Amount
+            </label>
+            <div className="col-sm-6">
+              <input
+                type="text"
+                readOnly
+                className="form-control-plaintext mt-1"
+                id="totalDueAmount"
+                value={"2,23,32,333"}
+              />
+            </div>
+          </div>
+          <div className="mb-2 row">
+            <label htmlFor="grossAmount" className="col-sm-6 col-form-label">
+              Gross Amount
+            </label>
+            <div className="col-sm-6">
+              <input
+                type="text"
+                readOnly
+                className="form-control-plaintext mt-1"
+                id="grossAmount"
+                value={"3,44,645"}
+              />
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -61,5 +108,4 @@ const PaymentDetails = ({ control }) => {
 };
 
 export default PaymentDetails;
-
 
