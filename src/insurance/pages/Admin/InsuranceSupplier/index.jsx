@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import React from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import SelectInputController from "../../../../flight/components/Common/FormComponents/SelectInputController";
 import SimpleFormBuilder from "../../../../flight/components/Common/FormComponents/SimpleFormBuilder";
@@ -8,10 +8,12 @@ import CustomTable from "../../../../flight/components/Common/TableComponents/Cu
 import TablePagination from "../../../../flight/components/Common/TableComponents/TablePagination";
 import PageTitle from "../../../../flight/components/SharedLayouts/PageTitle";
 import useUrlPagination from "../../../../flight/hooks/useUrlPagination";
+import { scrollToForm } from "../../../../utilities/helperUtils";
 
 const InsuranceSupplier = () => {
+  const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);
   const { page, size } = useUrlPagination();
-  const { control } = useForm();
+  const { control, setValue } = useForm();
 
   //#region Insurance Supplier Mutations
   const { data: { data: commonSuppliers = [] } = {} } = useQuery([
@@ -32,6 +34,17 @@ const InsuranceSupplier = () => {
       controller: TextAreaInputController,
     },
   ];
+
+  const setFormValues = (data) => {
+    formInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
+  };
+
+  const handleFormSubmit = (data) => {
+    console.log(data);
+  };
+
   //#endregion
 
   //#region Insurance Supplier Queries
@@ -41,6 +54,17 @@ const InsuranceSupplier = () => {
   } = useQuery([
     `/api/InsuranceSupplier/GetAll?PageNumber=${page}&PageSize=${size}`,
   ]);
+
+  const { data: { data: supplierForUpdate = {} } = {} } = useQuery(
+    [`/api/InsuranceSupplier/Get/${supplierIdForUpdate}`],
+    {
+      enabled: !!supplierIdForUpdate,
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+        scrollToForm();
+      },
+    },
+  );
 
   const tableColumns = [
     {
@@ -61,12 +85,13 @@ const InsuranceSupplier = () => {
       field: "actions",
       headerClasses: "text-center sticky-col-right w-10",
       bodyClasses: "text-center sticky-col-right",
-      renderCell: () => {
+      renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
             <button
               className="btn btn-warning shadow btn-xs sharp me-1"
               title="Edit"
+              onClick={() => setSupplierIdForUpdate(row?.id)}
             >
               <i className="fas fa-edit"></i>
             </button>
@@ -96,7 +121,11 @@ const InsuranceSupplier = () => {
             isSingleList
             control={control}
             formInputs={formInputs}
-            onFormSubmit={console.log}
+            onFormSubmit={handleFormSubmit}
+            onUpdateCancel={() => setSupplierIdForUpdate(null)}
+            onUpdateReset={() => setFormValues(supplierForUpdate)}
+            isUpdating={!!supplierForUpdate?.id}
+            // isLoading={}
           />
         </div>
       </div>
