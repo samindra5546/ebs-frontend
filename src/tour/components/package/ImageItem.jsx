@@ -38,7 +38,7 @@ export const ImageItem = ({
             </div>
           </div>
         </div>
-        <div className="col-lg-5">
+        <div className="col-lg-4">
           <div className="controller d-flex align-items-center justify-content-evenly gap-5">
             <div>
               <CustomSelect
@@ -73,8 +73,8 @@ export const ImageItem = ({
             </div>
           </div>
         </div>
-        <div className="col-lg-2">
-          <div className="actions">
+        <div className="col-lg-3 justify-self-end">
+          <div className="actions d-flex justify-content-end align-items-center">
             {fieldsLength !== 1 && (
               <button
                 className="btn btn-danger"
