@@ -168,9 +168,11 @@ export const packageStepOneSchema = yup
       )
       .test(
         'unique-cover-position',
-        '* only one item can have the "COVER" position, and at least one item must have the "COVER" position',
+        '* only one item can have the "COVER" position, and at least one item must have the "COVER" position with active status',
         (value) => {
-          const coverCount = value.filter((item) => item.position == 2).length;
+          const coverCount = value.filter(
+            (item) => item.position == 2 && item.isActive
+          ).length;
           return coverCount === 1;
         }
       )
