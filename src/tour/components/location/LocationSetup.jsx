@@ -659,7 +659,7 @@ export const LocationSetup = () => {
                         </div>
                       </div>
                       <div
-                        className={`col-xl-12 border border-2 rounded pt-3 mb-3 ${
+                        className={`col-xl-12 card-body border border-2 rounded pb-0 pt-2 ${
                           tagSortFields.length > 0 ? '' : 'd-none'
                         }`}>
                         {tagSortFields.map((field, index) => (
