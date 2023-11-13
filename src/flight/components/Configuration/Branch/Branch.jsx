@@ -57,7 +57,7 @@ const Branch = () => {
       },
       onSuccess: () => {
         setTimeout(() => {
-          if (!!singleBranch?.companyId) {
+          if (singleBranch?.companyId) {
             setValue("companyId", `${singleBranch?.companyId}`);
           }
         }, 0);
@@ -135,7 +135,6 @@ const Branch = () => {
     setValue,
     setFocus,
     reset,
-    clearErrors,
     formState: { errors },
   } = useForm({
     mode: "all",

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import PhoneNumberInputController from "../../../../components/Common/FormComponents/PhoneNumberInputController";
 import ReactSelectInputController from "../../../../components/Common/FormComponents/ReactSelectInputController";
@@ -10,19 +10,60 @@ import TablePagination from "../../../../components/Common/TableComponents/Table
 import TableSearchBar from "../../../../components/Common/TableComponents/TableSearchBar";
 import PageTitle from "../../../../components/SharedLayouts/PageTitle";
 import useUrlPagination from "../../../../hooks/useUrlPagination";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import * as yup from "yup";
+import { handleOnErrorValidationMessage } from "../../../../helpers/validationMessageHandler";
+import mutationToaster from "../../../../helpers/mutationToaster";
+import flightAPI from "../../../../helpers/flightAPI";
+import { yupResolver } from "@hookform/resolvers/yup";
+import useFlightDelete from "../../../../hooks/useFlightDelete";
+import { deleteConfirmation } from "../../../../helpers/swalConfirmations";
+import Loader from "../../../../components/SharedLayouts/Loader";
 
 const CommonSupplier = () => {
-  const { page, size } = useUrlPagination();
-  const { control } = useForm();
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+  const [SupplierCode, setSupplierCode] = useState("");
+  const [supplierId, setSupplierId] = useState("");
+  const inputFormRef = useRef(null);
+
+  //getting suppliers
+  const { data: { data: allSuppliersType = [] } = {} } = useQuery(
+    [`/api/CommonSupplier/DropdownForSuppliers`],
+
+    {
+      cacheTime: 0,
+      onError: () => {
+        handleOnErrorValidationMessage;
+      },
+    },
+  );
+  //getting countries
+  const { data: { data: allCountries = [] } = {} } = useQuery(
+    [`api/Country/DropdownForCountries`],
+    {
+      cacheTime: 0,
+      onError: () => {
+        handleOnErrorValidationMessage;
+      },
+    },
+  );
 
   const formInputs = [
+    {
+      name: "name",
+      required: true,
+    },
     {
       name: "supplierCode",
       required: true,
     },
     {
-      name: "supplierName",
+      name: "supplierTypeId",
+      controller: SelectInputController,
       required: true,
+      inputProps: {
+        options: allSuppliersType,
+      },
     },
     {
       name: "contactPerson",
@@ -41,12 +82,13 @@ const CommonSupplier = () => {
       name: "address",
     },
     {
-      name: "country",
+      label: "Country",
+      name: "countryId",
       controller: ReactSelectInputController,
-    },
-    {
-      name: "type",
-      controller: SelectInputController,
+      inputProps: {
+        options: allCountries,
+      },
+      required: true,
     },
     {
       name: "serviceRecieved",
@@ -99,17 +141,17 @@ const CommonSupplier = () => {
       field: "action",
       headerName: "Action",
       headerClasses: "w-5 text-center",
-      renderCell: () => {
+      renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            {/* <button
-              onClick={() => setOrganizationId(row?.id)}
+            <button
+              onClick={() => setSupplierId(row?.id)}
               className="btn btn-primary shadow btn-xs sharp me-1"
             >
               <i className="fas fa-pencil-alt"></i>
             </button>
-            {orgDeleteLoading && orgId === row?.id ? (
-              <Loader orgDeleteLoading />
+            {supplierDeleteLoading && supplierId === row?.id ? (
+              <Loader />
             ) : (
               <button
                 className="btn btn-danger shadow btn-xs sharp"
@@ -119,12 +161,190 @@ const CommonSupplier = () => {
               >
                 <i className="fa fa-trash"></i>
               </button>
-            )} */}
+            )}
           </div>
         );
       },
     },
   ];
+
+  // get all
+  const {
+    isLoading: allSuppliersLoading,
+    refetch,
+    data: allSuppliers,
+  } = useQuery(
+    [
+      `/api/CommonSupplier/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}&SupplierCode=${SupplierCode}`,
+    ],
+    {
+      onSuccess: ({ data = {} }) => {
+        rollbackPageByRecords(data?.totalRecords);
+      },
+    },
+  );
+
+  // supplier Delete mutation
+  const { mutate: supplierDeleteMutate, isLoading: supplierDeleteLoading } =
+    useFlightDelete({
+      endpoint: "/api/CommonSupplier/Delete",
+      onSuccess: () => {
+        refetch();
+        reset();
+        setSupplierId("");
+      },
+    });
+
+  const orgDeleteHandler = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await deleteConfirmation();
+    if (!isConfirmed) return;
+    setSupplierId(id);
+    supplierDeleteMutate(id);
+  };
+  // supplier create schema
+  let suppliersTypeData = allSuppliersType?.map((item = {}) => `${item?.id}`);
+  const supplier_schema = yup.object({
+    name: yup
+      .string()
+      .required("Supplier name is required")
+      .max(50, "Supplier name can not be more than 50 characters"),
+    supplierCode: yup
+      .string()
+      .required("Supplier code is required")
+      .max(50, "Supplier code can not be more than 50 characters"),
+    supplierTypeId: yup
+      .mixed()
+      .oneOf(suppliersTypeData ?? [], "Choose a Supplier type")
+      .required(),
+    countryId: yup.string().trim().required("Country is required"),
+    contactPerson: yup
+      .string()
+      .max(200, "Contact person name can not be more than 200 characters"),
+    phone: yup
+      .string()
+      .max(200, "Phone number can not be more than 200 characters"),
+    email: yup
+      .string()
+      .trim()
+      .email("Must enter valid email")
+      .max(200, "Email can not be more than 200 characters"),
+    address: yup
+      .string()
+      .max(500, "Addresss can not be more than 500 characters"),
+    serviceReceived: yup
+      .string()
+      .max(500, "Service Received can not be more than 500 characters"),
+    remarks: yup
+      .string()
+      .max(500, "Addresss can not be more than 500 characters"),
+  });
+
+  // common supplier create muration
+  const { mutate: supplierAddMutate, isLoading: supplierAddLoading } =
+    useMutation(
+      (payload) =>
+        mutationToaster(flightAPI.post("/api/CommonSupplier/Add", payload)),
+      {
+        onSuccess: () => {
+          reset();
+          refetch();
+        },
+      },
+    );
+
+  // common supplier update muration
+  const { mutate: supplierUpdateMutate, isLoading: supplierUpdateLoading } =
+    useMutation(
+      (payload) =>
+        mutationToaster(flightAPI.post("/api/CommonSupplier/Update", payload)),
+      {
+        onSuccess: () => {
+          reset();
+          refetch();
+          setSupplierId(null);
+        },
+      },
+    );
+
+  // get single data
+  const { data: supplierSingleData, refetch: singleDataRefetch } = useQuery(
+    [`/api/CommonSupplier/Get/${supplierId}`],
+    {
+      enabled: !!supplierId,
+      cacheTime: 0,
+      onSuccess: (data) => {
+        supplierUpdateHandler(data.data);
+      },
+    },
+  );
+
+  const { control, setValue, setFocus, reset } = useForm({
+    mode: "all",
+    resolver: yupResolver(supplier_schema),
+  });
+
+  const onSubmit = (data) => {
+    if (supplierId) {
+      supplierUpdateMutate({
+        id: supplierId,
+        name: data.name,
+        supplierCode: data.supplierCode,
+        supplierTypeId: parseInt(data.supplierTypeId),
+        countryId: parseInt(data.countryId),
+        contactPerson: data.contactPerson,
+        phone: data.phone,
+        email: data.email,
+        address: data.address,
+        serviceReceived: data.serviceReceived,
+        remarks: data.remarks,
+      });
+    } else {
+      supplierAddMutate({
+        name: data.name,
+        supplierCode: data.supplierCode,
+        supplierTypeId: parseInt(data.supplierTypeId),
+        countryId: parseInt(data.countryId),
+        contactPerson: data.contactPerson,
+        phone: data.phone,
+        email: data.email,
+        address: data.address,
+        serviceReceived: data.serviceReceived,
+        remarks: data.remarks,
+      });
+    }
+  };
+
+  const setFormValues = (data) => {
+    setSupplierId(data?.id);
+    setValue("name", data?.name);
+    setValue("supplierCode", data?.supplierCode);
+    setValue("supplierTypeId", `${data?.supplierTypeId}`);
+    setValue("countryId", `${data?.countryId}`);
+    setValue("contactPerson", data?.contactPerson);
+    setValue("phone", data?.phone);
+    setValue("email", data?.email);
+    setValue("address", data?.address);
+    setValue("serviceReceived", data?.serviceReceived);
+    setValue("remarks", data?.remarks);
+
+    setFocus("name");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
+  };
+
+  const supplierUpdateHandler = (data) => {
+    setFocus("name");
+    window.scrollTo({
+      behavior: "smooth",
+      top: inputFormRef.current?.offsetTop,
+    });
+    setSupplierId(data?.id);
+    setFormValues(data);
+  };
 
   return (
     <div>
@@ -141,7 +361,7 @@ const CommonSupplier = () => {
                 <SimpleFormBuilder
                   control={control}
                   formInputs={formInputs}
-                  onFormSubmit={console.log}
+                  onFormSubmit={onSubmit}
                 />
               </div>
             </div>
@@ -158,13 +378,13 @@ const CommonSupplier = () => {
             <div className="card-body">
               <CustomTable
                 columns={tableColumns}
-                data={[]}
-                // tableLoading={allOrganizationsLoading}
+                data={allSuppliers?.data?.data}
+                tableLoading={allSuppliersLoading}
               />
 
               <TablePagination
-              // totalPages={allOrganizations?.data?.totalPages}
-              // totalRecords={allOrganizations?.data?.totalRecords}
+                totalPages={allSuppliers?.data?.totalPages}
+                totalRecords={allSuppliers?.data?.totalRecords}
               />
             </div>
           </div>
@@ -175,3 +395,4 @@ const CommonSupplier = () => {
 };
 
 export default CommonSupplier;
+

@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import BookingInfo from "../../../components/Reservation/BookingSetup/BookingInfo";
 import BookingCustomerInfo from "../../../components/Reservation/BookingSetup/BookingCustomerInfo";
 import PaymentDetails from "../../../components/Reservation/BookingSetup/PaymentDetails";
+import TravellersInformation from "../../../components/Reservation/BookingSetup/TravellersInformation";
 
 const BookingSetup = () => {
   const { control } = useForm();
@@ -35,6 +36,11 @@ const BookingSetup = () => {
                   />
                   <hr />
                   <PaymentDetails
+                    control={control}
+                    onFormSubmit={onFormSubmit}
+                  />
+                  <hr />
+                  <TravellersInformation
                     control={control}
                     onFormSubmit={onFormSubmit}
                   />
