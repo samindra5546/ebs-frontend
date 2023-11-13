@@ -217,16 +217,16 @@ const FiscalYearSetup = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="financial-year-setup"
+        activeMenu="fiscal-year-setup"
         motherMenu="Central Configuration"
-        pageContent="financial-year-setup"
+        pageContent="fiscal-year-setup"
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={"Financial Year Setup"}
+              title={"Fiscal Year Setup"}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
