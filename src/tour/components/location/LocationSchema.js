@@ -12,7 +12,7 @@ const locationSetupScheme = yup
     localLanguage: yup.string().trim().nullable(),
     latitude: yup.string().nullable(),
     longitude: yup.string().nullable(),
-    locationMapLink: yup.string().required(),
+    locationMapLink: yup.string().required("Location Map Link is required"),
     weather: yup.string(),
     isActive: yup.boolean(),
     tagSorts: yup.array().of(
