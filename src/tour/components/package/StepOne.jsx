@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTourQuery } from '$tour-api/tourQueryClient';
 import FormLabel from '$tour-components/common/FormLabel';
@@ -23,6 +23,8 @@ const StepOne = ({
 }) => {
   const stepOneData = formData?.stepOne;
 
+  const [country, setCountry] = useState([]);
+
   const {
     register,
     handleSubmit,
@@ -45,19 +47,6 @@ const StepOne = ({
   const { data: dataTourDirectionList } = useTourQuery(
     ['tour_direction_list'],
     `/tourPackages/tourDirections`
-  );
-
-  const { data: dataCountryList } = useTourQuery(
-    ['country_list'],
-    `/tourCountries`
-  );
-
-  const { data: dataCityList } = useTourQuery(
-    ['city_list', countryId],
-    `/tourCities/${countryId}`,
-    {
-      enabled: !!countryId
-    }
   );
 
   const { data: dataSuitableForList } = useTourQuery(
@@ -97,6 +86,28 @@ const StepOne = ({
     `/locations/locationDropdown`
   );
 
+  /**
+   *
+   * @param {*} event > form select event
+   * @param {*} handler > hook-form field onChange handler
+   * @returns void
+   */
+  const handleLocationChange = (event, handler) => {
+    if (!event) return;
+    const value = event.target.value;
+
+    const country = dataLocationList?.find(
+      (location) => location.id === parseInt(value)
+    );
+    if (country) {
+      setCountry([{ value: country?.countryId, label: country?.countryName }]);
+      setValue('countryId', country?.countryId);
+    }
+
+    if (!handler) return;
+    handler(value);
+  };
+
   const onSubmit = (data) => {
     setFormData((prev) => ({ ...prev, stepOne: data }));
 
@@ -111,11 +122,6 @@ const StepOne = ({
     handler(e);
   };
 
-  useEffect(() => {
-    if (!stepOneData?.cityId) return;
-    setValue('cityId', stepOneData.cityId);
-  }, [dataCityList]);
-
   return (
     <div>
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
@@ -125,7 +131,7 @@ const StepOne = ({
               <h3>Package Details</h3>
 
               <div className="form-group d-flex align-items-center gap-2 mb-3">
-                <FormLabel title="Is Hajj/Umrah" />
+                <FormLabel title="Is Hajj/Umrah ?" />
                 <div className="form-check form-switch mb-1">
                   <Controller
                     name="isHajjUmrahPackage"
@@ -190,6 +196,7 @@ const StepOne = ({
                   name="locationId"
                   label="Location/Tour for"
                   options={dataLocationList}
+                  handleChange={handleLocationChange}
                   isRequired
                 />
               </div>
@@ -220,11 +227,12 @@ const StepOne = ({
                   defaultValue={stepOneData?.countryId}
                   name="countryId"
                   label="Country"
-                  options={dataCountryList}
+                  options={country}
+                  conditions={{ disabled: true }}
                 />
               </div>
 
-              <div className="col-lg-6">
+              {/* <div className="col-lg-6">
                 <CustomSelect
                   control={control}
                   defaultValue={stepOneData?.cityId}
@@ -238,6 +246,20 @@ const StepOne = ({
                         }))
                       : []
                   }
+                />
+              </div> */}
+
+              <div className="col-lg-6">
+                <CustomSelect
+                  control={control}
+                  defaultValue={stepOneData?.travelMode}
+                  name="travelMode"
+                  label="Travel Mode"
+                  options={dataTravelModeList?.map((i) => ({
+                    value: i?.name,
+                    label: i?.value
+                  }))}
+                  isRequired
                 />
               </div>
             </div>
@@ -280,20 +302,6 @@ const StepOne = ({
                   name="suitableFor"
                   label="Suitable For"
                   options={dataSuitableForList}
-                  isRequired
-                />
-              </div>
-
-              <div className="col-lg-6">
-                <CustomSelect
-                  control={control}
-                  defaultValue={stepOneData?.travelMode}
-                  name="travelMode"
-                  label="Travel Mode"
-                  options={dataTravelModeList?.map((i) => ({
-                    value: i?.name,
-                    label: i?.value
-                  }))}
                   isRequired
                 />
               </div>
