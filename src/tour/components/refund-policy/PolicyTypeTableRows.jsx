@@ -150,7 +150,6 @@ export const PolicyTypeTableRows = ({
                 type="number"
                 name={`policyMethods.${index}.priorDays`}
                 pattern="[0-9]"
-                disabled={daysDisabled}
                 className={`form-control ${
                   !error && errors?.policyMethods?.[index] ? ' mb-4' : ''
                 }`}
