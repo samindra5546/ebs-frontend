@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import React, { Fragment } from "react";
+import React, { Fragment, useState } from "react";
 import { AiFillEye } from "react-icons/ai";
 import { Link, useLocation } from "react-router-dom";
 import { prettyDateTime } from "../../../../utilities/dateFormatter";
@@ -10,15 +10,22 @@ import TablePagination from "../../Common/TableComponents/TablePagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import PageTitle from "../../SharedLayouts/PageTitle";
 import { notifyError } from "../../SharedLayouts/Toaster";
+import AdvanceFilterIcon from "../../Common/AdvanceFilter/AdvanceFilterIcon";
+import AdvanceFilter from "../../Common/AdvanceFilter/AdvanceFilter";
 
 const InvalidTickets = () => {
   const { page, size, searchParam } = useUrlPagination();
   const { pathname } = useLocation();
+  // advance filter helper state
+  const [show, setShow] = useState(false);
+  const handleClose = () => setShow(false);
+  const handleShow = () => setShow(true);
+  const [advanceSearchQuery, setAdvanceSearchQuery] = useState({});
 
   // get all tickets data
   const { data: allTickets, isLoading: allTicketsLoading } = useQuery(
     [
-      `/api/InvalidTicket/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/InvalidTicket/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`,
     ],
     {
       onError: (error) => {
@@ -155,7 +162,20 @@ const InvalidTickets = () => {
         <div className="card">
           <div className="card-header d-flex justify-content-between gap-2">
             <h4 className="card-title">Invalid Tickets</h4>
-            <TableSearchBar />
+            <div className="d-flex gap-2 align-items-center">
+              <TableSearchBar placeholderText={"Enter booking id"} />
+              <AdvanceFilterIcon
+                show={show}
+                handleShow={handleShow}
+                handleClose={handleClose}
+              />
+            </div>
+          </div>
+          <div>
+            <AdvanceFilter
+              show={show}
+              setAdvanceSearchQuery={setAdvanceSearchQuery}
+            />
           </div>
           <div className="card-body custom-table table-container">
             <CustomTable
