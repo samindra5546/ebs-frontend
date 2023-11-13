@@ -27,11 +27,11 @@ const fields = [
     dataValue: "value",
     options: [
       {
-        value: "BS",
+        value: "DM",
         label: "Direct Method",
       },
       {
-        value: "IS",
+        value: "IM",
         label: "Indirect Method",
       },
     ],
