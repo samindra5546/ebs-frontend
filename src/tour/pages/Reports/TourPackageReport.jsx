@@ -22,6 +22,13 @@ import FormLabel from '../../components/common/FormLabel';
 const TourPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
   const [summaryReportData, setSummaryReportData] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [isBookingDate, setIsBookingDate] = useState('');
+  const [excelLocationList, setExcelLocationList] = useState('');
+  const [excelPackageList, setExcelPackageList] = useState('');
+  const [excelCategoryList, setExcelCategoryList] = useState('');
+  const [packageType, setPackageType] = useState('');
 
   const tourReportSchema = yup
     .object({
@@ -84,18 +91,19 @@ const TourPackageReport = () => {
         }))
     }
   );
+
+  //
   // SUMMARY
   const { refetch: summaryReportExcelRefetch, data: summaryReportExcel } =
     useTourQuery(
-      ['package-category-list'],
+      [`excel-summary-report`],
       `tourReports/summaryReport/exportExcel?fromDate=2022-01-01&toDate=2024-01-01&isBookingDate=true&tourPackageIds=2%2C4%2C6&locationIds=2%2C4%2C5&packageCategoryIds=1&packageType=NIGHT_STAY`,
-
-      {
-       onSuccess : (data) => {
-        console.log({data})
-       }
-      }
+      { enabled: false }
     );
+
+  //
+  //
+
   // get all packages category dropdown
   const { refetch: packagesCategoryRefetch, data: packagesCategory } =
     useTourQuery(
@@ -138,12 +146,20 @@ const TourPackageReport = () => {
     const reportPackageList = data?.reportPackageList
       ?.map((item) => item.id)
       .join();
+    setExcelPackageList(reportPackageList);
     const reportLocationList = data?.reportLocationList
       ?.map((item) => item.id)
       .join();
+    setExcelLocationList(reportLocationList);
     const reportCategoryList = data?.reportCategoryList
       ?.map((item) => item.id)
       .join();
+    setExcelCategoryList(reportCategoryList);
+
+    setIsBookingDate(data?.isBookingDate);
+    setFromDate(data?.fromDate);
+    setToDate(data?.toDate);
+    setPackageType(data?.packageModeList);
     const reqBody = {
       fromDate: data?.fromDate,
       toDate: data?.toDate,
@@ -154,32 +170,15 @@ const TourPackageReport = () => {
       packageType: data?.packageModeList
     };
 
+    console.log({ fromdate });
+
     getValues('reportType') == '1'
       ? tourDetailReportMutate(reqBody)
       : tourSummaryReportMutate(reqBody);
   };
 
   const exportToExcel = () => {
-    // const exportData = modifiedData.map((row) => ({
-    //   Parent: row.parent,
-    //   'Column 1': row.col1,
-    //   'Column 2': row.col2,
-    //   'Column 3': row.col3
-    // }));
-
-    const ws = XLSX.utils.json_to_sheet(
-      getValues('reportType') == '1'
-        ? detailsReportData?.reportList
-        : summaryReportData?.summaryReport
-    );
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Sheet 1');
-    XLSX.writeFile(
-      wb,
-      getValues('reportType') == '1'
-        ? 'DetailReport.xlsx'
-        : 'Summary Report.xlsx'
-    );
+    summaryReportExcelRefetch();
   };
 
   return (
