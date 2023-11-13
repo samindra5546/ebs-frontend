@@ -15,7 +15,7 @@ const BookingDetailsInvoiceCopy = ({ data }, ref) => {
 
 
     return (
-        <div className="bg-white container booking-invoice-container pt-4 mb-5" ref={ref}>
+        <div className="bg-white  container booking-invoice-container pt-4 mb-5" ref={ref}>
             <BookingDetailsHeader data={data} />
             <BookingDetailsInfo data={data} />
             <div className='customer-details'>

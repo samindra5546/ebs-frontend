@@ -97,26 +97,19 @@ const BookingDetailsInvoiceConatiner = () => {
         <div>
             <button onClick={handleShow}>Booking Details Preview</button>
             <Modal show={bookingDetailsPreview} onHide={handleClose} centered size="xl" >
-                <Modal.Header closeButton>
-                    <Modal.Title
+                <Modal.Header closeButton className="border-0">
+                    {/* <Modal.Title
                         id="download-booking-details-modal"
                         className="d-flex gap-3"
                     >
-                        <button
-                            className="btn btn-primary"
-                            disabled={isDownloading}
-                            onClick={handleDownloadPdf}
-                        >
-                            Download
-                        </button>
-                        <button className="btn btn-primary" onClick={handlePrint}>
-                            Print
-                        </button>
-                    </Modal.Title>
+                    </Modal.Title> */}
                 </Modal.Header>
                 <Modal.Body >
-                    <div className='modal-body'>
-                        <div className='pageButtonSection py-0'>
+
+
+                    {/* Modal body Section  */}
+                    <div>
+                        <div className='pageButtonSection py-0 my-0'>
                             <button
                                 className={`buttonStyle ${selectedComponent === 'emailConfig' ? ' active' : 'pageButton'
                                     }`}
@@ -135,7 +128,26 @@ const BookingDetailsInvoiceConatiner = () => {
                             </button>
                         </div>
                         <hr className='horizonLine' />
-                        <div className='modalBodySection'>
+
+                        {/* Button Section  */}
+                        <div className='d-flex justify-content-end px-4 my-4'>
+                            {
+                                selectedComponent === "invoicePreview" && <div className='d-flex gap-3'>
+                                    <button
+                                        className="btn btn-primary"
+                                        disabled={isDownloading}
+                                        onClick={handleDownloadPdf}
+                                    >
+                                        Download
+                                    </button>
+                                    <button className="btn btn-primary" onClick={handlePrint}>
+                                        Print
+                                    </button>
+                                </div>
+                            }
+                        </div>
+
+                        <div>
                             {selectedComponent === 'emailConfig' && <form
                                 className="form-valide"
                                 onSubmit={handleSubmit(handleEmailSend)}
@@ -147,7 +159,9 @@ const BookingDetailsInvoiceConatiner = () => {
                                 />
                             </form>}
                             {selectedComponent === 'invoicePreview' && (
+                                // <div className='shadow shadow-lg'>
                                 <BookingDetailsInvoiceCopy ref={myRef} data={data} />
+                                // </div>
                             )}
                         </div>
                     </div>

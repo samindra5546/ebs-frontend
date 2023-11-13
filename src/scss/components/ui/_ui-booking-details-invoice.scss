@@ -45,6 +45,13 @@
 .booking-invoice-container {
   color: '#4c4c4c';
   box-sizing: border-box;
+
+  @media print {
+    @page {
+      margin-top: 20px;
+    }
+  }
+
   .header-tag {
     font-family: 'poppins', sans-serif;
     font-weight: 700;
