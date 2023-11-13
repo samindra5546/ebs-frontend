@@ -24,7 +24,7 @@ const PackageTagTables = ({
 
   // Package Tag Delete mutation
   const { mutate: packageTagDeleteMutate, isLoading: packageTagDeleteLoading } =
-    useTourDelete(`packageTags/deleteTag/${packageTagId}`, {
+    useTourDelete(`packageTags/deleteTag`, {
       enabled: !!packageTagId,
       onSuccess: (response) => {
         Swal.fire('Deleted!', `${response?.data}`, 'success');
@@ -41,7 +41,7 @@ const PackageTagTables = ({
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setPackageTagId(id);
-          packageTagDeleteMutate();
+          packageTagDeleteMutate(id);
         }
       });
     }

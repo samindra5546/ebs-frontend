@@ -10,6 +10,8 @@ function SinglePointOfInterest({
   addPoi,
   register,
   errors,
+  setError,
+  clearErrors,
   index,
   disableDelete,
   control,
@@ -65,6 +67,7 @@ function SinglePointOfInterest({
                 <div className="form-group mb-4 row">
                   <label className="col-lg-6 col-form-label" htmlFor="poiName">
                     Point Of Interest Name
+                    <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-6">
                     <input
@@ -113,7 +116,8 @@ function SinglePointOfInterest({
                     <div className="form-check form-switch">
                       <input
                         defaultChecked={
-                          getValues(`pointsOfInterests.${index}.isActive`) != undefined
+                          getValues(`pointsOfInterests.${index}.isActive`) !=
+                          undefined
                             ? getValues(`pointsOfInterests.${index}.isActive`)
                             : true
                         }
@@ -139,6 +143,8 @@ function SinglePointOfInterest({
                   register={register}
                   index={index}
                   errors={errors}
+                  setError={setError}
+                  clearErrors={clearErrors}
                   getValues={getValues}
                   setValue={setValue}
                   watch={watch}

@@ -24,7 +24,7 @@ export const RefundPolicyTable = ({
   const {
     mutate: refundPolicyDeleteMutate,
     isLoading: refundPolicyDeleteLoading
-  } = useTourDelete(`/refundPolicies/delete/${refundPolicyId}`, {
+  } = useTourDelete(`/refundPolicies/delete`, {
     enabled: !!refundPolicyId,
     onSuccess: (data) => {
       console.log(data);
@@ -42,11 +42,12 @@ export const RefundPolicyTable = ({
   });
 
   const refundPolicyDeleteHandler = (id) => {
+    console.log({ id });
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setRefundPolicyId(id);
-          refundPolicyDeleteMutate();
+          refundPolicyDeleteMutate(id);
         }
       });
     }

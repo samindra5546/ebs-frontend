@@ -4,7 +4,6 @@ import * as yup from 'yup';
 export const packageBookingFormDefaultValues = {
   adultInformation: [],
   childInformation: [],
-  // noOfTravelers: 0,
   tourDescription: '',
   tourPackageId: null,
   tourLocation: null,
