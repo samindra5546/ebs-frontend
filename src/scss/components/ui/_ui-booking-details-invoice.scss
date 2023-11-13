@@ -64,7 +64,9 @@
       background-color: rgb(228, 111, 111);
     }
   }
+
   .booking-invoice-container {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
     color: '#4c4c4c';
 
     .header-tag {
@@ -148,9 +150,6 @@
       background-position: bottom;
       background-size: 18px 1.5px;
       background-repeat: repeat-x;
-
-      @media print {
-      }
 
       .booking-header-text {
         position: absolute;

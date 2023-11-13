@@ -2,7 +2,6 @@ import React from 'react';
 import ContactInformation from './ContactInformation';
 
 const BookingDetailsHeader = ({ data = {} }) => {
-    console.log(data);
     const { companyLogoUrl } = data
     return (
         <div className='row align-items-center justify-content-between px-4'>

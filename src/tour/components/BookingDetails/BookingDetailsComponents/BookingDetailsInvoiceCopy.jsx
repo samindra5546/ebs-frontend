@@ -10,8 +10,9 @@ import PaymentDetailsCard from './PaymentDetailsCard';
 
 
 
-const BookingDetailsInvoiceCopy = ({ data, ref }) => {
+const BookingDetailsInvoiceCopy = ({ data }, ref) => {
     const { tourDescription, policies } = data;
+
 
     return (
         <div className="bg-white container booking-invoice-container pt-4 mb-5" ref={ref}>

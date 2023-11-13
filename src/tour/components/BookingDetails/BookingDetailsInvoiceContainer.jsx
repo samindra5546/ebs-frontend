@@ -25,6 +25,8 @@ const BookingDetailsInvoiceConatiner = () => {
 
     const bookingPackageID = 10028;
 
+    const myRef = useRef();
+
     const { data } = useTourQuery([], `/tourReports/bookingInvoice/${bookingPackageID}`)
 
     const [bookingDetailsPreview, setBookingDetailsPreview] = useState(false);
@@ -41,9 +43,8 @@ const BookingDetailsInvoiceConatiner = () => {
     });
 
 
-    const printRef = useRef();
     const handlePrint = useReactToPrint({
-        content: () => printRef.current,
+        content: () => myRef.current,
     });
     const handleClose = () => setBookingDetailsPreview(false);
     const handleShow = () => setBookingDetailsPreview(true);
@@ -51,7 +52,7 @@ const BookingDetailsInvoiceConatiner = () => {
     const handleDownloadPdf = async () => {
         setIsDownloading(true);
         await exportPdfAndSaveAsync(
-            printRef,
+            myRef,
             `Booking Details `,
         );
 
@@ -80,7 +81,7 @@ const BookingDetailsInvoiceConatiner = () => {
 
     const handleEmailSend = async (data) => {
         setIsMailSending(true);
-        data["base64Data"] = await exportPdfToBase64Async(printRef);
+        data["base64Data"] = await exportPdfToBase64Async(myRef);
         data["to"] = data?.to?.map((e) => e?.value);
         data["cc"] = data?.cc?.map((e) => e?.value);
         data["base64FileName"] = `E-Ticket of Booking ID ${1}`;
@@ -91,7 +92,6 @@ const BookingDetailsInvoiceConatiner = () => {
             }),
         );
     };
-
     return (
         <div>
             <button onClick={handleShow}>Booking Details Preview</button>
@@ -101,7 +101,16 @@ const BookingDetailsInvoiceConatiner = () => {
                         id="download-booking-details-modal"
                         className="d-flex gap-3"
                     >
-                        <button onClick={() => handleDownloadPdf()}>download</button>
+                        <button
+                            className="btn btn-primary"
+                            disabled={isDownloading}
+                            onClick={handleDownloadPdf}
+                        >
+                            Download
+                        </button>
+                        <button className="btn btn-primary" onClick={handlePrint}>
+                            Print
+                        </button>
                     </Modal.Title>
                 </Modal.Header>
                 <Modal.Body >
@@ -137,7 +146,7 @@ const BookingDetailsInvoiceConatiner = () => {
                                 />
                             </form>}
                             {selectedComponent === 'invoicePreview' && (
-                                <BookingDetailsInvoiceCopy ref={printRef} data={data} />
+                                <BookingDetailsInvoiceCopy ref={myRef} data={data} />
                             )}
                         </div>
                     </div>
