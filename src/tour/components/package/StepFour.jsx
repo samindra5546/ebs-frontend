@@ -218,14 +218,20 @@ const StepFour = ({
     reqFormData.append('childMax', stepTwo.childMax);
     reqFormData.append('infantMin', stepTwo.infantMin);
     reqFormData.append('infantMax', stepTwo.infantMax);
-    reqFormData.append('noOfPeopleForDisplay', stepTwo.noOfPeopleForDisplay);
-    reqFormData.append('disclaimer', stepTwo.disclaimer);
-    reqFormData.append('travelTips', stepTwo.travelTips);
-    reqFormData.append('packageOverview', stepTwo.packageOverview);
-    reqFormData.append('inclusion', stepTwo.inclusion);
-    reqFormData.append('exclusion', stepTwo.exclusion);
-    reqFormData.append('additionalNote', stepTwo.additionalNote);
-    reqFormData.append('tourShortDescription', stepTwo.tourShortDescription);
+    reqFormData.append(
+      'noOfPeopleForDisplay',
+      stepTwo?.noOfPeopleForDisplay ?? ''
+    );
+    reqFormData.append('disclaimer', stepTwo?.disclaimer ?? '');
+    reqFormData.append('travelTips', stepTwo?.travelTips ?? '');
+    reqFormData.append('packageOverview', stepTwo?.packageOverview ?? '');
+    reqFormData.append('inclusion', stepTwo?.inclusion ?? '');
+    reqFormData.append('exclusion', stepTwo?.exclusion ?? '');
+    reqFormData.append('additionalNote', stepTwo?.additionalNote ?? '');
+    reqFormData.append(
+      'tourShortDescription',
+      stepTwo?.tourShortDescription ?? ''
+    );
 
     stepOne.activityDuration &&
       reqFormData.append('activityDuration', stepOne.activityDuration);
@@ -258,7 +264,7 @@ const StepFour = ({
     }
 
     reqFormData.append('packageCostPricePerPerson', stepFour.netPrice);
-    reqFormData.append('cancellationText', stepFour.cancellationText);
+    reqFormData.append('cancellationText', stepFour?.cancellationText ?? '');
     if (stepFour.currentMarkUp) {
       reqFormData.append('currentMarkUp', parseInt(stepFour.currentMarkUp));
     }
@@ -276,7 +282,7 @@ const StepFour = ({
     if (stepFour.refundPolicyId > 0) {
       reqFormData.append('refundPolicyId', stepFour.refundPolicyId);
     }
-    reqFormData.append('otherPolicy', stepFour.otherPolicy);
+    reqFormData.append('otherPolicy', stepFour?.otherPolicy ?? '');
     if (stepFour.childPolicyIds?.length) {
       stepFour.childPolicyIds?.map((item) =>
         reqFormData.append('childPolicyIds', item?.value)
