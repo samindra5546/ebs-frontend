@@ -5,7 +5,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { Controller, useForm } from 'react-hook-form';
 import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
 import * as yup from 'yup';
-import { yupResolver } from '@hookform/resolvers/yup'
+import { yupResolver } from '@hookform/resolvers/yup';
 import ReportTable from './ReportTable';
 import * as XLSX from 'xlsx';
 
@@ -19,30 +19,26 @@ import FormLabel from '../../components/common/FormLabel';
 //   getCurrentDateTime
 // } from '../../../utils/dateFormatter';
 
-
 const TourPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
   const [summaryReportData, setSummaryReportData] = useState('');
 
   const tourReportSchema = yup
     .object({
-      packageModeList : yup.mixed().required("Select a package type"),
+      packageModeList: yup.mixed().required('Select a package type'),
       fromDate: yup.date().required('Select a start date'),
-      toDate: yup.date().required('Select an end date')
+      toDate: yup
+        .date()
+        .required('Select an end date')
+        .min(yup.ref('fromDate'), 'End date must be after start date')
     })
     .required();
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    setValue,
-    register,
-    getValues
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(tourReportSchema)
-  });
+  const { control, handleSubmit, reset, setValue, register, getValues } =
+    useForm({
+      mode: 'all',
+      resolver: yupResolver(tourReportSchema)
+    });
 
   // get all packge mode list
   const { refetch: packageModeListRefetch, data: packageModeList } =
@@ -88,6 +84,18 @@ const TourPackageReport = () => {
         }))
     }
   );
+  // SUMMARY
+  const { refetch: summaryReportExcelRefetch, data: summaryReportExcel } =
+    useTourQuery(
+      ['package-category-list'],
+      `tourReports/summaryReport/exportExcel?fromDate=2022-01-01&toDate=2024-01-01&isBookingDate=true&tourPackageIds=2%2C4%2C6&locationIds=2%2C4%2C5&packageCategoryIds=1&packageType=NIGHT_STAY`,
+
+      {
+       onSuccess : (data) => {
+        console.log({data})
+       }
+      }
+    );
   // get all packages category dropdown
   const { refetch: packagesCategoryRefetch, data: packagesCategory } =
     useTourQuery(
@@ -126,7 +134,6 @@ const TourPackageReport = () => {
     }
   );
 
-
   const onSubmit = (data) => {
     const reportPackageList = data?.reportPackageList
       ?.map((item) => item.id)
@@ -146,7 +153,6 @@ const TourPackageReport = () => {
       packageCategoryIds: reportCategoryList,
       packageType: data?.packageModeList
     };
-
 
     getValues('reportType') == '1'
       ? tourDetailReportMutate(reqBody)
