@@ -4,6 +4,7 @@ import { lazy } from "@loadable/component";
 Always convert imports to lazy imports
 **/
 //#region Components Lazy Imports
+// pages
 const VoucherEntry = lazy(() => import("./pages/voucher/VoucherEntry"));
 const VoucherReview = lazy(() => import("./pages/voucher/VoucherReview"));
 const FiscalYearSetup = lazy(() =>
@@ -43,6 +44,12 @@ const GlCodeMapping = lazy(() =>
 const CashFlowStatement = lazy(() =>
   import("./pages/centralconfiguration/CashFlowStatement"),
 );
+
+// reports
+const FinancialReport = lazy(() => import("./pages/reports/FinancialReport"));
+
+const CashFlowReport = lazy(() => import("./pages/reports/CashFlowReport"));
+
 const TransactionReport = lazy(() =>
   import("./pages/reports/TransactionReport"),
 );
@@ -52,6 +59,7 @@ const TrailBalanceReport = lazy(() =>
   import("./pages/reports/TrailBalanceReport"),
 );
 
+// reports preview
 const TrailBalanceReportPreview = lazy(() =>
   import("./pages/reports/TrailBalanceReportPreview"),
 );
@@ -60,7 +68,9 @@ const FinancialReportPreview = lazy(() =>
   import("./pages/reports/FinancialReportPreview"),
 );
 
-const FinancialReport = lazy(() => import("./pages/reports/FinancialReport"));
+const CashFlowReportPreview = lazy(() =>
+  import("./pages/reports/CashFlowReportPreview"),
+);
 
 const TransactionReportPreview = lazy(() =>
   import("./pages/reports/TransactionReportPreview"),
@@ -162,6 +172,14 @@ const AccountingRoutes = [
   {
     path: "financial-report-preview",
     element: <FinancialReportPreview />,
+  },
+  {
+    path: "cash-flow-report",
+    element: <CashFlowReport />,
+  },
+  {
+    path: "cash-flow-report-preview",
+    element: <CashFlowReportPreview />,
   },
   {
     path: "transaction-report-preview",

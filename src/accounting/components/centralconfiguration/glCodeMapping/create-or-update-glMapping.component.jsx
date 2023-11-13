@@ -27,6 +27,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
   const [addSameData, setAddSameData] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const { userData } = useUserContext();
+  const [glCodeId, setGLCodeId] = useState("");
   //debouncing the search
   // const [debouncedSearchValue] = useDebounce(glcodeValue, 500)
   // const queryParams = { glCode: glcodeValue }
@@ -159,6 +160,9 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     setValue("virtualAccountNo", selectedVirtualAccountNo);
     setValue("accLevel", selectedAccLevel);
     setValue("accCurrCode", selectedAccCurrCode);
+
+    const selectedBranchId = selectedOption?.id ?? "";
+    setGLCodeId(selectedBranchId);
   };
 
   // Close Modal ...
@@ -309,7 +313,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                     name={"branchName"}
                     control={control}
                     required={true}
-                    asyncOptionsUrl={API.GetBranchesByCompanyId}
+                    asyncOptionsUrl={`${API.GetBranchesByGLId}?glId=${glCodeId}`}
                     getSelectedValue={getSelectedValue}
                     dataLabel="code"
                     dataValue="code"

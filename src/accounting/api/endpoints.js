@@ -13,7 +13,7 @@ export const API = {
   IsActive: `${ApiPrefix}/FinancialYear/CanActiveFinancialYear`, // get
   GlCode: `${ApiPrefix}/ChartofAccount/GetByGLCode`, //get
   GetLastYear: `${ApiPrefix}/FinancialYear/GetLastFinancialYear`, // get
-  GetAllRetaindedGL : `${ApiPrefix}/FinancialYear/GetAllRetainedGL`, // get
+  GetAllRetaindedGL: `${ApiPrefix}/FinancialYear/GetAllRetainedGL`, // get
 
   //weekend api
   AddWeekend: `${ApiPrefix}/WeekEnd/Add`, //add
@@ -70,6 +70,7 @@ export const API = {
 
   //GL setup API
   GetBranchesByCompanyId: `${ApiPrefix}/Branch/DropdownForBranchesByCompanyId`,
+  GetBranchesByGLId: `${ApiPrefix}/Branch/GetUnmappedBranches`, // get
   GetValidTransactionDate: `${ApiPrefix}/ValidTransactionDate/GetValidTransactionDate`,
   GetByGLCodeForGLMapping: `${ApiPrefix}/ChartofAccount/GetByGLCodeForGLMapping`, // get
 
@@ -87,7 +88,7 @@ export const API = {
   //chart of accounting tree list
   GetChartOfAccountTree: `${ApiPrefix}/ChartofAccount/GetChartOfAccountTree`,
   GetChartOfAccountForSearching: `${ApiPrefix}/ChartofAccount/ChartOfAccountForSearching`,
-  DropdownForAccount:`${ApiPrefix}/ChartofAccount/DropdownForAccountCategory`,
+  DropdownForAccount: `${ApiPrefix}/ChartofAccount/DropdownForAccountCategory`,
 
   //ADD CashFlow Parent Details
   AddCashFlowParentDetails: `${ApiPrefix}/CFSParentDetails/Add`,
