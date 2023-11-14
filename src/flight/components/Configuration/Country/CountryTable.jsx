@@ -49,6 +49,7 @@ const CountryTable = ({
             </th>
             <th scope="col">Name</th>
             <th scope="col">Code</th>
+            <th scope="col">Nationality</th>
             <th scope="col" className="text-center" style={{ width: "5%" }}>
               Action
             </th>
@@ -63,7 +64,12 @@ const CountryTable = ({
               <TableEmptyMessage />
             ) : (
               data?.data?.map((item, idx) => {
-                const { id = "", name = "", shortCode = "" } = item;
+                const {
+                  id = "",
+                  name = "",
+                  shortCode = "",
+                  nationality = "",
+                } = item;
                 return (
                   <tr key={idx}>
                     <th className="text-center">
@@ -71,6 +77,7 @@ const CountryTable = ({
                     </th>
                     <td>{name}</td>
                     <td>{shortCode}</td>
+                    <td>{nationality}</td>
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
