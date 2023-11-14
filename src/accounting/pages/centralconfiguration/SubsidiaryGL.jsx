@@ -19,11 +19,9 @@ import TreeTableActions from "../../components/common/TreeTableActions";
 import { API } from "../../api/endpoints";
 
 // hooks
-import { RiCheckboxCircleLine, RiCloseCircleFill } from "react-icons/ri";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
 import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
-import CommonTooltip from "../../components/common/CommonTooltip";
 import useDelete from "../../hooks/use-delete";
 import useGET from "../../hooks/use-get.hook";
 import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
@@ -59,12 +57,14 @@ function SubsidiaryGL() {
       {
         header: "GL Type",
         accessorKey: "accTypeName",
-        enableColumnFilter: false,
+        enableColumnFilter: true,
+        filterFn: filterByColumn,
       },
       {
         header: "Currency",
         accessorKey: "currencyCode",
-        enableColumnFilter: false,
+        enableColumnFilter: true,
+        filterFn: filterByColumn,
       },
       {
         header: "Parent GL Code",
@@ -73,26 +73,15 @@ function SubsidiaryGL() {
       },
       {
         accessorKey: "accStatus",
-        enableColumnFilter: false,
+        enableColumnFilter: true,
+        filterFn: filterByColumn,
         header: "Status",
         cell: (info) => {
           let value = info.getValue();
-          if (value === false) {
-            return (
-              <CommonTooltip text={"Inactive"}>
-                <span className="text-white p-2 rounded">
-                  <RiCloseCircleFill className="text-danger fs-2  " />
-                </span>
-              </CommonTooltip>
-            );
+          if (value) {
+            return "🟢 Active";
           } else {
-            return (
-              <CommonTooltip text={"Active"}>
-                <span className="text-white p-2 rounded ">
-                  <RiCheckboxCircleLine className="text-success fs-2  " />
-                </span>
-              </CommonTooltip>
-            );
+            return "🔴 In-Active";
           }
         },
       },

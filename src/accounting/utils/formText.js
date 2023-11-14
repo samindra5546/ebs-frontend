@@ -2,6 +2,7 @@ export const FORM_TEXTS = {
   // names
   FINANCE: "Financial",
   CASHFLOW: "Cash Flow",
+  CASHFLOW_REPORT_TXT: "Cash Flow Report",
   // actions
   SUBMIT: "Submit",
   ADD: "Add",
@@ -14,4 +15,5 @@ export const FORM_TEXTS = {
   DELETE: "Delete",
   CLOSE: "Close",
   DOWNLOAD: "Download",
+  PREVIEW: "Preview",
 };
