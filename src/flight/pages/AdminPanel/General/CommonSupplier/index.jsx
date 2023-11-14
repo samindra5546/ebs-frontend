@@ -97,7 +97,8 @@ const CommonSupplier = () => {
       name: "remarks",
     },
     {
-      name: "status",
+      label: "Status",
+      name: "isActive",
       controller: SwitchInputController,
     },
   ];
@@ -114,7 +115,7 @@ const CommonSupplier = () => {
       field: "supplierCode",
     },
     {
-      field: "supplierName",
+      field: "supplierTypeName",
     },
     {
       field: "contactPerson",
@@ -123,19 +124,32 @@ const CommonSupplier = () => {
       field: "phone",
     },
     {
-      field: "emailAddress",
+      field: "email",
     },
     {
       field: "address",
     },
     {
-      field: "country",
-    },
-    {
-      field: "type",
+      field: "countryName",
+      headerName: "Country",
     },
     {
       field: "status",
+      renderCell: ({ row }) => {
+        return (
+          <td>
+            {row.isActive ? (
+              <div className="d-flex align-items-center">
+                <i className="fa fa-circle text-success me-1"></i> Active
+              </div>
+            ) : (
+              <div className="d-flex align-items-center">
+                <i className="fa fa-circle text-danger me-1"></i> Inactive
+              </div>
+            )}
+          </td>
+        );
+      },
     },
     {
       field: "action",
@@ -258,7 +272,7 @@ const CommonSupplier = () => {
   const { mutate: supplierUpdateMutate, isLoading: supplierUpdateLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(flightAPI.post("/api/CommonSupplier/Update", payload)),
+        mutationToaster(flightAPI.put("/api/CommonSupplier/Update", payload)),
       {
         onSuccess: () => {
           reset();
@@ -299,6 +313,7 @@ const CommonSupplier = () => {
         address: data.address,
         serviceReceived: data.serviceReceived,
         remarks: data.remarks,
+        isActive: data.isActive,
       });
     } else {
       supplierAddMutate({
@@ -312,6 +327,7 @@ const CommonSupplier = () => {
         address: data.address,
         serviceReceived: data.serviceReceived,
         remarks: data.remarks,
+        isActive: data.isActive,
       });
     }
   };
@@ -328,6 +344,7 @@ const CommonSupplier = () => {
     setValue("address", data?.address);
     setValue("serviceReceived", data?.serviceReceived);
     setValue("remarks", data?.remarks);
+    setValue("isActive", data?.isActive);
 
     setFocus("name");
     window.scrollTo({
@@ -395,4 +412,7 @@ const CommonSupplier = () => {
 };
 
 export default CommonSupplier;
+
+
+
 
