@@ -1,5 +1,5 @@
-import axios from "axios";
-import tokenInterceptorInjection from "../../utilities/tokenInterceptorInjection";
+import axios from 'axios';
+import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection';
 
 // BACKEND URLs
 /**
@@ -11,8 +11,8 @@ import tokenInterceptorInjection from "../../utilities/tokenInterceptorInjection
  * 
 **/
 
-const PROD_FLIGHT_BASE_URL = "http://192.168.168.28:7081";
-const PROD_FLIGHT_ADMIN_BASE_URL = "http://192.168.145.158:5000";
+const PROD_FLIGHT_BASE_URL = '=http://192.168.145.158:2060';
+const PROD_FLIGHT_ADMIN_BASE_URL = '=http://192.168.145.158:2050';
 
 export const FLIGHT_BASE_URL =
   import.meta.env.VITE_FLIGHT_BASE_URL ?? PROD_FLIGHT_BASE_URL;
