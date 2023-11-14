@@ -34,6 +34,7 @@ const CreateCashFlowReport = ({ fields }) => {
       BranchName: userData?.branchName,
       fromDate: new Date(),
       toDate: new Date(),
+      isTransactionOrValuedDate: true,
     },
   });
 
@@ -49,6 +50,7 @@ const CreateCashFlowReport = ({ fields }) => {
       "_blank",
     );
   };
+
   const getSelectedValue = (obj) => {
     setValue("BranchName", obj?.name);
   };
@@ -65,14 +67,7 @@ const CreateCashFlowReport = ({ fields }) => {
         <form onSubmit={handleSubmit(_handleSubmit)}>
           <Row>
             {fields.map((item, index) => (
-              <Col
-                key={index}
-                sm={
-                  item?.name === "BranchSelection" || item?.name === "DateRange"
-                    ? 12
-                    : 6
-                }
-              >
+              <Col key={index} sm={item?.name === "BranchSelection" ? 12 : 6}>
                 <fieldset
                   key={item?.index}
                   className="border border-2  rounded"
@@ -96,21 +91,6 @@ const CreateCashFlowReport = ({ fields }) => {
                             fnCustomLabel={fnCustomLabel}
                             {...field}
                             getSelectedValue={getSelectedValue}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  ) : item?.name === "DateRange" ? (
-                    <div className="row">
-                      {item?.options?.map((field, index) => (
-                        <div key={index} className="col-md-6">
-                          <CommonInputFields
-                            label={field?.label}
-                            errors={errors}
-                            type={field?.type}
-                            name={field?.name}
-                            control={control}
-                            {...field}
                           />
                         </div>
                       ))}

@@ -30,7 +30,7 @@ const CashFlowReportPreview = () => {
   const searchParams = new URLSearchParams(location.search);
 
   const queryParams = {
-    ToDate: "12-12-2030",
+    // ToDate: "12-12-2030",
   };
 
   for (const [key, value] of searchParams.entries()) {
@@ -103,7 +103,9 @@ const CashFlowReportPreview = () => {
               fnCheckIsHeading(item?.status) ? "d-none" : "d-inline-bloc"
             }`}
           >
-            {formatter.format(Math.abs(item?.previousYearAmt)) || 0}
+            {item?.previousYearAmt > 0
+              ? formatter.format(item?.previousYearAmt)
+              : `(${formatter.format(Math.abs(item?.previousYearAmt))})`}
           </td>
           {/* present year amount */}
           <td
@@ -111,7 +113,9 @@ const CashFlowReportPreview = () => {
               fnCheckIsHeading(item?.status) ? "d-none" : "d-inline-bloc"
             }`}
           >
-            {formatter.format(Math.abs(item?.presentYearAmt)) || 0}
+            {item?.presentYearAmt > 0
+              ? formatter.format(item?.presentYearAmt)
+              : `(${formatter.format(Math.abs(item?.presentYearAmt))})`}
           </td>
         </tr>
       );
@@ -135,7 +139,9 @@ const CashFlowReportPreview = () => {
     } else {
       return (
         <tr>
-          <td className="text-center text-danger">No Data Found!</td>
+          <td colSpan={3} className="text-center text-danger">
+            No Data Found!
+          </td>
         </tr>
       );
     }
@@ -160,25 +166,25 @@ const CashFlowReportPreview = () => {
 
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
-      return {
-        "Account No": obj?.accountNo,
-        "Account Name": obj?.accountName,
-        "This Year":
-          obj?.parentAccountBalance > 0
-            ? formatter.format(obj?.parentAccountBalance)
-            : `(${formatter.format(Math.abs(obj?.parentAccountBalance))})`,
-        "Last Year":
-          obj?.preParentAccountBalance > 0
-            ? formatter.format(obj?.preParentAccountBalance)
-            : `(${formatter.format(Math.abs(obj?.preParentAccountBalance))})`,
-      };
+      if (obj?.status === "H") {
+        return {
+          Details: obj?.description,
+        };
+      } else {
+        return {
+          Details: obj?.description,
+          "Previous Year Amount": obj?.previousYearAmt,
+          "Present Year Amount": obj?.presentYearAmt,
+        };
+      }
     };
 
     exportToExcel(
-      data?.data?.chartofAccountTree,
+      tableData,
       CASHFLOW_REPORT_TXT,
       setIsLoading,
       transformProperties,
+      true,
     );
   };
 
