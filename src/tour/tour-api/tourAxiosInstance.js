@@ -3,7 +3,7 @@ import { FLIGHT_ADMIN_BASE_URL } from '../../flight/helpers/flightAPI';
 import { TOUR_BASE_URL } from './tourApi';
 import { getAccessToken, getRefreshToken, setAccessToken } from '../../utilities/localStorage';
 
-const globalAxiosInstance = axios.create({ baseURL: FLIGHT_ADMIN_BASE_URL });
+export const globalAxiosInstance = axios.create({ baseURL: FLIGHT_ADMIN_BASE_URL });
 export const basicAxiosInstance = axios.create({ baseURL: FLIGHT_ADMIN_BASE_URL });
 export const tourBackEnd = axios.create({ baseURL: TOUR_BASE_URL });
 

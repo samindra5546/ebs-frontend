@@ -1,21 +1,16 @@
 import { yupResolver } from '@hookform/resolvers/yup';
+import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
+import 'react-datepicker/dist/react-datepicker.css';
 import { Controller, useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import Select from 'react-select';
 import * as yup from 'yup';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
 import formatDate from '../common/dateFormatter';
 import InquiryHistoryList from './InquiryHistoryList';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
-import mutationToaster from '../../../utils/mutationToaster';
-import useUrlPagination from '../../../hooks/useUrlPagination';
-import { getCurrentDateTime } from '../../../utils/dateFormatter';
-import moment from 'moment';
+import useTourUrlPagination from '$tour/hooks/useTourUrlPagination';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
@@ -25,7 +20,6 @@ const InquirySetup = () => {
   const [inquiryNumber, setInquiryNumber] = useState('');
   const [isClosed, setIsClosed] = useState(false);
   const inputFormRef = useRef(null);
-  const [selectedJourneyDate, setSelectedJourneyDate] = useState('');
 
   //getting the state value from general inquiry list
   const location = useLocation();
@@ -55,7 +49,7 @@ const InquirySetup = () => {
 
   //pagination
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
+    useTourUrlPagination();
 
   //location create schema
   const inquiryResponseSchema = yup

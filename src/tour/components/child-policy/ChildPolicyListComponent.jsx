@@ -1,11 +1,11 @@
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import { useTourDelete, useTourQuery } from '../../tour-api/tourQueryClient';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import Swal from 'sweetalert2';
 import { createColumnHelper } from '@tanstack/react-table';
-import { deleteConfirmation } from '../../../helper/deleteConfirmation';
+import deleteConfirmation from '$tour/tour-utils/swal/delete-confirmation';
+import TourPageTitle from '../common/TourPageTitle';
 
 const ChildPolicyListComponent = () => {
   const navigate = useNavigate();
@@ -118,7 +118,7 @@ const ChildPolicyListComponent = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <TourPageTitle
         activeMenu={'Child Policy List'}
         motherMenu="Child Policy"
         pageContent={'Child Policy List : Child Policy'}

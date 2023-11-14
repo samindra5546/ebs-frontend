@@ -1,11 +1,12 @@
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import { useTourDelete, useTourQuery } from '../../tour-api/tourQueryClient';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { createColumnHelper } from '@tanstack/react-table';
 import Swal from 'sweetalert2';
-import { deleteConfirmation } from '../../../helper/deleteConfirmation';
+import TourPageTistle from '../common/TourPageTitle';
+import TourPageTitle from '../common/TourPageTitle';
+import deleteConfirmation from '$tour/tour-utils/swal/delete-confirmation';
 
 const RefundPolicyListComponent = () => {
   const navigate = useNavigate();
@@ -157,7 +158,7 @@ const RefundPolicyListComponent = () => {
   );
   return (
     <Fragment>
-      <PageTitle
+      <TourPageTitle
         activeMenu={'Refund Policy List'}
         motherMenu="Refund Policy"
         pageContent={'Refund Policy List : Refund Policy'}
