@@ -1,12 +1,13 @@
-import Loader from '../../../admin/Components/SharedLayouts/Loader'
-import { Table } from 'react-bootstrap'
-import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
-import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
-import { Link } from 'react-router-dom'
-import { prettyDateTime } from '../../../utils/dateFormatter'
-import React from 'react'
-import { cancelConfirmation } from '../../../helper/cancelConfirmation'
-import { useTourPut } from '../../tour-api/tourQueryClient'
+import Loader from '../../../admin/Components/SharedLayouts/Loader';
+import { Table } from 'react-bootstrap';
+import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage';
+import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination';
+import { Link } from 'react-router-dom';
+import { prettyDateTime } from '../../../utils/dateFormatter';
+import React, { useState } from 'react';
+import { cancelConfirmation } from '../../../helper/cancelConfirmation';
+import { useTourPut } from '../../tour-api/tourQueryClient';
+import BookingDetailsInvoiceConatiner from '../BookingDetails/BookingDetailsInvoiceContainer';
 
 const BookedPackageTable = ({
   allBookedPackage,
@@ -19,28 +20,40 @@ const BookedPackageTable = ({
   refetch,
   reset
 }) => {
+  const [showComponent, setShowComponent] = useState(false);
+  const [bookingId, setBookingId] = useState('');
+  const [email, setEmail] = useState('');
+
   const {
     mutate: bookingPackageCancelMutate,
     isLoading: packageCancelLoading
   } = useTourPut('/tourBookings/cancel', {
     onSuccess: ({ data }) => {
-      refetch()
+      refetch();
     }
-  })
+  });
   const bookedPackageDeclineHandler = (bookedPackageId) => {
-    console.log(bookedPackageId)
+    console.log(bookedPackageId);
     if (bookedPackageId) {
       cancelConfirmation().then((result) => {
         if (result.isConfirmed) {
           const data = {
             id: bookedPackageId,
             cancellationRemarks: result?.value
-          }
-          bookingPackageCancelMutate(data)
+          };
+          bookingPackageCancelMutate(data);
         }
-      })
+      });
     }
-  }
+  };
+
+  const handleClick = (id, email) => {
+    setShowComponent(!showComponent);
+    setBookingId(id);
+    setEmail(email);
+  };
+
+  console.log('allBookedPackage?.content?', allBookedPackage?.content);
 
   return (
     <div className="table-container">
@@ -109,22 +122,24 @@ const BookedPackageTable = ({
                       </Link>
                     </td>
                     <td>
-                      <a href="#" className="btn btn-link">
-                        <u>Resend Mail</u>
-                      </a>
+                      <button
+                        className="btn btn-info shadow sharp"
+                        onClick={() => handleClick(item?.id, item?.email)}>
+                        Send Mail
+                      </button>
                     </td>
                     <td>
                       <button
                         className="btn btn-danger shadow sharp"
                         onClick={() => {
-                          bookedPackageDeclineHandler(item?.id)
+                          bookedPackageDeclineHandler(item?.id);
                         }}>
                         Cancel
                       </button>
                     </td>
                     <td>{item.paymentStatus}</td>
                   </tr>
-                )
+                );
               })
             )}
           </tbody>
@@ -134,7 +149,11 @@ const BookedPackageTable = ({
         totalPages={allBookedPackage?.totalPages}
         totalRecords={allBookedPackage?.totalElements}
       />
+
+      {showComponent && (
+        <BookingDetailsInvoiceConatiner bookingId={bookingId} email={email} />
+      )}
     </div>
-  )
-}
-export default BookedPackageTable
+  );
+};
+export default BookedPackageTable;
