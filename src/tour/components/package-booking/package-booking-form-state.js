@@ -2,12 +2,43 @@ import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
 
 export const packageBookingFormDefaultValues = {
-  adultInformation: [],
-  childInformation: [],
-  tourDescription: '',
+  inquiryId: null,
+  bookingId: null,
+
+  invoiceAddress: null,
+  bookingDate: Date,
+  mobileNumber: null,
+  bookingEmail: null,
+  bookingName: null,
+
+  tourCode: null,
   tourPackageId: null,
+  tourName: null,
   tourLocation: null,
-  isHajjUmrah: false
+  inquiryLocation: null,
+  tourDirection: 0,
+  travelMode: 0,
+  packageFor: 0,
+  packageMode: 0,
+  noOfNights: null,
+  noOfDays: null,
+  activityDuration: null,
+  journeyDate: Date,
+  isHajjUmrah: false,
+  tourDescription: '',
+  paymentInstruction: null,
+  remarks: null,
+  refundPolicyId: 0,
+  childPolicies: [],
+  otherPolicy: null,
+  packageCostPrice: null,
+  packagePriceAfterDefaultMarkup: null,
+  currentMarkup: null,
+  totalPackageSalesPrice: null,
+  discount: null,
+
+  adultInformation: [],
+  childInformation: []
 };
 
 export function getPackageBookingFormSchema() {
@@ -105,6 +136,7 @@ export function getPackageBookingFormSchema() {
         }),
       activityDuration: yup
         .number()
+        .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Activity duration is required')
         .when(['noOfNights', 'noOfDays'], {
           is: (noOfNights, noOfDays) => noOfNights && noOfDays,
@@ -144,7 +176,7 @@ export function getPackageBookingFormSchema() {
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
-        .required('Package cost price is required'),
+        .required('Required'),
       packagePriceAfterDefaultMarkup: yup
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
@@ -159,7 +191,7 @@ export function getPackageBookingFormSchema() {
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
-        .required('Total package sales price is required'),
+        .required('Required'),
       discount: yup
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
@@ -187,31 +219,15 @@ export function getChildrenArray(formControl) {
   });
 }
 
-export function setPackageBookingForm(
-  data,
-  setValue,
-  appendAdult,
-  appendChild
-) {
-  // search info
-  /**
-   * This section is for populating tourBookingId when server response for tourInquiryId comes
-   * And vice versa
-   * And when the data does not come, meaning that the server sends an error, that is handled in the query function
-   */
-  if (data?.tourInquiryId) {
-    setValue('inquiryId', data?.tourInquiryId);
-  }
-  if (data?.tourBookingId) {
-    setValue('bookingId', data?.tourBookingId);
-  }
+export function resetFormFields(fieldsToReset, resetField = () => {}) {
+  Array.isArray(fieldsToReset) &&
+    fieldsToReset.forEach((field) => {
+      resetField(field);
+    });
+}
 
-  // booking customer info
-  setValue('bookingName', data?.name);
-  setValue('bookingEmail', data?.email);
-  setValue('invoiceAddress', data?.address);
-  setValue('bookingDate', data?.bookingDate);
-  setValue('mobileNumber', data?.mobileNumber);
+export function setTourPackageFormSection(data, setValue) {
+  setValue('isHajjUmrah', data?.isHajjUmrahPackage ? true : false);
 
   // booking information
   if (data?.tourPackageId && data?.packageCode) {
@@ -236,7 +252,6 @@ export function setPackageBookingForm(
     // for single tour-package api response, where inquiryLocation is not present
     setValue('tourLocation', data?.locationId);
   }
-
   setValue('travelMode', data?.travelMode);
   setValue('packageFor', data?.tourAudienceId);
   setValue('noOfNights', data?.noOfNights);
@@ -245,13 +260,28 @@ export function setPackageBookingForm(
   setValue('tourName', data?.packageName);
   setValue('tourDirection', data?.tourDirection);
   setValue('packageMode', data?.packageMode ? data?.packageMode : 'NIGHT_STAY');
-  setValue('isHajjUmrah', data?.isHajjUmrahPackage ? true : false);
   setValue('noOfDays', data?.noOfDays);
-  setValue('journeyDate', data?.journeyDate);
 
-  setValue('tourDescription', data?.tourDescription || null);
+  setValue('tourDescription', data?.tourDescription || '');
   setValue('paymentInstruction', data?.paymentInstruction || null);
   setValue('remarks', data?.remarks || null);
+}
+
+export function setPackageBookingForm(
+  data,
+  setValue,
+  appendAdult,
+  appendChild
+) {
+  // booking customer info
+  setValue('bookingName', data?.name);
+  setValue('bookingEmail', data?.email);
+  setValue('invoiceAddress', data?.address);
+  setValue('bookingDate', data?.bookingDate);
+  setValue('mobileNumber', data?.mobileNumber);
+
+  setTourPackageFormSection(data, setValue);
+  setValue('journeyDate', data?.journeyDate);
 
   // traveler information
   // booking data, where the travellerInformation property is present
