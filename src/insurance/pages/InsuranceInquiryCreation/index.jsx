@@ -3,11 +3,12 @@ import { useForm } from "react-hook-form";
 import DatePickerController from "../../../flight/components/Common/FormComponents/DatePickerController";
 import PhoneNumberInputController from "../../../flight/components/Common/FormComponents/PhoneNumberInputController";
 import SelectInputController from "../../../flight/components/Common/FormComponents/SelectInputController";
+import SimpleFormActions from "../../../flight/components/Common/FormComponents/SimpleFormActions";
 import SimpleFormBuilder from "../../../flight/components/Common/FormComponents/SimpleFormBuilder";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 
 const InsuranceInquiryCreation = () => {
-  const { control } = useForm();
+  const { control, handleSubmit, reset } = useForm();
 
   const formInputs = [
     {
@@ -60,13 +61,19 @@ const InsuranceInquiryCreation = () => {
               <h4 className="card-title">Inquiry Creation</h4>
             </div>
             <div className="card-body">
-              <div className="form-validation">
+              <form onSubmit={handleSubmit(console.log)}>
                 <SimpleFormBuilder
                   control={control}
                   formInputs={formInputs}
                   onFormSubmit={console.log}
                 />
-              </div>
+                <SimpleFormActions
+                  onFormReset={reset}
+                  // onUpdateReset={() => setFormValues(supplierForUpdate)}
+                  // isUpdating={!!supplierForUpdate?.id}
+                  // isLoading={supplierCreateLoading || supplierUpdateLoading}
+                />
+              </form>
             </div>
           </div>
         </div>

@@ -148,7 +148,7 @@ const InsuranceSupplier = () => {
     });
 
   const { mutate: supplierDeleteMutation } = useFlightDelete({
-    endpoint: "/api/CommonSupplier/Delete",
+    endpoint: "/api/InsuranceSupplier/Delete",
     onSuccess: () => {
       allInsuranceSupplierRefetch();
     },
