@@ -5,9 +5,9 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import Select from 'react-select';
-import { AppDateInput } from '../../../admin/Components/Common/FormComponents';
-import { AppInput } from '../../../admin/Components/Common/FormComponents/AppInput';
-import { dateFormatter } from '../../../utils/dateFormatter';
+import { TourDateInput } from '../common/TourDateInput';
+import { AppInput } from '../common/AppInput';
+import { dateFormatter } from '../../tour-utils/dateFormatter';
 import { useDebounce } from '../../hooks/useDebounce';
 import {
   useTourPost,
@@ -959,7 +959,7 @@ export const BookingForm = ({ setInquiryType }) => {
                 />
               </div>
               <div className="col-xl-6">
-                <AppDateInput
+                <TourDateInput
                   isRequired
                   name="bookingDate"
                   label="Booking Date"
@@ -1147,7 +1147,7 @@ export const BookingForm = ({ setInquiryType }) => {
                   control={control}
                 />
 
-                <AppDateInput
+                <TourDateInput
                   name="journeyDate"
                   label="Journey Date"
                   placeholder="Enter journey date"

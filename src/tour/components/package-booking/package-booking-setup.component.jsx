@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { BookingForm } from './booking-form.component';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
+import TourPageTitle from '../common/TourPageTitle';
 
 export const PackageBookingSetup = () => {
   const [searchParams] = useSearchParams();
@@ -11,7 +11,7 @@ export const PackageBookingSetup = () => {
 
   return (
     <div>
-      <PageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
+      <TourPageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
 
       <div className="d-flex justify-content-between my-4">
         <h4 className="fs-2">Package Booking</h4>
