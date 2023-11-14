@@ -1,20 +1,20 @@
-import React from 'react'
-import { useFieldArray } from 'react-hook-form'
-import { useTourQuery } from '../../tour-api/tourQueryClient'
-import { ImageItem } from './ImageItem'
-import useTourUrlPagination from '../../hooks/useTourUrlPagination'
+import React from 'react';
+import { useFieldArray } from 'react-hook-form';
+import useTourUrlPagination from '../../hooks/useTourUrlPagination';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
+import { ImageItem } from './ImageItem';
 
 function PackageImageTable({ isEditMode, control, setValue, name = 'image' }) {
   const { fields, append, remove } = useFieldArray({
     control,
     name
-  })
+  });
 
   const handleRemove = (index) => {
-    remove(index)
-  }
+    remove(index);
+  };
 
-  const { rollbackPageByRecords } = useTourUrlPagination()
+  const { rollbackPageByRecords } = useTourUrlPagination();
 
   //getting all image positions
   const {
@@ -27,10 +27,10 @@ function PackageImageTable({ isEditMode, control, setValue, name = 'image' }) {
 
     {
       onSuccess: (data) => {
-        rollbackPageByRecords(data?.totalElements)
+        rollbackPageByRecords(data?.totalElements);
       }
     }
-  )
+  );
 
   return (
     <div>
@@ -50,10 +50,10 @@ function PackageImageTable({ isEditMode, control, setValue, name = 'image' }) {
             fieldsLength={fields?.length}
             isEditMode={isEditMode}
           />
-        )
+        );
       })}
     </div>
-  )
+  );
 }
 
-export default PackageImageTable
+export default PackageImageTable;

@@ -129,7 +129,7 @@ export const ChildPolicyTable = ({
                           className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
-                        {Boolean(cpDeleteLoading && childPolicyId === id) ? (
+                        {cpDeleteLoading && childPolicyId === id ? (
                           <Loader cpDeleteLoading />
                         ) : (
                           <button

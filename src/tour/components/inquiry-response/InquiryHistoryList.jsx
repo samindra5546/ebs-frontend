@@ -41,7 +41,7 @@ const InquiryHistoryList = ({
 							</th> */}
 						</tr>
 					</thead>
-					{!!dataLoading ? (
+					{dataLoading ? (
 						<TableLoaderSkeleton rowCount={size} />
 					) : (
 						<tbody>

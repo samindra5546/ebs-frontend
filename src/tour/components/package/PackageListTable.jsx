@@ -16,7 +16,7 @@ const PackageListTable = ({
 }) => {
 	return (
 		<div className="table-container">
-			{Boolean(allPackageLoading) ? (
+			{allPackageLoading ? (
 				<div className="loader-indicator d-flex justify-content-center align-items-center">
 					<Loader />
 				</div>

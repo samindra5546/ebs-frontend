@@ -1,201 +1,217 @@
-import React, {useEffect, useState} from "react";
-import { Table } from "react-bootstrap";
-import moment from "moment/moment";
-import {Link, useNavigate} from "react-router-dom";
-import {useTourPatch} from "../../tour-api/tourQueryClient";
-import Swal from "sweetalert2";
-import Loader from "../../../flight/components/SharedLayouts/Loader";
-import { TableEmptyMessage, TableLoaderSkeleton } from "../common/table";
-import TablePagination from "../../../flight/components/Common/TableComponents/TablePagination";
-import declineConfirmation from "../../tour-utils/swal/decline-confirmation";
+import moment from 'moment/moment';
+import React, { useEffect, useState } from 'react';
+import { Table } from 'react-bootstrap';
+import { Link, useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
+import { useTourPatch } from '../../tour-api/tourQueryClient';
+import declineConfirmation from '../../tour-utils/swal/decline-confirmation';
+import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table';
 
 export const TourPackageInquiryTable = ({
-                                            allPackageInquiries,
-                                            allPackageInquiriesLoading,
-                                            page,
-                                            size,
-                                            refetch
-                                        }) => {
-    const navigate = useNavigate();
-    const [tourPackageInquiryId, setTourPackageInquiryId] = useState(null)
-    const { mutate: tourPackageInquiryDeclineMutate, isLoading: tourPackageInquiryDeclineLoading } = useTourPatch(`tourInquiries/decline/${tourPackageInquiryId}`, {
-        onSuccess: () => {
-            Swal.fire('Declined!', `Tour Package Inquiry has been declined.`, 'success')
-            refetch()
-            setTourPackageInquiryId(null)
+  allPackageInquiries,
+  allPackageInquiriesLoading,
+  page,
+  size,
+  refetch
+}) => {
+  const navigate = useNavigate();
+  const [tourPackageInquiryId, setTourPackageInquiryId] = useState(null);
+  const {
+    mutate: tourPackageInquiryDeclineMutate,
+    isLoading: tourPackageInquiryDeclineLoading
+  } = useTourPatch(`tourInquiries/decline/${tourPackageInquiryId}`, {
+    onSuccess: () => {
+      Swal.fire(
+        'Declined!',
+        `Tour Package Inquiry has been declined.`,
+        'success'
+      );
+      refetch();
+      setTourPackageInquiryId(null);
+    }
+  });
+  const tourPackageInquiryDeclineHandler = (tourInquiryId) => {
+    console.log(tourInquiryId);
+    if (tourInquiryId) {
+      declineConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setTourPackageInquiryId(tourInquiryId);
+          tourPackageInquiryDeclineMutate();
         }
-    })
-    const tourPackageInquiryDeclineHandler = (tourInquiryId) => {
-        console.log(tourInquiryId)
-        if (tourInquiryId) {
-            declineConfirmation().then((result) => {
-                if (result.isConfirmed) {
-                    setTourPackageInquiryId(tourInquiryId)
-                    tourPackageInquiryDeclineMutate()
-                }
-            })
-        }
+      });
     }
+  };
 
-    useEffect(() => {
-        refetch();
-    }, []);
+  useEffect(() => {
+    refetch();
+  }, []);
 
-    const responseButtonHandler = (rowData) => {
-        navigate('/inquiry-response',
-            {
-                state: {
-                    selectedData: rowData.tourInquiryId,
-                    selectedinquiryNumber: rowData.inquiryNumber
-                }
-            });
-    }
+  const responseButtonHandler = (rowData) => {
+    navigate('/inquiry-response', {
+      state: {
+        selectedData: rowData.tourInquiryId,
+        selectedinquiryNumber: rowData.inquiryNumber
+      }
+    });
+  };
 
-    const status = {
-        NEW: 'Pending',
-        LEAD_GENERATED: 'Reminder',
-        BOOKED: 'Booked'
-    }
+  const status = {
+    NEW: 'Pending',
+    LEAD_GENERATED: 'Reminder',
+    BOOKED: 'Booked'
+  };
 
-    const formatDate = (date) => {
-        let formatStyle = "DD-MM-YYYY";
-        return date ? moment(date).format(formatStyle) : null;
-    }
+  const formatDate = (date) => {
+    let formatStyle = 'DD-MM-YYYY';
+    return date ? moment(date).format(formatStyle) : null;
+  };
 
-    return (
-        <>
-            <Table responsive className="primary-table-bordered table-bordered">
-                <thead className="thead-primary">
-                <tr>
-                    <th scope="col" className="text-center" style={{ width: "3%" }}>
-                        SL No
+  return (
+    <>
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: '3%' }}>
+              SL No
+            </th>
+            <th scope="col" className="w-25 text-center">
+              Inquiry ID
+            </th>
+            <th scope="col" className="w-25 text-center">
+              Personal Info
+            </th>
+            <th scope="col" className="w-25 text-center">
+              Date of Inquiry
+            </th>
+            <th scope="col" className="w-25 text-center">
+              Mobile
+            </th>
+            <th scope="col" className="w-25 text-center">
+              Tour Code
+            </th>
+            <th scope="col" className="w-25 text-center">
+              Package Name
+            </th>
+            <th scope="col" className="">
+              Location
+            </th>
+            <th scope="col" className="">
+              Preferred Date
+            </th>
+            <th scope="col" className="">
+              Next Reminder Date
+            </th>
+            <th scope="col" className="text-center">
+              Requirement
+            </th>
+            <th scope="col" className="text-center">
+              Customer Type
+            </th>
+            <th scope="col" className="text-center">
+              Action
+            </th>
+            <th scope="col" className="text-center">
+              Status
+            </th>
+          </tr>
+        </thead>
+        {allPackageInquiriesLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
+          <tbody>
+            {!allPackageInquiries?.content ? (
+              <TableEmptyMessage />
+            ) : (
+              allPackageInquiries?.content?.map((item, index) => {
+                const {
+                  tourInquiryId,
+                  name,
+                  inquiryNumber,
+                  email,
+                  dateOfInquiry,
+                  mobileNumber,
+                  tourCode,
+                  packageName,
+                  inquiryLocation,
+                  preferredJourneyDate,
+                  nextReminderDate,
+                  requirement,
+                  inquiryType,
+                  inquiryStatus
+                } = item;
+                return (
+                  <tr key={index}>
+                    <th className="text-center">
+                      {(page - 1) * size + (index + 1)}
                     </th>
-                    <th scope="col" className="w-25 text-center">
-                        Inquiry ID
-                    </th>
-                    <th scope="col" className="w-25 text-center">
-                        Personal Info
-                    </th>
-                    <th scope="col" className="w-25 text-center">
-                        Date of Inquiry
-                    </th>
-                    <th scope="col" className="w-25 text-center">
-                        Mobile
-                    </th>
-                    <th scope="col" className="w-25 text-center">
-                        Tour Code
-                    </th>
-                    <th scope="col" className="w-25 text-center">
-                        Package Name
-                    </th>
-                    <th scope="col" className="">
-                        Location
-                    </th>
-                    <th scope="col" className="">
-                        Preferred Date
-                    </th>
-                    <th scope="col" className="">
-                        Next Reminder Date
-                    </th>
-                    <th scope="col" className="text-center">
-                        Requirement
-                    </th>
-                    <th scope="col" className="text-center">
-                        Customer Type
-                    </th>
-                    <th scope="col" className="text-center">
-                        Action
-                    </th>
-                    <th scope="col" className="text-center">
-                        Status
-                    </th>
-                </tr>
-                </thead>
-                {allPackageInquiriesLoading ? (
-                    <TableLoaderSkeleton rowCount={size} />
-                ) : (
-                    <tbody>
-                    {!allPackageInquiries?.content ? (
-                        <TableEmptyMessage />
-                    ) : (
-                        allPackageInquiries?.content?.map((item, index) => {
-                            const {
-                                tourInquiryId,
-                                name,
-                                inquiryNumber,
-                                email,
-                                dateOfInquiry,
-                                mobileNumber,
-                                tourCode,
-                                packageName,
-                                inquiryLocation,
-                                preferredJourneyDate,
-                                nextReminderDate,
-                                requirement,
-                                inquiryType,
-                                inquiryStatus,
-                            } = item;
-                            return (
-                                <tr key={index}>
-                                    <th className="text-center">
-                                        {(page - 1) * size + (index + 1)}
-                                    </th>
-                                    <td className="text-center">{inquiryNumber}</td>
-                                    <td className="text-center">
-                                        <p style={{marginBottom: 0,lineHeight: '22px'}}>{name}</p>
-                                        <p style={{color: "#838080",marginBottom: 0}}>{email}</p>
-                                    </td>
-                                    <td className="text-center">{dateOfInquiry}</td>
-                                    <td className="text-center">{mobileNumber}</td>
-                                    <td className="text-center">{tourCode}</td>
-                                    <td className="text-center">{packageName}</td>
-                                    <td className="text-center">{inquiryLocation}</td>
-                                    <td className="text-center">{formatDate(preferredJourneyDate)}</td>
-                                    <td className="text-center">{formatDate(nextReminderDate)}</td>
-                                    <td className="text-center">{requirement}</td>
-                                    <td className="text-center">{inquiryStatus === 'NEW' ? 'New' : 'Lead'}</td>
-                                    <td className="text-center">
-                                        {Boolean(tourPackageInquiryDeclineLoading && tourPackageInquiryId === tourInquiryId) ? (
-                                            <Loader roleDeleteLoading />
-                                        ) : (
-                                            <>
-                                                <Link className="btn btn-success shadow sharp m-1 d-inline-flex align-items-center"
-                                                      to={`/package-booking?inquiryId=${item?.tourInquiryId}`}
-                                                      state={{inquiryType: 2}}
-                                                >
-                                                    Tour Booking
-                                                </Link>
-                                                <button
-                                                    className="btn btn-info shadow sharp m-1 d-inline-flex align-items-center"
-                                                    //  disabled={inquiryStatus === 'Declined'}
-                                                    onClick={() => responseButtonHandler(item)}>
-                                                    Response
-                                                </button>
-                                                <button
-                                                    className="btn btn-danger shadow sharp d-inline-flex align-items-center"
-                                                    disabled={inquiryStatus === 'Declined'}
-                                                    onClick={() => {
-                                                        tourPackageInquiryDeclineHandler(tourInquiryId)
-                                                    }}>
-                                                    Decline
-                                                </button>
-                                            </>
-                                        )}
+                    <td className="text-center">{inquiryNumber}</td>
+                    <td className="text-center">
+                      <p style={{ marginBottom: 0, lineHeight: '22px' }}>
+                        {name}
+                      </p>
+                      <p style={{ color: '#838080', marginBottom: 0 }}>
+                        {email}
+                      </p>
+                    </td>
+                    <td className="text-center">{dateOfInquiry}</td>
+                    <td className="text-center">{mobileNumber}</td>
+                    <td className="text-center">{tourCode}</td>
+                    <td className="text-center">{packageName}</td>
+                    <td className="text-center">{inquiryLocation}</td>
+                    <td className="text-center">
+                      {formatDate(preferredJourneyDate)}
+                    </td>
+                    <td className="text-center">
+                      {formatDate(nextReminderDate)}
+                    </td>
+                    <td className="text-center">{requirement}</td>
+                    <td className="text-center">
+                      {inquiryStatus === 'NEW' ? 'New' : 'Lead'}
+                    </td>
+                    <td className="text-center">
+                      {tourPackageInquiryDeclineLoading &&
+                      tourPackageInquiryId === tourInquiryId ? (
+                        <Loader roleDeleteLoading />
+                      ) : (
+                        <>
+                          <Link
+                            className="btn btn-success shadow sharp m-1 d-inline-flex align-items-center"
+                            to={`/package-booking?inquiryId=${item?.tourInquiryId}`}
+                            state={{ inquiryType: 2 }}>
+                            Tour Booking
+                          </Link>
+                          <button
+                            className="btn btn-info shadow sharp m-1 d-inline-flex align-items-center"
+                            //  disabled={inquiryStatus === 'Declined'}
+                            onClick={() => responseButtonHandler(item)}>
+                            Response
+                          </button>
+                          <button
+                            className="btn btn-danger shadow sharp d-inline-flex align-items-center"
+                            disabled={inquiryStatus === 'Declined'}
+                            onClick={() => {
+                              tourPackageInquiryDeclineHandler(tourInquiryId);
+                            }}>
+                            Decline
+                          </button>
+                        </>
+                      )}
+                    </td>
+                    <td className="text-center">{status[inquiryStatus]}</td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        )}
+      </Table>
 
-                                    </td>
-                                    <td className="text-center">{status[inquiryStatus]}</td>
-                                </tr>
-                            );
-                        })
-                    )}
-                    </tbody>
-                )}
-            </Table>
-
-            <TablePagination
-                totalPages={allPackageInquiries?.totalPages}
-                totalRecords={allPackageInquiries?.totalElements}
-            />
-        </>
-    );
+      <TablePagination
+        totalPages={allPackageInquiries?.totalPages}
+        totalRecords={allPackageInquiries?.totalElements}
+      />
+    </>
+  );
 };
