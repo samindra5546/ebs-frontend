@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { BookingForm } from './booking-form.component';
 import TourPageTitle from '../common/TourPageTitle';
+import { BookingPayment } from './booking-payment.component';
 
 export const PackageBookingSetup = () => {
   const [searchParams] = useSearchParams();
   const inquiryIdSearchParamValue = searchParams.get('inquiryId');
   const bookingIdSearchParamValue = searchParams.get('bookingId');
   const [inquiryType, setInquiryType] = useState(); // 1 = General, 2 = Tour Spesific
+  const [activeTab, setActiveTab] = useState('setup');
 
   return (
     <div>
@@ -40,7 +42,37 @@ export const PackageBookingSetup = () => {
         </Link>
       </div>
 
-      <BookingForm setInquiryType={setInquiryType} />
+      <div className="d-flex mb-4" style={{ width: 'fit-content' }}>
+        <div
+          role="button"
+          onClick={() => {
+            setActiveTab('setup');
+          }}
+          className={`user-select-none px-3 py-2 border-bottom ${
+            activeTab === 'setup'
+              ? 'fw-bold border-primary border-4'
+              : 'border-light border-2'
+          }`}>
+          Booking
+        </div>
+        <div
+          role="button"
+          onClick={() => {
+            setActiveTab('payment');
+          }}
+          className={`user-select-none px-3 py-2 border-bottom border-2 ${
+            activeTab === 'payment'
+              ? 'fw-bold border-primary border-4'
+              : 'border-light border-2'
+          }`}>
+          Payment Request & History
+        </div>
+      </div>
+      {activeTab === 'setup' ? (
+        <BookingForm setInquiryType={setInquiryType} />
+      ) : (
+        <BookingPayment />
+      )}
     </div>
   );
 };
