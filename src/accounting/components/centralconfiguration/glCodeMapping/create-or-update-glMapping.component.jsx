@@ -144,6 +144,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
   };
 
   const handleAutoCompleteChange = (selectedOption, selectedValue) => {
+    console.log("changed...");
     const selectedGLName = selectedOption ? selectedOption["accName"] : "";
     const selectedVirtualAccoundId = selectedOption ? selectedOption["id"] : "";
     const selectedVirtualAccountNo = selectedOption
@@ -161,8 +162,8 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     setValue("accLevel", selectedAccLevel);
     setValue("accCurrCode", selectedAccCurrCode);
 
-    const selectedBranchId = selectedOption?.id ?? "";
-    setGLCodeId(selectedBranchId);
+    const selectedGLCodeID = selectedOption?.id ?? "";
+    setGLCodeId(selectedGLCodeID);
   };
 
   // Close Modal ...
@@ -180,6 +181,9 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     setValue("accStatus", item?.accStatus);
     setValue("allowManualTransaction", item?.allowManualTransaction);
     setValue("allowAutoTransaction", item?.allowAutoTransaction);
+
+    const selectedGLCodeID = item?.id ?? "";
+    setGLCodeId(selectedGLCodeID);
   };
 
   // Function to check if a date is weekend
