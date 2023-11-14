@@ -268,8 +268,8 @@ const PackageBooking = () => {
       ...prev,
       isPackageActivityBased: data?.activity === 1 ? true : false,
       noOfTravelers: data?.noOfTravellers,
-      noOfAdults: data?.noOfAdults,
-      noOfChilds: data?.noOfChilds
+      noOfAdults: data?.noOfAdults || 0,
+      noOfChilds: data?.noOfChilds || 0
     }));
   };
 
