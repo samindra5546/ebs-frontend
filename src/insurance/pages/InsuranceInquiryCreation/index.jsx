@@ -1,12 +1,12 @@
 import React from "react";
 import { useForm } from "react-hook-form";
-import PhoneNumberInputController from "../../../../flight/components/Common/FormComponents/PhoneNumberInputController";
-import SelectInputController from "../../../../flight/components/Common/FormComponents/SelectInputController";
-import PageTitle from "../../../../flight/components/SharedLayouts/PageTitle";
-import SimpleFormBuilder from "../../../../flight/components/Common/FormComponents/SimpleFormBuilder";
-import DatePickerController from "../../../../flight/components/Common/FormComponents/DatePickerController";
+import DatePickerController from "../../../flight/components/Common/FormComponents/DatePickerController";
+import PhoneNumberInputController from "../../../flight/components/Common/FormComponents/PhoneNumberInputController";
+import SelectInputController from "../../../flight/components/Common/FormComponents/SelectInputController";
+import SimpleFormBuilder from "../../../flight/components/Common/FormComponents/SimpleFormBuilder";
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 
-const InquiryCreation = () => {
+const InsuranceInquiryCreation = () => {
   const { control } = useForm();
 
   const formInputs = [
@@ -75,5 +75,4 @@ const InquiryCreation = () => {
   );
 };
 
-export default InquiryCreation;
-
+export default InsuranceInquiryCreation;

@@ -1,12 +1,12 @@
 import React from "react";
-import PageTitle from "../../../../flight/components/SharedLayouts/PageTitle";
 import { useForm } from "react-hook-form";
-import BookingInfo from "../../../components/Reservation/BookingSetup/BookingInfo";
-import BookingCustomerInfo from "../../../components/Reservation/BookingSetup/BookingCustomerInfo";
-import PaymentDetails from "../../../components/Reservation/BookingSetup/PaymentDetails";
-import TravellersInformation from "../../../components/Reservation/BookingSetup/TravellersInformation";
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import BookingCustomerInfo from "../../components/Reservation/BookingSetup/BookingCustomerInfo";
+import BookingInfo from "../../components/Reservation/BookingSetup/BookingInfo";
+import PaymentDetails from "../../components/Reservation/BookingSetup/PaymentDetails";
+import TravellersInformation from "../../components/Reservation/BookingSetup/TravellersInformation";
 
-const BookingSetup = () => {
+const InsuranceBookingSetup = () => {
   const { control } = useForm();
   const onFormSubmit = (data) => console.log(data);
 
@@ -69,5 +69,4 @@ const BookingSetup = () => {
   );
 };
 
-export default BookingSetup;
-
+export default InsuranceBookingSetup;

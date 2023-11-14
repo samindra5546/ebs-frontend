@@ -1,10 +1,10 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import CustomTable from "../../../../flight/components/Common/TableComponents/CustomTable";
-import TablePagination from "../../../../flight/components/Common/TableComponents/TablePagination";
-import TableSearchBar from "../../../../flight/components/Common/TableComponents/TableSearchBar";
-import PageTitle from "../../../../flight/components/SharedLayouts/PageTitle";
-import useUrlPagination from "../../../../flight/hooks/useUrlPagination";
+import CustomTable from "../../../flight/components/Common/TableComponents/CustomTable";
+import TablePagination from "../../../flight/components/Common/TableComponents/TablePagination";
+import TableSearchBar from "../../../flight/components/Common/TableComponents/TableSearchBar";
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import useUrlPagination from "../../../flight/hooks/useUrlPagination";
 
 const dummyInquiryList = [
   {
@@ -84,7 +84,7 @@ const dummyInquiryList = [
   },
 ];
 
-const InquiryList = () => {
+const InsuranceInquiryList = () => {
   const { page, size } = useUrlPagination();
   const navigate = useNavigate();
 
@@ -204,4 +204,4 @@ const InquiryList = () => {
   );
 };
 
-export default InquiryList;
+export default InsuranceInquiryList;

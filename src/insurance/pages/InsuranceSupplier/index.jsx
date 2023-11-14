@@ -1,14 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
-import SelectInputController from "../../../../flight/components/Common/FormComponents/SelectInputController";
-import SimpleFormBuilder from "../../../../flight/components/Common/FormComponents/SimpleFormBuilder";
-import TextAreaInputController from "../../../../flight/components/Common/FormComponents/TextAreaInputController";
-import CustomTable from "../../../../flight/components/Common/TableComponents/CustomTable";
-import TablePagination from "../../../../flight/components/Common/TableComponents/TablePagination";
-import PageTitle from "../../../../flight/components/SharedLayouts/PageTitle";
-import useUrlPagination from "../../../../flight/hooks/useUrlPagination";
-import { scrollToForm } from "../../../../utilities/helperUtils";
+import SelectInputController from "../../../flight/components/Common/FormComponents/SelectInputController";
+import SimpleFormBuilder from "../../../flight/components/Common/FormComponents/SimpleFormBuilder";
+import TextAreaInputController from "../../../flight/components/Common/FormComponents/TextAreaInputController";
+import CustomTable from "../../../flight/components/Common/TableComponents/CustomTable";
+import TablePagination from "../../../flight/components/Common/TableComponents/TablePagination";
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import useUrlPagination from "../../../flight/hooks/useUrlPagination";
+import { scrollToForm } from "../../../utilities/helperUtils";
 
 const InsuranceSupplier = () => {
   const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);

@@ -1,13 +1,13 @@
 import React from "react";
 import { useForm } from "react-hook-form";
-import DatePickerController from "../../../../../flight/components/Common/FormComponents/DatePickerController";
-import FilePickerController from "../../../../../flight/components/Common/FormComponents/FilePickerController";
-import ReactSelectInputController from "../../../../../flight/components/Common/FormComponents/ReactSelectInputController";
-import SelectInputController from "../../../../../flight/components/Common/FormComponents/SelectInputController";
-import SimpleFormBuilder from "../../../../../flight/components/Common/FormComponents/SimpleFormBuilder";
-import TextAreaInputController from "../../../../../flight/components/Common/FormComponents/TextAreaInputController";
-import CustomTable from "../../../../../flight/components/Common/TableComponents/CustomTable";
-import PageTitle from "../../../../../flight/components/SharedLayouts/PageTitle";
+import DatePickerController from "../../../../flight/components/Common/FormComponents/DatePickerController";
+import FilePickerController from "../../../../flight/components/Common/FormComponents/FilePickerController";
+import ReactSelectInputController from "../../../../flight/components/Common/FormComponents/ReactSelectInputController";
+import SelectInputController from "../../../../flight/components/Common/FormComponents/SelectInputController";
+import SimpleFormBuilder from "../../../../flight/components/Common/FormComponents/SimpleFormBuilder";
+import TextAreaInputController from "../../../../flight/components/Common/FormComponents/TextAreaInputController";
+import CustomTable from "../../../../flight/components/Common/TableComponents/CustomTable";
+import PageTitle from "../../../../flight/components/SharedLayouts/PageTitle";
 
 const dummyData = [
   {
@@ -47,7 +47,7 @@ const dummyData = [
   },
 ];
 
-const InquiryRequestResponse = () => {
+const InsuranceInquiryRequestResponse = () => {
   const { control } = useForm();
 
   const formInputs = [
@@ -173,4 +173,4 @@ const InquiryRequestResponse = () => {
   );
 };
 
-export default InquiryRequestResponse;
+export default InsuranceInquiryRequestResponse;

@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import CustomTable from "../../../../flight/components/Common/TableComponents/CustomTable";
-import TablePagination from "../../../../flight/components/Common/TableComponents/TablePagination";
-import TableSearchBar from "../../../../flight/components/Common/TableComponents/TableSearchBar";
-import PageTitle from "../../../../flight/components/SharedLayouts/PageTitle";
-import useUrlPagination from "../../../../flight/hooks/useUrlPagination";
-import BookingListFilters from "../../../components/Reservation/Bookings/BookingListFilters";
+import CustomTable from "../../../flight/components/Common/TableComponents/CustomTable";
+import TablePagination from "../../../flight/components/Common/TableComponents/TablePagination";
+import TableSearchBar from "../../../flight/components/Common/TableComponents/TableSearchBar";
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import useUrlPagination from "../../../flight/hooks/useUrlPagination";
+import BookingListFilters from "../../components/Reservation/Bookings/BookingListFilters";
 
 const dummyData = [
   {
@@ -70,7 +70,7 @@ const dummyData = [
   },
 ];
 
-const Bookings = () => {
+const InsuranceBookings = () => {
   const { page, size } = useUrlPagination();
   const [show, setShow] = useState(false);
   const navigate = useNavigate();
@@ -204,4 +204,4 @@ const Bookings = () => {
   );
 };
 
-export default Bookings;
+export default InsuranceBookings;
