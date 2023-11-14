@@ -1,0 +1,11 @@
+.ticket-generate-container {
+  .table-input {
+    border-radius: 5px !important;
+    font-size: 14px !important;
+  }
+
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+  }
+}

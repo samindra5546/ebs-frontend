@@ -1,19 +1,18 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
+import { useLocation, useNavigate } from 'react-router-dom';
+import CustomLoader from '../../../flight/components/SharedLayouts/Loader';
 import {
   useTourPost,
   useTourPut,
   useTourQuery
 } from '../../tour-api/tourQueryClient';
+import TourPageTitle from '../common/TourPageTitle';
 import LocationImageTable from '../dynamic-image-table/LocationImageTable';
+import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
 import locationSetupScheme from './LocationSchema';
-import { toast } from 'react-toastify';
-import { useLocation, useNavigate } from 'react-router-dom';
-import CustomLoader from '../../../admin/Components/SharedLayouts/CustomLoader';
-import LocationTagSorts from './LocationTagSorts'
+import LocationTagSorts from './LocationTagSorts';
 
 export const LocationSetup = () => {
   const { state } = useLocation();
@@ -34,29 +33,25 @@ export const LocationSetup = () => {
     locationTagSorts: [{ tagIdentifierId: '', sortOrder: '' }]
   };
   const [initialFormData, setInitialFormData] = useState(initialData);
-  const sortOrderItems =  [1, 2, 3, 4, 5, 6];
+  const sortOrderItems = [1, 2, 3, 4, 5, 6];
 
   // location create mutation
-  const { mutate: locationCreateMutate } = useTourPost(
-    '/locations',
-    {
-      onSuccess: (data) => {
-        setLocationSetupId(data?.data?.id);
-      }
+  const { mutate: locationCreateMutate } = useTourPost('/locations', {
+    onSuccess: (data) => {
+      setLocationSetupId(data?.data?.id);
     }
-  );
+  });
 
   // location update mutation
-  const { mutate: locationUpdateMutate , isLoading : locationUpdateLoading  } = useTourPut(
-    `/locations/${locationSetupId}`,
-    {
+  const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
+    useTourPut(`/locations/${locationSetupId}`, {
       onSuccess: (data) => {}
-    }
-  );
+    });
 
   const { data: tagIdentifierResponse, refetch } = useTourQuery(
     ['tag_identifier'],
-    `/tourIdentifiers/active`, {
+    `/tourIdentifiers/active`,
+    {
       onSuccess: (response) => {
         // response.forEach(item => {
         //   setTagIdentifierIds(prevState => [...prevState, item.id]);
@@ -114,7 +109,7 @@ export const LocationSetup = () => {
         removeSortTag(index);
       }
     }
-  }
+  };
 
   const convertToFormData = async (poiImages, locationImages, jsonObject) => {
     const formData = new FormData();
@@ -219,11 +214,11 @@ export const LocationSetup = () => {
 
     if (data.locationTagSorts && Array.isArray(data.locationTagSorts)) {
       if (data.locationTagSorts.length === 0) {
-        tagSortFields.length = 1
+        tagSortFields.length = 1;
       } else {
-        tagSortFields.length = 0
+        tagSortFields.length = 0;
       }
-      tagSortFields.push(...data?.locationTagSorts);
+      tagSortFields.push(...data.locationTagSorts);
       data.locationTagSorts.map((item, index) => {
         setValue(
           `locationTagSorts[${index}].tagIdentifierId`,
@@ -342,8 +337,10 @@ export const LocationSetup = () => {
 
   return (
     <>
-      <PageTitle
-        activeMenu={'Location List / Location Setup'}
+      <TourPageTitle
+        activeMenu={
+          showLocationList ? `Location List` : 'Location List / Location Setup'
+        }
         motherMenu="Package"
         pageContent="Location Setup"
       />

@@ -1,9 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
-import React, { useEffect } from 'react';
-import { Controller } from 'react-hook-form';
-import ImageTable from '../dynamic-image-table/imageTable.component';
+import React, { useState } from 'react';
 import { FaTrashAlt } from 'react-icons/fa';
-import { useState } from 'react';
+import ImageTable from '../dynamic-image-table/imageTable.component';
 
 function SinglePointOfInterest({
   setAddPoi,

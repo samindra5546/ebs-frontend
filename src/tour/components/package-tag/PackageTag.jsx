@@ -2,14 +2,14 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import useUrlPagination from '../../../hooks/useUrlPagination';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import PackageTagTables from './PackageTagTables';
 import {
   useTourPost,
   useTourPut,
   useTourQuery
 } from '../../tour-api/tourQueryClient';
+import TourPageTitle from '../common/TourPageTitle';
+import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 
 export const PackageTag = () => {
   const [packageTagId, setPackageTagId] = useState('');
@@ -18,7 +18,7 @@ export const PackageTag = () => {
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
+    useTourUrlPagination();
 
   //getting all package tag data
   const {
@@ -144,7 +144,7 @@ export const PackageTag = () => {
   return (
     <Fragment>
       <div ref={inputFormRef} />
-      <PageTitle
+      <TourPageTitle
         activeMenu={
           showTagList
             ? `Package Tag List`
@@ -467,7 +467,7 @@ export const PackageTag = () => {
                           <button
                             type="button"
                             onClick={() => {
-                                packageTagId ? setShowTagList(true) : reset();
+                              packageTagId ? setShowTagList(true) : reset();
                             }}
                             className="btn btn-danger">
                             {packageTagId ? 'Cancel' : 'Reset'}

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
+import { useTourQuery } from '$tour-api/tourQueryClient';
 
 export const PolicyTypeTableRows = ({
   index,
@@ -44,7 +44,8 @@ export const PolicyTypeTableRows = ({
   });
 
   const [percentageDisabled, setPercentageDisabled] = useState(true);
-  const [daysDisabled, setDaysDisabled] = useState(true);
+  const [priorDaysDisabled, setPriorDaysDisabled] = useState(true);
+  const [adjustmentDaysDisable, setAdjustmentDaysDisable] = useState(true);
 
   const adjustDaysFields = () => {
     if (priorDays !== 0 && adjustmentDays !== 0) {
@@ -64,14 +65,15 @@ export const PolicyTypeTableRows = ({
       setValue(`policyMethods.${index}.percentage`, 100);
       adjustDaysFields();
       setPercentageDisabled(true);
-      setDaysDisabled(false);
+      setAdjustmentDaysDisable(false);
+      setPriorDaysDisabled(false);
     } else if (Number.parseInt(policyTypeId) === 3) {
       setValue(`policyMethods.${index}.percentage`, 0);
       setValue(`policyMethods.${index}.adjustmentDays`, 0);
-      setValue(`policyMethods.${index}.priorDays`, 0);
       cleanAllErrors();
       setPercentageDisabled(true);
-      setDaysDisabled(true);
+      setAdjustmentDaysDisable(true);
+      setPriorDaysDisabled(false);
     } else if (Number.parseInt(policyTypeId) === 2) {
       if (percentage !== 100 && percentage !== 0) {
         setValue(`policyMethods.${index}.percentage`, percentage);
@@ -79,7 +81,8 @@ export const PolicyTypeTableRows = ({
       adjustDaysFields();
 
       setPercentageDisabled(false);
-      setDaysDisabled(false);
+      setAdjustmentDaysDisable(false);
+      setPriorDaysDisabled(false);
     }
   }, [policyTypeId]);
 
@@ -120,7 +123,10 @@ export const PolicyTypeTableRows = ({
         <Controller
           control={control}
           name={`policyMethods.${index}.percentage`}
-          render={({ field, fieldState: { error } }) => (
+          render={({
+            field: { disabled, ...field },
+            fieldState: { error }
+          }) => (
             <>
               <input
                 type="number"
@@ -144,12 +150,16 @@ export const PolicyTypeTableRows = ({
         <Controller
           control={control}
           name={`policyMethods.${index}.priorDays`}
-          render={({ field, fieldState: { error } }) => (
+          render={({
+            field: { disabled, ...field },
+            fieldState: { error }
+          }) => (
             <>
               <input
                 type="number"
                 name={`policyMethods.${index}.priorDays`}
                 pattern="[0-9]"
+                disabled={priorDaysDisabled}
                 className={`form-control ${
                   !error && errors?.policyMethods?.[index] ? ' mb-4' : ''
                 }`}
@@ -168,13 +178,16 @@ export const PolicyTypeTableRows = ({
         <Controller
           control={control}
           name={`policyMethods.${index}.adjustmentDays`}
-          render={({ field, fieldState: { error } }) => (
+          render={({
+            field: { disabled, ...field },
+            fieldState: { error }
+          }) => (
             <>
               <input
                 name={`policyMethods.${index}.adjustmentDays`}
                 type="number"
                 pattern="[0-9]"
-                disabled={daysDisabled}
+                disabled={adjustmentDaysDisable}
                 className={`form-control ${
                   !error && errors?.policyMethods?.[index] ? ' mb-4' : ''
                 }`}
