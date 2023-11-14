@@ -1,11 +1,11 @@
-import React, { useState } from 'react'
-import { Table } from 'react-bootstrap'
-import Swal from 'sweetalert2'
-import Loader from '../../../flight/components/SharedLayouts/Loader'
-import { useTourDelete } from '../../tour-api/tourQueryClient'
-import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table'
-import { deleteConfirmation } from '../../tour-utils/swal'
-import TablePagination from '../common/TourTablePaginationClient'
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
+import Swal from 'sweetalert2';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
+import { useTourDelete } from '$tour-api/tourQueryClient';
+import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table';
+import { deleteConfirmation } from '../../tour-utils/swal';
+import TablePagination from '../common/TourTablePaginationClient';
 
 export const RefundPolicyTable = ({
   allRefundPolicies,
@@ -100,7 +100,7 @@ export const RefundPolicyTable = ({
                     <td className="text-center">{name}</td>
                     <td className="text-center">
                       {policyMethods.map((policyMethod, idx) => (
-                        <td
+                        <p
                           className={`d-block align-items-center ${
                             idx === policyMethods.length - 1
                               ? ``
@@ -108,12 +108,12 @@ export const RefundPolicyTable = ({
                           }`}
                           key={idx + 1}>
                           {policyMethod?.policyTypeName}
-                        </td>
+                        </p>
                       ))}
                     </td>
                     <td className="text-center">
                       {policyMethods.map((policyMethod, idx) => (
-                        <td
+                        <p
                           className={`d-block align-items-center ${
                             idx === policyMethods.length - 1
                               ? ``
@@ -121,12 +121,12 @@ export const RefundPolicyTable = ({
                           }`}
                           key={idx + 1}>
                           {policyMethod?.percentage}%
-                        </td>
+                        </p>
                       ))}
                     </td>
                     <td className="text-center">
                       {policyMethods.map((policyMethod, idx) => (
-                        <td
+                        <p
                           className={`d-block align-items-center ${
                             idx === policyMethods.length - 1
                               ? ``
@@ -134,12 +134,12 @@ export const RefundPolicyTable = ({
                           }`}
                           key={idx + 1}>
                           {policyMethod?.priorDays}
-                        </td>
+                        </p>
                       ))}
                     </td>
                     <td className="text-center p-0">
                       {policyMethods.map((policyMethod, idx) => (
-                        <td
+                        <p
                           className={`d-block align-items-center ${
                             idx === policyMethods.length - 1
                               ? ``
@@ -147,7 +147,7 @@ export const RefundPolicyTable = ({
                           }`}
                           key={idx + 1}>
                           {policyMethod?.adjustmentDays}
-                        </td>
+                        </p>
                       ))}
                     </td>
                     <td>
