@@ -1,7 +1,7 @@
 import React, { Fragment } from 'react';
 import { Controller } from 'react-hook-form';
-import FormLabel from '../common/FormLabel';
 import Select from 'react-select';
+import FormLabel from '../common/FormLabel';
 
 const CustomSelect = ({
   name,
@@ -12,7 +12,8 @@ const CustomSelect = ({
   isRequired = false,
   conditions = {},
   isMultiSelect = false,
-  inlineLabel = true
+  inlineLabel = true,
+  handleChange
 }) => {
   return (
     <div className="row align-items-center">
@@ -29,6 +30,11 @@ const CustomSelect = ({
               {isMultiSelect ? (
                 <Select
                   {...field}
+                  onChange={
+                    handleChange
+                      ? (value) => handleChange(value, field.onChange)
+                      : field.onChange
+                  }
                   value={field.value ? field.value : []}
                   isMulti
                   options={options}
@@ -43,6 +49,11 @@ const CustomSelect = ({
               ) : (
                 <select
                   {...field}
+                  onChange={
+                    handleChange
+                      ? (event) => handleChange(event, field.onChange)
+                      : field.onChange
+                  }
                   {...conditions}
                   type="select"
                   className={`form-select ${

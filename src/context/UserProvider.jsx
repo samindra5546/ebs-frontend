@@ -1,21 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { createContext, useContext } from "react";
+import flightAPI from "../flight/helpers/flightAPI";
 
 const UserContext = createContext();
 
 const UserProvider = ({ children }) => {
   const {
-    data: { data: userData = {} } = {},
+    data: { data: { data: userData = {} } = {} } = {},
     isLoading: userLoading,
     refetch: userRefetch,
-  } = useQuery([`/api/User/GetUserInfobyToken`], {
+  } = useQuery(["userInfo"], () => flightAPI("/api/User/GetUserInfobyToken"), {
     retry: false,
     refetchOnWindowFocus: false,
     cacheTime: 0,
-    onSuccess: (res) => {},
-    onError: (e) => {
-      // toast.error(e.message);
-    },
   });
 
   const userContextValues = {

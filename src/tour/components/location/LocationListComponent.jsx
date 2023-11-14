@@ -1,11 +1,11 @@
+import deleteConfirmation from '$tour/tour-utils/swal/delete-confirmation';
+import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
+import Swal from 'sweetalert2';
 import { useTourDelete, useTourQuery } from '../../tour-api/tourQueryClient';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
-import { deleteConfirmation } from '../../../helper/deleteConfirmation';
-import Swal from 'sweetalert2';
-import { createColumnHelper } from '@tanstack/react-table';
+import TourPageTitle from '../common/TourPageTitle';
 
 const LocationListComponent = () => {
   const navigate = useNavigate();
@@ -119,7 +119,7 @@ const LocationListComponent = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <TourPageTitle
         activeMenu={'Location List'}
         motherMenu="Location"
         pageContent={'Location List : Location'}

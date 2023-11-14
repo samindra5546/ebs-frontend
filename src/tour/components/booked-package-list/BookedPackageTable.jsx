@@ -1,12 +1,12 @@
-import Loader from '../../../admin/Components/SharedLayouts/Loader'
-import { Table } from 'react-bootstrap'
-import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
-import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
-import { Link } from 'react-router-dom'
-import { prettyDateTime } from '../../../utils/dateFormatter'
-import React from 'react'
-import { cancelConfirmation } from '../../../helper/cancelConfirmation'
-import { useTourPut } from '../../tour-api/tourQueryClient'
+import React from 'react';
+import { Table } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
+import { prettyDateTime } from '../../../utilities/dateFormatter';
+import { useTourPut } from '../../tour-api/tourQueryClient';
+import { cancelConfirmation } from '../../tour-utils/swal';
+import { TableEmptyMessage } from '../common/table';
 
 const BookedPackageTable = ({
   allBookedPackage,
@@ -24,27 +24,27 @@ const BookedPackageTable = ({
     isLoading: packageCancelLoading
   } = useTourPut('/tourBookings/cancel', {
     onSuccess: ({ data }) => {
-      refetch()
+      refetch();
     }
-  })
+  });
   const bookedPackageDeclineHandler = (bookedPackageId) => {
-    console.log(bookedPackageId)
+    console.log(bookedPackageId);
     if (bookedPackageId) {
       cancelConfirmation().then((result) => {
         if (result.isConfirmed) {
           const data = {
             id: bookedPackageId,
             cancellationRemarks: result?.value
-          }
-          bookingPackageCancelMutate(data)
+          };
+          bookingPackageCancelMutate(data);
         }
-      })
+      });
     }
-  }
+  };
 
   return (
     <div className="table-container">
-      {Boolean(allBookedPackageLoading) ? (
+      {allBookedPackageLoading ? (
         <div className="loader-indicator d-flex justify-content-center align-items-center">
           <Loader />
         </div>
@@ -117,14 +117,14 @@ const BookedPackageTable = ({
                       <button
                         className="btn btn-danger shadow sharp"
                         onClick={() => {
-                          bookedPackageDeclineHandler(item?.id)
+                          bookedPackageDeclineHandler(item?.id);
                         }}>
                         Cancel
                       </button>
                     </td>
                     <td>{item.paymentStatus}</td>
                   </tr>
-                )
+                );
               })
             )}
           </tbody>
@@ -135,6 +135,6 @@ const BookedPackageTable = ({
         totalRecords={allBookedPackage?.totalElements}
       />
     </div>
-  )
-}
-export default BookedPackageTable
+  );
+};
+export default BookedPackageTable;

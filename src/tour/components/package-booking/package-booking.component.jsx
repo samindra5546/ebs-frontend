@@ -1,20 +1,19 @@
-import React, { Fragment, useEffect, useState } from 'react';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-
 import { DevTool } from '@hookform/devtools';
 import { yupResolver } from '@hookform/resolvers/yup';
+import React, { Fragment, useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import Select from 'react-select';
-import { AppDateInput } from '../../../admin/Components/Common/FormComponents';
-import { AppInput } from '../../../admin/Components/Common/FormComponents/AppInput';
-import { dateFormatter } from '../../../utils/dateFormatter';
+import { AppDateInput } from '../../../flight/components/Common/FormComponents';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { AppInput } from '../../components/common/AppInput';
 import { useDebounce } from '../../hooks/useDebounce';
 import {
   useTourPost,
   useTourPut,
   useTourQuery
 } from '../../tour-api/tourQueryClient';
+import TourPageTitle from '../common/TourPageTitle';
 import { AppArrayInput } from '../common/app-array-input.component';
 import { AppSelectControlled } from '../common/app-select-controlled.component';
 import { AppTextarea } from '../common/app-textarea.component';
@@ -29,6 +28,7 @@ import {
   getChildrenArray,
   getPackageBookingFormSchema,
   packageBookingFormDefaultValues,
+  resetFormFields,
   setPackageBookingForm
 } from './package-booking-form-state';
 import { childAges } from './staticData/staticData';
@@ -36,6 +36,8 @@ import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
+
+// TODO - Add this component to the navigation menu
 
 const PackageBooking = () => {
   // This state is used to store the whole booking form data
@@ -46,6 +48,17 @@ const PackageBooking = () => {
   const inquiryIdSearchParamValue = searchParams.get('inquiryId');
   const [inquiryType, setInquiryType] = useState(); // 1 = General, 2 = Tour Spesific
   const bookingIdSearchParamValue = searchParams.get('bookingId');
+
+  /**
+   * When the form has data
+   * clicking 'Package Booking' navbar menu doesn't clear the form fields
+   * The following code clears them
+   */
+  useEffect(() => {
+    if (!inquiryIdSearchParamValue && !bookingIdSearchParamValue) {
+      fullReset();
+    }
+  }, [inquiryIdSearchParamValue, bookingIdSearchParamValue]);
 
   const location = useLocation();
   const inquiryInfoFromListPage = location?.state;
@@ -256,12 +269,9 @@ const PackageBooking = () => {
       ...prev,
       isPackageActivityBased: data?.activity === 1 ? true : false,
       noOfTravelers: data?.noOfTravellers,
-      noOfAdults: data?.noOfAdults,
-      noOfChilds: data?.noOfChilds
+      noOfAdults: data?.noOfAdults || 0,
+      noOfChilds: data?.noOfChilds || 0
     }));
-    if (data?.inquiryNumber && data?.tourInquiryId) {
-      setValue('inquiryId', data?.tourInquiryId);
-    }
   };
 
   // this is invoked by query parameter "inquiryId"
@@ -273,13 +283,15 @@ const PackageBooking = () => {
     `/tourInquiries/${inquiryIdSearchParamValue}`,
     {
       onSuccess: (data) => {
+        if (data?.inquiryNumber && data?.tourInquiryId) {
+          setValue('inquiryId', data?.tourInquiryId);
+        }
         bookingFormSetValues(data);
         setChildAgesFromInquiry(data?.childAges);
         setInquiryType(data?.inquiryType);
       },
       onError: () => {
-        resetForm();
-        setBookingFormState({});
+        fullReset();
       },
       enabled: !!inquiryIdSearchParamValue
     }
@@ -293,18 +305,17 @@ const PackageBooking = () => {
     `/tourBookings/${bookingIdSearchParamValue}`,
     {
       onSuccess: (data) => {
-        bookingFormSetValues(data);
-        setDiscountType(data?.isDiscountInPercentage ? 2 : 1);
-
-        // received inquiryId and bookingId may not always be present in the dropdowns
-        // so appending the data to the dropdown and setting it in the form
         if (data?.bookingNumber && data?.id) {
           setValue('bookingId', data?.id);
         }
+        if (data?.inquiryNumber && data?.tourInquiryId) {
+          setValue('inquiryId', data?.tourInquiryId);
+        }
+        bookingFormSetValues(data);
+        setDiscountType(data?.isDiscountInPercentage ? 2 : 1);
       },
       onError: () => {
-        resetForm();
-        setBookingFormState({});
+        fullReset();
       },
       enabled: !!bookingIdSearchParamValue
     }
@@ -323,27 +334,44 @@ const PackageBooking = () => {
           label: tourInquiry?.displayName || tourInquiry?.name,
           value: tourInquiry?.id
         }));
-
         if (
           inquiryIdBasedBookingData?.inquiryNumber &&
           inquiryIdBasedBookingData?.tourInquiryId
         ) {
-          const receivedInquiry = {
-            label: inquiryIdBasedBookingData?.inquiryNumber,
-            value: inquiryIdBasedBookingData?.tourInquiryId
-          };
-          dropdownData.push(receivedInquiry);
+          // Inquiry id may not always exist in the dropdown data
+          const inquiryExists =
+            data?.findIndex(
+              (inquiry) =>
+                inquiry?.id === inquiryIdBasedBookingData?.tourInquiryId
+            ) !== -1
+              ? true
+              : false;
+          if (!inquiryExists) {
+            dropdownData.push({
+              label: inquiryIdBasedBookingData?.inquiryNumber,
+              value: inquiryIdBasedBookingData?.tourInquiryId
+            });
+          }
         }
 
         if (
           bookingIdBasedBookingData?.inquiryNumber &&
           bookingIdBasedBookingData?.tourInquiryId
         ) {
-          const receivedInquiry = {
-            label: bookingIdBasedBookingData?.inquiryNumber,
-            value: bookingIdBasedBookingData?.tourInquiryId
-          };
-          dropdownData.push(receivedInquiry);
+          // Inquiry id may not always exist in the dropdown data
+          const inquiryExists =
+            data?.findIndex(
+              (inquiry) =>
+                inquiry?.id === bookingIdBasedBookingData?.tourInquiryId
+            ) !== -1
+              ? true
+              : false;
+          if (!inquiryExists) {
+            dropdownData.push({
+              label: bookingIdBasedBookingData?.inquiryNumber,
+              value: bookingIdBasedBookingData?.tourInquiryId
+            });
+          }
         }
 
         return dropdownData;
@@ -369,11 +397,19 @@ const PackageBooking = () => {
           bookingIdBasedBookingData?.bookingNumber &&
           bookingIdBasedBookingData?.id
         ) {
-          const receivedBooking = {
-            label: bookingIdBasedBookingData?.bookingNumber,
-            value: bookingIdBasedBookingData?.id
-          };
-          dropdownData.push(receivedBooking);
+          // bookingId may not always exist inside the dropdown data
+          const bookingExists =
+            data?.findIndex(
+              (booking) => booking?.id === bookingIdBasedBookingData?.id
+            ) !== -1
+              ? true
+              : false;
+          if (!bookingExists) {
+            dropdownData.push({
+              label: bookingIdBasedBookingData?.bookingNumber,
+              value: bookingIdBasedBookingData?.id
+            });
+          }
         }
 
         return dropdownData;
@@ -383,14 +419,14 @@ const PackageBooking = () => {
 
   // sets value to the bookingId or inquiryId input field
   // when finds these data in the query parameter
-  useEffect(() => {
-    if (bookingIdSearchParamValue) {
-      setValue('bookingId', parseInt(bookingIdSearchParamValue));
-    }
-    if (inquiryIdSearchParamValue) {
-      setValue('inquiryId', parseInt(inquiryIdSearchParamValue));
-    }
-  }, [bookingIdSearchParamValue, inquiryIdSearchParamValue]);
+  // useEffect(() => {
+  //   if (bookingIdSearchParamValue) {
+  //     setValue('bookingId', parseInt(bookingIdSearchParamValue));
+  //   }
+  //   if (inquiryIdSearchParamValue) {
+  //     setValue('inquiryId', parseInt(inquiryIdSearchParamValue));
+  //   }
+  // }, [bookingIdSearchParamValue, inquiryIdSearchParamValue]);
 
   // Submit Function
   const onSubmit = handleSubmit((data) => {
@@ -578,11 +614,16 @@ const PackageBooking = () => {
           delete modifiedData.id;
         }
         setPackageBookingForm(modifiedData, setValue, appendAdult, appendChild);
+        setNonInputVariables((prev) => ({
+          ...prev,
+          isPackageActivityBased: data?.activity === 1 ? true : false
+        }));
       }
     }
   );
 
   // this uses client-side react-select component search
+  const [customPackage, setCustomPackage] = useState(null);
   const { data: packageDropdown } = useTourQuery(
     ['tour-packages'],
     '/tourPackages/package-code/active-all',
@@ -613,12 +654,17 @@ const PackageBooking = () => {
           });
         }
 
+        if (customPackage) {
+          dropdownData?.push(customPackage);
+        }
+
         return dropdownData;
       }
     }
   );
 
   // this uses client-side react-select component search
+  const [customLocation, setCustomLocation] = useState(null);
   const { data: locations } = useTourQuery(
     ['locations'],
     `/locations/locationDropdown`,
@@ -646,6 +692,9 @@ const PackageBooking = () => {
             label: bookingIdBasedBookingData?.inquiryLocation,
             value: bookingIdBasedBookingData?.inquiryLocation
           });
+        }
+        if (customLocation) {
+          dropdownData?.push(customLocation);
         }
 
         return dropdownData;
@@ -742,11 +791,6 @@ const PackageBooking = () => {
   const [showZeroTravelerError, setShowZeroTravelerError] = useState(false);
   // whenever an adult or child is added, noOfTravelers gets updated
   useEffect(() => {
-    // setValue(
-    //   'noOfTravelers',
-    //   formWatch?.adultInformation?.length + formWatch?.childInformation?.length,
-    //   { shouldValidate: true }
-    // );
     setNonInputVariables((prev) => ({
       ...prev,
       noOfTravelers:
@@ -764,27 +808,51 @@ const PackageBooking = () => {
     }
   }, [bookingIdSearchParamValue]);
 
-  const commonReset = () => {
-    resetForm();
-    setNonInputVariables(nonInputVariablesInitial);
-    setNonInputPaymentValues({});
+  const allStatesReset = () => {
     setBookingFormState({});
+    setCustomLocation({});
+    setCustomPackage({});
+    setDiscountType(1);
+    setInquiryType(null);
+    setNonInputPaymentValues({});
+    setNonInputVariables(nonInputVariablesInitial);
+    setPackageFetchId(null);
+    setShowZeroTravelerError(false);
+    setTourBookingSearchTerm('');
+    setTourInquirySearchTerm('');
+    setTravelerAddPanelOpenStatus(false);
+    setTravelerInfoPanelOpenStatus(false);
+    setUpdateMode(false);
   };
 
-  const resetHandlerForAddMode = () => {
+  const commonReset = () => {
+    resetForm();
+    allStatesReset();
+    // setNonInputVariables(nonInputVariablesInitial);
+    // setNonInputPaymentValues({});
+    // setBookingFormState({});
+  };
+
+  const fullReset = () => {
     commonReset();
     setSearchParams((params) => params.delete('inquiryId'));
+    setSearchParams((params) => params.delete('bookingId'));
   };
+
+  // const resetHandlerForAddMode = () => {
+  //   commonReset();
+  //   setSearchParams((params) => params.delete('inquiryId'));
+  // };
 
   const refillHandlerForUpdateMode = () => {
     setPackageBookingForm(bookingFormState, setValue, appendAdult, appendChild);
   };
 
-  const cancelHandlerForUpdateMode = () => {
-    setUpdateMode(false);
-    commonReset();
-    setSearchParams((params) => params.delete('bookingId'));
-  };
+  // const cancelHandlerForUpdateMode = () => {
+  //   // setUpdateMode(false);
+  //   commonReset();
+  //   setSearchParams((params) => params.delete('bookingId'));
+  // };
 
   // Child-age add/remove
   const handleChildAddRemove = () => {
@@ -798,7 +866,7 @@ const PackageBooking = () => {
   };
   return (
     <div>
-      <PageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
+      <TourPageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
 
       <div className="d-flex justify-content-between my-4">
         <h4 className="fs-2">Package Booking</h4>
@@ -841,13 +909,15 @@ const PackageBooking = () => {
                     label="Inquiry ID"
                     items={tourInquiryDropdown}
                     onChange={(val) => {
+                      fullReset();
                       setSearchParams((params) => {
-                        params.delete('bookingId');
+                        // params.delete('bookingId');
+                        // resetField('bookingId');
                         if (val) {
                           params.set('inquiryId', val?.value);
                         } else {
-                          params.delete('inquiryId');
-                          cancelHandlerForUpdateMode();
+                          // when clear (x) button is clicked
+                          fullReset();
                         }
                         return params;
                       });
@@ -864,12 +934,14 @@ const PackageBooking = () => {
                     label="Booking ID"
                     items={bookingDropdown}
                     onChange={(val) => {
+                      fullReset();
                       setSearchParams((params) => {
-                        params.delete('inquiryId');
+                        // params.delete('inquiryId');
                         if (val) {
                           params.set('bookingId', val?.value);
                         } else {
-                          cancelHandlerForUpdateMode();
+                          // when clear (x) button is clicked
+                          fullReset();
                         }
                         return params;
                       });
@@ -974,10 +1046,40 @@ const PackageBooking = () => {
                   ) : (
                     <SearchableCreatableSelect
                       onChange={(e) => {
-                        setValue('tourPackageId', e?.packageId);
-                        if (e?.packageId) {
-                          // this if check is for not calling api for custom packages (with no id)
-                          setPackageFetchId(e?.packageId);
+                        if (!e) {
+                          // when clear (x) button clicked
+                          const fieldsToReset = [
+                            'tourPackageId',
+                            'tourCode',
+
+                            'tourLocation',
+                            'inquiryLocation',
+
+                            'travelMode',
+                            'packageFor',
+                            'noOfNights',
+                            'activityDuration',
+
+                            'tourName',
+                            'tourDirection',
+                            'packageMode',
+                            'noOfDays',
+
+                            'tourDescription',
+                            'paymentInstruction',
+                            'remarks'
+                          ];
+
+                          resetFormFields(fieldsToReset, resetField);
+                        } else {
+                          if (e?.__isNew__) {
+                            setCustomPackage(e);
+                          }
+                          setValue('tourPackageId', e?.packageId);
+                          if (e?.packageId) {
+                            // this if check is for not calling api for custom packages (with no id)
+                            setPackageFetchId(e?.packageId);
+                          }
                         }
                       }}
                       fieldName="tourCode"
@@ -998,6 +1100,9 @@ const PackageBooking = () => {
                   ) : (
                     <SearchableCreatableSelect
                       onChange={(e) => {
+                        if (e?.__isNew__) {
+                          setCustomLocation(e);
+                        }
                         setValue('inquiryLocation', e?.label);
                       }}
                       fieldName="tourLocation"
@@ -1174,7 +1279,7 @@ const PackageBooking = () => {
                         <div className="form-validation mt-4">
                           <div className="row fs-5">
                             <div className="col-xl-12 d-flex justify-content-between">
-                              <p>Adult (Age above 12 years)</p>
+                              <label>Adult (Age above 12 years)</label>
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1188,8 +1293,8 @@ const PackageBooking = () => {
                               />
                             </div>
                             <div className="col-xl-12">
-                              <div className="d-flex justify-content-between">
-                                <p>Child (Age below 12 years)</p>
+                              <div className="d-flex justify-content-between mt-2">
+                                <label>Child (Age below 12 years)</label>
                                 <TourSmallCounter
                                   setNonInputVariables={setNonInputVariables}
                                   nonInputVariables={nonInputVariables}
@@ -1543,13 +1648,6 @@ const PackageBooking = () => {
               </div>
               <div className="row">
                 <div className="col-xl-12">
-                  {/* <AppInput
-                    name="otherPolicy"
-                    label="Other Policy"
-                    placeholder="Other policy here"
-                    register={register}
-                    errors={errors}
-                  /> */}
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-2 col-form-label"
@@ -1633,13 +1731,6 @@ const PackageBooking = () => {
                         <label htmlFor="discount" className="mb-0 d-flex gap-3">
                           Discount :
                           <div className="d-flex gap-2">
-                            <label
-                              className="mb-0"
-                              style={{ color: '#555' }}
-                              role="button"
-                              htmlFor="amount">
-                              Amount
-                            </label>
                             <input
                               type="radio"
                               id="amount"
@@ -1651,12 +1742,19 @@ const PackageBooking = () => {
                               }}
                             />
                             <label
-                              className="mb-0"
-                              style={{ color: '#555' }}
+                              className={`mb-0 ${
+                                discountType === 1 ? 'fw-bold' : ''
+                              }`}
+                              style={
+                                discountType === 1
+                                  ? { color: '#000' }
+                                  : { color: '#555' }
+                              }
                               role="button"
-                              htmlFor="percentage">
-                              Percentage
+                              htmlFor="amount">
+                              Amount
                             </label>
+
                             <input
                               type="radio"
                               id="percentage"
@@ -1667,6 +1765,19 @@ const PackageBooking = () => {
                                 setDiscountType(2);
                               }}
                             />
+                            <label
+                              className={`mb-0 ${
+                                discountType === 2 ? 'fw-bold' : ''
+                              }`}
+                              style={
+                                discountType === 2
+                                  ? { color: '#000' }
+                                  : { color: '#555' }
+                              }
+                              role="button"
+                              htmlFor="percentage">
+                              Percentage
+                            </label>
                           </div>
                         </label>
                       </div>
@@ -1766,7 +1877,7 @@ const PackageBooking = () => {
                             </button>
                             <button
                               type="button"
-                              onClick={cancelHandlerForUpdateMode}
+                              onClick={fullReset}
                               className="btn btn-danger">
                               Cancel
                             </button>
@@ -1774,7 +1885,7 @@ const PackageBooking = () => {
                         ) : (
                           <button
                             type="button"
-                            onClick={resetHandlerForAddMode}
+                            onClick={fullReset}
                             className="btn btn-danger">
                             Reset
                           </button>

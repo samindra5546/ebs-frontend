@@ -1,14 +1,14 @@
+import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Final from '../../components/package/Final';
 import StepFour from '../../components/package/StepFour';
 import StepOne from '../../components/package/StepOne';
 import StepThree from '../../components/package/StepThree';
 import StepTwo from '../../components/package/StepTwo';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
-import moment from 'moment';
-import { useLocation, useNavigate } from 'react-router-dom';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
+import TourPageTitle from '../common/TourPageTitle';
 
 const COLOR_CODE = '#362465';
 const DEFAULT_FORM_DATA = {
@@ -118,8 +118,8 @@ const CreateOrEditPackage = () => {
       isEditMode: true,
       stepOne: {
         ...prevState.stepOne,
-        packageCode: _data?.packageCode,
-        packageName: _data?.packageName,
+        packageCode: _data?.packageCode ?? '',
+        packageName: _data?.packageName ?? '',
         locationId: _data?.location?.id,
         tourDirection: _data?.tourDirection,
         countryId: _data?.country?.id,
@@ -144,25 +144,25 @@ const CreateOrEditPackage = () => {
               file: item?.path
             }))
           : [{ isActive: true }],
-        brochurePath: _data?.brochurePath,
-        videoLink: _data?.videoLink
+        brochurePath: _data?.brochurePath ?? '',
+        videoLink: _data?.videoLink ?? ''
       },
       stepTwo: {
         ...prevState.stepTwo,
-        packageOverview: _data?.packageOverview,
-        inclusion: _data?.inclusion,
-        exclusion: _data?.exclusion,
-        travelTips: _data?.travelTips,
-        additionalNote: _data?.additionalNote,
-        disclaimer: _data?.disclaimer,
-        tourShortDescription: _data?.tourShortDescription,
+        packageOverview: _data?.packageOverview ?? '',
+        inclusion: _data?.inclusion ?? '',
+        exclusion: _data?.exclusion ?? '',
+        travelTips: _data?.travelTips ?? '',
+        additionalNote: _data?.additionalNote ?? '',
+        disclaimer: _data?.disclaimer ?? '',
+        tourShortDescription: _data?.tourShortDescription ?? '',
         adultMax: _data?.adultMax,
         adultMin: _data?.adultMin,
         childMax: _data?.childMax,
         childMin: _data?.childMin,
         infantMax: _data?.infantMax,
         infantMin: _data?.infantMin,
-        noOfPeopleForDisplay: _data?.noOfPeopleForDisplay
+        noOfPeopleForDisplay: _data?.noOfPeopleForDisplay ?? ''
       },
       stepThree: {
         ...prevState.stepThree,
@@ -191,7 +191,7 @@ const CreateOrEditPackage = () => {
         refundPolicyId: _data?.refundPolicy?.id,
         childPolicyIds: _data?.childPolicyIds,
         otherPolicy: _data?.otherPolicy,
-        cancellationText: _data?.cancellationText,
+        cancellationText: _data?.cancellationText ?? '',
         netPrice: _data?.packageCostPricePerPerson,
         currentMarkUp: _data?.currentMarkUp ?? 0,
         discount: _data?.generalDiscount ?? 0,
@@ -340,7 +340,7 @@ const CreateOrEditPackage = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <TourPageTitle
         activeMenu={
           !packageId
             ? 'Package List / Package Creation'
@@ -367,6 +367,7 @@ const CreateOrEditPackage = () => {
           step={step}
           setStep={setStep}
           COLOR_CODE={COLOR_CODE}
+          isEditMode={!!packageId}
         />
       </div>
       <div className="jodit-react-container">
@@ -378,50 +379,59 @@ const CreateOrEditPackage = () => {
 
 export default CreateOrEditPackage;
 
-const StepCountComponent = ({ stepData, step, setStep, COLOR_CODE }) => {
+const StepCountComponent = ({
+  stepData,
+  step,
+  setStep,
+  COLOR_CODE,
+  isEditMode
+}) => {
   return (
     <div className="d-flex mt-2 gap-3">
       {' '}
-      {stepData.map((item, index) => (
-        <div
-          key={index}
-          style={{ cursor: item.id <= step ? 'pointer' : '' }}
-          onClick={() => item.id <= step && setStep(item?.id)}>
-          <span
+      {stepData.map((item, index) => {
+        const isActive = isEditMode || item.id <= step;
+        return (
+          <div
             key={index}
-            style={{
-              width: '20px',
-              aspectRatio: 1,
-              backgroundColor: item.id <= step ? COLOR_CODE : 'white',
-              color: item.id <= step ? 'white' : 'gray',
-              borderRadius: '50%',
-              padding: '8px 14px',
-              fontWeight: 'bold'
-            }}>
-            {item.id}
-          </span>
-
-          <OverlayTrigger
-            placement="top"
-            overlay={
-              <Tooltip placement="top" className="in" id="tooltip-top">
-                {' '}
-                {item.Description}
-              </Tooltip>
-            }>
+            style={{ cursor: isActive ? 'pointer' : '' }}
+            onClick={() => isActive && setStep(item?.id)}>
             <span
+              key={index}
               style={{
-                marginLeft: '10px',
-                fontWeight: item.id <= step ? 'bold' : 'normal'
+                width: '20px',
+                aspectRatio: 1,
+                backgroundColor: item.id <= step ? COLOR_CODE : 'white',
+                color: item.id <= step ? 'white' : 'gray',
+                borderRadius: '50%',
+                padding: '8px 14px',
+                fontWeight: 'bold'
               }}>
-              {item.name}
-              <span className={`${step - 1 < index + 1 && 'd-none'} ms-1`}>
-                &gt;
-              </span>
+              {item.id}
             </span>
-          </OverlayTrigger>
-        </div>
-      ))}
+
+            <OverlayTrigger
+              placement="top"
+              overlay={
+                <Tooltip placement="top" className="in" id="tooltip-top">
+                  {' '}
+                  {item.Description}
+                </Tooltip>
+              }>
+              <span
+                style={{
+                  marginLeft: '10px',
+                  fontWeight: isActive ? 'bold' : 'normal'
+                }}>
+                {item.name}
+                <span className={`${step - 1 < index + 1 && 'invisible'} ms-1`}>
+                  &gt;
+                </span>
+              </span>
+            </OverlayTrigger>
+          </div>
+        );
+      })}
     </div>
   );
 };

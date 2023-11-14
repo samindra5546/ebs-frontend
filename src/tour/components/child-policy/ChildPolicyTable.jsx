@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import { Table } from 'react-bootstrap';
-import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage';
-import Loader from '../../../admin/Components/SharedLayouts/Loader';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
 import Swal from 'sweetalert2';
-import { deleteConfirmation } from '../../../helper/deleteConfirmation';
-import TableLoaderSkeleton from '../../../admin/Components/SharedLayouts/TableLoaderSkeleton';
-import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination';
 import { useTourDelete } from '../../tour-api/tourQueryClient';
+import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table';
+import { deleteConfirmation } from '../../tour-utils/swal';
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 
 export const ChildPolicyTable = ({
   allChildPolicy,
@@ -130,7 +129,7 @@ export const ChildPolicyTable = ({
                           className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
-                        {Boolean(cpDeleteLoading && childPolicyId === id) ? (
+                        {cpDeleteLoading && childPolicyId === id ? (
                           <Loader cpDeleteLoading />
                         ) : (
                           <button

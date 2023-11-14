@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-import { Fragment } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { Fragment, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Controller, useForm } from 'react-hook-form';
 import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
@@ -9,11 +8,12 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import ReportTable from './ReportTable';
 import FileSaver from 'file-saver';
 
+import TourPageTitle from '$tour/components/common/TourPageTitle';
+import FormLabel from '../../components/common/FormLabel';
 import {
   CustomInput,
   CustomSelect
 } from '../../components/hook-form-components';
-import FormLabel from '../../components/common/FormLabel';
 // import {
 //   getCurrentDate,
 //   getCurrentDateTime
@@ -203,7 +203,7 @@ const TourPackageReport = () => {
 
   return (
     <div>
-      <PageTitle activeMenu="Tour Package" motherMenu="Reports" />
+      <TourPageTitle activeMenu="Tour Package" motherMenu="Reports" />
 
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <Fragment>

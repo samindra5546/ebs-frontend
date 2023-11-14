@@ -1,0 +1,230 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { toFormData } from "multipart-object";
+import React, { useMemo, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import Swal from "sweetalert2";
+import { exportPdfToBase64Async } from "../../../../../utilities/exportPdfUtils";
+import flightAPI from "../../../../helpers/flightAPI";
+import mutationToaster from "../../../../helpers/mutationToaster";
+import TicketCopy from "../../../Common/ReportTemplates/Tickets/TicketCopy";
+import DownloadETicket from "./Popups/DownloadETicket";
+import EditETicket from "./Popups/EditETicket";
+import SendETicketEmail from "./Popups/SendETicketEmail";
+
+const InvoiceRegistryActions = ({ bookingId }) => {
+  const navigate = useNavigate();
+  const [eTicketDownloadPreview, setETicketDownloadPreview] = useState(false);
+  const [eTicketEmailPreview, setETicketEmailPreview] = useState(false);
+  const [eTicketEditModal, setETicketEditModal] = useState(false);
+  const { parentMenu = "" } = useParams();
+  const printRef = useRef();
+
+  const {
+    data: { data: emailConfigs = {} } = {},
+    error: emailError = {},
+    refetch: refetchEmailReciverInfo,
+  } = useQuery([`/api/AllTicket/GetEmailReceiverInfoForTicket/${bookingId}`]);
+
+  const {
+    data: { data: ticketData = {} } = {},
+    refetch: refetchTicketReportInfo,
+  } = useQuery([`/api/AllTicket/GetETicketReportInformation/${bookingId}`]);
+
+  const { mutateAsync: emailEticketMutationAsync } = useMutation((payload) =>
+    mutationToaster(
+      flightAPI.post("/api/Email/SendEmail", payload, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }),
+    ),
+  );
+
+  const { mutateAsync: ticketApproveMutationAsync } = useMutation(
+    () =>
+      mutationToaster(
+        flightAPI.put(
+          `/api/TicketModeration/TicketStatusUpdateForApprove/${bookingId}`,
+        ),
+      ),
+    {
+      onSuccess: () => {
+        refetchTicketReportInfo();
+        refetchEmailReciverInfo();
+      },
+    },
+  );
+
+  const { mutate: ticketMutationEscalate } = useMutation(
+    () =>
+      mutationToaster(
+        flightAPI.put(
+          `/api/TicketModeration/TicketStatusUpdateForEscalate/${bookingId}`,
+        ),
+      ),
+    {
+      onSuccess: () => {
+        navigate(-1);
+      },
+    },
+  );
+
+  const handleTicketApprove = async () => {
+    if (emailError?.response?.data?.message) {
+      await Swal.fire({
+        title: "Something went wrong",
+        text:
+          emailError?.response?.data?.message ??
+          "Email template not found, Please set the template.",
+        icon: "error",
+      });
+      return;
+    }
+
+    const { isConfirmed } = await Swal.fire({
+      title: "Are you sure?",
+      text: "Are you sure you want to approve this ticket? Once approved, you can only refund or re-issue it later.",
+      showCancelButton: true,
+      confirmButtonColor: "#9568FF",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Approve",
+    });
+
+    if (isConfirmed) {
+      await ticketApproveMutationAsync();
+
+      const data = {};
+      data["subject"] = emailConfigs?.subject;
+      data["body"] = emailConfigs?.htmlBody;
+      data["to"] = emailConfigs?.to;
+      data["cc"] = emailConfigs?.cc;
+      data["base64Data"] = await exportPdfToBase64Async(printRef);
+      data[
+        "base64FileName"
+      ] = `E-Ticket of Booking ID ${ticketData?.bookingId}`;
+
+      await emailEticketMutationAsync(
+        toFormData(data, {
+          separator: "bracket",
+        }),
+      );
+
+      navigate(-1);
+    }
+  };
+
+  const handleTicketEscalate = async () => {
+    const { isConfirmed } = await Swal.fire({
+      title: "Are you sure?",
+      text: "Are you sure you want to escalate this ticket? Escalating a ticket means it will be sent to a higher level of support for further assistance.",
+      showCancelButton: true,
+      confirmButtonColor: "#9568FF",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Escalate",
+    });
+
+    if (isConfirmed) {
+      ticketMutationEscalate();
+    }
+  };
+
+  const ticketActionsButtons = [
+    {
+      title: "EDIT",
+      action: () => setETicketEditModal(true),
+      enabled: ["reissue-requests", "all-tickets"].includes(parentMenu),
+    },
+    {
+      title: "DOWNLOAD",
+      action: () => setETicketDownloadPreview(true),
+      enabled: ["reissue-requests", "all-tickets"].includes(parentMenu),
+    },
+    {
+      title: "MAIL",
+      action: () => setETicketEmailPreview(true),
+      enabled: ["reissue-requests", "all-tickets"].includes(parentMenu),
+    },
+    {
+      title: "APPROVE",
+      action: () => handleTicketApprove(),
+      enabled: ["ticket-moderation", "escalated-tickets"].includes(parentMenu),
+    },
+    {
+      title: "ESCALATE",
+      action: () => handleTicketEscalate(),
+      enabled: ["ticket-moderation"].includes(parentMenu),
+    },
+    {
+      title: "SPLIT",
+      action: () => navigate(`split-ticket`),
+      enabled: ["refund-requests", "reissue-requests", "all-tickets"].includes(
+        parentMenu,
+      ),
+    },
+  ];
+
+  const activatedTicketActionButtons = ticketActionsButtons?.filter(
+    (btn) => !!btn.enabled,
+  );
+
+  const ticketInvoice = useMemo(
+    () => <TicketCopy ref={printRef} ticketData={ticketData} />,
+    [ticketData],
+  );
+
+  return (
+    <>
+      {!!activatedTicketActionButtons?.length && (
+        <div className="card py-3">
+          <div className=" d-flex justify-content-evenly gap-2 custom-button">
+            {activatedTicketActionButtons?.map(
+              ({ title = "", action = console.log }, idx) => {
+                return (
+                  <button key={idx} className="btn" onClick={action}>
+                    {title} E-TICKET
+                  </button>
+                );
+              },
+            )}
+          </div>
+
+          <div className="d-none">{ticketInvoice}</div>
+        </div>
+      )}
+
+      {/* Edit Confirm Modal */}
+      {!!eTicketEditModal && (
+        <EditETicket
+          open={!!eTicketEditModal}
+          handleClose={() => setETicketEditModal(false)}
+          bookingId={bookingId}
+        />
+      )}
+
+      {/* Download Confirm Modal */}
+      {!!eTicketDownloadPreview && (
+        <DownloadETicket
+          open={!!eTicketDownloadPreview}
+          handleClose={() => setETicketDownloadPreview(false)}
+          bookingId={bookingId}
+          ticketInvoice={ticketInvoice}
+          printRef={printRef}
+        />
+      )}
+
+      {/* Email Confirm Modal */}
+      {!!eTicketEmailPreview && (
+        <SendETicketEmail
+          open={!!eTicketEmailPreview}
+          handleClose={() => setETicketEmailPreview(false)}
+          emailEticketMutationAsync={emailEticketMutationAsync}
+          bookingId={bookingId}
+          ticketInvoice={ticketInvoice}
+          printRef={printRef}
+        />
+      )}
+    </>
+  );
+};
+
+export default InvoiceRegistryActions;

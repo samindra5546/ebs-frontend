@@ -1,7 +1,7 @@
 import Loader from '../../../admin/Components/SharedLayouts/Loader'
 import { Table } from 'react-bootstrap'
-import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
-import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
+import { TableEmptyMessage } from '../common/table'
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination'
 
 const PackageListTable = ({
 	allPackage,
@@ -16,7 +16,7 @@ const PackageListTable = ({
 }) => {
 	return (
 		<div className="table-container">
-			{Boolean(allPackageLoading) ? (
+			{allPackageLoading ? (
 				<div className="loader-indicator d-flex justify-content-center align-items-center">
 					<Loader />
 				</div>

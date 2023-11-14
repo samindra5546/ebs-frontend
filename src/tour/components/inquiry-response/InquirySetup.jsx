@@ -1,19 +1,16 @@
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import { yupResolver } from '@hookform/resolvers/yup';
+import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { Controller, useFieldArray, useForm } from 'react-hook-form';
-import * as yup from 'yup';
-import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import mutationToaster from '../../../utils/mutationToaster';
-import InquiryHistoryList from './InquiryHistoryList';
-import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
-import formatDate from '../common/dateFormatter';
-import useUrlPagination from '../../../hooks/useUrlPagination';
-import { getCurrentDateTime } from '../../../utils/dateFormatter';
+import { Controller, useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import Select from 'react-select';
-import moment from 'moment';
+import * as yup from 'yup';
+import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
+import TourPageTitle from '../common/TourPageTitle';
+import formatDate from '../common/dateFormatter';
+import InquiryHistoryList from './InquiryHistoryList';
+import useTourUrlPagination from '$tour/hooks/useTourUrlPagination';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
@@ -23,7 +20,6 @@ const InquirySetup = () => {
   const [inquiryNumber, setInquiryNumber] = useState('');
   const [isClosed, setIsClosed] = useState(false);
   const inputFormRef = useRef(null);
-  const [selectedJourneyDate, setSelectedJourneyDate] = useState('');
 
   //getting the state value from general inquiry list
   const location = useLocation();
@@ -53,7 +49,7 @@ const InquirySetup = () => {
 
   //pagination
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
+    useTourUrlPagination();
 
   //location create schema
   const inquiryResponseSchema = yup
@@ -188,7 +184,7 @@ const InquirySetup = () => {
 
   return (
     <>
-      <PageTitle
+      <TourPageTitle
         activeMenu={'Package Inquiry Response'}
         motherMenu="Package"
         pageContent="Inquiry Setup"
