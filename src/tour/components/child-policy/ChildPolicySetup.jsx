@@ -9,7 +9,7 @@ import {
   useTourPut,
   useTourQuery
 } from '../../tour-api/tourQueryClient';
-import { CreateOrBackToList } from '../common/TableActionComponent';
+import { CreateOrBackToList } from '../common/CustomTourTableActions';
 import { CustomInput, CustomSelect } from '../hook-form-components/index';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 import FormLabel from '../common/FormLabel';

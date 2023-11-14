@@ -1,10 +1,15 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import { useNavigate } from 'react-router-dom';
-import { ActiveInactive, EditAction } from './TableActionComponent';
+import {
+  ActiveInactive,
+  CustomCell,
+  DeleteAction,
+  EditAction
+} from './CustomTourTableActions';
 
 const columnHelper = createColumnHelper();
 
-const salesChannelAccessorFn = (row) => {
+const salesChannelColumn = (row) => {
   if (row.salesChannel == 1) {
     return 'Front Office';
   } else if (row.salesChannel == 2) {
@@ -18,12 +23,9 @@ const salesChannelAccessorFn = (row) => {
   } else if (row.salesChannel == 6) {
     return 'All';
   }
-  // else {
-  // 	return row.salesChannel
-  // }
 };
 
-const actionCell = (props) => {
+const packageActionColumn = (props) => {
   const navigate = useNavigate();
   return (
     <EditAction
@@ -38,7 +40,7 @@ const actionCell = (props) => {
   );
 };
 
-const durationAccessorFn = (row) => {
+const durationColumn = (row) => {
   if (row.packageMode == 'Activity Based') {
     return row.activityDuration + ' hr';
   }
@@ -73,11 +75,11 @@ export const PackageListColumns = [
 
   columnHelper.accessor('activityDuration', {
     header: () => <span>Duration</span>,
-    accessorFn: durationAccessorFn
+    accessorFn: durationColumn
   }),
   columnHelper.accessor('salesChannel', {
     header: () => <span>Sales Channel</span>,
-    accessorFn: salesChannelAccessorFn
+    accessorFn: salesChannelColumn
   }),
   columnHelper.accessor('isHajjUmrahPackage', {
     header: () => <span>Is Hajj/Umrah</span>,
@@ -91,8 +93,68 @@ export const PackageListColumns = [
   }),
   columnHelper.accessor('id', {
     header: () => <span>Action</span>,
-    cell: actionCell
+    cell: packageActionColumn
   })
 ];
 
+const locationActionFn = ({ row }) => {
+  const navigate = useNavigate();
 
+  return (
+    <>
+      <div className="d-flex gap-1 justify-content-center">
+        <EditAction
+          onCLick={() => {
+            navigate('/location', {
+              state: row?.original
+            });
+          }}
+        />
+
+        <DeleteAction
+          apiEndpoint={`/locations`}
+          title={'Location'}
+          id={row?.original.id}
+          // refetch={refetch}
+        />
+      </div>
+    </>
+  );
+};
+
+export const LocationColumns = [
+  columnHelper.accessor('locationName', {
+    header: () => <span>Location Name</span>
+  }),
+  columnHelper.accessor('countryName', {
+    header: () => <span>Country</span>
+  }),
+  columnHelper.accessor('description', {
+    header: () => <span>Description</span>,
+    cell: (props) => <CustomCell props={props} />
+  }),
+  columnHelper.accessor('latitude', {
+    header: () => <span>Latitude</span>
+  }),
+  columnHelper.accessor('longitude', {
+    header: () => <span>Longitude</span>
+  }),
+  columnHelper.accessor('weather', {
+    header: () => <span>Weather Information</span>,
+    cell: (props) => <CustomCell props={props} />
+  }),
+  columnHelper.accessor('localCurrency', {
+    header: () => <span>Local Currency</span>
+  }),
+  columnHelper.accessor('localLanguage', {
+    header: () => <span>Local Language</span>
+  }),
+  columnHelper.accessor('isActive', {
+    header: () => <span>Status</span>,
+    cell: (props) => <ActiveInactive props={props} />
+  }),
+  columnHelper.accessor('id', {
+    header: () => <span>Action</span>,
+    cell: locationActionFn
+  })
+];

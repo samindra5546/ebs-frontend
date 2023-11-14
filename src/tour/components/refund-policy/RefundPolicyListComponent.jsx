@@ -11,7 +11,7 @@ import {
   CreateOrBackToList,
   DeleteAction,
   EditAction
-} from '../common/TableActionComponent';
+} from '../common/CustomTourTableActions';
 
 const RefundPolicyListComponent = () => {
   const navigate = useNavigate();

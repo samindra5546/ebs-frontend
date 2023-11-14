@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
-import { PackageListColumns } from '../common/TableColumnsHelper';
+import { PackageListColumns } from '../common/CustomTourTableColumns';
 
 const ListPackage = () => {
   const navigate = useNavigate();

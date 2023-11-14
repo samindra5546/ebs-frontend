@@ -2,7 +2,7 @@ import React, { Fragment, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import CreateOrEditPackage from './CreateOrEditPackage';
-import { CreateOrBackToList } from '../common/TableActionComponent';
+import { CreateOrBackToList } from '../common/CustomTourTableActions';
 
 const PackagePage = () => {
   const { state } = useLocation();

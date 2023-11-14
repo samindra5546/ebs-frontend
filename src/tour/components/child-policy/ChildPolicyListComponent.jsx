@@ -12,7 +12,7 @@ import {
   CustomCell,
   DeleteAction,
   EditAction
-} from '../common/TableActionComponent';
+} from '../common/CustomTourTableActions';
 
 const ChildPolicyListComponent = () => {
   const navigate = useNavigate();

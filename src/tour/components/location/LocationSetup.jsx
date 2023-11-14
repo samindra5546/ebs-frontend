@@ -13,7 +13,7 @@ import locationSetupScheme from './LocationSchema';
 import { toast } from 'react-toastify';
 import { useLocation, useNavigate } from 'react-router-dom';
 import CustomLoader from '../../../admin/Components/SharedLayouts/CustomLoader';
-import { CreateOrBackToList } from '../common/TableActionComponent';
+import { CreateOrBackToList } from '../common/CustomTourTableActions';
 import LocationTagSorts from './LocationTagSorts';
 
 export const LocationSetup = () => {
@@ -45,12 +45,10 @@ export const LocationSetup = () => {
   });
 
   // location update mutation
-  const { mutate: locationUpdateMutate , isLoading : locationUpdateLoading  } = useTourPut(
-    `/locations/${locationSetupId}`,
-    {
+  const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
+    useTourPut(`/locations/${locationSetupId}`, {
       onSuccess: (data) => {}
-    }
-  );
+    });
 
   const { data: tagIdentifierResponse, refetch } = useTourQuery(
     ['tag_identifier'],

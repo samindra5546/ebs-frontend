@@ -28,7 +28,7 @@ export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
     {
       onSuccess: () => {
         Swal.fire('Deleted!', `${title} Deleted Successfully`, 'success');
-        refetch();
+        !!refetch && refetch();
       },
       onError: (response) => {
         Swal.fire('Error', response.response.data.message, 'error');
@@ -66,17 +66,18 @@ export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
 };
 
 export const ActiveInactive = ({ props, active, inactive }) => {
+  //if active inactive passed it will show them or defaults to 'Active'/'Inactive'
   return (
     <>
       {props.getValue() ? (
         <div className="d-flex align-items-center justify-content-center">
           <i className="fa fa-circle text-success me-1"></i>{' '}
-          {active ? active : 'Active'}
+          {!!active ? active : 'Active'}
         </div>
       ) : (
         <div className="d-flex align-items-center justify-content-center">
           <i className="fa fa-circle text-danger me-1"></i>{' '}
-          {inactive ? inactive : 'Inactive'}
+          {!!inactive ? inactive : 'Inactive'}
         </div>
       )}
     </>
@@ -110,4 +111,8 @@ export const CreateOrBackToList = ({ path, title, refetch }) => {
       </button>
     </div>
   );
+};
+
+const SimpleTableHeader = ({ title = 'Header' }) => {
+  return <span> {title}</span>;
 };
