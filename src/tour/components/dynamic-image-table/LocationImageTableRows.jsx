@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import LocationImageDropzone from './LocationImageDropzone';
 
@@ -21,6 +21,39 @@ const LocationImageTableRows = ({
       ? true
       : getValues(`locationContents.${index}.isActive`)
   );
+
+  const positionWatch = watch(`locationContents.${index}.position`);
+  const imageContentsWatch = watch(`locationContents`);
+
+  useEffect(() => {
+    positionValidation();
+  }, [positionWatch]);
+
+  const positionValidation = () => {
+    if (
+      imageContentsWatch
+        ?.map((item) => item?.position)
+        ?.filter((item) => item == '2').length < 1 &&
+      positionWatch == 1
+    ) {
+      setError(`locationContents.${index}.positionError`, {
+        message: `At Least One Image Should be Cover`,
+        type: 'custom'
+      });
+    } else if (
+      imageContentsWatch
+        ?.map((item) => item?.position)
+        ?.filter((item) => item == '2').length > 1 &&
+      positionWatch == 2
+    ) {
+      setError(`locationContents.${index}.positionError`, {
+        message: `Only One Image Should be Cover`,
+        type: 'custom'
+      });
+    } else {
+      clearErrors(`locationContents`);
+    }
+  };
 
   return (
     <div key={index} className="mb-2 mt-2">
@@ -102,8 +135,12 @@ const LocationImageTableRows = ({
                           </option>
                         ))}
                       </select>
-                      {error && (
-                        <p className="text-danger m-0">{error?.message}</p>
+                      {errors && (
+                        <p className="text-danger m-0">
+                          {errors?.locationContents?.hasOwnProperty(index) &&
+                            errors?.locationContents[index]?.positionError
+                              ?.message}
+                        </p>
                       )}
                     </>
                   )}

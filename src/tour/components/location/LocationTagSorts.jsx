@@ -20,8 +20,8 @@ const LocationTagSorts = (
 	}, [selectedTagIdentifier, usedSortOrders]);
 
   return (
-    <div className="row  mb-4 mb-lg-2 mt-lg-1">
-      <div className="row col-10 col-lg-10 mb-lg-0">
+    <div className="row  mb-4 mb-lg-3 mt-lg-1">
+      <div className="row col-12 col-lg-11 mb-lg-0">
         <div className="form-group row col-lg-6">
           <label
             className="col-lg-5 col-form-label"
@@ -49,7 +49,7 @@ const LocationTagSorts = (
         </div>
         <div className="form-group row col-lg-6">
           <label
-            className="col-5 offset-0 col-lg-4  offset-lg-1 offset-sm-0 col-form-label"
+            className="col-5 col-lg-4  offset-lg-1 offset-sm-0 col-form-label"
             htmlFor={`locationTagSorts.${index}.sortOrder`}>
             Sort Order
           </label>
@@ -81,7 +81,7 @@ const LocationTagSorts = (
         </div>
       </div>
 
-      <div className="col-lg-1 offset-lg-1 d-flex mt-3 mt-lg-0">
+      <div className="col-lg-1 d-lg-flex justify-content-end mt-3 mt-lg-0">
         <button
           type="button"
           className="btn btn-lg btn-success shadow px-2 py-0"

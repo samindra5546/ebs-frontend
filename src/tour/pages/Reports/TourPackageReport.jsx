@@ -4,7 +4,6 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { Controller, useForm } from 'react-hook-form';
 import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
 import * as yup from 'yup';
-import { yupResolver } from '@hookform/resolvers/yup';
 import ReportTable from './ReportTable';
 import FileSaver from 'file-saver';
 
