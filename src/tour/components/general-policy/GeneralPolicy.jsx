@@ -1,9 +1,9 @@
-import React, { Fragment, useState } from 'react'
-import * as yup from 'yup'
-import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
-import { useTourQuery, useTourPut } from '../../tour-api/tourQueryClient'
+import React, { Fragment, useState } from 'react'
 import { Table } from 'react-bootstrap'
+import { useForm } from 'react-hook-form'
+import * as yup from 'yup'
+import { useTourPut, useTourQuery } from '../../tour-api/tourQueryClient'
 import TourPageTitle from '../common/TourPageTitle'
 
 const GeneralPolicy = () => {

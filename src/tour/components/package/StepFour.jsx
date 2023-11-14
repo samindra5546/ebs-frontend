@@ -3,12 +3,12 @@ import {
   useTourPut,
   useTourQuery
 } from '$tour-api/tourQueryClient';
+import FormLabel from '$tour-components/common/FormLabel';
 import {
   CustomEditor,
   CustomInput,
   CustomSelect
 } from '$tour-components/hook-form-components/index';
-import FormLabel from '$tour-components/common/FormLabel';
 import { yupResolver } from '@hookform/resolvers/yup';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';

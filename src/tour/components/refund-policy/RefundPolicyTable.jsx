@@ -170,9 +170,7 @@ export const RefundPolicyTable = ({
                           <i className="fas fa-pencil-alt"></i>
                         </button>
 
-                        {Boolean(
-                          refundPolicyDeleteLoading && refundPolicyId === id
-                        ) ? (
+                        {refundPolicyDeleteLoading && refundPolicyId === id ? (
                           <Loader roleDeleteLoading />
                         ) : (
                           <button

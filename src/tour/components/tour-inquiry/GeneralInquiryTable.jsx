@@ -164,10 +164,8 @@ export const GeneralInquiryTable = ({
                       {customerTypes[inquiryStatus]}
                     </td>
                     <td>
-                      {Boolean(
-                        generalInquiryDeclineLoading &&
-                          generalInquiryId === tourInquiryId
-                      ) ? (
+                      {generalInquiryDeclineLoading &&
+                          generalInquiryId === tourInquiryId ? (
                         <Loader roleDeleteLoading />
                       ) : (
                         <>

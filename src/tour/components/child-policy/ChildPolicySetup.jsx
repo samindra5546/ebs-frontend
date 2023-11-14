@@ -1,16 +1,16 @@
-import React, { Fragment, useRef, useState } from 'react'
-import { ChildPolicyTable } from './ChildPolicyTable'
-import * as yup from 'yup'
-import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
+import React, { Fragment, useRef, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import * as yup from 'yup'
+import useTourUrlPagination from '../../hooks/useTourUrlPagination'
 import {
 	useTourPost,
 	useTourPut,
 	useTourQuery
 } from '../../tour-api/tourQueryClient'
 import TourPageTitle from '../common/TourPageTitle'
-import useTourUrlPagination from '../../hooks/useTourUrlPagination'
 import MyJoditEditor from '../hook-form-components/MyJoditEditor'
+import { ChildPolicyTable } from './ChildPolicyTable'
 
 export const ChildPolicySetup = () => {
 	const inputFormRef = useRef(null)

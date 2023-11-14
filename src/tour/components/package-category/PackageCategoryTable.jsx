@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
-import { Table } from 'react-bootstrap';
 import { useTourDelete } from '../../tour-api/tourQueryClient';
-import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table';
 import { deleteConfirmation } from '../../tour-utils/swal';
 import TourTablePaginationClient from '../common/TourTablePaginationClient';
+import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table';
 
 const PackageCategoryTable = ({
   allPackageCategory,
@@ -165,7 +165,10 @@ const PackageCategoryTable = ({
           </tbody>
         </Table>
       )}
-      <TourTablePaginationClient totalPages={allPackageCategory?.totalPages} totalRecords={allPackageCategory?.totalElements} />
+      <TourTablePaginationClient
+        totalPages={allPackageCategory?.totalPages}
+        totalRecords={allPackageCategory?.totalElements}
+      />
     </div>
   );
 };
