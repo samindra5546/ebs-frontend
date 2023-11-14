@@ -22,17 +22,21 @@ const InsuranceInquiryCreation = () => {
       name: "customerName",
     },
     {
-      name: "emailAddress",
+      name: "email",
       inputProps: {
         type: "email",
       },
     },
     {
-      name: "phoneNumber",
+      name: "phone",
       controller: PhoneNumberInputController,
+      inputProps: {
+        countryCodeKey: "phoneCountryCode",
+      },
     },
     {
-      name: "destinationCountry",
+      name: "destinationCountryId",
+      label: "Destination Country",
       controller: SelectInputController,
     },
     {
@@ -44,7 +48,21 @@ const InsuranceInquiryCreation = () => {
       controller: DatePickerController,
     },
     {
-      name: "numberOfTravellers",
+      name: "numberOfTravelers",
+      inputProps: {
+        type: "number",
+      },
+    },
+    {
+      name: "commonSupplierId",
+      label: "Supplier",
+      controller: SelectInputController,
+    },
+    {
+      name: "netInvoiceAmount",
+      inputProps: {
+        type: "number",
+      },
     },
   ];
 
