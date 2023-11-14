@@ -6,7 +6,9 @@ import PackageCategoryList from './pages/PackageCategoryList';
 import ChildPolicyList from './pages/ChildPolicyList';
 import RefundPolicyList from './pages/RefundPolicyList';
 import BookingDetailsInvoice from '../admin/Components/BookingAndTicket/BookingDetails/BookingDetailsInvoice';
-const TourPackageReport = lazy(() => import('./pages/Reports/TourPackageReport'));
+const TourPackageReport = lazy(() =>
+  import('./pages/Reports/TourPackageReport')
+);
 const PackageList = lazy(() => import('./pages/PackageList'));
 const MainOutlets = lazy(() => import('../admin/Outlets/MainOutlets'));
 const BookedPackage = lazy(() => import('../tour/pages/BookedPackage'));
@@ -28,9 +30,7 @@ const InquiryResponse = lazy(() => import('../tour/pages/InquiryResponse'));
 const GeneralInquirySetup = lazy(() =>
   import('../tour/pages/GeneralInquiriesSetup')
 );
-const PackageBooking = lazy(() =>
-  import('../tour/components/package-booking/package-booking.component')
-);
+const PackageBooking = lazy(() => import('../tour/pages/PackageBooking'));
 const MailSetup = lazy(() => import('../tour/components/Mail Setup/MailSetup'));
 
 const TourRoutes = {
