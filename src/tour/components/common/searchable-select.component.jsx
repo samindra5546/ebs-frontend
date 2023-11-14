@@ -1,6 +1,6 @@
-import React from 'react'
-import Select from 'react-select'
-import { Controller } from 'react-hook-form'
+import React from 'react';
+import Select from 'react-select';
+import { Controller } from 'react-hook-form';
 
 // custom styles for react-select component
 export const reactSelectStyles = {
@@ -16,10 +16,9 @@ export const reactSelectStyles = {
   input: (styles) => ({ ...styles }),
   placeholder: (styles) => ({ ...styles }),
   singleValue: (styles) => ({ ...styles })
-}
+};
 
 export const SearchableSelect = ({
-  key,
   control,
   fieldName,
   label = 'Select One',
@@ -38,30 +37,18 @@ export const SearchableSelect = ({
         <Controller
           control={control}
           name={fieldName}
-          render={({
-            field: {
-              onChange: hookFormChange,
-              name,
-              onBlur,
-              ref: hookFormRef,
-              value
-            },
-            fieldState
-          }) => (
+          render={({ field, fieldState }) => (
             <>
               <Select
-                key={key}
                 inputId={fieldName}
-                value={items.find((c) => c.value === value)}
                 options={items}
-                ref={hookFormRef}
-                onInputChange={onInputChange}
+                value={items?.find((c) => c?.value === field?.value) || null}
                 onChange={(val) => {
-                  onChange(val)
-                  hookFormChange(val.value)
+                  field.onChange(val?.value ? val.value : null);
+                  onChange(val);
                 }}
-                name={name}
-                onBlur={onBlur}
+                onInputChange={onInputChange}
+                isClearable
                 styles={reactSelectStyles}
                 components={{
                   IndicatorSeparator: () => null
@@ -75,5 +62,5 @@ export const SearchableSelect = ({
         />
       </div>
     </div>
-  )
-}
+  );
+};

@@ -46,7 +46,7 @@ export const LocationSetup = () => {
   });
 
   // location update mutation
-  const { mutate: locationUpdateMutate } = useTourPut(
+  const { mutate: locationUpdateMutate , isLoading : locationUpdateLoading  } = useTourPut(
     `/locations/${locationSetupId}`,
     {
       onSuccess: (data) => {}
@@ -253,7 +253,7 @@ export const LocationSetup = () => {
 
             setValue(`locationContents[${index}].file`, existingFile);
           } catch (error) {
-            toast.error('Image Loading Failed');
+            // toast.error('Image Loading Failed');
           }
         }
       );
@@ -310,7 +310,7 @@ export const LocationSetup = () => {
                     content?.videoLink
                   );
                 } catch (error) {
-                  toast.error('Image Loading Failed');
+                  // toast.error('Image Loading Failed');
                 }
               }
             );
@@ -663,7 +663,7 @@ export const LocationSetup = () => {
                         </div>
                       </div>
                       <div
-                        className={`col-xl-12 border border-2 rounded pt-3 mb-3 ${
+                        className={`col-xl-12 card-body border border-2 rounded pb-0 pt-2 ${
                           tagSortFields.length > 0 ? '' : 'd-none'
                         }`}>
                         {tagSortFields.map((field, index) => (
@@ -750,6 +750,8 @@ export const LocationSetup = () => {
                     setAddPoi={setTogglePointOfInterest}
                     getValues={getValues}
                     errors={errors}
+                    clearErrors={clearErrors}
+                    setError={setError}
                     register={register}
                     setValue={setValue}
                     watch={watch}
@@ -774,8 +776,9 @@ export const LocationSetup = () => {
               <button
                 type="submit"
                 className="btn"
+                disabled={locationUpdateLoading}
                 style={{ backgroundColor: '#362465', color: 'white' }}>
-                Update
+                {locationUpdateLoading ? 'Updating' : 'Update'}
               </button>
             )}
             {locationSetupId && (

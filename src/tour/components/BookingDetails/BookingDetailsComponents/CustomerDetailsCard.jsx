@@ -1,7 +1,7 @@
 import React from 'react';
 
-const CustomerDetailsCard = ({ props = {} }) => {
-    const { userId, customerName, customerEmail, customerMobile } = props.data;
+const CustomerDetailsCard = ({ data = {} }) => {
+    const { userId, customerName, customerEmail, customerMobile } = data;
     return (
         <div className="mx-4 my-3 ticket-card-container break-avoid">
             <table className=" custom-ticket-table table table-sm table-borderless">

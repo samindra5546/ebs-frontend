@@ -274,7 +274,7 @@ const InquirySetup = () => {
                               <label
                                 htmlFor="requirement"
                                 className="col-lg-2 col-sm-6 col-form-label">
-                                Cusstomer Name
+                                Customer Name
                               </label>
                               <div className="col-lg-8 pt-1">
                                 <p

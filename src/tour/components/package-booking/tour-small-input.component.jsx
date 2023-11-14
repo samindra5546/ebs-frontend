@@ -4,7 +4,10 @@ export const TourSmallInput = ({ name, label, register, errors, onChange }) => {
   return (
     <div className="form-group row mb-2">
       <div className="col-9 col-form-label d-flex gap-2 align-items-center justify-content-end">
-        <label htmlFor={name} className="mb-0">
+        <label
+          style={{ alignSelf: 'flex-start' }}
+          htmlFor={name}
+          className="mb-0">
           {label}
         </label>
       </div>

@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { PolicyTypeTable } from './PolicyTypeTable'
 
-import { RefundPolicyTable } from './RefundPolicyTable'
+import { RefundPolicyTable } from './RefundPolicyTable';
 import {
 	useTourPost,
 	useTourPut,
@@ -15,37 +15,25 @@ import TourPageTitle from '../common/TourPageTitle'
 import useTourUrlPagination from '../../hooks/useTourUrlPagination'
 
 export const RefundPolicy = () => {
-	const [refundPolicy, setRefundPolicy] = useState({})
-	const [refundPolicyId, setRefundPolicyId] = useState(null)
-	const inputFormRef = useRef(null)
-	const [showTable, setShowTable] = useState(true)
-	const [statusLabel, setStatusLabel] = useState('Active')
+  const [refundPolicy, setRefundPolicy] = useState({});
+  const [refundPolicyId, setRefundPolicyId] = useState(null);
+  const inputFormRef = useRef(null);
+  const [showTable, setShowTable] = useState(true);
+  const [activeStatus, setActiveStatus] = useState(true);
 
-	useEffect(() => {
-		if (Object.keys(refundPolicy).length > 0) {
-			if (refundPolicy.status) {
-				setStatusLabel('Active')
-			} else {
-				setStatusLabel('Inactive')
-			}
-		} else {
-			setStatusLabel('Active')
-		}
-	}, [refundPolicy])
-	const initialFormData = {
-		name: '',
-		description: '',
-		status: true,
-		policyMethods: [
-			{
-				policyDetailsId: 0,
-				policyTypeId: 0,
-				percentage: 0,
-				priorDays: 0,
-				adjustmentDays: 0
-			}
-		]
-	}
+  const initialFormData = {
+    name: '',
+    description: '',
+    status: true,
+    policyMethods: [
+      {
+        policyTypeId: 0,
+        percentage: 0,
+        priorDays: 0,
+        adjustmentDays: 0
+      }
+    ]
+  };
 
 	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
 	useTourUrlPagination()
@@ -57,208 +45,216 @@ export const RefundPolicy = () => {
 		['refund-policy', page, size],
 		`/refundPolicies?page=${page}&size=${size}&search=${searchParam}`,
 
-		{
-			onSuccess: (data) => {
-				rollbackPageByRecords(data?.totalRecords)
-			}
-		}
-	)
+    {
+      onSuccess: (data) => {
+        rollbackPageByRecords(data?.totalRecords);
+      }
+    }
+  );
 
-	//refund policy create schema
-	const refundPolicy_schema = yup.object().shape({
-		name: yup.string().trim().required('Policy Name is required'),
-		description: yup.string().trim(),
-		status: yup.boolean(),
-		policyMethods: yup
-			.array()
-			.of(
-				yup.object().shape({
-					policyDetailsId: yup.number(),
-					policyTypeId: yup
-						.number()
-						.min(1, 'Please select a policy type.')
-						.max(3)
-						.typeError('Please select a policy Type')
-						.required('Policy Type is required')
-						.nullable(),
-					percentage: yup
-						.number()
-						.min(0, 'percentage must be greater than or equal to 0')
-						.max(100, 'Max Percentage is 100')
-						.typeError('Please enter a numeric value.')
-						.required('Percentage is Required')
-						.nullable()
-						.test(
-							'custom-validation',
-							'Invalid combination of Policy Type and Percentage',
-							(value, scheme) => {
-								const policyTypeId = scheme.parent.policyTypeId
-								const customMessages = {
-									1: 'Percentage should be 100 when refund policy is full refund',
-									3: 'Percentage should be 0 when refund policy is no refund',
-									2: `Percentage cannot be ${value} when refund policy is partial`
-								}
-								if (policyTypeId === 1 && value !== 100) {
-									return scheme.createError({
-										message: customMessages[policyTypeId]
-									})
-								} else if (policyTypeId === 3 && value !== 0) {
-									return scheme.createError({
-										message: customMessages[policyTypeId]
-									})
-								} else if (
-									policyTypeId === 2 &&
-									(value === 0 || value === 100)
-								) {
-									return scheme.createError({
-										message: customMessages[policyTypeId]
-									})
-								}
-								return true
-							}
-						),
-					priorDays: yup
-						.number()
-						.min(
-							0,
-							'Minimum number of days for prior notice should be at least 0'
-						)
-						.max(365, 'Max Value 365')
-						.test(
-							'is-positive-integer',
-							'Prior Days must be a positive integer',
-							(value, scheme) => {
-								const policyTypeId = scheme.parent.policyTypeId
-								const customMessages = {
-									1: 'Prior Days should be greater than 0 when refund type is full',
-									2: `Prior Days should be greater than 0 when refund type is partial`
-								}
-								if (
-									(policyTypeId === 1 || policyTypeId === 2) &&
-									!(value > 0)
-								) {
-									return scheme.createError({
-										message: customMessages[policyTypeId]
-									})
-								}
-								return Number.isInteger(value) && value >= 0
-							}
-						)
-						.typeError('Please enter a numeric value.')
-						.required('Prior days is Required')
-						.nullable(),
-					adjustmentDays: yup
-						.number()
-						.min(0, 'Minimum number of adjustment days should be at least 0')
-						.max(365, 'Max Value 365')
-						.test(
-							'is-positive-integer',
-							'Adjustment Days must be a positive integer',
-							(value, scheme) => {
-								const policyTypeId = scheme.parent.policyTypeId
-								const customMessages = {
-									1: 'Adj. Days should be greater than 0 when refund type is full',
-									2: `Adj. Days should be greater than 0 when refund type is partial`
-								}
-								if (
-									(policyTypeId === 1 || policyTypeId === 2) &&
-									!(value > 0)
-								) {
-									return scheme.createError({
-										message: customMessages[policyTypeId]
-									})
-								}
-								if (policyTypeId === 3 && value !== 0) {
-									return scheme.createError({
-										message:
-											'Adj. days should be 0 when policy type is no refund'
-									})
-								}
-								return Number.isInteger(value) && value >= 0
-							}
-						)
-						.typeError('Please enter a numeric value.')
-						.required('Adjustment days is Required')
-						.nullable()
-				})
-			)
-			.required('One or more Policy Type is required')
-	})
+  //refund policy create schema
+  const refundPolicy_schema = yup.object().shape({
+    name: yup.string().trim().required('Policy Name is required'),
+    description: yup.string().trim(),
+    status: yup.boolean(),
+    policyMethods: yup
+      .array()
+      .of(
+        yup.object().shape({
+          policyDetailsId: yup.number(),
+          policyTypeId: yup
+            .number()
+            .min(1, 'Please select a policy type.')
+            .max(3)
+            .typeError('Please select a policy Type')
+            .required('Policy Type is required')
+            .nullable(),
+          percentage: yup
+            .number()
+            .min(0, 'percentage must be greater than or equal to 0')
+            .max(100, 'Max Percentage is 100')
+            .typeError('Please enter a numeric value.')
+            .required('Percentage is Required')
+            .nullable()
+            .test(
+              'custom-validation',
+              'Invalid combination of Policy Type and Percentage',
+              (value, scheme) => {
+                const policyTypeId = scheme.parent.policyTypeId;
+                const customMessages = {
+                  1: 'Percentage should be 100 when refund policy is full refund',
+                  3: 'Percentage should be 0 when refund policy is no refund',
+                  2: `Percentage cannot be ${value} when refund policy is partial`
+                };
+                if (policyTypeId === 1 && value !== 100) {
+                  return scheme.createError({
+                    message: customMessages[policyTypeId]
+                  });
+                } else if (policyTypeId === 3 && value !== 0) {
+                  return scheme.createError({
+                    message: customMessages[policyTypeId]
+                  });
+                } else if (
+                  policyTypeId === 2 &&
+                  (value === 0 || value === 100)
+                ) {
+                  return scheme.createError({
+                    message: customMessages[policyTypeId]
+                  });
+                }
+                return true;
+              }
+            ),
+          priorDays: yup
+            .number()
+            .min(0, 'Minimum number of days should be at least 0')
+            .max(365, 'Max Value 365')
+            .test(
+              'is-positive-integer',
+              'Prior Days must be a positive integer',
+              (value, scheme) => {
+                const policyTypeId = scheme.parent.policyTypeId;
+                const customMessages = {
+                  1: 'should be greater than 0 when refund type is full',
+                  2: `should be greater than 0 when refund type is partial`
+                };
+                if (
+                  (policyTypeId === 1 || policyTypeId === 2) &&
+                  !(value > 0)
+                ) {
+                  return scheme.createError({
+                    message: customMessages[policyTypeId]
+                  });
+                }
+                return Number.isInteger(value) && value >= 0;
+              }
+            )
+            .typeError('Please enter a numeric value.')
+            .required('Prior days is Required')
+            .nullable(),
+          adjustmentDays: yup
+            .number()
+            .min(0, 'Minimum number of adjustment days should be at least 0')
+            .max(365, 'Max Value 365')
+            .test(
+              'is-positive-integer',
+              'Adjustment Days must be a positive integer',
+              (value, scheme) => {
+                const policyTypeId = scheme.parent.policyTypeId;
+                const customMessages = {
+                  1: 'should be greater than 0 when refund type is full',
+                  2: `should be greater than 0 when refund type is partial`
+                };
+                if (
+                  (policyTypeId === 1 || policyTypeId === 2) &&
+                  !(value > 0)
+                ) {
+                  return scheme.createError({
+                    message: customMessages[policyTypeId]
+                  });
+                }
+                return Number.isInteger(value) && value >= 0;
+              }
+            )
+            .typeError('Please enter a numeric value.')
+            .required('Adjustment days is Required')
+            .nullable()
+        })
+      )
+      .required('One or more Policy Type is required')
+  });
 
-	const setFormValues = (data) => {
-		setFocus('name')
-		setValue('id', data?.id)
-		setValue('name', data?.name)
-		setValue('description', data?.description)
-		setValue('status', data?.status)
-		setValue('policyMethods', data?.policyMethods)
-	}
-	// refund policy create mutation
-	const { mutate: refundPolicyCreate, isLoading: createLoading } = useTourPost(
-		'/refundPolicies',
-		{
-			onSuccess: ({ data }) => {
-				refetch()
-				clearErrors()
-				setFormValues(data?.data)
-				setRefundPolicyId(data?.data?.id)
-			}
-		}
-	)
+  const setFormValues = (data) => {
+    setFocus('name');
+    setValue('id', data?.id);
+    setValue('name', data?.name);
+    setValue('description', data?.description);
+    setValue('status', data?.status);
+    setActiveStatus(data?.status);
+    setValue('policyMethods', data?.policyMethods);
+  };
+  // refund policy create mutation
+  const { mutate: refundPolicyCreate, isLoading: createLoading } = useTourPost(
+    '/refundPolicies',
+    {
+      onSuccess: ({ data }) => {
+        refetch();
+        clearErrors();
+        setFormValues(data?.data);
+        setRefundPolicy(data?.data);
+        setRefundPolicyId(data?.data?.id);
+      }
+    }
+  );
 
-	// refund policy update mutation
-	const { mutate: refundPolicyUpdateMutate, isLoading: updateLoading } =
-		useTourPut('/refundPolicies', {
-			onSuccess: ({ data }) => {
-				refetch()
-				clearErrors()
-				setFormValues(data?.data)
-				setRefundPolicyId(data?.data?.id)
-				setRefundPolicy(data?.data)
-			}
-		})
+  // refund policy update mutation
+  const { mutate: refundPolicyUpdateMutate, isLoading: updateLoading } =
+    useTourPut('/refundPolicies', {
+      onSuccess: ({ data }) => {
+        refetch();
+        clearErrors();
+        setFormValues(data?.data);
+        setRefundPolicyId(data?.data?.id);
+        setRefundPolicy(data?.data);
+      }
+    });
 
-	// refund policy submit form
-	const {
-		register,
-		handleSubmit,
-		setValue,
-		setFocus,
-		reset,
-		clearErrors,
-		control,
-		formState: { errors }
-	} = useForm({
-		mode: 'all',
-		resolver: yupResolver(refundPolicy_schema),
-		defaultValues: initialFormData
-	})
+  // refund policy submit form
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    setFocus,
+    reset,
+    clearErrors,
+    control,
+    formState: { errors }
+  } = useForm({
+    mode: 'all',
+    resolver: yupResolver(refundPolicy_schema),
+    defaultValues: initialFormData
+  });
 
-	const onSubmit = (data) => {
-		clearErrors()
-		if (!refundPolicyId) {
-			if (data.policyMethods.length > 0) {
-				refundPolicyCreate(data)
-			}
-		} else {
-			refundPolicyUpdateMutate(data)
-		}
-	}
+  const onSubmit = (data) => {
+    console.log(data);
+    clearErrors();
+    if (!refundPolicyId) {
+      if (data.policyMethods.length > 0) {
+        refundPolicyCreate(data);
+      } else {
+        Swal.fire(
+          'Cannot Update',
+          `At least one policy Method is required.`,
+          'error'
+        );
+      }
+    } else {
+      if (data.policyMethods.length > 0) {
+        refundPolicyUpdateMutate(data);
+      } else {
+        Swal.fire(
+          'Cannot Update',
+          `At least one policy Method is required.`,
+          'error'
+        );
+      }
+    }
+  };
 
-	const showTableHandler = () => {
-		setShowTable(false)
-	}
+  const showTableHandler = () => {
+    setShowTable(false);
+  };
 
-	// refund policy update handler
-	const refundPolicyUpdateHandler = (data) => {
-		setFormValues(data)
-		setRefundPolicyId(data.id)
-		setRefundPolicy(data)
-		window.scrollTo({
-			behavior: 'smooth',
-			top: inputFormRef.current?.offsetTop
-		})
-	}
+  // refund policy update handler
+  const refundPolicyUpdateHandler = (data) => {
+    setFormValues(data);
+    setRefundPolicyId(data.id);
+    setRefundPolicy(data);
+    window.scrollTo({
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
+    });
+  };
 
 	return (
 		<Fragment>
