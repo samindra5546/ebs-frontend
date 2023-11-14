@@ -1,8 +1,12 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useCallback, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Controller, useForm } from 'react-hook-form';
-import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
+import {
+  useTourPost,
+  useTourPostFile,
+  useTourQuery
+} from '../../tour-api/tourQueryClient';
 import * as yup from 'yup';
 import ReportTable from './ReportTable';
 import FileSaver from 'file-saver';
@@ -21,6 +25,8 @@ import {
 const TourPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
   const [summaryReportData, setSummaryReportData] = useState('');
+  const [requestBody, setRequestBody] = useState('');
+  const [isDownload, setIsDownload] = useState(false);
 
   const tourReportSchema = yup
     .object({
@@ -86,43 +92,8 @@ const TourPackageReport = () => {
 
   //
   // SUMMARY
-  const { mutate: summaryReportExcelMutate } = useTourPost(
-    `/tourReports/summaryReport/exportExcel`,
-    {
-      onSuccess: async (data) => {
-        console.log(
-          '🚀 ~ file: TourPackageReport.jsx:94 ~ onSuccess: ~ data:',
-          data
-        );
-
-        const { data: response, headers } = data;
-        let filename = headers['content-disposition']
-          ?.split('filename=')[1]
-          ?.split('.')[0];
-        console.log(
-          '🚀 ~ file: TourPackageReport.jsx:96 ~ onSuccess: ~ filename:',
-          filename
-        );
-        // let extension = headers['content-disposition']
-        //   .split('.')[1]
-        //   .split(';')[0];
-
-        try {
-          // const blob = new Blob([response], {
-          //   type: 'application/octet-stream'
-          // });
-          // var file = new File([response], 'ok');
-
-          // // Use FileSaver to save the blob as a file
-          // FileSaver.saveAs(file);
-
-          console.log('File saved successfully');
-        } catch (error) {
-          console.error('Error saving file:', error);
-        }
-      }
-    }
-    // { enabled: false }
+  const { mutate: summaryReportExcelMutate } = useTourPostFile(
+    `/tourReports/summaryReport/exportExcel`
   );
 
   //
@@ -146,7 +117,7 @@ const TourPackageReport = () => {
 
   // detail report create mutation
   const { mutate: tourDetailReportMutate } = useTourPost(
-    `tourReports/packageDetailsReport`,
+    `/tourReports/packageDetailsReport`,
 
     {
       onSuccess: (data) => {
@@ -157,7 +128,7 @@ const TourPackageReport = () => {
 
   // summary report create mutation
   const { mutate: tourSummaryReportMutate } = useTourPost(
-    `tourReports/packageDetailsSummaryReport`,
+    `/tourReports/packageDetailsSummaryReport`,
 
     {
       onSuccess: (data) => {
@@ -167,6 +138,21 @@ const TourPackageReport = () => {
   );
 
   const onSubmit = (data) => {
+    console.log({ data });
+    const reqBody = createRequestBody(data);
+
+    getValues('reportType') == '1'
+      ? tourDetailReportMutate(reqBody)
+      : tourSummaryReportMutate(reqBody);
+  };
+
+  const exportToExcel = () => {
+    const data = getValues();
+    const reqBody = createRequestBody(data);
+    summaryReportExcelMutate(reqBody);
+  };
+
+  const createRequestBody = (data) => {
     const reportPackageList = data?.reportPackageList
       ?.map((item) => item.id)
       .join();
@@ -187,19 +173,8 @@ const TourPackageReport = () => {
       packageType: data?.packageModeList
     };
 
-    // console.log({ fromdate });
-
-    summaryReportExcelMutate(reqBody);
-
-    // getValues('reportType') == '1'
-    //   ? tourDetailReportMutate(reqBody)
-    //   : tourSummaryReportMutate(reqBody);
+    return reqBody;
   };
-
-  const exportToExcel = () => {
-    summaryReportExcelRefetch();
-  };
-
   return (
     <div>
       <TourPageTitle activeMenu="Tour Package" motherMenu="Reports" />
@@ -391,11 +366,29 @@ const TourPackageReport = () => {
               </div>
             </div>
             <div className="d-flex justify-content-center gap-3 card-body">
-              <button className="btn btn-success" onClick={exportToExcel}>
+              <button
+                className="btn btn-success"
+                type="button"
+                onClick={() => {
+                  exportToExcel();
+                }}
+
+                // onSubmit={() => {
+                //   setIsDownload(true);
+                //   handleSubmit();
+                // }}
+              >
                 {' '}
                 Download{' '}
               </button>
-              <button className="btn btn-primary" onSubmit={handleSubmit}>
+              <button
+                className="btn btn-primary"
+                type="submit"
+                // onSubmit={() => {
+                //   setIsDownload(false);
+                //   handleSubmit();
+                // }}
+              >
                 {' '}
                 Search{' '}
               </button>
