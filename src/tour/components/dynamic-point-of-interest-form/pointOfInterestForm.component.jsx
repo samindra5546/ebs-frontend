@@ -7,6 +7,8 @@ function PointsOfInterest({
   setAddPoi,
 	register,
 	errors,
+	setError,
+	clearErrors,
 	control,
 	watch,
 	setValue,
@@ -22,24 +24,26 @@ function PointsOfInterest({
     <>
       {fields?.map((item, index, arr) => {
         return (
-					<SinglePointOfInterest
-						register={register}
-						errors={errors}
-						disableDelete={arr?.length <= 1}
-						key={item?.id}
-						index={index}
-						control={control}
-						remove={remove}
-						watch={watch}
-						setValue={setValue}
-						getValues={getValues}
-						pointsOfInterests={pointsOfInterests}
-						setAddPoi={setAddPoi}
-						pointsOfInterestContents={
-							pointsOfInterests[index]?.pointsOfInterestContents
-						}
-					/>
-				)
+          <SinglePointOfInterest
+            register={register}
+            errors={errors}
+            setError={setError}
+            clearErrors={clearErrors}
+            disableDelete={arr?.length <= 1}
+            key={item?.id}
+            index={index}
+            control={control}
+            remove={remove}
+            watch={watch}
+            setValue={setValue}
+            getValues={getValues}
+            pointsOfInterests={pointsOfInterests}
+            setAddPoi={setAddPoi}
+            pointsOfInterestContents={
+              pointsOfInterests[index]?.pointsOfInterestContents
+            }
+          />
+        );
       })}
 
       <div className="d-flex justify-content-end">
