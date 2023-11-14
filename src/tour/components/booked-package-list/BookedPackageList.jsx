@@ -1,13 +1,13 @@
 import React, { useState } from 'react'
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
-import useUrlPagination from '../../../hooks/useUrlPagination'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 import BookedPackageTable from './BookedPackageTable'
 import { useLocation } from 'react-router-dom'
+import TourPageTitle from '../common/TourPageTitle'
+import useTourUrlPagination from '../../hooks/useTourUrlPagination'
 
 export const BookedPackageList = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination()
+  useTourUrlPagination()
   let search = useLocation().search
   let paramHajj = new URLSearchParams(search).get('isHajjUmrahPackage')
 
@@ -37,7 +37,7 @@ export const BookedPackageList = () => {
   console.log(allBookedPackage)
   return (
     <div>
-      <PageTitle
+      <TourPageTitle
         activeMenu={`Booked Package List`}
         motherMenu="Dashboard"
         pageContent={`Booked Package List`}

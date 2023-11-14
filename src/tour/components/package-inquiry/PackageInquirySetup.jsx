@@ -1,5 +1,4 @@
 import React, { Fragment, useRef, useState } from 'react'
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import * as yup from 'yup'
 import { Controller, useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
@@ -12,6 +11,7 @@ import Select from 'react-select'
 import moment from 'moment'
 import DatePicker from 'react-datepicker'
 import 'react-datepicker/dist/react-datepicker.css'
+import TourPageTitle from '../common/TourPageTitle'
 
 export const PackageInquirySetup = () => {
 	const inputFormRef = useRef(null)
@@ -216,7 +216,7 @@ export const PackageInquirySetup = () => {
 		<Fragment>
 			<div ref={inputFormRef} />
 
-			<PageTitle
+			<TourPageTitle
 				activeMenu="Package Inquiry"
 				motherMenu="Package"
 				pageContent="Package Inquiry"

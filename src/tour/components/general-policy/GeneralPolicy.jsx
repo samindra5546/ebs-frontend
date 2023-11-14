@@ -1,10 +1,10 @@
 import React, { Fragment, useState } from 'react'
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
 import * as yup from 'yup'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { useTourQuery, useTourPut } from '../../tour-api/tourQueryClient'
 import { Table } from 'react-bootstrap'
+import TourPageTitle from '../common/TourPageTitle'
 
 const GeneralPolicy = () => {
 	const [generalPolicyId, setGeneralPolicyId] = useState(null)
@@ -117,7 +117,7 @@ const GeneralPolicy = () => {
 
 	return (
 		<Fragment>
-			<PageTitle
+			<TourPageTitle
 				activeMenu="General Policy"
 				motherMenu="Tour Configuration"
 				pageContent="General Policy"

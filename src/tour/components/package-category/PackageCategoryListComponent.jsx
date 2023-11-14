@@ -1,11 +1,11 @@
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import { useTourDelete, useTourQuery } from '../../tour-api/tourQueryClient';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { createColumnHelper } from '@tanstack/react-table';
 import Swal from 'sweetalert2';
-import { deleteConfirmation } from '../../../helper/deleteConfirmation';
+import TourPageTitle from '../common/TourPageTitle';
+import deleteConfirmation from '$tour/tour-utils/swal/delete-confirmation';
 
 const PackageCategoryListComponent = () => {
   const navigate = useNavigate();
@@ -132,7 +132,7 @@ const PackageCategoryListComponent = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <TourPageTitle
         activeMenu={'Package Category List'}
         motherMenu="Package Category"
         pageContent={'Package Category List : Package Category'}

@@ -6,12 +6,12 @@ import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useReactToPrint } from "react-to-print";
 import * as yup from 'yup';
-import EmailConfigurations from '../../../admin/Components/BookingAndTicket/AllTickets/AllTickets/Popups/EmailConfigurations';
-import globalAxiosInstance from '../../../helper/axiosInterceptor';
-import { exportPdfAndSaveAsync, exportPdfToBase64Async } from '../../../utils/exportPdfUtils';
-import mutationToaster from '../../../utils/mutationToaster';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import BookingDetailsInvoiceCopy from './BookingDetailsComponents/BookingDetailsInvoiceCopy';
+import EmailConfigurations from '$flight/components/BookingAndTicket/AllTickets/AllTickets/Popups/EmailConfigurations';
+import { exportPdfAndSaveAsync, exportPdfToBase64Async } from '$utilities/exportPdfUtils';
+import { globalAxiosInstance } from '$tour/tour-api/tourAxiosInstance';
+import tourMutationToaster from '$tour/tour-api/tourMutationToaster';
 
 const schema = yup.object().shape({
     to: yup.array().required('To is required'),
@@ -65,7 +65,7 @@ const BookingDetailsInvoiceConatiner = () => {
     };
     const { mutate: emailEticketMutation } = useMutation(
         (payload) =>
-            mutationToaster(
+            tourMutationToaster(
                 globalAxiosInstance.post("/api/Email/SendEmail", payload, {
                     headers: {
                         "Content-Type": "multipart/form-data",

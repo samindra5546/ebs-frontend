@@ -12,8 +12,9 @@
 
 .authincation {
   background: var(--rgba-primary-1);
+  border-radius: 1.875rem;
   display: flex;
-  min-height: 100vh;
+  min-height: calc(100vh - 200px);
   .login-aside {
     background: $white;
     padding-top: 5rem;

@@ -1,20 +1,19 @@
-import React, { Fragment, useEffect, useState } from 'react';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-
 import { DevTool } from '@hookform/devtools';
 import { yupResolver } from '@hookform/resolvers/yup';
+import React, { Fragment, useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import Select from 'react-select';
-import { AppDateInput } from '../../../admin/Components/Common/FormComponents';
-import { AppInput } from '../../../admin/Components/Common/FormComponents/AppInput';
-import { dateFormatter } from '../../../utils/dateFormatter';
+import { AppDateInput } from '../../../flight/components/Common/FormComponents';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { AppInput } from '../../components/common/AppInput';
 import { useDebounce } from '../../hooks/useDebounce';
 import {
   useTourPost,
   useTourPut,
   useTourQuery
 } from '../../tour-api/tourQueryClient';
+import TourPageTitle from '../common/TourPageTitle';
 import { AppArrayInput } from '../common/app-array-input.component';
 import { AppSelectControlled } from '../common/app-select-controlled.component';
 import { AppTextarea } from '../common/app-textarea.component';
@@ -37,6 +36,8 @@ import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
+
+// TODO - Add this component to the navigation menu
 
 const PackageBooking = () => {
   // This state is used to store the whole booking form data
@@ -865,7 +866,7 @@ const PackageBooking = () => {
   };
   return (
     <div>
-      <PageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
+      <TourPageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
 
       <div className="d-flex justify-content-between my-4">
         <h4 className="fs-2">Package Booking</h4>

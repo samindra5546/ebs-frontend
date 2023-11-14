@@ -2,11 +2,11 @@ import React, {Fragment, useRef, useState} from 'react';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import PackageCategoryTable from './PackageCategoryTable';
 import { useTourPost, useTourPut, useTourQuery } from '../../tour-api/tourQueryClient';
 import {PackageImageDropZone} from "./PackageImageDropZone";
+import TourPageTitle from '../common/TourPageTitle';
+import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 
 export const PackageCategorySetup = () => {
   const inputFormRef = useRef(null);
@@ -14,7 +14,7 @@ export const PackageCategorySetup = () => {
   const [showCategoryList, setShowCategoryList] = useState(true);
   const [imagePath, setImagePath] = useState("");
     const [singlePackageCategory, setSinglePackageCategory] = useState({});
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useUrlPagination();
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } = useTourUrlPagination();
 
   //getting all package categories
   const {
@@ -203,7 +203,7 @@ export const PackageCategorySetup = () => {
   return (
     <Fragment>
       <div ref={inputFormRef} />
-        <PageTitle
+        <TourPageTitle
             activeMenu={showCategoryList ? `Category List` : `Package Category List / Package Category Setup`}
             motherMenu="Policy"
             pageContent={showCategoryList ? `Category List` : `Package Category List / Package Category Setup`}

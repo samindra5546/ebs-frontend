@@ -1,12 +1,11 @@
-import React, { useState } from 'react';
-import { Table } from 'react-bootstrap';
-import Swal from 'sweetalert2';
-import { deleteConfirmation } from '../../../helper/deleteConfirmation';
-import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination';
-import Loader from '../../../admin/Components/SharedLayouts/Loader';
-import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage';
-import TableLoaderSkeleton from '../../../admin/Components/SharedLayouts/TableLoaderSkeleton';
-import { useTourDelete } from '../../tour-api/tourQueryClient';
+import React, { useState } from 'react'
+import { Table } from 'react-bootstrap'
+import Swal from 'sweetalert2'
+import Loader from '../../../flight/components/SharedLayouts/Loader'
+import { useTourDelete } from '../../tour-api/tourQueryClient'
+import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table'
+import { deleteConfirmation } from '../../tour-utils/swal'
+import TablePagination from '../common/TourTablePaginationClient'
 
 export const RefundPolicyTable = ({
   allRefundPolicies,

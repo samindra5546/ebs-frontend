@@ -1,8 +1,8 @@
 import React from 'react'
 import { useFieldArray } from 'react-hook-form'
-import useUrlPagination from '../../../hooks/useUrlPagination'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
 import { ImageItem } from './ImageItem'
+import useTourUrlPagination from '../../hooks/useTourUrlPagination'
 
 function PackageImageTable({ isEditMode, control, setValue, name = 'image' }) {
   const { fields, append, remove } = useFieldArray({
@@ -14,7 +14,7 @@ function PackageImageTable({ isEditMode, control, setValue, name = 'image' }) {
     remove(index)
   }
 
-  const { rollbackPageByRecords } = useUrlPagination()
+  const { rollbackPageByRecords } = useTourUrlPagination()
 
   //getting all image positions
   const {

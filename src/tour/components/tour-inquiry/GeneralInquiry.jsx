@@ -1,12 +1,12 @@
 import React, { Fragment } from 'react'
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
-import useUrlPagination from '../../../hooks/useUrlPagination'
 import { GeneralInquiryTable } from './GeneralInquiryTable'
 import { useTourQuery } from '../../tour-api/tourQueryClient'
+import TourPageTitle from '../common/TourPageTitle'
+import useTourUrlPagination from '../../hooks/useTourUrlPagination'
 
 export const GeneralInquiry = () => {
 	const { page, size, setPage, setSize, rollbackPageByRecords } =
-		useUrlPagination()
+	useTourUrlPagination()
 
 	const {
 		data: generalInquiries,
@@ -23,7 +23,7 @@ export const GeneralInquiry = () => {
 	)
 	return (
 		<Fragment>
-			<PageTitle
+			<TourPageTitle
 				activeMenu="General Inquiries"
 				motherMenu="Tour Inquiry"
 				pageContent="General Inquiries"

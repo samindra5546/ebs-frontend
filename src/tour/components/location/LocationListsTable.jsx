@@ -1,11 +1,11 @@
 import React, { Fragment, useState } from 'react'
 import { Table } from 'react-bootstrap'
-import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination'
-import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage'
 import Swal from 'sweetalert2'
-import { deleteConfirmation } from '../../../helper/deleteConfirmation'
 
 import { useTourDelete } from '../../tour-api/tourQueryClient'
+import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table'
+import { deleteConfirmation } from '../../tour-utils/swal'
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination'
 
 const LocationListsTable = ({
 	data,

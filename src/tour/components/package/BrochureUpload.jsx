@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import Dropzone from 'react-dropzone'
 import { Controller } from 'react-hook-form'
-import { sizeOfFile } from '../../../utils/helperUtils'
+import { sizeOfFile } from '../../tour-utils/helperUtils'
 
 export const BrochureUpload = ({ control, path }) => {
   return (

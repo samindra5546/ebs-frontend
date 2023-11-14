@@ -1,15 +1,14 @@
-import React, { useState } from 'react';
-import { Table } from 'react-bootstrap';
-import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination';
-import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage';
-import TableLoaderSkeleton from '../../../admin/Components/SharedLayouts/TableLoaderSkeleton';
-import Swal from 'sweetalert2';
-import { declineConfirmation } from '../../../helper/declineConfirmation';
-import Loader from '../../../admin/Components/SharedLayouts/Loader';
-import { useTourPatch } from '../../tour-api/tourQueryClient';
-import { useNavigate } from 'react-router-dom';
-import { useEffect } from 'react';
-import { dateFormatter } from '../../../utils/dateFormatter';
+import React, { useState } from 'react'
+import { Table } from 'react-bootstrap'
+import Swal from 'sweetalert2'
+import Loader from '../../../flight/components/SharedLayouts/Loader'
+import { useTourPatch } from '../../tour-api/tourQueryClient'
+import { useNavigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table'
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination'
+import { declineConfirmation } from '../../tour-utils/swal'
+import { dateFormatter } from '../../../utilities/dateFormatter'
 
 export const GeneralInquiryTable = ({
   allGeneralInquiries,

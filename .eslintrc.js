@@ -32,12 +32,13 @@ module.exports = {
         extensions: ['.js', '.jsx']
       }
     ],
-    'react/prop-types': 'off',
-    'react/react-in-jsx-scope': 'off',
-    'react/jsx-props-no-spreading': 'off',
-    'react-hooks/rules-of-hooks': 'off',
-    'react-hooks/exhaustive-deps': 'off',
-    'no-unused-vars': 'warn',
-    'no-extra-boolean-cast': 'warn'
-  }
+    "react/prop-types": "off",
+    "react/react-in-jsx-scope": "off",
+    "react/jsx-props-no-spreading": "off",
+    "react-hooks/rules-of-hooks": "off",
+    "react-hooks/exhaustive-deps": "off",
+    "no-case-declarations": "off",
+    "no-unused-vars": "warn",
+    "no-extra-boolean-cast": "warn",
+  },
 };

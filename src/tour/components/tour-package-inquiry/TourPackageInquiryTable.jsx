@@ -1,14 +1,13 @@
 import React, {useEffect, useState} from "react";
 import { Table } from "react-bootstrap";
-import TablePagination from "../../../admin/Components/Common/TableComponents/TablePagination";
-import TableEmptyMessage from "../../../admin/Components/SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../../../admin/Components/SharedLayouts/TableLoaderSkeleton";
 import moment from "moment/moment";
 import {Link, useNavigate} from "react-router-dom";
 import {useTourPatch} from "../../tour-api/tourQueryClient";
 import Swal from "sweetalert2";
-import {declineConfirmation} from "../../../helper/declineConfirmation";
-import Loader from "../../../admin/Components/SharedLayouts/Loader";
+import Loader from "../../../flight/components/SharedLayouts/Loader";
+import { TableEmptyMessage, TableLoaderSkeleton } from "../common/table";
+import TablePagination from "../../../flight/components/Common/TableComponents/TablePagination";
+import declineConfirmation from "../../tour-utils/swal/decline-confirmation";
 
 export const TourPackageInquiryTable = ({
                                             allPackageInquiries,
