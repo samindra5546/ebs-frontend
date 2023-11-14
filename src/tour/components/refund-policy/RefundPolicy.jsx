@@ -9,7 +9,7 @@ import {
   useTourPost,
   useTourPut,
   useTourQuery
-} from '../../tour-api/tourQueryClient';
+} from '$tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 import { RefundPolicyTable } from './RefundPolicyTable';
@@ -216,7 +216,6 @@ export const RefundPolicy = () => {
   });
 
   const onSubmit = (data) => {
-    console.log(data);
     clearErrors();
     if (!refundPolicyId) {
       if (data.policyMethods.length > 0) {
