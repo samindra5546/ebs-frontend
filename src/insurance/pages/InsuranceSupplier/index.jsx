@@ -1,21 +1,39 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { useState } from "react";
-import { useForm } from "react-hook-form";
+import * as yup from "yup";
 import SelectInputController from "../../../flight/components/Common/FormComponents/SelectInputController";
 import SimpleFormBuilder from "../../../flight/components/Common/FormComponents/SimpleFormBuilder";
 import TextAreaInputController from "../../../flight/components/Common/FormComponents/TextAreaInputController";
 import CustomTable from "../../../flight/components/Common/TableComponents/CustomTable";
 import TablePagination from "../../../flight/components/Common/TableComponents/TablePagination";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import useFlightCreate from "../../../flight/hooks/useFlightCreate";
+import useFlightUpdate from "../../../flight/hooks/useFlightUpdate";
 import useUrlPagination from "../../../flight/hooks/useUrlPagination";
+import useValidatedForm from "../../../flight/hooks/useValidatedForm";
 import { scrollToForm } from "../../../utilities/helperUtils";
 
 const InsuranceSupplier = () => {
   const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);
   const { page, size } = useUrlPagination();
-  const { control, setValue } = useForm();
 
-  //#region Insurance Supplier Mutations
+  //#region Insurance Supplier Forms
+  const supplierSchema = yup
+    .object({
+      commonSupplierId: yup
+        .number("Common Supplier is required")
+        .required("Common Supplier is required")
+        .transform((p, o) => (o === "" ? null : p)),
+      remarks: yup
+        .string()
+        .trim()
+        .required("Remarks required")
+        .max(200, "Remarks should be less than 200 characters"),
+    })
+    .required();
+
+  const { control, setValue, reset } = useValidatedForm(supplierSchema);
+
   const { data: { data: commonSuppliers = [] } = {} } = useQuery([
     "/api/CommonSupplier/DropdownForSuppliers",
   ]);
@@ -40,17 +58,13 @@ const InsuranceSupplier = () => {
       setValue(el.name, data[el.name]);
     });
   };
-
-  const handleFormSubmit = (data) => {
-    console.log(data);
-  };
-
   //#endregion
 
   //#region Insurance Supplier Queries
   const {
     data: { data: allInsuranceSupplier = {} } = {},
     isLoading: allInsuranceSupplierLoading,
+    refetch: allInsuranceSupplierRefetch,
   } = useQuery([
     `/api/InsuranceSupplier/GetAll?PageNumber=${page}&PageSize=${size}`,
   ]);
@@ -108,6 +122,36 @@ const InsuranceSupplier = () => {
   ];
   //#endregion
 
+  //#region Insurance Supplier Mutations
+  const { mutate: supplierCreateMutation, isLoading: supplierCreateLoading } =
+    useFlightCreate({
+      endpoint: "/api/InsuranceSupplier/Add",
+      onSuccess: () => {
+        allInsuranceSupplierRefetch();
+        reset();
+      },
+    });
+
+  const { mutate: supplierUpdateMutation, isLoading: supplierUpdateLoading } =
+    useFlightUpdate({
+      endpoint: "/api/InsuranceSupplier/Update",
+      onSuccess: () => {
+        reset();
+        setSupplierIdForUpdate(null);
+        allInsuranceSupplierRefetch();
+      },
+    });
+
+  const handleFormSubmit = (data) => {
+    if (supplierIdForUpdate) {
+      data["id"] = supplierIdForUpdate;
+      supplierUpdateMutation(data);
+    } else {
+      supplierCreateMutation(data);
+    }
+  };
+  //#endregion
+
   return (
     <div>
       <PageTitle activeMenu="Insurance Supplier" motherMenu="Configuration" />
@@ -125,7 +169,7 @@ const InsuranceSupplier = () => {
             onUpdateCancel={() => setSupplierIdForUpdate(null)}
             onUpdateReset={() => setFormValues(supplierForUpdate)}
             isUpdating={!!supplierForUpdate?.id}
-            // isLoading={}
+            isLoading={supplierCreateLoading || supplierUpdateLoading}
           />
         </div>
       </div>
