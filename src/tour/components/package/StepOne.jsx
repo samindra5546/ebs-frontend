@@ -1,8 +1,8 @@
-import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
 import { useTourQuery } from '$tour-api/tourQueryClient';
 import FormLabel from '$tour-components/common/FormLabel';
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { BrochureUpload } from './BrochureUpload';
 import PackageImageTable from './PackageImageTable';
 import { packageStepOneSchema } from './packageSchema';

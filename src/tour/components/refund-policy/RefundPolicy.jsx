@@ -1,19 +1,18 @@
-import React, { Fragment, useRef, useState } from 'react';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-import * as yup from 'yup';
-import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import useUrlPagination from '../../../hooks/useUrlPagination';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
 import { PolicyTypeTable } from './PolicyTypeTable';
 
-import { RefundPolicyTable } from './RefundPolicyTable';
+import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import {
   useTourPost,
   useTourPut,
   useTourQuery
-} from '../../tour-api/tourQueryClient';
+} from '$tour-api/tourQueryClient';
+import TourPageTitle from '../common/TourPageTitle';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
-import Swal from 'sweetalert2';
+import { RefundPolicyTable } from './RefundPolicyTable';
 
 export const RefundPolicy = () => {
   const [refundPolicy, setRefundPolicy] = useState({});
@@ -37,7 +36,7 @@ export const RefundPolicy = () => {
   };
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
+    useTourUrlPagination();
   const {
     data: allRefundPolicies,
     isLoading: allRefundPoliciesLoading,
@@ -217,7 +216,6 @@ export const RefundPolicy = () => {
   });
 
   const onSubmit = (data) => {
-    console.log(data);
     clearErrors();
     if (!refundPolicyId) {
       if (data.policyMethods.length > 0) {
@@ -260,7 +258,7 @@ export const RefundPolicy = () => {
   return (
     <Fragment>
       <div ref={inputFormRef} />
-      <PageTitle
+      <TourPageTitle
         activeMenu="Refund Policy"
         motherMenu="Tour Configuration"
         pageContent="Refund Policy"
@@ -386,7 +384,9 @@ export const RefundPolicy = () => {
                                 role="switch"
                                 type="checkbox"
                                 {...register('status')}
-                                onClick={() => setActiveStatus(!activeStatus)}
+                                onClick={() => {
+                                  setActiveStatus(!activeStatus);
+                                }}
                               />
                               <label
                                 htmlFor="status"

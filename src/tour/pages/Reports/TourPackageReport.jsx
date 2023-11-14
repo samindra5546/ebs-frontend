@@ -1,24 +1,22 @@
-import React, { useState } from 'react';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-import { Fragment } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { Fragment, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
-import { Controller, useForm } from 'react-hook-form';
-import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
-import * as yup from 'yup';
-import { yupResolver } from '@hookform/resolvers/yup'
-import ReportTable from './ReportTable';
+import { useForm } from 'react-hook-form';
 import * as XLSX from 'xlsx';
+import * as yup from 'yup';
+import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
+import ReportTable from './ReportTable';
 
+import TourPageTitle from '$tour/components/common/TourPageTitle';
+import FormLabel from '../../components/common/FormLabel';
 import {
   CustomInput,
   CustomSelect
 } from '../../components/hook-form-components';
-import FormLabel from '../../components/common/FormLabel';
 // import {
 //   getCurrentDate,
 //   getCurrentDateTime
 // } from '../../../utils/dateFormatter';
-
 
 const TourPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
@@ -26,23 +24,17 @@ const TourPackageReport = () => {
 
   const tourReportSchema = yup
     .object({
-      packageModeList : yup.mixed().required("Select a package type"),
+      packageModeList: yup.mixed().required('Select a package type'),
       fromDate: yup.date().required('Select a start date'),
       toDate: yup.date().required('Select an end date')
     })
     .required();
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    setValue,
-    register,
-    getValues
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(tourReportSchema)
-  });
+  const { control, handleSubmit, reset, setValue, register, getValues } =
+    useForm({
+      mode: 'all',
+      resolver: yupResolver(tourReportSchema)
+    });
 
   // get all packge mode list
   const { refetch: packageModeListRefetch, data: packageModeList } =
@@ -126,7 +118,6 @@ const TourPackageReport = () => {
     }
   );
 
-
   const onSubmit = (data) => {
     const reportPackageList = data?.reportPackageList
       ?.map((item) => item.id)
@@ -146,7 +137,6 @@ const TourPackageReport = () => {
       packageCategoryIds: reportCategoryList,
       packageType: data?.packageModeList
     };
-
 
     getValues('reportType') == '1'
       ? tourDetailReportMutate(reqBody)
@@ -178,7 +168,7 @@ const TourPackageReport = () => {
 
   return (
     <div>
-      <PageTitle activeMenu="Tour Package" motherMenu="Reports" />
+      <TourPageTitle activeMenu="Tour Package" motherMenu="Reports" />
 
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <Fragment>

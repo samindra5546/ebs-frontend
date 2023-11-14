@@ -1,10 +1,10 @@
 import axios from 'axios';
-import { BASE_URL } from '../../helper/API';
+import { FLIGHT_ADMIN_BASE_URL } from '../../flight/helpers/flightAPI';
 import { TOUR_BASE_URL } from './tourApi';
-import { getAccessToken, getRefreshToken, setAccessToken } from '../../helper/localStorage';
+import { getAccessToken, getRefreshToken, setAccessToken } from '../../utilities/localStorage';
 
-const globalAxiosInstance = axios.create({ baseURL: BASE_URL });
-export const basicAxiosInstance = axios.create({ baseURL: BASE_URL });
+export const globalAxiosInstance = axios.create({ baseURL: FLIGHT_ADMIN_BASE_URL });
+export const basicAxiosInstance = axios.create({ baseURL: FLIGHT_ADMIN_BASE_URL });
 export const tourBackEnd = axios.create({ baseURL: TOUR_BASE_URL });
 
 // request interceptor

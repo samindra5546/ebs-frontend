@@ -1,13 +1,8 @@
 import React from 'react';
-import ImageTableRows from './image-table-rows.component';
-import { Table } from 'react-bootstrap';
 import { useFieldArray } from 'react-hook-form';
-import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
-import useUrlPagination from '../../../hooks/useUrlPagination';
+import useTourUrlPagination from '../../hooks/useTourUrlPagination';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
+import ImageTableRows from './image-table-rows.component';
 
 function ImageTable({
   errors,
@@ -26,7 +21,7 @@ function ImageTable({
     name: `pointsOfInterests.${parentIndex}.pointsOfInterestContents`
   });
 
-  const { rollbackPageByRecords } = useUrlPagination();
+  const { rollbackPageByRecords } = useTourUrlPagination();
 
   //getting all image positions
   const {

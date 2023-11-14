@@ -1,14 +1,14 @@
+import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Final from '../../components/package/Final';
 import StepFour from '../../components/package/StepFour';
 import StepOne from '../../components/package/StepOne';
 import StepThree from '../../components/package/StepThree';
 import StepTwo from '../../components/package/StepTwo';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
-import moment from 'moment';
-import { useLocation, useNavigate } from 'react-router-dom';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
+import TourPageTitle from '../common/TourPageTitle';
 
 const COLOR_CODE = '#362465';
 const DEFAULT_FORM_DATA = {
@@ -340,7 +340,7 @@ const CreateOrEditPackage = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <TourPageTitle
         activeMenu={
           !packageId
             ? 'Package List / Package Creation'
