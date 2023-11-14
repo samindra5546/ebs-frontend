@@ -25,6 +25,7 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
     SupplierId: yup.string().trim(),
     SupplierPNR: yup.string().trim(),
     AirlinePNR: yup.string().trim(),
+    FlightTypeId: yup.string().trim(),
     PlatformTypeId: yup.string().trim(),
   });
 
@@ -181,7 +182,7 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
                           className="form-select"
                           id="flightType"
                           name="flightType"
-                          {...register("PlatformTypeId")}
+                          {...register("FlightTypeId")}
                         >
                           <option value={""} hidden>
                             Select one
@@ -209,7 +210,7 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
                           className="form-select"
                           id="platformType"
                           name="platformType"
-                          {...register("platformType")}
+                          {...register("PlatformTypeId")}
                         >
                           <option value={""} hidden>
                             Select one
