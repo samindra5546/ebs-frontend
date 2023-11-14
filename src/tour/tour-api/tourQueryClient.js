@@ -18,6 +18,13 @@ export const useTourQuery = (queryKey, apiEndPoint, options = {}) => {
     }
   );
 };
+ /* The `config` parameter is an optional
+parameter that can be passed to the
+`useTourPost`, `useTourPut`, `useTourPatch`,
+and `useTourDelete` hooks. It allows you to
+customize the configuration options for the
+HTTP request made by the corresponding
+mutation function. */
 
 export const useTourPost = (apiEndPoint, options = {}, config) =>
   useMutation(

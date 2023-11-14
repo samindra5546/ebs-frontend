@@ -7,7 +7,7 @@ import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import ReportTable from './ReportTable';
-import * as XLSX from 'xlsx';
+import FileSaver from 'file-saver';
 
 import {
   CustomInput,
@@ -22,13 +22,6 @@ import FormLabel from '../../components/common/FormLabel';
 const TourPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
   const [summaryReportData, setSummaryReportData] = useState('');
-  const [fromDate, setFromDate] = useState('');
-  const [toDate, setToDate] = useState('');
-  const [isBookingDate, setIsBookingDate] = useState('');
-  const [excelLocationList, setExcelLocationList] = useState('');
-  const [excelPackageList, setExcelPackageList] = useState('');
-  const [excelCategoryList, setExcelCategoryList] = useState('');
-  const [packageType, setPackageType] = useState('');
 
   const tourReportSchema = yup
     .object({
@@ -94,12 +87,44 @@ const TourPackageReport = () => {
 
   //
   // SUMMARY
-  const { refetch: summaryReportExcelRefetch, data: summaryReportExcel } =
-    useTourQuery(
-      [`excel-summary-report`],
-      `tourReports/summaryReport/exportExcel?fromDate=2022-01-01&toDate=2024-01-01&isBookingDate=true&tourPackageIds=2%2C4%2C6&locationIds=2%2C4%2C5&packageCategoryIds=1&packageType=NIGHT_STAY`,
-      { enabled: false }
-    );
+  const { mutate: summaryReportExcelMutate } = useTourPost(
+    `/tourReports/summaryReport/exportExcel`,
+    {
+      onSuccess: async (data) => {
+        console.log(
+          '🚀 ~ file: TourPackageReport.jsx:94 ~ onSuccess: ~ data:',
+          data
+        );
+
+        const { data: response, headers } = data;
+        let filename = headers['content-disposition']
+          ?.split('filename=')[1]
+          ?.split('.')[0];
+        console.log(
+          '🚀 ~ file: TourPackageReport.jsx:96 ~ onSuccess: ~ filename:',
+          filename
+        );
+        // let extension = headers['content-disposition']
+        //   .split('.')[1]
+        //   .split(';')[0];
+
+        try {
+          // const blob = new Blob([response], {
+          //   type: 'application/octet-stream'
+          // });
+          // var file = new File([response], 'ok');
+
+          // // Use FileSaver to save the blob as a file
+          // FileSaver.saveAs(file);
+
+          console.log('File saved successfully');
+        } catch (error) {
+          console.error('Error saving file:', error);
+        }
+      }
+    }
+    // { enabled: false }
+  );
 
   //
   //
@@ -146,20 +171,13 @@ const TourPackageReport = () => {
     const reportPackageList = data?.reportPackageList
       ?.map((item) => item.id)
       .join();
-    setExcelPackageList(reportPackageList);
     const reportLocationList = data?.reportLocationList
       ?.map((item) => item.id)
       .join();
-    setExcelLocationList(reportLocationList);
     const reportCategoryList = data?.reportCategoryList
       ?.map((item) => item.id)
       .join();
-    setExcelCategoryList(reportCategoryList);
 
-    setIsBookingDate(data?.isBookingDate);
-    setFromDate(data?.fromDate);
-    setToDate(data?.toDate);
-    setPackageType(data?.packageModeList);
     const reqBody = {
       fromDate: data?.fromDate,
       toDate: data?.toDate,
@@ -170,11 +188,13 @@ const TourPackageReport = () => {
       packageType: data?.packageModeList
     };
 
-    console.log({ fromdate });
+    // console.log({ fromdate });
 
-    getValues('reportType') == '1'
-      ? tourDetailReportMutate(reqBody)
-      : tourSummaryReportMutate(reqBody);
+    summaryReportExcelMutate(reqBody);
+
+    // getValues('reportType') == '1'
+    //   ? tourDetailReportMutate(reqBody)
+    //   : tourSummaryReportMutate(reqBody);
   };
 
   const exportToExcel = () => {
