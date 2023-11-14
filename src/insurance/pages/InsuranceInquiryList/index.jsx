@@ -78,13 +78,15 @@ const InsuranceInquiryList = () => {
       headerName: "Action",
       headerClasses: "text-center sticky-col-right",
       bodyClasses: "text-center sticky-col-right",
-      renderCell: ({ index }) => {
+      renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
             <button
               className="btn btn-primary shadow btn-xs sharp me-1"
               title="Response"
-              onClick={() => navigate(`/inquiry-list/response/${index}`)}
+              onClick={() =>
+                navigate(`/inquiry-list/response/${row?.insuranceBookingId}`)
+              }
             >
               <i className="fas fa-reply"></i>
             </button>
@@ -108,8 +110,8 @@ const InsuranceInquiryList = () => {
 
   //#region Inquiry List Queries
   const {
-    data: { data: allInsuranceSupplier = {} } = {},
-    isLoading: allInsuranceSupplierLoading,
+    data: { data: allInquiries = {} } = {},
+    isLoading: allInquiriesLoading,
   } = useQuery([
     `/GetInsuranceInquiryList?PageNumber=${page}&PageSize=${size}`,
   ]);
@@ -128,13 +130,13 @@ const InsuranceInquiryList = () => {
         <div className="card-body table-container">
           <CustomTable
             columns={tableColumns}
-            data={allInsuranceSupplier?.data}
-            tableLoading={allInsuranceSupplierLoading}
+            data={allInquiries?.data}
+            tableLoading={allInquiriesLoading}
           />
 
           <TablePagination
-            totalPages={allInsuranceSupplier?.totalPages}
-            totalRecords={allInsuranceSupplier?.totalRecords}
+            totalPages={allInquiries?.totalPages}
+            totalRecords={allInquiries?.totalRecords}
           />
         </div>
       </div>

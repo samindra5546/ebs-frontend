@@ -12,7 +12,7 @@ const InsuranceSupplier = lazy(() => import("./pages/InsuranceSupplier"));
 // -- Reservation
 const InsuranceInquiryList = lazy(() => import("./pages/InsuranceInquiryList"));
 const InsuranceInquiryRequestResponse = lazy(() =>
-  import("./pages/InsuranceInquiryList/InsuranceInquiryRequestResponse"),
+  import("./pages/InsuranceInquiryRequestResponse"),
 );
 const InsuranceInquiryCreation = lazy(() =>
   import("./pages/InsuranceInquiryCreation"),

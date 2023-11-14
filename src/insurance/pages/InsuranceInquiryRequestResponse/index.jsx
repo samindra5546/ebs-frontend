@@ -1,53 +1,18 @@
+import { useQuery } from "@tanstack/react-query";
 import React from "react";
 import { useForm } from "react-hook-form";
-import DatePickerController from "../../../../flight/components/Common/FormComponents/DatePickerController";
-import FilePickerController from "../../../../flight/components/Common/FormComponents/FilePickerController";
-import ReactSelectInputController from "../../../../flight/components/Common/FormComponents/ReactSelectInputController";
-import SelectInputController from "../../../../flight/components/Common/FormComponents/SelectInputController";
-import SimpleFormBuilder from "../../../../flight/components/Common/FormComponents/SimpleFormBuilder";
-import TextAreaInputController from "../../../../flight/components/Common/FormComponents/TextAreaInputController";
-import CustomTable from "../../../../flight/components/Common/TableComponents/CustomTable";
-import PageTitle from "../../../../flight/components/SharedLayouts/PageTitle";
-
-const dummyData = [
-  {
-    id: 1,
-    responseDate: "2023-11-01",
-    responseText: "Dummy Response 1",
-    nextReminderDate: "2023-11-11",
-    status: "Active",
-  },
-  {
-    id: 2,
-    responseDate: "2023-11-02",
-    responseText: "Dummy Response 2",
-    nextReminderDate: "2023-11-12",
-    status: "Inactive",
-  },
-  {
-    id: 3,
-    responseDate: "2023-11-03",
-    responseText: "Dummy Response 3",
-    nextReminderDate: "2023-11-13",
-    status: "Active",
-  },
-  {
-    id: 4,
-    responseDate: "2023-11-04",
-    responseText: "Dummy Response 4",
-    nextReminderDate: "2023-11-14",
-    status: "Inactive",
-  },
-  {
-    id: 5,
-    responseDate: "2023-11-05",
-    responseText: "Dummy Response 5",
-    nextReminderDate: "2023-11-15",
-    status: "Active",
-  },
-];
+import DatePickerController from "../../../flight/components/Common/FormComponents/DatePickerController";
+import FilePickerController from "../../../flight/components/Common/FormComponents/FilePickerController";
+import ReactSelectInputController from "../../../flight/components/Common/FormComponents/ReactSelectInputController";
+import SelectInputController from "../../../flight/components/Common/FormComponents/SelectInputController";
+import SimpleFormBuilder from "../../../flight/components/Common/FormComponents/SimpleFormBuilder";
+import TextAreaInputController from "../../../flight/components/Common/FormComponents/TextAreaInputController";
+import CustomTable from "../../../flight/components/Common/TableComponents/CustomTable";
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import useUrlPagination from "../../../flight/hooks/useUrlPagination";
 
 const InsuranceInquiryRequestResponse = () => {
+  const { page, size } = useUrlPagination();
   const { control } = useForm();
 
   const formInputs = [
@@ -124,7 +89,7 @@ const InsuranceInquiryRequestResponse = () => {
       field: "responseDate",
     },
     {
-      field: "responseText",
+      field: "responseMessage",
     },
     {
       field: "nextReminderDate",
@@ -133,6 +98,16 @@ const InsuranceInquiryRequestResponse = () => {
       field: "status",
     },
   ];
+
+  //#region Insurance Inquiry Request Response Queries
+
+  const {
+    data: { data: allInquiryRequestResponse = {} } = {},
+    isLoading: allInquiryRequestResponseLoading,
+  } = useQuery([
+    `/GetInsuranceBookingInquiryResponseList?PageNumber=${page}&PageSize=${size}`,
+  ]);
+  //#endregion
 
   return (
     <div>
@@ -164,8 +139,8 @@ const InsuranceInquiryRequestResponse = () => {
         <div className="card-body">
           <CustomTable
             columns={tableColumns}
-            data={dummyData}
-            // tableLoading={allOrganizationsLoading}
+            data={allInquiryRequestResponse?.data}
+            tableLoading={allInquiryRequestResponseLoading}
           />
         </div>
       </div>
