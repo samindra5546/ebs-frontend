@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import React, { useState } from "react";
 import * as yup from "yup";
 import SelectInputController from "../../../flight/components/Common/FormComponents/SelectInputController";
+import SimpleFormActions from "../../../flight/components/Common/FormComponents/SimpleFormActions";
 import SimpleFormBuilder from "../../../flight/components/Common/FormComponents/SimpleFormBuilder";
 import TextAreaInputController from "../../../flight/components/Common/FormComponents/TextAreaInputController";
 import CustomTable from "../../../flight/components/Common/TableComponents/CustomTable";
@@ -32,7 +33,8 @@ const InsuranceSupplier = () => {
     })
     .required();
 
-  const { control, setValue, reset } = useValidatedForm(supplierSchema);
+  const { control, handleSubmit, setValue, reset } =
+    useValidatedForm(supplierSchema);
 
   const { data: { data: commonSuppliers = [] } = {} } = useQuery([
     "/api/CommonSupplier/DropdownForSuppliers",
@@ -150,6 +152,12 @@ const InsuranceSupplier = () => {
       supplierCreateMutation(data);
     }
   };
+
+  const handleFormReset = () => {
+    setSupplierIdForUpdate(null);
+    reset();
+  };
+
   //#endregion
 
   return (
@@ -161,16 +169,20 @@ const InsuranceSupplier = () => {
           <h4 className="card-title">Add Insurance Supplier</h4>
         </div>
         <div className="card-body">
-          <SimpleFormBuilder
-            isSingleList
-            control={control}
-            formInputs={formInputs}
-            onFormSubmit={handleFormSubmit}
-            onUpdateCancel={() => setSupplierIdForUpdate(null)}
-            onUpdateReset={() => setFormValues(supplierForUpdate)}
-            isUpdating={!!supplierForUpdate?.id}
-            isLoading={supplierCreateLoading || supplierUpdateLoading}
-          />
+          <form onSubmit={handleSubmit(handleFormSubmit)}>
+            <SimpleFormBuilder
+              isSingleColumn
+              control={control}
+              formInputs={formInputs}
+            />
+            <SimpleFormActions
+              isSingleColumn
+              onFormReset={handleFormReset}
+              onUpdateReset={() => setFormValues(supplierForUpdate)}
+              isUpdating={!!supplierForUpdate?.id}
+              isLoading={supplierCreateLoading || supplierUpdateLoading}
+            />
+          </form>
         </div>
       </div>
 
