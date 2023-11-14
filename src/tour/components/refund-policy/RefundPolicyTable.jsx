@@ -100,7 +100,7 @@ export const RefundPolicyTable = ({
                     <td className="text-center">{name}</td>
                     <td className="text-center">
                       {policyMethods.map((policyMethod, idx) => (
-                        <p
+                        <td
                           className={`d-block align-items-center ${
                             idx === policyMethods.length - 1
                               ? ``
@@ -108,12 +108,12 @@ export const RefundPolicyTable = ({
                           }`}
                           key={idx + 1}>
                           {policyMethod?.policyTypeName}
-                        </p>
+                        </td>
                       ))}
                     </td>
                     <td className="text-center">
                       {policyMethods.map((policyMethod, idx) => (
-                        <p
+                        <td
                           className={`d-block align-items-center ${
                             idx === policyMethods.length - 1
                               ? ``
@@ -121,12 +121,12 @@ export const RefundPolicyTable = ({
                           }`}
                           key={idx + 1}>
                           {policyMethod?.percentage}%
-                        </p>
+                        </td>
                       ))}
                     </td>
                     <td className="text-center">
                       {policyMethods.map((policyMethod, idx) => (
-                        <p
+                        <td
                           className={`d-block align-items-center ${
                             idx === policyMethods.length - 1
                               ? ``
@@ -134,12 +134,12 @@ export const RefundPolicyTable = ({
                           }`}
                           key={idx + 1}>
                           {policyMethod?.priorDays}
-                        </p>
+                        </td>
                       ))}
                     </td>
                     <td className="text-center p-0">
                       {policyMethods.map((policyMethod, idx) => (
-                        <p
+                        <td
                           className={`d-block align-items-center ${
                             idx === policyMethods.length - 1
                               ? ``
@@ -147,7 +147,7 @@ export const RefundPolicyTable = ({
                           }`}
                           key={idx + 1}>
                           {policyMethod?.adjustmentDays}
-                        </p>
+                        </td>
                       ))}
                     </td>
                     <td>
