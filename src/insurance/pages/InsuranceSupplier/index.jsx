@@ -8,7 +8,9 @@ import TextAreaInputController from "../../../flight/components/Common/FormCompo
 import CustomTable from "../../../flight/components/Common/TableComponents/CustomTable";
 import TablePagination from "../../../flight/components/Common/TableComponents/TablePagination";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
 import useFlightCreate from "../../../flight/hooks/useFlightCreate";
+import useFlightDelete from "../../../flight/hooks/useFlightDelete";
 import useFlightUpdate from "../../../flight/hooks/useFlightUpdate";
 import useUrlPagination from "../../../flight/hooks/useUrlPagination";
 import useValidatedForm from "../../../flight/hooks/useValidatedForm";
@@ -112,6 +114,7 @@ const InsuranceSupplier = () => {
               <i className="fas fa-edit"></i>
             </button>
             <button
+              onClick={() => handleSupplierDelete(row?.id)}
               className="btn btn-danger shadow btn-xs sharp"
               title="Delete"
             >
@@ -144,6 +147,13 @@ const InsuranceSupplier = () => {
       },
     });
 
+  const { mutate: supplierDeleteMutation } = useFlightDelete({
+    endpoint: "/api/CommonSupplier/Delete",
+    onSuccess: () => {
+      allInsuranceSupplierRefetch();
+    },
+  });
+
   const handleFormSubmit = (data) => {
     if (supplierIdForUpdate) {
       data["id"] = supplierIdForUpdate;
@@ -156,6 +166,15 @@ const InsuranceSupplier = () => {
   const handleFormReset = () => {
     setSupplierIdForUpdate(null);
     reset();
+  };
+
+  const handleSupplierDelete = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await deleteConfirmation();
+    if (!isConfirmed) return;
+
+    supplierDeleteMutation(id);
   };
 
   //#endregion
