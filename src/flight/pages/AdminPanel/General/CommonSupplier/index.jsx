@@ -1,5 +1,4 @@
 import React, { useRef, useState } from "react";
-import { useForm } from "react-hook-form";
 import PhoneNumberInputController from "../../../../components/Common/FormComponents/PhoneNumberInputController";
 import ReactSelectInputController from "../../../../components/Common/FormComponents/ReactSelectInputController";
 import SelectInputController from "../../../../components/Common/FormComponents/SelectInputController";
@@ -15,7 +14,6 @@ import * as yup from "yup";
 import { handleOnErrorValidationMessage } from "../../../../helpers/validationMessageHandler";
 import mutationToaster from "../../../../helpers/mutationToaster";
 import flightAPI from "../../../../helpers/flightAPI";
-import { yupResolver } from "@hookform/resolvers/yup";
 import useFlightDelete from "../../../../hooks/useFlightDelete";
 import { deleteConfirmation } from "../../../../helpers/swalConfirmations";
 import Loader from "../../../../components/SharedLayouts/Loader";
@@ -60,6 +58,7 @@ const CommonSupplier = () => {
       required: true,
     },
     {
+      label: "Supplier Type",
       name: "supplierTypeId",
       controller: SelectInputController,
       required: true,
@@ -134,6 +133,9 @@ const CommonSupplier = () => {
     {
       field: "countryName",
       headerName: "Country",
+    },
+    {
+      field: "remarks",
     },
     {
       field: "status",
@@ -285,7 +287,7 @@ const CommonSupplier = () => {
     );
 
   // get single data
-  const { data: supplierSingleData, refetch: singleDataRefetch } = useQuery(
+  const { refetch: singleDataRefetch } = useQuery(
     [`/api/CommonSupplier/Get/${supplierId}`],
     {
       enabled: !!supplierId,
@@ -359,17 +361,18 @@ const CommonSupplier = () => {
   };
 
   const supplierUpdateHandler = (data) => {
+    setSupplierId(data?.id);
+    setFormValues(data);
+
     setFocus("name");
     window.scrollTo({
       behavior: "smooth",
       top: inputFormRef.current?.offsetTop,
     });
-    setSupplierId(data?.id);
-    setFormValues(data);
   };
 
   return (
-    <div>
+    <div ref={inputFormRef}>
       <PageTitle activeMenu="Common Supplier" motherMenu="Configuration" />
 
       <div className="row">
