@@ -161,8 +161,8 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     setValue("accLevel", selectedAccLevel);
     setValue("accCurrCode", selectedAccCurrCode);
 
-    const selectedBranchId = selectedOption?.id ?? "";
-    setGLCodeId(selectedBranchId);
+    const selectedGLCodeID = selectedOption?.id ?? "";
+    setGLCodeId(selectedGLCodeID);
   };
 
   // Close Modal ...
@@ -180,6 +180,9 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     setValue("accStatus", item?.accStatus);
     setValue("allowManualTransaction", item?.allowManualTransaction);
     setValue("allowAutoTransaction", item?.allowAutoTransaction);
+
+    const selectedGLCodeID = item?.id ?? "";
+    setGLCodeId(selectedGLCodeID);
   };
 
   // Function to check if a date is weekend
