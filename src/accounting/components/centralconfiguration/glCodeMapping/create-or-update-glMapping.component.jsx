@@ -144,7 +144,6 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
   };
 
   const handleAutoCompleteChange = (selectedOption, selectedValue) => {
-    console.log("changed...");
     const selectedGLName = selectedOption ? selectedOption["accName"] : "";
     const selectedVirtualAccoundId = selectedOption ? selectedOption["id"] : "";
     const selectedVirtualAccountNo = selectedOption
