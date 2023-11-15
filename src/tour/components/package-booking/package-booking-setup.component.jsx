@@ -18,6 +18,7 @@ export const PackageBookingSetup = () => {
   useEffect(() => {
     if (!inquiryIdSearchParamValue && !bookingIdSearchParamValue) {
       reset();
+      setFetchedFormData({})
     }
   }, [inquiryIdSearchParamValue, bookingIdSearchParamValue]);
 

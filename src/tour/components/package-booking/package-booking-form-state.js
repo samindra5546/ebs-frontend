@@ -187,6 +187,8 @@ export function getPackageBookingFormSchema() {
         .required('Required'),
       discount: yup
         .number()
+        .min(0, 'Minimum 0')
+        .max(100, 'Maximum 100')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
         .notRequired()
