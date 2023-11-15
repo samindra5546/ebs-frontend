@@ -4,6 +4,12 @@
         "target": "ES6",
         "jsx": "react",
         "paths": {
+            "$flight/*": [
+                "./src/flight/*"
+            ],
+            "$utilities/*": [
+                "./src/utilities/*"
+            ],
             "$tour/*": [
                 "./src/tour/*"
             ],

@@ -1,11 +1,15 @@
 import React from 'react';
 
-export const TourSmallInput = ({ name, label, register, errors, onChange }) => {
+export const TourSmallInput = ({ name, label, register, errors, onChange, isRequired }) => {
   return (
     <div className="form-group row mb-2">
       <div className="col-9 col-form-label d-flex gap-2 align-items-center justify-content-end">
-        <label htmlFor={name} className="mb-0">
+        <label
+          style={{ alignSelf: 'flex-start' }}
+          htmlFor={name}
+          className="mb-0">
           {label}
+          {isRequired && <span className="text-danger">&nbsp;*</span>}
         </label>
       </div>
       <div className="col-3" style={{ fontSize: '1rem' }}>

@@ -1,13 +1,13 @@
-import Loader from '../../../admin/Components/SharedLayouts/Loader';
 import { Table } from 'react-bootstrap';
-import TableEmptyMessage from '../../../admin/Components/SharedLayouts/TableEmptyMessage';
-import TablePagination from '../../../admin/Components/Common/TableComponents/TablePagination';
 import { Link } from 'react-router-dom';
-import { prettyDateTime } from '../../../utils/dateFormatter';
 import React, { useState } from 'react';
-import { cancelConfirmation } from '../../../helper/cancelConfirmation';
 import { useTourPut } from '../../tour-api/tourQueryClient';
 import BookingDetailsInvoiceConatiner from '../BookingDetails/BookingDetailsInvoiceContainer';
+import TableEmptyMessage from '../common/table/TableEmptyMessage';
+import Loader from '$flight/components/SharedLayouts/Loader';
+import TablePagination from '$flight/components/Common/TableComponents/TablePagination';
+import { prettyDateTime } from '$utilities/dateFormatter';
+import cancelConfirmation from '$tour/tour-utils/swal/cancel-confirmation';
 
 const BookedPackageTable = ({
   allBookedPackage,

@@ -1,18 +1,10 @@
-import { useMutation } from '@tanstack/react-query';
-import { toFormData } from 'multipart-object';
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useReactToPrint } from 'react-to-print';
-import EmailConfigurations from '../../../admin/Components/BookingAndTicket/AllTickets/AllTickets/Popups/EmailConfigurations';
-import globalAxiosInstance from '../../../helper/axiosInterceptor';
-import {
-  exportPdfAndSaveAsync,
-  exportPdfToBase64Async
-} from '../../../utils/exportPdfUtils';
-import mutationToaster from '../../../utils/mutationToaster';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import BookingDetailsInvoiceCopy from './BookingDetailsComponents/BookingDetailsInvoiceCopy';
 import MailConfiguration from './MailConfiguration';
+import { exportPdfAndSaveAsync } from '$utilities/exportPdfUtils';
 
 const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
   //   const bookingPackageID = 10028;
