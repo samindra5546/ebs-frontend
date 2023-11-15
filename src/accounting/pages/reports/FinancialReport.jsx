@@ -1,10 +1,21 @@
 import React from "react";
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import { API } from "../../api/endpoints";
 import CreateFinancialReport from "../../components/reports/CreateFinancialReport";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
+
+// Breadcrumb text
+const { REPORT_TITLE_TXT, FINANCE_TXT } = BREADCRUMB_TEXT.report;
 
 function FinancialReport() {
   return (
     <div>
+      <PageTitle
+        activeMenu={FINANCE_TXT}
+        motherMenu={REPORT_TITLE_TXT}
+        pageContent={FINANCE_TXT}
+      />
+
       <div className="row">
         <div className="col-lg-12">
           <div className="card">

@@ -16,12 +16,16 @@ import CommonTooltip from "../../components/common/CommonTooltip";
 import useDelete from "../../hooks/use-delete";
 import useExcelDownload from "../../hooks/use-download-excel";
 import useGET from "../../hooks/use-get.hook";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 import { CRUD_ACTION_TYPE } from "../../utils/crudActionTypes";
+
+const { CONFIG_TITLE_TXT, CURRENCY_TXT } = BREADCRUMB_TEXT.config;
+
 const CurrencySetup = () => {
   const [searchlayout, setSearchLayout] = useState(false);
   const [addbtn, setAddBtn] = useState();
   const [searchValues, setSearchValues] = useState({});
-  console.log("SearchValues ===> ", searchValues); 
+  console.log("SearchValues ===> ", searchValues);
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
@@ -228,9 +232,9 @@ const CurrencySetup = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Currency Setup "
-        motherMenu="Central Configuration"
-        pageContent="Currency List"
+        activeMenu={CURRENCY_TXT}
+        motherMenu={CONFIG_TITLE_TXT}
+        pageContent={CURRENCY_TXT}
       />
 
       <div className="row">

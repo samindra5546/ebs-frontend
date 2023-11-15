@@ -2,6 +2,7 @@ import Tree, { TreeNode } from "rc-tree";
 import React, { Fragment, useState } from "react";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import CommonCardHeader from "../../components/common/CommonCardHeader";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 
 const dataSource = [
   {
@@ -68,18 +69,22 @@ const renderTreeNodes = (data) => {
   ));
 };
 
+const { CONFIG_TITLE_TXT, CHARTOA_TXT } = BREADCRUMB_TEXT.config;
+
 const ChartofAccount = () => {
   const [selectedRowData, setSelectedRowData] = useState(null);
   const handleEditClick = (rowData) => {
     setSelectedRowData(rowData);
   };
+
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Chart of Account"
-        motherMenu="Central Configuration"
-        pageContent="chart-of-account"
+        activeMenu={CHARTOA_TXT}
+        motherMenu={CONFIG_TITLE_TXT}
+        pageContent={CHARTOA_TXT}
       />
+
       <div className="row">
         <div className="col-lg-12">
           <div className="card">

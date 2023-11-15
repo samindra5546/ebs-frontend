@@ -1,9 +1,19 @@
 import React from "react";
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import CreateLedgerReport from "../../components/reports/create-ledger-report";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
+
+const { REPORT_TITLE_TXT, LEDGER_TXT } = BREADCRUMB_TEXT.report;
 
 const LedgerReport = () => {
   return (
     <div>
+      <PageTitle
+        activeMenu={LEDGER_TXT}
+        motherMenu={REPORT_TITLE_TXT}
+        pageContent={LEDGER_TXT}
+      />
+
       <div className="row">
         <div className="col-lg-12">
           <div className="card">

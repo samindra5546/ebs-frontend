@@ -1,10 +1,20 @@
 import React from "react";
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import { API } from "../../api/endpoints";
 import CreateTrailbalanceReport from "../../components/reports/create-trailbalance-report";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
+
+const { REPORT_TITLE_TXT, TRAILBALANCE_TXT } = BREADCRUMB_TEXT.report;
 
 const TrailBalanceReport = () => {
   return (
     <div>
+      <PageTitle
+        activeMenu={TRAILBALANCE_TXT}
+        motherMenu={REPORT_TITLE_TXT}
+        pageContent={TRAILBALANCE_TXT}
+      />
+
       <div className="row">
         <div className="col-lg-12">
           <div className="card">

@@ -3,17 +3,21 @@ import { Table } from "react-bootstrap";
 import { BsFiletypePdf } from "react-icons/bs";
 import { SiMicrosoftexcel } from "react-icons/si";
 import { useLocation } from "react-router-dom";
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import { formatDatewithMonth } from "../../../utilities/dateFormatter";
 import { exportPdfAndSaveAsync } from "../../../utilities/exportPdfUtils";
 import { API } from "../../api/endpoints";
 import CommonTooltip from "../../components/common/CommonTooltip";
 import useGET from "../../hooks/use-get.hook";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 import { exportToExcel } from "../../utils/exportToExcel";
 
 const formatter = new Intl.NumberFormat("en-US", {
   style: "decimal",
   currency: "BDT",
 });
+
+const { REPORT_TITLE_TXT, FINANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 
 const FinancialReportPreview = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -155,87 +159,100 @@ const FinancialReportPreview = () => {
       transformProperties,
     );
   };
-  return (
-    <div className="p-5 bg-white rounded ">
-      <div className="d-flex justify-content-end gap-2 mb-2 me-3">
-        <CommonTooltip text={"PDF"}>
-          <button
-            onClick={() => exportPdfAndSaveAsync(reportRef, "Financial Report")}
-            className={`btn btn-success shadow sharp me-1`}
-            disabled={isLoading}
-          >
-            <BsFiletypePdf className="fs-3" />
-          </button>
-        </CommonTooltip>
 
-        <CommonTooltip text={"Excel"}>
-          <button
-            onClick={handleExportExcel}
-            className={`btn btn-info shadow sharp me-1`}
-            disabled={isLoading}
-          >
-            <SiMicrosoftexcel className="fs-3" />
-          </button>
-        </CommonTooltip>
-      </div>
-      <div ref={reportRef} className="bg-white rounded px-3 py-4">
-        <Table className=" table-hover table-responsive">
-          <thead className="thead-white "></thead>
-          <thead className="thead-primary">
-            <tr className="fs-4 fw-bold text-center">
-              <td colSpan={3} className="text-center">
-                {(queryParams?.reportType === "BS"
-                  ? "Statement of Financial Position As on "
-                  : "Statement of Profit or Loss and Other Comprehensive Income for the period ended ") +
-                  transactionDate}
-              </td>
-            </tr>
-            {/* <tr className="fs-4 fw-bold text-center">
+  return (
+    <div>
+      <PageTitle
+        activeMenu={FINANCE_PREVIEW_TXT}
+        motherMenu={REPORT_TITLE_TXT}
+        pageContent={FINANCE_PREVIEW_TXT}
+      />
+
+      <div className="p-5 bg-white rounded ">
+        <div className="d-flex justify-content-end gap-2 mb-2 me-3">
+          <CommonTooltip text={"PDF"}>
+            <button
+              onClick={() =>
+                exportPdfAndSaveAsync(reportRef, "Financial Report")
+              }
+              className={`btn btn-success shadow sharp me-1`}
+              disabled={isLoading}
+            >
+              <BsFiletypePdf className="fs-3" />
+            </button>
+          </CommonTooltip>
+
+          <CommonTooltip text={"Excel"}>
+            <button
+              onClick={handleExportExcel}
+              className={`btn btn-info shadow sharp me-1`}
+              disabled={isLoading}
+            >
+              <SiMicrosoftexcel className="fs-3" />
+            </button>
+          </CommonTooltip>
+        </div>
+        <div ref={reportRef} className="bg-white rounded px-3 py-4">
+          <Table className=" table-hover table-responsive">
+            <thead className="thead-white "></thead>
+            <thead className="thead-primary">
+              <tr className="fs-4 fw-bold text-center">
+                <td colSpan={3} className="text-center">
+                  {(queryParams?.reportType === "BS"
+                    ? "Statement of Financial Position As on "
+                    : "Statement of Profit or Loss and Other Comprehensive Income for the period ended ") +
+                    transactionDate}
+                </td>
+              </tr>
+              {/* <tr className="fs-4 fw-bold text-center">
               <td colSpan={3} className="text-center">
                 {dateFormatter(queryParams?.fromDate)}
                 &emsp; To &emsp;
                 {dateFormatter(queryParams?.toDate)}
               </td>
             </tr> */}
-            <tr>
-              <th className="p-2">Account Information</th>
-              <th className="p-2 text-end">Amount ({transactionDate})</th>
-              <th className="p-2 text-end">Amount ({lastYearDate})</th>
-            </tr>
-          </thead>
-          <tbody>
-            {renderRows(filteredByParentGlList(data?.data?.chartofAccountTree))}
-            {data?.data?.chartofAccountTree &&
-              !data?.data?.chartofAccountTree.length && (
-                <tr className="text-center text-danger">
-                  <td colSpan={3}>No Data Available</td>
-                </tr>
+              <tr>
+                <th className="p-2">Account Information</th>
+                <th className="p-2 text-end">Amount ({transactionDate})</th>
+                <th className="p-2 text-end">Amount ({lastYearDate})</th>
+              </tr>
+            </thead>
+            <tbody>
+              {renderRows(
+                filteredByParentGlList(data?.data?.chartofAccountTree),
               )}
-            <tr>
-              <td className="text-end fw-bold" colSpan={1}>
-                {queryParams?.reportType === "BS"
-                  ? "Equity :"
-                  : data?.data?.difference > 0
-                  ? "Net Profit :"
-                  : "Net Loss :"}
-              </td>
-              <td colSpan={1} className="p-2 text-end fw-bold">
-                {data?.data?.presentDifference > 0
-                  ? formatter.format(data?.data?.presentDifference ?? 0)
-                  : `(${formatter.format(
-                      Math.abs(data?.data?.presentDifference ?? 0),
-                    )})`}
-              </td>
-              <td colSpan={2} className="p-2 text-end fw-bold">
-                {data?.data?.pastDifference > 0
-                  ? formatter.format(data?.data?.pastDifference ?? 0)
-                  : `(${formatter.format(
-                      Math.abs(data?.data?.pastDifference) ?? 0,
-                    )})`}
-              </td>
-            </tr>
-          </tbody>
-        </Table>
+              {data?.data?.chartofAccountTree &&
+                !data?.data?.chartofAccountTree.length && (
+                  <tr className="text-center text-danger">
+                    <td colSpan={3}>No Data Available</td>
+                  </tr>
+                )}
+              <tr>
+                <td className="text-end fw-bold" colSpan={1}>
+                  {queryParams?.reportType === "BS"
+                    ? "Equity :"
+                    : data?.data?.difference > 0
+                    ? "Net Profit :"
+                    : "Net Loss :"}
+                </td>
+                <td colSpan={1} className="p-2 text-end fw-bold">
+                  {data?.data?.presentDifference > 0
+                    ? formatter.format(data?.data?.presentDifference ?? 0)
+                    : `(${formatter.format(
+                        Math.abs(data?.data?.presentDifference ?? 0),
+                      )})`}
+                </td>
+                <td colSpan={2} className="p-2 text-end fw-bold">
+                  {data?.data?.pastDifference > 0
+                    ? formatter.format(data?.data?.pastDifference ?? 0)
+                    : `(${formatter.format(
+                        Math.abs(data?.data?.pastDifference) ?? 0,
+                      )})`}
+                </td>
+              </tr>
+            </tbody>
+          </Table>
+        </div>
       </div>
     </div>
   );
