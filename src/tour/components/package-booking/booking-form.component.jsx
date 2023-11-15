@@ -1,26 +1,24 @@
 import React, { Fragment, useEffect, useState } from 'react';
 
-import { DevTool } from '@hookform/devtools';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import Select from 'react-select';
-import { TourDateInput } from '../common/TourDateInput';
-import { AppInput } from '../common/AppInput';
-import { dateFormatter } from '../../tour-utils/dateFormatter';
 import {
   useTourPost,
   useTourPut,
   useTourQuery
 } from '../../tour-api/tourQueryClient';
+import { dateFormatter } from '../../tour-utils/dateFormatter';
+import { AppInput } from '../common/AppInput';
+import { TourDateInput } from '../common/TourDateInput';
 import { AppArrayInput } from '../common/app-array-input.component';
 import { AppSelectControlled } from '../common/app-select-controlled.component';
 import { AppTextarea } from '../common/app-textarea.component';
 import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component';
 import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component';
-import {
-  reactSelectStyles
-} from '../common/searchable-select.component';
+import { reactSelectStyles } from '../common/searchable-select.component';
+import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 import {
   getAdultsArray,
   getChildrenArray,
@@ -33,7 +31,6 @@ import { childAges } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
-import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 
 export const BookingForm = ({
   inquiryId,
@@ -819,7 +816,7 @@ export const BookingForm = ({
                             id: e?.packageId,
                             code: e?.value,
                             name: e?.packageName
-                          })
+                          });
                         }
                       }
                     }}
@@ -1637,8 +1634,6 @@ export const BookingForm = ({
               </div>
             </div>
           </div>
-          {/* TODO - Remove this dev tool */}
-          <DevTool placement="bottom-right" control={control} />
         </div>
       </div>
     </form>
