@@ -13,7 +13,7 @@ import useDelete from "../../hooks/use-delete";
 import useGET from "../../hooks/use-get.hook";
 
 // Icons Import
-import { MdModeEditOutline } from "react-icons/md";
+import { MdDelete, MdModeEditOutline } from "react-icons/md";
 
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
@@ -128,26 +128,26 @@ const FiscalYearSetup = () => {
   };
 
   //delete api call
-  // const onSuccess = (message) => {
-  //   notifySuccess(message);
-  //   refetch();
-  // };
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    refetch();
+  };
 
-  // const fiscalDeleteEndpoint = API.DeleteFiscalYear;
-  // const { mutate: fiscalYearDelete, isLoading: Loading } = useDelete(
-  //   fiscalDeleteEndpoint,
-  //   onSuccess,
-  // );
+  const fiscalDeleteEndpoint = API.DeleteFiscalYear;
+  const { mutate: fiscalYearDelete, isLoading: Loading } = useDelete(
+    fiscalDeleteEndpoint,
+    onSuccess,
+  );
 
-  // const handleDelete = (item) => {
-  //   if (item?.id) {
-  //     deleteConfirmation().then((result) => {
-  //       if (result.isConfirmed) {
-  //         fiscalYearDelete(item?.id);
-  //       }
-  //     });
-  //   }
-  // };
+  const handleDelete = (item) => {
+    if (item?.id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          fiscalYearDelete(item?.id);
+        }
+      });
+    }
+  };
 
   const actionIcons = [
     {
@@ -156,17 +156,17 @@ const FiscalYearSetup = () => {
       handler: handleEdit,
       bgColor: "btn-primary",
     },
-    // {
-    //   icon: <MdDelete color="white" size={16} />, // Delete icon
-    //   tooltip: "Delete",
-    //   handler: handleDelete,
-    //   bgColor: "btn-danger",
-    // },
     {
       icon: <BiSolidFoodMenu color="white" size={16} />, // Delete icon
       tooltip: "List",
       handler: handleRetainedList,
       bgColor: "btn-primary",
+    },
+    {
+      icon: <MdDelete color="white" size={16} />, // Delete icon
+      tooltip: "Delete",
+      handler: handleDelete,
+      bgColor: "btn-danger",
     },
   ];
 

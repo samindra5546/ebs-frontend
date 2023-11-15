@@ -146,4 +146,8 @@ export const API = {
 
   // ledger report
   GetLedgerReports: `${ApiPrefix}/Report/Ledger`,
+
+  //Periodical Process
+  GetDayOpenClose: `${ApiPrefix}/ValidTransactionDate/GetDayOpenClose?`, // get 
+  PostDayOpenClose: `${ApiPrefix}/ValidTransactionDate/DayOpenClose?`,
 };

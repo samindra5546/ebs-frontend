@@ -1,7 +1,7 @@
 import React, { Fragment, useState } from "react";
 import "react-datepicker/dist/react-datepicker.css";
 import { useForm } from "react-hook-form";
-import { MdModeEditOutline } from "react-icons/md";
+import { MdDelete, MdModeEditOutline } from "react-icons/md";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import { API } from "../../api/endpoints";
 import { CreateOrUpdatePolicy } from "../../components/centralconfiguration";
@@ -12,6 +12,10 @@ import useExcelDownload from "../../hooks/use-download-excel";
 import useGET from "../../hooks/use-get.hook";
 import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
 import { CRUD_ACTION_TYPE } from "../../utils/crudActionTypes";
+import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
+import useDelete from "../../hooks/use-delete";
+import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
+import usePut from "../../hooks/use-put.hook";
 
 const searchFields = [
   {
@@ -81,6 +85,31 @@ const PolicySetup = () => {
     setTitle(CRUD_ACTION_TYPE.UPDATE);
   };
 
+  //delete api call
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    refetch();
+  };
+
+const updatePolicy = API.getupdatePolicy;
+ const { mutate: PolicydUpdate } = usePut(updatePolicy, onSuccess);
+
+  const handleDelete = (item) => {
+    console.log("Item :===>", item);
+    let payload = {
+      branchId: [],
+      policyRuleId: item?.policyRuleId, 
+      policyRulesName: item?.policyRulesName,
+    }
+    if (item?.policyRuleId) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          PolicydUpdate(payload);
+        }
+      });
+    }
+  };
+
   // All Functionality
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const policyexport = API.PolicyExport;
@@ -100,11 +129,11 @@ const PolicySetup = () => {
       bgColor: "btn-primary",
       tooltip: "Edit",
     },
-    // {
-    //   icon: <MdDelete color="white" size={16} />, // Delete icon
-    //   handler: handleDelete,
-    //   bgColor: "btn-danger",
-    // },
+    {
+      icon: <MdDelete color="white" size={16} />, // Delete icon
+      handler: handleDelete,
+      bgColor: "btn-danger",
+    },
   ];
 
   return (
