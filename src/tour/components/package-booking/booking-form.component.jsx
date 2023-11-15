@@ -8,7 +8,6 @@ import Select from 'react-select';
 import { TourDateInput } from '../common/TourDateInput';
 import { AppInput } from '../common/AppInput';
 import { dateFormatter } from '../../tour-utils/dateFormatter';
-import { useDebounce } from '../../hooks/useDebounce';
 import {
   useTourPost,
   useTourPut,
@@ -20,7 +19,6 @@ import { AppTextarea } from '../common/app-textarea.component';
 import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component';
 import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component';
 import {
-  SearchableSelect,
   reactSelectStyles
 } from '../common/searchable-select.component';
 import {
@@ -41,6 +39,7 @@ export const BookingForm = ({
   inquiryId,
   bookingId,
   setInquiryType,
+  setSelectedPackage,
   fetchedFormData
 }) => {
   // This state is used to store the whole booking form data
@@ -476,13 +475,15 @@ export const BookingForm = ({
         const dropdownData = data?.map((tourPackage) => ({
           label: `${tourPackage?.packageName}, ${tourPackage?.tourCode}`,
           value: tourPackage?.tourCode,
+          packageName: tourPackage?.packageName,
           packageId: tourPackage?.id
         }));
         // Appends new tourPackage data (if it doesn't already exist in the list)
         if (!fetchedFormData?.tourPackageId && fetchedFormData?.packageCode) {
           dropdownData?.push({
             label: fetchedFormData?.packageCode,
-            value: fetchedFormData?.packageCode
+            value: fetchedFormData?.packageCode,
+            packageName: fetchedFormData?.packageCode
           });
         }
         // if (
@@ -777,6 +778,7 @@ export const BookingForm = ({
                 ) : (
                   <SearchableCreatableSelect
                     onChange={(e) => {
+                      setSelectedPackage && setSelectedPackage(e);
                       if (!e) {
                         // when clear (x) button clicked
                         const fieldsToReset = [
@@ -803,6 +805,7 @@ export const BookingForm = ({
 
                         resetFormFields(fieldsToReset, resetField);
                       } else {
+                        // this adds custom package to the package dropdown
                         if (e?.__isNew__) {
                           setCustomPackage(e);
                         }
@@ -810,6 +813,13 @@ export const BookingForm = ({
                         if (e?.packageId) {
                           // this if check is for not calling api for custom packages (with no id)
                           setPackageFetchId(e?.packageId);
+
+                          // setting selected package in the parent (setup) component
+                          setSelectedPackage({
+                            id: e?.packageId,
+                            code: e?.value,
+                            name: e?.packageName
+                          })
                         }
                       }
                     }}

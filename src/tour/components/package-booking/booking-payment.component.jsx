@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component';
+import { useForm } from 'react-hook-form';
 
-export const BookingPayment = () => {
+export const BookingPayment = ({bookingId, selectedPackage}) => {
+  console.log("📢[booking-payment.component.jsx:6]: bookingId: ", bookingId);
+  console.log("📢[booking-payment.component.jsx:6]: selectedPackage: ", selectedPackage);
+
   const [claimAmount, setClaimAmount] = useState(null);
 
   return (

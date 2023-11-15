@@ -18,6 +18,7 @@ export const PackageBookingSetup = () => {
   useEffect(() => {
     if (!inquiryIdSearchParamValue && !bookingIdSearchParamValue) {
       reset();
+      setSelectedPackage({});
       setFetchedFormData({})
     }
   }, [inquiryIdSearchParamValue, bookingIdSearchParamValue]);
@@ -37,6 +38,12 @@ export const PackageBookingSetup = () => {
   });
 
   const [inquiryId, bookingId] = watch(['inquiryId', 'bookingId']);
+  const [selectedPackage, setSelectedPackage] = useState(); // value from api response, or from booking form input
+  useEffect(() => {
+    if(!bookingId && !selectedPackage?.id) {
+      setActiveTab("setup")
+    }
+  }, [bookingId, selectedPackage?.id])
 
   const [inquiryType, setInquiryType] = useState(); // 1 = General, 2 = Tour Spesific
   const [activeTab, setActiveTab] = useState('setup');
@@ -74,6 +81,11 @@ export const PackageBookingSetup = () => {
         }
         setFetchedFormData(data);
         setInquiryType(data?.inquiryType);
+        setSelectedPackage({
+          id: data?.tourPackageId,
+          code: data?.packageCode,
+          name: data?.packageName
+        });
       },
       onError: () => {
         removeSearchParams();
@@ -97,6 +109,11 @@ export const PackageBookingSetup = () => {
           setValue('inquiryId', data?.tourInquiryId);
         }
         setFetchedFormData(data);
+        setSelectedPackage({
+          id: data?.tourPackageId,
+          code: data?.packageCode,
+          name: data?.packageName
+        });
       },
       onError: () => {
         removeSearchParams();
@@ -246,16 +263,6 @@ export const PackageBookingSetup = () => {
                   label="Inquiry ID"
                   items={tourInquiryDropdown}
                   onChange={(val) => {
-                    // if (val) {
-                    //   setSearchParams((params) =>
-                    //     params.set('inquiryId', val?.value)
-                    //   );
-                    // } else {
-                    //   // when clear (x) button is clicked
-                    //   removeSearchParams();
-                    //   setTourInquirySearchTerm('');
-                    //   setTourBookingSearchTerm('');
-                    // }
                     setSearchParams((params) => {
                       if (val) {
                         reset();
@@ -282,16 +289,6 @@ export const PackageBookingSetup = () => {
                   label="Booking ID"
                   items={bookingDropdown}
                   onChange={(val) => {
-                    // if (val) {
-                    //   setSearchParams((params) =>
-                    //     params.set('bookingId', val?.value)
-                    //   );
-                    // } else {
-                    //   // when clear (x) button is clicked
-                    //   removeSearchParams();
-                    //   setTourInquirySearchTerm('');
-                    //   setTourBookingSearchTerm('');
-                    // }
                     setSearchParams((params) => {
                       if (val) {
                         reset();
@@ -333,9 +330,12 @@ export const PackageBookingSetup = () => {
         <div
           role="button"
           onClick={() => {
-            setActiveTab('payment');
+            if(bookingId && selectedPackage?.id) {
+              setActiveTab('payment');
+            }
           }}
-          className={`user-select-none px-3 py-2 border-bottom border-2 ${
+          style={bookingId && selectedPackage?.id ? {} : { cursor: "not-allowed" }}
+          className={`${bookingId && selectedPackage?.id ? "" : "text-muted"} user-select-none px-3 py-2 border-bottom border-2 ${
             activeTab === 'payment'
               ? 'fw-bold border-primary border-4'
               : 'border-light border-2'
@@ -348,10 +348,11 @@ export const PackageBookingSetup = () => {
           inquiryId={inquiryId}
           bookingId={bookingId}
           setInquiryType={setInquiryType}
+          setSelectedPackage={setSelectedPackage}
           fetchedFormData={fetchedFormData}
         />
       ) : (
-        <BookingPayment />
+        <BookingPayment bookingId={bookingId} selectedPackage={selectedPackage} />
       )}
     </div>
   );
