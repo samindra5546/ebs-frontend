@@ -24,8 +24,11 @@ import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import useDelete from "../../hooks/use-delete";
 import useGET from "../../hooks/use-get.hook";
 import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 import { searchValueInColumn } from "../../utils/commonFunc";
 import { exportToExcel } from "../../utils/exportToExcel";
+
+const { CONFIG_TITLE_TXT, PARENT_TXT } = BREADCRUMB_TEXT.config;
 
 function ParentGL() {
   // All Use State .......
@@ -45,7 +48,6 @@ function ParentGL() {
 
   const handleExport = () => {
     const transformProperties = (obj) => {
-      console.log(obj);
       return {
         // AccountNo: obj?.accNo,
         "Account Parent": obj?.accParent,
@@ -186,9 +188,9 @@ function ParentGL() {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Parent GL"
-        motherMenu="Central Configuration"
-        pageContent="parentGl"
+        activeMenu={PARENT_TXT}
+        motherMenu={CONFIG_TITLE_TXT}
+        pageContent={PARENT_TXT}
       />
 
       <div className="row">

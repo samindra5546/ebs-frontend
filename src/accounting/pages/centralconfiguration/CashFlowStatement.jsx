@@ -17,7 +17,9 @@ import useDelete from "../../hooks/use-delete";
 import useExcelDownload from "../../hooks/use-download-excel";
 import useGET from "../../hooks/use-get.hook";
 import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 import { CRUD_ACTION_TYPE } from "../../utils/crudActionTypes";
+
 const searchFields = [
   {
     label: "Description",
@@ -46,6 +48,9 @@ const searchFields = [
     dataValue: "value",
   },
 ];
+
+const { CONFIG_TITLE_TXT, CASHFLOW_TXT } = BREADCRUMB_TEXT.config;
+
 function CashFlowStatement() {
   const [editData, setEditData] = useState(null);
   const [searchlayout, setSearchLayout] = useState(false);
@@ -182,16 +187,16 @@ function CashFlowStatement() {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Statement"
-        motherMenu="Cash Flow"
-        pageContent="Cash Flow"
+        activeMenu={CASHFLOW_TXT}
+        motherMenu={CONFIG_TITLE_TXT}
+        pageContent={CASHFLOW_TXT}
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={"Cash Flow"}
+              title={"Cash Flow Statement"}
               handleAdd={handleAddBtn}
               handleClose={handleCloseForm}
               setSearchLayout={setSearchLayout}

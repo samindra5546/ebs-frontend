@@ -9,7 +9,6 @@ import { API } from "../../api/endpoints";
 import { CreateorUpdateFiscal } from "../../components/centralconfiguration/fiscal/create-or-update-fiscal.component";
 import CommonCardHeader from "../../components/common/CommonCardHeader";
 import CommonTable from "../../components/common/CommonTable";
-import useDelete from "../../hooks/use-delete";
 import useGET from "../../hooks/use-get.hook";
 
 // Icons Import
@@ -22,8 +21,12 @@ import { formatDatewithMonth } from "../../../utilities/dateFormatter";
 import RetainedList from "../../components/centralconfiguration/fiscal/RetainedList";
 import CommonFilterFields from "../../components/common/CommonFilterFields";
 import CommonTooltip from "../../components/common/CommonTooltip";
+import useDelete from "../../hooks/use-delete";
 import useExcelDownload from "../../hooks/use-download-excel";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 import formatDate from "../../utils/formatDate";
+
+const { CONFIG_TITLE_TXT, FISCAL_TXT } = BREADCRUMB_TEXT.config;
 
 const FiscalYearSetup = () => {
   // All Use State .......
@@ -217,9 +220,9 @@ const FiscalYearSetup = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="fiscal-year-setup"
-        motherMenu="Central Configuration"
-        pageContent="fiscal-year-setup"
+        activeMenu={FISCAL_TXT}
+        motherMenu={CONFIG_TITLE_TXT}
+        pageContent={FISCAL_TXT}
       />
 
       <div className="row">
@@ -276,6 +279,6 @@ const FiscalYearSetup = () => {
       <RetainedList tableData={fiscalData} show={show} setShow={setShow} />
     </Fragment>
   );
-}
+};
 
 export default FiscalYearSetup;
