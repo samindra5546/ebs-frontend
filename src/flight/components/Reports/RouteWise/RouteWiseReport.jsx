@@ -24,108 +24,6 @@ const RouteWiseReport = () => {
     // getTermNames(),
   );
 
-  const mainDatas = [
-    {
-      route: "DAC-KHU",
-      airline: "",
-      sales: 1000,
-      salesContribution: "52%",
-      numberOfTicket: 10,
-      sumOfTicketCount: "55%",
-      totalSegment: 100,
-    },
-    {
-      route: "",
-      airline: "BG",
-      sales: 1000,
-      salesContribution: "52%",
-      numberOfTicket: 10,
-      sumOfTicketCount: "55%",
-      totalSegment: 100,
-    },
-    {
-      route: "",
-      airline: "BG",
-      sales: 1000,
-      salesContribution: "52%",
-      numberOfTicket: 10,
-      sumOfTicketCount: "55%",
-      totalSegment: 100,
-    },
-    {
-      route: "DAC-KHU",
-      airline: "",
-      sales: 1000,
-      salesContribution: "52%",
-      numberOfTicket: 10,
-      sumOfTicketCount: "55%",
-      totalSegment: 100,
-    },
-    {
-      route: "",
-      airline: "BG",
-      sales: 1000,
-      salesContribution: "52%",
-      numberOfTicket: 10,
-      sumOfTicketCount: "55%",
-      totalSegment: 100,
-    },
-    {
-      route: "",
-      airline: "BG",
-      sales: 1000,
-      salesContribution: "52%",
-      numberOfTicket: 10,
-      sumOfTicketCount: "55%",
-      totalSegment: 100,
-    },
-    {
-      route: "",
-      airline: "BG",
-      sales: 1000,
-      salesContribution: "52%",
-      numberOfTicket: 10,
-      sumOfTicketCount: "55%",
-      totalSegment: 100,
-    },
-    {
-      route: "DAC-KHU",
-      airline: "",
-      sales: 1000,
-      salesContribution: "52%",
-      numberOfTicket: 10,
-      sumOfTicketCount: "55%",
-      totalSegment: 100,
-    },
-    {
-      route: "",
-      airline: "BG",
-      sales: 1000,
-      salesContribution: "52%",
-      numberOfTicket: 10,
-      sumOfTicketCount: "55%",
-      totalSegment: 100,
-    },
-    {
-      route: "DAC-KHU",
-      airline: "",
-      sales: 1000,
-      salesContribution: "52%",
-      numberOfTicket: 10,
-      sumOfTicketCount: "55%",
-      totalSegment: 100,
-    },
-    {
-      route: "",
-      airline: "BG",
-      sales: 1000,
-      salesContribution: "52%",
-      numberOfTicket: 10,
-      sumOfTicketCount: "55%",
-      totalSegment: 100,
-    },
-  ];
-
   return (
     <Fragment>
       <PageTitle motherMenu="Reports" activeMenu={title} />
@@ -141,7 +39,7 @@ const RouteWiseReport = () => {
             </div>
             <div className="card-body">
               <RouteWiseReportTable
-                allFilterData={mainDatas}
+                allFilterData={mainData}
                 filterDataLoading={isLoading}
               />
             </div>
