@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useCallback, useState } from 'react';
+import React, { Fragment, useRef, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Controller, useForm } from 'react-hook-form';
 import {
@@ -9,24 +9,17 @@ import {
 } from '../../tour-api/tourQueryClient';
 import * as yup from 'yup';
 import ReportTable from './ReportTable';
-import FileSaver from 'file-saver';
-
 import TourPageTitle from '$tour/components/common/TourPageTitle';
 import FormLabel from '../../components/common/FormLabel';
 import {
   CustomInput,
   CustomSelect
 } from '../../components/hook-form-components';
-// import {
-//   getCurrentDate,
-//   getCurrentDateTime
-// } from '../../../utils/dateFormatter';
 
 const TourPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
   const [summaryReportData, setSummaryReportData] = useState('');
-  const [requestBody, setRequestBody] = useState('');
-  const [isDownload, setIsDownload] = useState(false);
+  const isDownloadDisabledRef = useRef(true);
 
   const tourReportSchema = yup
     .object({
@@ -90,15 +83,6 @@ const TourPackageReport = () => {
     }
   );
 
-  //
-  // SUMMARY
-  const { mutate: summaryReportExcelMutate } = useTourPostFile(
-    `/tourReports/summaryReport/exportExcel`
-  );
-
-  //
-  //
-
   // get all packages category dropdown
   const { refetch: packagesCategoryRefetch, data: packagesCategory } =
     useTourQuery(
@@ -137,20 +121,15 @@ const TourPackageReport = () => {
     }
   );
 
-  const onSubmit = (data) => {
-    console.log({ data });
-    const reqBody = createRequestBody(data);
-
-    getValues('reportType') == '1'
-      ? tourDetailReportMutate(reqBody)
-      : tourSummaryReportMutate(reqBody);
-  };
-
-  const exportToExcel = () => {
-    const data = getValues();
-    const reqBody = createRequestBody(data);
-    summaryReportExcelMutate(reqBody);
-  };
+  // Details Report Excel download
+  const { mutate: detailReportExcelMutate } = useTourPostFile(
+    `/tourReports/detailsReport/exportExcel`
+  );
+  // Summary Report Excel Download
+  const { mutate: summaryReportExcelMutate } = useTourPostFile(
+    `/tourReports/summaryReport/exportExcel`
+  );
+  //
 
   const createRequestBody = (data) => {
     const reportPackageList = data?.reportPackageList
@@ -175,6 +154,26 @@ const TourPackageReport = () => {
 
     return reqBody;
   };
+
+  const onSubmit = (data) => {
+    const reqBody = createRequestBody(data);
+
+    getValues('reportType') == '1'
+      ? tourDetailReportMutate(reqBody)
+      : tourSummaryReportMutate(reqBody);
+  isDownloadDisabledRef.current = false;
+  };
+
+  const exportToExcel = () => {
+    const data = getValues();
+    const reqBody = createRequestBody(data);
+
+    getValues('reportType') == '1'
+      ? detailReportExcelMutate(reqBody)
+      : summaryReportExcelMutate(reqBody);
+  isDownloadDisabledRef.current = true;
+  };
+
   return (
     <div>
       <TourPageTitle activeMenu="Tour Package" motherMenu="Reports" />
@@ -302,11 +301,11 @@ const TourPackageReport = () => {
                 <div className="form-group mx-3 row">
                   <label
                     htmlFor="inquiry_list"
-                    className="col-md-4 col-lg-5 col-sm-6 col-form-label form-label fw-bold text-black-50">
+                    className="col-md-4 col-sm-6 col-form-label form-label fw-bolder text-black-50">
                     Date Range
                     <span className="text-danger ps-1">*</span>
                   </label>
-                  <div className="col-lg-6 d-flex align-items-center p-0">
+                  <div className="col-lg-6 d-flex align-items-center p-0 ms-sm-3">
                     <p className="d-inline-block mb-0 ">
                       <input
                         type="radio"
@@ -369,26 +368,14 @@ const TourPackageReport = () => {
               <button
                 className="btn btn-success"
                 type="button"
+                disabled={isDownloadDisabledRef.current}
                 onClick={() => {
                   exportToExcel();
-                }}
-
-                // onSubmit={() => {
-                //   setIsDownload(true);
-                //   handleSubmit();
-                // }}
-              >
+                }}>
                 {' '}
                 Download{' '}
               </button>
-              <button
-                className="btn btn-primary"
-                type="submit"
-                // onSubmit={() => {
-                //   setIsDownload(false);
-                //   handleSubmit();
-                // }}
-              >
+              <button className="btn btn-primary" type="submit">
                 {' '}
                 Search{' '}
               </button>
