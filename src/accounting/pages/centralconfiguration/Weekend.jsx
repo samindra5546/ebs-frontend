@@ -144,7 +144,7 @@ const Weekend = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Weekend "
+        activeMenu="Weekend List"
         motherMenu="Central Configuration"
         pageContent="Weekend List"
       />

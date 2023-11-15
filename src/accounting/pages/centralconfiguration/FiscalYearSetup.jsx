@@ -9,15 +9,12 @@ import { API } from "../../api/endpoints";
 import { CreateorUpdateFiscal } from "../../components/centralconfiguration/fiscal/create-or-update-fiscal.component";
 import CommonCardHeader from "../../components/common/CommonCardHeader";
 import CommonTable from "../../components/common/CommonTable";
-import useDelete from "../../hooks/use-delete";
 import useGET from "../../hooks/use-get.hook";
 
 // Icons Import
 import { MdModeEditOutline } from "react-icons/md";
 
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
-import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
 import { formatDatewithMonth } from "../../../utilities/dateFormatter";
 import RetainedList from "../../components/centralconfiguration/fiscal/RetainedList";
 import CommonFilterFields from "../../components/common/CommonFilterFields";
@@ -217,9 +214,9 @@ const FiscalYearSetup = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="fiscal-year-setup"
+        activeMenu="Fiscal Year List"
         motherMenu="Central Configuration"
-        pageContent="fiscal-year-setup"
+        pageContent="Fiscal Year List"
       />
 
       <div className="row">
@@ -276,6 +273,6 @@ const FiscalYearSetup = () => {
       <RetainedList tableData={fiscalData} show={show} setShow={setShow} />
     </Fragment>
   );
-}
+};
 
 export default FiscalYearSetup;

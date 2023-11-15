@@ -1,64 +1,64 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useState } from "react";
 
-import { MdDelete } from 'react-icons/md'
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle'
-import { API } from '../../api/endpoints'
-import { CreateorUpdateGlMapping } from '../../components/centralconfiguration/glCodeMapping/create-or-update-glMapping.component'
-import useGET from '../../hooks/use-get.hook'
+import { MdDelete } from "react-icons/md";
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import { API } from "../../api/endpoints";
+import { CreateorUpdateGlMapping } from "../../components/centralconfiguration/glCodeMapping/create-or-update-glMapping.component";
+import useGET from "../../hooks/use-get.hook";
 
 function GlCodeMapping() {
-  const [addbtn, setAddBtn] = useState(true)
-  const [page, setPage] = useState(1)
-  const [size, setSize] = useState(20)
+  const [addbtn, setAddBtn] = useState(true);
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
   // const [searchlayout, setSearchLayout] = useState(false)
   // const [edititem, setEdititem] = useState()
   // const [title, setTitle] = useState()
 
   //heding table
   const headings = [
-    { label: 'GL Code', className: 'w-25', key: 'glCode' },
-    { label: 'GL Name', className: 'w-25', key: 'glName' },
-    { label: 'Currency', className: 'w-25', key: 'currencyCode' },
-    { label: 'Branch Code', className: 'w-25', key: 'branchCode' },
-    { label: 'Branch Name', className: 'w-25', key: 'branchName' },
-  ]
+    { label: "GL Code", className: "w-25", key: "glCode" },
+    { label: "GL Name", className: "w-25", key: "glName" },
+    { label: "Currency", className: "w-25", key: "currencyCode" },
+    { label: "Branch Code", className: "w-25", key: "branchCode" },
+    { label: "Branch Name", className: "w-25", key: "branchName" },
+  ];
 
   // All Functionality
   const handleCloseForm = () => {
-    setAddBtn(false)
-  }
+    setAddBtn(false);
+  };
 
   // All Functionality
   const handleAddBtn = () => {
-    setAddBtn(true)
-  }
+    setAddBtn(true);
+  };
   // Get fetch all Currency RATE
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.getallCurrencyRate + `PageNumber=${page}&PageSize=${size}`
-  )
+    API.getallCurrencyRate + `PageNumber=${page}&PageSize=${size}`,
+  );
 
   // delete currency
   const handleDelete = (item) => {
-    let id = item?.id
+    let id = item?.id;
     // mutate(id)
-  }
+  };
 
   //actions
   const actionIcons = [
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
-      bgColor: 'btn-danger',
-      tooltip: 'Delete',
+      bgColor: "btn-danger",
+      tooltip: "Delete",
     },
-  ]
+  ];
 
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Mapping"
+        activeMenu="Branch Wise GL Code Mapping"
         motherMenu="Branch Wise Gl Code"
-        pageContent="Currency List"
+        pageContent="Branch Wise GL Code Mapping"
       />
 
       <CreateorUpdateGlMapping
@@ -68,7 +68,7 @@ function GlCodeMapping() {
         refetch={refetch}
       />
     </Fragment>
-  )
+  );
 }
 
-export default GlCodeMapping
+export default GlCodeMapping;

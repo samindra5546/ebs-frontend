@@ -1,14 +1,16 @@
-import React, { Fragment, useState } from 'react'
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle'
-import { API } from '../../api/endpoints'
-import { CreateorUpdateCurrencyRate } from '../../components/centralconfiguration'
-import CommonCardHeader from '../../components/common/CommonCardHeader'
-import CommonFilterFields from '../../components/common/CommonFilterFields'
-import CommonTable from '../../components/common/CommonTable'
-import useExcelDownload from '../../hooks/use-download-excel'
-import useGET from '../../hooks/use-get.hook'
-import formatDate from '../../utils/formatDate'
-import { formatDatewithMonth, formatDatewithTime } from '../../../utilities/dateFormatter'
+import React, { Fragment, useState } from "react";
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import {
+  formatDatewithMonth,
+  formatDatewithTime,
+} from "../../../utilities/dateFormatter";
+import { API } from "../../api/endpoints";
+import { CreateorUpdateCurrencyRate } from "../../components/centralconfiguration";
+import CommonCardHeader from "../../components/common/CommonCardHeader";
+import CommonFilterFields from "../../components/common/CommonFilterFields";
+import CommonTable from "../../components/common/CommonTable";
+import useExcelDownload from "../../hooks/use-download-excel";
+import useGET from "../../hooks/use-get.hook";
 import CurrencyList from "../../utils/CurrencyList.json";
 
 const currencyData = Object.entries(CurrencyList).map(([code, name]) => ({
@@ -18,42 +20,42 @@ const currencyData = Object.entries(CurrencyList).map(([code, name]) => ({
 
 const searchFields = [
   {
-    label: 'Currency code',
-    name: 'CurrencyInformationId',
-    type: 'dropdown',
+    label: "Currency code",
+    name: "CurrencyInformationId",
+    type: "dropdown",
     asyncOptionsUrl: API.currencydropdownyear,
-    dataLabel: 'code',
-    dataValue: 'id',
-    placeholder: 'Enter Currency code',
+    dataLabel: "code",
+    dataValue: "id",
+    placeholder: "Enter Currency code",
   },
   {
-    label: 'Rate For Date',
-    name: 'RateForDate',
-    type: 'date',
-    placeholder: 'Select Rate Date',
+    label: "Rate For Date",
+    name: "RateForDate",
+    type: "date",
+    placeholder: "Select Rate Date",
   },
   {
-    label: 'Rate At Buy',
-    name: 'RateAtBuy',
-    type: 'text',
-    placeholder: 'Select Buy Rate',
+    label: "Rate At Buy",
+    name: "RateAtBuy",
+    type: "text",
+    placeholder: "Select Buy Rate",
   },
   {
-    label: 'Rate At Sale',
-    name: 'RateAtSale',
-    type: 'text',
-    placeholder: 'Select Sale Rate',
+    label: "Rate At Sale",
+    name: "RateAtSale",
+    type: "text",
+    placeholder: "Select Sale Rate",
   },
-]
+];
 
 const CurrencyRate = () => {
-  const [searchlayout, setSearchLayout] = useState(false)
-  const [addbtn, setAddBtn] = useState(false)
-  const [page, setPage] = useState(1)
-  const [size, setSize] = useState(20)
-  const [edititem, setEdititem] = useState()
-  const [title, setTitle] = useState()
-  const [searchValues, setSearchValues] = useState({})
+  const [searchlayout, setSearchLayout] = useState(false);
+  const [addbtn, setAddBtn] = useState(false);
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
+  const [edititem, setEdititem] = useState();
+  const [title, setTitle] = useState();
+  const [searchValues, setSearchValues] = useState({});
 
   //heding table
   const headings = [
@@ -77,29 +79,28 @@ const CurrencyRate = () => {
     { label: "Buy Rate", className: "w-25", key: "rateAtBuy" },
     { label: "Sale Rate", className: "w-25", key: "rateAtSale" },
   ];
-  const { downloadExcel, isLoading: excelLoading } = useExcelDownload()
-  const currencyexport = API.CurrencyRateExport
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+  const currencyexport = API.CurrencyRateExport;
 
   // All Functionality
 
   const handleExport = () => {
-    const fileName = 'CurrencyRateData'
-    downloadExcel(currencyexport, searchValues, fileName)
-  }
-
+    const fileName = "CurrencyRateData";
+    downloadExcel(currencyexport, searchValues, fileName);
+  };
 
   const handleAddBtn = () => {
-    setAddBtn(true)
-  }
+    setAddBtn(true);
+  };
   const handleCloseBtn = () => {
-    setAddBtn(false)
-    setEdititem('')
-    setTitle('')
-  }
+    setAddBtn(false);
+    setEdititem("");
+    setTitle("");
+  };
 
   const handleCloseForm = () => {
-    setAddBtn(false)
-  }
+    setAddBtn(false);
+  };
   // Get fetch all Currency RATE
   const { data, isLoading, isError, error, refetch } = useGET(
     API.getallCurrencyRate + `PageNumber=${page}&PageSize=${size}`,
@@ -112,16 +113,16 @@ const CurrencyRate = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Currency Rate "
+        activeMenu="Currency Rate List"
         motherMenu="Central Configuration"
-        pageContent="Currency List"
+        pageContent="Currency Rate List"
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Currency Rate'}
+              title={"Currency Rate"}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
@@ -167,7 +168,7 @@ const CurrencyRate = () => {
         </div>
       </div>
     </Fragment>
-  )
-}
+  );
+};
 
-export default CurrencyRate
+export default CurrencyRate;

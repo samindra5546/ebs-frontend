@@ -45,7 +45,6 @@ function ParentGL() {
 
   const handleExport = () => {
     const transformProperties = (obj) => {
-      console.log(obj);
       return {
         // AccountNo: obj?.accNo,
         "Account Parent": obj?.accParent,
@@ -186,9 +185,9 @@ function ParentGL() {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Parent GL"
+        activeMenu="Parent GL Setup"
         motherMenu="Central Configuration"
-        pageContent="parentGl"
+        pageContent="Parent GL Setup"
       />
 
       <div className="row">

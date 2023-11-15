@@ -110,9 +110,9 @@ const PolicySetup = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Policy Setup"
+        activeMenu="Policy Configuration"
         motherMenu="Central Configuration"
-        pageContent="Policy Setup"
+        pageContent="Policy Configuration"
       />
 
       <div className="row">

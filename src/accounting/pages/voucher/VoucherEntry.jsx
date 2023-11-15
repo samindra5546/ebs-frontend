@@ -6,6 +6,7 @@ import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 
 import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
 
+import { formatDatewithTime } from "../../../utilities/dateFormatter";
 import { API } from "../../api/endpoints";
 import CommonCardHeader from "../../components/common/CommonCardHeader";
 import CommonFilterFields from "../../components/common/CommonFilterFields";
@@ -14,7 +15,6 @@ import CreateVoucherEntry from "../../components/voucher/voucherEntry/CreateVouc
 import useExcelDownload from "../../hooks/use-download-excel";
 import useGET from "../../hooks/use-get.hook";
 import formatDate from "../../utils/formatDate";
-import { formatDatewithTime } from "../../../utilities/dateFormatter";
 
 const searchFields = [
   {
@@ -167,9 +167,9 @@ function VoucherEntry() {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Voucher Entry"
+        activeMenu="Voucher Entry List"
         motherMenu="Voucher"
-        pageContent="voucherEntry"
+        pageContent="Voucher Entry List"
       />
       <div className="row">
         <div className="col-lg-12">

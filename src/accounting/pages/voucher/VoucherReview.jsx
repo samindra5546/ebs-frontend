@@ -251,15 +251,15 @@ function VoucherReview() {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Voucher Review & Posting"
+        activeMenu="Voucher Review & Posting List"
         motherMenu="Voucher"
-        pageContent="voucher Review & Posting"
+        pageContent="voucher Review & Posting List"
       />
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={"Voucher Review & Posting"}
+              title={"Voucher Review & Posting List"}
               setSearchLayout={setSearchLayout}
               searchlayout={searchlayout}
               addbtn={addbtn}

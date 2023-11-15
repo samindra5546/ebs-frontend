@@ -182,16 +182,16 @@ function CashFlowStatement() {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Statement"
-        motherMenu="Cash Flow"
-        pageContent="Cash Flow"
+        activeMenu="Cash Flow Statement"
+        motherMenu="Central Configuration"
+        pageContent="Cash Flow Statement"
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={"Cash Flow"}
+              title={"Cash Flow Statement"}
               handleAdd={handleAddBtn}
               handleClose={handleCloseForm}
               setSearchLayout={setSearchLayout}

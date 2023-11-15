@@ -191,9 +191,9 @@ function SubsidiaryGL() {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Subsidiary GL"
+        activeMenu="Subsidiary GL Setup"
         motherMenu="Central Configuration"
-        pageContent="SubsidiaryGL"
+        pageContent="Subsidiary GL Setup"
       />
 
       <div className="row">

@@ -21,7 +21,7 @@ const CurrencySetup = () => {
   const [searchlayout, setSearchLayout] = useState(false);
   const [addbtn, setAddBtn] = useState();
   const [searchValues, setSearchValues] = useState({});
-  console.log("SearchValues ===> ", searchValues); 
+  console.log("SearchValues ===> ", searchValues);
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
@@ -226,7 +226,7 @@ const CurrencySetup = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Currency Setup "
+        activeMenu="Currency List"
         motherMenu="Central Configuration"
         pageContent="Currency List"
       />

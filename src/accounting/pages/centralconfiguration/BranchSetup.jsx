@@ -8,6 +8,7 @@ import { RiCheckboxCircleFill, RiCloseCircleFill } from "react-icons/ri";
 import * as yup from "yup";
 
 import { toast } from "react-toastify";
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import {
   notifyError,
   notifySuccess,
@@ -376,6 +377,12 @@ const BranchSetup = () => {
 
   return (
     <Fragment>
+      <PageTitle
+        activeMenu="Branch List"
+        motherMenu="Central Configuration"
+        pageContent="Branch List"
+      />
+
       <div ref={inputFormRef} />
 
       <div className="row">
