@@ -38,6 +38,7 @@ export const PackageBookingSetup = () => {
   });
 
   const [inquiryId, bookingId] = watch(['inquiryId', 'bookingId']);
+  const [selectedBooking, setSelectedBooking] = useState();
   const [selectedPackage, setSelectedPackage] = useState(); // value from api response, or from booking form input
   useEffect(() => {
     if(!bookingId && !selectedPackage?.id) {
@@ -114,6 +115,10 @@ export const PackageBookingSetup = () => {
           code: data?.packageCode,
           name: data?.packageName
         });
+        setSelectedBooking({
+          id: data?.id,
+          code: data?.bookingNumber
+        })
       },
       onError: () => {
         removeSearchParams();
@@ -352,7 +357,7 @@ export const PackageBookingSetup = () => {
           fetchedFormData={fetchedFormData}
         />
       ) : (
-        <BookingPayment bookingId={bookingId} selectedPackage={selectedPackage} />
+        <BookingPayment bookingId={selectedBooking?.code} selectedPackage={selectedPackage} />
       )}
     </div>
   );

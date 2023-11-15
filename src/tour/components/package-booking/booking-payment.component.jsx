@@ -3,9 +3,6 @@ import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.componen
 import { useForm } from 'react-hook-form';
 
 export const BookingPayment = ({bookingId, selectedPackage}) => {
-  console.log("📢[booking-payment.component.jsx:6]: bookingId: ", bookingId);
-  console.log("📢[booking-payment.component.jsx:6]: selectedPackage: ", selectedPackage);
-
   const [claimAmount, setClaimAmount] = useState(null);
 
   return (
@@ -17,20 +14,20 @@ export const BookingPayment = ({bookingId, selectedPackage}) => {
         <div className="form-validation">
           <div className="row">
             <div className="col-xl-6">
-              {/* <AppTourReadonlyInput
-                data={tourCode}
-                label="Tour Code"
+              <AppTourReadonlyInput
+                data={bookingId}
+                label="Booking ID"
                 isRequired
                 dimmed
-              /> */}
+              />
             </div>
             <div className="col-xl-6">
-              {/* <AppTourReadonlyInput
-                data={tourCode}
-                label="Tour Code"
+              <AppTourReadonlyInput
+                data={selectedPackage?.name}
+                label="Package Name"
                 isRequired
                 dimmed
-              /> */}
+              />
             </div>
           </div>
         </div>
