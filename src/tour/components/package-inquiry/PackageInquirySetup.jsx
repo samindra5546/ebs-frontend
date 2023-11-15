@@ -467,8 +467,9 @@ export const PackageInquirySetup = () => {
                             <DatePicker
                               {...field}
                               isClearable={false}
+                              showPopperArrow={false}
                               selected={selectedJourneyDate}
-                              startDate={selectedJourneyDate}
+                              minDate={new Date()}
                               onChange={(date) => {
                                 setValue('journeyDate', date);
                                 setSelectedJourneyDate(date);
