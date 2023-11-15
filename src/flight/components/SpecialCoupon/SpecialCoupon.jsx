@@ -108,8 +108,8 @@ const SpecialCoupon = () => {
         .string()
         .required("Maximum use limit is required")
         .matches(
-          /^(?!0)[1-9][0-9]{0,15}$/,
-          "Must be min 1 digit, max 16 digits",
+          /^(?!0)[1-9][0-9]{0,9}$/,
+          "Must be min 1 digit, max 10 digits",
         ),
       // .max(16, "Maximum use limit Max 16 digits or less"),
     })
