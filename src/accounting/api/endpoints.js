@@ -138,6 +138,7 @@ export const API = {
 
   //reports API
   CashFlowExport: `${ApiPrefix}/CFSParentDetails/ExportExcel`,
+  GetCashFlowReport: `${ApiPrefix}/Report/CashFlow`,
   //trail balance report
   GetTrailBalance: `${ApiPrefix}/Report/TrialBalance`,
   GetIncomeStatementReport: `${ApiPrefix}/Report/IncomeStatement`,

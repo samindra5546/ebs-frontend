@@ -1,6 +1,6 @@
 import React from "react";
 import { API } from "../../api/endpoints";
-import CreateFinancialReport from "../../components/reports/CreateFinancialReport";
+import CreateCashFlowReport from "../../components/reports/CreateCashFlowReport";
 import { FORM_TEXTS } from "../../utils/formText";
 
 function CashFlowReport() {
@@ -10,7 +10,7 @@ function CashFlowReport() {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header fs-3">{FORM_TEXTS.CASHFLOW} Report</div>
-            <CreateFinancialReport fields={fields} />
+            <CreateCashFlowReport fields={fields} />
           </div>
         </div>
       </div>
@@ -19,7 +19,7 @@ function CashFlowReport() {
 }
 const fields = [
   {
-    id: 3,
+    id: 1,
     type: "radioGroup",
     name: "reportType",
     title: "Report Type",
@@ -27,18 +27,18 @@ const fields = [
     dataValue: "value",
     options: [
       {
-        value: "BS",
-        label: "Balance Sheet",
+        value: "DM",
+        label: "Direct Method",
       },
       {
-        value: "IS",
-        label: "Income Statement",
+        value: "IM",
+        label: "Indirect Method",
       },
     ],
   },
 
   {
-    id: 4,
+    id: 2,
     name: "Others",
     title: "Others",
     options: [
@@ -55,7 +55,7 @@ const fields = [
     ],
   },
   {
-    id: 5,
+    id: 3,
     name: "BranchSelection",
     title: "Branch Selection",
     options: [
