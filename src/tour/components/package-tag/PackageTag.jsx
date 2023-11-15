@@ -7,7 +7,7 @@ import {
   useTourPost,
   useTourPut,
   useTourQuery
-} from '../../tour-api/tourQueryClient';
+} from '$tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 
@@ -97,13 +97,13 @@ export const PackageTag = () => {
     resolver: yupResolver(packageTagSchema),
     defaultValues: {
       isActive: true,
-      isNextTripTag: false,
-      isApplicableForHajjUmrah: false
+      isApplicableForHajjUmrah: false,
+      colorCode: '#000000',
+      textColorCode: '#dddddd'
     }
   });
 
   const activeStatus = watch('isActive');
-  const nextTripStatus = watch('isNextTripTag');
   const hajjUmrahStatus = watch('isApplicableForHajjUmrah');
 
   const onSubmit = (data) => {
@@ -334,6 +334,7 @@ export const PackageTag = () => {
                           <div className="col-lg-1">
                             <input
                               type="color"
+                              defaultValue={'#fff'}
                               className="form-control"
                               id="val-textColorCode"
                               {...register('textColorCode')}
@@ -341,34 +342,6 @@ export const PackageTag = () => {
                             {errors && (
                               <p className="text-danger m-0">
                                 {errors.textColorCode?.message}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                        <div className="form-group mb-3 row align-items-center">
-                          <label
-                            className="col-lg-4 col-form-label"
-                            htmlFor="val-isNextTripTag">
-                            Next trip tag
-                          </label>
-                          <div className="col-lg-6">
-                            <div className="form-check form-switch">
-                              <input
-                                id="val-isNextTripTag"
-                                className="form-check-input"
-                                role="switch"
-                                type="checkbox"
-                                {...register('isNextTripTag')}
-                              />
-                              <label
-                                htmlFor="val-isNextTripTag"
-                                className="form-check-label">
-                                {nextTripStatus === true ? `Yes` : `No`}
-                              </label>
-                            </div>
-                            {errors && (
-                              <p className="text-danger m-0">
-                                {errors.isNextTripTag?.message}
                               </p>
                             )}
                           </div>
