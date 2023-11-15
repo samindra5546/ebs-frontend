@@ -161,7 +161,7 @@ const TourPackageReport = () => {
     getValues('reportType') == '1'
       ? tourDetailReportMutate(reqBody)
       : tourSummaryReportMutate(reqBody);
-  isDownloadDisabledRef.current = false;
+    isDownloadDisabledRef.current = false;
   };
 
   const exportToExcel = () => {
@@ -171,7 +171,19 @@ const TourPackageReport = () => {
     getValues('reportType') == '1'
       ? detailReportExcelMutate(reqBody)
       : summaryReportExcelMutate(reqBody);
-  isDownloadDisabledRef.current = true;
+    isDownloadDisabledRef.current = true;
+  };
+
+  const handleReset = () => {
+    const fieldsToReset = [
+      'packageModeList',
+      'toDate',
+      'fromDate',
+      'reportPackageList',
+      'reportCategoryList',
+      'reportLocationList'
+    ]; // Add your field names
+    fieldsToReset.forEach((field) => setValue(field, ''));
   };
 
   return (
@@ -379,7 +391,12 @@ const TourPackageReport = () => {
                 {' '}
                 Search{' '}
               </button>
-              <button className="btn btn-info" onClick={() => reset()}>
+              <button
+                className="btn btn-info"
+                type="button"
+                onClick={() => {
+                  handleReset();
+                }}>
                 Reset
               </button>
             </div>
