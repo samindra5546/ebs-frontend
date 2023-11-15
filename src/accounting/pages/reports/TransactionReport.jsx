@@ -1,12 +1,20 @@
 import React from "react";
 import { API } from "../../api/endpoints";
 import CreateTransactionReport from "../../components/reports/create-transactions-report";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
+import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+
+const {REPORT_TITLE_TXT, TRANSECTION_TXT} = BREADCRUMB_TEXT.report;
 
 function TransactionReport() {
-  // console.log(errors, 'errors')
-
   return (
     <div>
+      <PageTitle
+        activeMenu={TRANSECTION_TXT}
+        motherMenu={REPORT_TITLE_TXT}
+        pageContent={TRANSECTION_TXT}
+      />
+
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
