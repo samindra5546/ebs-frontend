@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Table } from 'react-bootstrap';
-import Loader from '../../../flight/components/SharedLayouts/Loader';
 import Swal from 'sweetalert2';
-import { useTourDelete } from '../../tour-api/tourQueryClient';
-import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table';
-import { deleteConfirmation } from '../../tour-utils/swal';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
+import { useTourDelete } from '../../tour-api/tourQueryClient';
+import { deleteConfirmation } from '../../tour-utils/swal';
+import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table';
 
 const PackageTagTables = ({
   allPackageTag,
@@ -153,9 +153,7 @@ const PackageTagTables = ({
                           className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
-                        {Boolean(
-                          packageTagDeleteLoading && packageTagId === id
-                        ) ? (
+                        {packageTagDeleteLoading && packageTagId === id ? (
                           <Loader supplierDeleteLoading />
                         ) : (
                           <button

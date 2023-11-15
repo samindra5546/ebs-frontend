@@ -189,7 +189,7 @@ const MailSetup = () => {
 						<div className="card">
 							<div className="card-header">
 								<h4 className="card-title">
-									{!!emailTemplateUpdate?.id ? 'Update' : 'Create'} Email
+									{emailTemplateUpdate?.id ? 'Update' : 'Create'} Email
 									Template
 								</h4>
 							</div>

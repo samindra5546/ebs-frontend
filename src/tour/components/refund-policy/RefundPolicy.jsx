@@ -1,18 +1,18 @@
-import React, { Fragment, useRef, useState } from 'react';
-import * as yup from 'yup';
-import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
 import { PolicyTypeTable } from './PolicyTypeTable';
 
-import { RefundPolicyTable } from './RefundPolicyTable';
+import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import {
   useTourPost,
   useTourPut,
   useTourQuery
-} from '../../tour-api/tourQueryClient';
-import MyJoditEditor from '../hook-form-components/MyJoditEditor';
+} from '$tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
+import MyJoditEditor from '../hook-form-components/MyJoditEditor';
+import { RefundPolicyTable } from './RefundPolicyTable';
 
 export const RefundPolicy = () => {
   const [refundPolicy, setRefundPolicy] = useState({});
@@ -216,7 +216,6 @@ export const RefundPolicy = () => {
   });
 
   const onSubmit = (data) => {
-    console.log(data);
     clearErrors();
     if (!refundPolicyId) {
       if (data.policyMethods.length > 0) {

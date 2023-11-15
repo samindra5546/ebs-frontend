@@ -1,12 +1,11 @@
+import deleteConfirmation from '$tour/tour-utils/swal/delete-confirmation';
+import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
 import { useTourDelete, useTourQuery } from '../../tour-api/tourQueryClient';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
-import { createColumnHelper } from '@tanstack/react-table';
-import Swal from 'sweetalert2';
-import TourPageTistle from '../common/TourPageTitle';
 import TourPageTitle from '../common/TourPageTitle';
-import deleteConfirmation from '$tour/tour-utils/swal/delete-confirmation';
 
 const RefundPolicyListComponent = () => {
   const navigate = useNavigate();

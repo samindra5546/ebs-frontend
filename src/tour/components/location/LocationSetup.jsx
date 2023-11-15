@@ -1,21 +1,18 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
-import LocationListsTable from './LocationListsTable';
-import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
+import { useLocation, useNavigate } from 'react-router-dom';
+import CustomLoader from '../../../flight/components/SharedLayouts/Loader';
 import {
   useTourPost,
   useTourPut,
   useTourQuery
 } from '../../tour-api/tourQueryClient';
-import LocationImageTable from '../dynamic-image-table/LocationImageTable';
-import locationSetupScheme from './LocationSchema';
-import { toast } from 'react-toastify';
 import TourPageTitle from '../common/TourPageTitle';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
-import { useLocation, useNavigate } from 'react-router-dom';
+import LocationImageTable from '../dynamic-image-table/LocationImageTable';
+import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
+import locationSetupScheme from './LocationSchema';
 import LocationTagSorts from './LocationTagSorts';
-import CustomLoader from '../../../flight/components/SharedLayouts/Loader';
 
 export const LocationSetup = () => {
   const { state } = useLocation();
@@ -46,12 +43,10 @@ export const LocationSetup = () => {
   });
 
   // location update mutation
-  const { mutate: locationUpdateMutate , isLoading : locationUpdateLoading  } = useTourPut(
-    `/locations/${locationSetupId}`,
-    {
+  const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
+    useTourPut(`/locations/${locationSetupId}`, {
       onSuccess: (data) => {}
-    }
-  );
+    });
 
   const { data: tagIdentifierResponse, refetch } = useTourQuery(
     ['tag_identifier'],
@@ -344,9 +339,7 @@ export const LocationSetup = () => {
     <>
       <TourPageTitle
         activeMenu={
-          !!showLocationList
-            ? `Location List`
-            : 'Location List / Location Setup'
+          showLocationList ? `Location List` : 'Location List / Location Setup'
         }
         motherMenu="Package"
         pageContent="Location Setup"
