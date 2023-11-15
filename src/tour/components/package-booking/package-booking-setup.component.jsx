@@ -117,7 +117,7 @@ export const PackageBookingSetup = () => {
         });
         setSelectedBooking({
           id: data?.id,
-          code: data?.bookingNumber
+          businessId: data?.bookingNumber
         })
       },
       onError: () => {
@@ -357,7 +357,7 @@ export const PackageBookingSetup = () => {
           fetchedFormData={fetchedFormData}
         />
       ) : (
-        <BookingPayment bookingId={selectedBooking?.code} selectedPackage={selectedPackage} />
+        <BookingPayment bookingInfo={selectedBooking} selectedPackage={selectedPackage} />
       )}
     </div>
   );

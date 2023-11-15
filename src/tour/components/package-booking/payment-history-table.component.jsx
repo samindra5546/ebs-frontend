@@ -1,0 +1,53 @@
+import React from 'react'
+import { CustomTourTableClient } from '../common/CustomTourTableClient'
+import { createColumnHelper } from '@tanstack/react-table';
+
+export const PaymentHistoryTable = ({tableData}) => {
+  const columnHelper = createColumnHelper();
+
+  const paymentHistoryActionFn = (tableInstance) => {
+    return (
+      <div role='button' className='text-primary text-center' onClick={() => {
+        console.log("Handle Email")
+      }}>
+        Email
+      </div>
+    );
+  };
+
+  const PaymentHistoryColumns = [
+    columnHelper.accessor('claimDate', {
+      header: () => <span>Claim Date</span>
+    }),
+    columnHelper.accessor('paymentDate', {
+      header: () => <span>Payment Date</span>
+    }),
+    columnHelper.accessor('paymentSource', {
+      header: () => <span>Payment Source</span>
+    }),
+    columnHelper.accessor('reference', {
+      header: () => <span>Reference</span>
+    }),
+    columnHelper.accessor('claimAmount', {
+      header: () => <span>Claim Amount</span>,
+    }),
+    columnHelper.accessor('paymentAmount', {
+      header: () => <span>Payment Amount</span>,
+    }),
+    columnHelper.accessor('remarks', {
+      header: () => <span>Remarks</span>,
+    }),
+    columnHelper.accessor('id', {
+      header: () => <span>Action</span>,
+      cell: paymentHistoryActionFn
+    })
+  ];
+
+  return (
+    <CustomTourTableClient
+      columns={PaymentHistoryColumns}
+      data={tableData}
+      title="Payment History List"
+    />
+  )
+}
