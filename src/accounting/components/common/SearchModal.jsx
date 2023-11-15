@@ -123,7 +123,7 @@ const SearchModal = ({
       formData?.accountType || ""
     }&categoryId=${formData.categoryId || ""}
     &accountNo=${formData.accountNo || ""}
-    &accountName=${formData.accountName || ""}
+    &accountName=${formData.accountName.trim() || ""}
     `+
     `&isActive=${ status ? status : formData.status}`;
     setParams(queryParams);

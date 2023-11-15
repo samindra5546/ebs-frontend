@@ -98,7 +98,6 @@ export const CreateOrUpdatePolicy = ({
       policyRuleId: data?.policyRuleId,
     };
 
-    console.log({ payload });
     PolicydUpdate(payload);
   };
 
@@ -208,7 +207,7 @@ export const CreateOrUpdatePolicy = ({
                       }}
                       name={`branchId`}
                       {...register(`branchId`, {
-                        required: false,
+                        required: true,
                       })}
                       control={control}
                       render={({ field }) => (
