@@ -46,6 +46,7 @@ const InsuranceInquiryRequestResponse = () => {
     },
     {
       name: "dateofInquiry",
+      controller: DatePickerController,
     },
     {
       name: "destinationCountryId",
@@ -173,7 +174,7 @@ const InsuranceInquiryRequestResponse = () => {
 
               <SimpleFormActions
                 isSingleColumn
-                // onFormReset={handleFormReset}
+                onFormReset={() => setFormValues(inquiryRequestDetails)}
                 // onUpdateReset={() => setFormValues(supplierForUpdate)}
                 // isUpdating={!!supplierForUpdate?.id}
                 // isLoading={supplierCreateLoading || supplierUpdateLoading}
