@@ -12,6 +12,7 @@ import CommonTable from "../../components/common/CommonTable";
 import useExcelDownload from "../../hooks/use-download-excel";
 import useGET from "../../hooks/use-get.hook";
 import CurrencyList from "../../utils/CurrencyList.json";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 
 const currencyData = Object.entries(CurrencyList).map(([code, name]) => ({
   name: name,
@@ -47,6 +48,8 @@ const searchFields = [
     placeholder: "Select Sale Rate",
   },
 ];
+
+const { CONFIG_TITLE_TXT, CURRENCY_RATE_TXT } = BREADCRUMB_TEXT.config;
 
 const CurrencyRate = () => {
   const [searchlayout, setSearchLayout] = useState(false);
@@ -113,9 +116,9 @@ const CurrencyRate = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Currency Rate List"
-        motherMenu="Central Configuration"
-        pageContent="Currency Rate List"
+        activeMenu={CURRENCY_RATE_TXT}
+        motherMenu={CONFIG_TITLE_TXT}
+        pageContent={CURRENCY_RATE_TXT}
       />
 
       <div className="row">

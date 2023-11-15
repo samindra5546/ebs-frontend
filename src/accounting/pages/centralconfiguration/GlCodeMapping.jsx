@@ -5,6 +5,9 @@ import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import { API } from "../../api/endpoints";
 import { CreateorUpdateGlMapping } from "../../components/centralconfiguration/glCodeMapping/create-or-update-glMapping.component";
 import useGET from "../../hooks/use-get.hook";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
+
+const { CONFIG_TITLE_TXT, MAPPING_TXT } = BREADCRUMB_TEXT.config;
 
 function GlCodeMapping() {
   const [addbtn, setAddBtn] = useState(true);
@@ -56,9 +59,9 @@ function GlCodeMapping() {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Branch Wise GL Code Mapping"
-        motherMenu="Branch Wise Gl Code"
-        pageContent="Branch Wise GL Code Mapping"
+        activeMenu={MAPPING_TXT}
+        motherMenu={CONFIG_TITLE_TXT}
+        pageContent={MAPPING_TXT}
       />
 
       <CreateorUpdateGlMapping

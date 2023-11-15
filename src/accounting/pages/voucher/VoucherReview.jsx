@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { Button, Form } from "react-bootstrap";
 import Tab from "react-bootstrap/Tab";
 import Tabs from "react-bootstrap/Tabs";
@@ -18,6 +18,7 @@ import CommonTable from "../../components/common/CommonTable";
 import CreateVoucherReviewPost from "../../components/voucher/voucherReview/CreateVoucherReviewPost";
 import useExcelDownload from "../../hooks/use-download-excel";
 import useGET from "../../hooks/use-get.hook";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 
 const searchFields = [
   {
@@ -45,6 +46,8 @@ const searchFields = [
     placeholder: "Enter GenParticular ",
   },
 ];
+
+const { VOUCHER_TITLE_TXT, VOUCHER_REVIEW_TXT } = BREADCRUMB_TEXT.voucher;
 
 function VoucherReview() {
   const [addbtn, setAddBtn] = useState(false);
@@ -249,12 +252,13 @@ function VoucherReview() {
   };
 
   return (
-    <Fragment>
+    <div>
       <PageTitle
-        activeMenu="Voucher Review & Posting List"
-        motherMenu="Voucher"
-        pageContent="voucher Review & Posting List"
+        activeMenu={VOUCHER_REVIEW_TXT}
+        motherMenu={VOUCHER_TITLE_TXT}
+        pageContent={VOUCHER_REVIEW_TXT}
       />
+
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
@@ -353,7 +357,7 @@ function VoucherReview() {
           </div>
         </div>
       </div>
-    </Fragment>
+    </div>
   );
 }
 

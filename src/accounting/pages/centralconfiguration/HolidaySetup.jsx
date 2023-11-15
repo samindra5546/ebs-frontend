@@ -20,7 +20,10 @@ import CommonFilterFields from "../../components/common/CommonFilterFields";
 import CommonModal from "../../components/common/CommonModal";
 import useDelete from "../../hooks/use-delete";
 import useExcelDownload from "../../hooks/use-download-excel";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 import formatDate from "../../utils/formatDate";
+
+const { CONFIG_TITLE_TXT, HOLIDAY_TXT } = BREADCRUMB_TEXT.config;
 
 const HolidaySetup = () => {
   // All Use State .......
@@ -158,12 +161,13 @@ const HolidaySetup = () => {
       placeholder: "Enter holiday name",
     },
   ];
+
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Holiday List"
-        motherMenu="Central Configuration"
-        pageContent="Holiday List"
+        activeMenu={HOLIDAY_TXT}
+        motherMenu={CONFIG_TITLE_TXT}
+        pageContent={HOLIDAY_TXT}
       />
 
       <div className="row">

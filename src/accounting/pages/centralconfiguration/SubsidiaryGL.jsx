@@ -25,8 +25,11 @@ import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
 import useDelete from "../../hooks/use-delete";
 import useGET from "../../hooks/use-get.hook";
 import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 import { searchValueInColumn } from "../../utils/commonFunc";
 import { exportToExcel } from "../../utils/exportToExcel";
+
+const { CONFIG_TITLE_TXT, SUBGL_TXT } = BREADCRUMB_TEXT.config;
 
 function SubsidiaryGL() {
   // All Use State .......
@@ -191,9 +194,9 @@ function SubsidiaryGL() {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Subsidiary GL Setup"
-        motherMenu="Central Configuration"
-        pageContent="Subsidiary GL Setup"
+        activeMenu={SUBGL_TXT}
+        motherMenu={CONFIG_TITLE_TXT}
+        pageContent={SUBGL_TXT}
       />
 
       <div className="row">

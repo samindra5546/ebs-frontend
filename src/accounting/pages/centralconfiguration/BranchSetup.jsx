@@ -20,7 +20,10 @@ import CommonTooltip from "../../components/common/CommonTooltip";
 import useDelete from "../../hooks/use-delete";
 import useGET from "../../hooks/use-get.hook";
 import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 import { FORM_TEXTS } from "../../utils/formText";
+
+const { BRANCH_TXT, CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
 
 const BranchSetup = () => {
   const [branchId, setBranchId] = useState("");
@@ -378,9 +381,9 @@ const BranchSetup = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Branch List"
-        motherMenu="Central Configuration"
-        pageContent="Branch List"
+        activeMenu={BRANCH_TXT}
+        motherMenu={CONFIG_TITLE_TXT}
+        pageContent={BRANCH_TXT}
       />
 
       <div ref={inputFormRef} />

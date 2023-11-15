@@ -17,6 +17,7 @@ import useDelete from "../../hooks/use-delete";
 import useExcelDownload from "../../hooks/use-download-excel";
 import useGET from "../../hooks/use-get.hook";
 import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 import { CRUD_ACTION_TYPE } from "../../utils/crudActionTypes";
 
 const dayList = ["Fri", "Sat", "Sun", "Mon", "Tus", "Wed", "Ths"];
@@ -33,9 +34,10 @@ const searchFields = [
   },
 ];
 
+const { CONFIG_TITLE_TXT, WEEKEND_TXT } = BREADCRUMB_TEXT.config;
+
 const Weekend = () => {
   // All Use State .......
-
   const [searchlayout, setSearchLayout] = useState(false);
   const [addbtn, setAddBtn] = useState(false);
   const [searchValues, setSearchValues] = useState({});
@@ -141,12 +143,13 @@ const Weekend = () => {
       tooltip: "Delete",
     },
   ];
+
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Weekend List"
-        motherMenu="Central Configuration"
-        pageContent="Weekend List"
+        activeMenu={WEEKEND_TXT}
+        motherMenu={CONFIG_TITLE_TXT}
+        pageContent={WEEKEND_TXT}
       />
 
       <div className="row">

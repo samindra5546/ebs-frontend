@@ -20,7 +20,10 @@ import RetainedList from "../../components/centralconfiguration/fiscal/RetainedL
 import CommonFilterFields from "../../components/common/CommonFilterFields";
 import CommonTooltip from "../../components/common/CommonTooltip";
 import useExcelDownload from "../../hooks/use-download-excel";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 import formatDate from "../../utils/formatDate";
+
+const { CONFIG_TITLE_TXT, FISCAL_TXT } = BREADCRUMB_TEXT.config;
 
 const FiscalYearSetup = () => {
   // All Use State .......
@@ -214,9 +217,9 @@ const FiscalYearSetup = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Fiscal Year List"
-        motherMenu="Central Configuration"
-        pageContent="Fiscal Year List"
+        activeMenu={FISCAL_TXT}
+        motherMenu={CONFIG_TITLE_TXT}
+        pageContent={FISCAL_TXT}
       />
 
       <div className="row">

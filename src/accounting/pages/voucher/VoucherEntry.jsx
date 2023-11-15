@@ -14,6 +14,7 @@ import CommonTable from "../../components/common/CommonTable";
 import CreateVoucherEntry from "../../components/voucher/voucherEntry/CreateVoucherEntry";
 import useExcelDownload from "../../hooks/use-download-excel";
 import useGET from "../../hooks/use-get.hook";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 import formatDate from "../../utils/formatDate";
 
 const searchFields = [
@@ -77,6 +78,8 @@ const reviewHeadings = [
   { label: "General Particular", className: "w-25", key: "genParticular" },
   { label: "Review Comment", className: "w-25", key: "reviewComment" },
 ];
+
+const { VOUCHER_TITLE_TXT, VOUCHER_ENTRY_TXT } = BREADCRUMB_TEXT.voucher;
 
 function VoucherEntry() {
   const [key, setKey] = useState("unpostedTab");
@@ -167,10 +170,11 @@ function VoucherEntry() {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Voucher Entry List"
-        motherMenu="Voucher"
-        pageContent="Voucher Entry List"
+        activeMenu={VOUCHER_ENTRY_TXT}
+        motherMenu={VOUCHER_TITLE_TXT}
+        pageContent={VOUCHER_ENTRY_TXT}
       />
+
       <div className="row">
         <div className="col-lg-12">
           <div className="card">

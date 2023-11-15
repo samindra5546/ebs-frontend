@@ -11,6 +11,7 @@ import CommonTable from "../../components/common/CommonTable";
 import useExcelDownload from "../../hooks/use-download-excel";
 import useGET from "../../hooks/use-get.hook";
 import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 import { CRUD_ACTION_TYPE } from "../../utils/crudActionTypes";
 
 const searchFields = [
@@ -33,6 +34,8 @@ const searchFields = [
     placeholder: "Enter Branch Name",
   },
 ];
+
+const { CONFIG_TITLE_TXT, POLICY_TXT } = BREADCRUMB_TEXT.config;
 
 const PolicySetup = () => {
   const {
@@ -110,9 +113,9 @@ const PolicySetup = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Policy Configuration"
-        motherMenu="Central Configuration"
-        pageContent="Policy Configuration"
+        activeMenu={POLICY_TXT}
+        motherMenu={CONFIG_TITLE_TXT}
+        pageContent={POLICY_TXT}
       />
 
       <div className="row">
