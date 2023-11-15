@@ -1412,6 +1412,7 @@ export const BookingForm = ({
                     name="perPersonCostPrice"
                     label="Per Person Cost Price :"
                     value={nonInputPaymentValues.perPersonCostPrice}
+                    isRequired
                     register={register}
                     errors={errors}
                   />
@@ -1419,6 +1420,7 @@ export const BookingForm = ({
                   <TourSmallInput
                     name="packageCostPrice"
                     label="Package Cost Price :"
+                    isRequired
                     register={register}
                     errors={errors}
                   />
