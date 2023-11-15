@@ -19,6 +19,8 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import useFlightDelete from "../../../../hooks/useFlightDelete";
 import { deleteConfirmation } from "../../../../helpers/swalConfirmations";
 import Loader from "../../../../components/SharedLayouts/Loader";
+import useValidatedForm from "../../../../hooks/useValidatedForm";
+import SimpleFormActions from "../../../../components/Common/FormComponents/SimpleFormActions";
 
 const CommonSupplier = () => {
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
@@ -256,7 +258,7 @@ const CommonSupplier = () => {
   });
 
   // common supplier create muration
-  const { mutate: supplierAddMutate, isLoading: supplierAddLoading } =
+  const { mutate: supplierAddMutate, isLoading: supplierCreateLoading } =
     useMutation(
       (payload) =>
         mutationToaster(flightAPI.post("/api/CommonSupplier/Add", payload)),
@@ -294,10 +296,8 @@ const CommonSupplier = () => {
     },
   );
 
-  const { control, setValue, setFocus, reset } = useForm({
-    mode: "all",
-    resolver: yupResolver(supplier_schema),
-  });
+  const { control, setValue, setFocus, handleSubmit, reset } =
+    useValidatedForm(supplier_schema);
 
   const onSubmit = (data) => {
     if (supplierId) {
@@ -330,6 +330,11 @@ const CommonSupplier = () => {
         isActive: data.isActive,
       });
     }
+  };
+
+  const handleFormReset = () => {
+    setSupplierId(null);
+    reset();
   };
 
   const setFormValues = (data) => {
@@ -375,11 +380,19 @@ const CommonSupplier = () => {
             </div>
             <div className="card-body">
               <div className="form-validation">
-                <SimpleFormBuilder
-                  control={control}
-                  formInputs={formInputs}
-                  onFormSubmit={onSubmit}
-                />
+                <form onSubmit={handleSubmit(onSubmit)}>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                  />
+                  <SimpleFormActions
+                    isSingleColumn
+                    onFormReset={handleFormReset}
+                    onUpdateReset={() => singleDataRefetch()}
+                    isUpdating={!!supplierId}
+                    isLoading={supplierCreateLoading || supplierUpdateLoading}
+                  />
+                </form>
               </div>
             </div>
           </div>
@@ -412,7 +425,4 @@ const CommonSupplier = () => {
 };
 
 export default CommonSupplier;
-
-
-
 
