@@ -260,7 +260,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
             <div className="col-xl-6">
               <div className="form-group mb-3 row">
                 <label className="col-lg-4 col-form-label" htmlFor="fromDate">
-                  Select Start Date
+                  From Date
                   <span className="text-danger">&nbsp;*</span>
                 </label>
 
@@ -307,7 +307,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
             <div className="col-xl-6">
               <div className="form-group mb-3 row">
                 <label className="col-lg-4 col-form-label" htmlFor="toDate">
-                  Select End Date
+                  To Date
                   <span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="col-lg-6">
@@ -338,7 +338,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
             <div className="col-xl-6">
               <div className="form-group mb-3 row">
                 <label className="col-lg-4 col-form-label" htmlFor="name">
-                  Financial Year Name
+                  Fiscal Year Name
                   <span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="col-lg-6">

@@ -165,7 +165,7 @@ export const CreateOrUpdatePolicy = ({
                         required: true,
                       })}
                       style={{ lineHeight: "100%" }}
-                      className={"form-control px-3 p-1"}
+                      className={"form-select  px-3 p-1"}
                       name="policyRuleId"
                       onChange={(e) => {
                         const selectedName =
@@ -199,7 +199,7 @@ export const CreateOrUpdatePolicy = ({
                     Branch
                     <span className="text-danger">&nbsp;*</span>
                   </label>
-                  <div className="col-lg-8">
+                  <div className="col-lg-9 p-1">
                     <Controller
                       className="form-control"
                       style={{

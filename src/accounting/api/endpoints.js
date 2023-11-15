@@ -150,5 +150,5 @@ export const API = {
 
   //Periodical Process
   GetDayOpenClose: `${ApiPrefix}/ValidTransactionDate/GetDayOpenClose?`, // get 
-  PostDayOpenClose: `${ApiPrefix}/ValidTransactionDate/DayOpenClose?`,
+  PostDayOpenClose: `${ApiPrefix}/ValidTransactionDate/DayOpenClose`,
 };

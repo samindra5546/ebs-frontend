@@ -49,16 +49,16 @@ const CreateDayOpenClose = () => {
     notifySuccess(message); 
   }
 
-  const apiEndpoint = API.PostDayOpenClose + payload;
+  const apiEndpoint = API.PostDayOpenClose;
   const {mutate:submitDayOpenClose} = usePost(apiEndpoint,onSuccess);
 
   const _handleSubmit = (data) => {
-    setPayload(
-      `branchId${data?.branchId}
-      &dayTobeClosed${formatDate(data?.closeDate)}
-      `);
-    console.log("====>",payload)
-    submitDayOpenClose();
+    const payload = {
+      dateToBeClosed: formatDate(data?.closeDate),
+      branchId: data?.branchId
+    };
+   
+    submitDayOpenClose(payload);
   };
   return (
     <Fragment>

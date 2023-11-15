@@ -95,6 +95,8 @@ const CurrencySetup = () => {
   };
   const handleAddBtn = () => {
     setAddBtn(true);
+     setTitle("");
+     setEdititem("");
   };
   const handleCloseBtn = () => {
     setAddBtn(false);

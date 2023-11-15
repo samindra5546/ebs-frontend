@@ -303,28 +303,6 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                 errors={errors}
                 getSelectedValue={handleSelectChange}
               />
-              {/* <Form.Control
-                as="select"
-                style={{ paddingTop: "1px" }}
-                {...register("financialYearName")}
-                onChange={handleSelectChange}
-                placeholder="Select Financial Year"
-              >
-                {fiscaldata?.data?.length &&
-                  fiscaldata?.data?.map((item, index) => (
-                    <option key={item?.id} value={item?.id}>
-                      {item ? item?.name : ""}
-                    </option>
-                  ))}
-              </Form.Control> */}
-              {/* <IoIosArrowDown
-                style={{
-                  position: "absolute",
-                  right: "10px",
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                }}
-              /> */}
             </div>
           </div>
           <div
