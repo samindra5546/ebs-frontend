@@ -1,14 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 import CustomTable from "../../../flight/components/Common/TableComponents/CustomTable";
 import TablePagination from "../../../flight/components/Common/TableComponents/TablePagination";
 import TableSearchBar from "../../../flight/components/Common/TableComponents/TableSearchBar";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import useFlightCreate from "../../../flight/hooks/useFlightCreate";
 import useUrlPagination from "../../../flight/hooks/useUrlPagination";
 import { dateFormatter } from "../../../utilities/dateFormatter";
 
 const InsuranceInquiryList = () => {
+  const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
   const { page, size } = useUrlPagination();
   const navigate = useNavigate();
 
@@ -99,6 +102,7 @@ const InsuranceInquiryList = () => {
             <button
               className="btn btn-danger shadow btn-xs sharp"
               title="Decline"
+              onClick={() => handleSupplierDelete(row?.insuranceBookingId)}
             >
               <i className="fas fa-times"></i>
             </button>
@@ -112,9 +116,39 @@ const InsuranceInquiryList = () => {
   const {
     data: { data: allInquiries = {} } = {},
     isLoading: allInquiriesLoading,
+    refetch: allInquiriesRefetch,
   } = useQuery([
-    `/GetInsuranceInquiryList?PageNumber=${page}&PageSize=${size}`,
+    `/api/InsuranceInquiry/GetInsuranceInquiryList?PageNumber=${page}&PageSize=${size}`,
   ]);
+  //#endregion
+
+  //#region Inquiry List Mutations
+  const { mutate: inquiryDeclineMutation } = useFlightCreate({
+    endpoint: `/api/InsuranceInquiry/UpdateInsuranceInqueryStatusForDeclined?bookingInsuranceId=${inquiryIdForDecline}`,
+    onSuccess: () => {
+      allInquiriesRefetch();
+      setInquiryIdForDecline(null);
+    },
+  });
+
+  const handleSupplierDelete = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await Swal.fire({
+      title: "Are you sure?",
+      text: "You won't be able to revert this!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#9568FF",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes, Decline it!",
+    });
+
+    if (!isConfirmed) return;
+
+    setInquiryIdForDecline(id);
+    inquiryDeclineMutation();
+  };
   //#endregion
 
   return (
