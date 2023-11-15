@@ -1,11 +1,8 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation } from '@tanstack/react-query';
 import { toFormData } from 'multipart-object';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
 import { useReactToPrint } from 'react-to-print';
-import * as yup from 'yup';
 import EmailConfigurations from '../../../admin/Components/BookingAndTicket/AllTickets/AllTickets/Popups/EmailConfigurations';
 import globalAxiosInstance from '../../../helper/axiosInterceptor';
 import {
@@ -13,11 +10,9 @@ import {
   exportPdfToBase64Async
 } from '../../../utils/exportPdfUtils';
 import mutationToaster from '../../../utils/mutationToaster';
-import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
 import BookingDetailsInvoiceCopy from './BookingDetailsComponents/BookingDetailsInvoiceCopy';
-import MyJoditEditor from '../hook-form-components/MyJoditEditor';
-
-import axios from 'axios';
+import MailConfiguration from './MailConfiguration';
 
 // const schema = yup.object().shape({
 //   to: yup.array().required('To is required'),
@@ -27,25 +22,29 @@ import axios from 'axios';
 //   attachment: yup.mixed()
 // });
 
-const schemaMail = yup.object().shape({
-  toMailAddress: yup.string().required('To is required'),
-  subject: yup.string().required('Subject is required'),
-  mailBody: yup.string().required('Body is required')
-});
-
 const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
   //   const bookingPackageID = 10028;
   const bookingPackageID = bookingId;
 
-  console.log('bookingPackageID', bookingPackageID);
-  console.log('email', email);
+  console.log(bookingPackageID, email);
 
   const myRef = useRef();
 
-  const { data } = useTourQuery(
-    [],
+  const { data: bookingData } = useTourQuery(
+    ['bookingData'],
     `/tourReports/bookingInvoice/${bookingPackageID}`
   );
+
+  const { data: mailData, refetch } = useTourQuery(
+    ['mailData', bookingPackageID],
+    `/email/getEmailData?id=${bookingPackageID}&area=TOUR_BOOKING`
+  );
+
+  console.log('mailData----', mailData);
+
+  useEffect(() => {
+    refetch();
+  }, []);
 
   const [bookingDetailsPreview, setBookingDetailsPreview] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -59,17 +58,6 @@ const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
   //   } = useForm({
   //     resolver: yupResolver(schema)
   //   });
-
-  const {
-    register,
-    control,
-    handleSubmit,
-    reset,
-    formState: { errors }
-  } = useForm({
-    defaultValues: { toMailAddress: email },
-    resolver: yupResolver(schemaMail)
-  });
 
   const handlePrint = useReactToPrint({
     content: () => myRef.current,
@@ -119,22 +107,6 @@ const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
     );
   };
 
-  const { mutate: sendMailMutate, isLoading: sendMailLoading } = useTourPost(
-    `/email/sendmail`,
-    {
-      onSuccess: (response) => {}
-    }
-  );
-
-  const handleEmailSend2 = async (data) => {
-    console.log('first---', data);
-    const formData = new FormData();
-    formData.append('toMailAddress', data.toMailAddress);
-    formData.append('subject', data.subject);
-    formData.append('mailBody', data.mailBody);
-
-    sendMailMutate(formData);
-  };
   return (
     <div>
       {/* <button onClick={handleShow}>Booking Details Preview</button> */}
@@ -194,80 +166,7 @@ const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
 
             <div>
               {selectedComponent === 'emailConfig' && (
-                <div>
-                  <form
-                    className="form-valide"
-                    onSubmit={handleSubmit(handleEmailSend2)}>
-                    <div className="row">
-                      <div className="col-md-12">
-                        <label className="form-label">
-                          To
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="To"
-                          {...register('toMailAddress')}
-                        />
-                        {errors && (
-                          <p className="text-danger m-0">
-                            {errors.toMailAddress?.message}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="row">
-                      <div className="col-md-12">
-                        <label className="form-label">
-                          Subject
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="Subject"
-                          {...register('subject')}
-                        />
-                        {errors && (
-                          <p className="text-danger m-0">
-                            {errors.subject?.message}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="row mt-3">
-                      <div className="col-md-12">
-                        <label className="form-label">
-                          Body
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="">
-                          <MyJoditEditor
-                            //   value={formData?.exclusion ?? ''}
-                            control={control}
-                            name="mailBody"
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.mailBody?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-3">
-                      <button
-                        className="btn btn-secondary float-end"
-                        type="submit">
-                        Send Mail
-                      </button>
-                    </div>
-                  </form>
-                </div>
+                <MailConfiguration mailData={mailData} />
                 // <form
                 //   className="form-valide"
                 //   onSubmit={handleSubmit(handleEmailSend)}>
@@ -280,7 +179,7 @@ const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
               )}
               {selectedComponent === 'invoicePreview' && (
                 // <div className='shadow shadow-lg'>
-                <BookingDetailsInvoiceCopy ref={myRef} data={data} />
+                <BookingDetailsInvoiceCopy ref={myRef} data={bookingData} />
                 // </div>
               )}
             </div>

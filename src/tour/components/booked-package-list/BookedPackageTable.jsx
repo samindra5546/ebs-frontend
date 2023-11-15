@@ -84,7 +84,7 @@ const BookedPackageTable = ({
               <th scope="col">Package Price</th>
               <th scope="col">Total Paid</th>
               <th scope="col">Due Amount</th>
-              <th scope="col" colSpan="3">
+              <th scope="col" colSpan="3" className="sticky-col-right">
                 <center>Action</center>
               </th>
               <th scope="col">Status</th>
@@ -98,7 +98,7 @@ const BookedPackageTable = ({
               allBookedPackage?.content?.map((item, idx) => {
                 return (
                   <tr key={idx}>
-                    <th className="text-center">
+                    <th className="text-center frozen-column">
                       {(page - 1) * size + (idx + 1)}
                     </th>
                     <td>{item.inquiryNumber}</td>
@@ -107,28 +107,30 @@ const BookedPackageTable = ({
                     <td>{item.bookingNumber}</td>
                     <td>{item.mobileNumber}</td>
                     <td>{item.packageCode}</td>
-                    <td>{item.packageName}</td>
+                    <td style={{ whiteSpace: 'pre-line' }}>
+                      {item.packageName}
+                    </td>
                     <td>{item.location}</td>
                     <td>{prettyDateTime(item.journeyDate)}</td>
                     <td>{item.noOfDays}</td>
                     <td>{item.packageSalesPrice}</td>
                     <td>{item.totalPaid}</td>
                     <td>{item.totalDue}</td>
-                    <td>
-                      <Link
-                        to={`/package-booking?bookingId=${item?.id}`}
-                        className="btn btn-link underline">
-                        <u>Change Package</u>
+                    <td className="sticky-col-right">
+                      <Link to={`/package-booking?bookingId=${item?.id}`}>
+                        <button className="btn btn-primary shadow sharp">
+                          Change Package
+                        </button>
                       </Link>
                     </td>
-                    <td>
+                    <td className="sticky-col-right">
                       <button
                         className="btn btn-info shadow sharp"
                         onClick={() => handleClick(item?.id, item?.email)}>
                         Send Mail
                       </button>
                     </td>
-                    <td>
+                    <td className="sticky-col-right">
                       <button
                         className="btn btn-danger shadow sharp"
                         onClick={() => {
