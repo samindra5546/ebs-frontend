@@ -70,7 +70,6 @@ export const PolicyTypeTableRows = ({
     } else if (Number.parseInt(policyTypeId) === 3) {
       setValue(`policyMethods.${index}.percentage`, 0);
       setValue(`policyMethods.${index}.adjustmentDays`, 0);
-      setValue(`policyMethods.${index}.priorDays`, 0);
       cleanAllErrors();
       setPercentageDisabled(true);
       setAdjustmentDaysDisable(true);
