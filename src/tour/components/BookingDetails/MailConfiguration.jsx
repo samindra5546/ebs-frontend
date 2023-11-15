@@ -47,11 +47,11 @@ const MailConfiguration = ({ mailData }) => {
   );
 
   const handleEmailSend = async (data) => {
-    console.log('first---', data);
     const formData = new FormData();
     formData.append('toMailAddress', data.toMailAddress);
     formData.append('subject', data.subject);
     formData.append('mailBody', data.mailBody);
+    formData.append('attachmentList', data.file[0]);
 
     sendMailMutate(formData);
   };
@@ -80,7 +80,7 @@ const MailConfiguration = ({ mailData }) => {
             </div>
           </div>
 
-          <div className="row">
+          <div className="row mt-3">
             <div className="col-md-12">
               <label className="form-label">
                 Subject
@@ -114,6 +114,23 @@ const MailConfiguration = ({ mailData }) => {
                   <p className="text-danger m-0">{errors.mailBody?.message}</p>
                 )}
               </div>
+            </div>
+          </div>
+
+          <div className="row mt-3">
+            <div className="col-md-12">
+              <label className="form-label">
+                Attached File
+                <span className="text-danger">&nbsp;</span>
+              </label>
+              <input
+                className="form-control"
+                type="file"
+                {...register('file')}
+              />
+              {errors && (
+                <p className="text-danger m-0">{errors.file?.message}</p>
+              )}
             </div>
           </div>
 

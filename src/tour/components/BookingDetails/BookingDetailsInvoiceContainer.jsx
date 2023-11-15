@@ -14,19 +14,9 @@ import { useTourQuery } from '../../tour-api/tourQueryClient';
 import BookingDetailsInvoiceCopy from './BookingDetailsComponents/BookingDetailsInvoiceCopy';
 import MailConfiguration from './MailConfiguration';
 
-// const schema = yup.object().shape({
-//   to: yup.array().required('To is required'),
-//   cc: yup.array(),
-//   subject: yup.string().required('Subject is required'),
-//   body: yup.string().required('Body is required'),
-//   attachment: yup.mixed()
-// });
-
 const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
   //   const bookingPackageID = 10028;
   const bookingPackageID = bookingId;
-
-  console.log(bookingPackageID, email);
 
   const myRef = useRef();
 
@@ -40,8 +30,6 @@ const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
     `/email/getEmailData?id=${bookingPackageID}&area=TOUR_BOOKING`
   );
 
-  console.log('mailData----', mailData);
-
   useEffect(() => {
     refetch();
   }, []);
@@ -50,14 +38,6 @@ const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
   const [isDownloading, setIsDownloading] = useState(false);
   const [isMailSending, setIsMailSending] = useState(false);
   const [selectedComponent, setSelectedComponent] = useState('emailConfig');
-  //   const {
-  //     control,
-  //     handleSubmit,
-  //     reset,
-  //     formState: { errors }
-  //   } = useForm({
-  //     resolver: yupResolver(schema)
-  //   });
 
   const handlePrint = useReactToPrint({
     content: () => myRef.current,
@@ -75,36 +55,6 @@ const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
 
   const handleButtonClick = (component) => {
     setSelectedComponent(component);
-  };
-  const { mutate: emailEticketMutation } = useMutation(
-    (payload) =>
-      mutationToaster(
-        globalAxiosInstance.post('/api/Email/SendEmail', payload, {
-          headers: {
-            'Content-Type': 'multipart/form-data'
-          }
-        })
-      ),
-    {
-      onSuccess: () => {
-        console.log('ok');
-      },
-      onSettled: () => setIsMailSending(false)
-    }
-  );
-
-  const handleEmailSend = async (data) => {
-    setIsMailSending(true);
-    data['base64Data'] = await exportPdfToBase64Async(myRef);
-    data['to'] = data?.to?.map((e) => e?.value);
-    data['cc'] = data?.cc?.map((e) => e?.value);
-    data['base64FileName'] = `E-Ticket of Booking ID ${1}`;
-
-    emailEticketMutation(
-      toFormData(data, {
-        separator: 'bracket'
-      })
-    );
   };
 
   return (
@@ -167,15 +117,6 @@ const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
             <div>
               {selectedComponent === 'emailConfig' && (
                 <MailConfiguration mailData={mailData} />
-                // <form
-                //   className="form-valide"
-                //   onSubmit={handleSubmit(handleEmailSend)}>
-                //   <EmailConfigurations
-                //     reset={reset}
-                //     control={control}
-                //     isLoading={isMailSending}
-                //   />
-                // </form>
               )}
               {selectedComponent === 'invoicePreview' && (
                 // <div className='shadow shadow-lg'>

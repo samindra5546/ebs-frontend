@@ -53,8 +53,6 @@ const BookedPackageTable = ({
     setEmail(email);
   };
 
-  console.log('allBookedPackage?.content?', allBookedPackage?.content);
-
   return (
     <div className="table-container">
       {Boolean(allBookedPackageLoading) ? (
@@ -84,7 +82,7 @@ const BookedPackageTable = ({
               <th scope="col">Package Price</th>
               <th scope="col">Total Paid</th>
               <th scope="col">Due Amount</th>
-              <th scope="col" colSpan="3" className="sticky-col-right">
+              <th scope="col" className="sticky-col-right">
                 <center>Action</center>
               </th>
               <th scope="col">Status</th>
@@ -98,9 +96,9 @@ const BookedPackageTable = ({
               allBookedPackage?.content?.map((item, idx) => {
                 return (
                   <tr key={idx}>
-                    <th className="text-center frozen-column">
+                    <td className="text-center frozen-column">
                       {(page - 1) * size + (idx + 1)}
-                    </th>
+                    </td>
                     <td>{item.inquiryNumber}</td>
                     <td>{item.name}</td>
                     <td>{prettyDateTime(item.bookingDate)} </td>
@@ -117,27 +115,26 @@ const BookedPackageTable = ({
                     <td>{item.totalPaid}</td>
                     <td>{item.totalDue}</td>
                     <td className="sticky-col-right">
-                      <Link to={`/package-booking?bookingId=${item?.id}`}>
-                        <button className="btn btn-primary shadow sharp">
-                          Change Package
+                      <div className="d-flex gap-1 justify-content-center">
+                        <Link to={`/package-booking?bookingId=${item?.id}`}>
+                          <button className="btn btn-primary shadow btn-xs sharp me-1">
+                            <i className="fas fa-pencil-alt"></i>
+                          </button>
+                        </Link>
+                        <button
+                          onClick={() => handleClick(item?.id, item?.email)}
+                          className="btn btn-info shadow btn-xs sharp me-1">
+                          <i className="fas fa-envelope"></i>
                         </button>
-                      </Link>
-                    </td>
-                    <td className="sticky-col-right">
-                      <button
-                        className="btn btn-info shadow sharp"
-                        onClick={() => handleClick(item?.id, item?.email)}>
-                        Send Mail
-                      </button>
-                    </td>
-                    <td className="sticky-col-right">
-                      <button
-                        className="btn btn-danger shadow sharp"
-                        onClick={() => {
-                          bookedPackageDeclineHandler(item?.id);
-                        }}>
-                        Cancel
-                      </button>
+
+                        <button
+                          className="btn btn-danger shadow btn-xs sharp"
+                          onClick={() => {
+                            bookedPackageDeclineHandler(item?.id);
+                          }}>
+                          <i className="fa fa-trash"></i>
+                        </button>
+                      </div>
                     </td>
                     <td>{item.paymentStatus}</td>
                   </tr>
