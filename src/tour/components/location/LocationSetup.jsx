@@ -30,20 +30,7 @@ export const LocationSetup = () => {
   const initialData = {
     locationName: '',
     isActive: true,
-    pointsOfInterests: [
-      {
-        poiName: '',
-        description: '',
-        isActive: true,
-        pointsOfInterestContents: [
-          {
-            file: null,
-            position: '',
-            videoLink: ''
-          }
-        ]
-      }
-    ],
+    pointsOfInterests: [],
     locationTagSorts: [{ tagIdentifierId: '', sortOrder: '' }]
   };
   const [initialFormData, setInitialFormData] = useState(initialData);
@@ -242,7 +229,10 @@ export const LocationSetup = () => {
       });
     }
 
-    if (data?.locationContents && Array.isArray(data?.locationContents)) {
+    if (
+      Array.isArray(data?.locationContents) &&
+      data?.locationContents.length > 0
+    ) {
       setLoadingState((prev) => ({ ...prev, locationContents: true }));
 
       const locContentPromise = data.locationContents.map(
@@ -271,12 +261,10 @@ export const LocationSetup = () => {
       setLoadingState((prev) => ({ ...prev, locationContents: false }));
     }
 
-    if (data?.pointsOfInterests && Array.isArray(data?.pointsOfInterests)) {
-      if (data?.pointsOfInterests.length < 1) {
-        setTogglePointOfInterest(false);
-      } else {
-        setTogglePointOfInterest(true);
-      }
+    if (
+      Array.isArray(data?.pointsOfInterests) &&
+      data?.pointsOfInterests.length > 0
+    ) {
       setLoadingState((prev) => ({ ...prev, pointsOfInterestContents: true }));
 
       const poiPromise = data.pointsOfInterests.map(
@@ -347,12 +335,50 @@ export const LocationSetup = () => {
     }
   }, [state, tagIdentifierResponse]);
 
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: 'pointsOfInterests'
+  });
+
   const poiToggleHandler = () => {
     setTogglePointOfInterest((addPoi) => !addPoi);
+    fields.length;
+    console.log(
+      '🚀 ~ file: LocationSetup.jsx:356 ~ poiToggleHandler ~ fields.length:',
+      fields
+    );
+    if (fields.length === 0) {
+      append({
+        poiName: '',
+        description: '',
+        isActive: true,
+        pointsOfInterestContents: [
+          {
+            file: null,
+            position: '',
+            videoLink: ''
+          }
+        ]
+      });
+    }
   };
 
-  const firstEmptyRow = [];
+  const firstEmptyRow = [
+    {
+      poiName: '',
+      description: '',
+      isActive: true,
+      pointsOfInterestContents: [
+        {
+          file: null,
+          position: '',
+          videoLink: ''
+        }
+      ]
+    }
+  ];
 
+  console.log(errors)
   return (
     <>
       <TourPageTitle
@@ -709,7 +735,6 @@ export const LocationSetup = () => {
               <div className="form-check form-switch">
                 <input
                   onChange={poiToggleHandler}
-                  value={true}
                   id="isActive"
                   className="form-check-input"
                   role="switch"
