@@ -64,8 +64,14 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
   };
 
   const getItemFromParentGlTable = (obj) => {
-    console.log({ obj });
     obj?.accountNo && setValue("accParent", obj?.accountNo);
+
+    setValue("accTypeId", obj?.accTypeId);
+    setValue("accCurrCode", obj?.currencyCode);
+    setValue("currencyInformationId", obj?.currencyInformationId);
+    setValue("chartOfParentAccountId", obj?.id);
+    setValue("accParentName", obj?.accName);
+    obj?.accLevel && setValue("accLevel", parseInt(obj?.accLevel) + 1);
   };
 
   // add sub gl
@@ -89,12 +95,12 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
       });
   };
 
-  const getSelectedValueAccountId = (obj)=>{
-    obj && 
-     Object.entries(obj).map(([key,value])=>{
-      setValue(key,value)
-     })
-  }
+  const getSelectedValueAccountId = (obj) => {
+    obj &&
+      Object.entries(obj).map(([key, value]) => {
+        setValue(key, value);
+      });
+  };
 
   const getSelectedValueParentGlName = (obj) => {
     setValue("accTypeId", obj?.accTypeId);
@@ -207,9 +213,10 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                         ? { getSelectedValue: getSelectedValueAutoCom }
                         : field?.name === "accCurrCode"
                         ? { getSelectedValue: getSelectedValueCurrency }
-                        : field?.name === "accountCategoryId" ? {
-                          getSelectedValue: getSelectedValueAccountId
-                        }
+                        : field?.name === "accountCategoryId"
+                        ? {
+                            getSelectedValue: getSelectedValueAccountId,
+                          }
                         : field?.name === "accParent"
                         ? {
                             asyncOptionsUrl:
