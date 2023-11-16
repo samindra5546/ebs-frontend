@@ -122,6 +122,7 @@ const CreateOrEditPackage = () => {
         packageName: _data?.packageName ?? '',
         locationId: _data?.location?.id,
         tourDirection: _data?.tourDirection,
+        cityId: _data?.city?.id,
         countryId: _data?.country?.id,
         suitableFor: _data?.tourAudience?.id,
         travelMode: _data?.travelMode,
