@@ -11,7 +11,11 @@ const schemaMail = yup.object().shape({
   mailBody: yup.string().required('Body is required')
 });
 
-const MailConfiguration = ({ mailData }) => {
+const MailConfiguration = ({ mailData, invoice }) => {
+  console.log(
+    '🚀 ~ file: MailConfiguration.jsx:15 ~ MailConfiguration ~ invoice:',
+    invoice
+  );
   const {
     register,
     control,
@@ -51,7 +55,18 @@ const MailConfiguration = ({ mailData }) => {
     formData.append('toMailAddress', data.toMailAddress);
     formData.append('subject', data.subject);
     formData.append('mailBody', data.mailBody);
-    formData.append('attachmentList', data.file[0]);
+    formData.append(
+      'attachmentList',
+      invoice,
+      'invoice_' +
+        new Date().getDate() +
+        Number(new Date().getMonth() + 1) +
+        new Date().getFullYear() +
+        '.pdf'
+    );
+    if (data.file[0]) {
+      formData.append('attachmentList', data.file[0]);
+    }
 
     sendMailMutate(formData);
   };

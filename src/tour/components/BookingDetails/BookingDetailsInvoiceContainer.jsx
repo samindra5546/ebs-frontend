@@ -1,19 +1,23 @@
+import {
+  exportPdfAndSaveAsync,
+  exportPdfFile
+} from '$utilities/exportPdfUtils';
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useReactToPrint } from 'react-to-print';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import BookingDetailsInvoiceCopy from './BookingDetailsComponents/BookingDetailsInvoiceCopy';
 import MailConfiguration from './MailConfiguration';
-import { exportPdfAndSaveAsync } from '$utilities/exportPdfUtils';
 
-const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
-  //   const bookingPackageID = 10028;
-  const bookingPackageID = bookingId;
-
-  const myRef = useRef();
+const BookingInvoiceModal = ({
+  bookingId: bookingPackageID,
+  show,
+  setShow
+}) => {
+  const invoiceRef = useRef();
 
   const { data: bookingData } = useTourQuery(
-    ['bookingData'],
+    ['bookingData', bookingPackageID],
     `/tourReports/bookingInvoice/${bookingPackageID}`
   );
 
@@ -22,28 +26,32 @@ const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
     `/email/getEmailData?id=${bookingPackageID}&area=TOUR_BOOKING`
   );
 
-  useEffect(() => {
-    refetch();
-  }, []);
-
-  const [bookingDetailsPreview, setBookingDetailsPreview] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
-  const [isMailSending, setIsMailSending] = useState(false);
-  const [selectedComponent, setSelectedComponent] = useState('emailConfig');
+  const [selectedComponent, setSelectedComponent] = useState('invoicePreview');
+  const [invoice, setInvoice] = useState({});
 
   const handlePrint = useReactToPrint({
-    content: () => myRef.current,
+    content: () => invoiceRef.current,
     bodyClass: 'mt-2'
   });
-  const handleClose = () => setBookingDetailsPreview(false);
-  const handleShow = () => setBookingDetailsPreview(true);
+  const handleClose = () => setShow(false);
 
   const handleDownloadPdf = async () => {
     setIsDownloading(true);
-    await exportPdfAndSaveAsync(myRef, `Booking Details `);
+    await exportPdfAndSaveAsync(invoiceRef, `Booking Details `);
 
     setIsDownloading(false);
   };
+
+  const convertToFile = async (invoiceRef) => {
+    const file = await exportPdfFile(invoiceRef);
+    setInvoice(file);
+  };
+  useEffect(() => {
+    if (invoiceRef?.current) {
+      convertToFile(invoiceRef);
+    }
+  }, [invoiceRef.current]);
 
   const handleButtonClick = (component) => {
     setSelectedComponent(component);
@@ -51,31 +59,12 @@ const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
 
   return (
     <div>
-      {/* <button onClick={handleShow}>Booking Details Preview</button> */}
-      <Modal
-        show={bookingDetailsPreview}
-        onHide={handleClose}
-        centered
-        size="xl">
-        <Modal.Header closeButton className="border-0">
-          {/* <Modal.Title
-                        id="download-booking-details-modal"
-                        className="d-flex gap-3"
-                    >
-                    </Modal.Title> */}
-        </Modal.Header>
+      <Modal show={show} onHide={handleClose} centered size="xl">
+        <Modal.Header closeButton className="border-0"></Modal.Header>
         <Modal.Body>
           {/* Modal body Section  */}
           <div>
             <div className="pageButtonSection py-0 my-0">
-              <button
-                className={`buttonStyle ${
-                  selectedComponent === 'emailConfig' ? ' active' : 'pageButton'
-                }`}
-                onClick={() => handleButtonClick('emailConfig')}>
-                <i className="material-icons">mail</i>
-                <span className="ms-1">Email Configuration</span>
-              </button>
               <button
                 className={`buttonStyle ${
                   selectedComponent === 'invoicePreview'
@@ -85,6 +74,16 @@ const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
                 onClick={() => handleButtonClick('invoicePreview')}>
                 <i className="material-icons">confirmation_number</i>
                 <span className="ms-1">Invoice Preview</span>
+              </button>
+              <button
+                className={`buttonStyle ${
+                  selectedComponent === 'emailConfig' ? ' active' : 'pageButton'
+                }`}
+                onClick={() => {
+                  handleButtonClick('emailConfig');
+                }}>
+                <i className="material-icons">mail</i>
+                <span className="ms-1">Email Configuration</span>
               </button>
             </div>
             <hr className="horizonLine" />
@@ -108,12 +107,13 @@ const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
 
             <div>
               {selectedComponent === 'emailConfig' && (
-                <MailConfiguration mailData={mailData} />
+                <MailConfiguration mailData={mailData} invoice={invoice} />
               )}
-              {selectedComponent === 'invoicePreview' && (
-                // <div className='shadow shadow-lg'>
-                <BookingDetailsInvoiceCopy ref={myRef} data={bookingData} />
-                // </div>
+              {selectedComponent === 'invoicePreview' && !!bookingData && (
+                <BookingDetailsInvoiceCopy
+                  ref={invoiceRef}
+                  data={bookingData}
+                />
               )}
             </div>
           </div>
@@ -123,4 +123,4 @@ const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
   );
 };
 
-export default BookingDetailsInvoiceConatiner;
+export default BookingInvoiceModal;
