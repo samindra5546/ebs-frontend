@@ -2,7 +2,7 @@ import { Table } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import React, { useState } from 'react';
 import { useTourPut } from '../../tour-api/tourQueryClient';
-import BookingDetailsInvoiceConatiner from '../BookingDetails/BookingDetailsInvoiceContainer';
+import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
 import TableEmptyMessage from '../common/table/TableEmptyMessage';
 import Loader from '$flight/components/SharedLayouts/Loader';
 import TablePagination from '$flight/components/Common/TableComponents/TablePagination';
@@ -33,7 +33,6 @@ const BookedPackageTable = ({
     }
   });
   const bookedPackageDeclineHandler = (bookedPackageId) => {
-    console.log(bookedPackageId);
     if (bookedPackageId) {
       cancelConfirmation().then((result) => {
         if (result.isConfirmed) {
@@ -150,7 +149,7 @@ const BookedPackageTable = ({
       />
 
       {!!showModal && (
-        <BookingDetailsInvoiceConatiner
+        <BookingInvoiceModal
           bookingId={bookingId}
           email={email}
           setShow={setShowModal}

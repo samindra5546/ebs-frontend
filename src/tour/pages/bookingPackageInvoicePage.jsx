@@ -1,10 +1,8 @@
-import BookingDetailsInvoiceConatiner from '$tour/components/BookingDetails/BookingDetailsInvoiceContainer'
-import React from 'react'
+import BookingInvoiceModal from '$tour/components/BookingDetails/BookingDetailsInvoiceContainer';
+import React from 'react';
 
 const BookingPackageInvoicePage = () => {
-    return (
-        <BookingDetailsInvoiceConatiner />
-    )
-}
+  return <BookingInvoiceModal />;
+};
 
-export default BookingPackageInvoicePage
+export default BookingPackageInvoicePage;

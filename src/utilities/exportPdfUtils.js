@@ -76,7 +76,7 @@ export const exportPdfAndSaveAsync2 = async (
     .save();
 };
 
-export const exportPdfFile = async (printRef = null, fileName) => {
+export const exportPdfFile = async (printRef = null) => {
   if (!printRef?.current) return;
 
   const element = printRef?.current;
