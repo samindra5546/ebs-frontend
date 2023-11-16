@@ -471,27 +471,31 @@ export const PackageInquirySetup = () => {
                         <span className="text-danger">&nbsp;*</span>
                       </label>
                       <div className="col-lg-8">
-                        <Controller
-                          control={control}
-                          name="journeyDate"
-                          render={({ field, fieldState: { error } }) => (
-                            <DatePicker
-                              {...field}
-                              isClearable={false}
-                              showPopperArrow={false}
-                              selected={selectedJourneyDate}
-                              minDate={new Date()}
-                              onChange={(date) => {
-                                setValue('journeyDate', date);
-                                setSelectedJourneyDate(date);
-                              }}
-                              wrapperClassName="d-block"
-                              className="form-control"
-                              placeholderText="Select Date"
-                              dateFormat="dd-MMM-yyyy"
-                            />
-                          )}
-                        />
+                        <div className='position-relative'>
+                          <Controller
+                            control={control}
+                            name="journeyDate"
+                            render={({ field, fieldState: { error } }) => (
+                              <DatePicker
+                                {...field}
+                                isClearable={false}
+                                showPopperArrow={false}
+                                selected={selectedJourneyDate}
+                                minDate={new Date()}
+                                onChange={(date) => {
+                                  setValue('journeyDate', date);
+                                  setSelectedJourneyDate(date);
+                                }}
+                                wrapperClassName="d-block"
+                                className="form-control"
+                                placeholderText="Select Date"
+                                dateFormat="dd-MMM-yyyy"
+                              />
+                            )}
+                          />
+                          <img src='/src/images/svg/calenderLogo.svg' alt='Calender logo' width={16} height={16} className='position-absolute'
+                            style={{ top: "calc(50% - 8px)", right: "10px" }} />
+                        </div>
                         {errors && (
                           <p className="text-danger m-0">
                             {errors.journeyDate?.message}

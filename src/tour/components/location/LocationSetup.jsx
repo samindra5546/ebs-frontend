@@ -30,20 +30,7 @@ export const LocationSetup = () => {
   const initialData = {
     locationName: '',
     isActive: true,
-    pointsOfInterests: [
-      {
-        poiName: '',
-        description: '',
-        isActive: true,
-        pointsOfInterestContents: [
-          {
-            file: null,
-            position: '',
-            videoLink: ''
-          }
-        ]
-      }
-    ],
+    pointsOfInterests: [],
     locationTagSorts: [{ tagIdentifierId: '', sortOrder: '' }]
   };
   const [initialFormData, setInitialFormData] = useState(initialData);
@@ -242,7 +229,10 @@ export const LocationSetup = () => {
       });
     }
 
-    if (data?.locationContents && Array.isArray(data?.locationContents)) {
+    if (
+      Array.isArray(data?.locationContents) &&
+      data?.locationContents.length > 0
+    ) {
       setLoadingState((prev) => ({ ...prev, locationContents: true }));
 
       const locContentPromise = data.locationContents.map(
@@ -271,9 +261,12 @@ export const LocationSetup = () => {
       setLoadingState((prev) => ({ ...prev, locationContents: false }));
     }
 
-    if (data?.pointsOfInterests && Array.isArray(data?.pointsOfInterests)) {
-      setTogglePointOfInterest(true);
+    if (
+      Array.isArray(data?.pointsOfInterests) &&
+      data?.pointsOfInterests.length > 0
+    ) {
       setLoadingState((prev) => ({ ...prev, pointsOfInterestContents: true }));
+      setTogglePointOfInterest(true);
 
       const poiPromise = data.pointsOfInterests.map(
         async (item, parentIndex) => {
@@ -343,8 +336,29 @@ export const LocationSetup = () => {
     }
   }, [state, tagIdentifierResponse]);
 
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: 'pointsOfInterests',
+  
+  });
+
   const poiToggleHandler = () => {
     setTogglePointOfInterest((addPoi) => !addPoi);
+
+    if (fields.length === 0) {
+      append({
+        poiName: '',
+        description: '',
+        isActive: true,
+        pointsOfInterestContents: [
+          {
+            file: null,
+            position: '',
+            videoLink: ''
+          }
+        ]
+      });
+    }
   };
 
   const firstEmptyRow = [];
@@ -359,7 +373,7 @@ export const LocationSetup = () => {
         pageContent="Location Setup"
       />
 
-      <CreateOrBackToList path="/location/list" title="Back to List" />
+      <CreateOrBackToList path="/location/list" title="Back to List View" />
 
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <Fragment>
@@ -705,7 +719,6 @@ export const LocationSetup = () => {
               <div className="form-check form-switch">
                 <input
                   onChange={poiToggleHandler}
-                  value={true}
                   id="isActive"
                   className="form-check-input"
                   role="switch"

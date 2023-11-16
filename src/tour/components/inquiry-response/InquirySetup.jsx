@@ -367,7 +367,7 @@ const InquirySetup = () => {
                               </div>
                             </div>
                           </div>
-                          <div className="col-xl-12">
+                          {!isClosed && <div className="col-xl-12">
                             <div className="row">
                               <div className="col-xl-12">
                                 <div className="form-group mb-3 row">
@@ -393,7 +393,7 @@ const InquirySetup = () => {
                                 </div>
                               </div>
                             </div>
-                          </div>
+                          </div>}
 
                           {!responseStatusbyId && (
                             <div className="col-xl-12">
@@ -490,7 +490,7 @@ const InquirySetup = () => {
                             </div>
                           )}
 
-                          <div className="d-flex justify-content-end">
+                          {!isClosed && <div className="d-flex justify-content-end">
                             <button
                               type="submit"
                               style={{
@@ -500,7 +500,7 @@ const InquirySetup = () => {
                               className="btn btn-success ">
                               Save Response
                             </button>
-                          </div>
+                          </div>}
                         </>
                       )}{' '}
                     </div>

@@ -2,7 +2,7 @@ import { Table } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import React, { useState } from 'react';
 import { useTourPut } from '../../tour-api/tourQueryClient';
-import BookingDetailsInvoiceConatiner from '../BookingDetails/BookingDetailsInvoiceContainer';
+import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
 import TableEmptyMessage from '../common/table/TableEmptyMessage';
 import Loader from '$flight/components/SharedLayouts/Loader';
 import TablePagination from '$flight/components/Common/TableComponents/TablePagination';
@@ -20,7 +20,7 @@ const BookedPackageTable = ({
   refetch,
   reset
 }) => {
-  const [showComponent, setShowComponent] = useState(false);
+  const [showModal, setShowModal] = useState(false);
   const [bookingId, setBookingId] = useState('');
   const [email, setEmail] = useState('');
 
@@ -33,7 +33,6 @@ const BookedPackageTable = ({
     }
   });
   const bookedPackageDeclineHandler = (bookedPackageId) => {
-    console.log(bookedPackageId);
     if (bookedPackageId) {
       cancelConfirmation().then((result) => {
         if (result.isConfirmed) {
@@ -48,7 +47,7 @@ const BookedPackageTable = ({
   };
 
   const handleClick = (id, email) => {
-    setShowComponent(!showComponent);
+    setShowModal((state) => !state);
     setBookingId(id);
     setEmail(email);
   };
@@ -149,8 +148,13 @@ const BookedPackageTable = ({
         totalRecords={allBookedPackage?.totalElements}
       />
 
-      {showComponent && (
-        <BookingDetailsInvoiceConatiner bookingId={bookingId} email={email} />
+      {!!showModal && (
+        <BookingInvoiceModal
+          bookingId={bookingId}
+          email={email}
+          setShow={setShowModal}
+          show={showModal}
+        />
       )}
     </div>
   );

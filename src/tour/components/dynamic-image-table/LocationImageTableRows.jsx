@@ -135,7 +135,10 @@ const LocationImageTableRows = ({
                           </option>
                         ))}
                       </select>
-                      {errors && (
+                      {error && (
+                        <p className="text-danger m-0">{error?.message}</p>
+                      )}
+                      {errors && !error && (
                         <p className="text-danger m-0">
                           {errors?.locationContents?.hasOwnProperty(index) &&
                             errors?.locationContents[index]?.positionError
