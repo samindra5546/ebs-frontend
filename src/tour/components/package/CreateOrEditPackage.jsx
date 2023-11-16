@@ -9,6 +9,7 @@ import StepThree from '../../components/package/StepThree';
 import StepTwo from '../../components/package/StepTwo';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
+import { CreateOrBackToList } from '../common/CustomTourTableActions';
 
 const COLOR_CODE = '#362465';
 const DEFAULT_FORM_DATA = {
@@ -381,13 +382,8 @@ const CreateOrEditPackage = () => {
         motherMenu="Package"
         pageContent={'Package'}
       />
-      <div className="d-flex justify-content-end mb-4">
-        <button
-          className="btn btn-secondary"
-          onClick={() => navigate('/package/list')}>
-          {'Back to List'}
-        </button>
-      </div>
+      <CreateOrBackToList path="/package/list" title="Back to List" />
+
       <div ref={inputFormRef} />
 
       <div className="d-flex justify-content-between mb-3 gap-3">

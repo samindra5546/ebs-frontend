@@ -104,7 +104,7 @@ export const CreateOrBackToList = ({ path, title, refetch }) => {
       <button
         className="btn btn-secondary"
         style={
-          path === '/location/list'
+          !!path && path.includes('/list')
             ? { backgroundColor: '#EAE0FF', color: 'black' }
             : { backgroundColor: '#362465', color: 'white' }
         }
