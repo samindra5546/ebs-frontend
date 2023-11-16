@@ -1,9 +1,9 @@
+import { dateFormatter } from '$utilities/dateFormatter';
+import { createColumnHelper } from '@tanstack/react-table';
 import React from 'react';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
-import { createColumnHelper } from '@tanstack/react-table';
-import { dateFormatter } from '$utilities/dateFormatter';
 
-export const PaymentHistoryTable = ({ tableData }) => {
+export const PaymentHistoryTable = ({ tableData, setShowModal }) => {
   const columnHelper = createColumnHelper();
 
   const paymentHistoryActionFn = (tableInstance) => {
@@ -12,7 +12,7 @@ export const PaymentHistoryTable = ({ tableData }) => {
         role="button"
         className="text-primary text-center"
         onClick={() => {
-          console.log('Handle Email');
+          setShowModal && setShowModal(true);
         }}>
         Email
       </div>
