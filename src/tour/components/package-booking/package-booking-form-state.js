@@ -2,9 +2,6 @@ import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
 
 export const packageBookingFormDefaultValues = {
-  inquiryId: null,
-  bookingId: null,
-
   invoiceAddress: null,
   bookingDate: Date,
   mobileNumber: null,
@@ -75,10 +72,6 @@ export function getPackageBookingFormSchema() {
 
   return yup.object().shape(
     {
-      // search info
-      inquiryId: yup.number().notRequired(),
-      bookingId: yup.number().notRequired(),
-
       // booking customer info
       invoiceAddress: yup.string().required(),
       bookingDate: yup
@@ -194,6 +187,8 @@ export function getPackageBookingFormSchema() {
         .required('Required'),
       discount: yup
         .number()
+        .min(0, 'Minimum 0')
+        .max(100, 'Maximum 100')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
         .notRequired()

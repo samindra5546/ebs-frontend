@@ -1,7 +1,7 @@
 import { useTourQuery } from '$tour-api/tourQueryClient';
 import FormLabel from '$tour-components/common/FormLabel';
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { BrochureUpload } from './BrochureUpload';
 import PackageImageTable from './PackageImageTable';
@@ -19,11 +19,10 @@ const StepOne = ({
   categories,
   tags,
   days,
-  loadingContent
+  loadingContent,
+  isEditMode
 }) => {
   const stepOneData = formData?.stepOne;
-
-  const [country, setCountry] = useState([]);
 
   const {
     register,
@@ -43,6 +42,19 @@ const StepOne = ({
   const countryId = watch('countryId');
   const isHajjUmrahPackage = watch('isHajjUmrahPackage');
   const packageMode = watch('packageMode');
+
+  const { data: dataCountryList } = useTourQuery(
+    ['country_list'],
+    `/tourCountries`
+  );
+
+  const { data: dataCityList } = useTourQuery(
+    ['city_list', countryId],
+    `/tourCities/${countryId}`,
+    {
+      enabled: !!countryId
+    }
+  );
 
   const { data: dataTourDirectionList } = useTourQuery(
     ['tour_direction_list'],
@@ -86,28 +98,6 @@ const StepOne = ({
     `/locations/locationDropdown`
   );
 
-  /**
-   *
-   * @param {*} event > form select event
-   * @param {*} handler > hook-form field onChange handler
-   * @returns void
-   */
-  const handleLocationChange = (event, handler) => {
-    if (!event) return;
-    const value = event.target.value;
-
-    const country = dataLocationList?.find(
-      (location) => location.id === parseInt(value)
-    );
-    if (country) {
-      setCountry([{ value: country?.countryId, label: country?.countryName }]);
-      setValue('countryId', country?.countryId);
-    }
-
-    if (!handler) return;
-    handler(value);
-  };
-
   const onSubmit = (data) => {
     setFormData((prev) => ({ ...prev, stepOne: data }));
 
@@ -121,6 +111,11 @@ const StepOne = ({
 
     handler(e);
   };
+
+  useEffect(() => {
+    if (!stepOneData?.cityId) return;
+    setValue('cityId', stepOneData.cityId);
+  }, [dataCityList]);
 
   return (
     <div>
@@ -196,7 +191,6 @@ const StepOne = ({
                   name="locationId"
                   label="Location/Tour for"
                   options={dataLocationList}
-                  handleChange={handleLocationChange}
                   isRequired
                 />
               </div>
@@ -227,12 +221,11 @@ const StepOne = ({
                   defaultValue={stepOneData?.countryId}
                   name="countryId"
                   label="Country"
-                  options={country}
-                  conditions={{ disabled: true }}
+                  options={dataCountryList}
                 />
               </div>
 
-              {/* <div className="col-lg-6">
+              <div className="col-lg-6">
                 <CustomSelect
                   control={control}
                   defaultValue={stepOneData?.cityId}
@@ -246,20 +239,6 @@ const StepOne = ({
                         }))
                       : []
                   }
-                />
-              </div> */}
-
-              <div className="col-lg-6">
-                <CustomSelect
-                  control={control}
-                  defaultValue={stepOneData?.travelMode}
-                  name="travelMode"
-                  label="Travel Mode"
-                  options={dataTravelModeList?.map((i) => ({
-                    value: i?.name,
-                    label: i?.value
-                  }))}
-                  isRequired
                 />
               </div>
             </div>
@@ -302,6 +281,19 @@ const StepOne = ({
                   name="suitableFor"
                   label="Suitable For"
                   options={dataSuitableForList}
+                  isRequired
+                />
+              </div>
+              <div className="col-lg-6">
+                <CustomSelect
+                  control={control}
+                  defaultValue={stepOneData?.travelMode}
+                  name="travelMode"
+                  label="Travel Mode"
+                  options={dataTravelModeList?.map((i) => ({
+                    value: i?.name,
+                    label: i?.value
+                  }))}
                   isRequired
                 />
               </div>
@@ -424,6 +416,12 @@ const StepOne = ({
                           type="date"
                           label="Start"
                           hideLabel
+                          conditions={{
+                            min: isEditMode
+                              ? null
+                              : new Date()?.toISOString()?.split('T')?.[0],
+                            disabled: isEditMode
+                          }}
                         />
                       </div>
 

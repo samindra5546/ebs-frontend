@@ -2,7 +2,7 @@ import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
-import { PackageListColumns } from '../common/TableColumnsHelper';
+import { PackageListColumns } from '../common/CustomTourTableColumns';
 import TourPageTitle from '../common/TourPageTitle';
 
 const ListPackage = () => {

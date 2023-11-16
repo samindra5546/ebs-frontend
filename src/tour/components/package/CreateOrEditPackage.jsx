@@ -122,8 +122,8 @@ const CreateOrEditPackage = () => {
         packageName: _data?.packageName ?? '',
         locationId: _data?.location?.id,
         tourDirection: _data?.tourDirection,
-        countryId: _data?.country?.id,
         cityId: _data?.city?.id,
+        countryId: _data?.country?.id,
         suitableFor: _data?.tourAudience?.id,
         travelMode: _data?.travelMode,
         packageMode: _data?.packageMode,
@@ -266,6 +266,7 @@ const CreateOrEditPackage = () => {
       tags={dataPackageTagList}
       days={dataTourDayList}
       loadingContent={loadingContent}
+      isEditMode={!!packageId}
     />,
     <StepTwo
       key={1}

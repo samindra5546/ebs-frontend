@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FaTrashAlt } from 'react-icons/fa';
 import ImageTable from '../dynamic-image-table/imageTable.component';
+import { Controller } from 'react-hook-form';
 
 function SinglePointOfInterest({
   setAddPoi,
@@ -17,7 +18,7 @@ function SinglePointOfInterest({
   setValue,
   getValues,
 
-  pointsOfInterestContents,
+  pointsOfInterestContents
 }) {
   const [poiStatus, setPoiStatus] = useState(true);
 
@@ -42,7 +43,10 @@ function SinglePointOfInterest({
         <div className="card-body">
           <div className="row mb-3">
             <div className="d-flex justify-content-between">
-              <button type="button" style={{ background: '#EAE0FF', cursor: 'auto' }} className="btn ">
+              <button
+                type="button"
+                style={{ background: '#EAE0FF', cursor: 'auto' }}
+                className="btn ">
                 {index + 1 >= 10 ? `# ${index + 1}` : `# 0${index + 1}`}
               </button>
               <button
@@ -52,8 +56,7 @@ function SinglePointOfInterest({
                   disableDelete && setAddPoi(false);
                 }}
                 type="button"
-                className="btn btn-danger "
-              >
+                className="btn btn-danger ">
                 <FaTrashAlt />
               </button>
             </div>
@@ -67,15 +70,24 @@ function SinglePointOfInterest({
                     <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-6">
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="Points Of Interest Name Here"
-                      {...register(`pointsOfInterests.${index}.poiName`)}
+                    <Controller
+                      control={control}
+                      name={`pointsOfInterests.${index}.poiName`}
+                      render={({ field, fieldState: { error } }) => (
+                        <>
+                          <input
+                            {...field}
+                            type="text"
+                            className="form-control"
+                            placeholder="Points Of Interest Name Here"
+                          />
+
+                          {error && (
+                            <p className="text-danger m-0"> {error?.message}</p>
+                          )}
+                        </>
+                      )}
                     />
-                    {/* {errors && (
-              <p className="text-danger m-0">{errors?.latitude?.message}</p>
-            )} */}
                   </div>
                 </div>
               </div>
@@ -84,7 +96,9 @@ function SinglePointOfInterest({
             <div className="row">
               <div className="col-xl-6">
                 <div className="form-group mb-4 row">
-                  <label className="col-lg-6 col-form-label" htmlFor="description">
+                  <label
+                    className="col-lg-6 col-form-label"
+                    htmlFor="description">
                     Point Of Interest Description
                   </label>
                   <div className="col-lg-6">
@@ -106,7 +120,9 @@ function SinglePointOfInterest({
             <div className="row">
               <div className="col-xl-6">
                 <div className="form-group mb-3 row">
-                  <label className="col-lg-6 col-form-label" htmlFor="val-isActive">
+                  <label
+                    className="col-lg-6 col-form-label"
+                    htmlFor="val-isActive">
                     Status
                   </label>
                   <div className="col-lg-6">
@@ -126,7 +142,10 @@ function SinglePointOfInterest({
                         {...register(`pointsOfInterests.${index}.isActive`)}
                       />
                       <label htmlFor="isActive" className="form-check-label">
-                        {getValues(`pointsOfInterests.${index}.isActive`) == true ? 'Active' : 'Inactive'}
+                        {getValues(`pointsOfInterests.${index}.isActive`) ==
+                        true
+                          ? 'Active'
+                          : 'Inactive'}
                       </label>
                     </div>
                   </div>
