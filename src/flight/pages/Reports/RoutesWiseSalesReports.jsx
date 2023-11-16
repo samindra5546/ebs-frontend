@@ -357,9 +357,9 @@ const RoutesWiseSalesReports = () => {
             </div>
           </div>
         </div>
-        <div className="col-lg-12">
+        
+        {allRoutesReportsData?.data?.data?.length && <div className="col-lg-12">
           <div className="card">
-            <div className="card-header"></div>
             <div className="card-body">
               <Table
                 responsive
@@ -388,7 +388,7 @@ const RoutesWiseSalesReports = () => {
                           <tr className="fw-bold">
                             <td>{data?.route}</td>
                             <td></td>
-                            <td>{data?.salesAmount.toFixed(2)}</td>
+                            <td>{data?.salesAmount?.toFixed(2)}</td>
                             <td>{data?.salesContribution}%</td>
                             <td>{data?.numberOfTicket}</td>
                             <td>{data?.sumOfTicketCount}%</td>
@@ -398,7 +398,7 @@ const RoutesWiseSalesReports = () => {
                             <tr key={details.airlinesCode}>
                               <td></td>
                               <td>{details.airlinesCode || ""}</td>
-                              <td>{details.salesAmount.toFixed(2)}</td>
+                              <td>{details.salesAmount?.toFixed(2)}</td>
                               <td>{details.salesContribution}%</td>
                               <td>{details.numberOfTicket}</td>
                               <td>{details.sumOfTicketCount}%</td>
@@ -413,11 +413,11 @@ const RoutesWiseSalesReports = () => {
                         <td colSpan={2} className="text-end">
                           Grand Total:
                         </td>
-                        <td>{totalSalesAmount.toFixed(2)}</td>
-                        <td>{totalSalesContribution.toFixed(2)}%</td>
-                        <td>{totalNumberOfTicket.toFixed(2)}</td>
-                        <td>{totalSumOfTicketCount.toFixed(2)}%</td>
-                        <td>{grandTotalSegment.toFixed(2)}</td>
+                        <td>{totalSalesAmount?.toFixed(2)}</td>
+                        <td>{totalSalesContribution?.toFixed(2)}%</td>
+                        <td>{totalNumberOfTicket?.toFixed(2)}</td>
+                        <td>{totalSumOfTicketCount?.toFixed(2)}%</td>
+                        <td>{grandTotalSegment?.toFixed(2)}</td>
                       </tr>
                     )}
                   </tbody>
@@ -425,7 +425,7 @@ const RoutesWiseSalesReports = () => {
               </Table>
             </div>
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   );
