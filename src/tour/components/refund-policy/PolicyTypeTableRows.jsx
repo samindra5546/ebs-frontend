@@ -123,19 +123,16 @@ export const PolicyTypeTableRows = ({
         <Controller
           control={control}
           name={`policyMethods.${index}.percentage`}
-          render={({
-            field: { disabled, ...field },
-            fieldState: { error }
-          }) => (
+          render={({ field, fieldState: { error } }) => (
             <>
               <input
+                {...field}
                 type="number"
                 name={`policyMethods.${index}.percentage`}
                 disabled={percentageDisabled}
                 className={`form-control ${
                   !error && errors?.policyMethods?.[index] ? ' mb-4' : ''
                 }`}
-                {...field}
               />
               {error && (
                 <p className="text-danger m-0 error-message">
@@ -150,12 +147,10 @@ export const PolicyTypeTableRows = ({
         <Controller
           control={control}
           name={`policyMethods.${index}.priorDays`}
-          render={({
-            field: { disabled, ...field },
-            fieldState: { error }
-          }) => (
+          render={({ field, fieldState: { error } }) => (
             <>
               <input
+                {...field}
                 type="number"
                 name={`policyMethods.${index}.priorDays`}
                 pattern="[0-9]"
@@ -163,7 +158,6 @@ export const PolicyTypeTableRows = ({
                 className={`form-control ${
                   !error && errors?.policyMethods?.[index] ? ' mb-4' : ''
                 }`}
-                {...field}
               />
               {error && (
                 <p className="text-danger m-0 error-message">
@@ -178,12 +172,10 @@ export const PolicyTypeTableRows = ({
         <Controller
           control={control}
           name={`policyMethods.${index}.adjustmentDays`}
-          render={({
-            field: { disabled, ...field },
-            fieldState: { error }
-          }) => (
+          render={({ field, fieldState: { error } }) => (
             <>
               <input
+                {...field}
                 name={`policyMethods.${index}.adjustmentDays`}
                 type="number"
                 pattern="[0-9]"
@@ -191,7 +183,6 @@ export const PolicyTypeTableRows = ({
                 className={`form-control ${
                   !error && errors?.policyMethods?.[index] ? ' mb-4' : ''
                 }`}
-                {...field}
               />
               {!!error && (
                 <p className="text-danger m-0 error-message">

@@ -19,7 +19,8 @@ const StepOne = ({
   categories,
   tags,
   days,
-  loadingContent
+  loadingContent,
+  isEditMode
 }) => {
   const stepOneData = formData?.stepOne;
 
@@ -424,6 +425,12 @@ const StepOne = ({
                           type="date"
                           label="Start"
                           hideLabel
+                          conditions={{
+                            min: isEditMode
+                              ? null
+                              : new Date()?.toISOString()?.split('T')?.[0],
+                            disabled: isEditMode
+                          }}
                         />
                       </div>
 
