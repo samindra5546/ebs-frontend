@@ -421,6 +421,16 @@ table.dataTable.display tbody td {
     position: sticky;
     left: -1px;
     z-index: 1;
+
+    &::after {
+      content: "";
+      position: absolute;
+      right: -1px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background-color: $border !important;
+    }
   }
 
   th.sticky-col-right,
@@ -428,6 +438,16 @@ table.dataTable.display tbody td {
     position: sticky;
     right: -1px;
     z-index: 1;
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background-color: $border !important;
+    }
   }
 
   td.sticky-col-left,

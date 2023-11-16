@@ -1,20 +1,20 @@
-import React, { useState } from 'react'
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
-import useUrlPagination from '../../../hooks/useUrlPagination'
-import { useTourQuery } from '../../tour-api/tourQueryClient'
-import BookedPackageTable from './BookedPackageTable'
-import { useLocation } from 'react-router-dom'
+import React, { useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import useTourUrlPagination from '../../hooks/useTourUrlPagination';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
+import TourPageTitle from '../common/TourPageTitle';
+import BookedPackageTable from './BookedPackageTable';
 
 export const BookedPackageList = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination()
-  let search = useLocation().search
-  let paramHajj = new URLSearchParams(search).get('isHajjUmrahPackage')
+    useTourUrlPagination();
+  let search = useLocation().search;
+  let paramHajj = new URLSearchParams(search).get('isHajjUmrahPackage');
 
   if (paramHajj == null) {
-    paramHajj = 'false'
+    paramHajj = 'false';
   }
-  const [isHajjUmrahPackage, setIsHajjUmrahPackage] = useState(paramHajj)
+  const [isHajjUmrahPackage, setIsHajjUmrahPackage] = useState(paramHajj);
 
   //getting all Banners
   const {
@@ -25,19 +25,19 @@ export const BookedPackageList = () => {
     ['booked_package_list' + isHajjUmrahPackage, page, size],
     `/tourBookings?pageNumber=${page}&pageSize=${size}&isHajjUmrahPackage=${isHajjUmrahPackage}`,
     {}
-  )
+  );
 
   const handleRadioChange = (e) => {
-    setIsHajjUmrahPackage(e.target.value)
+    setIsHajjUmrahPackage(e.target.value);
 
-    const url = new URL(window.location.href)
-    url.searchParams.set('isHajjUmrahPackage', e.target.value)
-    window.history.pushState({ path: url.href }, '', url.href)
-  }
-  console.log(allBookedPackage)
+    const url = new URL(window.location.href);
+    url.searchParams.set('isHajjUmrahPackage', e.target.value);
+    window.history.pushState({ path: url.href }, '', url.href);
+  };
+  console.log(allBookedPackage);
   return (
     <div>
-      <PageTitle
+      <TourPageTitle
         activeMenu={`Booked Package List`}
         motherMenu="Dashboard"
         pageContent={`Booked Package List`}
@@ -93,5 +93,5 @@ export const BookedPackageList = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};

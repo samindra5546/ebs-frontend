@@ -1,8 +1,8 @@
+import FormLabel from '$tour-components/common/FormLabel';
+import CustomSelect from '$tour-components/hook-form-components/CustomSelect';
 import React from 'react';
 import { Controller } from 'react-hook-form';
-import FormLabel from '$tour-components/common/FormLabel';
 import PackageTourImageDropzone from './PackageTourImageDropzone';
-import CustomSelect from '$tour-components/hook-form-components/CustomSelect';
 
 export const ImageItem = ({
   name,

@@ -2,8 +2,8 @@ import React, { Fragment, useRef, useState } from 'react';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-import useUrlPagination from '../../../hooks/useUrlPagination';
+import useTourUrlPagination from '../../hooks/useTourUrlPagination';
+import TourPageTitle from '../common/TourPageTitle';
 import PackageCategoryTable from './PackageCategoryTable';
 import {
   useTourPost,
@@ -23,7 +23,7 @@ export const PackageCategorySetup = () => {
   const [imagePath, setImagePath] = useState('');
   const [singlePackageCategory, setSinglePackageCategory] = useState({});
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
+    useTourUrlPagination();
 
   //getting all package categories
   const {
@@ -225,7 +225,7 @@ export const PackageCategorySetup = () => {
   return (
     <Fragment>
       <div ref={inputFormRef} />
-      <PageTitle
+      <TourPageTitle
         activeMenu={
           showCategoryList
             ? `Category List`

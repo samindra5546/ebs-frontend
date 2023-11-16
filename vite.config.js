@@ -16,6 +16,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@images': resolve('./src/images'),
+      $flight: resolve(__dirname, './src/flight'),
+      $utilities: resolve(__dirname, './src/utilities'),
       $tour: resolve(__dirname, './src/tour'),
       '$tour-components': resolve(__dirname, './src/tour/components'),
       '$tour-hooks': resolve(__dirname, './src/tour/hooks'),

@@ -2,6 +2,13 @@
   "name": "ota-b2c-admin",
   "version": "0.1.0",
   "private": true,
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint --ext .js .",
+    "format": "prettier --ignore-path .eslintignore --write src/**/*.{js,jsx,scss}"
+  },
   "dependencies": {
     "@ckeditor/ckeditor5-build-classic": "^39.0.0",
     "@ckeditor/ckeditor5-core": "^39.0.0",
@@ -37,7 +44,6 @@
     "framer-motion": "^8.0.2",
     "html2pdf.js": "^0.10.1",
     "jodit-react": "^1.3.39",
-    "jspdf": "2.5.1",
     "lightgallery": "^2.7.0",
     "moment": "^2.29.4",
     "multipart-object": "^1.2.0",
@@ -55,7 +61,8 @@
     "react-chartjs-2": "^5.0.1",
     "react-color": "^2.19.3",
     "react-confirm-alert": "^3.0.6",
-    "react-datepicker": "^4.16.0",
+    "react-datepicker": "^4.20.0",
+    "react-daterange-picker": "^2.0.1",
     "react-dom": "^18.2.0",
     "react-dropzone": "^14.2.3",
     "react-dropzone-uploader": "^2.11.0",
@@ -71,7 +78,6 @@
     "react-redux": "^8.0.5",
     "react-router-dom": "^6.4.4",
     "react-select": "^5.7.0",
-    "react-simple-maps": "^3.0.0",
     "react-slider": "^2.0.4",
     "react-sparklines": "^1.7.0",
     "react-spinners": "^0.13.8",
@@ -83,6 +89,7 @@
     "recharts": "^2.1.16",
     "redux": "^4.2.0",
     "redux-thunk": "^2.4.2",
+    "rsuite": "^5.40.0",
     "sass": "^1.62.1",
     "sweetalert2": "^11.6.15",
     "swiper": "^8.4.5",
@@ -98,13 +105,6 @@
     "eslint": "^8.47.0",
     "eslint-plugin-react": "^7.33.2",
     "prettier": "^3.0.3"
-  },
-  "scripts": {
-    "dev": "vite --host",
-    "build": "vite build",
-    "preview": "vite preview",
-    "lint": "eslint --ext .js .",
-    "format": "prettier --ignore-path .eslintignore --write src/**/*.{js,jsx,scss}"
   },
   "eslintConfig": {
     "extends": [

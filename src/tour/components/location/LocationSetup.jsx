@@ -1,19 +1,18 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
+import { useLocation, useNavigate } from 'react-router-dom';
+import CustomLoader from '../../../flight/components/SharedLayouts/Loader';
 import {
   useTourPost,
   useTourPut,
   useTourQuery
 } from '../../tour-api/tourQueryClient';
-import LocationImageTable from '../dynamic-image-table/LocationImageTable';
-import locationSetupScheme from './LocationSchema';
-import { toast } from 'react-toastify';
-import { useLocation, useNavigate } from 'react-router-dom';
-import CustomLoader from '../../../admin/Components/SharedLayouts/CustomLoader';
 import { CreateOrBackToList } from '../common/CustomTourTableActions';
+import TourPageTitle from '../common/TourPageTitle';
+import LocationImageTable from '../dynamic-image-table/LocationImageTable';
+import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
+import locationSetupScheme from './LocationSchema';
 import LocationTagSorts from './LocationTagSorts';
 
 export const LocationSetup = () => {
@@ -339,8 +338,10 @@ export const LocationSetup = () => {
 
   return (
     <>
-      <PageTitle
-        activeMenu={'Location List / Location Setup'}
+      <TourPageTitle
+        activeMenu={
+          showLocationList ? `Location List` : 'Location List / Location Setup'
+        }
         motherMenu="Package"
         pageContent="Location Setup"
       />
@@ -625,7 +626,7 @@ export const LocationSetup = () => {
                         </div>
                       </div>
                       <div
-                        className={`col-xl-12 card-body border border-2 rounded pb-0 pt-2 ${
+                        className={`col-xl-12 border border-2 rounded pb-0 pt-2 ${
                           tagSortFields.length > 0 ? '' : 'd-none'
                         }`}>
                         {tagSortFields.map((field, index) => (

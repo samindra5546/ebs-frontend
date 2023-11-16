@@ -3,12 +3,12 @@ import {
   useTourPut,
   useTourQuery
 } from '$tour-api/tourQueryClient';
+import FormLabel from '$tour-components/common/FormLabel';
 import {
   CustomEditor,
   CustomInput,
   CustomSelect
 } from '$tour-components/hook-form-components/index';
-import FormLabel from '$tour-components/common/FormLabel';
 import { yupResolver } from '@hookform/resolvers/yup';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
@@ -175,9 +175,9 @@ const StepFour = ({
       reqFormData.append('packageStartDate', stepOne.packageStartDate);
     stepOne.packageEndDate &&
       reqFormData.append('packageEndDate', stepOne.packageEndDate);
-    reqFormData.append('countryId', stepOne?.countryId ?? null);
-    reqFormData.append('cityId', stepOne?.cityId ?? null);
-    reqFormData.append('videoLink', stepOne.videoLink);
+    reqFormData.append('countryId', stepOne?.countryId ?? 0);
+    reqFormData.append('cityId', stepOne?.cityId ?? 0);
+    reqFormData.append('videoLink', stepOne?.videoLink ?? '');
     reqFormData.append('isActive', stepOne.status);
     reqFormData.append(
       'tourDay',

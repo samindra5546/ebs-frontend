@@ -1,17 +1,11 @@
-import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment } from 'react';
-import { useNavigate } from 'react-router-dom';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
-import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import {
-  ActiveInactive,
-  CreateOrBackToList,
-  CustomCell,
-  DeleteAction,
-  EditAction
+  CreateOrBackToList
 } from '../common/CustomTourTableActions';
+import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { LocationColumns } from '../common/CustomTourTableColumns';
+import TourPageTitle from '../common/TourPageTitle';
 
 const LocationListComponent = () => {
 
@@ -23,7 +17,7 @@ const LocationListComponent = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <TourPageTitle
         activeMenu={'Location List'}
         motherMenu="Location"
         pageContent={'Location List : Location'}

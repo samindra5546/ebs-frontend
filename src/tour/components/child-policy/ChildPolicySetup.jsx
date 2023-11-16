@@ -1,26 +1,35 @@
-import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { useLocation } from 'react-router-dom';
-import * as yup from 'yup';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
+import { yupResolver } from '@hookform/resolvers/yup'
+import React, { Fragment, useEffect, useRef, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import * as yup from 'yup'
+import useTourUrlPagination from '../../hooks/useTourUrlPagination'
 import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
-import { CreateOrBackToList } from '../common/CustomTourTableActions';
-import { CustomInput, CustomSelect } from '../hook-form-components/index';
-import MyJoditEditor from '../hook-form-components/MyJoditEditor';
-import FormLabel from '../common/FormLabel';
+	useTourPost,
+	useTourPut,
+	useTourQuery
+} from '../../tour-api/tourQueryClient'
+import TourPageTitle from '../common/TourPageTitle'
+import MyJoditEditor from '../hook-form-components/MyJoditEditor'
+import { ChildPolicyTable } from './ChildPolicyTable'
+import { CreateOrBackToList } from '../common/CustomTourTableActions'
+import FormLabel from '../common/FormLabel'
+import CustomSelect from '../hook-form-components/CustomSelect'
+import CustomInput from '../hook-form-components/CustomInput'
+import { useLocation } from 'node_modules/react-router-dom/dist/index'
 
 export const ChildPolicySetup = () => {
-  const { state } = useLocation();
-  const inputFormRef = useRef(null);
-  const [childPolicyId, setChildPolicyId] = useState('');
-  const [singleChildPolicy, setSingleChildPolicy] = useState({});
-  const [isStatusActive, setIsStatusActive] = useState(true);
-  const [cpEditorData, setCpEditorData] = useState('');
+
+  const {state } = useLocation()
+	const inputFormRef = useRef(null)
+	const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+	useTourUrlPagination()
+	const [childPolicyId, setChildPolicyId] = useState('')
+	const [allChildPolicyType, setAllChildPolicyType] = useState([])
+	const [singleChildPolicy, setSingleChildPolicy] = useState({})
+	const [showListTable, setShowListTable] = useState(true)
+	const [isStatusActive, setIsStatusActive] = useState(true)
+	// const [isFeeApplicable, setIsFeeApplicable] = useState(true)
+	const [cpEditorData, setCpEditorData] = useState('')
 
   const { data: policyTypes } = useTourQuery(
     'policyTypes',
@@ -155,11 +164,11 @@ export const ChildPolicySetup = () => {
     <Fragment>
       <div ref={inputFormRef} />
 
-      <PageTitle
-        activeMenu="Child Policy"
-        motherMenu="Tour Configuration"
-        pageContent="Child Policy"
-      />
+			<TourPageTitle
+				activeMenu="Child Policy"
+				motherMenu="Tour Configuration"
+				pageContent="Child Policy"
+			/>
 
       <CreateOrBackToList path={'/child-policy/list'} title={'Back To List'} />
 

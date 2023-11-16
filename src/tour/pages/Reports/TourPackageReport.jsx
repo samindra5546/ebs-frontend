@@ -1,48 +1,42 @@
-import React, { useState } from 'react';
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
-import { Fragment } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { Fragment, useRef, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Controller, useForm } from 'react-hook-form';
-import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
+import {
+  useTourPost,
+  useTourPostFile,
+  useTourQuery
+} from '../../tour-api/tourQueryClient';
 import * as yup from 'yup';
-import { yupResolver } from '@hookform/resolvers/yup'
 import ReportTable from './ReportTable';
-import * as XLSX from 'xlsx';
-
+import TourPageTitle from '$tour/components/common/TourPageTitle';
+import FormLabel from '../../components/common/FormLabel';
 import {
   CustomInput,
   CustomSelect
 } from '../../components/hook-form-components';
-import FormLabel from '../../components/common/FormLabel';
-// import {
-//   getCurrentDate,
-//   getCurrentDateTime
-// } from '../../../utils/dateFormatter';
-
 
 const TourPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
   const [summaryReportData, setSummaryReportData] = useState('');
+  const isDownloadDisabledRef = useRef(true);
 
   const tourReportSchema = yup
     .object({
-      packageModeList : yup.mixed().required("Select a package type"),
+      packageModeList: yup.mixed().required('Select a package type'),
       fromDate: yup.date().required('Select a start date'),
-      toDate: yup.date().required('Select an end date')
+      toDate: yup
+        .date()
+        .required('Select an end date')
+        .min(yup.ref('fromDate'), 'End date must be after start date')
     })
     .required();
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    setValue,
-    register,
-    getValues
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(tourReportSchema)
-  });
+  const { control, handleSubmit, reset, setValue, register, getValues } =
+    useForm({
+      mode: 'all',
+      resolver: yupResolver(tourReportSchema)
+    });
 
   // get all packge mode list
   const { refetch: packageModeListRefetch, data: packageModeList } =
@@ -88,6 +82,7 @@ const TourPackageReport = () => {
         }))
     }
   );
+
   // get all packages category dropdown
   const { refetch: packagesCategoryRefetch, data: packagesCategory } =
     useTourQuery(
@@ -106,7 +101,7 @@ const TourPackageReport = () => {
 
   // detail report create mutation
   const { mutate: tourDetailReportMutate } = useTourPost(
-    `tourReports/packageDetailsReport`,
+    `/tourReports/packageDetailsReport`,
 
     {
       onSuccess: (data) => {
@@ -117,7 +112,7 @@ const TourPackageReport = () => {
 
   // summary report create mutation
   const { mutate: tourSummaryReportMutate } = useTourPost(
-    `tourReports/packageDetailsSummaryReport`,
+    `/tourReports/packageDetailsSummaryReport`,
 
     {
       onSuccess: (data) => {
@@ -126,8 +121,17 @@ const TourPackageReport = () => {
     }
   );
 
+  // Details Report Excel download
+  const { mutate: detailReportExcelMutate } = useTourPostFile(
+    `/tourReports/detailsReport/exportExcel`
+  );
+  // Summary Report Excel Download
+  const { mutate: summaryReportExcelMutate } = useTourPostFile(
+    `/tourReports/summaryReport/exportExcel`
+  );
+  //
 
-  const onSubmit = (data) => {
+  const createRequestBody = (data) => {
     const reportPackageList = data?.reportPackageList
       ?.map((item) => item.id)
       .join();
@@ -137,6 +141,7 @@ const TourPackageReport = () => {
     const reportCategoryList = data?.reportCategoryList
       ?.map((item) => item.id)
       .join();
+
     const reqBody = {
       fromDate: data?.fromDate,
       toDate: data?.toDate,
@@ -147,38 +152,43 @@ const TourPackageReport = () => {
       packageType: data?.packageModeList
     };
 
+    return reqBody;
+  };
+
+  const onSubmit = (data) => {
+    const reqBody = createRequestBody(data);
 
     getValues('reportType') == '1'
       ? tourDetailReportMutate(reqBody)
       : tourSummaryReportMutate(reqBody);
+    isDownloadDisabledRef.current = false;
   };
 
   const exportToExcel = () => {
-    // const exportData = modifiedData.map((row) => ({
-    //   Parent: row.parent,
-    //   'Column 1': row.col1,
-    //   'Column 2': row.col2,
-    //   'Column 3': row.col3
-    // }));
+    const data = getValues();
+    const reqBody = createRequestBody(data);
 
-    const ws = XLSX.utils.json_to_sheet(
-      getValues('reportType') == '1'
-        ? detailsReportData?.reportList
-        : summaryReportData?.summaryReport
-    );
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Sheet 1');
-    XLSX.writeFile(
-      wb,
-      getValues('reportType') == '1'
-        ? 'DetailReport.xlsx'
-        : 'Summary Report.xlsx'
-    );
+    getValues('reportType') == '1'
+      ? detailReportExcelMutate(reqBody)
+      : summaryReportExcelMutate(reqBody);
+    isDownloadDisabledRef.current = true;
+  };
+
+  const handleReset = () => {
+    const fieldsToReset = [
+      'packageModeList',
+      'toDate',
+      'fromDate',
+      'reportPackageList',
+      'reportCategoryList',
+      'reportLocationList'
+    ]; // Add your field names
+    fieldsToReset.forEach((field) => setValue(field, ''));
   };
 
   return (
     <div>
-      <PageTitle activeMenu="Tour Package" motherMenu="Reports" />
+      <TourPageTitle activeMenu="Tour Package" motherMenu="Reports" />
 
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <Fragment>
@@ -303,11 +313,11 @@ const TourPackageReport = () => {
                 <div className="form-group mx-3 row">
                   <label
                     htmlFor="inquiry_list"
-                    className="col-md-4 col-lg-5 col-sm-6 col-form-label form-label fw-bold text-black-50">
+                    className="col-md-4 col-sm-6 col-form-label form-label fw-bolder text-black-50">
                     Date Range
                     <span className="text-danger ps-1">*</span>
                   </label>
-                  <div className="col-lg-6 d-flex align-items-center p-0">
+                  <div className="col-lg-6 d-flex align-items-center p-0 ms-sm-3">
                     <p className="d-inline-block mb-0 ">
                       <input
                         type="radio"
@@ -367,15 +377,26 @@ const TourPackageReport = () => {
               </div>
             </div>
             <div className="d-flex justify-content-center gap-3 card-body">
-              <button className="btn btn-success" onClick={exportToExcel}>
+              <button
+                className="btn btn-success"
+                type="button"
+                disabled={isDownloadDisabledRef.current}
+                onClick={() => {
+                  exportToExcel();
+                }}>
                 {' '}
                 Download{' '}
               </button>
-              <button className="btn btn-primary" onSubmit={handleSubmit}>
+              <button className="btn btn-primary" type="submit">
                 {' '}
                 Search{' '}
               </button>
-              <button className="btn btn-info" onClick={() => reset()}>
+              <button
+                className="btn btn-info"
+                type="button"
+                onClick={() => {
+                  handleReset();
+                }}>
                 Reset
               </button>
             </div>

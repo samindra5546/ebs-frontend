@@ -1,14 +1,15 @@
 import { lazy } from '@loadable/component';
-import LocationListComponent from './components/location/LocationListComponent';
-import LocationList from './pages/LocationList';
-import PackageTagList from './pages/PackageTagList';
-import PackageCategoryList from './pages/PackageCategoryList';
 import ChildPolicyList from './pages/ChildPolicyList';
+import LocationList from './pages/LocationList';
+import PackageCategoryList from './pages/PackageCategoryList';
+import PackageTagList from './pages/PackageTagList';
 import RefundPolicyList from './pages/RefundPolicyList';
-import BookingDetailsInvoice from '../admin/Components/BookingAndTicket/BookingDetails/BookingDetailsInvoice';
-const TourPackageReport = lazy(() => import('./pages/Reports/TourPackageReport'));
+
+const TourPackageReport = lazy(() =>
+  import('./pages/Reports/TourPackageReport')
+);
 const PackageList = lazy(() => import('./pages/PackageList'));
-const MainOutlets = lazy(() => import('../admin/Outlets/MainOutlets'));
+const AuthorizedOutlet = lazy(() => import('../outlets/AuthorizedOutlet')); //Outlets/MainOutlets
 const BookedPackage = lazy(() => import('../tour/pages/BookedPackage'));
 const TourDashboard = lazy(() => import('../tour/pages/TourDashboard'));
 const TourPackageInquirySetup = lazy(() =>
@@ -28,14 +29,17 @@ const InquiryResponse = lazy(() => import('../tour/pages/InquiryResponse'));
 const GeneralInquirySetup = lazy(() =>
   import('../tour/pages/GeneralInquiriesSetup')
 );
-const PackageBooking = lazy(() =>
-  import('../tour/components/package-booking/package-booking.component')
+const PackageBooking = lazy(() => import('../tour/pages/PackageBooking'));
+
+const MailSetup = lazy(() => import('./components/mail-setup/MailSetup'));
+
+const BookingPackageInvoicePage = lazy(() =>
+  import('./pages/bookingPackageInvoicePage')
 );
-const MailSetup = lazy(() => import('../tour/components/Mail Setup/MailSetup'));
 
 const TourRoutes = {
   path: '',
-  element: <MainOutlets />,
+  element: <AuthorizedOutlet />,
   children: [
     {
       path: 'package',
@@ -63,7 +67,7 @@ const TourRoutes = {
     },
     {
       path: 'booking-package-invoice',
-      element: <BookingDetailsInvoice />
+      element: <BookingPackageInvoicePage />
     },
     {
       path: 'general-policy',
