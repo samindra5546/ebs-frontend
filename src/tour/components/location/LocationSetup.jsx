@@ -30,7 +30,20 @@ export const LocationSetup = () => {
   const initialData = {
     locationName: '',
     isActive: true,
-    pointsOfInterests: [],
+    pointsOfInterests: [
+      {
+        poiName: '',
+        description: '',
+        isActive: true,
+        pointsOfInterestContents: [
+          {
+            file: null,
+            position: '',
+            videoLink: ''
+          }
+        ]
+      }
+    ],
     locationTagSorts: [{ tagIdentifierId: '', sortOrder: '' }]
   };
   const [initialFormData, setInitialFormData] = useState(initialData);
