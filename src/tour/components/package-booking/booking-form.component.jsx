@@ -1596,6 +1596,7 @@ export const BookingForm = ({
                       <button
                         type="submit"
                         className="btn btn-primary"
+                        onClick={() => setShowZeroTravelerError(true)}
                         disabled={tourPostLoading || tourPutLoading}>
                         {updateMode
                           ? tourPutLoading
