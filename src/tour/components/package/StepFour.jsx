@@ -22,7 +22,8 @@ const StepFour = ({
   setFormData,
   handleFormSubmission,
   packageId,
-  setRuntimeBackup
+  setRuntimeBackup,
+  childPolicyData
 }) => {
   const { mutate: submitForm, isLoading } = useTourPost('/tourPackages', {
     onSuccess: (data) => {
@@ -38,18 +39,6 @@ const StepFour = ({
   const { data: dataGeneralPolicy } = useTourQuery(
     ['general_policy'],
     `/generalPolicies`
-  );
-
-  const { data: dataChildPolicy } = useTourQuery(
-    ['child_policy'],
-    `/childPolicies?page=1&size=100`,
-    {
-      select: (res) =>
-        res?.content?.map((item) => ({
-          value: item?.id,
-          label: item?.policyTitle
-        }))
-    }
   );
 
   const { mutate: updateForm } = useTourPut(`/tourPackages/${packageId}`, {
@@ -382,15 +371,7 @@ const StepFour = ({
     if (stepFourDefaultData?.refundPolicyId) {
       setValue('refundPolicyId', stepFourDefaultData?.refundPolicyId);
     }
-    if (stepFourDefaultData?.childPolicyIds?.length) {
-      setValue(
-        'childPolicyIds',
-        dataChildPolicy?.filter((item) =>
-          stepFourDefaultData.childPolicyIds.includes(item?.value)
-        )
-      );
-    }
-  }, [dataRefundPolicyList, dataChildPolicy]);
+  }, [dataRefundPolicyList]);
 
   return (
     <>
@@ -420,7 +401,7 @@ const StepFour = ({
                     defaultValue={stepFourDefaultData?.childPolicyIds}
                     name="childPolicyIds"
                     label="Child Policy"
-                    options={dataChildPolicy}
+                    options={childPolicyData}
                     isMultiSelect
                   />
                 </div>
