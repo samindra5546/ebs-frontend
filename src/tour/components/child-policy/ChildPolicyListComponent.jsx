@@ -2,9 +2,16 @@ import deleteConfirmation from '$tour/tour-utils/swal/delete-confirmation';
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2';
 import { useTourDelete, useTourQuery } from '../../tour-api/tourQueryClient';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
+import Swal from 'sweetalert2';
+import {
+  ActiveInactive,
+  CreateOrBackToList,
+  CustomCell,
+  DeleteAction,
+  EditAction
+} from '../common/CustomTourTableActions';
 import TourPageTitle from '../common/TourPageTitle';
 
 const ChildPolicyListComponent = () => {
@@ -18,49 +25,24 @@ const ChildPolicyListComponent = () => {
 
   const childPolicyActionFn = (tableInstance) => {
     const navigate = useNavigate();
-    const { mutate: deleteMutate, isLoading: deleteLoading } = useTourDelete(
-      `/childPolicies/delete`,
-      {
-        onSuccess: () => {
-          Swal.fire('Deleted!', 'Location Deleted Successfully', 'success');
-          refetch();
-        },
-        onError: (response) => {
-          Swal.fire('Error', response.response.data.message, 'error');
-        }
-      }
-    );
-
-    const deleteHandler = (id) => {
-      if (id) {
-        deleteConfirmation().then((result) => {
-          if (result.isConfirmed) {
-            deleteMutate(id);
-          }
-        });
-      }
-    };
 
     return (
       <>
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            onClick={() => {
+          <EditAction
+            onCLick={() => {
               navigate('/child-policy', {
                 state: tableInstance?.row?.original
               });
             }}
-            className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-pencil-alt"></i>
-          </button>
+          />
 
-          <button
-            className="btn btn-danger shadow btn-xs sharp"
-            onClick={() => {
-              deleteHandler(tableInstance?.row?.original?.id);
-            }}>
-            <i className="fa fa-trash"></i>
-          </button>
+          <DeleteAction
+            apiEndpoint={`/childPolicies/delete`}
+            title="Child Policy"
+            id={tableInstance?.row?.original?.id}
+            refetch={refetch}
+          />
         </div>
       </>
     );
@@ -72,13 +54,7 @@ const ChildPolicyListComponent = () => {
     }),
     columnHelper.accessor('policyDescription', {
       header: () => <span>Child Policy Description</span>,
-      cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
-          </div>
-        </>
-      )
+      cell: (props) => <CustomCell props={props} />
     }),
     columnHelper.accessor('policyTypeValue', {
       header: () => <span>Child Policy Type</span>
@@ -96,19 +72,7 @@ const ChildPolicyListComponent = () => {
     }),
     columnHelper.accessor('isActive', {
       header: () => <span>Status</span>,
-      cell: (props) => (
-        <>
-          {props.getValue() ? (
-            <div className="d-flex align-items-center">
-              <i className="fa fa-circle text-success me-1"></i> Active
-            </div>
-          ) : (
-            <div className="d-flex align-items-center">
-              <i className="fa fa-circle text-danger me-1"></i> Inactive
-            </div>
-          )}
-        </>
-      )
+      cell: (props) => <ActiveInactive props={props} />
     }),
     columnHelper.accessor('id', {
       header: () => <span>Action</span>,
@@ -124,13 +88,7 @@ const ChildPolicyListComponent = () => {
         pageContent={'Child Policy List : Child Policy'}
       />
 
-      <div className="d-flex justify-content-end mb-4">
-        <button
-          className="btn btn-secondary"
-          onClick={() => navigate('/child-policy')}>
-          {'Create'}
-        </button>
-      </div>
+      <CreateOrBackToList path={'/child-policy'} title={'Create'} />
 
       <CustomTourTableClient
         columns={ChildPolicyColumns}

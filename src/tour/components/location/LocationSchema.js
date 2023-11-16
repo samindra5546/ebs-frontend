@@ -1,3 +1,4 @@
+import { isValidFileType } from '$tour/tour-utils/validation';
 import * as yup from 'yup';
 //location create schema
 const MAX_IMAGE_SIZE = 2097152;
@@ -12,7 +13,7 @@ const locationSetupScheme = yup
     localLanguage: yup.string().trim().nullable(),
     latitude: yup.string().nullable(),
     longitude: yup.string().nullable(),
-    locationMapLink: yup.string().required("Location Map Link is required"),
+    locationMapLink: yup.string().required('Location Map Link is required'),
     weather: yup.string(),
     isActive: yup.boolean(),
     tagSorts: yup.array().of(
@@ -57,13 +58,13 @@ const locationSetupScheme = yup
         // 	}
         // ),
         isActive: yup.boolean().nullable(),
-        position: yup.string().required('Image position required'),
-      }),
+        position: yup.string().required('Image position required')
+      })
     ),
     //   .min(1, 'Image must have at least 1 item'),
     pointsOfInterests: yup.array().of(
       yup.object({
-        poiName: yup.string().nullable(),
+        poiName: yup.string().required('Name Required'),
         description: yup.string().nullable(),
         isActive: yup.boolean(),
         pointsOfInterestContents: yup.array().of(
@@ -71,9 +72,9 @@ const locationSetupScheme = yup
             file: yup
               .mixed()
               .required('Image required')
-              //   .test('is-valid-type', 'Not valid image type', (value) =>
-              //     isValidFileType(value && value.name.toLowerCase(), 'image'),
-              //   )
+              .test('is-valid-type', 'Not valid image type', (value) =>
+                isValidFileType(value && value.name.toLowerCase(), 'image')
+              )
               .test(
                 'is-valid-size',
                 `Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
@@ -95,8 +96,8 @@ const locationSetupScheme = yup
             //       };
             //     });
             //   }),
-            videoLink: yup.string().nullable()
-            // position: yup.string().required('Image position required'),
+            videoLink: yup.string().nullable(),
+            position: yup.string().required('Image position required')
           })
         )
       })

@@ -105,10 +105,11 @@ function ImageTableRows({
                 render={({ field, fieldState: { error } }) => (
                   <>
                     <select
-                      className={`form-select ${error?.message ? 'border-danger' : ''}`}
+                      className={`form-select ${
+                        error?.message ? 'border-danger' : ''
+                      }`}
                       id="imagePosition-id"
-                      {...field}
-                    >
+                      {...field}>
                       <option value={''} hidden>
                         Select one
                       </option>
@@ -119,7 +120,11 @@ function ImageTableRows({
                       ))}
                     </select>
 
-                    {errors && (
+                    {error && (
+                      <p className="text-danger m-0"> {error?.message}</p>
+                    )}
+
+                    {errors && !error && (
                       <p className="text-danger m-0">
                         {errors?.pointsOfInterests?.hasOwnProperty(
                           parentIndex
@@ -146,7 +151,9 @@ function ImageTableRows({
                 type="text"
                 className="form-control"
                 placeholder="Enter Video Link"
-                {...register(`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`)}
+                {...register(
+                  `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`
+                )}
               />
             </div>
           </div>

@@ -1,23 +1,23 @@
-import React from "react";
+import React from 'react';
 // import ImageTableRows from "./image-table-rows.component";
-import { useFieldArray } from "react-hook-form";
-import SinglePointOfInterest from "./SinglePointOfInterest";
+import { useFieldArray } from 'react-hook-form';
+import SinglePointOfInterest from './SinglePointOfInterest';
 
 function PointsOfInterest({
   setAddPoi,
-	register,
-	errors,
-	setError,
-	clearErrors,
-	control,
-	watch,
-	setValue,
-	getValues,
-	pointsOfInterests = []
+  register,
+  errors,
+  setError,
+  clearErrors,
+  control,
+  watch,
+  setValue,
+  getValues,
+  pointsOfInterests = []
 }) {
   const { fields, append, remove } = useFieldArray({
     control,
-    name: "pointsOfInterests",
+    name: 'pointsOfInterests'
   });
 
   return (
@@ -48,14 +48,23 @@ function PointsOfInterest({
 
       <div className="d-flex justify-content-end">
         <button
-        
           type="button"
-          style={{ backgroundColor: "#362465" , marginRight:"2rem" }}
+          style={{ backgroundColor: '#362465', marginRight: '2rem' }}
           className="btn btn-success mb-3"
           onClick={() => {
-            append({});
-          }}
-        >
+            append({
+              poiName: '',
+              description: '',
+              isActive: true,
+              pointsOfInterestContents: [
+                {
+                  file: null,
+                  position: '',
+                  videoLink: ''
+                }
+              ]
+            });
+          }}>
           + Add Points Of Interest
         </button>
       </div>
