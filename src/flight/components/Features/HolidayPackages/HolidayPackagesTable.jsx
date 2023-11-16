@@ -40,7 +40,7 @@ const HolidayPackagesTable = ({
 
     {
       headerName: "Image",
-      field: "image",
+      field: "imageUrl",
       renderCell: ({ value }) =>
         value ? (
           <div className="">

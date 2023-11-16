@@ -448,4 +448,3 @@ const HolidayPackages = () => {
 };
 
 export default HolidayPackages;
-
