@@ -449,7 +449,7 @@ const AirlinesWiseSalesReports = () => {
                           </>
                         </Fragment>
                       ))}
-                      {allAirlinesReportsData?.data?.data?.length > 0 && (
+                      {allAirlinesReportsData?.data?.data?.length && (
                         <tr className="fw-bold">
                           <td colSpan={2} className="text-end">
                             Grand Total:
