@@ -238,10 +238,6 @@ export const PackageBookingSetup = () => {
               fontSize: '0.8rem',
               border: '2px solid #362465',
               borderRadius: '5px'
-              // pointerEvents:
-              //   inquiryIdSearchParamValue || bookingIdSearchParamValue
-              //     ? 'auto'
-              //     : 'none'
             }}
             className="d-flex justify-content-center align-items-center"
             to={

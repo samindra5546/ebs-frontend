@@ -3,7 +3,6 @@ import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import {
   useTourPost,
   useTourPut,
@@ -19,15 +18,11 @@ import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 export const ChildPolicySetup = () => {
   const { state } = useLocation();
   const inputFormRef = useRef(null);
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useTourUrlPagination();
   const [childPolicyId, setChildPolicyId] = useState('');
-  const [allChildPolicyType, setAllChildPolicyType] = useState([]);
   const [singleChildPolicy, setSingleChildPolicy] = useState({});
-  const [showListTable, setShowListTable] = useState(true);
   const [isStatusActive, setIsStatusActive] = useState(true);
-  // const [isFeeApplicable, setIsFeeApplicable] = useState(true)
   const [cpEditorData, setCpEditorData] = useState('');
+  const [isFeeApplicable, setIsFeeApplicable] = useState(true);
 
   const { data: policyTypes } = useTourQuery(
     'policyTypes',
@@ -138,6 +133,17 @@ export const ChildPolicySetup = () => {
     });
   };
 
+  const handlePolicyTypeChange = (e, handler) => {
+    const selectedType = e.target.value;
+    if (selectedType === "NO_FEE") {
+      setIsFeeApplicable(false);
+      setValue("feePercentage", 0);
+    } else {
+      setIsFeeApplicable(true);
+    }
+    handler(selectedType);
+  }
+
   const setFormValues = (data) => {
     clearErrors();
     setValue('policyTitle', data?.policyTitle);
@@ -155,8 +161,6 @@ export const ChildPolicySetup = () => {
       cpUpdateHandler(state);
     }
   }, [state]);
-
-  const isFeeApplicable = watch('policyTypeField');
 
   return (
     <Fragment>
@@ -211,7 +215,6 @@ export const ChildPolicySetup = () => {
                       <div className="form-group mb-3 row">
                         <div className="col-lg-4">
                           <FormLabel
-                            required
                             title="Child Policy Description"
                           />
                         </div>
@@ -234,6 +237,7 @@ export const ChildPolicySetup = () => {
                             name={'policyTypeField'}
                             options={policyTypes}
                             defaultValue={state?.policyTypeField}
+                            handleChange={handlePolicyTypeChange}
                           />
                         </div>
                       </div>
@@ -261,13 +265,16 @@ export const ChildPolicySetup = () => {
                             name="feePercentage"
                             placeholder="Enter Fee Percentage"
                             type="number"
+                            conditions={{
+                              disabled: (!isFeeApplicable || watch("policyTypeField") === "NO_FEE")
+                            }}
                           />
                         </div>
                       </div>
 
                       <div className="form-group mb-3 row align-items-center">
                         <div className="col-lg-4 ">
-                          <FormLabel required title="Status" />
+                          <FormLabel title="Status" />
                         </div>
 
                         <div className="col-lg-6">
