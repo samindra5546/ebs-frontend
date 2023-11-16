@@ -18,17 +18,17 @@ const RoutesWiseSalesReports = () => {
   ]);
   const [donwloadPayload, setDonwloadPayload] = useState({});
 
-  //.........getting sector Type data.........//
+  //.........getting sector Type data?.........//
   const { data: { data: sectorsData = [] } = {} } = useQuery([
     "/api/CommonDropdown/DropdownForFlightTypes",
   ]);
 
-  //.........getting routes Type data.........//
+  //.........getting routes Type data?.........//
   const { data: { data: routesData = [] } = {} } = useQuery([
     "/api/CommonDropdown/DropdownForTripTypes",
   ]);
 
-  //.........getting data low to high Type data.........//
+  //.........getting data low to high Type data?.........//
   const { data: { data: lowToHighData = [] } = {} } = useQuery([
     "/api/CommonDropdown/DropdownForFilterTypes",
   ]);
@@ -43,7 +43,6 @@ const RoutesWiseSalesReports = () => {
     endpoint: "/api/Report/GetRouteWiseSalesReport",
     onSuccess: () => {},
   });
-  console.log(allRoutesReportsData.data.data);
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFile({
@@ -101,10 +100,10 @@ const RoutesWiseSalesReports = () => {
   const fromDate = watch("fromDate");
   const toDate = watch("toDate");
 
-  const totalSalesAmount = allRoutesReportsData?.data?.data.reduce(
+  const totalSalesAmount = allRoutesReportsData?.data?.data?.reduce(
     (sum, data) => {
-      const mainSalesAmount = data.salesAmount;
-      const detailsSalesAmount = data.detailsList.reduce(
+      const mainSalesAmount = data?.salesAmount;
+      const detailsSalesAmount = data?.detailsList.reduce(
         (detailsSum, details) => detailsSum + details.salesAmount,
         0,
       );
@@ -112,47 +111,31 @@ const RoutesWiseSalesReports = () => {
     },
     0,
   );
-  const totalSalesContribution = allRoutesReportsData?.data?.data.reduce(
+  const totalSalesContribution = allRoutesReportsData?.data?.data?.reduce(
     (sum, data) => {
-      const mainSalesContribution = data.salesContribution;
-      const detailsSalesContribution = data.detailsList.reduce(
-        (detailsSum, details) => detailsSum + details.salesContribution,
-        0,
-      );
-      return sum + mainSalesContribution + detailsSalesContribution;
+      const mainSalesContribution = data?.salesContribution;
+      return sum + mainSalesContribution;
     },
     0,
   );
-  const totalNumberOfTicket = allRoutesReportsData?.data?.data.reduce(
+  const totalNumberOfTicket = allRoutesReportsData?.data?.data?.reduce(
     (sum, data) => {
-      const mainnumberOfTicket = data.numberOfTicket;
-      const detailsnumberOfTicket = data.detailsList.reduce(
-        (detailsSum, details) => detailsSum + details.numberOfTicket,
-        0,
-      );
-      return sum + mainnumberOfTicket + detailsnumberOfTicket;
+      const mainnumberOfTicket = data?.numberOfTicket;
+      return sum + mainnumberOfTicket;
     },
     0,
   );
-  const totalSumOfTicketCount = allRoutesReportsData?.data?.data.reduce(
+  const totalSumOfTicketCount = allRoutesReportsData?.data?.data?.reduce(
     (sum, data) => {
-      const mainsumOfTicketCount = data.sumOfTicketCount;
-      const detailssumOfTicketCount = data.detailsList.reduce(
-        (detailsSum, details) => detailsSum + details.sumOfTicketCount,
-        0,
-      );
-      return sum + mainsumOfTicketCount + detailssumOfTicketCount;
+      const mainsumOfTicketCount = data?.sumOfTicketCount;
+      return sum + mainsumOfTicketCount;
     },
     0,
   );
-  const grandTotalSegment = allRoutesReportsData?.data?.data.reduce(
+  const grandTotalSegment = allRoutesReportsData?.data?.data?.reduce(
     (sum, data) => {
-      const maintotalSegment = data.totalSegment;
-      const detailstotalSegment = data.detailsList.reduce(
-        (detailsSum, details) => detailsSum + details.totalSegment,
-        0,
-      );
-      return sum + maintotalSegment + detailstotalSegment;
+      const maintotalSegment = data?.totalSegment;
+      return sum + maintotalSegment;
     },
     0,
   );
@@ -265,7 +248,7 @@ const RoutesWiseSalesReports = () => {
                             control={control}
                             name={"flightTypeIds"}
                             defaultValue={[]}
-                            render={({ field, fieldState: { error } }) => (
+                            render={({ field }) => (
                               <Select
                                 isMulti
                                 menuShouldScrollIntoView
@@ -297,7 +280,7 @@ const RoutesWiseSalesReports = () => {
                             control={control}
                             name={"tripTypeIds"}
                             defaultValue={[]}
-                            render={({ field, fieldState: { error } }) => (
+                            render={({ field }) => (
                               <Select
                                 isMulti
                                 menuShouldScrollIntoView
@@ -403,15 +386,15 @@ const RoutesWiseSalesReports = () => {
                       <Fragment key={i}>
                         <>
                           <tr className="fw-bold">
-                            <td>{data.route}</td>
+                            <td>{data?.route}</td>
                             <td></td>
-                            <td>{data.salesAmount.toFixed(2)}</td>
-                            <td>{data.salesContribution}%</td>
-                            <td>{data.numberOfTicket}</td>
-                            <td>{data.sumOfTicketCount}%</td>
-                            <td>{data.totalSegment}</td>
+                            <td>{data?.salesAmount.toFixed(2)}</td>
+                            <td>{data?.salesContribution}%</td>
+                            <td>{data?.numberOfTicket}</td>
+                            <td>{data?.sumOfTicketCount}%</td>
+                            <td>{data?.totalSegment}</td>
                           </tr>
-                          {data.detailsList.map((details) => (
+                          {data?.detailsList.map((details) => (
                             <tr key={details.airlinesCode}>
                               <td></td>
                               <td>{details.airlinesCode || ""}</td>
