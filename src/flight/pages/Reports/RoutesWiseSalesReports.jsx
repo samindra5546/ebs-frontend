@@ -396,7 +396,9 @@ const RoutesWiseSalesReports = () => {
                                 <td></td>
                                 <td>{details.airlinesCode || ""}</td>
                                 <td>{details.salesAmount?.toFixed(2)}</td>
-                                <td>{details.salesContribution?.toFixed(2)}%</td>
+                                <td>
+                                  {details.salesContribution?.toFixed(2)}%
+                                </td>
                                 <td>{details.numberOfTicket?.toFixed(2)}</td>
                                 <td>{details.sumOfTicketCount?.toFixed(2)}%</td>
                                 <td>{details.totalSegment?.toFixed(2)}</td>
@@ -411,9 +413,9 @@ const RoutesWiseSalesReports = () => {
                             Grand Total:
                           </td>
                           <td>{totalSalesAmount?.toFixed(2)}</td>
-                          <td>{totalSalesContribution?.toFixed(2)}%</td>
+                          <td>{Math.round(totalSalesContribution)}%</td>
                           <td>{totalNumberOfTicket?.toFixed(2)}</td>
-                          <td>{totalSumOfTicketCount?.toFixed(2)}%</td>
+                          <td>{Math.round(totalSumOfTicketCount)}%</td>
                           <td>{grandTotalSegment?.toFixed(2)}</td>
                         </tr>
                       )}

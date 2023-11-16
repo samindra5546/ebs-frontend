@@ -438,7 +438,7 @@ const RBDWiseSalesReport = () => {
                               (details, idx) => (
                                 <Fragment key={idx}>
                                   <>
-                                    <tr>
+                                    <tr className="fw-bold">
                                       <td></td>
                                       <td>{details.cabinClass}</td>
                                       <td></td>
@@ -516,9 +516,9 @@ const RBDWiseSalesReport = () => {
                           </td>
                           <td></td>
                           <td>{totalSalesAmount?.toFixed(2)}</td>
-                          <td>{totalSalesContribution?.toFixed(2)}%</td>
+                          <td>{Math.round(totalSalesContribution)}%</td>
                           <td>{totalNumberOfTicket?.toFixed(2)}</td>
-                          <td>{totalSumOfTicketCount?.toFixed(2)}%</td>
+                          <td>{Math.round(totalSumOfTicketCount)}%</td>
                           <td>{grandTotalSegment?.toFixed(2)}</td>
                         </tr>
                       )}
