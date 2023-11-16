@@ -1,17 +1,18 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useReactToPrint } from 'react-to-print';
 import { useTourQuery } from '$tour/tour-api/tourQueryClient';
 import MailConfiguration from '../BookingDetails/MailConfiguration';
-import { exportPdfAndSaveAsync } from '$utilities/exportPdfUtils';
+import {
+  exportPdfAndSaveAsync,
+  exportPdfFile
+} from '$utilities/exportPdfUtils';
 import BookingDetailsInvoiceCopy from '../BookingDetails/BookingDetailsComponents/BookingDetailsInvoiceCopy';
 
 export const BookingPaymentInvoiceContainer = ({
   bookingInfo,
   setShowModal
 }) => {
-  const myRef = useRef();
-
   const { data: bookingData } = useTourQuery(
     ['booking-payment-data'],
     `/tourReports/bookingInvoice/${bookingInfo?.id}`
@@ -23,7 +24,7 @@ export const BookingPaymentInvoiceContainer = ({
   );
 
   const [isDownloading, setIsDownloading] = useState(false);
-  const [selectedComponent, setSelectedComponent] = useState('emailConfig');
+  const [selectedComponent, setSelectedComponent] = useState('invoicePreview');
   const [bookingPaymentPreview, setBookingPaymentPreview] = useState(true);
   const handleClose = () => {
     setBookingPaymentPreview(false);
@@ -32,14 +33,26 @@ export const BookingPaymentInvoiceContainer = ({
     }, 300);
   };
 
+  const invoiceRef = useRef();
+  const [invoice, setInvoice] = useState({});
+  const convertToFile = async (invoiceRef) => {
+    const file = await exportPdfFile(invoiceRef);
+    setInvoice(file);
+  };
+  useEffect(() => {
+    if (invoiceRef?.current) {
+      convertToFile(invoiceRef);
+    }
+  }, [invoiceRef.current]);
+
   const handlePrint = useReactToPrint({
-    content: () => myRef.current,
+    content: () => invoiceRef.current,
     bodyClass: 'mt-2'
   });
 
   const handleDownloadPdf = async () => {
     setIsDownloading(true);
-    await exportPdfAndSaveAsync(myRef, `Booking Details `);
+    await exportPdfAndSaveAsync(invoiceRef, `Booking Details `);
     setIsDownloading(false);
   };
 
@@ -60,14 +73,6 @@ export const BookingPaymentInvoiceContainer = ({
             <div className="pageButtonSection py-0 my-0">
               <button
                 className={`buttonStyle ${
-                  selectedComponent === 'emailConfig' ? ' active' : 'pageButton'
-                }`}
-                onClick={() => handleButtonClick('emailConfig')}>
-                <i className="material-icons">mail</i>
-                <span className="ms-1">Email Configuration</span>
-              </button>
-              <button
-                className={`buttonStyle ${
                   selectedComponent === 'invoicePreview'
                     ? ' active'
                     : 'pageButton'
@@ -75,6 +80,14 @@ export const BookingPaymentInvoiceContainer = ({
                 onClick={() => handleButtonClick('invoicePreview')}>
                 <i className="material-icons">confirmation_number</i>
                 <span className="ms-1">Invoice Preview</span>
+              </button>
+              <button
+                className={`buttonStyle ${
+                  selectedComponent === 'emailConfig' ? ' active' : 'pageButton'
+                }`}
+                onClick={() => handleButtonClick('emailConfig')}>
+                <i className="material-icons">mail</i>
+                <span className="ms-1">Email Configuration</span>
               </button>
             </div>
             <hr className="horizonLine" />
@@ -98,10 +111,13 @@ export const BookingPaymentInvoiceContainer = ({
 
             <div>
               {selectedComponent === 'emailConfig' && (
-                <MailConfiguration mailData={mailData} />
+                <MailConfiguration mailData={mailData} invoice={invoice} />
               )}
-              {selectedComponent === 'invoicePreview' && (
-                <BookingDetailsInvoiceCopy ref={myRef} data={bookingData} />
+              {selectedComponent === 'invoicePreview' && !!bookingData && (
+                <BookingDetailsInvoiceCopy
+                  ref={invoiceRef}
+                  data={bookingData}
+                />
               )}
             </div>
           </div>
