@@ -1,9 +1,13 @@
-import deleteConfirmation from '$tour/tour-utils/swal/delete-confirmation';
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2';
-import { useTourDelete, useTourQuery } from '../../tour-api/tourQueryClient';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
+import {
+  ActiveInactive,
+  CreateOrBackToList,
+  DeleteAction,
+  EditAction
+} from '../common/CustomTourTableActions';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import TourPageTitle from '../common/TourPageTitle';
 
@@ -11,53 +15,26 @@ const RefundPolicyListComponent = () => {
   const navigate = useNavigate();
   const columnHelper = createColumnHelper();
 
-  const refundPolicyActionFn = (tableInstance) => {
+  const refundPolicyActionFn = ({ row }) => {
     const navigate = useNavigate();
-    const { mutate: deleteMutate, isLoading: deleteLoading } = useTourDelete(
-      `/refundPolicies/delete`,
-      {
-        onSuccess: () => {
-          Swal.fire('Deleted!', 'Location Deleted Successfully', 'success');
-          refetch();
-        },
-        onError: (response) => {
-          Swal.fire('Error', response.response.data.message, 'error');
-        }
-      }
-    );
-
-    const deleteHandler = (id) => {
-      if (id) {
-        deleteConfirmation().then((result) => {
-          if (result.isConfirmed) {
-            deleteMutate(id);
-          }
-        });
-      }
-    };
 
     return (
-      <>
-        <div className="d-flex gap-1 justify-content-center">
-          <button
-            onClick={() => {
-              navigate('/child-policy', {
-                state: tableInstance?.row?.original
-              });
-            }}
-            className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-pencil-alt"></i>
-          </button>
+      <div className="d-flex gap-1 justify-content-center">
+        <EditAction
+          onCLick={() => {
+            navigate('/refund-policy', {
+              state: row?.original
+            });
+          }}
+        />
 
-          <button
-            className="btn btn-danger shadow btn-xs sharp"
-            onClick={() => {
-              deleteHandler(tableInstance?.row?.original?.id);
-            }}>
-            <i className="fa fa-trash"></i>
-          </button>
-        </div>
-      </>
+        <DeleteAction
+          apiEndpoint={`/refundPolicies/delete`}
+          title={'Refund Policy'}
+          id={row?.original.id}
+          refetch={refetch}
+        />
+      </div>
     );
   };
 
@@ -67,83 +44,23 @@ const RefundPolicyListComponent = () => {
     }),
     columnHelper.accessor('policyMethods', {
       header: () => <span>Refund Policy Type</span>,
-      cell: (props) => (
-        <>
-          {props.getValue()?.map((policyMethod, idx) => (
-            <td
-              className={`d-block align-items-center ${
-                idx === props.getValue()?.length - 1 ? `` : ` border-bottom`
-              }`}
-              key={idx + 1}>
-              {policyMethod?.policyTypeName}
-            </td>
-          ))}
-        </>
-      )
+      cell: (props) => <NestedCell props={props} type="policyTypeName" />
     }),
     columnHelper.accessor('policyMethods', {
       header: () => <span>Percentage</span>,
-      cell: (props) => (
-        <>
-          {props.getValue()?.map((policyMethod, idx) => (
-            <td
-              className={`d-block align-items-center ${
-                idx === props.getValue()?.length - 1 ? `` : ` border-bottom`
-              }`}
-              key={idx + 1}>
-              {policyMethod?.percentage}%
-            </td>
-          ))}
-        </>
-      )
+      cell: (props) => <NestedCell props={props} type="percentage" />
     }),
     columnHelper.accessor('policyMethods', {
       header: () => <span>Prior Days</span>,
-      cell: (props) => (
-        <>
-          {props.getValue()?.map((policyMethod, idx) => (
-            <td
-              className={`d-block align-items-center ${
-                idx === props.getValue()?.length - 1 ? `` : ` border-bottom`
-              }`}
-              key={idx + 1}>
-              {policyMethod?.priorDays}
-            </td>
-          ))}
-        </>
-      )
+      cell: (props) => <NestedCell props={props} type="priorDays" />
     }),
     columnHelper.accessor('policyMethods', {
       header: () => <span>Max. Refund Adjustment Days</span>,
-      cell: (props) => (
-        <>
-          {props.getValue()?.map((policyMethod, idx) => (
-            <td
-              className={`d-block align-items-center ${
-                idx === props.getValue()?.length - 1 ? `` : ` border-bottom`
-              }`}
-              key={idx + 1}>
-              {policyMethod?.adjustmentDays}
-            </td>
-          ))}
-        </>
-      )
+      cell: (props) => <NestedCell props={props} type="adjustmentDays" />
     }),
     columnHelper.accessor('status', {
       header: () => <span>Status</span>,
-      cell: (props) => (
-        <>
-          {props.getValue() ? (
-            <div className="d-flex align-items-center">
-              <i className="fa fa-circle text-success me-1"></i> Active
-            </div>
-          ) : (
-            <div className="d-flex align-items-center">
-              <i className="fa fa-circle text-danger me-1"></i> Inactive
-            </div>
-          )}
-        </>
-      )
+      cell: (props) => <ActiveInactive props={props} />
     }),
     columnHelper.accessor('id', {
       header: () => <span>Action</span>,
@@ -155,6 +72,27 @@ const RefundPolicyListComponent = () => {
     ['refund-policy-list'],
     `/refundPolicies?page=1&size=1111`
   );
+
+  const NestedCell = ({ props, type }) => {
+    console.log(
+      '🚀 ~ file: RefundPolicyListComponent.jsx:127 ~ NestedCell ~ props:',
+      props
+    );
+
+    return (
+      <>
+        {props.getValue()?.map((policyMethod, idx) => (
+          <div
+            className={`d-flex py-2 gap-2 align-items-center justify-content-center ${
+              idx === props.getValue()?.length - 1 ? `` : ` border-bottom`
+            }`}
+            key={idx + 1}>
+            {policyMethod[`${type}`]}
+          </div>
+        ))}
+      </>
+    );
+  };
   return (
     <Fragment>
       <TourPageTitle
@@ -163,13 +101,7 @@ const RefundPolicyListComponent = () => {
         pageContent={'Refund Policy List : Refund Policy'}
       />
 
-      <div className="d-flex justify-content-end mb-4">
-        <button
-          className="btn btn-secondary"
-          onClick={() => navigate('/refund-policy')}>
-          {'Create'}
-        </button>
-      </div>
+      <CreateOrBackToList path={'/refund-policy'} title={'Create'} />
 
       <CustomTourTableClient
         columns={RefundPolicyColumns}

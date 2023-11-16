@@ -129,6 +129,7 @@ export const PackageInquirySetup = () => {
     reset,
     clearErrors,
     control,
+    watch,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -356,7 +357,11 @@ export const PackageInquirySetup = () => {
                             className="form-check-input align-bottom"
                             role="switch"
                             type="checkbox"
-                            {...register('isHajjUmrah')}
+                            {...register('isHajjUmrah', {
+                              onChange: (e) => {
+                                setSelectedDropdownPackage([])
+                              }
+                            })}
                           />
                           <span className="px-3">Yes</span>
                         </div>
@@ -397,6 +402,12 @@ export const PackageInquirySetup = () => {
                             options={
                               packageDropdownList ? packageDropdownList : []
                             }
+                            filterOption={option => {
+                              if (watch("isHajjUmrah")) {
+                                return option?.value?.isHajjUmrah === true
+                              }
+                              return option?.value?.isHajjUmrah === false
+                            }}
                             placeholder="Search a package"
                             styles={customReactSelectStyles}
                           />

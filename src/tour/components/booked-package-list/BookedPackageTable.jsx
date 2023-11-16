@@ -1,12 +1,13 @@
-import React from 'react';
 import { Table } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
-import Loader from '../../../flight/components/SharedLayouts/Loader';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
+import React, { useState } from 'react';
 import { useTourPut } from '../../tour-api/tourQueryClient';
-import { cancelConfirmation } from '../../tour-utils/swal';
-import { TableEmptyMessage } from '../common/table';
+import BookingDetailsInvoiceConatiner from '../BookingDetails/BookingDetailsInvoiceContainer';
+import TableEmptyMessage from '../common/table/TableEmptyMessage';
+import Loader from '$flight/components/SharedLayouts/Loader';
+import TablePagination from '$flight/components/Common/TableComponents/TablePagination';
+import { prettyDateTime } from '$utilities/dateFormatter';
+import cancelConfirmation from '$tour/tour-utils/swal/cancel-confirmation';
 
 const BookedPackageTable = ({
   allBookedPackage,
@@ -19,6 +20,10 @@ const BookedPackageTable = ({
   refetch,
   reset
 }) => {
+  const [showComponent, setShowComponent] = useState(false);
+  const [bookingId, setBookingId] = useState('');
+  const [email, setEmail] = useState('');
+
   const {
     mutate: bookingPackageCancelMutate,
     isLoading: packageCancelLoading
@@ -42,9 +47,15 @@ const BookedPackageTable = ({
     }
   };
 
+  const handleClick = (id, email) => {
+    setShowComponent(!showComponent);
+    setBookingId(id);
+    setEmail(email);
+  };
+
   return (
     <div className="table-container">
-      {allBookedPackageLoading ? (
+      {Boolean(allBookedPackageLoading) ? (
         <div className="loader-indicator d-flex justify-content-center align-items-center">
           <Loader />
         </div>
@@ -71,7 +82,7 @@ const BookedPackageTable = ({
               <th scope="col">Package Price</th>
               <th scope="col">Total Paid</th>
               <th scope="col">Due Amount</th>
-              <th scope="col" colSpan="3">
+              <th scope="col" className="sticky-col-right">
                 <center>Action</center>
               </th>
               <th scope="col">Status</th>
@@ -85,42 +96,45 @@ const BookedPackageTable = ({
               allBookedPackage?.content?.map((item, idx) => {
                 return (
                   <tr key={idx}>
-                    <th className="text-center">
+                    <td className="text-center frozen-column">
                       {(page - 1) * size + (idx + 1)}
-                    </th>
+                    </td>
                     <td>{item.inquiryNumber}</td>
                     <td>{item.name}</td>
                     <td>{prettyDateTime(item.bookingDate)} </td>
                     <td>{item.bookingNumber}</td>
                     <td>{item.mobileNumber}</td>
                     <td>{item.packageCode}</td>
-                    <td>{item.packageName}</td>
+                    <td style={{ whiteSpace: 'pre-line' }}>
+                      {item.packageName}
+                    </td>
                     <td>{item.location}</td>
                     <td>{prettyDateTime(item.journeyDate)}</td>
                     <td>{item.noOfDays}</td>
                     <td>{item.packageSalesPrice}</td>
                     <td>{item.totalPaid}</td>
                     <td>{item.totalDue}</td>
-                    <td>
-                      <Link
-                        to={`/package-booking?bookingId=${item?.id}`}
-                        className="btn btn-link underline">
-                        <u>Change Package</u>
-                      </Link>
-                    </td>
-                    <td>
-                      <a href="#" className="btn btn-link">
-                        <u>Resend Mail</u>
-                      </a>
-                    </td>
-                    <td>
-                      <button
-                        className="btn btn-danger shadow sharp"
-                        onClick={() => {
-                          bookedPackageDeclineHandler(item?.id);
-                        }}>
-                        Cancel
-                      </button>
+                    <td className="sticky-col-right">
+                      <div className="d-flex gap-1 justify-content-center">
+                        <Link to={`/package-booking?bookingId=${item?.id}`}>
+                          <button className="btn btn-primary shadow btn-xs sharp me-1">
+                            <i className="fas fa-pencil-alt"></i>
+                          </button>
+                        </Link>
+                        <button
+                          onClick={() => handleClick(item?.id, item?.email)}
+                          className="btn btn-info shadow btn-xs sharp me-1">
+                          <i className="fas fa-envelope"></i>
+                        </button>
+
+                        <button
+                          className="btn btn-danger shadow btn-xs sharp"
+                          onClick={() => {
+                            bookedPackageDeclineHandler(item?.id);
+                          }}>
+                          <i className="fa fa-trash"></i>
+                        </button>
+                      </div>
                     </td>
                     <td>{item.paymentStatus}</td>
                   </tr>
@@ -134,6 +148,10 @@ const BookedPackageTable = ({
         totalPages={allBookedPackage?.totalPages}
         totalRecords={allBookedPackage?.totalElements}
       />
+
+      {showComponent && (
+        <BookingDetailsInvoiceConatiner bookingId={bookingId} email={email} />
+      )}
     </div>
   );
 };

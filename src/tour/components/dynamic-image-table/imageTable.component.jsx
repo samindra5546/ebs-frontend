@@ -52,7 +52,7 @@ function ImageTable({
           return (
             <ImageTableRows
               allImagePosition={allImagePosition}
-              disableDelete={false}
+              disableDelete={arr.length === 1}
               parentIndex={parentIndex}
               key={item?.id}
               errors={errors}

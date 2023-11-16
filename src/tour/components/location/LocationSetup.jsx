@@ -8,6 +8,7 @@ import {
   useTourPut,
   useTourQuery
 } from '../../tour-api/tourQueryClient';
+import { CreateOrBackToList } from '../common/CustomTourTableActions';
 import TourPageTitle from '../common/TourPageTitle';
 import LocationImageTable from '../dynamic-image-table/LocationImageTable';
 import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
@@ -29,7 +30,20 @@ export const LocationSetup = () => {
   const initialData = {
     locationName: '',
     isActive: true,
-    pointsOfInterests: [],
+    pointsOfInterests: [
+      {
+        poiName: '',
+        description: '',
+        isActive: true,
+        pointsOfInterestContents: [
+          {
+            file: null,
+            position: '',
+            videoLink: ''
+          }
+        ]
+      }
+    ],
     locationTagSorts: [{ tagIdentifierId: '', sortOrder: '' }]
   };
   const [initialFormData, setInitialFormData] = useState(initialData);
@@ -345,38 +359,7 @@ export const LocationSetup = () => {
         pageContent="Location Setup"
       />
 
-      <div className="d-flex justify-content-end mt-2 mb-3">
-        <button
-          type="button"
-          style={
-            showLocationList
-              ? {
-                  backgroundColor: '#362465',
-                  marginRight: '5px',
-                  color: '#fff'
-                }
-              : {
-                  backgroundColor: '#EAE0FF',
-                  marginRight: '5px',
-                  color: '#362465',
-                  borderWidth: '2px',
-                  borderColor: '#362465'
-                }
-          }
-          className="btn mb-3"
-          onClick={() => {
-            navigate('/location/list');
-            // setShowLocationList(!showLocationList);
-            // setShowPointOfInterest(false);
-            // setLocationSetupId(false);
-            // tagSortFields.length = 1;
-            // tagSortFields[0] = { tagIdentifierId: '', sortOrder: '' }
-            // reset();
-            // refetch();
-          }}>
-          {'Back To List '}
-        </button>
-      </div>
+      <CreateOrBackToList path="/location/list" title="Back to List" />
 
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <Fragment>
