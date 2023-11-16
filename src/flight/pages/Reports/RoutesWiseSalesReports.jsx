@@ -103,11 +103,7 @@ const RoutesWiseSalesReports = () => {
   const totalSalesAmount = allRoutesReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainSalesAmount = data?.salesAmount;
-      const detailsSalesAmount = data?.detailsList.reduce(
-        (detailsSum, details) => detailsSum + details.salesAmount,
-        0,
-      );
-      return sum + mainSalesAmount + detailsSalesAmount;
+      return sum + mainSalesAmount;
     },
     0,
   );
@@ -357,75 +353,77 @@ const RoutesWiseSalesReports = () => {
             </div>
           </div>
         </div>
-        
-        {allRoutesReportsData?.data?.data?.length && <div className="col-lg-12">
-          <div className="card">
-            <div className="card-body">
-              <Table
-                responsive
-                className="primary-table-bordered table-bordered"
-              >
-                <thead className="thead-primary text-center">
-                  <tr style={{ whiteSpace: "nowrap", fontWeight: "bold" }}>
-                    <th colSpan={2}>Route and Airlines Code</th>
-                    <th>Sales</th>
-                    <th>Sales Contribution</th>
-                    <th>Number of Ticket</th>
-                    <th>Sum of Ticket Count</th>
-                    <th>Total Segment</th>
-                  </tr>
-                </thead>
-                {allRoutesReportsDataLoading ? (
-                  <TableLoaderSkeleton />
-                ) : (
-                  <tbody>
-                    {allRoutesReportsData?.data?.data?.length === 0 && (
-                      <TableEmptyMessage />
-                    )}
-                    {allRoutesReportsData?.data?.data?.map((data, i) => (
-                      <Fragment key={i}>
-                        <>
-                          <tr className="fw-bold">
-                            <td>{data?.route}</td>
-                            <td></td>
-                            <td>{data?.salesAmount?.toFixed(2)}</td>
-                            <td>{data?.salesContribution}%</td>
-                            <td>{data?.numberOfTicket}</td>
-                            <td>{data?.sumOfTicketCount}%</td>
-                            <td>{data?.totalSegment}</td>
-                          </tr>
-                          {data?.detailsList.map((details) => (
-                            <tr key={details.airlinesCode}>
+
+        {allRoutesReportsData?.data?.data?.length && (
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-body">
+                <Table
+                  responsive
+                  className="primary-table-bordered table-bordered"
+                >
+                  <thead className="thead-primary text-center">
+                    <tr style={{ whiteSpace: "nowrap", fontWeight: "bold" }}>
+                      <th colSpan={2}>Route and Airlines Code</th>
+                      <th>Sales</th>
+                      <th>Sales Contribution</th>
+                      <th>Number of Ticket</th>
+                      <th>Sum of Ticket Count</th>
+                      <th>Total Segment</th>
+                    </tr>
+                  </thead>
+                  {allRoutesReportsDataLoading ? (
+                    <TableLoaderSkeleton />
+                  ) : (
+                    <tbody>
+                      {allRoutesReportsData?.data?.data?.length === 0 && (
+                        <TableEmptyMessage />
+                      )}
+                      {allRoutesReportsData?.data?.data?.map((data, i) => (
+                        <Fragment key={i}>
+                          <>
+                            <tr className="fw-bold">
+                              <td>{data?.route}</td>
                               <td></td>
-                              <td>{details.airlinesCode || ""}</td>
-                              <td>{details.salesAmount?.toFixed(2)}</td>
-                              <td>{details.salesContribution}%</td>
-                              <td>{details.numberOfTicket}</td>
-                              <td>{details.sumOfTicketCount}%</td>
-                              <td>{details.totalSegment}</td>
+                              <td>{data?.salesAmount?.toFixed(2)}</td>
+                              <td>{data?.salesContribution?.toFixed(2)}%</td>
+                              <td>{data?.numberOfTicket?.toFixed(2)}</td>
+                              <td>{data?.sumOfTicketCount?.toFixed(2)}%</td>
+                              <td>{data?.totalSegment?.toFixed(2)}</td>
                             </tr>
-                          ))}
-                        </>
-                      </Fragment>
-                    ))}
-                    {allRoutesReportsData?.data?.data?.length > 0 && (
-                      <tr className="fw-bold">
-                        <td colSpan={2} className="text-end">
-                          Grand Total:
-                        </td>
-                        <td>{totalSalesAmount?.toFixed(2)}</td>
-                        <td>{totalSalesContribution?.toFixed(2)}%</td>
-                        <td>{totalNumberOfTicket?.toFixed(2)}</td>
-                        <td>{totalSumOfTicketCount?.toFixed(2)}%</td>
-                        <td>{grandTotalSegment?.toFixed(2)}</td>
-                      </tr>
-                    )}
-                  </tbody>
-                )}
-              </Table>
+                            {data?.detailsList.map((details) => (
+                              <tr key={details.airlinesCode}>
+                                <td></td>
+                                <td>{details.airlinesCode || ""}</td>
+                                <td>{details.salesAmount?.toFixed(2)}</td>
+                                <td>{details.salesContribution?.toFixed(2)}%</td>
+                                <td>{details.numberOfTicket?.toFixed(2)}</td>
+                                <td>{details.sumOfTicketCount?.toFixed(2)}%</td>
+                                <td>{details.totalSegment?.toFixed(2)}</td>
+                              </tr>
+                            ))}
+                          </>
+                        </Fragment>
+                      ))}
+                      {allRoutesReportsData?.data?.data?.length > 0 && (
+                        <tr className="fw-bold">
+                          <td colSpan={2} className="text-end">
+                            Grand Total:
+                          </td>
+                          <td>{totalSalesAmount?.toFixed(2)}</td>
+                          <td>{totalSalesContribution?.toFixed(2)}%</td>
+                          <td>{totalNumberOfTicket?.toFixed(2)}</td>
+                          <td>{totalSumOfTicketCount?.toFixed(2)}%</td>
+                          <td>{grandTotalSegment?.toFixed(2)}</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  )}
+                </Table>
+              </div>
             </div>
           </div>
-        </div>}
+        )}
       </div>
     </div>
   );

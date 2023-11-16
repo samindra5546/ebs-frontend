@@ -7,6 +7,10 @@ import PageTitle from "../../components/SharedLayouts/PageTitle";
 import Select from "react-select";
 import useFlightCreate from "../../hooks/useFlightCreate";
 import { downloadExcelCsvFile } from "../../helpers/downloadExelCsvFile";
+import { Table } from "react-bootstrap";
+import TableLoaderSkeleton from "../../components/SharedLayouts/TableLoaderSkeleton";
+import TableEmptyMessage from "../../components/SharedLayouts/TableEmptyMessage";
+import { Fragment } from "react";
 
 const SuppliersWiseSalesReports = () => {
   const [downloadTypes] = useState([
@@ -104,6 +108,42 @@ const SuppliersWiseSalesReports = () => {
 
   const fromDate = watch("fromDate");
   const toDate = watch("toDate");
+
+  const totalSalesAmount = allSuppliersReportsData?.data?.data?.reduce(
+    (sum, data) => {
+      const mainSalesAmount = data?.salesAmount;
+      return sum + mainSalesAmount;
+    },
+    0,
+  );
+  const totalSalesContribution = allSuppliersReportsData?.data?.data?.reduce(
+    (sum, data) => {
+      const mainSalesContribution = data?.salesContribution;
+      return sum + mainSalesContribution;
+    },
+    0,
+  );
+  const totalNumberOfTicket = allSuppliersReportsData?.data?.data?.reduce(
+    (sum, data) => {
+      const mainnumberOfTicket = data?.numberOfTicket;
+      return sum + mainnumberOfTicket;
+    },
+    0,
+  );
+  const totalSumOfTicketCount = allSuppliersReportsData?.data?.data?.reduce(
+    (sum, data) => {
+      const mainsumOfTicketCount = data?.sumOfTicketCount;
+      return sum + mainsumOfTicketCount;
+    },
+    0,
+  );
+  const grandTotalSegment = allSuppliersReportsData?.data?.data?.reduce(
+    (sum, data) => {
+      const maintotalSegment = data?.totalSegment;
+      return sum + maintotalSegment;
+    },
+    0,
+  );
 
   return (
     <div>
@@ -212,7 +252,7 @@ const SuppliersWiseSalesReports = () => {
                             control={control}
                             name={"supplierIds"}
                             defaultValue={[]}
-                            render={({ field, fieldState: { error } }) => (
+                            render={({ field }) => (
                               <Select
                                 isMulti
                                 menuShouldScrollIntoView
@@ -244,7 +284,7 @@ const SuppliersWiseSalesReports = () => {
                             control={control}
                             name={"flightTypeIds"}
                             defaultValue={[]}
-                            render={({ field, fieldState: { error } }) => (
+                            render={({ field }) => (
                               <Select
                                 isMulti
                                 menuShouldScrollIntoView
@@ -276,7 +316,7 @@ const SuppliersWiseSalesReports = () => {
                             control={control}
                             name={"tripTypeIds"}
                             defaultValue={[]}
-                            render={({ field, fieldState: { error } }) => (
+                            render={({ field }) => (
                               <Select
                                 isMulti
                                 menuShouldScrollIntoView
@@ -353,6 +393,108 @@ const SuppliersWiseSalesReports = () => {
             </div>
           </div>
         </div>
+
+        {allSuppliersReportsData?.data?.data?.length && (
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-body">
+                <Table
+                  responsive
+                  className="primary-table-bordered table-bordered"
+                >
+                  <thead className="thead-primary text-center">
+                    <tr style={{ whiteSpace: "nowrap", fontWeight: "bold" }}>
+                      <th>Supplier</th>
+                      <th>Carrier</th>
+                      <th>Route</th>
+                      <th>Sales</th>
+                      <th>Sales Contribution</th>
+                      <th>Number of Ticket</th>
+                      <th>Sum of Ticket Count</th>
+                      <th>Total Segment</th>
+                    </tr>
+                  </thead>
+                  {allSuppliersReportsDataLoading ? (
+                    <TableLoaderSkeleton />
+                  ) : (
+                    <tbody>
+                      {allSuppliersReportsData?.data?.data?.length === 0 && (
+                        <TableEmptyMessage />
+                      )}
+                      {allSuppliersReportsData?.data?.data?.map((data, i) => (
+                        <Fragment key={i}>
+                          <>
+                            <tr className="fw-bold">
+                              <td>{data?.supplierName}</td>
+                              <td></td>
+                              <td></td>
+                              <td>{data?.salesAmount?.toFixed(2)}</td>
+                              <td>{data?.salesContribution?.toFixed(2)}%</td>
+                              <td>{data?.numberOfTicket?.toFixed(2)}</td>
+                              <td>{data?.sumOfTicketCount?.toFixed(2)}%</td>
+                              <td>{data?.totalSegment?.toFixed(2)}</td>
+                            </tr>
+                            {data?.detailsListByCode.map((details, idx) => (
+                              <Fragment key={idx}>
+                                <>
+                                  <tr>
+                                    <td></td>
+                                    <td>{details.airlinesCode}</td>
+                                    <td></td>
+                                    <td>{details.salesAmount?.toFixed(2)}</td>
+                                    <td>
+                                      {details.salesContribution?.toFixed(2)}%
+                                    </td>
+                                    <td>
+                                      {details.numberOfTicket?.toFixed(2)}
+                                    </td>
+                                    <td>
+                                      {details.sumOfTicketCount?.toFixed(2)}%
+                                    </td>
+                                    <td>{details.totalSegment?.toFixed(2)}</td>
+                                  </tr>
+                                  {details?.detailsListByRoute?.map((d, id) => (
+                                    <Fragment key={id}>
+                                      <>
+                                        <tr>
+                                          <td></td>
+                                          <td></td>
+                                          <td>{d.route}</td>
+                                          <td>{d.salesAmount}</td>
+                                          <td>{d.salesContribution}%</td>
+                                          <td>{d.numberOfTicket}</td>
+                                          <td>{d.sumOfTicketCount}%</td>
+                                          <td>{d.totalSegment}</td>
+                                        </tr>
+                                      </>
+                                    </Fragment>
+                                  ))}
+                                </>
+                              </Fragment>
+                            ))}
+                          </>
+                        </Fragment>
+                      ))}
+                      {allSuppliersReportsData?.data?.data?.length > 0 && (
+                        <tr className="fw-bold">
+                          <td colSpan={2} className="text-end">
+                            Total Result:
+                          </td>
+                          <td></td>
+                          <td>{totalSalesAmount?.toFixed(2)}</td>
+                          <td>{totalSalesContribution?.toFixed(2)}%</td>
+                          <td>{totalNumberOfTicket?.toFixed(2)}</td>
+                          <td>{totalSumOfTicketCount?.toFixed(2)}%</td>
+                          <td>{grandTotalSegment?.toFixed(2)}</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  )}
+                </Table>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
