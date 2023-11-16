@@ -11,498 +11,6 @@ import { Table } from "react-bootstrap";
 import TableLoaderSkeleton from "../../components/SharedLayouts/TableLoaderSkeleton";
 import TableEmptyMessage from "../../components/SharedLayouts/TableEmptyMessage";
 
-const dummyData = [
-  {
-    airlinesCode: null,
-    route: "DAC-CXB",
-    salesAmount: 4270319.8,
-    salesContribution: 52.64,
-    numberOfTicket: 855,
-    sumOfTicketCount: 85.5,
-    totalSegment: 534,
-    detailsList: [
-      {
-        airlinesCode: "2A",
-        route: "DAC-CXB",
-        salesAmount: 103724,
-        salesContribution: 1.28,
-        numberOfTicket: 24,
-        sumOfTicketCount: 2.4,
-        totalSegment: 10,
-      },
-      {
-        airlinesCode: "BG",
-        route: "DAC-CXB",
-        salesAmount: 248466.8,
-        salesContribution: 3.06,
-        numberOfTicket: 68,
-        sumOfTicketCount: 6.8,
-        totalSegment: 45,
-      },
-      {
-        airlinesCode: "BS",
-        route: "DAC-CXB",
-        salesAmount: 2680936.4,
-        salesContribution: 33.05,
-        numberOfTicket: 682,
-        sumOfTicketCount: 68.2,
-        totalSegment: 420,
-      },
-      {
-        airlinesCode: "VQ",
-        route: "DAC-CXB",
-        salesAmount: 1237192.6,
-        salesContribution: 15.25,
-        numberOfTicket: 81,
-        sumOfTicketCount: 8.1,
-        totalSegment: 59,
-      },
-    ],
-  },
-  {
-    airlinesCode: null,
-    route: "DAC-DEL",
-    salesAmount: 159679,
-    salesContribution: 1.97,
-    numberOfTicket: 10,
-    sumOfTicketCount: 1,
-    totalSegment: 6,
-    detailsList: [
-      {
-        airlinesCode: "AI",
-        route: "DAC-DEL",
-        salesAmount: 21759,
-        salesContribution: 0.27,
-        numberOfTicket: 2,
-        sumOfTicketCount: 0.2,
-        totalSegment: 2,
-      },
-      {
-        airlinesCode: "UL",
-        route: "DAC-DEL",
-        salesAmount: 137920,
-        salesContribution: 1.7,
-        numberOfTicket: 8,
-        sumOfTicketCount: 0.8,
-        totalSegment: 4,
-      },
-    ],
-  },
-  {
-    airlinesCode: null,
-    route: "DAC-BKK,BKK-DAC",
-    salesAmount: 53340,
-    salesContribution: 0.66,
-    numberOfTicket: 2,
-    sumOfTicketCount: 0.2,
-    totalSegment: 2,
-    detailsList: [
-      {
-        airlinesCode: "BG",
-        route: "DAC-BKK,BKK-DAC",
-        salesAmount: 53340,
-        salesContribution: 0.66,
-        numberOfTicket: 2,
-        sumOfTicketCount: 0.2,
-        totalSegment: 2,
-      },
-    ],
-  },
-  {
-    airlinesCode: null,
-    route: "DAC-CGP,CGP-DAC",
-    salesAmount: 8612,
-    salesContribution: 0.11,
-    numberOfTicket: 1,
-    sumOfTicketCount: 0.1,
-    totalSegment: 2,
-    detailsList: [
-      {
-        airlinesCode: "BG",
-        route: "DAC-CGP,CGP-DAC",
-        salesAmount: 8612,
-        salesContribution: 0.11,
-        numberOfTicket: 1,
-        sumOfTicketCount: 0.1,
-        totalSegment: 2,
-      },
-    ],
-  },
-  {
-    airlinesCode: null,
-    route: "DAC-CXB,CXB-CGP,CGP-DAC",
-    salesAmount: 40080,
-    salesContribution: 0.49,
-    numberOfTicket: 2,
-    sumOfTicketCount: 0.2,
-    totalSegment: 8,
-    detailsList: [
-      {
-        airlinesCode: "BG",
-        route: "DAC-CXB,CXB-CGP,CGP-DAC",
-        salesAmount: 40080,
-        salesContribution: 0.49,
-        numberOfTicket: 2,
-        sumOfTicketCount: 0.2,
-        totalSegment: 8,
-      },
-    ],
-  },
-  {
-    airlinesCode: null,
-    route: "DAC-CXB,DAC-JSR",
-    salesAmount: 7942,
-    salesContribution: 0.1,
-    numberOfTicket: 1,
-    sumOfTicketCount: 0.1,
-    totalSegment: 2,
-    detailsList: [
-      {
-        airlinesCode: "BG",
-        route: "DAC-CXB,DAC-JSR",
-        salesAmount: 7942,
-        salesContribution: 0.1,
-        numberOfTicket: 1,
-        sumOfTicketCount: 0.1,
-        totalSegment: 2,
-      },
-    ],
-  },
-  {
-    airlinesCode: null,
-    route: "DAC-CGP",
-    salesAmount: 102294,
-    salesContribution: 1.26,
-    numberOfTicket: 30,
-    sumOfTicketCount: 3,
-    totalSegment: 23,
-    detailsList: [
-      {
-        airlinesCode: "BS",
-        route: "DAC-CGP",
-        salesAmount: 102294,
-        salesContribution: 1.26,
-        numberOfTicket: 30,
-        sumOfTicketCount: 3,
-        totalSegment: 23,
-      },
-    ],
-  },
-  {
-    airlinesCode: null,
-    route: "DAC-CXB,CXB-DAC",
-    salesAmount: 93906,
-    salesContribution: 1.16,
-    numberOfTicket: 10,
-    sumOfTicketCount: 1,
-    totalSegment: 18,
-    detailsList: [
-      {
-        airlinesCode: "BS",
-        route: "DAC-CXB,CXB-DAC",
-        salesAmount: 93906,
-        salesContribution: 1.16,
-        numberOfTicket: 10,
-        sumOfTicketCount: 1,
-        totalSegment: 18,
-      },
-    ],
-  },
-  {
-    airlinesCode: null,
-    route: "DAC-DXB",
-    salesAmount: 1368526,
-    salesContribution: 16.87,
-    numberOfTicket: 35,
-    sumOfTicketCount: 3.5,
-    totalSegment: 27,
-    detailsList: [
-      {
-        airlinesCode: "BS",
-        route: "DAC-DXB",
-        salesAmount: 1129422,
-        salesContribution: 13.92,
-        numberOfTicket: 30,
-        sumOfTicketCount: 3,
-        totalSegment: 16,
-      },
-      {
-        airlinesCode: "H1",
-        route: "DAC-DXB",
-        salesAmount: 90448,
-        salesContribution: 1.12,
-        numberOfTicket: 2,
-        sumOfTicketCount: 0.2,
-        totalSegment: 4,
-      },
-      {
-        airlinesCode: "MU",
-        route: "DAC-DXB",
-        salesAmount: 67346,
-        salesContribution: 0.83,
-        numberOfTicket: 1,
-        sumOfTicketCount: 0.1,
-        totalSegment: 3,
-      },
-      {
-        airlinesCode: "UK",
-        route: "DAC-DXB",
-        salesAmount: 81310,
-        salesContribution: 1,
-        numberOfTicket: 2,
-        sumOfTicketCount: 0.2,
-        totalSegment: 4,
-      },
-    ],
-  },
-  {
-    airlinesCode: null,
-    route: "DAC-DXB,DXB-DAC",
-    salesAmount: 490491,
-    salesContribution: 6.05,
-    numberOfTicket: 9,
-    sumOfTicketCount: 0.9,
-    totalSegment: 12,
-    detailsList: [
-      {
-        airlinesCode: "BS",
-        route: "DAC-DXB,DXB-DAC",
-        salesAmount: 414545,
-        salesContribution: 5.11,
-        numberOfTicket: 7,
-        sumOfTicketCount: 0.7,
-        totalSegment: 8,
-      },
-      {
-        airlinesCode: "H9",
-        route: "DAC-DXB,DXB-DAC",
-        salesAmount: 75946,
-        salesContribution: 0.94,
-        numberOfTicket: 2,
-        sumOfTicketCount: 0.2,
-        totalSegment: 4,
-      },
-    ],
-  },
-  {
-    airlinesCode: null,
-    route: "DAC-JSR",
-    salesAmount: 15230,
-    salesContribution: 0.19,
-    numberOfTicket: 6,
-    sumOfTicketCount: 0.6,
-    totalSegment: 2,
-    detailsList: [
-      {
-        airlinesCode: "BS",
-        route: "DAC-JSR",
-        salesAmount: 15230,
-        salesContribution: 0.19,
-        numberOfTicket: 6,
-        sumOfTicketCount: 0.6,
-        totalSegment: 2,
-      },
-    ],
-  },
-  {
-    airlinesCode: null,
-    route: "DAC-SPD",
-    salesAmount: 22869,
-    salesContribution: 0.28,
-    numberOfTicket: 8,
-    sumOfTicketCount: 0.8,
-    totalSegment: 8,
-    detailsList: [
-      {
-        airlinesCode: "BS",
-        route: "DAC-SPD",
-        salesAmount: 22869,
-        salesContribution: 0.28,
-        numberOfTicket: 8,
-        sumOfTicketCount: 0.8,
-        totalSegment: 8,
-      },
-    ],
-  },
-  {
-    airlinesCode: null,
-    route: "DAC-ZYL",
-    salesAmount: 12259,
-    salesContribution: 0.15,
-    numberOfTicket: 4,
-    sumOfTicketCount: 0.4,
-    totalSegment: 1,
-    detailsList: [
-      {
-        airlinesCode: "BS",
-        route: "DAC-ZYL",
-        salesAmount: 12259,
-        salesContribution: 0.15,
-        numberOfTicket: 4,
-        sumOfTicketCount: 0.4,
-        totalSegment: 1,
-      },
-    ],
-  },
-  {
-    airlinesCode: null,
-    route: "DAC-DXB,DXB-JFK",
-    salesAmount: 165724,
-    salesContribution: 2.04,
-    numberOfTicket: 1,
-    sumOfTicketCount: 0.1,
-    totalSegment: 2,
-    detailsList: [
-      {
-        airlinesCode: "EK",
-        route: "DAC-DXB,DXB-JFK",
-        salesAmount: 165724,
-        salesContribution: 2.04,
-        numberOfTicket: 1,
-        sumOfTicketCount: 0.1,
-        totalSegment: 2,
-      },
-    ],
-  },
-  {
-    airlinesCode: null,
-    route: "DAC-JFK",
-    salesAmount: 328944,
-    salesContribution: 4.06,
-    numberOfTicket: 4,
-    sumOfTicketCount: 0.4,
-    totalSegment: 5,
-    detailsList: [
-      {
-        airlinesCode: "KU",
-        route: "DAC-JFK",
-        salesAmount: 327552,
-        salesContribution: 4.04,
-        numberOfTicket: 3,
-        sumOfTicketCount: 0.3,
-        totalSegment: 2,
-      },
-      {
-        airlinesCode: "QR",
-        route: "DAC-JFK",
-        salesAmount: 1392,
-        salesContribution: 0.02,
-        numberOfTicket: 1,
-        sumOfTicketCount: 0.1,
-        totalSegment: 3,
-      },
-    ],
-  },
-  {
-    airlinesCode: null,
-    route: "DAC-LHR,LHR-DAC",
-    salesAmount: 770674,
-    salesContribution: 9.5,
-    numberOfTicket: 17,
-    sumOfTicketCount: 1.7,
-    totalSegment: 38,
-    detailsList: [
-      {
-        airlinesCode: "KU",
-        route: "DAC-LHR,LHR-DAC",
-        salesAmount: 569397,
-        salesContribution: 7.02,
-        numberOfTicket: 14,
-        sumOfTicketCount: 1.4,
-        totalSegment: 32,
-      },
-      {
-        airlinesCode: "MU",
-        route: "DAC-LHR,LHR-DAC",
-        salesAmount: 201277,
-        salesContribution: 2.48,
-        numberOfTicket: 3,
-        sumOfTicketCount: 0.3,
-        totalSegment: 6,
-      },
-    ],
-  },
-  {
-    airlinesCode: null,
-    route: "DAC-KUL",
-    salesAmount: 81150,
-    salesContribution: 1,
-    numberOfTicket: 2,
-    sumOfTicketCount: 0.2,
-    totalSegment: 4,
-    detailsList: [
-      {
-        airlinesCode: "SQ",
-        route: "DAC-KUL",
-        salesAmount: 81150,
-        salesContribution: 1,
-        numberOfTicket: 2,
-        sumOfTicketCount: 0.2,
-        totalSegment: 4,
-      },
-    ],
-  },
-  {
-    airlinesCode: null,
-    route: "DAC-DXB,DXB-LHR",
-    salesAmount: 92891,
-    salesContribution: 1.15,
-    numberOfTicket: 1,
-    sumOfTicketCount: 0.1,
-    totalSegment: 4,
-    detailsList: [
-      {
-        airlinesCode: "SV",
-        route: "DAC-DXB,DXB-LHR",
-        salesAmount: 92891,
-        salesContribution: 1.15,
-        numberOfTicket: 1,
-        sumOfTicketCount: 0.1,
-        totalSegment: 4,
-      },
-    ],
-  },
-  {
-    airlinesCode: null,
-    route: "DAC-CXB,DAC-CXB,CXB-DAC",
-    salesAmount: 21692,
-    salesContribution: 0.27,
-    numberOfTicket: 1,
-    sumOfTicketCount: 0.1,
-    totalSegment: 3,
-    detailsList: [
-      {
-        airlinesCode: "VQ",
-        route: "DAC-CXB,DAC-CXB,CXB-DAC",
-        salesAmount: 21692,
-        salesContribution: 0.27,
-        numberOfTicket: 1,
-        sumOfTicketCount: 0.1,
-        totalSegment: 3,
-      },
-    ],
-  },
-  {
-    airlinesCode: null,
-    route: "DAC-RJH",
-    salesAmount: 5225,
-    salesContribution: 0.06,
-    numberOfTicket: 1,
-    sumOfTicketCount: 0.1,
-    totalSegment: 1,
-    detailsList: [
-      {
-        airlinesCode: "VQ",
-        route: "DAC-RJH",
-        salesAmount: 5225,
-        salesContribution: 0.06,
-        numberOfTicket: 1,
-        sumOfTicketCount: 0.1,
-        totalSegment: 1,
-      },
-    ],
-  },
-];
 const RoutesWiseSalesReports = () => {
   const [downloadTypes] = useState([
     { id: "excel", name: "Excel" },
@@ -535,7 +43,7 @@ const RoutesWiseSalesReports = () => {
     endpoint: "/api/Report/GetRouteWiseSalesReport",
     onSuccess: () => {},
   });
-
+  console.log(allRoutesReportsData.data.data);
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFile({
@@ -593,8 +101,61 @@ const RoutesWiseSalesReports = () => {
   const fromDate = watch("fromDate");
   const toDate = watch("toDate");
 
-  // const detailsLength = allRoutesReportsData.data.data.map(
-  const detailsLength = dummyData.map((d) => d.detailsList.length);
+  const totalSalesAmount = allRoutesReportsData?.data?.data.reduce(
+    (sum, data) => {
+      const mainSalesAmount = data.salesAmount;
+      const detailsSalesAmount = data.detailsList.reduce(
+        (detailsSum, details) => detailsSum + details.salesAmount,
+        0,
+      );
+      return sum + mainSalesAmount + detailsSalesAmount;
+    },
+    0,
+  );
+  const totalSalesContribution = allRoutesReportsData?.data?.data.reduce(
+    (sum, data) => {
+      const mainSalesContribution = data.salesContribution;
+      const detailsSalesContribution = data.detailsList.reduce(
+        (detailsSum, details) => detailsSum + details.salesContribution,
+        0,
+      );
+      return sum + mainSalesContribution + detailsSalesContribution;
+    },
+    0,
+  );
+  const totalNumberOfTicket = allRoutesReportsData?.data?.data.reduce(
+    (sum, data) => {
+      const mainnumberOfTicket = data.numberOfTicket;
+      const detailsnumberOfTicket = data.detailsList.reduce(
+        (detailsSum, details) => detailsSum + details.numberOfTicket,
+        0,
+      );
+      return sum + mainnumberOfTicket + detailsnumberOfTicket;
+    },
+    0,
+  );
+  const totalSumOfTicketCount = allRoutesReportsData?.data?.data.reduce(
+    (sum, data) => {
+      const mainsumOfTicketCount = data.sumOfTicketCount;
+      const detailssumOfTicketCount = data.detailsList.reduce(
+        (detailsSum, details) => detailsSum + details.sumOfTicketCount,
+        0,
+      );
+      return sum + mainsumOfTicketCount + detailssumOfTicketCount;
+    },
+    0,
+  );
+  const grandTotalSegment = allRoutesReportsData?.data?.data.reduce(
+    (sum, data) => {
+      const maintotalSegment = data.totalSegment;
+      const detailstotalSegment = data.detailsList.reduce(
+        (detailsSum, details) => detailsSum + details.totalSegment,
+        0,
+      );
+      return sum + maintotalSegment + detailstotalSegment;
+    },
+    0,
+  );
 
   return (
     <div>
@@ -835,26 +396,26 @@ const RoutesWiseSalesReports = () => {
                   <TableLoaderSkeleton />
                 ) : (
                   <tbody>
-                    {/* {allRoutesReportsData?.data?.data?.length === 0 && ( */}
-                    {dummyData?.length === 0 && <TableEmptyMessage />}
-                    {/* {allRoutesReportsData?.data?.data?.map((data, i) => ( */}
-                    {dummyData?.map((data, i) => (
+                    {allRoutesReportsData?.data?.data?.length === 0 && (
+                      <TableEmptyMessage />
+                    )}
+                    {allRoutesReportsData?.data?.data?.map((data, i) => (
                       <Fragment key={i}>
                         <>
-                          <tr>
+                          <tr className="fw-bold">
                             <td>{data.route}</td>
                             <td></td>
-                            <td>{data.salesAmount}</td>
-                            <td>{data.salesContribution}</td>
+                            <td>{data.salesAmount.toFixed(2)}</td>
+                            <td>{data.salesContribution}%</td>
                             <td>{data.numberOfTicket}</td>
-                            <td>{data.sumOfTicketCount}</td>
+                            <td>{data.sumOfTicketCount}%</td>
                             <td>{data.totalSegment}</td>
                           </tr>
                           {data.detailsList.map((details) => (
                             <tr key={details.airlinesCode}>
                               <td></td>
                               <td>{details.airlinesCode || ""}</td>
-                              <td>{details.salesAmount}</td>
+                              <td>{details.salesAmount.toFixed(2)}</td>
                               <td>{details.salesContribution}%</td>
                               <td>{details.numberOfTicket}</td>
                               <td>{details.sumOfTicketCount}%</td>
@@ -864,82 +425,18 @@ const RoutesWiseSalesReports = () => {
                         </>
                       </Fragment>
                     ))}
-                    {/* {allRoutesReportsData?.data?.data?.length > 0 && ( */}
-                    {dummyData?.length > 0 && (
+                    {allRoutesReportsData?.data?.data?.length > 0 && (
                       <tr className="fw-bold">
                         <td colSpan={2} className="text-end">
                           Grand Total:
                         </td>
-                        <td>8,111,847.80</td>
-                        <td>100%</td>
-                        <td>1,000.00</td>
-                        <td>100%</td>
-                        <td>702.00</td>
+                        <td>{totalSalesAmount.toFixed(2)}</td>
+                        <td>{totalSalesContribution.toFixed(2)}%</td>
+                        <td>{totalNumberOfTicket.toFixed(2)}</td>
+                        <td>{totalSumOfTicketCount.toFixed(2)}%</td>
+                        <td>{grandTotalSegment.toFixed(2)}</td>
                       </tr>
                     )}
-                    <tr>
-                      <th>A</th>
-                      <th>B</th>
-                      <th>C</th>
-                      <th>D</th>
-                      <th>E</th>
-                      <th>F</th>
-                      <th>G</th>
-                    </tr>
-                    <tr>
-                      <td>r</td>
-                      <td></td>
-                      <td>sa</td>
-                      <td>sc</td>
-                      <td>nt</td>
-                      <td>st</td>
-                      <td>ts</td>
-                    </tr>
-                    <tr>
-                      <td></td>
-                      <td>ac</td>
-                      <td>sa</td>
-                      <td>sc</td>
-                      <td>nt</td>
-                      <td>st</td>
-                      <td>ts</td>
-                    </tr>
-                    <tr>
-                      <td></td>
-                      <td>ac</td>
-                      <td>sa</td>
-                      <td>sc</td>
-                      <td>nt</td>
-                      <td>st</td>
-                      <td>ts</td>
-                    </tr>
-                    <tr>
-                      <td></td>
-                      <td>ac</td>
-                      <td>sa</td>
-                      <td>sc</td>
-                      <td>nt</td>
-                      <td>st</td>
-                      <td>ts</td>
-                    </tr>
-                    <tr>
-                      <td>r</td>
-                      <td></td>
-                      <td>sa</td>
-                      <td>sc</td>
-                      <td>nt</td>
-                      <td>st</td>
-                      <td>ts</td>
-                    </tr>
-                    <tr>
-                      <td></td>
-                      <td>ac</td>
-                      <td>sa</td>
-                      <td>sc</td>
-                      <td>nt</td>
-                      <td>st</td>
-                      <td>ts</td>
-                    </tr>
                   </tbody>
                 )}
               </Table>
