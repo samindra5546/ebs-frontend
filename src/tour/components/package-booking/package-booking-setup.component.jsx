@@ -19,7 +19,7 @@ export const PackageBookingSetup = () => {
     if (!inquiryIdSearchParamValue && !bookingIdSearchParamValue) {
       reset();
       setSelectedPackage({});
-      setFetchedFormData({})
+      setFetchedFormData({});
     }
   }, [inquiryIdSearchParamValue, bookingIdSearchParamValue]);
 
@@ -41,10 +41,10 @@ export const PackageBookingSetup = () => {
   const [selectedBooking, setSelectedBooking] = useState();
   const [selectedPackage, setSelectedPackage] = useState(); // value from api response, or from booking form input
   useEffect(() => {
-    if(!bookingId && !selectedPackage?.id) {
-      setActiveTab("setup")
+    if (!bookingId && !selectedPackage?.id) {
+      setActiveTab('setup');
     }
-  }, [bookingId, selectedPackage?.id])
+  }, [bookingId, selectedPackage?.id]);
 
   const [inquiryType, setInquiryType] = useState(); // 1 = General, 2 = Tour Spesific
   const [activeTab, setActiveTab] = useState('setup');
@@ -118,7 +118,7 @@ export const PackageBookingSetup = () => {
         setSelectedBooking({
           id: data?.id,
           businessId: data?.bookingNumber
-        })
+        });
       },
       onError: () => {
         removeSearchParams();
@@ -229,29 +229,31 @@ export const PackageBookingSetup = () => {
 
       <div className="d-flex justify-content-between my-4">
         <h4 className="fs-2">Package Booking</h4>
-        <Link
-          style={{
-            backgroundColor: '#EAE0FF',
-            height: '2.5rem',
-            width: '8rem',
-            fontSize: '0.8rem',
-            border: '2px solid #362465',
-            borderRadius: '5px',
-            pointerEvents:
-              inquiryIdSearchParamValue || bookingIdSearchParamValue
-                ? 'auto'
-                : 'none'
-          }}
-          className="d-flex justify-content-center align-items-center"
-          to={
-            bookingIdSearchParamValue
-              ? '/booked-package'
-              : inquiryType === 1
-              ? '/general-inquiry'
-              : '/tour-package-inquiry'
-          }>
-          Back to List View
-        </Link>
+        {inquiryIdSearchParamValue || bookingIdSearchParamValue ? (
+          <Link
+            style={{
+              backgroundColor: '#EAE0FF',
+              height: '2.5rem',
+              width: '8rem',
+              fontSize: '0.8rem',
+              border: '2px solid #362465',
+              borderRadius: '5px'
+              // pointerEvents:
+              //   inquiryIdSearchParamValue || bookingIdSearchParamValue
+              //     ? 'auto'
+              //     : 'none'
+            }}
+            className="d-flex justify-content-center align-items-center"
+            to={
+              bookingIdSearchParamValue
+                ? '/booked-package'
+                : inquiryType === 1
+                ? '/general-inquiry'
+                : '/tour-package-inquiry'
+            }>
+            Back to List View
+          </Link>
+        ) : null}
       </div>
 
       {/* Search Info Section */}
@@ -335,12 +337,16 @@ export const PackageBookingSetup = () => {
         <div
           role="button"
           onClick={() => {
-            if(bookingId && selectedPackage?.id) {
+            if (bookingId && selectedPackage?.id) {
               setActiveTab('payment');
             }
           }}
-          style={bookingId && selectedPackage?.id ? {} : { cursor: "not-allowed" }}
-          className={`${bookingId && selectedPackage?.id ? "" : "text-muted"} user-select-none px-3 py-2 border-bottom border-2 ${
+          style={
+            bookingId && selectedPackage?.id ? {} : { cursor: 'not-allowed' }
+          }
+          className={`${
+            bookingId && selectedPackage?.id ? '' : 'text-muted'
+          } user-select-none px-3 py-2 border-bottom border-2 ${
             activeTab === 'payment'
               ? 'fw-bold border-primary border-4'
               : 'border-light border-2'
@@ -357,7 +363,10 @@ export const PackageBookingSetup = () => {
           fetchedFormData={fetchedFormData}
         />
       ) : (
-        <BookingPayment bookingInfo={selectedBooking} selectedPackage={selectedPackage} />
+        <BookingPayment
+          bookingInfo={selectedBooking}
+          selectedPackage={selectedPackage}
+        />
       )}
     </div>
   );
