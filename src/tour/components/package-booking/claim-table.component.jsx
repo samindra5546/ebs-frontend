@@ -1,15 +1,14 @@
-import React, { useRef, useState } from 'react';
 import {
-  flexRender,
+  createColumnHelper,
   getCoreRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
-  useReactTable,
-  createColumnHelper
+  useReactTable
 } from '@tanstack/react-table';
+import React from 'react';
 import { Table } from 'react-bootstrap';
-import TableLoaderSkeleton from '../common/table/TableLoaderSkeleton';
 import TableEmptyMessage from '../common/table/TableEmptyMessage';
+import TableLoaderSkeleton from '../common/table/TableLoaderSkeleton';
 
 export const ClaimTable = ({
   tableData,
