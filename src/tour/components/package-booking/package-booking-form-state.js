@@ -73,40 +73,40 @@ export function getPackageBookingFormSchema() {
   return yup.object().shape(
     {
       // booking customer info
-      invoiceAddress: yup.string().required(),
+      invoiceAddress: yup.string().required('Invoice address is required'),
       bookingDate: yup
         .date()
         .typeError('Invalid date')
         .required('Booking date is required'),
-      mobileNumber: yup.string().required(),
+      mobileNumber: yup.string().required('Mobile number is required'),
       bookingEmail: yup
         .string()
         .email('Email is not properly formatted')
-        .required(),
-      bookingName: yup.string().required(),
+        .required('Booking email is required'),
+      bookingName: yup.string().required('Booking name is required'),
 
       // booking information
-      tourCode: yup.string().required(),
+      tourCode: yup.string().required('Tour code is required'),
       tourPackageId: yup.number().notRequired(), // for payload use only
-      tourName: yup.string().required(),
-      tourLocation: yup.mixed().required(),
+      tourName: yup.string().required('Tour name is required'),
+      tourLocation: yup.mixed().required('Tour location is required'),
       inquiryLocation: yup.mixed().required(), // for payload use only
       tourDirection: yup
         .string()
-        .oneOf(['IN_BOUND', 'OUT_BOUND'])
+        .oneOf(['IN_BOUND', 'OUT_BOUND'], 'Select an option')
         .notOneOf([0])
-        .required(),
+        .required('Tour direction is required'),
       travelMode: yup
         .string()
-        .oneOf(['WITH_FLIGHT', 'WITHOUT_FLIGHT'])
+        .oneOf(['WITH_FLIGHT', 'WITHOUT_FLIGHT'], 'Select an option')
         .notOneOf([0])
-        .required(),
+        .required('Travel mode is required'),
       packageMode: yup
         .string()
-        .oneOf(['NIGHT_STAY', 'ACTIVITY_BASED'])
+        .oneOf(['NIGHT_STAY', 'ACTIVITY_BASED'], 'Select an option')
         .notOneOf([0])
-        .required(),
-      packageFor: yup.number().required(),
+        .required('Package mode is required'),
+      packageFor: yup.number().required('Package for is required'),
       noOfNights: yup
         .number()
         .min(0, 'Minimum number of nights is 0')
@@ -143,7 +143,7 @@ export function getPackageBookingFormSchema() {
         .typeError('Invalid date')
         .required('Journey date is required'),
       isHajjUmrah: yup.boolean().notRequired(),
-      tourDescription: yup.string().required(),
+      tourDescription: yup.string().required('Tour description is required'),
       paymentInstruction: yup.string().notRequired(),
       remarks: yup.string().notRequired(),
 
@@ -169,7 +169,7 @@ export function getPackageBookingFormSchema() {
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
-        .required('Required'),
+        .required('Package cost is required'),
       packagePriceAfterDefaultMarkup: yup
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
