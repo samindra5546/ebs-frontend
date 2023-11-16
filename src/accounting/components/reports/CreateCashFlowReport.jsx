@@ -1,5 +1,5 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import React from "react";
+import React, { useState } from "react";
 import { Button, Col, Row } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import { useUserContext } from "../../../context/UserProvider";
@@ -14,6 +14,7 @@ const { PREVIEW, CLEAR } = FORM_TEXTS;
 
 const CreateCashFlowReport = ({ fields }) => {
   const { userData } = useUserContext();
+  const [isDisable, setIsDisable] = useState(false);
 
   const {
     register,
@@ -30,8 +31,8 @@ const CreateCashFlowReport = ({ fields }) => {
       reportType: "DM",
       isIgnoreZero: true,
       isIgnorClosingYear: false,
-      BranchId: userData?.branchId,
-      BranchName: userData?.branchName,
+      BranchId: userData?.branchId || "",
+      BranchName: userData?.branchName || "",
       fromDate: new Date(),
       toDate: new Date(),
       isTransactionOrValuedDate: true,
@@ -52,7 +53,13 @@ const CreateCashFlowReport = ({ fields }) => {
   };
 
   const getSelectedValue = (obj) => {
-    setValue("BranchName", obj?.name);
+    setValue("BranchName", obj?.name ?? "");
+
+    if (obj?.name) {
+      setIsDisable(false);
+    } else {
+      setIsDisable(true);
+    }
   };
 
   // custom drop-down-label maker
@@ -126,7 +133,12 @@ const CreateCashFlowReport = ({ fields }) => {
           </Row>
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <Button type="submit" variant="primary" className="mt-2">
+            <Button
+              type="submit"
+              variant="primary"
+              className="mt-2"
+              disabled={isDisable}
+            >
               {PREVIEW}
             </Button>
 
@@ -135,6 +147,12 @@ const CreateCashFlowReport = ({ fields }) => {
               className="btn btn-danger mt-2"
               onClick={() => {
                 reset();
+
+                if (userData?.branchId) {
+                  setIsDisable(false);
+                } else {
+                  setIsDisable(true);
+                }
               }}
             >
               {CLEAR}

@@ -1,13 +1,19 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import React from "react";
+import React, { useState } from "react";
 import { Button, Col, Row } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import { useUserContext } from "../../../context/UserProvider";
 import { dateFormatter } from "../../../utilities/dateFormatter";
+import { FORM_TEXTS } from "../../utils/formText";
 import TrailBalanceReportSchema from "../centralconfiguration/validation/trailbalancevalidationschema";
 import CommonInputFields from "../common/CommonInputFields";
+
+const { PREVIEW, CLEAR } = FORM_TEXTS;
+
 const CreateTrailbalanceReport = ({ fields }) => {
   const { userData } = useUserContext();
+
+  const [isDisable, setIsDisable] = useState(false);
 
   const {
     register,
@@ -26,8 +32,8 @@ const CreateTrailbalanceReport = ({ fields }) => {
       reportType: "summary",
       isIgnoreZero: true,
       isIgnorClosingYear: false,
-      BranchId: userData?.branchId,
-      BranchName: userData?.branchName,
+      BranchId: userData?.branchId || "",
+      BranchName: userData?.branchName || "",
       fromDate: new Date(),
       toDate: new Date(),
     },
@@ -41,8 +47,15 @@ const CreateTrailbalanceReport = ({ fields }) => {
     });
     window.open(`/trailBalancePreview?${searchParams.toString()}`, "_blank");
   };
+
   const getSelectedValue = (obj) => {
     setValue("BranchName", obj?.name);
+
+    if (obj?.name) {
+      setIsDisable(false);
+    } else {
+      setIsDisable(true);
+    }
   };
 
   // custom drop-down-label maker
@@ -138,8 +151,13 @@ const CreateTrailbalanceReport = ({ fields }) => {
           </Row>
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <Button type="submit" variant="primary" className="mt-2">
-              Preview
+            <Button
+              type="submit"
+              variant="primary"
+              className="mt-2"
+              disabled={isDisable}
+            >
+              {PREVIEW}
             </Button>
 
             <button
@@ -147,9 +165,15 @@ const CreateTrailbalanceReport = ({ fields }) => {
               className="btn btn-danger mt-2"
               onClick={() => {
                 reset();
+
+                if (userData?.branchId) {
+                  setIsDisable(false);
+                } else {
+                  setIsDisable(true);
+                }
               }}
             >
-              Clear
+              {CLEAR}
             </button>
           </div>
         </form>
