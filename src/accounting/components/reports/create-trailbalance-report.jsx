@@ -49,7 +49,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
   };
 
   const getSelectedValue = (obj) => {
-    setValue("BranchName", obj?.name);
+    setValue("BranchName", obj?.name ?? "");
 
     if (obj?.name) {
       setIsDisable(false);
