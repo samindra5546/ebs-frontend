@@ -1436,6 +1436,7 @@ export const BookingForm = ({
                   <TourSmallInput
                     name="packageCostPrice"
                     label="Package Cost Price :"
+                    currency="BDT"
                     isRequired
                     register={register}
                     errors={errors}
