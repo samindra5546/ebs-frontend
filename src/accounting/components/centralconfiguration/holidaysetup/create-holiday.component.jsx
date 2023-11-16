@@ -6,11 +6,10 @@ import usePost from "../../../hooks/use-post.hook";
 
 import LoadingButton from "../../common/LoadingButton";
 import Holiday_Array_validationSchema from "./holidayarray-validation-schema";
-import { IoIosArrowDown } from "react-icons/io";
 
 // External Imports .....
 import { yupResolver } from "@hookform/resolvers/yup";
-import { differenceInDays, addDays } from "date-fns";
+import { differenceInDays } from "date-fns";
 import React, { useEffect, useState } from "react";
 import { Button, Form, Table } from "react-bootstrap";
 import DatePicker from "react-datepicker";
@@ -25,7 +24,6 @@ import CommonDataLoader from "../../common/CommonDataLoader";
 import { SearchLoader } from "../../../assets";
 import CommonInputFields from "../../common/CommonInputFields";
 import formatDate from "../../../utils/formatDate";
-import { formatDatewithMonth } from "../../../../utilities/dateFormatter";
 
 export const CreateHoliday = ({ closebtn, refetch }) => {
   const [fiscalYearId, setFiscalId] = useState(""); // for fiscal year Id

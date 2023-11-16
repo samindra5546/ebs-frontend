@@ -10,12 +10,10 @@ import useGET from "../../hooks/use-get.hook";
 import { useEffect } from "react";
 import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
 import usePost from "../../hooks/use-post.hook";
-import { formatDatewithMonth } from "../../../utilities/dateFormatter";
 import formatDate from "../../utils/formatDate";
 
 const CreateDayOpenClose = () => {
   const [id, setId] = useState();
-  const [payload,setPayload] = useState();
   const {
     handleSubmit,
     reset,
@@ -132,12 +130,9 @@ const CreateDayOpenClose = () => {
               <button
                 type="button"
                 className="btn btn-danger mt-2"
-                // onClick={() => {
-                //   reset({
-                //     accountNo: "",
-                //     transNo: "",
-                //   });
-                // }}
+                onClick={() => {
+                  reset();
+                }}
               >
                 Clear
               </button>
