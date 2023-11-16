@@ -266,6 +266,7 @@ export const LocationSetup = () => {
       data?.pointsOfInterests.length > 0
     ) {
       setLoadingState((prev) => ({ ...prev, pointsOfInterestContents: true }));
+      setTogglePointOfInterest(true);
 
       const poiPromise = data.pointsOfInterests.map(
         async (item, parentIndex) => {
@@ -337,16 +338,13 @@ export const LocationSetup = () => {
 
   const { fields, append, remove } = useFieldArray({
     control,
-    name: 'pointsOfInterests'
+    name: 'pointsOfInterests',
+  
   });
 
   const poiToggleHandler = () => {
     setTogglePointOfInterest((addPoi) => !addPoi);
-    fields.length;
-    console.log(
-      '🚀 ~ file: LocationSetup.jsx:356 ~ poiToggleHandler ~ fields.length:',
-      fields
-    );
+
     if (fields.length === 0) {
       append({
         poiName: '',
@@ -363,22 +361,8 @@ export const LocationSetup = () => {
     }
   };
 
-  const firstEmptyRow = [
-    {
-      poiName: '',
-      description: '',
-      isActive: true,
-      pointsOfInterestContents: [
-        {
-          file: null,
-          position: '',
-          videoLink: ''
-        }
-      ]
-    }
-  ];
+  const firstEmptyRow = [];
 
-  console.log(errors)
   return (
     <>
       <TourPageTitle
