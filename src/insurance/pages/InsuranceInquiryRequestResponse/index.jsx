@@ -1,19 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
 import React from "react";
 import { useForm } from "react-hook-form";
+import { useParams } from "react-router-dom";
 import DatePickerController from "../../../flight/components/Common/FormComponents/DatePickerController";
-import FilePickerController from "../../../flight/components/Common/FormComponents/FilePickerController";
 import ReactSelectInputController from "../../../flight/components/Common/FormComponents/ReactSelectInputController";
 import SelectInputController from "../../../flight/components/Common/FormComponents/SelectInputController";
+import SimpleFormActions from "../../../flight/components/Common/FormComponents/SimpleFormActions";
 import SimpleFormBuilder from "../../../flight/components/Common/FormComponents/SimpleFormBuilder";
 import TextAreaInputController from "../../../flight/components/Common/FormComponents/TextAreaInputController";
 import CustomTable from "../../../flight/components/Common/TableComponents/CustomTable";
+import TablePagination from "../../../flight/components/Common/TableComponents/TablePagination";
+import CustomLoading from "../../../flight/components/SharedLayouts/CustomLoading";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import useUrlPagination from "../../../flight/hooks/useUrlPagination";
 
 const InsuranceInquiryRequestResponse = () => {
   const { page, size } = useUrlPagination();
-  const { control } = useForm();
+  const { inquiryId } = useParams();
+  const { control, handleSubmit, reset, setValue } = useForm();
+
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    "/api/Country/DropdownForCountries",
+  ]);
 
   const formInputs = [
     {
@@ -23,20 +31,30 @@ const InsuranceInquiryRequestResponse = () => {
       },
     },
     {
-      name: "customerEmail",
+      name: "email",
+      label: "Customer Email",
       inputProps: {
         readOnly: true,
       },
     },
     {
-      name: "customerPhone",
+      name: "phone",
+      label: "Customer Phone",
       inputProps: {
         readOnly: true,
       },
     },
     {
-      name: "destinationCountry",
+      name: "dateofInquiry",
+      controller: DatePickerController,
+    },
+    {
+      name: "destinationCountryId",
+      label: "Destination Country",
       controller: ReactSelectInputController,
+      inputProps: {
+        options: countryOptions,
+      },
     },
     {
       name: "journeyDate",
@@ -49,7 +67,8 @@ const InsuranceInquiryRequestResponse = () => {
     {
       name: "numberOfTravelers",
       inputProps: {
-        readOnly: true,
+        // readOnly: true,
+        type: "number",
       },
     },
     {
@@ -64,10 +83,6 @@ const InsuranceInquiryRequestResponse = () => {
       controller: TextAreaInputController,
     },
     {
-      name: "attachment",
-      controller: FilePickerController,
-    },
-    {
       name: "nextReminderDate",
       controller: DatePickerController,
     },
@@ -76,6 +91,12 @@ const InsuranceInquiryRequestResponse = () => {
       controller: SelectInputController,
     },
   ];
+
+  const setFormValues = (data) => {
+    formInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
+  };
 
   const tableColumns = [
     {
@@ -102,12 +123,30 @@ const InsuranceInquiryRequestResponse = () => {
   //#region Insurance Inquiry Request Response Queries
 
   const {
-    data: { data: allInquiryRequestResponse = {} } = {},
-    isLoading: allInquiryRequestResponseLoading,
+    data: { data: inquiryRequestDetails = {} } = {},
+    isLoading: inquiryRequestDetailsLoading,
+  } = useQuery(
+    [
+      `/api/InsuranceInquiry/GetInsuranceBookingInfoForInquiryResponse?InsuranceBookingId=${inquiryId}`,
+    ],
+    {
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+      },
+    },
+  );
+
+  const {
+    data: { data: allInquiryRequestResponseHistory = {} } = {},
+    isLoading: allInquiryRequestResponseHistoryLoading,
   } = useQuery([
-    `/GetInsuranceBookingInquiryResponseList?PageNumber=${page}&PageSize=${size}`,
+    `/api/InsuranceInquiry/GetInsuranceBookingInquiryResponseList?InsuranceBookingId=${inquiryId}&PageNumber=${page}&PageSize=${size}`,
   ]);
   //#endregion
+
+  const handleFormSubmit = (data) => {
+    console.log(data);
+  };
 
   return (
     <div>
@@ -123,12 +162,25 @@ const InsuranceInquiryRequestResponse = () => {
           <h4 className="card-title">Package Inquiry Info</h4>
         </div>
         <div className="card-body">
-          <SimpleFormBuilder
-            isSingleList
-            control={control}
-            formInputs={formInputs}
-            onFormSubmit={console.log}
-          />
+          {inquiryRequestDetailsLoading ? (
+            <CustomLoading fullscreen={false} />
+          ) : (
+            <form onSubmit={handleSubmit(handleFormSubmit)}>
+              <SimpleFormBuilder
+                isSingleColumn
+                control={control}
+                formInputs={formInputs}
+              />
+
+              <SimpleFormActions
+                isSingleColumn
+                onFormReset={() => setFormValues(inquiryRequestDetails)}
+                // onUpdateReset={() => setFormValues(supplierForUpdate)}
+                // isUpdating={!!supplierForUpdate?.id}
+                // isLoading={supplierCreateLoading || supplierUpdateLoading}
+              />
+            </form>
+          )}
         </div>
       </div>
 
@@ -139,8 +191,13 @@ const InsuranceInquiryRequestResponse = () => {
         <div className="card-body">
           <CustomTable
             columns={tableColumns}
-            data={allInquiryRequestResponse?.data}
-            tableLoading={allInquiryRequestResponseLoading}
+            data={allInquiryRequestResponseHistory?.data}
+            tableLoading={allInquiryRequestResponseHistoryLoading}
+          />
+
+          <TablePagination
+            totalPages={allInquiryRequestResponseHistory?.totalPages}
+            totalRecords={allInquiryRequestResponseHistory?.totalRecords}
           />
         </div>
       </div>
