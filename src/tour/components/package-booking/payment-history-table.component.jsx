@@ -1,15 +1,19 @@
-import React from 'react'
-import { CustomTourTableClient } from '../common/CustomTourTableClient'
+import React from 'react';
+import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { createColumnHelper } from '@tanstack/react-table';
+import { dateFormatter } from '$utilities/dateFormatter';
 
-export const PaymentHistoryTable = ({tableData}) => {
+export const PaymentHistoryTable = ({ tableData }) => {
   const columnHelper = createColumnHelper();
 
   const paymentHistoryActionFn = (tableInstance) => {
     return (
-      <div role='button' className='text-primary text-center' onClick={() => {
-        console.log("Handle Email")
-      }}>
+      <div
+        role="button"
+        className="text-primary text-center"
+        onClick={() => {
+          console.log('Handle Email');
+        }}>
         Email
       </div>
     );
@@ -17,10 +21,12 @@ export const PaymentHistoryTable = ({tableData}) => {
 
   const PaymentHistoryColumns = [
     columnHelper.accessor('claimDate', {
-      header: () => <span>Claim Date</span>
+      header: () => <span>Claim Date</span>,
+      cell: (data) => dateFormatter(data.getValue())
     }),
     columnHelper.accessor('paymentDate', {
-      header: () => <span>Payment Date</span>
+      header: () => <span>Payment Date</span>,
+      cell: (data) => dateFormatter(data.getValue())
     }),
     columnHelper.accessor('paymentSource', {
       header: () => <span>Payment Source</span>
@@ -29,13 +35,13 @@ export const PaymentHistoryTable = ({tableData}) => {
       header: () => <span>Reference</span>
     }),
     columnHelper.accessor('claimAmount', {
-      header: () => <span>Claim Amount</span>,
+      header: () => <span>Claim Amount</span>
     }),
     columnHelper.accessor('paymentAmount', {
-      header: () => <span>Payment Amount</span>,
+      header: () => <span>Payment Amount</span>
     }),
     columnHelper.accessor('remarks', {
-      header: () => <span>Remarks</span>,
+      header: () => <span>Remarks</span>
     }),
     columnHelper.accessor('id', {
       header: () => <span>Action</span>,
@@ -49,5 +55,5 @@ export const PaymentHistoryTable = ({tableData}) => {
       data={tableData}
       title="Payment History List"
     />
-  )
-}
+  );
+};

@@ -4,45 +4,46 @@ import { ClaimTable } from './claim-table.component';
 import { useTourPost, useTourQuery } from '$tour/tour-api/tourQueryClient';
 import { PaymentHistoryTable } from './payment-history-table.component';
 
-
-export const BookingPayment = ({bookingInfo, selectedPackage}) => {
-
+export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
   const [claimAmount, setClaimAmount] = useState(null);
   useEffect(() => {
-    setClaimAmount(null)
+    setClaimAmount(null);
   }, [bookingInfo?.businessId]);
 
-  // const { data, refetch } = useTourQuery(
-  //   ['package-booking-payment', bookingInfo?.id],
-  //   `/claimGeneration?bookingNumber=${bookingInfo?.id}`
-  //   );
-
-  const { mutate: claimPaymentPostMutate, isLoading: claimPaymentPostLoading } = useTourPost(
-    `/claimGeneration`,
-    {
-      onSuccess: () => {
-      }
-    }
+  const {
+    data: fetchedData,
+    isLoading: clientPaymentFetchLoading,
+    refetch
+  } = useTourQuery(
+    ['package-booking-payment', bookingInfo?.businessId],
+    `/claimGeneration?bookingNumber=${bookingInfo?.businessId}`
   );
+
+  const { mutate: claimPaymentPostMutate, isLoading: claimPaymentPostLoading } =
+    useTourPost(`/claimGeneration`, {
+      onSuccess: () => {
+        refetch();
+      }
+    });
 
   const data = {
     claimGenerationListDataResponse: [
       {
         id: 1,
-        bookingNumber: "string",
-        claimDate: "2023-11-15T10:36:11.794Z",
+        bookingNumber: 'string',
+        claimDate: '2023-11-15T10:36:11.794Z',
         claimAmount: 0
       }
     ],
     claimGenerationBookingResponse: {
       id: 1,
-      bookingNumber: "string",
-      packageName: "string",
+      bookingNumber: 'string',
+      packageName: 'string',
       totalServiceAmount: 0,
       totalPaid: 0,
       totalDue: 0
     }
-  }
+  };
 
   return (
     <Fragment>
@@ -70,28 +71,32 @@ export const BookingPayment = ({bookingInfo, selectedPackage}) => {
                 />
               </div>
             </div>
-            <ClaimTable tableData={[data?.claimGenerationBookingResponse]} claimAmount={claimAmount} setClaimAmount={setClaimAmount} />
+            <ClaimTable
+              tableData={[fetchedData?.claimGenerationBookingResponse]}
+              claimAmount={claimAmount}
+              setClaimAmount={setClaimAmount}
+              clientPaymentFetchLoading={clientPaymentFetchLoading}
+            />
             <button
               onClick={() => {
                 const payload = {
                   bookingNumber: bookingInfo?.businessId,
-                  claimDate: (new Date()).toISOString(),
+                  claimDate: new Date().toISOString(),
                   claimAmount: parseFloat(claimAmount)
-                }
-                console.log("📢[booking-payment.component.jsx:74]: payload: ", payload);
-                // claimPaymentPostMutate();
+                };
+                claimPaymentPostMutate(payload);
               }}
               className="btn btn-primary d-block"
-              style={{ marginLeft: "auto" }}
+              style={{ marginLeft: 'auto' }}
               disabled={claimPaymentPostLoading}>
-                {claimPaymentPostLoading
-                ? 'Saving...'
-                : 'Save'}
+              {claimPaymentPostLoading ? 'Saving...' : 'Save'}
             </button>
           </div>
         </div>
       </div>
-      <PaymentHistoryTable tableData={data?.claimGenerationListDataResponse} />
+      <PaymentHistoryTable
+        tableData={fetchedData?.claimGenerationListDataResponse}
+      />
     </Fragment>
   );
 };
