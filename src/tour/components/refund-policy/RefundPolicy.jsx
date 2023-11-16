@@ -279,7 +279,7 @@ export const RefundPolicy = () => {
             setRefundPolicy({});
             setRefundPolicyId(null);
           }}>
-          {showTable ? 'Add Refund Policy' : 'Refund Policy List'}
+          {showTable ? 'Create' : 'Back to List View'}
         </button>
       </div>
       <div className="row">

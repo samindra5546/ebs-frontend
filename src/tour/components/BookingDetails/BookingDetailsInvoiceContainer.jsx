@@ -1,51 +1,35 @@
-import EmailConfigurations from '$flight/components/BookingAndTicket/AllTickets/AllTickets/Popups/EmailConfigurations';
-import { globalAxiosInstance } from '$tour/tour-api/tourAxiosInstance';
-import tourMutationToaster from '$tour/tour-api/tourMutationToaster';
-import {
-  exportPdfAndSaveAsync,
-  exportPdfToBase64Async
-} from '$utilities/exportPdfUtils';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation } from '@tanstack/react-query';
-import { toFormData } from 'multipart-object';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
 import { useReactToPrint } from 'react-to-print';
-import * as yup from 'yup';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import BookingDetailsInvoiceCopy from './BookingDetailsComponents/BookingDetailsInvoiceCopy';
+import MailConfiguration from './MailConfiguration';
+import { exportPdfAndSaveAsync } from '$utilities/exportPdfUtils';
 
-const schema = yup.object().shape({
-  to: yup.array().required('To is required'),
-  cc: yup.array(),
-  subject: yup.string().required('Subject is required'),
-  body: yup.string().required('Body is required'),
-  attachment: yup.mixed()
-});
-
-const BookingDetailsInvoiceConatiner = () => {
-  const bookingPackageID = 10028;
+const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
+  //   const bookingPackageID = 10028;
+  const bookingPackageID = bookingId;
 
   const myRef = useRef();
 
-  const { data } = useTourQuery(
-    [],
+  const { data: bookingData } = useTourQuery(
+    ['bookingData'],
     `/tourReports/bookingInvoice/${bookingPackageID}`
   );
 
-  const [bookingDetailsPreview, setBookingDetailsPreview] = useState(false);
+  const { data: mailData, refetch } = useTourQuery(
+    ['mailData', bookingPackageID],
+    `/email/getEmailData?id=${bookingPackageID}&area=TOUR_BOOKING`
+  );
+
+  useEffect(() => {
+    refetch();
+  }, []);
+
+  const [bookingDetailsPreview, setBookingDetailsPreview] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
   const [isMailSending, setIsMailSending] = useState(false);
   const [selectedComponent, setSelectedComponent] = useState('emailConfig');
-  const {
-    control,
-    handleSubmit,
-    reset,
-    formState: { errors }
-  } = useForm({
-    resolver: yupResolver(schema)
-  });
 
   const handlePrint = useReactToPrint({
     content: () => myRef.current,
@@ -64,39 +48,10 @@ const BookingDetailsInvoiceConatiner = () => {
   const handleButtonClick = (component) => {
     setSelectedComponent(component);
   };
-  const { mutate: emailEticketMutation } = useMutation(
-    (payload) =>
-      tourMutationToaster(
-        globalAxiosInstance.post('/api/Email/SendEmail', payload, {
-          headers: {
-            'Content-Type': 'multipart/form-data'
-          }
-        })
-      ),
-    {
-      onSuccess: () => {
-        console.log('ok');
-      },
-      onSettled: () => setIsMailSending(false)
-    }
-  );
 
-  const handleEmailSend = async (data) => {
-    setIsMailSending(true);
-    data['base64Data'] = await exportPdfToBase64Async(myRef);
-    data['to'] = data?.to?.map((e) => e?.value);
-    data['cc'] = data?.cc?.map((e) => e?.value);
-    data['base64FileName'] = `E-Ticket of Booking ID ${1}`;
-
-    emailEticketMutation(
-      toFormData(data, {
-        separator: 'bracket'
-      })
-    );
-  };
   return (
     <div>
-      <button onClick={handleShow}>Booking Details Preview</button>
+      {/* <button onClick={handleShow}>Booking Details Preview</button> */}
       <Modal
         show={bookingDetailsPreview}
         onHide={handleClose}
@@ -153,19 +108,11 @@ const BookingDetailsInvoiceConatiner = () => {
 
             <div>
               {selectedComponent === 'emailConfig' && (
-                <form
-                  className="form-valide"
-                  onSubmit={handleSubmit(handleEmailSend)}>
-                  <EmailConfigurations
-                    reset={reset}
-                    control={control}
-                    isLoading={isMailSending}
-                  />
-                </form>
+                <MailConfiguration mailData={mailData} />
               )}
               {selectedComponent === 'invoicePreview' && (
                 // <div className='shadow shadow-lg'>
-                <BookingDetailsInvoiceCopy ref={myRef} data={data} />
+                <BookingDetailsInvoiceCopy ref={myRef} data={bookingData} />
                 // </div>
               )}
             </div>
