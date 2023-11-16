@@ -272,7 +272,11 @@ export const LocationSetup = () => {
     }
 
     if (data?.pointsOfInterests && Array.isArray(data?.pointsOfInterests)) {
-      setTogglePointOfInterest(true);
+      if (data?.pointsOfInterests.length < 1) {
+        setTogglePointOfInterest(false);
+      } else {
+        setTogglePointOfInterest(true);
+      }
       setLoadingState((prev) => ({ ...prev, pointsOfInterestContents: true }));
 
       const poiPromise = data.pointsOfInterests.map(
@@ -359,7 +363,7 @@ export const LocationSetup = () => {
         pageContent="Location Setup"
       />
 
-      <CreateOrBackToList path="/location/list" title="Back to List" />
+      <CreateOrBackToList path="/location/list" title="Back to List View" />
 
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <Fragment>
