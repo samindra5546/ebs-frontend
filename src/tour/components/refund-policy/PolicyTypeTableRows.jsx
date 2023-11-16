@@ -1,222 +1,227 @@
-import React, { useEffect, useState } from 'react'
-import { Controller, useWatch } from 'react-hook-form'
-import { useTourQuery } from '../../tour-api/tourQueryClient'
+import React, { useEffect, useState } from 'react';
+import { Controller, useWatch } from 'react-hook-form';
+import { useTourQuery } from '$tour-api/tourQueryClient';
 
 export const PolicyTypeTableRows = ({
-	index,
-	disableDelete = true,
-	control,
-	remove,
-	errors,
-	append,
-	setValue,
-	cleanErrors
+  index,
+  disableDelete = true,
+  control,
+  remove,
+  errors,
+  append,
+  setValue,
+  cleanErrors
 }) => {
-	const { data: policyTypes } = useTourQuery(
-		['policyTypes'],
-		'/refundPolicies/policyTypes'
-	)
-	const policyTypeId = useWatch({
-		control,
-		name: `policyMethods.${index}.policyTypeId`,
-		defaultValue: 0,
-		disabled: false
-	})
-	const percentage = useWatch({
-		control,
-		name: `policyMethods.${index}.percentage`,
-		defaultValue: 0,
-		disabled: false
-	})
+  const { data: policyTypes } = useTourQuery(
+    ['policyTypes'],
+    '/refundPolicies/policyTypes'
+  );
+  const policyTypeId = useWatch({
+    control,
+    name: `policyMethods.${index}.policyTypeId`,
+    defaultValue: 0,
+    disabled: false
+  });
+  const percentage = useWatch({
+    control,
+    name: `policyMethods.${index}.percentage`,
+    defaultValue: 0,
+    disabled: false
+  });
 
-	const priorDays = useWatch({
-		control,
-		name: `policyMethods.${index}.priorDays`,
-		defaultValue: 0,
-		disabled: false
-	})
+  const priorDays = useWatch({
+    control,
+    name: `policyMethods.${index}.priorDays`,
+    defaultValue: 0,
+    disabled: false
+  });
 
-	const adjustmentDays = useWatch({
-		control,
-		name: `policyMethods.${index}.adjustmentDays`,
-		defaultValue: 0,
-		disabled: false
-	})
+  const adjustmentDays = useWatch({
+    control,
+    name: `policyMethods.${index}.adjustmentDays`,
+    defaultValue: 0,
+    disabled: false
+  });
 
-	const [percentageDisabled, setPercentageDisabled] = useState(true)
-	const [daysDisabled, setDaysDisabled] = useState(true)
+  const [percentageDisabled, setPercentageDisabled] = useState(true);
+  const [priorDaysDisabled, setPriorDaysDisabled] = useState(true);
+  const [adjustmentDaysDisable, setAdjustmentDaysDisable] = useState(true);
 
-	const adjustDaysFields = () => {
-		if (priorDays !== 0 && adjustmentDays !== 0) {
-			setValue(`policyMethods.${index}.adjustmentDays`, adjustmentDays)
-			setValue(`policyMethods.${index}.priorDays`, priorDays)
-		}
-		cleanAllErrors()
-	}
-	const cleanAllErrors = () => {
-		cleanErrors(`policyMethods.${index}.percentage`)
-		cleanErrors(`policyMethods.${index}.adjustmentDays`)
-		cleanErrors(`policyMethods.${index}.priorDays`)
-	}
+  const adjustDaysFields = () => {
+    if (priorDays !== 0 && adjustmentDays !== 0) {
+      setValue(`policyMethods.${index}.adjustmentDays`, adjustmentDays);
+      setValue(`policyMethods.${index}.priorDays`, priorDays);
+    }
+    cleanAllErrors();
+  };
+  const cleanAllErrors = () => {
+    cleanErrors(`policyMethods.${index}.percentage`);
+    cleanErrors(`policyMethods.${index}.adjustmentDays`);
+    cleanErrors(`policyMethods.${index}.priorDays`);
+  };
 
-	useEffect(() => {
-		if (Number.parseInt(policyTypeId) === 1) {
-			setValue(`policyMethods.${index}.percentage`, 100)
-			adjustDaysFields()
-			setPercentageDisabled(true)
-			setDaysDisabled(false)
-		} else if (Number.parseInt(policyTypeId) === 3) {
-			setValue(`policyMethods.${index}.percentage`, 0)
-			setValue(`policyMethods.${index}.adjustmentDays`, 0)
-			setValue(`policyMethods.${index}.priorDays`, 0)
-			cleanAllErrors()
-			setPercentageDisabled(true)
-			setDaysDisabled(true)
-		} else if (Number.parseInt(policyTypeId) === 2) {
-			if (percentage !== 100 && percentage !== 0) {
-				setValue(`policyMethods.${index}.percentage`, percentage)
-			}
-			adjustDaysFields()
+  useEffect(() => {
+    if (Number.parseInt(policyTypeId) === 1) {
+      setValue(`policyMethods.${index}.percentage`, 100);
+      adjustDaysFields();
+      setPercentageDisabled(true);
+      setAdjustmentDaysDisable(false);
+      setPriorDaysDisabled(false);
+    } else if (Number.parseInt(policyTypeId) === 3) {
+      setValue(`policyMethods.${index}.percentage`, 0);
+      setValue(`policyMethods.${index}.adjustmentDays`, 0);
+      cleanAllErrors();
+      setPercentageDisabled(true);
+      setAdjustmentDaysDisable(true);
+      setPriorDaysDisabled(false);
+    } else if (Number.parseInt(policyTypeId) === 2) {
+      if (percentage !== 100 && percentage !== 0) {
+        setValue(`policyMethods.${index}.percentage`, percentage);
+      }
+      adjustDaysFields();
 
-			setPercentageDisabled(false)
-			setDaysDisabled(false)
-		}
-	}, [policyTypeId])
+      setPercentageDisabled(false);
+      setAdjustmentDaysDisable(false);
+      setPriorDaysDisabled(false);
+    }
+  }, [policyTypeId]);
 
-	return (
-		<tr key={index}>
-			<td>
-				<Controller
-					control={control}
-					name={`policyMethods.${index}.policyTypeId`}
-					render={({ field, fieldState: { error } }) => (
-						<>
-							<select
-								className={`form-select ${
-									!error && errors?.policyMethods?.[index] ? ' mb-4' : ''
-								}`}
-								id="val-policy-type-id"
-								name={`policyMethods.${index}.policyTypeId`}
-								{...field}>
-								<option value={0} hidden>
-									Select one
-								</option>
-								{policyTypes?.map(({ id, name }) => (
-									<option value={id} key={id}>
-										{name}
-									</option>
-								))}
-							</select>
-							{error && (
-								<p className="text-danger m-0 error-message">
-									{error?.message}
-								</p>
-							)}
-						</>
-					)}
-				/>
-			</td>
-			<td>
-				<Controller
-					control={control}
-					name={`policyMethods.${index}.percentage`}
-					render={({ field, fieldState: { error } }) => (
-						<>
-							<input
-								type="number"
-								name={`policyMethods.${index}.percentage`}
-								disabled={percentageDisabled}
-								className={`form-control ${
-									!error && errors?.policyMethods?.[index] ? ' mb-4' : ''
-								}`}
-								{...field}
-							/>
-							{error && (
-								<p className="text-danger m-0 error-message">
-									{error?.message}
-								</p>
-							)}
-						</>
-					)}
-				/>
-			</td>
-			<td>
-				<Controller
-					control={control}
-					name={`policyMethods.${index}.priorDays`}
-					render={({ field, fieldState: { error } }) => (
-						<>
-							<input
-								type="number"
-								name={`policyMethods.${index}.priorDays`}
-								pattern="[0-9]"
-								disabled={daysDisabled}
-								className={`form-control ${
-									!error && errors?.policyMethods?.[index] ? ' mb-4' : ''
-								}`}
-								{...field}
-							/>
-							{error && (
-								<p className="text-danger m-0 error-message">
-									{error?.message}
-								</p>
-							)}
-						</>
-					)}
-				/>
-			</td>
-			<td>
-				<Controller
-					control={control}
-					name={`policyMethods.${index}.adjustmentDays`}
-					render={({ field, fieldState: { error } }) => (
-						<>
-							<input
-								name={`policyMethods.${index}.adjustmentDays`}
-								type="number"
-								pattern="[0-9]"
-								disabled={daysDisabled}
-								className={`form-control ${
-									!error && errors?.policyMethods?.[index] ? ' mb-4' : ''
-								}`}
-								{...field}
-							/>
-							{!!error && (
-								<p className="text-danger m-0 error-message">
-									{error?.message}
-								</p>
-							)}
-						</>
-					)}
-				/>
-			</td>
-			<td className="text-center">
-				<button
-					className={`btn btn-success ${
-						errors?.policyMethods?.[index] ? 'mb-4' : ''
-					}`}
-					onClick={() =>
-						append({
-							policyDetailsId: 0,
-							policyTypeId: 0,
-							percentage: 0,
-							priorDays: 0,
-							adjustmentDays: 0
-						})
-					}>
-					<i className="fa fa-add"></i>
-				</button>
-			</td>
-			<td className="text-center">
-				<button
-					className={`btn btn-danger ${
-						errors?.policyMethods?.[index] ? 'mb-4' : ''
-					}`}
-					disabled={disableDelete}
-					onClick={() => remove(index)}>
-					<i className="fa fa-trash"></i>
-				</button>
-			</td>
-		</tr>
-	)
-}
+  return (
+    <tr key={index}>
+      <td>
+        <Controller
+          control={control}
+          name={`policyMethods.${index}.policyTypeId`}
+          render={({ field, fieldState: { error } }) => (
+            <>
+              <select
+                className={`form-select ${
+                  !error && errors?.policyMethods?.[index] ? ' mb-4' : ''
+                }`}
+                id="val-policy-type-id"
+                name={`policyMethods.${index}.policyTypeId`}
+                {...field}>
+                <option value={0} hidden>
+                  Select one
+                </option>
+                {policyTypes?.map(({ id, name }) => (
+                  <option value={id} key={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+              {error && (
+                <p className="text-danger m-0 error-message">
+                  {error?.message}
+                </p>
+              )}
+            </>
+          )}
+        />
+      </td>
+      <td>
+        <Controller
+          control={control}
+          name={`policyMethods.${index}.percentage`}
+          render={({ field, fieldState: { error } }) => (
+            <>
+              <input
+                {...field}
+                type="number"
+                name={`policyMethods.${index}.percentage`}
+                disabled={percentageDisabled}
+                className={`form-control ${
+                  !error && errors?.policyMethods?.[index] ? ' mb-4' : ''
+                }`}
+              />
+              {error && (
+                <p className="text-danger m-0 error-message">
+                  {error?.message}
+                </p>
+              )}
+            </>
+          )}
+        />
+      </td>
+      <td>
+        <Controller
+          control={control}
+          name={`policyMethods.${index}.priorDays`}
+          render={({ field, fieldState: { error } }) => (
+            <>
+              <input
+                {...field}
+                type="number"
+                name={`policyMethods.${index}.priorDays`}
+                pattern="[0-9]"
+                disabled={priorDaysDisabled}
+                className={`form-control ${
+                  !error && errors?.policyMethods?.[index] ? ' mb-4' : ''
+                }`}
+              />
+              {error && (
+                <p className="text-danger m-0 error-message">
+                  {error?.message}
+                </p>
+              )}
+            </>
+          )}
+        />
+      </td>
+      <td>
+        <Controller
+          control={control}
+          name={`policyMethods.${index}.adjustmentDays`}
+          render={({ field, fieldState: { error } }) => (
+            <>
+              <input
+                {...field}
+                name={`policyMethods.${index}.adjustmentDays`}
+                type="number"
+                pattern="[0-9]"
+                disabled={adjustmentDaysDisable}
+                className={`form-control ${
+                  !error && errors?.policyMethods?.[index] ? ' mb-4' : ''
+                }`}
+              />
+              {!!error && (
+                <p className="text-danger m-0 error-message">
+                  {error?.message}
+                </p>
+              )}
+            </>
+          )}
+        />
+      </td>
+      <td className="text-center">
+        <button
+          className={`btn btn-success ${
+            errors?.policyMethods?.[index] ? 'mb-4' : ''
+          }`}
+          onClick={() =>
+            append({
+              policyTypeId: 0,
+              percentage: 0,
+              priorDays: 0,
+              adjustmentDays: 0
+            })
+          }>
+          <i className="fa fa-add"></i>
+        </button>
+      </td>
+      <td className="text-center">
+        <button
+          type="button"
+          className={`btn btn-danger ${
+            errors?.policyMethods?.[index] ? 'mb-4' : ''
+          }`}
+          disabled={disableDelete}
+          onClick={() => {
+            if (index > 0) remove(index);
+          }}>
+          <i className="fa fa-trash"></i>
+        </button>
+      </td>
+    </tr>
+  );
+};

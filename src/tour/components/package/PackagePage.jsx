@@ -1,50 +1,29 @@
-import React, { Fragment, useState } from 'react'
-import { ListPackage } from './ListPackage'
-import CreateOrEditPackage from './CreateOrEditPackage'
-import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle'
+import React, { Fragment, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import PageTitle from '../../../admin/Components/SharedLayouts/PageTitle';
+import CreateOrEditPackage from './CreateOrEditPackage';
+import { CreateOrBackToList } from '../common/CustomTourTableActions';
 
 const PackagePage = () => {
-	const [mode, setMode] = useState('list')
-	const [packageId, setPackageId] = useState(null)
-	const handleMode = (modeName) => {
-		setMode(modeName)
-	}
+  const { state } = useLocation();
+  const [packageId, setPackageId] = useState(state?.packageId);
 
-	/**
-	 * handleUpdate
-	 * @param {number} id
-	 */
-	const handleUpdate = (id) => {
-		setPackageId(id)
-		setMode('update')
-	}
-	return (
-		<Fragment>
-			<PageTitle
-				activeMenu={
-					mode === 'list' ? 'Package List' : 'Package List / Package Creation'
-				}
-				motherMenu="Package"
-				pageContent={mode === 'list' ? 'Package List' : 'Package'}
-			/>
-			<div className="d-flex justify-content-end mb-4">
-				<button
-					className="btn btn-secondary"
-					onClick={() => handleMode(mode === 'list' ? 'create' : 'list')}>
-					{mode === 'list' ? 'Create' : 'Back to List'}
-				</button>
-			</div>
-			{mode === 'list' ? (
-				<ListPackage handleMode={handleMode} handleUpdate={handleUpdate} />
-			) : (
-				<CreateOrEditPackage
-					handleMode={handleMode}
-					mode={mode}
-					packageId={packageId}
-				/>
-			)}
-		</Fragment>
-	)
-}
+  return (
+    <Fragment>
+      <PageTitle
+        activeMenu={
+          !packageId
+            ? 'Package List / Package Creation'
+            : 'Package List / Update Package '
+        }
+        motherMenu="Package"
+        pageContent={'Package'}
+      />
+      <CreateOrBackToList path="/package/list" title="Back to List" />
 
-export default PackagePage
+      <CreateOrEditPackage packageId={packageId} />
+    </Fragment>
+  );
+};
+
+export default PackagePage;
