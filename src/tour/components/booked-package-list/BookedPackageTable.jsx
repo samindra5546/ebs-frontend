@@ -20,7 +20,7 @@ const BookedPackageTable = ({
   refetch,
   reset
 }) => {
-  const [showComponent, setShowComponent] = useState(false);
+  const [showModal, setShowModal] = useState(false);
   const [bookingId, setBookingId] = useState('');
   const [email, setEmail] = useState('');
 
@@ -48,7 +48,7 @@ const BookedPackageTable = ({
   };
 
   const handleClick = (id, email) => {
-    setShowComponent(!showComponent);
+    setShowModal((state) => !state);
     setBookingId(id);
     setEmail(email);
   };
@@ -149,8 +149,13 @@ const BookedPackageTable = ({
         totalRecords={allBookedPackage?.totalElements}
       />
 
-      {showComponent && (
-        <BookingDetailsInvoiceConatiner bookingId={bookingId} email={email} />
+      {!!showModal && (
+        <BookingDetailsInvoiceConatiner
+          bookingId={bookingId}
+          email={email}
+          setShow={setShowModal}
+          show={showModal}
+        />
       )}
     </div>
   );

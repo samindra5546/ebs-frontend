@@ -1,16 +1,23 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useReactToPrint } from 'react-to-print';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import BookingDetailsInvoiceCopy from './BookingDetailsComponents/BookingDetailsInvoiceCopy';
 import MailConfiguration from './MailConfiguration';
-import { exportPdfAndSaveAsync } from '$utilities/exportPdfUtils';
+import {
+  exportPdfAndSaveAsync,
+  exportPdfFile,
+  exportPdfToBase64Async
+} from '$utilities/exportPdfUtils';
+import FileSaver from 'file-saver';
 
-const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
-  //   const bookingPackageID = 10028;
-  const bookingPackageID = bookingId;
-
-  const myRef = useRef();
+const BookingDetailsInvoiceConatiner = ({
+  bookingId: bookingPackageID,
+  email,
+  show,
+  setShow
+}) => {
+  const invoiceRef = useRef();
 
   const { data: bookingData } = useTourQuery(
     ['bookingData'],
@@ -22,28 +29,34 @@ const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
     `/email/getEmailData?id=${bookingPackageID}&area=TOUR_BOOKING`
   );
 
-  useEffect(() => {
-    refetch();
-  }, []);
-
-  const [bookingDetailsPreview, setBookingDetailsPreview] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
   const [isMailSending, setIsMailSending] = useState(false);
-  const [selectedComponent, setSelectedComponent] = useState('emailConfig');
+  const [selectedComponent, setSelectedComponent] = useState('invoicePreview');
+  const [fileRef, setFileRef] = useState(null);
+  const [invoice, setInvoice] = useState({});
 
   const handlePrint = useReactToPrint({
-    content: () => myRef.current,
+    content: () => invoiceRef.current,
     bodyClass: 'mt-2'
   });
-  const handleClose = () => setBookingDetailsPreview(false);
-  const handleShow = () => setBookingDetailsPreview(true);
+  const handleClose = () => setShow(false);
 
   const handleDownloadPdf = async () => {
     setIsDownloading(true);
-    await exportPdfAndSaveAsync(myRef, `Booking Details `);
+    await exportPdfAndSaveAsync(invoiceRef, `Booking Details `);
 
     setIsDownloading(false);
   };
+
+  const convertToFile = async (invoiceRef) => {
+    const fct = await exportPdfFile(invoiceRef, 'test');
+    setInvoice(fct);
+  };
+  useEffect(() => {
+    if (invoiceRef?.current) {
+      convertToFile(invoiceRef);
+    }
+  }, [invoiceRef]);
 
   const handleButtonClick = (component) => {
     setSelectedComponent(component);
@@ -52,11 +65,7 @@ const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
   return (
     <div>
       {/* <button onClick={handleShow}>Booking Details Preview</button> */}
-      <Modal
-        show={bookingDetailsPreview}
-        onHide={handleClose}
-        centered
-        size="xl">
+      <Modal show={show} onHide={handleClose} centered size="xl">
         <Modal.Header closeButton className="border-0">
           {/* <Modal.Title
                         id="download-booking-details-modal"
@@ -72,7 +81,9 @@ const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
                 className={`buttonStyle ${
                   selectedComponent === 'emailConfig' ? ' active' : 'pageButton'
                 }`}
-                onClick={() => handleButtonClick('emailConfig')}>
+                onClick={() => {
+                  handleButtonClick('emailConfig');
+                }}>
                 <i className="material-icons">mail</i>
                 <span className="ms-1">Email Configuration</span>
               </button>
@@ -108,12 +119,13 @@ const BookingDetailsInvoiceConatiner = ({ bookingId, email }) => {
 
             <div>
               {selectedComponent === 'emailConfig' && (
-                <MailConfiguration mailData={mailData} />
+                <MailConfiguration mailData={mailData} invoice={invoice} />
               )}
-              {selectedComponent === 'invoicePreview' && (
-                // <div className='shadow shadow-lg'>
-                <BookingDetailsInvoiceCopy ref={myRef} data={bookingData} />
-                // </div>
+              {selectedComponent === 'invoicePreview' && !!bookingData && (
+                <BookingDetailsInvoiceCopy
+                  ref={invoiceRef}
+                  data={bookingData}
+                />
               )}
             </div>
           </div>
