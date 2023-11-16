@@ -102,6 +102,18 @@ const CreateOrEditPackage = () => {
     }
   );
 
+  const { data: dataChildPolicy } = useTourQuery(
+    ['child_policy'],
+    `/childPolicies?page=1&size=100`,
+    {
+      select: (res) =>
+        res?.content?.map((item) => ({
+          value: item?.id,
+          label: item?.policyTitle
+        }))
+    }
+  );
+
   const { data: packageDetails = {}, refetch } = useTourQuery(
     ['package_details', packageId],
     `/tourPackages/${packageId}`,
@@ -189,7 +201,6 @@ const CreateOrEditPackage = () => {
       stepFour: {
         ...prevState.stepFour,
         refundPolicyId: _data?.refundPolicy?.id,
-        childPolicyIds: _data?.childPolicyIds,
         otherPolicy: _data?.otherPolicy,
         cancellationText: _data?.cancellationText ?? '',
         netPrice: _data?.packageCostPricePerPerson,
@@ -218,6 +229,21 @@ const CreateOrEditPackage = () => {
         ...prevState.stepOne,
         packageTag: dataPackageTagList?.filter((tag) =>
           packageDetails?.packageTagIds?.includes(tag?.id)
+        )
+      }
+    }));
+  };
+  const updateChildPolicyData = () => {
+    console.log({
+      data: dataChildPolicy,
+      api: packageDetails?.childPolicyIds
+    });
+    setFormData((prevState) => ({
+      ...prevState,
+      stepFour: {
+        ...prevState.stepFour,
+        childPolicyIds: dataChildPolicy?.filter((p) =>
+          packageDetails?.childPolicyIds?.includes(p?.value)
         )
       }
     }));
@@ -300,6 +326,7 @@ const CreateOrEditPackage = () => {
       packageId={packageId}
       runtimeBackup={runtimeBackup}
       setRuntimeBackup={setRuntimeBackup}
+      childPolicyData={dataChildPolicy}
     />,
     <Final key={4} formData={formData} prevStep={prevStep} />
   ];
@@ -324,6 +351,9 @@ const CreateOrEditPackage = () => {
     if (Array.isArray(dataPackageTagList)) {
       updateTagsData();
     }
+    if (Array.isArray(dataChildPolicy)) {
+      updateChildPolicyData();
+    }
     if (Array.isArray(dataTourDayList)) {
       updateTourDaysData();
     }
@@ -331,7 +361,8 @@ const CreateOrEditPackage = () => {
     packageDetails,
     dataPackageCategoryList,
     dataPackageTagList,
-    dataTourDayList
+    dataTourDayList,
+    dataChildPolicy
   ]);
 
   useEffect(() => {

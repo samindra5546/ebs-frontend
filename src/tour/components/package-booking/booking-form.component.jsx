@@ -18,9 +18,7 @@ import { AppSelectControlled } from '../common/app-select-controlled.component';
 import { AppTextarea } from '../common/app-textarea.component';
 import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component';
 import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component';
-import {
-  reactSelectStyles
-} from '../common/searchable-select.component';
+import { reactSelectStyles } from '../common/searchable-select.component';
 import {
   getAdultsArray,
   getChildrenArray,
@@ -819,7 +817,7 @@ export const BookingForm = ({
                             id: e?.packageId,
                             code: e?.value,
                             name: e?.packageName
-                          })
+                          });
                         }
                       }
                     }}
@@ -1598,6 +1596,7 @@ export const BookingForm = ({
                       <button
                         type="submit"
                         className="btn btn-primary"
+                        onClick={() => setShowZeroTravelerError(true)}
                         disabled={tourPostLoading || tourPutLoading}>
                         {updateMode
                           ? tourPutLoading
@@ -1638,7 +1637,7 @@ export const BookingForm = ({
             </div>
           </div>
           {/* TODO - Remove this dev tool */}
-          <DevTool placement="bottom-right" control={control} />
+          {/* <DevTool placement="bottom-right" control={control} /> */}
         </div>
       </div>
     </form>
