@@ -5,6 +5,9 @@ import B2CService from "./pages/Features/B2CService";
 import AirlinesWiseSalesReports from "./pages/Reports/AirlinesWiseSalesReports";
 import RoutesWiseSalesReports from "./pages/Reports/RoutesWiseSalesReports";
 import SuppliersWiseSalesReports from "./pages/Reports/SupplierWiseSalesReports.jsx";
+const RBDWiseSalesReport = lazy(() =>
+  import("./pages/Reports/RBDWiseSalesReport.jsx"),
+);
 
 /**
 Always convert imports to lazy imports
@@ -530,6 +533,10 @@ const FlightRoutes = [
   {
     path: "suppliers-wise-sales",
     element: <SuppliersWiseSalesReports />,
+  },
+  {
+    path: "rbd-wise-sales",
+    element: <RBDWiseSalesReport />,
   },
   {
     path: "dynamic-discount",
