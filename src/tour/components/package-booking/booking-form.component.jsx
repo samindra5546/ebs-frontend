@@ -1604,6 +1604,7 @@ export const BookingForm = ({
                       <button
                         type="submit"
                         className="btn btn-primary"
+                        style={{ backgroundColor: '#362465' }}
                         onClick={() => setShowZeroTravelerError(true)}
                         disabled={tourPostLoading || tourPutLoading}>
                         {updateMode
