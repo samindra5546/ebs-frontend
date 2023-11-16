@@ -116,10 +116,10 @@ const fields = [
         name: "BranchId",
         type: "dropdown",
         asyncOptionsUrl: API.Branchdropdownyear,
-        placeholder: "All Branch",
+        placeholder: "Select Branch",
         dataLabel: "code",
         dataValue: "id",
-        // required: true,
+        required: true,
       },
       {
         label: "Branch Name",

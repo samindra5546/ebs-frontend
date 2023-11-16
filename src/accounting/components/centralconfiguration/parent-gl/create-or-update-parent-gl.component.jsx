@@ -95,6 +95,15 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
 
   const getItemFromParentGlTable = (obj) => {
     obj?.accountNo && setValue("accParent", obj?.accountNo);
+
+    // set values on searchmodal actions
+    setValue("accTypeId", obj?.accTypeId);
+    setValue("accTypeName", obj?.accTypeName);
+    setValue("currencyCode", obj?.currencyCode);
+    setValue("currencyInformationId", obj?.currencyInformationId);
+    setValue("accParentId", obj?.id);
+    setValue("accParentName", obj?.accName);
+    setValue("accLevel", obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
   };
 
   const getSelectedValueAutoCom = (obj) => {
@@ -272,7 +281,6 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
           criteria={"p"}
           getItemFromParentGlTable={getItemFromParentGlTable}
           status={true}
-
         />
       </div>
     </div>

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Form } from "react-bootstrap";
 import { Controller, useForm } from "react-hook-form";
 import { API } from "../../api/endpoints";
@@ -106,7 +106,7 @@ const SearchModal = ({
     isLoading,
     isError,
     error,
-    refetch
+    refetch,
   } = useGET(
     API.GetChartOfAccountForSearching +
       `?accountCriteria=${criteria}
@@ -115,23 +115,22 @@ const SearchModal = ({
     ` +
       `${params ? params : ""}`,
   );
-  
 
   const _handleSubmit = (formData) => {
     setSearch(true);
-    const queryParams = `&accountType=${
-      formData?.accountType || ""
-    }&categoryId=${formData.categoryId || ""}
-    &accountNo=${formData.accountNo || ""}
-    &accountName=${formData.accountName.trim() || ""}
-    `+
-    `&isActive=${ status ? status : formData.status}`;
+    const queryParams =
+      `&accountType=${formData?.accountType || ""}&categoryId=${
+        formData.categoryId || ""
+      }
+    &accountNo=${formData?.accountNo || ""}
+    &accountName=${formData?.accountName?.trim() || ""}
+    ` + `&isActive=${status ? status : formData.status}`;
     setParams(queryParams);
   };
-  const resetClose=()=>{
+  const resetClose = () => {
     reset();
     setParams("");
-  } 
+  };
 
   return (
     <CommonModal show={show} size={size}>

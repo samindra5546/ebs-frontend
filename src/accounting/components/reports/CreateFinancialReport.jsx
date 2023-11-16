@@ -1,17 +1,24 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import React from "react";
+import React, { useState } from "react";
 import { Button, Col, Row } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import { useUserContext } from "../../../context/UserProvider";
 import { dateFormatter } from "../../../utilities/dateFormatter";
+import { FORM_TEXTS } from "../../utils/formText";
 import FinancialReportValidationSchema from "../centralconfiguration/validation/financialReportValidationSchema";
 import CommonInputFields from "../common/CommonInputFields";
+
+const { CLEAR, PREVIEW } = FORM_TEXTS;
+
 const CreateFinancialReport = ({ fields }) => {
   const { userData } = useUserContext();
+  const [isDisable, setIsDisable] = useState(false);
+
   const {
     register,
     handleSubmit,
     setValue,
+    getValues,
     setFocus,
     reset,
     clearErrors,
@@ -23,8 +30,8 @@ const CreateFinancialReport = ({ fields }) => {
       reportType: "BS",
       isIgnoreZero: true,
       isIgnorClosingYear: false,
-      BranchId: userData?.branchId,
-      BranchName: userData?.branchName,
+      BranchId: userData?.branchId || "",
+      BranchName: userData?.branchName || "",
       fromDate: new Date(),
       toDate: new Date(),
     },
@@ -42,8 +49,15 @@ const CreateFinancialReport = ({ fields }) => {
       "_blank",
     );
   };
+
   const getSelectedValue = (obj) => {
-    setValue("BranchName", obj?.name);
+    setValue("BranchName", obj?.name ?? "");
+
+    if (obj?.name) {
+      setIsDisable(false);
+    } else {
+      setIsDisable(true);
+    }
   };
 
   // custom drop-down-label maker
@@ -85,6 +99,7 @@ const CreateFinancialReport = ({ fields }) => {
                             errors={errors}
                             type={field?.type}
                             name={field?.name}
+                            required={true}
                             control={control}
                             fnCustomLabel={fnCustomLabel}
                             {...field}
@@ -139,8 +154,13 @@ const CreateFinancialReport = ({ fields }) => {
           </Row>
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <Button type="submit" variant="primary" className="mt-2">
-              Preview
+            <Button
+              type="submit"
+              variant="primary"
+              className="mt-2"
+              disabled={isDisable}
+            >
+              {PREVIEW}
             </Button>
 
             <button
@@ -148,9 +168,15 @@ const CreateFinancialReport = ({ fields }) => {
               className="btn btn-danger mt-2"
               onClick={() => {
                 reset();
+
+                if (userData?.branchId) {
+                  setIsDisable(false);
+                } else {
+                  setIsDisable(true);
+                }
               }}
             >
-              Clear
+              {CLEAR}
             </button>
           </div>
         </form>
