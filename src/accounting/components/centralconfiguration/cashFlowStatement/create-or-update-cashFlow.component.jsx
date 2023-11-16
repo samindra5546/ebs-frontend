@@ -117,9 +117,9 @@ export const CreateorUpdateCashFlow = ({
   const { CLEAR, UPDATE, SUBMIT } = FORM_TEXTS;
 
   return (
-    <div className="row">
+ 
       <div className="card-body">
-        <div className="form-validation">
+        <div className="form-validation px-5 pt-3">
           <form
             className="form-valide"
             action="#"
@@ -193,7 +193,7 @@ export const CreateorUpdateCashFlow = ({
                 </div>
               </div>
 
-              <div className="d-flex  pt-3 gap-3">
+              <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
                 <button type="submit" className="btn btn-primary mt-2">
                   {title === CRUD_ACTION_TYPE.UPDATE ? UPDATE : SUBMIT}
                 </button>
@@ -209,6 +209,6 @@ export const CreateorUpdateCashFlow = ({
           </form>
         </div>
       </div>
-    </div>
+  
   );
 };

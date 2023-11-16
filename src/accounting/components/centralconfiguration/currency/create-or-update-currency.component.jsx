@@ -10,7 +10,6 @@ import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toast
 import { API } from "../../../api/endpoints";
 import usePost from "../../../hooks/use-post.hook";
 import usePut from "../../../hooks/use-put.hook";
-import accountingAxiosInstance from "../../../utils/accountingAxiosInstance";
 import { CRUD_ACTION_TYPE } from "../../../utils/crudActionTypes";
 import { FORM_TEXTS } from "../../../utils/formText";
 import CommonInputFields from "../../common/CommonInputFields";
@@ -21,7 +20,6 @@ export const CreateorUpdateCurrency = ({
   closebtn,
   edititem,
   title,
-  id,
   refetch,
 }) => {
   const currencyData = Object.entries(CurrencyList).map(([code, name]) => ({
@@ -52,17 +50,17 @@ export const CreateorUpdateCurrency = ({
     },
   });
 
-  const [data, setData] = useState();
 
-  const fetchApiData = async () => {
-    const basecurrency = API.basecurrency;
-    try {
-      const response = await accountingAxiosInstance.get(basecurrency);
-      setData(response?.data);
-    } catch (error) {
-      throw new Error("Error fetching data from API");
-    }
-  };
+
+  // const fetchApiData = async () => {
+  //   const basecurrency = API.basecurrency;
+  //   try {
+  //     const response = await accountingAxiosInstance.get(basecurrency);
+  //     setData(response?.data);
+  //   } catch (error) {
+  //     throw new Error("Error fetching data from API");
+  //   }
+  // };
 
   // clear form data
   const fnClear = () => {
@@ -80,15 +78,15 @@ export const CreateorUpdateCurrency = ({
     }
   };
 
-  useEffect(() => {
-    fetchApiData();
-  }, []);
+  // useEffect(() => {
+  //   fetchApiData();
+  // }, []);
 
   const onSuccess = (message) => {
     notifySuccess(message);
-    reset();
-    refetch();
     closebtn();
+    refetch();
+    fnClear()
   };
   //post weekend
   const CurrencyapiEndpoint = API.AddCurrency;
@@ -117,11 +115,6 @@ export const CreateorUpdateCurrency = ({
     const lastWord = words[words.length - 1];
     setValue("currencyUnitName", lastWord);
   };
-  // const _handelnotify = () => {
-  //   if (data === false) {
-  //     notifyError(" BaseCurrency limit is over");
-  //   }
-  // };
 
   const handleKeyPress = (event) => {
     const inputChar = String.fromCharCode(event.charCode);
@@ -153,20 +146,6 @@ export const CreateorUpdateCurrency = ({
                   errors={errors}
                   getSelectedValue={getSelectedValue}
                 />
-                {/* <input
-                      type="text"
-                      className="form-control"
-                      id="val-currencyCode"
-                      name="val-currencyCode"
-                      placeholder="Enter currency Code "
-                      {...register('currencyCode')}
-                    /> */}
-                {/* {errors && (
-                      <p className="text-danger m-0">
-                        {errors.currencyCode?.message}
-                      </p>
-                    )} */}
-                {/* </div> */}
               </div>
 
               <div className="form-group mb-3 row">
@@ -295,40 +274,6 @@ export const CreateorUpdateCurrency = ({
                   )}
                 </div>
 
-                {/* <div className="col-lg-4 d-inline-flex gap-1">
-                    <label className="mt-3" htmlFor="val-baseCurrYn">
-                      Base CUR
-                    </label>
-
-                    {data === false && !edititem?.baseCurrYn ? (
-                      <input
-                        type="checkbox"
-                        id="isEffective"
-                        name="isEffective"
-                        placeholder="Enter baseCurrYn "
-                        {...register("baseCurrYn")}
-                        checked={false}
-                        onClick={_handelnotify}
-                      />
-                    ) : (
-                      <input
-                        type="checkbox"
-                        id="isEffective"
-                        name="isEffective"
-                        placeholder="Enter baseCurrYn "
-                        {...register("baseCurrYn")}
-                      />
-                    )}
-
-                    <label className="mt-3" htmlFor="val-baseCurrYn">
-                      {data === false ? "No" : "Yes"}
-                    </label>
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.baseCurrYn?.message}
-                      </p>
-                    )}
-                  </div> */}
               </div>
             </div>
 
