@@ -5,6 +5,8 @@ import PassengerDetails from "../../../Shared/PassengerDetails";
 import FlightDetails from "../../../Shared/FlightDetails";
 import FareDetails from "../../../Shared/FareDetails";
 import CustomLoading from "../../../../SharedLayouts/CustomLoading";
+import TicketBookingInfo from "../TicketBookingInfo";
+import InvoiceRegistryTable from "../InvoiceRegistryTable";
 
 const TicketHistoryDetailsPopup = ({ show, handleClose, ticketBookingId }) => {
   // getting Ticket histoy details data
@@ -32,6 +34,10 @@ const TicketHistoryDetailsPopup = ({ show, handleClose, ticketBookingId }) => {
         ) : (
           <Modal.Body className="py-2 px-4">
             <div className="mb-3 passenger-info-header">
+              <p className="my-1 text-uppercase">Ticket Booking Info</p>
+              <TicketBookingInfo bookingInfo={ticketHistoryDetailsData} />
+            </div>
+            <div className="mb-3 passenger-info-header">
               <p className="my-1 text-uppercase">Passengers Info</p>
               <PassengerDetails
                 passengers={
@@ -50,6 +56,17 @@ const TicketHistoryDetailsPopup = ({ show, handleClose, ticketBookingId }) => {
             <div className=" passenger-info-header">
               <p className="my-1 text-uppercase">Fare Details</p>
               <FareDetails ticket={ticketHistoryDetailsData} />
+            </div>
+            <div className=" passenger-info-header">
+              <p className="my-1 text-uppercase">Fare Details</p>
+              <div className="previous-invoice-registry-table-container">
+                <InvoiceRegistryTable
+                  allInvoices={
+                    ticketHistoryDetailsData?.eTicketHistoryInvoiceRegistries
+                  }
+                  bookingId={ticketHistoryDetailsData?.bookingId}
+                />
+              </div>
             </div>
           </Modal.Body>
         )}
