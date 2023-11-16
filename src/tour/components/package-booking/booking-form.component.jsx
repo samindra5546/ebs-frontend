@@ -77,6 +77,7 @@ export const BookingForm = ({
     register,
     unregister,
     resetField,
+    trigger,
     getValues,
     formState: { errors }
   } = useForm({
@@ -266,6 +267,7 @@ export const BookingForm = ({
         noOfChilds: fetchedFormData?.noOfChilds || 0
       }));
       setDiscountType(fetchedFormData?.isDiscountInPercentage ? 2 : 1);
+      trigger();
     }
   }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId]);
 
@@ -459,6 +461,7 @@ export const BookingForm = ({
           ...prev,
           isPackageActivityBased: data?.activity === 1 ? true : false
         }));
+        trigger();
       }
     }
   );
@@ -685,6 +688,12 @@ export const BookingForm = ({
       fetchedFormData?.childAges?.[childArrayLength]?.childAge
     );
   };
+
+  useEffect(() => {
+    if (inquiryId || bookingId) {
+      trigger();
+    }
+  }, [inquiryId, bookingId]);
   return (
     <form onSubmit={onSubmit}>
       <div className="card">

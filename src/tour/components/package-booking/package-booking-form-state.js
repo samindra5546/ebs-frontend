@@ -139,7 +139,7 @@ export function getPackageBookingFormSchema() {
         }),
       journeyDate: yup
         .date()
-        .min(new Date().toLocaleDateString(), 'Select an upcoming date')
+        // .min(new Date().toLocaleDateString(), 'Select an upcoming date')
         .typeError('Invalid date')
         .required('Journey date is required'),
       isHajjUmrah: yup.boolean().notRequired(),
@@ -268,6 +268,7 @@ export function setPackageBookingForm(
   appendAdult,
   appendChild
 ) {
+  console.log('🚀 ~ file: package-booking-form-state.js:271 ~ data:', data);
   // booking customer info
   setValue('bookingName', data?.name);
   setValue('bookingEmail', data?.email);
