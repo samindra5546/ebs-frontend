@@ -15,6 +15,7 @@ const HolidayPackagesTable = ({
   size,
 }) => {
   const [holidayPackageDeleteId, setHolidayPackageDeleteId] = useState("");
+
   const columns = [
     {
       field: "id",
