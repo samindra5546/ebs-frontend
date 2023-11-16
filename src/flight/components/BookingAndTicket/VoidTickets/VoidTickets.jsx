@@ -43,6 +43,9 @@ const VoidTickets = () => {
       headerName: "Booking ID",
     },
     {
+      field: "platformType",
+    },
+    {
       field: "supplierName",
     },
     {

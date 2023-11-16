@@ -58,7 +58,7 @@ const TicketHistoryDetailsPopup = ({ show, handleClose, ticketBookingId }) => {
               <FareDetails ticket={ticketHistoryDetailsData} />
             </div>
             <div className=" passenger-info-header">
-              <p className="my-1 text-uppercase">Fare Details</p>
+              <p className="my-1 text-uppercase">Invoice List</p>
               <div className="previous-invoice-registry-table-container">
                 <InvoiceRegistryTable
                   allInvoices={

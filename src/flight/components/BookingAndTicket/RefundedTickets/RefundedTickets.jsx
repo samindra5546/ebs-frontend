@@ -43,6 +43,9 @@ const RefundedTickets = () => {
       headerName: "Booking ID",
     },
     {
+      field: "platformType",
+    },
+    {
       field: "supplierName",
     },
     {
