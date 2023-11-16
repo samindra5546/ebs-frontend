@@ -103,6 +103,11 @@ export const CreateOrBackToList = ({ path, title, refetch }) => {
     <div className="d-flex justify-content-end mb-4">
       <button
         className="btn btn-secondary"
+        style={
+          !!path && path.includes('/list')
+            ? { backgroundColor: '#EAE0FF', color: 'black' }
+            : { backgroundColor: '#362465', color: 'white' }
+        }
         onClick={() => {
           navigate(path);
           refetch && refetch();

@@ -79,7 +79,7 @@ function ImageTable({
           onClick={() => {
             append({});
           }}>
-          + Add Image
+          {fields?.length > 0 ? '+ Add More' : '+ Add Image'}
         </button>
       </div>
     </div>

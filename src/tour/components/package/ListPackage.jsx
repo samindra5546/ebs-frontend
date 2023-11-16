@@ -4,6 +4,7 @@ import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { PackageListColumns } from '../common/CustomTourTableColumns';
 import TourPageTitle from '../common/TourPageTitle';
+import { CreateOrBackToList } from '../common/CustomTourTableActions';
 
 const ListPackage = () => {
   const navigate = useNavigate();
@@ -19,13 +20,7 @@ const ListPackage = () => {
         pageContent={'Package List : Package'}
       />
 
-      <div className="d-flex justify-content-end mb-4">
-        <button
-          className="btn btn-secondary"
-          onClick={() => navigate('/package')}>
-          {'Create'}
-        </button>
-      </div>
+      <CreateOrBackToList path="/package" title="Create" />
 
       <CustomTourTableClient
         columns={PackageListColumns}
