@@ -1,24 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
-import React from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import DatePickerController from "../../../flight/components/Common/FormComponents/DatePickerController";
 import PhoneNumberInputController from "../../../flight/components/Common/FormComponents/PhoneNumberInputController";
 import ReactSelectInputController from "../../../flight/components/Common/FormComponents/ReactSelectInputController";
-import SelectInputController from "../../../flight/components/Common/FormComponents/SelectInputController";
 import SimpleFormActions from "../../../flight/components/Common/FormComponents/SimpleFormActions";
 import SimpleFormBuilder from "../../../flight/components/Common/FormComponents/SimpleFormBuilder";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import useFlightCreate from "../../../flight/hooks/useFlightCreate";
 
 const InsuranceInquiryCreation = () => {
+  const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
   const { control, handleSubmit, reset } = useForm();
 
   const { data: { data: countryOptions = [] } = {} } = useQuery([
     "/api/Country/DropdownForCountries",
-  ]);
-
-  const { data: { data: insuranceSuppliers = [] } = {} } = useQuery([
-    "/api/InsuranceSupplier/DropdownForInsuranceSuppliers",
   ]);
 
   const formInputs = [
@@ -31,6 +27,9 @@ const InsuranceInquiryCreation = () => {
     {
       name: "requestDate",
       controller: DatePickerController,
+      inputProps: {
+        readOnly: true,
+      },
     },
     {
       name: "customerName",
@@ -70,31 +69,15 @@ const InsuranceInquiryCreation = () => {
         type: "number",
       },
     },
-    {
-      name: "commonSupplierId",
-      label: "Supplier",
-      controller: SelectInputController,
-      inputProps: {
-        options: insuranceSuppliers,
-      },
-    },
-    {
-      name: "netInvoiceAmount",
-      inputProps: {
-        type: "number",
-      },
-    },
   ];
 
-  const {
-    mutate: inquiryCreateMutation,
-    isLoading: inquiryCreateLoading,
-    data: { data: inquiryCreatedData = {} } = {},
-  } = useFlightCreate({
-    endpoint: "/api/InsuranceInquiry/Add",
-  });
+  const { mutate: inquiryCreateMutation, isLoading: inquiryCreateLoading } =
+    useFlightCreate({
+      endpoint: "/api/InsuranceInquiry/InsuranceInquiryRegistraionAdd",
+      onSuccess: ({ data }) => setInquiryForUpdate(data),
+    });
 
-  console.log(inquiryCreatedData);
+  console.log(inquiryForUpdate);
 
   const handleFormSubmit = (data) => {
     inquiryCreateMutation(data);
