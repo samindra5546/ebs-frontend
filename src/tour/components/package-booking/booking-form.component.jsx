@@ -24,13 +24,15 @@ import {
   getChildrenArray,
   getPackageBookingFormSchema,
   packageBookingFormDefaultValues,
-  resetFormFields,
-  setPackageBookingForm
+  resetTourPackageFormFields,
+  setPackageBookingForm,
+  setTourPackageFormSection
 } from './package-booking-form-state';
 import { childAges } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
+import { DevTool } from '@hookform/devtools';
 
 export const BookingForm = ({
   inquiryId,
@@ -76,7 +78,7 @@ export const BookingForm = ({
     register,
     unregister,
     resetField,
-    trigger,
+    // trigger,
     getValues,
     formState: { errors }
   } = useForm({
@@ -241,7 +243,7 @@ export const BookingForm = ({
     useState(false);
   const formWatch = useWatch({ control });
 
-  // This sets data to the form based on the inquiry/booking response
+  // This initially sets data to the form based on the inquiry/booking response
   useEffect(() => {
     if (fetchedFormData?.id || fetchedFormData?.tourInquiryId) {
       setBookingFormState(fetchedFormData);
@@ -266,7 +268,7 @@ export const BookingForm = ({
         noOfChilds: fetchedFormData?.noOfChilds || 0
       }));
       setDiscountType(fetchedFormData?.isDiscountInPercentage ? 2 : 1);
-      trigger();
+      // trigger();
     }
   }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId]);
 
@@ -443,7 +445,7 @@ export const BookingForm = ({
   // Or it will be blank for new form
   const [packageFetchId, setPackageFetchId] = useState(null);
   useTourQuery(
-    [`single-package-for-package-booking-form ${packageFetchId}`],
+    [`single-package-for-package-booking-form-${packageFetchId}`],
     `/tourPackages/package-code/${packageFetchId}`,
     {
       enabled: packageFetchId !== null,
@@ -455,12 +457,12 @@ export const BookingForm = ({
         if (modifiedData.id) {
           delete modifiedData.id;
         }
-        setPackageBookingForm(modifiedData, setValue, appendAdult, appendChild);
+        setTourPackageFormSection(modifiedData, setValue);
         setNonInputVariables((prev) => ({
           ...prev,
           isPackageActivityBased: data?.activity === 1 ? true : false
         }));
-        trigger();
+        // trigger();
       }
     }
   );
@@ -486,17 +488,8 @@ export const BookingForm = ({
             packageName: fetchedFormData?.packageCode
           });
         }
-        // if (
-        //   !bookingIdBasedBookingData?.tourPackageId &&
-        //   bookingIdBasedBookingData?.packageCode
-        // ) {
-        //   dropdownData?.push({
-        //     label: bookingIdBasedBookingData?.packageCode,
-        //     value: bookingIdBasedBookingData?.packageCode
-        //   });
-        // }
 
-        if (customPackage) {
+        if (customPackage?.value) {
           dropdownData?.push(customPackage);
         }
 
@@ -523,15 +516,6 @@ export const BookingForm = ({
             value: fetchedFormData?.inquiryLocation
           });
         }
-        // if (
-        //   !bookingIdBasedBookingData?.locationId &&
-        //   bookingIdBasedBookingData?.inquiryLocation
-        // ) {
-        //   dropdownData?.push({
-        //     label: bookingIdBasedBookingData?.inquiryLocation,
-        //     value: bookingIdBasedBookingData?.inquiryLocation
-        //   });
-        // }
         if (customLocation) {
           dropdownData?.push(customLocation);
         }
@@ -688,13 +672,13 @@ export const BookingForm = ({
     );
   };
 
-  useEffect(() => {
-    if (inquiryId || bookingId) {
-      trigger();
-    }
-  }, [inquiryId, bookingId]);
+  // useEffect(() => {
+  //   if (inquiryId || bookingId) {
+  //     trigger();
+  //   }
+  // }, [inquiryId, bookingId]);
   return (
-    <form onSubmit={onSubmit}>
+    <form onSubmit={onSubmit} noValidate>
       <div className="card">
         <div className="card-header">
           <h4 className="card-title">Booking Customer Info</h4>
@@ -787,40 +771,31 @@ export const BookingForm = ({
                       setSelectedPackage && setSelectedPackage(e);
                       if (!e) {
                         // when clear (x) button clicked
-                        const fieldsToReset = [
-                          'tourPackageId',
-                          'tourCode',
-
-                          'tourLocation',
-                          'inquiryLocation',
-
-                          'travelMode',
-                          'packageFor',
-                          'noOfNights',
-                          'activityDuration',
-
-                          'tourName',
-                          'tourDirection',
-                          'packageMode',
-                          'noOfDays',
-
-                          'tourDescription',
-                          'paymentInstruction',
-                          'remarks'
-                        ];
-
-                        resetFormFields(fieldsToReset, resetField);
+                        resetTourPackageFormFields(resetField);
+                        setValue('tourPackageId', null);  // manually clear it
                       } else {
-                        // this adds custom package to the package dropdown
                         if (e?.__isNew__) {
+
+                          // on custom select/create
+                          Object.assign(e, { packageId: null, packageName: e?.value, label: `${e?.value}, ${e?.value}` });
+                          
+                          // set the custom package in the dropdown
+                          setValue('tourPackageId', e?.packageId);
+                          setValue('tourCode', e?.value);
+
+                          // clear the rest of the tour package related fields
+                          resetTourPackageFormFields(resetField);                          
+
+                          // this adds custom package to the package dropdown
                           setCustomPackage(e);
-                        }
-                        setValue('tourPackageId', e?.packageId);
-                        if (e?.packageId) {
-                          // this if check is for not calling api for custom packages (with no id)
+
+                        } else {
+                          // on regular select (non-custom)
+                          setValue('tourPackageId', e?.packageId);
                           setPackageFetchId(e?.packageId);
 
                           // setting selected package in the parent (setup) component
+                          // for payment component use
                           setSelectedPackage({
                             id: e?.packageId,
                             code: e?.value,
@@ -1587,7 +1562,9 @@ export const BookingForm = ({
                           type="button"
                           className="btn btn-success"
                           onClick={() => {
+                            console.log("Form")
                             console.log(formWatch);
+                            console.log("Form Errors")
                             console.log(errors);
                           }}>
                           Test Status
@@ -1648,6 +1625,7 @@ export const BookingForm = ({
           </div>
         </div>
       </div>
+      {/* <DevTool control={control} placement='bottom-right' /> */}
     </form>
   );
 };

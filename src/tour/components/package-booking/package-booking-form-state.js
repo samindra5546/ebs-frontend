@@ -214,11 +214,37 @@ export function getChildrenArray(formControl) {
   });
 }
 
-export function resetFormFields(fieldsToReset, resetField = () => {}) {
-  Array.isArray(fieldsToReset) &&
-    fieldsToReset.forEach((field) => {
-      resetField(field);
-    });
+// export function resetFormFields(fieldsToReset, resetField = () => {}) {
+//   Array.isArray(fieldsToReset) &&
+//     fieldsToReset.forEach((field) => {
+//       resetField(field);
+//     });
+// }
+
+// For now, this function does not clear the package code dropdown
+export function resetTourPackageFormFields (resetField = () => {}) {
+
+  const fieldsToReset = [
+    'tourLocation',
+    'inquiryLocation',
+
+    'travelMode',
+    'packageFor',
+    'noOfNights',
+    'activityDuration',
+
+    'tourName',
+    'tourDirection',
+    'packageMode',
+    'noOfDays',
+
+    'tourDescription',
+    'paymentInstruction',
+    'remarks'
+  ];
+  fieldsToReset.forEach((field) => {
+    resetField(field);
+  });
 }
 
 export function setTourPackageFormSection(data, setValue) {
@@ -268,7 +294,6 @@ export function setPackageBookingForm(
   appendAdult,
   appendChild
 ) {
-  console.log('🚀 ~ file: package-booking-form-state.js:271 ~ data:', data);
   // booking customer info
   setValue('bookingName', data?.name);
   setValue('bookingEmail', data?.email);
