@@ -259,19 +259,19 @@ export const RefundPolicy = () => {
     <Fragment>
       <div ref={inputFormRef} />
       <TourPageTitle
-        activeMenu="Refund Policy"
-        motherMenu="Tour Configuration"
+        activeMenu={showTable ? `Refund Policy List` : `Refund Policy`}
+        motherMenu="Refund Policy"
         pageContent="Refund Policy"
       />
-      <div className="d-flex justify-content-end">
+      <div className="d-flex justify-content-end mb-4">
         <button
           type="button"
-          style={{
-            backgroundColor: '#362465',
-            color: '#ffffff',
-            marginRight: '5px'
-          }}
-          className="btn mb-4"
+          style={
+            !showTable
+              ? { backgroundColor: '#EAE0FF', color: 'black' }
+              : { backgroundColor: '#362465', color: 'white' }
+          }
+          className="btn btn-secondary"
           onClick={() => {
             clearErrors();
             setShowTable(!showTable);
