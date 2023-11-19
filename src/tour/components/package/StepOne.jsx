@@ -107,7 +107,17 @@ const StepOne = ({
   const handleIsHajjUmrahToggle = (e, handler) => {
     setValue('packageCategory', []);
     setValue('packageTag', []);
-    setValue('packageMode', undefined);
+    setValue(
+      'packageMode',
+      (isHajjUmrahPackage
+        ? dataPackageModeList?.filter(
+            (item) => item?.hajjUmrah == isHajjUmrahPackage
+          ) ?? []
+        : dataPackageModeList)[0]?.value
+    );
+    setValue('noOfNights', undefined);
+    setValue('noOfDays', undefined);
+    setValue('activityDuration', 0);
 
     handler(e);
   };

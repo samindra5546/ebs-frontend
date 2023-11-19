@@ -50,6 +50,7 @@ const PackageCategoryListComponent = () => {
         <div className="d-flex gap-1 justify-content-center">
           <button
             onClick={() => {
+              console.log(tableInstance);
               navigate('/package-category', {
                 state: tableInstance?.row?.original
               });

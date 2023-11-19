@@ -22,6 +22,7 @@ const RefundPolicyListComponent = () => {
       <div className="d-flex gap-1 justify-content-center">
         <EditAction
           onCLick={() => {
+            console.log(row?.original)
             navigate('/refund-policy', {
               state: row?.original
             });
