@@ -90,7 +90,7 @@ export const BookingForm = ({
   const nonInputVariablesInitial = {
     isPackageActivityBased: false,
     noOfTravelers: 0,
-    noOfAdults: 0,
+    noOfAdults: 1,
     noOfChilds: 0
   };
   const [nonInputVariables, setNonInputVariables] = useState(
@@ -242,9 +242,7 @@ export const BookingForm = ({
       setBookingFormState(fetchedFormData);
       setPackageBookingForm(
         fetchedFormData,
-        setValue,
-        appendAdult,
-        appendChild
+        setValue
       );
       setNonInputPaymentValues({
         perPersonCostPrice: fetchedFormData?.perPersonCost,
@@ -660,19 +658,19 @@ export const BookingForm = ({
   };
 
   const refillHandlerForUpdateMode = () => {
-    setPackageBookingForm(bookingFormState, setValue, appendAdult, appendChild);
+    setPackageBookingForm(bookingFormState, setValue);
   };
 
-  // Child-age add/remove
-  const handleChildAddRemove = () => {
-    // we get this length before the input is added to the array
-    // so this is not real-time
-    const childArrayLength = formWatch?.childInformation?.length;
-    setValue(
-      `childInformation.[${childArrayLength}].age`,
-      fetchedFormData?.childAges?.[childArrayLength]?.childAge
-    );
-  };
+  // // Child-age add/remove
+  // const handleChildAddRemove = () => {
+  //   // we get this length before the input is added to the array
+  //   // so this is not real-time
+  //   const childArrayLength = formWatch?.childInformation?.length;
+  //   setValue(
+  //     `childInformation.[${childArrayLength}].age`,
+  //     fetchedFormData?.childAges?.[childArrayLength]?.childAge
+  //   );
+  // };
 
   return (
     <form onSubmit={onSubmit} noValidate>
@@ -1121,10 +1119,10 @@ export const BookingForm = ({
           <Fragment key={traveler.id}>
             {index !== 0 && <hr />}
             <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center pb-4">
-                <p className="mb-0" style={{ fontSize: '1rem' }}>
+              <div className="d-flex justify-content-end align-items-center pb-4">
+                {/* <p className="mb-0" style={{ fontSize: '1rem' }}>
                   <strong>#Adult - {mainArr.indexOf(traveler) + 1}</strong>
-                </p>
+                </p> */}
                 <button
                   type="button"
                   className="btn btn-danger shadow btn-xs sharp"
@@ -1202,10 +1200,10 @@ export const BookingForm = ({
           <Fragment key={traveler.id}>
             {index !== 0 && <hr />}
             <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center pb-4">
-                <p className="mb-0" style={{ fontSize: '1rem' }}>
+              <div className="d-flex justify-content-end align-items-center pb-4">
+                {/* <p className="mb-0" style={{ fontSize: '1rem' }}>
                   <strong>#Child - {mainArr.indexOf(traveler) + 1}</strong>
-                </p>
+                </p> */}
                 <button
                   type="button"
                   className="btn btn-danger shadow btn-xs sharp"
@@ -1282,19 +1280,26 @@ export const BookingForm = ({
             <div className="col-lg-10 d-flex gap-3 justify-content-end">
               <button
                 onClick={() => {
+                  const currentTipIndex = formWatch?.childInformation?.length + formWatch?.adultInformation?.length;
+
                   if (
                     formWatch?.childInformation?.length <
                     nonInputVariables?.noOfChilds
                   ) {
-                    appendChild({}, { shouldFocus: false });
-                    handleChildAddRemove();
+                    appendChild( bookingFormState?.travellerInformation?.[currentTipIndex] || {}, { shouldFocus: false });
+                    // handleChildAddRemove();
+                  } else if (
+                    formWatch?.adultInformation?.length <
+                    nonInputVariables?.noOfAdults
+                  ) {
+                    appendAdult( bookingFormState?.travellerInformation?.[currentTipIndex] || {}, { shouldFocus: false });
                   }
                 }}
                 type="button"
                 className="btn btn-primary">
-                Add Child
+                Add More
               </button>
-              <button
+              {/* <button
                 onClick={() => {
                   if (
                     formWatch?.adultInformation?.length <
@@ -1306,7 +1311,7 @@ export const BookingForm = ({
                 type="button"
                 className="btn btn-primary">
                 Add Adult
-              </button>
+              </button> */}
             </div>
           </div>
         </div>
@@ -1633,7 +1638,7 @@ export const BookingForm = ({
           </div>
         </div>
       </div>
-      {/* <DevTool control={control} placement='bottom-right' /> */}
+      <DevTool control={control} placement='bottom-right' />
     </form>
   );
 };
