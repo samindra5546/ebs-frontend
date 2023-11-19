@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from "react";
+import React, { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useQuery } from "@tanstack/react-query";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -10,8 +10,9 @@ import { downloadExcelCsvFile } from "../../helpers/downloadExelCsvFile";
 import { Table } from "react-bootstrap";
 import TableLoaderSkeleton from "../../components/SharedLayouts/TableLoaderSkeleton";
 import TableEmptyMessage from "../../components/SharedLayouts/TableEmptyMessage";
+import { Fragment } from "react";
 
-const AirlinesWiseSalesReports = () => {
+const SupplierWiseSalesReport = () => {
   const [downloadTypes] = useState([
     { id: "excel", name: "Excel" },
     { id: "csv", name: "CSV" },
@@ -28,9 +29,9 @@ const AirlinesWiseSalesReports = () => {
     "/api/CommonDropdown/DropdownForTripTypes",
   ]);
 
-  //.........getting airlines Type data.........//
-  const { data: { data: airlinesData = [] } = {} } = useQuery([
-    "/api/Airline/DropdownForAirlines",
+  //.........getting Suppliers Type data.........//
+  const { data: { data: suppliersData = [] } = {} } = useQuery([
+    "/api/CommonDropdown/DropdownForSuppliers",
   ]);
 
   //.........getting data low to high Type data.........//
@@ -40,12 +41,12 @@ const AirlinesWiseSalesReports = () => {
 
   // POST search mutation
   const {
-    mutate: allAirlinesReportsDataMutate,
-    isLoading: allAirlinesReportsDataLoading,
-    data: { data: allAirlinesReportsData = {} } = {},
+    mutate: allSuppliersReportsDataMutate,
+    isLoading: allSuppliersReportsDataLoading,
+    data: { data: allSuppliersReportsData = {} } = {},
     reset: queryReset,
   } = useFlightCreate({
-    endpoint: "/api/Report/GetAirlineWiseSalesReport",
+    endpoint: "/api/Report/GetSupplierWiseSalesReportN",
     onSuccess: () => {},
   });
 
@@ -53,8 +54,8 @@ const AirlinesWiseSalesReports = () => {
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFile({
       payload: { ...donwloadPayload, type: downloadType },
-      apiEndoint: "/api/Report/GetAirlineWiseSalesReportExport",
-      fileName: "Airlines_WiseSalesReports",
+      apiEndoint: "/api/Report/GetSupplierWiseSalesReportNExport",
+      fileName: "Suppliers_WiseSalesReports",
       type: downloadType,
     });
   };
@@ -84,7 +85,7 @@ const AirlinesWiseSalesReports = () => {
       toDate = "",
       tripTypeIds = [],
       flightTypeIds = [],
-      airlinesIds = [],
+      supplierIds = [],
       filterTypeId = null,
     } = data;
 
@@ -95,52 +96,48 @@ const AirlinesWiseSalesReports = () => {
       toDate,
       tripTypeIds: tripTypeIds.map((item) => item.id),
       flightTypeIds: flightTypeIds.map((item) => item.id),
+      supplierIds: supplierIds.map((item) => item.id),
       filterTypeId: filterTypeId ? parseInt(filterTypeId) : null,
-      airlineIds: airlinesIds.map((item) => item.id),
     };
 
     if (fromDate && toDate) {
       setDonwloadPayload(payload);
-      allAirlinesReportsDataMutate(payload);
+      allSuppliersReportsDataMutate(payload);
     }
   };
 
   const fromDate = watch("fromDate");
   const toDate = watch("toDate");
 
-  const totalSalesAmount = allAirlinesReportsData?.data?.data?.reduce(
+  const totalSalesAmount = allSuppliersReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainSalesAmount = data?.salesAmount;
-      const detailsSalesAmount = data?.detailsList.reduce(
-        (detailsSum, details) => detailsSum + details.salesAmount,
-        0,
-      );
-      return sum + mainSalesAmount + detailsSalesAmount;
+      return sum + mainSalesAmount;
     },
     0,
   );
-  const totalSalesContribution = allAirlinesReportsData?.data?.data?.reduce(
+  const totalSalesContribution = allSuppliersReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainSalesContribution = data?.salesContribution;
       return sum + mainSalesContribution;
     },
     0,
   );
-  const totalNumberOfTicket = allAirlinesReportsData?.data?.data?.reduce(
+  const totalNumberOfTicket = allSuppliersReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainnumberOfTicket = data?.numberOfTicket;
       return sum + mainnumberOfTicket;
     },
     0,
   );
-  const totalSumOfTicketCount = allAirlinesReportsData?.data?.data?.reduce(
+  const totalSumOfTicketCount = allSuppliersReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainsumOfTicketCount = data?.sumOfTicketCount;
       return sum + mainsumOfTicketCount;
     },
     0,
   );
-  const grandTotalSegment = allAirlinesReportsData?.data?.data?.reduce(
+  const grandTotalSegment = allSuppliersReportsData?.data?.data?.reduce(
     (sum, data) => {
       const maintotalSegment = data?.totalSegment;
       return sum + maintotalSegment;
@@ -151,21 +148,21 @@ const AirlinesWiseSalesReports = () => {
   return (
     <div>
       <PageTitle
-        activeMenu={"Airlines Wise Sales Reports"}
+        activeMenu={"Supplier Wise Sales Report"}
         motherMenu={"Sales Reports"}
       />
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header ">
-              <h4 className="card-title">Airlines Sales Filter</h4>
+              <h4 className="card-title">Supplier Wise Sales Filter</h4>
               <div className="form-group  d-flex gap-2">
                 <div className="">
                   <select
                     className="form-select"
                     id="downloadType"
                     name="downloadType"
-                    disabled={!allAirlinesReportsData?.data?.data}
+                    disabled={!allSuppliersReportsData?.data?.data}
                     {...register("type")}
                     onChange={(e) => {
                       reportDonwloadhandler(e.target.value);
@@ -241,26 +238,26 @@ const AirlinesWiseSalesReports = () => {
                         </div>
                       </div>
                     </div>
-                    {/* Airlines   */}
+                    {/* Suppliers   */}
                     <div className="col-xl-4">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
-                          htmlFor="airlinesIds"
+                          htmlFor="supplierIds"
                         >
-                          Airlines
+                          Suppliers
                         </label>
                         <div className="col-lg-12">
                           <Controller
                             control={control}
-                            name={"airlinesIds"}
+                            name={"supplierIds"}
                             defaultValue={[]}
                             render={({ field }) => (
                               <Select
                                 isMulti
                                 menuShouldScrollIntoView
                                 inputId={field?.name}
-                                options={airlinesData}
+                                options={suppliersData}
                                 getOptionLabel={(option) => option?.name}
                                 getOptionValue={(option) => option?.id}
                                 classNamePrefix="select"
@@ -372,9 +369,9 @@ const AirlinesWiseSalesReports = () => {
                         <button
                           type="submit"
                           className="btn btn-primary"
-                          disabled={allAirlinesReportsDataLoading}
+                          disabled={allSuppliersReportsDataLoading}
                         >
-                          {allAirlinesReportsDataLoading
+                          {allSuppliersReportsDataLoading
                             ? "Searching..."
                             : "Search"}
                         </button>
@@ -397,7 +394,7 @@ const AirlinesWiseSalesReports = () => {
           </div>
         </div>
 
-        {allAirlinesReportsData?.data?.data?.length && (
+        {allSuppliersReportsData?.data?.data?.length && (
           <div className="col-lg-12">
             <div className="card">
               <div className="card-body">
@@ -407,6 +404,7 @@ const AirlinesWiseSalesReports = () => {
                 >
                   <thead className="thead-primary text-center">
                     <tr style={{ whiteSpace: "nowrap", fontWeight: "bold" }}>
+                      <th>Supplier</th>
                       <th>Carrier</th>
                       <th>Route</th>
                       <th>Sales</th>
@@ -416,44 +414,73 @@ const AirlinesWiseSalesReports = () => {
                       <th>Total Segment</th>
                     </tr>
                   </thead>
-                  {allAirlinesReportsDataLoading ? (
+                  {allSuppliersReportsDataLoading ? (
                     <TableLoaderSkeleton />
                   ) : (
                     <tbody>
-                      {allAirlinesReportsData?.data?.data?.length === 0 && (
+                      {allSuppliersReportsData?.data?.data?.length === 0 && (
                         <TableEmptyMessage />
                       )}
-                      {allAirlinesReportsData?.data?.data?.map((data, i) => (
+                      {allSuppliersReportsData?.data?.data?.map((data, i) => (
                         <Fragment key={i}>
                           <>
                             <tr className="fw-bold">
-                              <td>{data?.airlinesCode}</td>
+                              <td>{data?.supplierName}</td>
+                              <td></td>
                               <td></td>
                               <td>{data?.salesAmount?.toFixed(2)}</td>
-                              <td>{data?.salesContribution}%</td>
-                              <td>{data?.numberOfTicket}</td>
-                              <td>{data?.sumOfTicketCount}%</td>
-                              <td>{data?.totalSegment}</td>
+                              <td>{data?.salesContribution?.toFixed(2)}%</td>
+                              <td>{data?.numberOfTicket?.toFixed(2)}</td>
+                              <td>{data?.sumOfTicketCount?.toFixed(2)}%</td>
+                              <td>{data?.totalSegment?.toFixed(2)}</td>
                             </tr>
-                            {data?.detailsList.map((details) => (
-                              <tr key={details.route}>
-                                <td></td>
-                                <td>{details.route}</td>
-                                <td>{details.salesAmount?.toFixed(2)}</td>
-                                <td>{details.salesContribution}%</td>
-                                <td>{details.numberOfTicket}</td>
-                                <td>{details.sumOfTicketCount}%</td>
-                                <td>{details.totalSegment}</td>
-                              </tr>
+                            {data?.detailsListByCode.map((details, idx) => (
+                              <Fragment key={idx}>
+                                <>
+                                  <tr>
+                                    <td></td>
+                                    <td>{details.airlinesCode}</td>
+                                    <td></td>
+                                    <td>{details.salesAmount?.toFixed(2)}</td>
+                                    <td>
+                                      {details.salesContribution?.toFixed(2)}%
+                                    </td>
+                                    <td>
+                                      {details.numberOfTicket?.toFixed(2)}
+                                    </td>
+                                    <td>
+                                      {details.sumOfTicketCount?.toFixed(2)}%
+                                    </td>
+                                    <td>{details.totalSegment?.toFixed(2)}</td>
+                                  </tr>
+                                  {details?.detailsListByRoute?.map((d, id) => (
+                                    <Fragment key={id}>
+                                      <>
+                                        <tr>
+                                          <td></td>
+                                          <td></td>
+                                          <td>{d.route}</td>
+                                          <td>{d.salesAmount}</td>
+                                          <td>{d.salesContribution}%</td>
+                                          <td>{d.numberOfTicket}</td>
+                                          <td>{d.sumOfTicketCount}%</td>
+                                          <td>{d.totalSegment}</td>
+                                        </tr>
+                                      </>
+                                    </Fragment>
+                                  ))}
+                                </>
+                              </Fragment>
                             ))}
                           </>
                         </Fragment>
                       ))}
-                      {allAirlinesReportsData?.data?.data?.length && (
+                      {allSuppliersReportsData?.data?.data?.length > 0 && (
                         <tr className="fw-bold">
                           <td colSpan={2} className="text-end">
-                            Grand Total:
+                            Total Result:
                           </td>
+                          <td></td>
                           <td>{totalSalesAmount?.toFixed(2)}</td>
                           <td>{Math.round(totalSalesContribution)}%</td>
                           <td>{totalNumberOfTicket?.toFixed(2)}</td>
@@ -473,5 +500,5 @@ const AirlinesWiseSalesReports = () => {
   );
 };
 
-export default AirlinesWiseSalesReports;
+export default SupplierWiseSalesReport;
 
