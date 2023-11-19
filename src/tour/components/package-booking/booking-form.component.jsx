@@ -49,17 +49,6 @@ export const BookingForm = ({
   const inquiryIdSearchParamValue = searchParams.get('inquiryId');
   const bookingIdSearchParamValue = searchParams.get('bookingId');
 
-  /**
-   * When the form has data
-   * clicking 'Package Booking' navbar menu doesn't clear the form fields
-   * The following code clears them
-   */
-  useEffect(() => {
-    if (!inquiryIdSearchParamValue && !bookingIdSearchParamValue) {
-      fullReset();
-    }
-  }, [inquiryIdSearchParamValue, bookingIdSearchParamValue]);
-
   const location = useLocation();
   const inquiryInfoFromListPage = location?.state;
   useEffect(() => {
@@ -78,7 +67,7 @@ export const BookingForm = ({
     register,
     unregister,
     resetField,
-    // trigger,
+    trigger,
     getValues,
     formState: { errors }
   } = useForm({
@@ -246,6 +235,7 @@ export const BookingForm = ({
   // This initially sets data to the form based on the inquiry/booking response
   useEffect(() => {
     if (fetchedFormData?.id || fetchedFormData?.tourInquiryId) {
+      commonReset();
       setBookingFormState(fetchedFormData);
       setPackageBookingForm(
         fetchedFormData,
@@ -268,9 +258,19 @@ export const BookingForm = ({
         noOfChilds: fetchedFormData?.noOfChilds || 0
       }));
       setDiscountType(fetchedFormData?.isDiscountInPercentage ? 2 : 1);
-      // trigger();
     }
   }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId]);
+
+  /**
+   * When the form has data
+   * clicking 'Package Booking' navbar menu doesn't clear the form fields
+   * The following code clears them
+   */
+  useEffect(() => {
+    if (!inquiryIdSearchParamValue && !bookingIdSearchParamValue) {
+      fullReset();
+    }
+  }, [inquiryIdSearchParamValue, bookingIdSearchParamValue]);
 
   // Submit Function
   const onSubmit = handleSubmit((data) => {
@@ -462,7 +462,6 @@ export const BookingForm = ({
           ...prev,
           isPackageActivityBased: data?.activity === 1 ? true : false
         }));
-        // trigger();
       }
     }
   );
@@ -671,12 +670,7 @@ export const BookingForm = ({
       fetchedFormData?.childAges?.[childArrayLength]?.childAge
     );
   };
-
-  // useEffect(() => {
-  //   if (inquiryId || bookingId) {
-  //     trigger();
-  //   }
-  // }, [inquiryId, bookingId]);
+  
   return (
     <form onSubmit={onSubmit} noValidate>
       <div className="card">
@@ -1625,7 +1619,7 @@ export const BookingForm = ({
           </div>
         </div>
       </div>
-      {/* <DevTool control={control} placement='bottom-right' /> */}
+      <DevTool control={control} placement='bottom-right' />
     </form>
   );
 };
