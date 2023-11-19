@@ -26,7 +26,6 @@ const StepFour = ({
   setRuntimeBackup,
   childPolicyData
 }) => {
-  console.log('🚀 ~ file: StepFour.jsx:29 ~ runtimeBackup:', runtimeBackup);
   const { mutate: submitForm, isLoading } = useTourPost('/tourPackages', {
     onSuccess: (data) => {
       handleFormSubmission(data);
@@ -139,10 +138,6 @@ const StepFour = ({
     setFormData((prev) => {
       const updatedData = { ...prev, stepFour: data };
       updateStateAndSubmit({ data: updatedData });
-      console.log(
-        '🚀 ~ file: StepFour.jsx:142 ~ setFormData ~ updatedData:',
-        updatedData
-      );
       return updatedData;
     });
     setRuntimeBackup((prevState) => ({ ...prevState, stepFour: null }));
@@ -209,8 +204,6 @@ const StepFour = ({
         isNoString ? stepOne.brochurePath?.name.trim() : stepOne.brochurePath
       );
     }
-
-    console.log({ stepTwo });
 
     reqFormData.append('adultMin', stepTwo.adultMin);
     reqFormData.append('adultMax', stepTwo.adultMax);
@@ -355,7 +348,6 @@ const StepFour = ({
 
   const handlePrevious = () => {
     const data = getValues();
-    console.log('🚀 ~ file: StepFour.jsx:353 ~ handlePrevious ~ data:', data);
     setRuntimeBackup((prevState) => ({ ...prevState, stepFour: data }));
     prevStep();
   };
