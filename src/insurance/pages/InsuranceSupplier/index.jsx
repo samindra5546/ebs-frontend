@@ -18,7 +18,7 @@ import { scrollToForm } from "../../../utilities/helperUtils";
 
 const InsuranceSupplier = () => {
   const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);
-  const { page, size } = useUrlPagination();
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
 
   //#region Insurance Supplier Forms
   const supplierSchema = yup
@@ -35,7 +35,7 @@ const InsuranceSupplier = () => {
     })
     .required();
 
-  const { control, handleSubmit, setValue, reset } =
+  const { control, handleSubmit, setValue, setFocus, reset } =
     useValidatedForm(supplierSchema);
 
   const { data: { data: commonSuppliers = [] } = {} } = useQuery([
@@ -61,6 +61,9 @@ const InsuranceSupplier = () => {
     formInputs.forEach((el) => {
       setValue(el.name, data[el.name]);
     });
+
+    setFocus(formInputs[0].name);
+    scrollToForm();
   };
   //#endregion
 
@@ -69,9 +72,14 @@ const InsuranceSupplier = () => {
     data: { data: allInsuranceSupplier = {} } = {},
     isLoading: allInsuranceSupplierLoading,
     refetch: allInsuranceSupplierRefetch,
-  } = useQuery([
-    `/api/InsuranceSupplier/GetAll?PageNumber=${page}&PageSize=${size}`,
-  ]);
+  } = useQuery(
+    [`/api/InsuranceSupplier/GetAll?PageNumber=${page}&PageSize=${size}`],
+    {
+      onSuccess: ({ data = {} }) => {
+        rollbackPageByRecords(data?.totalRecords);
+      },
+    },
+  );
 
   const { data: { data: supplierForUpdate = {} } = {} } = useQuery(
     [`/api/InsuranceSupplier/Get/${supplierIdForUpdate}`],
@@ -79,7 +87,6 @@ const InsuranceSupplier = () => {
       enabled: !!supplierIdForUpdate,
       onSuccess: ({ data }) => {
         setFormValues(data);
-        scrollToForm();
       },
     },
   );
