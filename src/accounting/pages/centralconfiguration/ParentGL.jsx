@@ -217,7 +217,6 @@ function ParentGL() {
             ) : (
               ""
             )}
-
             <div className="card-body">
               <CustomTreeTable
                 columns={columns}
