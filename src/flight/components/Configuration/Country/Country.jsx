@@ -65,6 +65,14 @@ const Country = () => {
           /^[a-zA-Z\s]+$/,
           "Country Name should not contain special characters or numbers",
         ),
+      nationality: yup
+        .string()
+        .required("Country nationality is required")
+        .max(200, "Country nationality should not be more than 200 characters")
+        .matches(
+          /^[a-zA-Z\s]+$/,
+          "Country nationality should not contain special characters or numbers",
+        ),
       shortCode: yup
         .string()
         .required("Country code is required")
@@ -99,6 +107,8 @@ const Country = () => {
 
   const setFormValues = (data) => {
     setValue("name", data?.name);
+    setValue("shortCode", data?.shortCode);
+    setValue("nationality", data?.nationality);
   };
 
   const selectForUpdateHandler = (data) => {
@@ -159,7 +169,7 @@ const Country = () => {
                           )}
                         </div>
                       </div>
-                      {/* name input */}
+                      {/* Shortcode input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -180,6 +190,31 @@ const Country = () => {
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.shortCode?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* name input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-nationality"
+                        >
+                          Nationality
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-nationality"
+                            name="val-nationality"
+                            placeholder="Enter nationality"
+                            {...register("nationality")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.nationality?.message}
                             </p>
                           )}
                         </div>
