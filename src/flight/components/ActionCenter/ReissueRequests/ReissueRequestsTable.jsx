@@ -30,6 +30,9 @@ const ReissueRequestsTable = ({
       headerName: "Booking ID",
     },
     {
+      field: "platformType",
+    },
+    {
       field: "supplierName",
     },
     {
