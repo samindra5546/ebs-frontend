@@ -196,8 +196,6 @@ function CustomTreeTable({
 
   // selected row style function
   const fnSelectedRowStyle = ({ cellValue, rowIndex, rowData }) => {
-    console.log("fnSelectedRowStyle() called...");
-    console.log(rowData);
     // background colors
     const DEFAULT_BG = {
       background: "white",
@@ -207,46 +205,32 @@ function CustomTreeTable({
       background: "yellow",
     };
 
+    const filteredColumnsArray = columnFilters?.map((item) => item.value);
+
+    // format td value
+    let formattedCellValue = "";
+
+    if (cellValue) {
+      formattedCellValue = cellValue.toString().toLowerCase();
+    }
+
     // set background colors on filtered values
-    if (globalFilter) {
-      console.log("global filter: ", globalFilter);
-      //? column filters
-      console.log("column filter: ", columnFilters);
-
-      let formattedCellValue = "";
-
-      if (cellValue) {
-        formattedCellValue = cellValue.toString().toLowerCase();
+    if (formattedCellValue?.length !== 0) {
+      if (globalFilter) {
+        if (formattedCellValue?.includes(globalFilter)) {
+          return SELECTED_BG;
+        } else {
+          return DEFAULT_BG;
+        }
+      } else if (filteredColumnsArray?.length > 0) {
+        for (let i = 0; i <= filteredColumnsArray?.length; i++) {
+          if (formattedCellValue?.includes(filteredColumnsArray[i])) {
+            return SELECTED_BG;
+          }
+        }
       } else {
-        formattedCellValue = "";
-      }
-
-      //? column filter
-      // columns value check
-      // const filteredColumnsArray = columnFilters?.map((item) => item.value);
-
-      // console.log("contained arr: ", filteredColumnsArray);
-      // const filteredColumnsData = filteredColumnsArray.find((item) => {
-      //   console.log("item: ", item, " ft: ", formattedCellValue);
-      //   const matched = formattedCellValue.includes(item);
-      //   console.log("m: ", matched);
-      //   return matched;
-      // });
-
-      // if (rowIndex === 0) {
-      //   return DEFAULT_BG;
-      // } else {
-
-      // || filteredColumns?.includes(formattedCellValue)
-      if (formattedCellValue?.includes(globalFilter)) {
-        return SELECTED_BG;
-      } else {
-        globalFilter?.length === 0
-          ? console.log("empty: ", globalFilter?.length)
-          : console.log("not empty: ", globalFilter?.length);
         return DEFAULT_BG;
       }
-      // }
     } else {
       return DEFAULT_BG;
     }
