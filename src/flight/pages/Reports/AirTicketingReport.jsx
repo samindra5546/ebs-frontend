@@ -355,9 +355,7 @@ const AirTicketingReport = () => {
                       <tr>
                         <th>SL</th>
                         <th>User ID</th>
-                        <th style={{ position: "sticky", left: "0" }}>
-                          Pax Name
-                        </th>
+                        <th>Pax Name</th>
                         <th>Booking ID</th>
                         <th>Ticket Number</th>
                         <th>Date</th>
@@ -389,13 +387,13 @@ const AirTicketingReport = () => {
                       <TableLoaderSkeleton />
                     ) : (
                       <tbody>
-                        {allData?.data?.length === 0 && <TableEmptyMessage />}
+                        {allData?.data?.data.length === 0 && <TableEmptyMessage />}
                         {allData?.data?.data.map((data, i) => (
                           <Fragment key={i}>
                             <tr>
                               <td>{(page - 1) * size + (i + 1)}</td>
-                              <td>{data?.userId}</td>
-                              <td className="frozen-column">{data?.paxName}</td>
+                              <td>{data?.userCode}</td>
+                              <td>{data?.paxName}</td>
                               <td>{data?.bookingId}</td>
                               <td>{data?.ticketNumber}</td>
                               <td>{dateFormatter(data?.bookingDate)}</td>
@@ -427,10 +425,9 @@ const AirTicketingReport = () => {
                       </tbody>
                     )}
                   </Table>
-
                   <TablePagination
-                    totalPages={allData?.totalPages}
-                    totalRecords={allData?.totalRecords}
+                    totalPages={allData?.data?.totalPages}
+                    totalRecords={allData?.data?.totalRecords}
                   />
                 </Fragment>
               )}
