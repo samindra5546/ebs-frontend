@@ -7,6 +7,7 @@ import SimpleFormBuilder from "../../../flight/components/Common/FormComponents/
 import TextAreaInputController from "../../../flight/components/Common/FormComponents/TextAreaInputController";
 import CustomTable from "../../../flight/components/Common/TableComponents/CustomTable";
 import TablePagination from "../../../flight/components/Common/TableComponents/TablePagination";
+import TableSearchBar from "../../../flight/components/Common/TableComponents/TableSearchBar";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
 import useFlightCreate from "../../../flight/hooks/useFlightCreate";
@@ -18,7 +19,7 @@ import { scrollToForm } from "../../../utilities/helperUtils";
 
 const InsuranceSupplier = () => {
   const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);
-  const { page, size, rollbackPageByRecords } = useUrlPagination();
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   //#region Insurance Supplier Forms
   const supplierSchema = yup
@@ -73,7 +74,9 @@ const InsuranceSupplier = () => {
     isLoading: allInsuranceSupplierLoading,
     refetch: allInsuranceSupplierRefetch,
   } = useQuery(
-    [`/api/InsuranceSupplier/GetAll?PageNumber=${page}&PageSize=${size}`],
+    [
+      `/api/InsuranceSupplier/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`,
+    ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
@@ -215,6 +218,7 @@ const InsuranceSupplier = () => {
       <div className="card">
         <div className="card-header">
           <h4 className="card-title">Insurance Supplier List</h4>
+          <TableSearchBar placeholderText="Supplier Name" />
         </div>
         <div className="card-body">
           <CustomTable
