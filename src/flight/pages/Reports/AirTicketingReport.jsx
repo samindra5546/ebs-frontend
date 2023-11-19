@@ -26,7 +26,7 @@ const AirTicketingReport = () => {
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetAirticketingReportExport?Type=${downloadType}${apiUrl}`,
+      apiEndoint: `/api/Report/GetAirTicketingReportExport?Type=${downloadType}${apiUrl}`,
       fileName: "AirTicketingReport",
       type: downloadType,
     });
@@ -387,7 +387,9 @@ const AirTicketingReport = () => {
                       <TableLoaderSkeleton />
                     ) : (
                       <tbody>
-                        {allData?.data?.data.length === 0 && <TableEmptyMessage />}
+                        {allData?.data?.data.length === 0 && (
+                          <TableEmptyMessage />
+                        )}
                         {allData?.data?.data.map((data, i) => (
                           <Fragment key={i}>
                             <tr>
