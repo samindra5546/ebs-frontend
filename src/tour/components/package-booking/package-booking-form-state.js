@@ -32,6 +32,7 @@ export const packageBookingFormDefaultValues = {
   packagePriceAfterDefaultMarkup: null,
   currentMarkup: null,
   totalPackageSalesPrice: null,
+  discountType: 1,
   discount: null,
 
   adultInformation: [],
@@ -191,10 +192,15 @@ export function getPackageBookingFormSchema() {
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
         .required('Required'),
+      discountType: yup.number().notRequired(),
       discount: yup
         .number()
         .min(0, 'Minimum 0')
-        .max(100, 'Maximum 100')
+        .when(["discountType"], {
+          is: (discountType) => discountType === 1,
+          then: schema => schema.max(yup.ref('totalPackageSalesPrice'), 'Exceeded total'),
+          otherwise: schema => schema.max(100, 'Maximum 100')
+        })
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
         .notRequired()

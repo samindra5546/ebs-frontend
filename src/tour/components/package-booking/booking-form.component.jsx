@@ -57,6 +57,17 @@ export const BookingForm = ({
     }
   }, [inquiryInfoFromListPage]);
 
+  // const [discountType, setDiscountType] = useState(1); // 1 = Amount, 2 = Percentage
+
+  const [nonInputPaymentValues, setNonInputPaymentValues] = useState({
+    perPersonCostPrice: null,
+    defaultMarkup: null,
+    packagePriceAfterDefaultMarkup: null,
+    totalPackageSalesPriceAfterDiscount: null,
+    totalPaid: 0,
+    totalDue: null
+  });
+
   const {
     control,
     handleSubmit,
@@ -67,13 +78,13 @@ export const BookingForm = ({
     register,
     unregister,
     resetField,
-    trigger,
     getValues,
-    formState: { errors }
+    formState: { errors },
+    trigger
   } = useForm({
     mode: 'all',
     resolver: yupResolver(getPackageBookingFormSchema()),
-    defaultValues: packageBookingFormDefaultValues
+    defaultValues: packageBookingFormDefaultValues,
   });
 
   const nonInputVariablesInitial = {
@@ -95,15 +106,6 @@ export const BookingForm = ({
     }
   }, [nonInputVariables?.isPackageActivityBased]);
 
-  const [nonInputPaymentValues, setNonInputPaymentValues] = useState({
-    perPersonCostPrice: null,
-    defaultMarkup: null,
-    packagePriceAfterDefaultMarkup: null,
-    totalPackageSalesPriceAfterDiscount: null,
-    totalPaid: 0,
-    totalDue: null
-  });
-
   const [
     packageCostPrice,
     currentMarkup,
@@ -111,7 +113,8 @@ export const BookingForm = ({
     discount,
     tourCode,
     inquiryLocation,
-    otherPolicy
+    otherPolicy,
+    discountType
   ] = watch([
     'packageCostPrice',
     'currentMarkup',
@@ -119,11 +122,11 @@ export const BookingForm = ({
     'discount',
     'tourCode',
     'inquiryLocation',
-    'otherPolicy'
+    'otherPolicy',
+    'discountType'
   ]);
 
-  // Setting active tour location to show
-  const [discountType, setDiscountType] = useState(1); // 1 = Amount, 2 = Percentage
+  
   useEffect(() => {
     const packageCostPriceNumeric = parseFloat(packageCostPrice);
     const defaultMarkupNumeric = parseFloat(
@@ -182,9 +185,9 @@ export const BookingForm = ({
 
     let discountedTotal = totalPackageSalesPriceNumeric;
     if (discountNumeric) {
-      if (discountType === 1) {
+      if (parseInt(discountType) === 1) {
         discountedTotal = totalPackageSalesPriceNumeric - discountNumeric;
-      } else if (discountType === 2) {
+      } else if (parseInt(discountType) === 2) {
         discountedTotal =
           totalPackageSalesPriceNumeric -
           totalPackageSalesPriceNumeric * (discountNumeric / 100);
@@ -257,7 +260,7 @@ export const BookingForm = ({
         noOfAdults: fetchedFormData?.noOfAdults || 0,
         noOfChilds: fetchedFormData?.noOfChilds || 0
       }));
-      setDiscountType(fetchedFormData?.isDiscountInPercentage ? 2 : 1);
+      setValue('discountType', fetchedFormData?.isDiscountInPercentage ? 2 : 1);
     }
   }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId]);
 
@@ -634,7 +637,7 @@ export const BookingForm = ({
     setBookingFormState({});
     setCustomLocation({});
     setCustomPackage({});
-    setDiscountType(1);
+    setValue('discountType', 1);
     setInquiryType(null);
     setNonInputPaymentValues({});
     setNonInputVariables(nonInputVariablesInitial);
@@ -1448,53 +1451,64 @@ export const BookingForm = ({
                       <label htmlFor="discount" className="mb-0 d-flex gap-3">
                         Discount :
                         <div className="d-flex gap-2">
-                          <input
-                            type="radio"
-                            id="amount"
-                            name="discountFormat"
-                            value={1}
-                            checked={discountType === 1}
-                            onChange={() => {
-                              setDiscountType(1);
-                            }}
-                          />
-                          <label
-                            className={`mb-0 ${
-                              discountType === 1 ? 'fw-bold' : ''
-                            }`}
-                            style={
-                              discountType === 1
-                                ? { color: '#000' }
-                                : { color: '#555' }
-                            }
-                            role="button"
-                            htmlFor="amount">
-                            Amount
-                          </label>
+                          <Controller
+                            control={control}
+                            name="discountType"
+                            render={({field}) => {
+                              return <>
+                                <input
+                                  type="radio"
+                                  id="amount"
+                                  checked={parseInt(discountType) === 1}
+                                  {...field}
+                                  onChange={(e) => {
+                                    field.onChange(e)
+                                    trigger("discount");
+                                  }}
+                                  value={1}
+                                />
+                                <label
+                                  className={`mb-0 ${
+                                    parseInt(discountType) === 1 ? 'fw-bold' : ''
+                                  }`}
+                                  style={
+                                    parseInt(discountType) === 1
+                                      ? { color: '#000' }
+                                      : { color: '#555' }
+                                  }
+                                  role="button"
+                                  htmlFor="amount">
+                                  Amount
+                                </label>
 
-                          <input
-                            type="radio"
-                            id="percentage"
-                            name="discountFormat"
-                            value={2}
-                            checked={discountType === 2}
-                            onChange={() => {
-                              setDiscountType(2);
+                                <input
+                                  type="radio"
+                                  id="percentage"
+                                  checked={parseInt(discountType) === 2}
+                                  {...field}
+                                  onChange={(e) => {
+                                    field.onChange(e)
+                                    trigger("discount");
+                                  }}
+                                  value={2}
+                                />
+                                <label
+                                  className={`mb-0 ${
+                                    parseInt(discountType) === 2 ? 'fw-bold' : ''
+                                  }`}
+                                  style={
+                                    parseInt(discountType) === 2
+                                      ? { color: '#000' }
+                                      : { color: '#555' }
+                                  }
+                                  role="button"
+                                  htmlFor="percentage">
+                                  Percentage
+                                </label>
+                              </>
                             }}
                           />
-                          <label
-                            className={`mb-0 ${
-                              discountType === 2 ? 'fw-bold' : ''
-                            }`}
-                            style={
-                              discountType === 2
-                                ? { color: '#000' }
-                                : { color: '#555' }
-                            }
-                            role="button"
-                            htmlFor="percentage">
-                            Percentage
-                          </label>
+                          
                         </div>
                       </label>
                     </div>
