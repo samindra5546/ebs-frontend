@@ -23,6 +23,14 @@ export const packageStepOneSchema = yup
       .typeError('Location required')
       .required('Location required'),
     tourDirection: yup.string().trim().required('Tour Direction required'),
+    countryId: yup
+      .number()
+      .transform((val, orig) => (orig == '' ? 0 : val))
+      .notRequired(),
+    cityId: yup
+      .number()
+      .transform((val, orig) => (orig == '' ? 0 : val))
+      .notRequired(),
     packageCategory: yup
       .array()
       .of(
