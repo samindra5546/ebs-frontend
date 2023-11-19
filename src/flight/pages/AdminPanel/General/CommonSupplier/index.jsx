@@ -22,8 +22,6 @@ import useValidatedForm from "../../../../hooks/useValidatedForm";
 const CommonSupplier = () => {
   const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
-  const [SupplierCode, setSupplierCode] = useState("");
-  const [supplierId, setSupplierId] = useState("");
 
   //#region Common Supplier Form
   const { data: { data: allSupplierTypes = [] } = {} } = useQuery([
@@ -151,7 +149,7 @@ const CommonSupplier = () => {
     refetch: allCommonSupplierRefetch,
   } = useQuery(
     [
-      `/api/CommonSupplier/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}&SupplierCode=${SupplierCode}`,
+      `/api/CommonSupplier/GetAll?PageNumber=${page}&PageSize=${size}&SupplierCode=${searchParam}`,
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -178,6 +176,9 @@ const CommonSupplier = () => {
       headerClasses: "w-5 text-center",
       bodyClasses: "text-center fw-bold",
       renderCell: ({ index }) => (page - 1) * size + (index + 1),
+    },
+    {
+      field: "name",
     },
     {
       field: "supplierCode",
@@ -225,7 +226,8 @@ const CommonSupplier = () => {
     {
       field: "action",
       headerName: "Action",
-      headerClasses: "w-5 text-center",
+      headerClasses: "text-center sticky-col-right",
+      bodyClasses: "text-center sticky-col-right",
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
@@ -287,7 +289,7 @@ const CommonSupplier = () => {
   };
 
   const handleFormReset = () => {
-    setSupplierId(null);
+    setSupplierIdForUpdate(null);
     reset();
   };
 
@@ -334,15 +336,17 @@ const CommonSupplier = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Common Supplier List</h4>
-              <TableSearchBar />
+              <TableSearchBar placeholderText="Supplier Code" />
             </div>
 
             <div className="card-body">
-              <CustomTable
-                columns={tableColumns}
-                data={allCommonSupplier?.data}
-                tableLoading={allCommonSupplierLoading}
-              />
+              <div className="table-container">
+                <CustomTable
+                  columns={tableColumns}
+                  data={allCommonSupplier?.data}
+                  tableLoading={allCommonSupplierLoading}
+                />
+              </div>
 
               <TablePagination
                 totalPages={allCommonSupplier?.totalPages}
