@@ -65,6 +65,10 @@ const CreateOrEditPackage = () => {
     stepThree: null,
     stepFour: null
   });
+  console.log(
+    '🚀 ~ file: CreateOrEditPackage.jsx:68 ~ CreateOrEditPackage ~ runtimeBackup:',
+    runtimeBackup
+  );
 
   const { data: dataPackageCategoryList, refetch: refetchCategory } =
     useTourQuery(['package_category_list'], `/tourPackages/categoryDropdown`, {

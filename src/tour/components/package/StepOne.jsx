@@ -199,7 +199,7 @@ const StepOne = ({
                   control={control}
                   defaultValue={stepOneData?.locationId}
                   name="locationId"
-                  label="Location/Tour for"
+                  label="Location/Tour For"
                   options={dataLocationList}
                   isRequired
                 />

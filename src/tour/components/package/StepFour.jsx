@@ -22,9 +22,11 @@ const StepFour = ({
   setFormData,
   handleFormSubmission,
   packageId,
+  runtimeBackup,
   setRuntimeBackup,
   childPolicyData
 }) => {
+  console.log('🚀 ~ file: StepFour.jsx:29 ~ runtimeBackup:', runtimeBackup);
   const { mutate: submitForm, isLoading } = useTourPost('/tourPackages', {
     onSuccess: (data) => {
       handleFormSubmission(data);
@@ -60,7 +62,10 @@ const StepFour = ({
           label: yup.string().optional()
         })
       ),
-      refundPolicyId: yup.number().nullable(),
+      refundPolicyId: yup
+        .number()
+        .transform((val, orig) => (orig == '' ? 0 : val))
+        .notRequired(),
       netPrice: yup
         .number()
         .typeError('Package cost price will be number')
@@ -125,13 +130,19 @@ const StepFour = ({
   } = useForm({
     mode: 'all',
     resolver: yupResolver(stepFourSchema),
-    defaultValues: stepFourDefaultData
+    defaultValues: runtimeBackup.stepFour
+      ? runtimeBackup.stepFour
+      : stepFourDefaultData
   });
 
   const onSubmit = async (data) => {
     setFormData((prev) => {
       const updatedData = { ...prev, stepFour: data };
       updateStateAndSubmit({ data: updatedData });
+      console.log(
+        '🚀 ~ file: StepFour.jsx:142 ~ setFormData ~ updatedData:',
+        updatedData
+      );
       return updatedData;
     });
     setRuntimeBackup((prevState) => ({ ...prevState, stepFour: null }));
@@ -343,7 +354,9 @@ const StepFour = ({
   };
 
   const handlePrevious = () => {
-    setRuntimeBackup((prevState) => ({ ...prevState, stepFour: getValues() }));
+    const data = getValues();
+    console.log('🚀 ~ file: StepFour.jsx:353 ~ handlePrevious ~ data:', data);
+    setRuntimeBackup((prevState) => ({ ...prevState, stepFour: data }));
     prevStep();
   };
 
