@@ -143,7 +143,12 @@ const StepThree = ({
   };
 
   const handlePrevious = () => {
-    setRuntimeBackup((prevState) => ({ ...prevState, stepThree: getValues() }));
+    if (isItineraryShown) {
+      setRuntimeBackup((prevState) => ({
+        ...prevState,
+        stepThree: getValues()
+      }));
+    }
     prevStep();
   };
 
