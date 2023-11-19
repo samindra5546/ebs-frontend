@@ -3,7 +3,7 @@ import * as yup from 'yup';
 
 export const packageBookingFormDefaultValues = {
   invoiceAddress: null,
-  bookingDate: Date,
+  bookingDate: null,
   mobileNumber: null,
   bookingEmail: null,
   bookingName: null,
@@ -20,7 +20,7 @@ export const packageBookingFormDefaultValues = {
   noOfNights: null,
   noOfDays: null,
   activityDuration: null,
-  journeyDate: Date,
+  journeyDate: null,
   isHajjUmrah: false,
   tourDescription: '',
   paymentInstruction: null,
@@ -32,6 +32,7 @@ export const packageBookingFormDefaultValues = {
   packagePriceAfterDefaultMarkup: null,
   currentMarkup: null,
   totalPackageSalesPrice: null,
+  discountType: 1,
   discount: null,
 
   adultInformation: [],
@@ -69,13 +70,18 @@ export function getPackageBookingFormSchema() {
       gender: yup.number().notOneOf([0]).typeError('').notRequired()
     })
   );
-
   return yup.object().shape(
     {
       // booking customer info
       invoiceAddress: yup.string().required('Invoice address is required'),
       bookingDate: yup
         .date()
+        .when(['journeyDate'], {
+          is: (journeyDate) => journeyDate,
+          then: (schema) => schema.max(yup.ref('journeyDate'), 'Booking date can not exceed journey date'),
+          otherwise: (schema) => schema
+        })
+        .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid date')
         .required('Booking date is required'),
       mobileNumber: yup.string().required('Mobile number is required'),
@@ -139,7 +145,8 @@ export function getPackageBookingFormSchema() {
         }),
       journeyDate: yup
         .date()
-        // .min(new Date().toLocaleDateString(), 'Select an upcoming date')
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .min(new Date().toLocaleDateString(), 'Select an upcoming date')
         .typeError('Invalid date')
         .required('Journey date is required'),
       isHajjUmrah: yup.boolean().notRequired(),
@@ -185,10 +192,15 @@ export function getPackageBookingFormSchema() {
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
         .required('Required'),
+      discountType: yup.number().notRequired(),
       discount: yup
         .number()
         .min(0, 'Minimum 0')
-        .max(100, 'Maximum 100')
+        .when(["discountType"], {
+          is: (discountType) => discountType === 1,
+          then: schema => schema.max(yup.ref('totalPackageSalesPrice'), 'Exceeded total'),
+          otherwise: schema => schema.max(100, 'Maximum 100')
+        })
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
         .notRequired()
@@ -214,11 +226,30 @@ export function getChildrenArray(formControl) {
   });
 }
 
-export function resetFormFields(fieldsToReset, resetField = () => {}) {
-  Array.isArray(fieldsToReset) &&
-    fieldsToReset.forEach((field) => {
-      resetField(field);
-    });
+// For now, this function does not clear the package code dropdown
+export function resetTourPackageFormFields (resetField = () => {}) {
+
+  const fieldsToReset = [
+    'tourLocation',
+    'inquiryLocation',
+
+    'travelMode',
+    'packageFor',
+    'noOfNights',
+    'activityDuration',
+
+    'tourName',
+    'tourDirection',
+    'packageMode',
+    'noOfDays',
+
+    'tourDescription',
+    'paymentInstruction',
+    'remarks'
+  ];
+  fieldsToReset.forEach((field) => {
+    resetField(field);
+  });
 }
 
 export function setTourPackageFormSection(data, setValue) {
@@ -268,7 +299,6 @@ export function setPackageBookingForm(
   appendAdult,
   appendChild
 ) {
-  console.log('🚀 ~ file: package-booking-form-state.js:271 ~ data:', data);
   // booking customer info
   setValue('bookingName', data?.name);
   setValue('bookingEmail', data?.email);
