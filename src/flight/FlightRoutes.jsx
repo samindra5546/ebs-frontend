@@ -1,6 +1,6 @@
 import { lazy } from "@loadable/component";
 import DynamicDiscount from "./components/Markup/DynamicDiscount/DynamicDiscount";
-import TicketIssueReport from "./components/Reports/TicketIssueReport/TicketIssueReport";
+import TicketIssueReport from "./pages/Reports/TicketIssueReport.jsx";
 import B2CService from "./pages/Features/B2CService";
 const RBDWiseSalesReport = lazy(() =>
   import("./pages/Reports/RBDWiseSalesReport.jsx"),
@@ -204,12 +204,9 @@ const CheapestFlight = lazy(() =>
 
 // reports
 
-const VoidReport = lazy(() => import("./components/Reports/Void/VoidReport"));
+const VoidReport = lazy(() => import("./pages/Reports/VoidReport.jsx"));
 const AirTicketingReport = lazy(() =>
-  import("./components/Reports/AirTicketing/AirTicketingReport"),
-);
-const RouteWiseReport = lazy(() =>
-  import("./components/Reports/RouteWise/RouteWiseReport"),
+  import("./pages/Reports/AirTicketingReport.jsx"),
 );
 const TicketImportByPNR = lazy(() =>
   import(
@@ -459,10 +456,6 @@ const FlightRoutes = [
   {
     path: "ticket-issue-report",
     element: <TicketIssueReport />,
-  },
-  {
-    path: "route-wise-report",
-    element: <RouteWiseReport />,
   },
   {
     path: "ticket-moderation",
