@@ -81,7 +81,7 @@ const TicketIssueReport = () => {
     );
   };
 
-  const paxLength = allData?.data?.map((data) => data.paxInfoList.length);
+  const paxLength = allData?.data?.data?.map((data) => data.paxInfoList.length);
 
   return (
     <Fragment>
@@ -410,7 +410,9 @@ const TicketIssueReport = () => {
                       <TableLoaderSkeleton />
                     ) : (
                       <tbody>
-                        {allData?.data?.length === 0 && <TableEmptyMessage />}
+                        {allData?.data?.data?.length === 0 && (
+                          <TableEmptyMessage />
+                        )}
                         {allData?.data?.data?.map((data, i) => (
                           <Fragment key={i}>
                             <tr>
@@ -556,8 +558,8 @@ const TicketIssueReport = () => {
                   </Table>
 
                   <TablePagination
-                    totalPages={allData?.totalPages}
-                    totalRecords={allData?.totalRecords}
+                    totalPages={allData?.data?.totalPages}
+                    totalRecords={allData?.data?.totalRecords}
                   />
                 </Fragment>
               )}
