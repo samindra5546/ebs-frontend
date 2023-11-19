@@ -198,14 +198,16 @@ function CustomTreeTable({
   };
 
   // selected row style function
-  const fnSelectedRowStyle = ({ cellValue, rowIndex, rowData }) => {
+  const fnSelectedRowStyle = ({ cellValue }) => {
     // background colors
     const DEFAULT_BG = {
       background: "white",
+      color: "black",
     };
 
     const SELECTED_BG = {
-      background: "yellow",
+      background: "rgba(244, 244, 20, 0.4)",
+      color: "black",
     };
 
     const filteredColumnsArray = columnFilters?.map((item) => item.value);
@@ -303,18 +305,18 @@ function CustomTreeTable({
               <tr key={row.id}>
                 {row.getVisibleCells().map((cell) => {
                   return (
-                    <td
-                      key={cell.id}
-                      style={fnSelectedRowStyle({
-                        cellValue: cell.getValue(cell.column.id),
-                        rowIndex: index,
-                        rowData: row,
-                      })}
-                    >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
+                    <td key={cell.id}>
+                      <span
+                        className="d-inline-block"
+                        style={fnSelectedRowStyle({
+                          cellValue: cell.getValue(cell.column.id),
+                        })}
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </span>
                     </td>
                   );
                 })}
