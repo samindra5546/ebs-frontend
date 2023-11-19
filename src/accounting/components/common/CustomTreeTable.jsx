@@ -9,7 +9,7 @@ import React, { memo, useMemo, useState } from "react";
 import { Table } from "react-bootstrap";
 import { BsChevronDown, BsChevronRight } from "react-icons/bs";
 
-function Filter({ column }) {
+function Filter({ column, setExpandedAllRow }) {
   const columnFilterValue = column.getFilterValue();
 
   return (
@@ -17,7 +17,10 @@ function Filter({ column }) {
       style={{ color: "black" }}
       type="text"
       value={columnFilterValue ?? ""}
-      onChange={(e) => column.setFilterValue(e.target.value ?? "")}
+      onChange={(e) => {
+        setExpandedAllRow(true);
+        column.setFilterValue(e.target.value ?? "");
+      }}
       placeholder={`Search...`}
       className="form-control"
     />
@@ -252,6 +255,7 @@ function CustomTreeTable({
                 placeholder="Search"
                 value={globalFilter || ""}
                 onChange={(event) => {
+                  setExpanded(true);
                   setGlobalFilter(event.target.value);
                 }}
               />
@@ -277,7 +281,11 @@ function CustomTreeTable({
                         header.index !== 0 &&
                         showColumnFilters ? (
                           <div>
-                            <Filter column={header.column} table={table} />
+                            <Filter
+                              setExpandedAllRow={setExpanded}
+                              column={header.column}
+                              table={table}
+                            />
                           </div>
                         ) : null}
                       </div>
