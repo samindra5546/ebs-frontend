@@ -69,13 +69,17 @@ export function getPackageBookingFormSchema() {
       gender: yup.number().notOneOf([0]).typeError('').notRequired()
     })
   );
-
   return yup.object().shape(
     {
       // booking customer info
       invoiceAddress: yup.string().required('Invoice address is required'),
       bookingDate: yup
         .date()
+        .when(['journeyDate'], {
+          is: (journeyDate) => journeyDate,
+          then: (schema) => schema.max(yup.ref('journeyDate'), 'Booking date can not exceed journey date'),
+          otherwise: (schema) => schema
+        })
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid date')
         .required('Booking date is required'),
