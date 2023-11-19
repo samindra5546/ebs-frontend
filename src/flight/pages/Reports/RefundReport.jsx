@@ -402,7 +402,9 @@ const RefundReport = () => {
                       <TableLoaderSkeleton />
                     ) : (
                       <tbody>
-                        {allData?.data?.length === 0 && <TableEmptyMessage />}
+                        {allData?.data?.data?.length === 0 && (
+                          <TableEmptyMessage />
+                        )}
                         {allData?.data?.data?.map((data, i) => (
                           <React.Fragment key={i}>
                             <tr>
@@ -459,8 +461,8 @@ const RefundReport = () => {
                   </Table>
 
                   <TablePagination
-                    totalPages={allData?.totalPages}
-                    totalRecords={allData?.totalRecords}
+                    totalPages={allData?.data?.totalPages}
+                    totalRecords={allData?.data?.totalRecords}
                   />
                 </Fragment>
               )}
