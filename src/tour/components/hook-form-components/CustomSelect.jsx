@@ -42,7 +42,8 @@ const CustomSelect = ({
                   styles={{
                     control: (baseStyles, state) => ({
                       ...baseStyles,
-                      borderColor: error?.message ? 'red' : 'var(--primary)'
+                      borderColor: error?.message ? 'red' : 'var(--primary)',
+                      borderRadius: 10
                     })
                   }}
                 />
