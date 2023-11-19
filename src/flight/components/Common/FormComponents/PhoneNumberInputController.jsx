@@ -9,6 +9,7 @@ const PhoneNumberInputController = ({
   defaultCountryCode = "880",
   countryCodeKey = "countryCode",
   hideErrorMessage = false,
+  readOnly = false,
 }) => {
   return (
     <Controller
@@ -29,6 +30,7 @@ const PhoneNumberInputController = ({
           }) => (
             <Fragment>
               <PhoneInput
+                disabled={readOnly}
                 countryCodeEditable={false}
                 preferredCountries={["bd"]}
                 inputClass="w-100"
