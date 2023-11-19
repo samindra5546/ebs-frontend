@@ -2,7 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import PackageTagTables from './PackageTagTables';
 import {
   useTourPost,
   useTourPut,
@@ -96,7 +95,6 @@ export const PackageTag = () => {
     watch,
     formState: { errors }
   } = useForm({
-    defaultValues: state,
     mode: 'all',
     resolver: yupResolver(packageTagSchema),
     defaultValues: {

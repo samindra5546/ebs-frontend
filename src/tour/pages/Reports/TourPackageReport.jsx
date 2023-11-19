@@ -350,7 +350,7 @@ const TourPackageReport = () => {
                 <div className="form-group mx-3 row">
                   <div className="col-xl-4">
                     <FormLabel title="From" />
-                    <span className="text-danger fs-4 ps-1">*</span>
+                    <span className="text-danger fs-4 fw-bold ps-1">*</span>
                   </div>
                   <div className="col-xl-6">
                     <CustomInput
@@ -368,7 +368,7 @@ const TourPackageReport = () => {
                 <div className="form-group mx-3 row">
                   <div className="col-lg-4">
                     <FormLabel title="To" />
-                    <span className="text-danger fs-4 ps-1">*</span>
+                    <span className="text-danger fs-4 fw-bold ps-1">*</span>
                   </div>
                   <div className="col-xl-6">
                     {' '}
