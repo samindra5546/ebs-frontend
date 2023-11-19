@@ -17,7 +17,7 @@ function Filter({ column }) {
       style={{ color: "black" }}
       type="text"
       value={columnFilterValue ?? ""}
-      onChange={(e) => column.setFilterValue(e.target.value)}
+      onChange={(e) => column.setFilterValue(e.target.value ?? "")}
       placeholder={`Search...`}
       className="form-control"
     />
@@ -49,8 +49,12 @@ function CustomTreeTable({
   enableGlobalFilter = true,
   showColumnFilters = false,
 }) {
+  // use states
   const [globalFilter, setGlobalFilter] = useState("");
   const [columnFilters, setColumnFilters] = useState([]);
+  const [expanded, setExpanded] = useState({});
+
+  // columns
   const columnList = useMemo(
     () =>
       columns?.length
@@ -119,33 +123,11 @@ function CustomTreeTable({
         : [],
     [columns],
   );
+
+  // data
   const dataList = useMemo(() => data, [data]);
 
-  const [expanded, setExpanded] = useState({});
-
-  const searchValueExists = (obj, value) => {
-    for (const key in obj) {
-      if (typeof obj[key] === "object" && obj[key] !== null) {
-        if (searchValueExists(obj[key], value)) {
-          return true;
-        }
-      } else if (Array.isArray(obj[key])) {
-        // If it's an array, search within the array's objects
-        for (const item of obj[key]) {
-          if (searchValueExists(item, value)) {
-            return true;
-          }
-        }
-      } else if (
-        obj[key] &&
-        obj[key].toString().toLowerCase().includes(value.toLowerCase())
-      ) {
-        return true;
-      }
-    }
-    return false;
-  };
-
+  // react-table config
   const table = useReactTable({
     data: dataList ?? [],
     columns: columnList ?? [],
@@ -157,7 +139,6 @@ function CustomTreeTable({
     },
     manualPagination: true,
     onExpandedChange: setExpanded,
-
     onGlobalFilterChange: setGlobalFilter,
     onColumnFiltersChange: setColumnFilters,
     enableFilters: true,
@@ -182,6 +163,99 @@ function CustomTreeTable({
     debugHeaders: true,
     debugColumns: false,
   });
+
+  // search values
+  const searchValueExists = (obj, value) => {
+    for (const key in obj) {
+      if (typeof obj[key] === "object" && obj[key] !== null) {
+        if (searchValueExists(obj[key], value)) {
+          // todo : context for founded result
+          // console.log("1st step founded!");
+          return true;
+        }
+      } else if (Array.isArray(obj[key])) {
+        // If it's an array, search within the array's objects
+        for (const item of obj[key]) {
+          if (searchValueExists(item, value)) {
+            // todo : context for founded result
+            // console.log("2nd step founded!");
+            return true;
+          }
+        }
+      } else if (
+        obj[key] &&
+        obj[key].toString().toLowerCase().includes(value.toLowerCase())
+      ) {
+        // todo : context for founded result
+        // console.log("else founded!");
+        return true;
+      }
+    }
+    return false;
+  };
+
+  // selected row style function
+  const fnSelectedRowStyle = ({ cellValue, rowIndex, rowData }) => {
+    console.log("fnSelectedRowStyle() called...");
+    console.log(rowData);
+    // background colors
+    const DEFAULT_BG = {
+      background: "white",
+    };
+
+    const SELECTED_BG = {
+      background: "yellow",
+    };
+
+    // set background colors on filtered values
+    if (globalFilter) {
+      console.log("global filter: ", globalFilter);
+      //? column filters
+      console.log("column filter: ", columnFilters);
+
+      let formattedCellValue = "";
+
+      if (cellValue) {
+        formattedCellValue = cellValue.toString().toLowerCase();
+      } else {
+        formattedCellValue = "";
+      }
+
+      //? column filter
+      // columns value check
+      // const filteredColumnsArray = columnFilters?.map((item) => item.value);
+
+      // console.log("contained arr: ", filteredColumnsArray);
+      // const filteredColumnsData = filteredColumnsArray.find((item) => {
+      //   console.log("item: ", item, " ft: ", formattedCellValue);
+      //   const matched = formattedCellValue.includes(item);
+      //   console.log("m: ", matched);
+      //   return matched;
+      // });
+
+      // if (rowIndex === 0) {
+      //   return DEFAULT_BG;
+      // } else {
+
+      // || filteredColumns?.includes(formattedCellValue)
+      if (formattedCellValue?.includes(globalFilter)) {
+        return SELECTED_BG;
+      } else {
+        globalFilter?.length === 0
+          ? console.log("empty: ", globalFilter?.length)
+          : console.log("not empty: ", globalFilter?.length);
+        return DEFAULT_BG;
+      }
+      // }
+    } else {
+      return DEFAULT_BG;
+    }
+  };
+
+  // side-effects
+  // useEffect(() => {}, [globalFilter]);
+
+  // return table layout with data
   return (
     <div className="p-2">
       {enableGlobalFilter && (
@@ -192,8 +266,10 @@ function CustomTreeTable({
                 type="search"
                 className="form-control"
                 placeholder="Search"
-                value={globalFilter ?? ""}
-                onChange={(event) => setGlobalFilter(event.target.value)}
+                value={globalFilter || ""}
+                onChange={(event) => {
+                  setGlobalFilter(event.target.value);
+                }}
               />
             </div>
           </div>
@@ -228,13 +304,21 @@ function CustomTreeTable({
             </tr>
           ))}
         </thead>
+
         <tbody>
-          {table.getRowModel().rows.map((row) => {
+          {table.getRowModel().rows.map((row, index) => {
             return (
               <tr key={row.id}>
                 {row.getVisibleCells().map((cell) => {
                   return (
-                    <td key={cell.id}>
+                    <td
+                      key={cell.id}
+                      style={fnSelectedRowStyle({
+                        cellValue: cell.getValue(cell.column.id),
+                        rowIndex: index,
+                        rowData: row,
+                      })}
+                    >
                       {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext(),
