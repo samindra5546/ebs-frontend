@@ -28,7 +28,7 @@ const CreateCashFlowReport = ({ fields }) => {
   } = useForm({
     resolver: yupResolver(CashFlowReportValidationSchema),
     defaultValues: {
-      reportType: "DM",
+      DateFilter: "vd",
       isIgnoreZero: true,
       isIgnorClosingYear: false,
       BranchId: userData?.branchId || "",
