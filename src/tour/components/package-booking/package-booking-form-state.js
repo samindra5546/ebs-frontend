@@ -3,7 +3,7 @@ import * as yup from 'yup';
 
 export const packageBookingFormDefaultValues = {
   invoiceAddress: null,
-  bookingDate: Date,
+  bookingDate: null,
   mobileNumber: null,
   bookingEmail: null,
   bookingName: null,
@@ -20,7 +20,7 @@ export const packageBookingFormDefaultValues = {
   noOfNights: null,
   noOfDays: null,
   activityDuration: null,
-  journeyDate: Date,
+  journeyDate: null,
   isHajjUmrah: false,
   tourDescription: '',
   paymentInstruction: null,
@@ -76,6 +76,7 @@ export function getPackageBookingFormSchema() {
       invoiceAddress: yup.string().required('Invoice address is required'),
       bookingDate: yup
         .date()
+        .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid date')
         .required('Booking date is required'),
       mobileNumber: yup.string().required('Mobile number is required'),
@@ -139,7 +140,8 @@ export function getPackageBookingFormSchema() {
         }),
       journeyDate: yup
         .date()
-        // .min(new Date().toLocaleDateString(), 'Select an upcoming date')
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .min(new Date().toLocaleDateString(), 'Select an upcoming date')
         .typeError('Invalid date')
         .required('Journey date is required'),
       isHajjUmrah: yup.boolean().notRequired(),
@@ -213,13 +215,6 @@ export function getChildrenArray(formControl) {
     control: formControl
   });
 }
-
-// export function resetFormFields(fieldsToReset, resetField = () => {}) {
-//   Array.isArray(fieldsToReset) &&
-//     fieldsToReset.forEach((field) => {
-//       resetField(field);
-//     });
-// }
 
 // For now, this function does not clear the package code dropdown
 export function resetTourPackageFormFields (resetField = () => {}) {

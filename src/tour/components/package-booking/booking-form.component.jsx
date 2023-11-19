@@ -670,7 +670,7 @@ export const BookingForm = ({
       fetchedFormData?.childAges?.[childArrayLength]?.childAge
     );
   };
-  
+
   return (
     <form onSubmit={onSubmit} noValidate>
       <div className="card">
@@ -1553,24 +1553,24 @@ export const BookingForm = ({
                     <div className="d-flex justify-content-end gap-1">
                       {/* Buttons for testing --> */}
                       {/* <button
-                          type="button"
-                          className="btn btn-success"
-                          onClick={() => {
-                            console.log("Form")
-                            console.log(formWatch);
-                            console.log("Form Errors")
-                            console.log(errors);
-                          }}>
-                          Test Status
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-warning me-5"
-                          onClick={() => {
-                            resetForm();
-                          }}>
-                          Test Reset
-                        </button> */}
+                        type="button"
+                        className="btn btn-success"
+                        onClick={() => {
+                          console.log("Form")
+                          console.log(formWatch);
+                          console.log("Form Errors")
+                          console.log(errors);
+                        }}>
+                        Test Status
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-warning me-5"
+                        onClick={() => {
+                          resetForm();
+                        }}>
+                        Test Reset
+                      </button> */}
                       {/* <-- Buttons for testing */}
 
                       <button
@@ -1619,7 +1619,7 @@ export const BookingForm = ({
           </div>
         </div>
       </div>
-      <DevTool control={control} placement='bottom-right' />
+      {/* <DevTool control={control} placement='bottom-right' /> */}
     </form>
   );
 };
