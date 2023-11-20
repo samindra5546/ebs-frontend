@@ -120,7 +120,7 @@ export function getPackageBookingFormSchema() {
         .oneOf(['NIGHT_STAY', 'ACTIVITY_BASED'], 'Select an option')
         .notOneOf([0])
         .required('Package mode is required'),
-      packageFor: yup.number().required('Package for is required'),
+      packageFor: yup.number().notOneOf([0]).required('Package for is required'),
       noOfNights: yup
         .number()
         .min(0, 'Minimum number of nights is 0')
