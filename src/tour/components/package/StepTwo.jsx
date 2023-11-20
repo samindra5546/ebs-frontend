@@ -27,7 +27,7 @@ const StepTwo = ({
         .number()
         .typeError('must be number field!')
         .required('Adult maximum age required')
-        .min(yup.ref('adultMin'), 'Max value getter then min value'),
+        .min(yup.ref('adultMin'), 'Max value greater than min value'),
       childMin: yup
         .number()
         .typeError('must be number field!')
@@ -36,7 +36,7 @@ const StepTwo = ({
         .number()
         .typeError('must be number field!')
         .required('Child maximum age required')
-        .min(yup.ref('childMin'), 'Max value getter then min value'),
+        .min(yup.ref('childMin'), 'Max value greater than min value'),
       infantMin: yup
         .number()
         .typeError('must be number field!')
@@ -45,7 +45,7 @@ const StepTwo = ({
         .number()
         .typeError('must be number field!')
         .required('Infant maximum age required')
-        .min(yup.ref('infantMax'), 'Max value getter then min value'),
+        .min(yup.ref('infantMax'), 'Max value greater than min value'),
       suitableCustomerNumber: yup
         .string()
         .optional()
@@ -92,7 +92,7 @@ const StepTwo = ({
 
   return (
     <>
-      <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+      <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
           <div className="card-body">
             <h3>Package Details</h3>
