@@ -1,8 +1,11 @@
-import React from "react";
-import { useForm } from "react-hook-form";
+import React, { Fragment } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { useQuery } from "@tanstack/react-query";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
+import DatePickerController from "../FormComponents/DatePickerController";
+import moment from "moment";
+import { DatePicker } from "rsuite";
 
 const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
   //.........getting Flight Type data.........//
@@ -20,8 +23,6 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
   ]);
 
   const filter_schema = yup.object({
-    BookingStartDate: yup.string().trim(),
-    BookingEndDate: yup.string().trim(),
     SupplierId: yup.string().trim(),
     SupplierPNR: yup.string().trim(),
     AirlinePNR: yup.string().trim(),
@@ -66,12 +67,48 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
                         Booking From Date
                       </label>
                       <div className="col-lg-12">
-                        <input
-                          type="datetime-local"
-                          className="form-control"
+                        {/* <DatePickerController
+                          control={control}
                           id="BookingStartDate"
-                          name="BookingStartDate"
-                          {...register("BookingStartDate")}
+                          name={"BookingStartDate"}
+                        /> */}
+                        <Controller
+                          name={"BookingStartDate"}
+                          control={control}
+                          defaultValue={""}
+                          render={({
+                            field: { value, onChange },
+                            fieldState: { error },
+                          }) => {
+                            const dateValue = moment(value);
+
+                            return (
+                              <Fragment>
+                                <DatePicker
+                                  block
+                                  size="lg"
+                                  editable={false}
+                                  placeholder="DD MMM, YYYY - HH:MM"
+                                  classPrefix="date-picker"
+                                  format={"dd MMM, yyyy - HH:mm"}
+                                  value={
+                                    dateValue.isValid()
+                                      ? dateValue.toDate()
+                                      : null
+                                  }
+                                  onChange={(value) =>
+                                    onChange(value ? value?.toISOString() : "")
+                                  }
+                                />
+
+                                {error && (
+                                  <p className="text-danger m-0">
+                                    {error?.message}
+                                  </p>
+                                )}
+                              </Fragment>
+                            );
+                          }}
                         />
                       </div>
                     </div>
@@ -86,12 +123,43 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
                         Booking To Date
                       </label>
                       <div className="col-lg-12">
-                        <input
-                          type="datetime-local"
-                          className="form-control"
-                          id="BookingEndDate"
-                          name="BookingEndDate"
-                          {...register("BookingEndDate")}
+                        <Controller
+                          name={"BookingEndDate"}
+                          control={control}
+                          defaultValue={""}
+                          render={({
+                            field: { value, onChange },
+                            fieldState: { error },
+                          }) => {
+                            const dateValue = moment(value);
+
+                            return (
+                              <Fragment>
+                                <DatePicker
+                                  block
+                                  size="lg"
+                                  editable={false}
+                                  placeholder="DD MMM, YYYY - HH:MM"
+                                  classPrefix="date-picker"
+                                  format={"dd MMM, yyyy - HH:mm"}
+                                  value={
+                                    dateValue.isValid()
+                                      ? dateValue.toDate()
+                                      : null
+                                  }
+                                  onChange={(value) =>
+                                    onChange(value ? value?.toISOString() : "")
+                                  }
+                                />
+
+                                {error && (
+                                  <p className="text-danger m-0">
+                                    {error?.message}
+                                  </p>
+                                )}
+                              </Fragment>
+                            );
+                          }}
                         />
                       </div>
                     </div>

@@ -38,7 +38,7 @@ const ReissueRequests = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <h4 className="card-title col-lg-8">Re-Issue Requests</h4>
+              <h4 className="card-title">Re-Issue Requests</h4>
               <div className="d-flex gap-2 align-items-center">
                 <TableSearchBar placeholderText={"Enter booking id"} />
                 <AdvanceFilterIcon
