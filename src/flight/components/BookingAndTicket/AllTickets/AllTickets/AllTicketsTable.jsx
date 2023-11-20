@@ -198,26 +198,25 @@ const AllTicketsTable = () => {
 
       <div className="col-lg-12">
         <div className="card">
-          <div className="card-header all-tickets-title-section flex-wrap">
-            <div className="col-md-6">
-              <h4 className="card-title">All Tickets List</h4>
-            </div>
-
-            <div className="col-md-6 d-flex gap-2 align-items-center ">
-              {!!ticketTypesDropdown?.length && (
-                <select
-                  className="form-select"
-                  id="val-markupType"
-                  ref={ticketFilterRef}
-                  defaultValue={1}
-                >
-                  {ticketTypesDropdown?.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {convertToTitleCase(item.name)}
-                    </option>
-                  ))}
-                </select>
-              )}
+          <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+            <h4 className="card-title">All Tickets</h4>
+            <div className="d-flex gap-2 align-items-center flex-wrap">
+              <div>
+                {!!ticketTypesDropdown?.length && (
+                  <select
+                    className="form-select"
+                    id="val-markupType"
+                    ref={ticketFilterRef}
+                    defaultValue={1}
+                  >
+                    {ticketTypesDropdown?.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {convertToTitleCase(item.name)}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
               <div className="search-input">
                 <input
                   type="text"
