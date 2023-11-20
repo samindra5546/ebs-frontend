@@ -296,10 +296,14 @@ export const PackageTag = () => {
                           Color Code
                           <span className="text-danger">&nbsp;*</span>
                         </label>
-                        <div className="col-lg-1">
+                        <div className="col-lg-8">
                           <input
                             type="color"
                             className="form-control"
+                            style={{
+                              width: 'unset',
+                              minWidth: '120px'
+                            }}
                             id="val-colorCode"
                             {...register('colorCode')}
                           />
@@ -317,11 +321,15 @@ export const PackageTag = () => {
                           Text Color Code
                           <span className="text-danger">&nbsp;*</span>
                         </label>
-                        <div className="col-lg-1">
+                        <div className="col-lg-8">
                           <input
                             type="color"
                             defaultValue={'#fff'}
                             className="form-control"
+                            style={{
+                              width: 'unset',
+                              minWidth: '120px'
+                            }}
                             id="val-textColorCode"
                             {...register('textColorCode')}
                           />
