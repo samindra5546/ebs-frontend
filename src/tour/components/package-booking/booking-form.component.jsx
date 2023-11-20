@@ -1,5 +1,6 @@
 import React, { Fragment, useEffect, useState } from 'react';
 
+import { DevTool } from '@hookform/devtools';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -32,7 +33,6 @@ import { childAges } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
-import { DevTool } from '@hookform/devtools';
 
 export const BookingForm = ({
   inquiryId,
@@ -73,7 +73,6 @@ export const BookingForm = ({
     handleSubmit,
     reset: resetForm,
     setValue,
-    watch,
     clearErrors,
     register,
     unregister,
@@ -89,7 +88,7 @@ export const BookingForm = ({
 
   const nonInputVariablesInitial = {
     isPackageActivityBased: false,
-    noOfTravelers: 0,
+    noOfTravelers: 1,
     noOfAdults: 1,
     noOfChilds: 0
   };
@@ -272,8 +271,8 @@ export const BookingForm = ({
       setNonInputVariables((prev) => ({
         ...prev,
         isPackageActivityBased: fetchedFormData?.activity === 1 ? true : false,
-        noOfTravelers: fetchedFormData?.noOfTravellers,
-        noOfAdults: fetchedFormData?.noOfAdults || 0,
+        noOfTravelers: fetchedFormData?.noOfTravellers || 1,
+        noOfAdults: fetchedFormData?.noOfAdults || 1,
         noOfChilds: fetchedFormData?.noOfChilds || 0
       }));
       setValue('discountType', fetchedFormData?.isDiscountInPercentage ? 2 : 1);
@@ -408,7 +407,6 @@ export const BookingForm = ({
         noOfDays: data?.noOfDays
       });
     }
-
     if (manualValidationCheck()) {
       if (bookingIdSearchParamValue) {
         Object.assign(payload, {
@@ -932,6 +930,7 @@ export const BookingForm = ({
                   name="journeyDate"
                   label="Journey Date"
                   placeholder="Enter journey date"
+                  onChange={(e) => trigger("bookingDate")}
                   min={dateFormatter(new Date())}
                   isRequired
                   register={register}
