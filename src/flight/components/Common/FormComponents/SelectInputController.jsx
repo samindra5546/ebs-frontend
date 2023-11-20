@@ -16,8 +16,8 @@ const SelectInputController = ({
             -- Select --
           </option>
           {options?.length ? (
-            options.map(({ name = "", id = 0 }) => (
-              <option value={id} key={id}>
+            options.map(({ name = "", id = 0, hidden = false }) => (
+              <option value={id} key={id} hidden={hidden}>
                 {name}
               </option>
             ))

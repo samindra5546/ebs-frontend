@@ -92,7 +92,6 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
                           id="BookingEndDate"
                           name="BookingEndDate"
                           {...register("BookingEndDate")}
-                          min={BookingStartDate}
                         />
                       </div>
                     </div>
@@ -114,9 +113,7 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
                           name="supplier"
                           {...register("SupplierId")}
                         >
-                          <option value={""} hidden>
-                            Select one
-                          </option>
+                          <option value={""}>All</option>
                           {suppliersData?.map(({ name = "", id = "" }) => (
                             <option value={id} key={id}>
                               {name}
@@ -184,9 +181,7 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
                           name="flightType"
                           {...register("FlightTypeId")}
                         >
-                          <option value={""} hidden>
-                            Select one
-                          </option>
+                          <option value={""}>All</option>
                           {flightTypesData?.map(({ name = "", id = "" }) => (
                             <option value={id} key={id}>
                               {name}
@@ -212,9 +207,7 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
                           name="platformType"
                           {...register("PlatformTypeId")}
                         >
-                          <option value={""} hidden>
-                            Select one
-                          </option>
+                          <option value={""}>All</option>
                           {platFormTypesData?.map(({ name = "", id = "" }) => (
                             <option value={id} key={id}>
                               {name}
