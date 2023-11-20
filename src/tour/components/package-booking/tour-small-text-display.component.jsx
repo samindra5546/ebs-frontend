@@ -17,7 +17,7 @@ export const TourSmallTextDisplay = ({
       </div>
       <div
         className="col-4 d-flex align-items-center"
-        style={{ fontSize: '1rem' }}>
+        style={{ fontSize: '1rem', cursor: "default" }}>
           <div className='form-control fs-6 d-flex align-items-center justify-content-end text-truncate' style={{ backgroundColor: "#e9ecef" }}>
             {value != null && value >= 0 ? value : null}
           </div>

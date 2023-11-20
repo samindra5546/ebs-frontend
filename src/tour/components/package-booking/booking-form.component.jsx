@@ -1495,6 +1495,7 @@ export const BookingForm = ({
                   />
 
                   <TourSmallInput
+                    isDisabled
                     name="totalPackageSalesPrice"
                     label="Total Package Sales Price :"
                     currency="BDT"

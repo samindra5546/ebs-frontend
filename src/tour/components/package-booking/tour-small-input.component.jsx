@@ -8,7 +8,8 @@ export const TourSmallInput = ({
   register,
   errors,
   onChange,
-  isRequired
+  isRequired,
+  isDisabled = false
 }) => {
   return (
     <div className="form-group row mb-2">
@@ -26,9 +27,10 @@ export const TourSmallInput = ({
           <input
             type="text"
             className="form-control"
-            style={{ textAlign: 'right' }}
+            style={isDisabled ? { textAlign: 'right', cursor: "default" } : { textAlign: 'right' }}
             id={name}
             name={name}
+            disabled={isDisabled}
             {...register(name, { onChange: onChange })}
           />
           
@@ -36,7 +38,7 @@ export const TourSmallInput = ({
           {appendix ? <strong className='text-end mt-2' style={{ width: "5ch" }}>{appendix}</strong> : null}
         </div>
         {errors && (
-          <p className="text-danger m-0 text-end fs-6" style={{ width: "80%" }}>
+          <p className="text-danger m-0 fs-6">
             {errors?.[name]?.message}
           </p>
         )}
