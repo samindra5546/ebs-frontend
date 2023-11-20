@@ -471,7 +471,7 @@ const Branch = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
+            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title col-lg-8">Branches List</h4>
               <TableSearchBar />
             </div>
