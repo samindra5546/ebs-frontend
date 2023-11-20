@@ -672,6 +672,19 @@ export const BookingForm = ({
   //   );
   // };
 
+  useEffect(() => {
+
+    function hideTravelerAddPanel () {
+      setTravelerAddPanelOpenStatus(false)
+    }
+
+    document.addEventListener("click", hideTravelerAddPanel)
+
+    return () => {
+      document.removeEventListener("click", hideTravelerAddPanel);
+    }
+  }, []);
+
   return (
     <form onSubmit={onSubmit} noValidate>
       <div className="card">
@@ -969,11 +982,12 @@ export const BookingForm = ({
                     Number of Travelers
                     <span className="text-danger">&nbsp;*</span>
                   </label>
-                  <div className="col-lg-9">
+                  <div onClick={e => e.stopPropagation()} className="col-lg-9">
                     <div
                       className="form-control d-flex align-items-center user-select-none justify-content-between text-muted fs-6"
-                      onClick={() =>
+                      onClick={() => {
                         setTravelerAddPanelOpenStatus((prev) => !prev)
+                      }
                       }>
                       <span>
                         {`${nonInputVariables?.noOfAdults} Adult${
