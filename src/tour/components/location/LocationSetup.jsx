@@ -712,7 +712,7 @@ export const LocationSetup = () => {
 
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">
+              <h4 className="fs-3 fst-normal">
                 {locationSetupId ? 'Update' : 'Add'} Point of Interest
               </h4>
 
