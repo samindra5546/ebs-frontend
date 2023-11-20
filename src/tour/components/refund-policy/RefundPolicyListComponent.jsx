@@ -1,7 +1,7 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
+import { useTourQuery } from '$tour-api/tourQueryClient';
 import {
   ActiveInactive,
   CreateOrBackToList,
@@ -12,7 +12,6 @@ import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import TourPageTitle from '../common/TourPageTitle';
 
 const RefundPolicyListComponent = () => {
-  const navigate = useNavigate();
   const columnHelper = createColumnHelper();
 
   const refundPolicyActionFn = ({ row }) => {
@@ -22,7 +21,7 @@ const RefundPolicyListComponent = () => {
       <div className="d-flex gap-1 justify-content-center">
         <EditAction
           onCLick={() => {
-            console.log(row?.original)
+            console.log(row?.original);
             navigate('/refund-policy', {
               state: row?.original
             });
@@ -64,7 +63,7 @@ const RefundPolicyListComponent = () => {
       cell: (props) => <ActiveInactive props={props} />
     }),
     columnHelper.accessor('id', {
-      header: () => <span>Action</span>,
+      header: () => <span>Actions</span>,
       cell: refundPolicyActionFn
     })
   ];
