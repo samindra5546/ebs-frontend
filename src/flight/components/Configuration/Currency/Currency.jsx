@@ -357,7 +357,7 @@ const Currency = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title col-lg-8">Currency List</h4>
+              <h4 className="card-title">Currency List</h4>
               <TableSearchBar />
             </div>
             <div className="card-body">
