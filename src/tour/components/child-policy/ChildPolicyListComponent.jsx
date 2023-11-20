@@ -24,8 +24,6 @@ const ChildPolicyListComponent = () => {
   );
 
   const childPolicyActionFn = (tableInstance) => {
-    const navigate = useNavigate();
-
     return (
       <>
         <div className="d-flex gap-1 justify-content-center">
