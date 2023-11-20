@@ -63,7 +63,7 @@ export const ChildPolicySetup = () => {
               .typeError('Must be a number')
               .required('Fee percentage is required')
               .min(1, 'Fee percentage cannot be less than 1')
-              .max(100, 'Fee percentage cannot exceed 100')
+              .max(99, 'Fee percentage cannot exceed 99')
         }),
       isActive: yup.boolean()
     })
