@@ -31,18 +31,18 @@ const fields = [
   {
     id: 1,
     type: "radioGroup",
-    name: "reportType",
-    title: "Report Type",
+    name: "DateFilter",
+    title: "Date Filter",
     dataLabel: "label",
     dataValue: "value",
     options: [
       {
-        value: "DM",
-        label: "Direct Method",
+        value: "vd",
+        label: "Value Date",
       },
       {
-        value: "IM",
-        label: "Indirect Method",
+        value: "td",
+        label: "Transaction Date",
       },
     ],
   },
@@ -74,7 +74,7 @@ const fields = [
         name: "BranchId",
         type: "dropdown",
         asyncOptionsUrl: API.Branchdropdownyear,
-        placeholder: "Select Branch",
+        placeholder: "All Branch",
         dataLabel: "code",
         dataValue: "id",
         required: true,

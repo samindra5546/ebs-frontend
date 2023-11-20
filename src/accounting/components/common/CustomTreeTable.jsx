@@ -9,7 +9,7 @@ import React, { memo, useMemo, useState } from "react";
 import { Table } from "react-bootstrap";
 import { BsChevronDown, BsChevronRight } from "react-icons/bs";
 
-function Filter({ column }) {
+function Filter({ column, setExpandedAllRow }) {
   const columnFilterValue = column.getFilterValue();
 
   return (
@@ -17,7 +17,10 @@ function Filter({ column }) {
       style={{ color: "black" }}
       type="text"
       value={columnFilterValue ?? ""}
-      onChange={(e) => column.setFilterValue(e.target.value)}
+      onChange={(e) => {
+        setExpandedAllRow(true);
+        column.setFilterValue(e.target.value ?? "");
+      }}
       placeholder={`Search...`}
       className="form-control"
     />
@@ -49,8 +52,12 @@ function CustomTreeTable({
   enableGlobalFilter = true,
   showColumnFilters = false,
 }) {
+  // use states
   const [globalFilter, setGlobalFilter] = useState("");
   const [columnFilters, setColumnFilters] = useState([]);
+  const [expanded, setExpanded] = useState({});
+
+  // columns
   const columnList = useMemo(
     () =>
       columns?.length
@@ -119,33 +126,11 @@ function CustomTreeTable({
         : [],
     [columns],
   );
+
+  // data
   const dataList = useMemo(() => data, [data]);
 
-  const [expanded, setExpanded] = useState({});
-
-  const searchValueExists = (obj, value) => {
-    for (const key in obj) {
-      if (typeof obj[key] === "object" && obj[key] !== null) {
-        if (searchValueExists(obj[key], value)) {
-          return true;
-        }
-      } else if (Array.isArray(obj[key])) {
-        // If it's an array, search within the array's objects
-        for (const item of obj[key]) {
-          if (searchValueExists(item, value)) {
-            return true;
-          }
-        }
-      } else if (
-        obj[key] &&
-        obj[key].toString().toLowerCase().includes(value.toLowerCase())
-      ) {
-        return true;
-      }
-    }
-    return false;
-  };
-
+  // react-table config
   const table = useReactTable({
     data: dataList ?? [],
     columns: columnList ?? [],
@@ -157,7 +142,6 @@ function CustomTreeTable({
     },
     manualPagination: true,
     onExpandedChange: setExpanded,
-
     onGlobalFilterChange: setGlobalFilter,
     onColumnFiltersChange: setColumnFilters,
     enableFilters: true,
@@ -182,6 +166,95 @@ function CustomTreeTable({
     debugHeaders: true,
     debugColumns: false,
   });
+
+  // global search values
+  const searchValueExists = (obj, value) => {
+    for (const key in obj) {
+      if (typeof obj[key] === "object" && obj[key] !== null) {
+        if (obj[key] && (obj[key].accName = "accStatus")) {
+          let statusVal = "";
+
+          if (obj[key]?.accStatus?.toString() === "true") {
+            statusVal = "active";
+          } else {
+            statusVal = "inactive";
+          }
+
+          if (statusVal.includes(value.toLowerCase())) {
+            return true;
+          } else {
+            return false;
+          }
+        }
+
+        if (searchValueExists(obj[key], value)) {
+          return true;
+        }
+      } else if (Array.isArray(obj[key])) {
+        // If it's an array, search within the array's objects
+        for (const item of obj[key]) {
+          if (searchValueExists(item, value)) {
+            return true;
+          }
+        }
+      } else if (
+        obj[key] &&
+        obj[key].toString().toLowerCase().includes(value.toLowerCase())
+      ) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  // selected row style function
+  const fnSelectedRowStyle = ({ cellValue }) => {
+    // background colors
+    const DEFAULT_BG = {
+      background: "white",
+      color: "black",
+    };
+
+    const SELECTED_BG = {
+      background: "rgba(244, 244, 20, 0.4)",
+      color: "black",
+    };
+
+    const filteredColumnsArray = columnFilters?.map((item) => item.value);
+
+    // format td value
+    let formattedCellValue = "";
+
+    if (cellValue) {
+      formattedCellValue = cellValue.toString().toLowerCase();
+    }
+
+    // set background colors on filtered values
+    if (formattedCellValue?.length !== 0) {
+      if (globalFilter) {
+        if (formattedCellValue?.includes(globalFilter)) {
+          return SELECTED_BG;
+        } else {
+          return DEFAULT_BG;
+        }
+      } else if (filteredColumnsArray?.length > 0) {
+        for (let i = 0; i <= filteredColumnsArray?.length; i++) {
+          if (formattedCellValue?.includes(filteredColumnsArray[i])) {
+            return SELECTED_BG;
+          }
+        }
+      } else {
+        return DEFAULT_BG;
+      }
+    } else {
+      return DEFAULT_BG;
+    }
+  };
+
+  // side-effects
+  // useEffect(() => {}, [globalFilter]);
+
+  // return table layout with data
   return (
     <div className="p-2">
       {enableGlobalFilter && (
@@ -192,8 +265,11 @@ function CustomTreeTable({
                 type="search"
                 className="form-control"
                 placeholder="Search"
-                value={globalFilter ?? ""}
-                onChange={(event) => setGlobalFilter(event.target.value)}
+                value={globalFilter || ""}
+                onChange={(event) => {
+                  setExpanded(true);
+                  setGlobalFilter(event.target.value);
+                }}
               />
             </div>
           </div>
@@ -217,7 +293,11 @@ function CustomTreeTable({
                         header.index !== 0 &&
                         showColumnFilters ? (
                           <div>
-                            <Filter column={header.column} table={table} />
+                            <Filter
+                              setExpandedAllRow={setExpanded}
+                              column={header.column}
+                              table={table}
+                            />
                           </div>
                         ) : null}
                       </div>
@@ -228,23 +308,39 @@ function CustomTreeTable({
             </tr>
           ))}
         </thead>
+
         <tbody>
-          {table.getRowModel().rows.map((row) => {
-            return (
-              <tr key={row.id}>
-                {row.getVisibleCells().map((cell) => {
-                  return (
-                    <td key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
-            );
-          })}
+          {table.getRowModel().rows && table.getRowModel().rows.length > 0 ? (
+            table.getRowModel().rows.map((row) => {
+              return (
+                <tr key={row.id}>
+                  {row.getVisibleCells().map((cell) => {
+                    return (
+                      <td key={cell.id}>
+                        <span
+                          className="d-inline-block"
+                          style={fnSelectedRowStyle({
+                            cellValue: cell.getValue(cell.column.id),
+                          })}
+                        >
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </span>
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })
+          ) : (
+            <tr className="text-center">
+              <td colSpan="6" className="text-center text-danger">
+                Sorry! No Data Found.
+              </td>
+            </tr>
+          )}
         </tbody>
       </Table>
       {/* <div className="h-2" />

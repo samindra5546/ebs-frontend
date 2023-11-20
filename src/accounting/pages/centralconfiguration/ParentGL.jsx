@@ -109,7 +109,7 @@ function ParentGL() {
           if (value) {
             return "🟢 Active";
           } else {
-            return "🔴 In-Active";
+            return "🔴 InActive";
           }
         },
       },
@@ -217,7 +217,6 @@ function ParentGL() {
             ) : (
               ""
             )}
-
             <div className="card-body">
               <CustomTreeTable
                 columns={columns}

@@ -1,16 +1,15 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
+import { Button, Col, Row } from "react-bootstrap";
 import "react-datepicker/dist/react-datepicker.css";
 import { useForm } from "react-hook-form";
-import { Button, Col, Row } from "react-bootstrap";
-import CommonInputFields from "../common/CommonInputFields";
-import DayOpenCloseSchema from "./validation/DayOpenSchema";
+import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
 import { API } from "../../api/endpoints";
 import useGET from "../../hooks/use-get.hook";
-import { useEffect } from "react";
-import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
 import usePost from "../../hooks/use-post.hook";
 import formatDate from "../../utils/formatDate";
+import CommonInputFields from "../common/CommonInputFields";
+import DayOpenCloseSchema from "./validation/DayOpenSchema";
 
 const CreateDayOpenClose = () => {
   const [id, setId] = useState();
@@ -27,37 +26,43 @@ const CreateDayOpenClose = () => {
   const { data: getOpenData } = useGET(
     API.GetDayOpenClose + (id ? `branchId=${id}` : ""),
   ); // Only add branchId if id is not null
-  
-  
+
   const getSelectedValue = (obj) => {
     if (!obj) return;
     setId(obj?.id);
   };
 
   console.log(getOpenData);
- 
+
   useEffect(() => {
     if (id) {
-      setValue("closeDate",getOpenData?.data?.dateToClose);
-      setValue("openDate",getOpenData?.data?.dateToBeOpen);
+      setValue("closeDate", getOpenData?.data?.dateToClose);
+      setValue("openDate", getOpenData?.data?.dateToBeOpen);
     }
   }, [id, getOpenData]);
 
-  const onSuccess = (message)=>{
-    notifySuccess(message); 
-  }
+  const onSuccess = (message) => {
+    notifySuccess(message);
+  };
 
   const apiEndpoint = API.PostDayOpenClose;
-  const {mutate:submitDayOpenClose} = usePost(apiEndpoint,onSuccess);
+  const { mutate: submitDayOpenClose } = usePost(apiEndpoint, onSuccess);
 
   const _handleSubmit = (data) => {
     const payload = {
       dateToBeClosed: formatDate(data?.closeDate),
-      branchId: data?.branchId
+      branchId: data?.branchId,
     };
-   
+
     submitDayOpenClose(payload);
   };
+
+  // custom label for branch input
+  const fnCustomLabel = (label) => {
+    const fLabel = `${label.name} - ${label.code}`;
+    return fLabel;
+  };
+
   return (
     <Fragment>
       <div className="card-body">
@@ -81,6 +86,7 @@ const CreateDayOpenClose = () => {
                         placeholder="Select Branch Name"
                         required="true"
                         name="branchId"
+                        fnCustomLabel={fnCustomLabel}
                         control={control}
                         asyncOptionsUrl={
                           API.Branchdropdownyear + "?isActive=true "

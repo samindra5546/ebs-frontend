@@ -78,6 +78,7 @@ const fields = [
         inputDisable: true,
         dataLabel: "accountNo",
         dataValue: "accountNo",
+        required: true,
       },
       {
         label: "Account Name",
