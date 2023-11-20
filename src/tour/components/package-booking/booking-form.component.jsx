@@ -1404,7 +1404,7 @@ export const BookingForm = ({
                   <TourSmallTextDisplay
                     name="perPersonCostPrice"
                     label="Per Person Cost Price :"
-                    value={nonInputPaymentValues.perPersonCostPrice}
+                    value={nonInputPaymentValues.perPersonCostPrice?.toFixed(2)}
                     isRequired
                     register={register}
                     errors={errors}
@@ -1422,7 +1422,7 @@ export const BookingForm = ({
                   <TourSmallTextDisplay
                     name="defaultMarkup"
                     label="Default Markup% :"
-                    value={nonInputPaymentValues.defaultMarkup}
+                    value={nonInputPaymentValues.defaultMarkup?.toFixed(2)}
                     appendix="%"
                     register={register}
                     errors={errors}
@@ -1431,7 +1431,7 @@ export const BookingForm = ({
                   <TourSmallTextDisplay
                     name="packagePriceAfterDefaultMarkup"
                     label="Package Price (Default Markup) :"
-                    value={nonInputPaymentValues.packagePriceAfterDefaultMarkup}
+                    value={nonInputPaymentValues.packagePriceAfterDefaultMarkup?.toFixed(2)}
                     currency="BDT"
                     register={register}
                     errors={errors}
@@ -1537,7 +1537,7 @@ export const BookingForm = ({
                     label="Total Package Sales Price after discount :"
                     name="totalPackageSalesPriceAfterDiscount"
                     value={
-                      nonInputPaymentValues.totalPackageSalesPriceAfterDiscount
+                      nonInputPaymentValues.totalPackageSalesPriceAfterDiscount?.toFixed(2)
                     }
                     currency="BDT"
                     register={register}
@@ -1551,7 +1551,7 @@ export const BookingForm = ({
                   <TourSmallTextDisplay
                     name="totalPaid"
                     label="Total Paid :"
-                    value={nonInputPaymentValues.totalPaid}
+                    value={nonInputPaymentValues.totalPaid?.toFixed(2)}
                     currency="BDT"
                     register={register}
                     errors={errors}
@@ -1560,7 +1560,7 @@ export const BookingForm = ({
                   <TourSmallTextDisplay
                     name="totalDue"
                     label="Total Due :"
-                    value={nonInputPaymentValues.totalDue}
+                    value={nonInputPaymentValues.totalDue?.toFixed(2)}
                     currency="BDT"
                     register={register}
                     errors={errors}
@@ -1638,7 +1638,7 @@ export const BookingForm = ({
           </div>
         </div>
       </div>
-      <DevTool control={control} placement='bottom-right' />
+      {/* <DevTool control={control} placement='bottom-right' /> */}
     </form>
   );
 };
