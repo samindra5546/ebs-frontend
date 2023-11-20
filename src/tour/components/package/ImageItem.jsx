@@ -39,8 +39,10 @@ export const ImageItem = ({
           </div>
         </div>
         <div className="col-lg-6">
-          <div className="controller d-flex align-items-center justify-content-between gap-5">
-            <div>
+          <div className="controller d-flex flex-wrap align-items-center justify-content-between justify-lg-content-end gap-5">
+            <div
+              className="d-flex flex-column flex-lg-row justify-content-between align-items-center gap-3"
+              style={{ flexBasis: '400px' }}>
               <div>
                 <CustomSelect
                   control={control}
@@ -73,7 +75,9 @@ export const ImageItem = ({
                 </div>
               </div>
             </div>
-            <div className="actions d-flex justify-content-end align-items-center">
+            <div
+              className="actions d-flex justify-content-end align-items-center ms-auto"
+              style={{ flexBasis: '250px' }}>
               {fieldsLength !== 1 && (
                 <button
                   className="btn btn-danger"
@@ -85,13 +89,13 @@ export const ImageItem = ({
               {fieldsLength - 1 == index && (
                 <button
                   type="button"
-                  className="btn btn-success ms-2"
+                  className="btn btn-success w-100 ms-2"
                   onClick={() => {
                     append({
                       isActive: true
                     });
                   }}>
-                  + Add Image
+                  {`+ Add Image`}
                 </button>
               )}
             </div>

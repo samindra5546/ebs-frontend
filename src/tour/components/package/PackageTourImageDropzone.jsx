@@ -52,7 +52,7 @@ const PackageTourImageDropzone = ({
                       <p
                         className="text-primary "
                         style={{
-                          fontSize: '2%',
+                          fontSize: '.75rem',
                           fontStyle: 'italic'
                         }}>
                         {lengthInfo}
