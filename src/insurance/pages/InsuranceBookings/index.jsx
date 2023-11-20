@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import CustomTable from "../../../flight/components/Common/TableComponents/CustomTable";
@@ -75,6 +76,15 @@ const InsuranceBookings = () => {
   const [show, setShow] = useState(false);
   const navigate = useNavigate();
 
+  //#region Insurance Booking Queries
+  const {
+    data: { data: allBookings = {} } = {},
+    isLoading: allBookingsLoading,
+    refetch: refetchAllBookings,
+  } = useQuery([
+    `/api/InsuranceInquiry/GetInsuranceBookingInquiryResponseList?PageNumber=${page}&PageSize=${size}`,
+  ]);
+
   const tableColumns = [
     {
       field: "id",
@@ -150,6 +160,7 @@ const InsuranceBookings = () => {
       },
     },
   ];
+  //#endregion
 
   return (
     <div>
@@ -187,8 +198,8 @@ const InsuranceBookings = () => {
               <div className="table-container">
                 <CustomTable
                   columns={tableColumns}
-                  data={dummyData}
-                  // tableLoading={allOrganizationsLoading}
+                  data={allBookings?.data ?? []}
+                  tableLoading={allBookingsLoading}
                 />
               </div>
 

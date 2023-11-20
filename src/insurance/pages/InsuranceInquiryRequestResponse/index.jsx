@@ -47,6 +47,7 @@ const InsuranceInquiryRequestResponse = () => {
   const { control, handleSubmit, setFocus, setValue, reset } = useValidatedForm(
     inquiryResponseSchema,
   );
+
   const { data: { data: countryOptions = [] } = {} } = useQuery([
     "/api/Country/DropdownForCountries",
   ]);
