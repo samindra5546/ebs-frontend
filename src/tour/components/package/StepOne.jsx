@@ -11,6 +11,7 @@ import {
   CustomInput,
   CustomSelect
 } from '$tour-components/hook-form-components/index';
+import Loader from '$flight/components/SharedLayouts/Loader';
 
 const StepOne = ({
   nextStep,
@@ -597,28 +598,24 @@ const StepOne = ({
         <div className="card">
           <div className="card-body position-relative">
             {loadingContent?.stepOne?.images ? (
-              <div
-                className="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center fs-3 text-white fw-bold rounded"
-                style={{
-                  backgroundColor: 'rgba(0,0,0,0.3)',
-                  zIndex: 1
-                }}>
-                Loading...
+              <Loader />
+            ) : (
+              <div>
+                <PackageImageTable
+                  control={control}
+                  setValue={setValue}
+                  watch={watch}
+                  name="image"
+                  errors={errors}
+                  isEditMode={false}
+                />
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.image?.root?.message}
+                  </p>
+                )}
               </div>
-            ) : null}
-            <div>
-              <PackageImageTable
-                control={control}
-                setValue={setValue}
-                watch={watch}
-                name="image"
-                errors={errors}
-                isEditMode={false}
-              />
-              {errors && (
-                <p className="text-danger m-0">{errors.image?.root?.message}</p>
-              )}
-            </div>
+            )}
           </div>
         </div>
 
