@@ -76,10 +76,44 @@ export const PackageTag = () => {
         .trim()
         .nullable()
         .max(255, 'Description should be less than 255 characters'),
-      colorCode: yup.string().trim().required('Color code is required'),
+      colorCode: yup
+        .string()
+        .trim()
+        .test(
+          'equal-to-text-color-code',
+          'Color Code and Text Color Code cannot be same',
+          (value, scheme) => {
+            const textColorCode = scheme.parent.textColorCode;
+            console.log(value === textColorCode);
+            if (value === textColorCode) {
+              return scheme.createError({
+                message: 'Color Code and Text color code cannot be same'
+              });
+            } else {
+              clearErrors();
+              return value;
+            }
+          }
+        )
+        .required('Color code is required'),
       textColorCode: yup
         .string()
         .trim()
+        .test(
+          'equal-to-text-color-code',
+          'Color Code and Text Color Code cannot be same',
+          (value, scheme) => {
+            const colorCode = scheme.parent.colorCode;
+            if (value === colorCode) {
+              return scheme.createError({
+                message: 'Color Code and Text color code cannot be same'
+              });
+            } else {
+              clearErrors();
+              return value;
+            }
+          }
+        )
         .required('Text Color code is required'),
       tagIdentifierId: yup.mixed().nullable()
     })
@@ -143,11 +177,11 @@ export const PackageTag = () => {
     });
   };
 
-    useEffect(() => {
-      if (state) {
-        packageTagUpdateHandler(state);
-      }
-    }, [state]);
+  useEffect(() => {
+    if (state) {
+      packageTagUpdateHandler(state);
+    }
+  }, [state]);
 
   return (
     <Fragment>
@@ -293,7 +327,9 @@ export const PackageTag = () => {
                             {...register('textColorCode')}
                           />
                           {errors && (
-                            <p className="text-danger m-0">
+                            <p
+                              className="text-danger m-0"
+                              style={{ display: 'inline' }}>
                               {errors.textColorCode?.message}
                             </p>
                           )}
