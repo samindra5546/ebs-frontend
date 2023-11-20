@@ -77,6 +77,7 @@ const PassengerDetailsForm = ({ control = {} }) => {
               <div className="col-xl-6 form-group mb-2 row " key={name}>
                 <div className="col-lg-4">
                   <FormInputLabel
+                    required
                     label={label || convertToTitleCase(name)}
                     inputName={`passengerDetails[${index}].${name}`}
                   />

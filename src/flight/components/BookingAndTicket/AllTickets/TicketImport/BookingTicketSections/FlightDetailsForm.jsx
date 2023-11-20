@@ -143,6 +143,7 @@ const FlightDetailsForm = ({ control = {} }) => {
                   <div className="col-xl-6 form-group mb-2 row " key={name}>
                     <div className="col-lg-4">
                       <FormInputLabel
+                        required
                         label={label || convertToTitleCase(name)}
                         inputName={`flightDetails[${index}].${name}`}
                       />
@@ -166,6 +167,7 @@ const FlightDetailsForm = ({ control = {} }) => {
                 <div className="col-xl-6 form-group mb-2 row" key={type}>
                   <div className="col-lg-4">
                     <FormInputLabel
+                      required
                       label={convertToTitleCase(`${type}Baggage`)}
                       inputName={`flightDetails[${index}].${type}BaggageUnit`}
                     />

@@ -54,6 +54,7 @@ const BookingDetailsForm = ({ control = {} }) => {
                 <FormInputLabel
                   label={label || convertToTitleCase(name)}
                   inputName={name}
+                  required
                 />
               </div>
               <div className="col-lg-6">
