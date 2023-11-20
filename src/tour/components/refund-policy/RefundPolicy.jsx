@@ -13,6 +13,7 @@ import {
 import TourPageTitle from '../common/TourPageTitle';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 import { CreateOrBackToList } from '../common/CustomTourTableActions';
+import Swal from 'sweetalert2';
 
 export const RefundPolicy = () => {
   const { state } = useLocation();
