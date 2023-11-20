@@ -1,5 +1,6 @@
 import React from "react";
 import { useForm } from "react-hook-form";
+import { useSearchParams } from "react-router-dom";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import BookingCustomerInfo from "../../components/Reservation/BookingSetup/BookingCustomerInfo";
 import BookingInfo from "../../components/Reservation/BookingSetup/BookingInfo";
@@ -7,8 +8,16 @@ import PaymentDetails from "../../components/Reservation/BookingSetup/PaymentDet
 import TravellersInformation from "../../components/Reservation/BookingSetup/TravellersInformation";
 
 const InsuranceBookingSetup = () => {
-  const { control } = useForm();
+  const [searchParams] = useSearchParams();
+  const requestId = searchParams.get("requestId");
+  const { control } = useForm({
+    defaultValues: {
+      requestId,
+    },
+  });
   const onFormSubmit = (data) => console.log(data);
+
+  console.log(requestId);
 
   return (
     <div>

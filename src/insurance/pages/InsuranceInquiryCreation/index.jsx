@@ -8,10 +8,12 @@ import SimpleFormActions from "../../../flight/components/Common/FormComponents/
 import SimpleFormBuilder from "../../../flight/components/Common/FormComponents/SimpleFormBuilder";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import useFlightCreate from "../../../flight/hooks/useFlightCreate";
+import useFlightUpdate from "../../../flight/hooks/useFlightUpdate";
+import { scrollToForm } from "../../../utilities/helperUtils";
 
 const InsuranceInquiryCreation = () => {
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
-  const { control, handleSubmit, reset } = useForm();
+  const { control, handleSubmit, setValue, setFocus, reset } = useForm();
 
   const { data: { data: countryOptions = [] } = {} } = useQuery([
     "/api/Country/DropdownForCountries",
@@ -19,32 +21,19 @@ const InsuranceInquiryCreation = () => {
 
   const formInputs = [
     {
-      name: "requestID",
-      inputProps: {
-        readOnly: true,
-      },
-    },
-    {
-      name: "requestDate",
-      controller: DatePickerController,
-      inputProps: {
-        readOnly: true,
-      },
-    },
-    {
       name: "customerName",
-    },
-    {
-      name: "email",
-      inputProps: {
-        type: "email",
-      },
     },
     {
       name: "phone",
       controller: PhoneNumberInputController,
       inputProps: {
         countryCodeKey: "phoneCountryCode",
+      },
+    },
+    {
+      name: "email",
+      inputProps: {
+        type: "email",
       },
     },
     {
@@ -71,16 +60,45 @@ const InsuranceInquiryCreation = () => {
     },
   ];
 
+  const setFormValues = (data) => {
+    formInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
+
+    setFocus(formInputs[0].name);
+    scrollToForm();
+  };
+
   const { mutate: inquiryCreateMutation, isLoading: inquiryCreateLoading } =
     useFlightCreate({
       endpoint: "/api/InsuranceInquiry/InsuranceInquiryRegistraionAdd",
-      onSuccess: ({ data }) => setInquiryForUpdate(data),
+      onSuccess: ({ data }) => {
+        setInquiryForUpdate(data?.data);
+        setFormValues(data?.data);
+      },
     });
 
-  console.log(inquiryForUpdate);
+  const { mutate: inquiryUpdateMutation, isLoading: inquiryUpdateLoading } =
+    useFlightUpdate({
+      endpoint: "/api/InsuranceInquiry/InsuranceInquiryRegistraionUpdate",
+      onSuccess: ({ data }) => {
+        setInquiryForUpdate(data?.data);
+        setFormValues(data?.data);
+      },
+    });
 
   const handleFormSubmit = (data) => {
-    inquiryCreateMutation(data);
+    if (inquiryForUpdate?.id) {
+      data["id"] = inquiryForUpdate.id;
+      inquiryUpdateMutation(data);
+    } else {
+      inquiryCreateMutation(data);
+    }
+  };
+
+  const handleFormReset = () => {
+    setInquiryForUpdate(null);
+    reset();
   };
 
   return (
@@ -100,10 +118,10 @@ const InsuranceInquiryCreation = () => {
                 <SimpleFormBuilder control={control} formInputs={formInputs} />
 
                 <SimpleFormActions
-                  onFormReset={reset}
-                  // onUpdateReset={() => setFormValues(supplierForUpdate)}
-                  // isUpdating={!!supplierForUpdate?.id}
-                  isLoading={inquiryCreateLoading}
+                  onFormReset={handleFormReset}
+                  onUpdateReset={() => setFormValues(inquiryForUpdate)}
+                  isUpdating={!!inquiryForUpdate?.id}
+                  isLoading={inquiryCreateLoading || inquiryUpdateLoading}
                 />
               </form>
             </div>

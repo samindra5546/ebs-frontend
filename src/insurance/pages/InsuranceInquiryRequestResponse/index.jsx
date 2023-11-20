@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import React from "react";
-import { useForm } from "react-hook-form";
 import { useParams } from "react-router-dom";
+import * as yup from "yup";
 import DatePickerController from "../../../flight/components/Common/FormComponents/DatePickerController";
+import PhoneNumberInputController from "../../../flight/components/Common/FormComponents/PhoneNumberInputController";
 import ReactSelectInputController from "../../../flight/components/Common/FormComponents/ReactSelectInputController";
 import SelectInputController from "../../../flight/components/Common/FormComponents/SelectInputController";
 import SimpleFormActions from "../../../flight/components/Common/FormComponents/SimpleFormActions";
@@ -12,15 +13,46 @@ import CustomTable from "../../../flight/components/Common/TableComponents/Custo
 import TablePagination from "../../../flight/components/Common/TableComponents/TablePagination";
 import CustomLoading from "../../../flight/components/SharedLayouts/CustomLoading";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import useFlightUpdate from "../../../flight/hooks/useFlightUpdate";
 import useUrlPagination from "../../../flight/hooks/useUrlPagination";
+import useValidatedForm from "../../../flight/hooks/useValidatedForm";
+import { scrollToForm } from "../../../utilities/helperUtils";
 
 const InsuranceInquiryRequestResponse = () => {
   const { page, size } = useUrlPagination();
   const { inquiryId } = useParams();
-  const { control, handleSubmit, reset, setValue } = useForm();
 
+  //#region Inquiry Response Forms
+  const inquiryResponseSchema = yup
+    .object({
+      inquiryResponseAddDto: yup
+        .object({
+          insuranceCustomerStatus: yup
+            .number("Common Supplier is required")
+            .required("Common Supplier is required")
+            .transform((p, o) => (o === "" ? null : p)),
+          responseMessage: yup
+            .string()
+            .trim()
+            .required("Response message is required")
+            .max(200, "Response message should be less than 200 characters"),
+          nextReminderDate: yup
+            .date()
+            .required("Next reminder date is required"),
+        })
+        .required(),
+    })
+    .required();
+
+  const { control, handleSubmit, setFocus, setValue, reset } = useValidatedForm(
+    inquiryResponseSchema,
+  );
   const { data: { data: countryOptions = [] } = {} } = useQuery([
     "/api/Country/DropdownForCountries",
+  ]);
+
+  const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
+    "/api/InsuranceInquiry/DropdownForInquiryResponseStatus",
   ]);
 
   const formInputs = [
@@ -40,7 +72,9 @@ const InsuranceInquiryRequestResponse = () => {
     {
       name: "phone",
       label: "Customer Phone",
+      controller: PhoneNumberInputController,
       inputProps: {
+        countryCodeKey: "phoneCountryCode",
         readOnly: true,
       },
     },
@@ -71,24 +105,30 @@ const InsuranceInquiryRequestResponse = () => {
         type: "number",
       },
     },
+    // {
+    //   name: "responseDate",
+    //   controller: DatePickerController,
+    //   inputProps: {
+    //     readOnly: true,
+    //   },
+    // },
     {
-      name: "responseDate",
-      controller: DatePickerController,
-      inputProps: {
-        readOnly: true,
-      },
-    },
-    {
-      name: "responseText",
+      name: "inquiryResponseAddDto.responseMessage",
+      label: "Response Message",
       controller: TextAreaInputController,
     },
     {
-      name: "nextReminderDate",
+      name: "inquiryResponseAddDto.nextReminderDate",
+      label: "Next Reminder Date",
       controller: DatePickerController,
     },
     {
-      name: "status",
+      name: "inquiryResponseAddDto.insuranceCustomerStatus",
+      label: "Status",
       controller: SelectInputController,
+      inputProps: {
+        options: inquiryResponseStatus,
+      },
     },
   ];
 
@@ -96,7 +136,36 @@ const InsuranceInquiryRequestResponse = () => {
     formInputs.forEach((el) => {
       setValue(el.name, data[el.name]);
     });
+
+    setFocus(formInputs[0].name);
   };
+  //#endregion
+
+  //#region Insurance Inquiry Request Response Queries
+  const {
+    data: { data: inquiryRequestDetails = {} } = {},
+    isLoading: inquiryRequestDetailsLoading,
+  } = useQuery(
+    [
+      `/api/InsuranceInquiry/GetInsuranceBookingInfoForInquiryResponse?InsuranceBookingId=${inquiryId}`,
+    ],
+    {
+      refetchOnReconnect: false,
+      refetchOnWindowFocus: false,
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+        scrollToForm();
+      },
+    },
+  );
+
+  const {
+    data: { data: allInquiryRequestResponseHistory = {} } = {},
+    isLoading: allInquiryRequestResponseHistoryLoading,
+    refetch: refetchAllInquiryRequestResponseHistory,
+  } = useQuery([
+    `/api/InsuranceInquiry/GetInsuranceBookingInquiryResponseList?InsuranceBookingId=${inquiryId}&PageNumber=${page}&PageSize=${size}`,
+  ]);
 
   const tableColumns = [
     {
@@ -119,34 +188,32 @@ const InsuranceInquiryRequestResponse = () => {
       field: "status",
     },
   ];
-
-  //#region Insurance Inquiry Request Response Queries
-
-  const {
-    data: { data: inquiryRequestDetails = {} } = {},
-    isLoading: inquiryRequestDetailsLoading,
-  } = useQuery(
-    [
-      `/api/InsuranceInquiry/GetInsuranceBookingInfoForInquiryResponse?InsuranceBookingId=${inquiryId}`,
-    ],
-    {
-      onSuccess: ({ data }) => {
-        setFormValues(data);
-      },
-    },
-  );
-
-  const {
-    data: { data: allInquiryRequestResponseHistory = {} } = {},
-    isLoading: allInquiryRequestResponseHistoryLoading,
-  } = useQuery([
-    `/api/InsuranceInquiry/GetInsuranceBookingInquiryResponseList?InsuranceBookingId=${inquiryId}&PageNumber=${page}&PageSize=${size}`,
-  ]);
   //#endregion
 
-  const handleFormSubmit = (data) => {
-    console.log(data);
+  //#region Inquiry Response Mutations
+
+  const handleFormReset = () => {
+    reset();
+    setFormValues(inquiryRequestDetails);
   };
+
+  const {
+    mutate: inquiryResponseMutation,
+    isLoading: inquiryResponseMutationLoading,
+  } = useFlightUpdate({
+    endpoint: "/api/InsuranceInquiry/InsuranceBookingAndResponseUpdate",
+    onSuccess: () => {
+      handleFormReset();
+      refetchAllInquiryRequestResponseHistory();
+    },
+  });
+
+  const handleFormSubmit = (data) => {
+    data["id"] = inquiryRequestDetails?.insuranceBookingId;
+    inquiryResponseMutation(data);
+  };
+
+  //#endregion
 
   return (
     <div>
@@ -174,10 +241,8 @@ const InsuranceInquiryRequestResponse = () => {
 
               <SimpleFormActions
                 isSingleColumn
-                onFormReset={() => setFormValues(inquiryRequestDetails)}
-                // onUpdateReset={() => setFormValues(supplierForUpdate)}
-                // isUpdating={!!supplierForUpdate?.id}
-                // isLoading={supplierCreateLoading || supplierUpdateLoading}
+                onFormReset={handleFormReset}
+                isLoading={inquiryResponseMutationLoading}
               />
             </form>
           )}

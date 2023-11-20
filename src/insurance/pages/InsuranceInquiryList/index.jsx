@@ -12,7 +12,7 @@ import { dateFormatter } from "../../../utilities/dateFormatter";
 
 const InsuranceInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
-  const { page, size } = useUrlPagination();
+  const { page, size, searchParam } = useUrlPagination();
   const navigate = useNavigate();
 
   const tableColumns = [
@@ -96,6 +96,11 @@ const InsuranceInquiryList = () => {
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Booking"
+              onClick={() =>
+                navigate(
+                  `/insurance-bookings/setup?requestId=${row?.insuranceBookingId}`,
+                )
+              }
             >
               <i className="fas fa-calendar-plus"></i>
             </button>
@@ -118,7 +123,7 @@ const InsuranceInquiryList = () => {
     isLoading: allInquiriesLoading,
     refetch: allInquiriesRefetch,
   } = useQuery([
-    `/api/InsuranceInquiry/GetInsuranceInquiryList?PageNumber=${page}&PageSize=${size}`,
+    `/api/InsuranceInquiry/GetInsuranceInquiryList?PageNumber=${page}&PageSize=${size}&CustomerName=${searchParam}`,
   ]);
   //#endregion
 
@@ -158,7 +163,7 @@ const InsuranceInquiryList = () => {
       <div className="card">
         <div className="card-header d-flex justify-content-between gap-2">
           <h4 className="card-title">Inquiry List</h4>
-          <TableSearchBar />
+          <TableSearchBar placeholderText="Customer Name" />
         </div>
 
         <div className="card-body table-container">
