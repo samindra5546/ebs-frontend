@@ -119,9 +119,7 @@ const BranchTable = ({
                         >
                           <i className="fas fa-pencil-alt"></i>
                         </button>
-                        {Boolean(
-                          branchDeleteLoading && branchId === branch_id,
-                        ) ? (
+                        {branchDeleteLoading && branchId === branch_id ? (
                           <Loader branchDeleteLoading />
                         ) : (
                           <button

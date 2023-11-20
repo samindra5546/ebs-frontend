@@ -196,7 +196,7 @@ const RoleWiseMenu = () => {
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header d-flex justify-content-between gap-2">
-                <h4 className="card-title col-lg-8">Menu Table</h4>
+                <h4 className="card-title">Menu Table</h4>
               </div>
               <div className="card-body">
                 <RoleWiseMenuTable

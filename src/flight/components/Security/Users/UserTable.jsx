@@ -28,7 +28,7 @@ const UserTable = ({
         refetch();
         reset();
         setUserIdFromParent("");
-      }
+      },
     });
 
   // password reset mutation
@@ -101,21 +101,6 @@ const UserTable = ({
         ) : (
           <div className="d-flex align-items-center">
             <i className="fa fa-circle text-danger me-1"></i> Inactive
-          </div>
-        ),
-    },
-    {
-      field: "isSuperAdmin",
-      headerName: "Super Admin",
-      bodyClasses: "text-center",
-      renderCell: ({ value }) =>
-        value ? (
-          <div className="d-flex align-items-center">
-            <i className="fa fa-circle text-success me-1"></i> YES
-          </div>
-        ) : (
-          <div className="d-flex align-items-center">
-            <i className="fa fa-circle text-danger me-1"></i> NO
           </div>
         ),
     },

@@ -31,6 +31,9 @@ const PendingManualRefundTable = ({
       headerName: "Booking ID",
     },
     {
+      field: "platformType",
+    },
+    {
       field: "supplierName",
     },
     {

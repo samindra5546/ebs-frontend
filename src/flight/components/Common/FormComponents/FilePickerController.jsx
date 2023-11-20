@@ -1,0 +1,36 @@
+import React, { Fragment } from "react";
+import { Controller } from "react-hook-form";
+
+const FilePickerController = ({
+  control = {},
+  name = "",
+  hideErrorMessage = false,
+}) => {
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field: { onChange }, fieldState: { error } }) => {
+        return (
+          <Fragment>
+            <input
+              type="file"
+              className="form-control"
+              id="val-attachment"
+              placeholder="Enter email attachment"
+              onChange={(e) => onChange(e.target.files[0])}
+            />
+
+            {!hideErrorMessage && !!error && (
+              <p className="text-danger m-0">
+                {error?.message ?? "This field is required"}
+              </p>
+            )}
+          </Fragment>
+        );
+      }}
+    />
+  );
+};
+
+export default FilePickerController;

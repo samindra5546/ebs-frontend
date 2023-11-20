@@ -1,11 +1,13 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation } from "@tanstack/react-query";
-import React, { Fragment } from "react";
+import React, { Fragment, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
 import flightAPI from "../../../flight/helpers/flightAPI";
 import mutationToaster from "../../../flight/helpers/mutationToaster";
+import PasswordHideShow from "../../../flight/components/Common/PasswordHideShow";
+import useFlightCreate from "../../../flight/hooks/useFlightCreate";
 
 // change password form schema
 const passwordChangeSchema = yup
@@ -27,34 +29,39 @@ const passwordChangeSchema = yup
 
 // change password submit form
 const ChangePassword = () => {
+  const [oldPasswordView, setOldPasswordView] = useState(false);
+  const [newPasswordView, setNewPasswordView] = useState(false);
+  const [confirmPasswordView, setConfirmPasswordView] = useState(false);
   const {
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors },
   } = useForm({
     mode: "all",
     resolver: yupResolver(passwordChangeSchema),
   });
 
-  const { mutate: changePassword, isLoading: isPasswordLoading } = useMutation(
-    (payload) =>
-      mutationToaster(
-        flightAPI.post("/api/User/ChangeUserOwnPassword", payload),
-      ),
-    {
+  // mutation
+  const { mutate: changePasswordMutation, isLoading: isPasswordLoading } =
+    useFlightCreate({
+      endpoint: "/api/User/ChangeUserOwnPassword",
       onSuccess: () => {
         reset();
       },
-    },
-  );
+    });
 
   const handleFormSubmit = ({ oldPassword = "", newPassword = "" }) => {
-    changePassword({
+    changePasswordMutation({
       oldPassword,
       newPassword,
     });
   };
+
+  const oldPasswordValue = watch("oldPassword");
+  const newPasswordValue = watch("newPassword");
+  const confirmPasswordValue = watch("confirmPassword");
 
   return (
     <Fragment>
@@ -82,14 +89,22 @@ const ChangePassword = () => {
                       <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-6">
-                      <input
-                        type="password"
-                        className="form-control"
-                        id="val-oldPassword"
-                        name="val-oldPassword"
-                        placeholder="Enter Old Password"
-                        {...register("oldPassword")}
-                      />
+                      <div className="d-flex align-items-center gap-2 position-relative">
+                        <input
+                          type={!oldPasswordView ? "password" : "text"}
+                          className="form-control"
+                          id="val-oldPassword"
+                          name="val-oldPassword"
+                          placeholder="Enter Old Password"
+                          {...register("oldPassword")}
+                        />
+
+                        <PasswordHideShow
+                          value={oldPasswordValue}
+                          state={oldPasswordView}
+                          setState={setOldPasswordView}
+                        />
+                      </div>
                       {errors && (
                         <p className="text-danger m-0">
                           {errors.oldPassword?.message}
@@ -108,14 +123,23 @@ const ChangePassword = () => {
                       <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-6">
-                      <input
-                        type="password"
-                        className="form-control"
-                        id="val-newPassword"
-                        name="val-newPassword"
-                        placeholder="Enter New Password"
-                        {...register("newPassword")}
-                      />
+                      <div className="d-flex align-items-center gap-2 position-relative">
+                        <input
+                          type={!newPasswordView ? "password" : "text"}
+                          className="form-control"
+                          id="val-newPassword"
+                          name="val-newPassword"
+                          placeholder="Enter New Password"
+                          {...register("newPassword")}
+                        />
+
+                        <PasswordHideShow
+                          value={newPasswordValue}
+                          state={newPasswordView}
+                          setState={setNewPasswordView}
+                        />
+                      </div>
+
                       {errors && (
                         <p className="text-danger m-0">
                           {errors.newPassword?.message}
@@ -134,14 +158,22 @@ const ChangePassword = () => {
                       <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-6">
-                      <input
-                        type="password"
-                        className="form-control"
-                        id="val-confirmPassword"
-                        name="val-confirmPassword"
-                        placeholder="Enter Confirm Password"
-                        {...register("confirmPassword")}
-                      />
+                      <div className="d-flex align-items-center gap-2 position-relative">
+                        <input
+                          type={!confirmPasswordView ? "password" : "text"}
+                          className="form-control"
+                          id="val-confirmPassword"
+                          name="val-confirmPassword"
+                          placeholder="Enter Confirm Password"
+                          {...register("confirmPassword")}
+                        />
+
+                        <PasswordHideShow
+                          value={confirmPasswordValue}
+                          state={confirmPasswordView}
+                          setState={setConfirmPasswordView}
+                        />
+                      </div>
                       {errors && (
                         <p className="text-danger m-0">
                           {errors.confirmPassword?.message}
@@ -164,7 +196,7 @@ const ChangePassword = () => {
                       </button>
                       <button
                         type="button"
-                        onClick={reset}
+                        onClick={() => reset()}
                         className="btn btn-danger"
                       >
                         Clear

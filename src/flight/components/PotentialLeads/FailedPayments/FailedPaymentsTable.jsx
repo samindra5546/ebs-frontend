@@ -29,6 +29,9 @@ const FailedPaymentsTable = ({
       headerName: "Booking ID",
     },
     {
+      field: "platformType",
+    },
+    {
       field: "supplierName",
     },
     {

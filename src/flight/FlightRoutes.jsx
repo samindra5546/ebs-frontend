@@ -1,10 +1,10 @@
 import { lazy } from "@loadable/component";
-import TicketIssueReport from "./components/Reports/TicketIssueReport/TicketIssueReport";
-import B2CService from "./pages/Features/B2CService";
-import AirlinesWiseSalesReports from "./pages/Reports/AirlinesWiseSalesReports";
-import RoutesWiseSalesReports from "./pages/Reports/RoutesWiseSalesReports";
-import SuppliersWiseSalesReports from "./pages/Reports/SupplierWiseSalesReports.jsx";
 import DynamicDiscount from "./components/Markup/DynamicDiscount/DynamicDiscount";
+import TicketIssueReport from "./pages/Reports/TicketIssueReport.jsx";
+import B2CService from "./pages/Features/B2CService";
+const RBDWiseSalesReport = lazy(() =>
+  import("./pages/Reports/RBDWiseSalesReport.jsx"),
+);
 
 /**
 Always convert imports to lazy imports
@@ -17,6 +17,19 @@ const Organization = lazy(() =>
   import("./pages/AdminPanel/Admin/Organization"),
 );
 
+// -- General
+const CommonSupplier = lazy(() =>
+  import("./pages/AdminPanel/General/CommonSupplier"),
+);
+const AirlineWiseSalesReport = lazy(() =>
+  import("./pages/Reports/AirlineWiseSalesReport.jsx"),
+);
+const RouteWiseSalesReport = lazy(() =>
+  import("./pages/Reports/RouteWiseSalesReport.jsx"),
+);
+const SupplierWiseSalesReport = lazy(() =>
+  import("./pages/Reports/SupplierWiseSalesReport.jsx"),
+);
 const PaymentMethodBankInformation = lazy(() =>
   import(
     "./components/Payment/PaymentMethodBankInformation/PaymentMethodBankInformation"
@@ -90,17 +103,6 @@ const TicketModeration = lazy(() =>
 const PendingManualTicket = lazy(() =>
   import("./components/ActionCenter/PendingManualTicket/PendingManualTicket"),
 );
-const RefundReportCustomer = lazy(() =>
-  import("./pages/Reports/RefundReportCustomer"),
-);
-const PurchaseReport = lazy(() => import("./pages/Reports/PurchaseReport"));
-const BookingRatioReport = lazy(() =>
-  import("./pages/Reports/BookingRatioReport"),
-);
-const SupplierWiseReport = lazy(() =>
-  import("./pages/Reports/SupplierWiseReport"),
-);
-const SalesFlight = lazy(() => import("./pages/Reports/SalesFlight"));
 const VoidTickets = lazy(() =>
   import("./components/BookingAndTicket/VoidTickets/VoidTickets"),
 );
@@ -202,12 +204,9 @@ const CheapestFlight = lazy(() =>
 
 // reports
 
-const VoidReport = lazy(() => import("./components/Reports/Void/VoidReport"));
+const VoidReport = lazy(() => import("./pages/Reports/VoidReport.jsx"));
 const AirTicketingReport = lazy(() =>
-  import("./components/Reports/AirTicketing/AirTicketingReport"),
-);
-const RouteWiseReport = lazy(() =>
-  import("./components/Reports/RouteWise/RouteWiseReport"),
+  import("./pages/Reports/AirTicketingReport.jsx"),
 );
 const TicketImportByPNR = lazy(() =>
   import(
@@ -439,10 +438,6 @@ const FlightRoutes = [
     element: <VoidReport />,
   },
   {
-    path: "sales-flight",
-    element: <SalesFlight />,
-  },
-  {
     path: "flown-ticket-report",
     element: <FlownTicketReport />,
   },
@@ -461,26 +456,6 @@ const FlightRoutes = [
   {
     path: "ticket-issue-report",
     element: <TicketIssueReport />,
-  },
-  {
-    path: "route-wise-report",
-    element: <RouteWiseReport />,
-  },
-  {
-    path: "supplier-wise-report",
-    element: <SupplierWiseReport />,
-  },
-  {
-    path: "booking-ratio-report",
-    element: <BookingRatioReport />,
-  },
-  {
-    path: "purchase-report",
-    element: <PurchaseReport />,
-  },
-  {
-    path: "refund-report-customer",
-    element: <RefundReportCustomer />,
   },
   {
     path: "ticket-moderation",
@@ -515,20 +490,28 @@ const FlightRoutes = [
     element: <HolidayPackages />,
   },
   {
-    path: "airlines-wise-sales",
-    element: <AirlinesWiseSalesReports />,
+    path: "airline-wise-sales",
+    element: <AirlineWiseSalesReport />,
   },
   {
-    path: "routes-wise-sales",
-    element: <RoutesWiseSalesReports />,
+    path: "route-wise-sales",
+    element: <RouteWiseSalesReport />,
   },
   {
-    path: "suppliers-wise-sales",
-    element: <SuppliersWiseSalesReports />,
+    path: "supplier-wise-sales",
+    element: <SupplierWiseSalesReport />,
+  },
+  {
+    path: "rbd-wise-sales",
+    element: <RBDWiseSalesReport />,
   },
   {
     path: "dynamic-discount",
     element: <DynamicDiscount />,
+  },
+  {
+    path: "common-supplier",
+    element: <CommonSupplier />,
   },
 ];
 

@@ -5,6 +5,7 @@ const SwitchInputController = ({
   control = {},
   name = "",
   defaultValue = true,
+  activeText = "",
   readOnly = false,
 }) => {
   return (
@@ -15,6 +16,7 @@ const SwitchInputController = ({
       render={({ field: { value, onChange } }) => (
         <div className="form-check form-switch mt-1">
           <input
+            id={`input-${name}`}
             className="form-check-input"
             type="checkbox"
             role="switch"
@@ -22,6 +24,12 @@ const SwitchInputController = ({
             checked={value}
             onChange={onChange}
           />
+
+          {!!activeText && (
+            <label className="form-check-label ms-3" htmlFor={`input-${name}`}>
+              {activeText}
+            </label>
+          )}
         </div>
       )}
     />

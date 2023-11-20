@@ -133,14 +133,7 @@ const Users = () => {
   const watchedValue = watch("password");
   const onSubmit = (data) => {
     if (userId) {
-      userUpdateMutate({
-        id: userId,
-        userName: data.userName,
-        email: data.email,
-        roleId: data.roleId,
-        isActive: data.isActive,
-        isSuperAdmin: data.isSuperAdmin,
-      });
+      userUpdateMutate({ ...data, id: userId });
     } else {
       userAddMutate(data);
     }
@@ -165,7 +158,6 @@ const Users = () => {
     setValue("email", data.email);
     setValue("roleId", `${data.roleId}`);
     setValue("isActive", data.isActive);
-    setValue("isSuperAdmin", data.isSuperAdmin);
     setFocus("userName");
   };
 
@@ -333,36 +325,6 @@ const Users = () => {
                           )}
                         </div>
                       </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-isSuperAdmin"
-                        >
-                          Is Super Admin
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              id="isSuperAdmin"
-                              className="form-check-input"
-                              type="checkbox"
-                              role="switch"
-                              {...register("isSuperAdmin")}
-                            />
-                            <label
-                              htmlFor="isSuperAdmin"
-                              className="form-check-label"
-                            >
-                              Yes
-                            </label>
-                          </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.isSuperadmin?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
                     </div>
                     <div className="col-xl-6">
                       <div className="form-group mb-3 row gap-2">
@@ -416,7 +378,7 @@ const Users = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
+            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">Users List</h4>
               <TableSearchBar />
             </div>

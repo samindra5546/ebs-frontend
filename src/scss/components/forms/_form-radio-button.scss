@@ -8,4 +8,8 @@
     border-color: var(--primary);
     box-shadow: var(--rgba-primary-1);
   }
+  &:disabled {
+    pointer-events: unset;
+    cursor: not-allowed;
+  }
 }
