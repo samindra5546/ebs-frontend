@@ -44,9 +44,10 @@ const CommonSupplier = () => {
       .required("Supplier code is required")
       .max(50, "Supplier code can not be more than 50 characters"),
     supplierTypeId: yup
-      .mixed()
-      .oneOf(suppliersTypeData ?? [], "Choose a Supplier type")
-      .required(),
+      .number("Common Supplier is required")
+      .required("Common Supplier is required")
+      .transform((p, o) => (o === "" ? null : p))
+      .oneOf(suppliersTypeData ?? [], "Choose a Supplier type"),
     countryId: yup.string().trim().required("Country is required"),
     contactPerson: yup
       .string()
@@ -68,6 +69,7 @@ const CommonSupplier = () => {
     remarks: yup
       .string()
       .max(500, "Addresss can not be more than 500 characters"),
+    isActive: yup.boolean().required("Status is required"),
   });
 
   const { control, setValue, setFocus, handleSubmit, reset } =
@@ -116,7 +118,7 @@ const CommonSupplier = () => {
       name: "address",
     },
     {
-      name: "serviceRecieved",
+      name: "serviceReceived",
     },
     {
       label: "Status",
@@ -149,7 +151,7 @@ const CommonSupplier = () => {
     refetch: allCommonSupplierRefetch,
   } = useQuery(
     [
-      `/api/CommonSupplier/GetAll?PageNumber=${page}&PageSize=${size}&SupplierCode=${searchParam}`,
+      `/api/CommonSupplier/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`,
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -255,7 +257,7 @@ const CommonSupplier = () => {
   //#region Common Supplier Mutations
   const { mutate: supplierCreateMutation, isLoading: supplierCreateLoading } =
     useFlightCreate({
-      endpoint: "/api/InsuranceSupplier/Add",
+      endpoint: "/api/CommonSupplier/Add",
       onSuccess: () => {
         allCommonSupplierRefetch();
         reset();
@@ -264,7 +266,7 @@ const CommonSupplier = () => {
 
   const { mutate: supplierUpdateMutation, isLoading: supplierUpdateLoading } =
     useFlightUpdate({
-      endpoint: "/api/InsuranceSupplier/Update",
+      endpoint: "/api/CommonSupplier/Update",
       onSuccess: () => {
         reset();
         setSupplierIdForUpdate(null);
@@ -273,7 +275,7 @@ const CommonSupplier = () => {
     });
 
   const { mutate: supplierDeleteMutation } = useFlightDelete({
-    endpoint: "/api/InsuranceSupplier/Delete",
+    endpoint: "/api/CommonSupplier/Delete",
     onSuccess: () => {
       allCommonSupplierRefetch();
     },
@@ -336,7 +338,7 @@ const CommonSupplier = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Common Supplier List</h4>
-              <TableSearchBar placeholderText="Supplier Code" />
+              <TableSearchBar placeholderText="Supplier Name" />
             </div>
 
             <div className="card-body">
