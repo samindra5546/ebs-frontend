@@ -459,7 +459,7 @@ export const PackageCategorySetup = () => {
                             type="button"
                             onClick={() => {
                               packageCategoryId
-                                ? setShowCategoryList(true)
+                                ? navigate('/package-category/list')
                                 : reset();
                             }}
                             className="btn btn-danger">

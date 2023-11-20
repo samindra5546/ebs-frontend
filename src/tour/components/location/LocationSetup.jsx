@@ -775,7 +775,7 @@ export const LocationSetup = () => {
                 type="button"
                 className="btn btn-info"
                 onClick={() => {
-                  updateHandler(initialFormData);
+                  updateHandler(state);
                 }}>
                 Reset
               </button>
@@ -783,7 +783,7 @@ export const LocationSetup = () => {
             <button
               type="button"
               onClick={() => {
-                locationSetupId ? setShowLocationList(true) : reset();
+                locationSetupId ? navigate('/location/list') : reset();
               }}
               className="btn btn-danger">
               {locationSetupId ? 'Cancel' : 'Reset'}

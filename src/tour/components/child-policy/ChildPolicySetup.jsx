@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import {
   useTourPost,
@@ -17,6 +17,7 @@ import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 
 export const ChildPolicySetup = () => {
   const { state } = useLocation();
+  const navigate = useNavigate();
   const inputFormRef = useRef(null);
   const [childPolicyId, setChildPolicyId] = useState('');
   const [singleChildPolicy, setSingleChildPolicy] = useState({});
@@ -334,11 +335,13 @@ export const ChildPolicySetup = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    reset();
-                    setChildPolicyId('');
-                    setCpEditorData('');
-                    setSingleChildPolicy({});
-                    setIsStatusActive(true);
+                    childPolicyId
+                      ? navigate('/child-policy/list')
+                      : (reset(),
+                        setChildPolicyId(''),
+                        setCpEditorData(''),
+                        setSingleChildPolicy({}),
+                        setIsStatusActive(true));
                   }}
                   className="btn btn-danger">
                   {childPolicyId ? 'Cancel' : 'Reset'}
