@@ -109,7 +109,7 @@ function ParentGL() {
           if (value) {
             return "🟢 Active";
           } else {
-            return "🔴 In-Active";
+            return "🔴 InActive";
           }
         },
       },
