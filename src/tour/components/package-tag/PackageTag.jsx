@@ -84,7 +84,6 @@ export const PackageTag = () => {
           'Color Code and Text Color Code cannot be same',
           (value, scheme) => {
             const textColorCode = scheme.parent.textColorCode;
-            console.log(value === textColorCode);
             if (value === textColorCode) {
               return scheme.createError({
                 message: 'Color Code and Text color code cannot be same'
