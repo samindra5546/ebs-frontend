@@ -31,6 +31,9 @@ const FailedAutoTicketsTable = ({
       headerName: "Booking ID",
     },
     {
+      field: "platformType",
+    },
+    {
       field: "supplierName",
     },
     {

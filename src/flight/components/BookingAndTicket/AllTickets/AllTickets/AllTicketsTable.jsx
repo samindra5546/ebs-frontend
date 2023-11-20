@@ -13,6 +13,7 @@ import CustomTable from "../../../Common/TableComponents/CustomTable";
 import TablePagination from "../../../Common/TableComponents/TablePagination";
 import PageTitle from "../../../SharedLayouts/PageTitle";
 import AdvanceFilter from "../../../Common/AdvanceFilter/AdvanceFilter";
+import AdvanceFilterIcon from "../../../Common/AdvanceFilter/AdvanceFilterIcon";
 
 const AllTicketsTable = () => {
   const { page, size, searchParam, setSearch } = useUrlPagination();
@@ -68,6 +69,9 @@ const AllTicketsTable = () => {
     },
     {
       field: "userId",
+    },
+    {
+      field: "platformType",
     },
     {
       field: "supplierName",
@@ -189,31 +193,30 @@ const AllTicketsTable = () => {
     <div className="all-ticket-page-container">
       <PageTitle
         activeMenu="All Tickets"
-        motherMenu="Action Center"
+        motherMenu="Bookings & Tickets"
       ></PageTitle>
 
       <div className="col-lg-12">
         <div className="card">
-          <div className="card-header all-tickets-title-section flex-wrap">
-            <div className="col-md-6">
-              <h4 className="card-title">All Tickets List</h4>
-            </div>
-
-            <div className="col-md-6 d-flex gap-2 align-items-center ">
-              {!!ticketTypesDropdown?.length && (
-                <select
-                  className="form-select"
-                  id="val-markupType"
-                  ref={ticketFilterRef}
-                  defaultValue={1}
-                >
-                  {ticketTypesDropdown?.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {convertToTitleCase(item.name)}
-                    </option>
-                  ))}
-                </select>
-              )}
+          <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+            <h4 className="card-title">All Tickets</h4>
+            <div className="d-flex gap-2 align-items-center flex-wrap">
+              <div>
+                {!!ticketTypesDropdown?.length && (
+                  <select
+                    className="form-select"
+                    id="val-markupType"
+                    ref={ticketFilterRef}
+                    defaultValue={1}
+                  >
+                    {ticketTypesDropdown?.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {convertToTitleCase(item.name)}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
               <div className="search-input">
                 <input
                   type="text"
@@ -239,28 +242,11 @@ const AllTicketsTable = () => {
               >
                 Search
               </button>
-              {!show && (
-                <div
-                  className="d-flex justify-content-center align-items-center rounded-pill bg-primary p-2"
-                  onClick={handleShow}
-                >
-                  <i
-                    className="fa fa-filter text-white fs-5 d-block"
-                    role="button"
-                  ></i>
-                </div>
-              )}
-              {show && (
-                <div
-                  className="d-flex justify-content-center align-items-center rounded-pill bg-danger p-2"
-                  onClick={handleClose}
-                >
-                  <i
-                    className="fa fa-x text-white fs-5 d-block"
-                    role="button"
-                  ></i>
-                </div>
-              )}
+              <AdvanceFilterIcon
+                show={show}
+                handleShow={handleShow}
+                handleClose={handleClose}
+              />
             </div>
           </div>
           <div>

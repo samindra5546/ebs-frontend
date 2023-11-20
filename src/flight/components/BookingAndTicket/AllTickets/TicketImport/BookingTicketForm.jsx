@@ -1,79 +1,85 @@
+import { yupResolver } from "@hookform/resolvers/yup";
 import React from "react";
 import { useForm } from "react-hook-form";
-// import * as yup from "yup";
+import * as yup from "yup";
 import BookingDetailsForm from "./BookingTicketSections/BookingDetailsForm";
 import FlightDetailsForm from "./BookingTicketSections/FlightDetailsForm";
 import PassengerDetailsForm from "./BookingTicketSections/PassengerDetailsForm";
 
-// const ticketImportSchema = yup.object({
-//   bookingId: yup.number().required(),
-//   bookingCode: yup.string().required(),
-//   supplierPnr: yup
-//     .string()
-//     .required("Supplier PNR is required")
-//     .matches(/^[a-zA-Z0-9\s]+$/, "Special characters are not allowed"),
-//   airlinePnr: yup
-//     .string()
-//     .required("Airline PNR is required")
-//     .matches(/^[a-zA-Z0-9\s]+$/, "Special characters are not allowed"),
-//   tripType: yup
-//     .string()
-//     .required()
-//     .oneOf(["One Way", "Round Trip", "Multi City"]),
-//   ticketStatus: yup
-//     .string()
-//     .required()
-//     .oneOf(["Confirmed", "Pending", "Cancelled"]),
-//   passengerDetails: yup.array().of(
-//     yup.object({
-//       passengerType: yup.string().required().oneOf(["ADT", "CHD", "INF"]),
-//       passengerName: yup.string().required(),
-//       email: yup.string().email().required(),
-//       phone: yup.string().required(),
-//       eTicketNumber: yup.string().required(),
-//       ticketIssueDate: yup.date().required(),
-//       countryCode: yup.string().required().length(3),
-//     }),
-//   ),
-//   flightDetails: yup.array().of(
-//     yup.object({
-//       airlineName: yup.string().required(),
-//       airlineCode: yup.string().required().length(2),
-//       originAirportCode: yup.object({
-//         id: yup.number().required(),
-//         name: yup.string().required(),
-//       }),
-//       originAirportName: yup.string().required(),
-//       originCity: yup.string().required(),
-//       originCountry: yup.string().required(),
-//       destinationAirportCode: yup.object({
-//         id: yup.number().required(),
-//         name: yup.string().required(),
-//       }),
-//       destinationAirportName: yup.string().required(),
-//       destinationCity: yup.string().required(),
-//       destinationCountry: yup.string().required(),
-//       depatureDate: yup.date().required(),
-//       arivalDate: yup.date().required(),
-//       travelTime: yup.string(),
-//       flightNumber: yup.string().required(),
-//       airlineModel: yup.string(),
-//       cabinClassName: yup
-//         .string()
-//         .required()
-//         .oneOf(["Economy", "Business", "First"]),
-//       cabinClassId: yup.number().required(),
-//       adultBaggageUnit: yup.string().required(),
-//       adultBaggageAmount: yup.number().required(),
-//       childBaggageUnit: yup.string().required(),
-//       childBaggageAmount: yup.number().required(),
-//       infantBaggageUnit: yup.string().required(),
-//       infantBaggageAmount: yup.number().required(),
-//       bookingClass: yup.string().required(),
-//     }),
-//   ),
-//   tripTypeId: yup.number().required(),
-// });
+const ticketImportSchema = yup.object().shape({
+  bookingCode: yup.string().required("Booking Code is required"),
+  ticketStatus: yup.string().required("Ticket Status is required"),
+  supplierPNR: yup.string().required("Supplier PNR is required"),
+  airlinePNR: yup.string().required("Airline PNR is required"),
+  tripTypeId: yup.number().required("Trip Type is required"),
+  passengerDetails: yup
+    .array()
+    .of(
+      yup.object().shape({
+        passengerName: yup.string().required("Passenger Name is required"),
+        passengerType: yup.string().required("Passenger Type is required"),
+        email: yup
+          .string()
+          .email("Invalid email")
+          .required("Email is required"),
+        phoneNumber: yup.string().required("Phone number is required"),
+        countryCode: yup.string().required("Country code is required"),
+        eTicketNumber: yup.string().required("E-Ticket Number is required"),
+        ticketIssueDate: yup
+          .date()
+          .nullable()
+          .required("Ticket Issue Date is required"),
+        importBasePurchasePrice: yup
+          .number()
+          .required("Base Purchase Price is required"),
+        importTaxPurchasePrice: yup
+          .number()
+          .required("Tax Purchase Price is required"),
+      }),
+    )
+    .required("Passenger Details are required"),
+  flightDetails: yup
+    .array()
+    .of(
+      yup.object().shape({
+        originAirportId: yup.number().required("Origin Airport is required"),
+        destinationAirportId: yup
+          .number()
+          .required("Destination Airport is required"),
+        depatureDate: yup.date().required("Departure Date is required"),
+        arivalDate: yup.date().required("Arrival Date is required"),
+        airlineId: yup.number().required("Airline is required"),
+        flightNumber: yup.string().required("Flight Number is required"),
+        cabinClassId: yup.number().required("Cabin Class is required"),
+        bookingClass: yup.string().required("Booking Class is required"),
+        airlineModel: yup.string().required("Airline Model is required"),
+        travelTime: yup.string().required("Travel Time is required"),
+        techStops: yup
+          .number("Tech Stops must be a number")
+          .typeError("Tech Stops must be a number")
+          .required("Tech Stops must be a number"),
+        isReturning: yup
+          .boolean()
+          .required("Returning Flight information is required"),
+        adultBaggageUnit: yup.string().required("Is required"),
+        adultBaggageAmount: yup
+          .number("Is required")
+          .typeError("Is required")
+          .required("Is required"),
+        childBaggageUnit: yup.string().required("Is required"),
+        childBaggageAmount: yup
+          .number("Is required")
+          .typeError("Is required")
+          .required("Is required"),
+        infantBaggageUnit: yup.string().required("Is required"),
+        infantBaggageAmount: yup
+          .number("Is required")
+          .typeError("Is required")
+          .required("Is required"),
+      }),
+    )
+    .required("Flight Details are required"),
+});
 
 const BookingTicketForm = ({
   onFormSubmit,
@@ -83,7 +89,7 @@ const BookingTicketForm = ({
 }) => {
   const { control, handleSubmit } = useForm({
     mode: "all",
-    // resolver: yupResolver(ticketImportSchema),
+    resolver: yupResolver(ticketImportSchema),
     defaultValues: ticketInfo,
   });
 

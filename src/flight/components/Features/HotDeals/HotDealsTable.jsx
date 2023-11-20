@@ -89,8 +89,8 @@ const HotDealsTable = ({
                   id,
                   name,
                   description,
-                  platformType,
-                  serviceName,
+                  platformTypeName,
+                  serviceCodeName,
                   webUrl,
                   imageUrl,
                   isTrending,
@@ -103,8 +103,8 @@ const HotDealsTable = ({
                     </th>
                     <td>{name}</td>
                     <td>{description}</td>
-                    <td>{serviceName}</td>
-                    <td>{platformType}</td>
+                    <td>{serviceCodeName}</td>
+                    <td>{platformTypeName}</td>
                     <td>{webUrl}</td>
                     <td>
                       <img src={imageUrl} alt="" height={40} />

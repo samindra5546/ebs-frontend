@@ -33,6 +33,9 @@ const ManuallyIssuedTicketsTable = ({
       headerName: "Booking ID",
     },
     {
+      field: "platformType",
+    },
+    {
       field: "supplierPNR",
     },
     {

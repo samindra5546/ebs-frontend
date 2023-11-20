@@ -24,6 +24,9 @@ const DynamicDiscountTable = ({
               Discount Name
             </th>
             <th scope="col" className="w-25">
+              Discount Code
+            </th>
+            <th scope="col" className="w-25">
               Type
             </th>
             <th scope="col" className="w-25">
@@ -59,6 +62,7 @@ const DynamicDiscountTable = ({
                     {(page - 1) * size + (idx + 1)}
                   </th>
                   <td>{markup?.name}</td>
+                  <td>{markup?.discountCode}</td>
                   <td>
                     {markup?.discountType === "P" ? "Percentage" : "Flat"}
                   </td>

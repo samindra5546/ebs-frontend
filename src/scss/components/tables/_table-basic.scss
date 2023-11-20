@@ -460,3 +460,9 @@ table.dataTable.display tbody td {
     width: 100%;
   }
 }
+
+.custom-table-container {
+  .form-control {
+    font-size: 13px !important;
+  }
+}

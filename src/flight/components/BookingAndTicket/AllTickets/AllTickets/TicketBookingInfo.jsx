@@ -1,12 +1,14 @@
 import { prettyDateTime } from "../../../../../utilities/dateFormatter";
 
 const TicketBookingInfo = ({ bookingInfo = {} }) => {
+  console.log(bookingInfo);
   return (
     <div className="table-responsive">
       <table className="table table-borderless table-information">
         <tbody>
           <tr className="title">
             <th>Booking Id</th>
+            <th>Platform Type</th>
             <th>Supplier</th>
             <th>Supplier PNR</th>
             <th>Airline PNR</th>
@@ -15,6 +17,7 @@ const TicketBookingInfo = ({ bookingInfo = {} }) => {
 
           <tr className="data">
             <td>{bookingInfo?.bookingCode || "N/A"}</td>
+            <td>{bookingInfo?.platformType || "N/A"}</td>
             <td>{bookingInfo?.supplierName || "N/A"}</td>
             <td>{bookingInfo?.supplierPnr || "N/A"}</td>
             <td>{bookingInfo?.airlinePnr || "N/A"}</td>

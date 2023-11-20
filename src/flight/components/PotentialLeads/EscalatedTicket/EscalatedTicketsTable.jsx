@@ -33,6 +33,9 @@ const EscalatedTicketsTable = ({
       headerName: "Booking ID",
     },
     {
+      field: "platformType",
+    },
+    {
       field: "supplierPNR",
       headerName: (
         <span>

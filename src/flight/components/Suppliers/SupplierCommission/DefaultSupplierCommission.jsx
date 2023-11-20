@@ -354,7 +354,7 @@ const DefaultSupplierCommission = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Supllier List</h4>
+              <h4 className="card-title">Default Supplier Commission List</h4>
               {/* <div className="d-flex gap-2 justify-content-end">
                 <input
                   type="text"

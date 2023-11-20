@@ -4,7 +4,12 @@ import { convertToTitleCase } from "../../../../utilities/helperUtils";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
 
-const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
+const CustomTable = ({
+  tableLoading = false,
+  columns = [],
+  data = [],
+  responsive = true,
+}) => {
   const renderHeader = useCallback(
     (
       { headerClasses = "text-capitalize", headerName = "", field = "" },
@@ -33,7 +38,7 @@ const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
     ) => {
       return (
         <td
-          key={`table-body-cell-for${field}-${index}`}
+          key={`table-body-cell-for${field}-${item?.id ?? index}`}
           className={`${bodyClasses}`}
         >
           {renderCell({
@@ -65,7 +70,10 @@ const CustomTable = ({ tableLoading = false, columns = [], data = [] }) => {
   );
 
   return (
-    <Table responsive className="primary-table-bordered table-bordered">
+    <Table
+      responsive={responsive}
+      className="primary-table-bordered table-bordered custom-table-container"
+    >
       <thead className="thead-primary">
         <tr>
           {!!columns &&

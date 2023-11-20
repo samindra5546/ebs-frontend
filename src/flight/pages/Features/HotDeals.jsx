@@ -2,7 +2,6 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
 import * as yup from "yup";
 import ImageDropzone from "../../components/Common/ImageDropzone";
 import TableSearchBar from "../../components/Common/TableComponents/TableSearchBar";
@@ -13,6 +12,7 @@ import { imageDimensionChecker } from "../../helpers/utilities";
 import useFlightCreate from "../../hooks/useFlightCreate";
 import useFlightUpdate from "../../hooks/useFlightUpdate";
 import useUrlPagination from "../../hooks/useUrlPagination";
+import { handleOnErrorValidationMessage } from "../../helpers/validationMessageHandler";
 
 const HotDeals = () => {
   const [hotDealsId, setHotDealsId] = useState(null);
@@ -44,9 +44,8 @@ const HotDeals = () => {
     [`/api/CommonDropdown/DropdownForPlatformTypes`],
     {
       cacheTime: 0,
-      onError: (error) => {
-        console.log(error);
-        toast.error(error.response.data.message);
+      onError: () => {
+        handleOnErrorValidationMessage;
       },
     },
   );
@@ -55,9 +54,8 @@ const HotDeals = () => {
     [`/api/CommonDropdown/DropdownForB2CServiceCode`],
     {
       cacheTime: 0,
-      onError: (error) => {
-        console.log(error);
-        toast.error(error.response.data.message);
+      onError: () => {
+        handleOnErrorValidationMessage;
       },
     },
   );
@@ -164,8 +162,8 @@ const HotDeals = () => {
       onSuccess: ({ data }) => {
         hotDealsUpdateHandler(data);
       },
-      onError: (error) => {
-        toast.error(error.response.data.message);
+      onError: () => {
+        handleOnErrorValidationMessage;
       },
     },
   );
@@ -189,7 +187,6 @@ const HotDeals = () => {
       refetch();
       reset();
       setHotDealsId("");
-      hotDealsSingleData("");
     },
   });
 
@@ -506,7 +503,7 @@ const HotDeals = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
+            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">Hot Details List</h4>
               <TableSearchBar />
             </div>

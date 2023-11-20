@@ -1,7 +1,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useQuery } from "@tanstack/react-query";
 import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import * as yup from "yup";
 import ImageDropzone from "../../components/Common/ImageDropzone";
@@ -13,12 +13,18 @@ import { imageDimensionChecker } from "../../helpers/utilities";
 import useFlightCreate from "../../hooks/useFlightCreate";
 import useFlightUpdate from "../../hooks/useFlightUpdate";
 import useUrlPagination from "../../hooks/useUrlPagination";
+import RichTextEditor from "../../components/Common/RichTextEditor";
+import JoditEditor from "jodit-react";
 
 const B2CService = () => {
   const [b2cServiceId, setB2cServiceId] = useState("");
   const inputFormRef = useRef(null);
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
+
+  const [editorData, setEditorData] = useState("");
+  const editor = useRef(null);
+
   const { ImageConfiguration = {} } = useConfigurationContext();
 
   const B2CServiceIconUrlImageUrlWidth =
@@ -221,6 +227,7 @@ const B2CService = () => {
     setValue("isFeatured", data.isFeatured);
     setValue("backgroundImage", `${data.backgroundUrl}`);
     setValue("iconImage", `${data.iconUrl}`);
+    setValue("description", data.description);
     setFocus("name");
     window.scrollTo({
       behavior: "smooth",
@@ -250,6 +257,7 @@ const B2CService = () => {
                 <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
                     <div className="col-xl-6">
+                      {/* Name  */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -306,27 +314,6 @@ const B2CService = () => {
                           )}
                         </div>
                       </div>
-
-                      {/* icon */}
-                      <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Icon
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-7">
-                          <ImageDropzone
-                            control={control}
-                            lengthInfo={`(Width: ${B2CServiceIconUrlImageUrlWidth}px X Height: ${B2CServiceIconUrlImageUrlHeight}px)`}
-                            aspectRatioInfo={
-                              B2CServiceIconUrlImageUrlWidth /
-                              B2CServiceIconUrlImageUrlHeight
-                            }
-                            registerName={"iconImage"}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
                       {/* PlatformType  */}
                       <div className="form-group mb-3 row">
                         <label
@@ -384,6 +371,26 @@ const B2CService = () => {
                           </div>
                         </div>
                       </div>
+                    </div>
+                    <div className="col-xl-6">
+                      {/* icon */}
+                      <div className="form-group mb-3 row">
+                        <label className="col-lg-4 col-form-label">
+                          Icon
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-7">
+                          <ImageDropzone
+                            control={control}
+                            lengthInfo={`(Width: ${B2CServiceIconUrlImageUrlWidth}px X Height: ${B2CServiceIconUrlImageUrlHeight}px)`}
+                            aspectRatioInfo={
+                              B2CServiceIconUrlImageUrlWidth /
+                              B2CServiceIconUrlImageUrlHeight
+                            }
+                            registerName={"iconImage"}
+                          />
+                        </div>
+                      </div>
                       {/* background image */}
                       <div className="form-group mb-3 row">
                         <label className="col-lg-4 col-form-label">
@@ -400,6 +407,44 @@ const B2CService = () => {
                             }
                             registerName={"backgroundImage"}
                           />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-xl-12">
+                      {/* Description input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-2 col-form-label"
+                          htmlFor="val-description"
+                        >
+                          Description
+                        </label>
+                        <div className="col-lg-9">
+                          <Controller
+                            name="description"
+                            control={control}
+                            defaultValue=""
+                            render={({
+                              field: { onChange, value },
+                              formState: { errors },
+                            }) => (
+                              <JoditEditor
+                                ref={editor}
+                                config={{
+                                  minHeight: 350,
+                                  uploader: {
+                                    insertImageAsBase64URI: true,
+                                  },
+                                }}
+                                value={value}
+                                onBlur={(newContent) => onChange(newContent)}
+                              />
+                            )}
+                          />
+                          {/* <RichTextEditor
+                            editorData={editorData}
+                            setEditorData={setEditorData}
+                          /> */}
                         </div>
                       </div>
                     </div>
@@ -456,7 +501,7 @@ const B2CService = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
+            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">B2C-Service List</h4>
               <TableSearchBar />
             </div>

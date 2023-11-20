@@ -24,6 +24,14 @@ const dynamicDiscountSchema = yup.object().shape({
     .string()
     .required("Name is required")
     .max(200, "Name can not be more than 200 characters"),
+  discountCode: yup
+    .string()
+    .required("Discount Code is required")
+    .max(50, "Discount Code can not be more than 200 characters"),
+  description: yup
+    .string()
+    .required("Description is required")
+    .max(2000, "Description can not be more than 200 characters"),
   suppliers: yup.array().min(1, "Suppliers are required"),
   tripTypes: yup.array().min(1, "Trip types are required"),
   cabinClasses: yup.array().min(1, "Cabin classes are required"),
@@ -303,6 +311,66 @@ const DynamicDiscount = () => {
                   )}
                 />
               </div>
+              {/* Code */}
+              <div className="form-group mb-3 row">
+                <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
+                  <label htmlFor="val-name" className="mb-1">
+                    Discount Code
+                    <span className="text-danger">&nbsp;*</span>
+                  </label>
+                </div>
+                <Controller
+                  control={control}
+                  name="discountCode"
+                  defaultValue={""}
+                  render={({ field, fieldState: { error } }) => (
+                    <div className="col-lg-8">
+                      <input
+                        className="form-control"
+                        id="val-discountCode"
+                        name="val-discountCode"
+                        placeholder="Enter Dynamic Discount Code"
+                        {...field}
+                      />
+                      {error && (
+                        <p className="text-danger m-0">{error?.message}</p>
+                      )}
+                    </div>
+                  )}
+                />
+              </div>
+
+              <div className="form-group mb-3 row">
+                <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
+                  <label htmlFor="description-switch" className="mb-1">
+                    Description
+                    <span className="text-danger">&nbsp;*</span>
+                  </label>
+                </div>
+                <div className="col-lg-8">
+                  <Controller
+                    control={control}
+                    name="description"
+                    defaultValue={""}
+                    render={({ field, fieldState: { error } }) => (
+                      <>
+                        <textarea
+                          className="form-txtarea form-control no-resize"
+                          id="val-description"
+                          name="val-description"
+                          rows="4"
+                          placeholder="Write description"
+                          {...field}
+                        />
+
+                        {!!error && (
+                          <p className="text-danger m-0">{error?.message}</p>
+                        )}
+                      </>
+                    )}
+                  />
+                </div>
+              </div>
 
               <TripDetailsInputs
                 control={control}
@@ -363,8 +431,8 @@ const DynamicDiscount = () => {
       </div>
       <div className="col-lg-12">
         <div className="card">
-          <div className="card-header d-flex justify-content-between gap-2">
-            <h4 className="card-title col-lg-8">Dynamic Discount List</h4>
+          <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+            <h4 className="card-title">Dynamic Discount List</h4>
             <TableSearchBar />
           </div>
           <div className="card-body">

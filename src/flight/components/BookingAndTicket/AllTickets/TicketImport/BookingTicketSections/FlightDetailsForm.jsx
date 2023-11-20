@@ -95,6 +95,9 @@ const FlightDetailsForm = ({ control = {} }) => {
     {
       name: "isReturning",
       controller: SwitchInputController,
+      props: {
+        defaultValue: false,
+      },
     },
   ];
 
@@ -140,6 +143,7 @@ const FlightDetailsForm = ({ control = {} }) => {
                   <div className="col-xl-6 form-group mb-2 row " key={name}>
                     <div className="col-lg-4">
                       <FormInputLabel
+                        required
                         label={label || convertToTitleCase(name)}
                         inputName={`flightDetails[${index}].${name}`}
                       />
@@ -148,6 +152,9 @@ const FlightDetailsForm = ({ control = {} }) => {
                       <InputController
                         control={control}
                         name={`flightDetails[${index}].${name}`}
+                        placeholder={`Enter ${
+                          label || convertToTitleCase(name)
+                        }`}
                         {...props}
                       />
                     </div>
@@ -160,6 +167,7 @@ const FlightDetailsForm = ({ control = {} }) => {
                 <div className="col-xl-6 form-group mb-2 row" key={type}>
                   <div className="col-lg-4">
                     <FormInputLabel
+                      required
                       label={convertToTitleCase(`${type}Baggage`)}
                       inputName={`flightDetails[${index}].${type}BaggageUnit`}
                     />
@@ -171,12 +179,14 @@ const FlightDetailsForm = ({ control = {} }) => {
                           control={control}
                           type="number"
                           name={`flightDetails[${index}].${type}BaggageAmount`}
+                          placeholder="Amount"
                         />
                       </div>
                       <div className="col-5">
                         <TextInputController
                           control={control}
                           name={`flightDetails[${index}].${type}BaggageUnit`}
+                          placeholder="Unit"
                         />
                       </div>
                     </div>

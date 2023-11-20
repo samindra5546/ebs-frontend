@@ -30,6 +30,9 @@ const PendingManualTicketTable = ({
       headerName: "Booking ID",
     },
     {
+      field: "platformType",
+    },
+    {
       field: "supplierName",
     },
     {

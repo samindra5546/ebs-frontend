@@ -8,6 +8,8 @@ const DatePickerController = ({
   control = {},
   min,
   max,
+  readOnly = false,
+  dateOnly = false,
   ...otherProps
 }) => {
   const handleDateDisable = (date) => {
@@ -36,6 +38,7 @@ const DatePickerController = ({
       defaultValue={null}
       render={({ field: { value, onChange }, fieldState: { error } }) => {
         const dateValue = moment(value);
+        const isValidDate = !!value && dateValue?.isValid();
 
         return (
           <Fragment>
@@ -43,13 +46,16 @@ const DatePickerController = ({
               block
               size="lg"
               editable={false}
+              disabled={readOnly}
               placeholder="DD MMM, YYYY - HH:MM"
               classPrefix="date-picker"
-              format="dd MMM, yyyy - HH:mm"
+              format={dateOnly ? "dd MMM, yyyy" : "dd MMM, yyyy - HH:mm"}
               shouldDisableDate={handleDateDisable}
-              value={dateValue.isValid() ? dateValue.toDate() : null}
+              value={isValidDate ? dateValue.toDate() : null}
               onChange={(value) =>
-                onChange(value ? value?.toISOString() : null)
+                onChange(
+                  value ? moment(value).format("YYYY-MM-DDTHH:mm:ss") : null,
+                )
               }
               {...otherProps}
             />

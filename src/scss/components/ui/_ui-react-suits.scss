@@ -7,10 +7,14 @@
     border-radius: 0.625rem;
     background-color: $white;
     padding: 0.52rem 0.75rem;
-  }
 
-  .rs-picker-toggle-value {
-    color: $black !important;
+    &-placeholder,
+    &-value {
+      font-size: 14px;
+    }
+    &-value {
+      color: $black !important;
+    }
   }
 
   .rs-picker-toggle-active {
@@ -24,6 +28,17 @@
   .rs-calendar-time-dropdown-column {
     ul {
       padding-bottom: 25px !important;
+    }
+  }
+}
+
+.form-group {
+  .rs-picker-toggle {
+    padding: 0.375rem 0.75rem;
+
+    &-caret.rs-icon,
+    &-clean.rs-btn-close {
+      top: 6px;
     }
   }
 }

@@ -1,5 +1,7 @@
 import React from "react";
-import { Controller, useWatch } from "react-hook-form";
+import { Controller, useFieldArray, useWatch } from "react-hook-form";
+import PhoneNumberInputController from "../../../Common/FormComponents/PhoneNumberInputController";
+import TextInputController from "../../../Common/FormComponents/TextInputController";
 import CustomTable from "../../../Common/TableComponents/CustomTable";
 
 const SplitTicketFormTable = ({
@@ -14,10 +16,13 @@ const SplitTicketFormTable = ({
     defaultValue: [],
   });
 
-  const passengersInfo = splitTicket[ticketIndex]?.passengersInfoSplitETicket;
+  const { fields: passengersInfo, replace: passengersReplace } = useFieldArray({
+    control,
+    name: `splitTicket[${ticketIndex}].passengersInfoSplitETicket`,
+  });
 
   const shiftPassengerToOtherTable = (targetIndex, targetTableIndex) => {
-    const sourceTable = [...passengersInfo];
+    const sourceTable = passengersInfo.slice();
     const movedItem = sourceTable.splice(targetIndex, 1)[0];
     if (!movedItem) return;
 
@@ -25,11 +30,15 @@ const SplitTicketFormTable = ({
       ...(splitTicket[targetTableIndex]?.passengersInfoSplitETicket ?? []),
     ];
 
-    const existingLeadPax = targetTable.find((pax) => pax.isLeadPax);
+    const leadPaxExists = targetTable.some((pax) => pax.isLeadPax === true);
     if (
-      !existingLeadPax &&
-      movedItem?.type === "ADT" &&
-      movedItem?.isLeadPax !== true
+      !leadPaxExists &&
+      Boolean(
+        movedItem.type === "ADT" ||
+          movedItem.type === "CHD" ||
+          movedItem.type === "CNN",
+      ) &&
+      !movedItem.isLeadPax
     ) {
       movedItem.isLeadPax = true;
     }
@@ -40,6 +49,7 @@ const SplitTicketFormTable = ({
       `splitTicket[${targetTableIndex}].passengersInfoSplitETicket`,
       targetTable,
     );
+
     setValue(
       `splitTicket[${ticketIndex}].passengersInfoSplitETicket`,
       sourceTable,
@@ -47,16 +57,11 @@ const SplitTicketFormTable = ({
   };
 
   const switchLeadPax = (index) => {
-    const sourceTable = [...passengersInfo];
-
-    const currentLeadPax = sourceTable.findIndex((pax) => pax.isLeadPax);
-    setValue(
-      `splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].isLeadPax`,
-      true,
-    );
-    setValue(
-      `splitTicket[${ticketIndex}].passengersInfoSplitETicket[${currentLeadPax}].isLeadPax`,
-      false,
+    passengersReplace(
+      passengersInfo.map((passenger, psgIndex) => ({
+        ...passenger,
+        isLeadPax: psgIndex === index,
+      })),
     );
   };
 
@@ -82,9 +87,9 @@ const SplitTicketFormTable = ({
     {
       field: "passportNumber",
     },
-    {
-      field: "passportExpiry",
-    },
+    // {
+    //   field: "passportExpiry",
+    // },
     {
       field: "isLeadPax",
       headerName: "Lead Pax",
@@ -97,39 +102,18 @@ const SplitTicketFormTable = ({
             name={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].isLeadPax`}
             defaultValue={value}
             render={({ field: { value } }) => {
-              return row?.type === "ADT" ? (
+              return (
                 <input
                   className="form-check-input"
                   type="radio"
                   role="button"
+                  disabled={
+                    row?.type !== "ADT" &&
+                    row?.type !== "CHD" &&
+                    row?.type !== "CNN"
+                  }
                   checked={value}
                   onChange={() => switchLeadPax(index)}
-                />
-              ) : (
-                <h6 className="m-0">N/A</h6>
-              );
-            }}
-          />
-        );
-      },
-    },
-    {
-      field: "phone",
-      renderCell: ({ value, index }) => {
-        return (
-          <Controller
-            control={control}
-            name={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].phone]`}
-            defaultValue={value}
-            render={({ field, fieldState: { error } }) => {
-              return (
-                <input
-                  type="tel"
-                  className={`form-control table-input ${
-                    error ? "border-danger" : ""
-                  }`}
-                  placeholder="Phone Number"
-                  {...field}
                 />
               );
             }}
@@ -141,22 +125,26 @@ const SplitTicketFormTable = ({
       field: "email",
       renderCell: ({ value, index }) => {
         return (
-          <Controller
+          <TextInputController
             control={control}
-            name={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].email]`}
             defaultValue={value}
-            render={({ field, fieldState: { error } }) => {
-              return (
-                <input
-                  type="email"
-                  className={`form-control table-input ${
-                    error ? "border-danger" : ""
-                  }`}
-                  placeholder="Email"
-                  {...field}
-                />
-              );
-            }}
+            name={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].email]`}
+            placeholder="Enter Email"
+            hideErrorMessage
+          />
+        );
+      },
+    },
+    {
+      field: "phone",
+      renderCell: ({ value, index }) => {
+        return (
+          <PhoneNumberInputController
+            control={control}
+            defaultValue={value}
+            name={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].phone]`}
+            countryCodeKey="phoneCountryCode"
+            hideErrorMessage
           />
         );
       },
@@ -196,7 +184,12 @@ const SplitTicketFormTable = ({
   ];
 
   return (
-    <CustomTable columns={columns} data={passengersInfo} tableLoading={false} />
+    <CustomTable
+      columns={columns}
+      data={passengersInfo}
+      tableLoading={false}
+      responsive={false}
+    />
   );
 };
 
