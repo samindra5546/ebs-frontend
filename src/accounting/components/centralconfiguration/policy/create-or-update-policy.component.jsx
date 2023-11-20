@@ -19,15 +19,14 @@ export const CreateOrUpdatePolicy = ({
 }) => {
   const [currency, setCurrency] = useState("");
   // Get fetch policydropdown
-  const {
-    data: policydata,
-    
-  } = useGET(API.policyDropdown);
+  const { data: policydata } = useGET(API.policyDropdown);
+  console.log("Edititem", edititem);
 
   const fetchApiData = async (id) => {
     const PolicyByIdEndpoint = `${API.getPolicyId}/${id}`;
     try {
       const response = await accountingAxiosInstance.get(PolicyByIdEndpoint);
+      console.log("PolicyEbyId", response);
 
       setValue(
         "branchId",
@@ -39,6 +38,7 @@ export const CreateOrUpdatePolicy = ({
       setValue("policyRuleId", policydata?.data[0]?.id);
     } catch (error) {
       //  throw new Error('Error fetching data from API')
+      console.log("Error", error);
     }
   };
 
@@ -47,27 +47,22 @@ export const CreateOrUpdatePolicy = ({
     control,
     handleSubmit,
     reset,
-    watch,
     setValue,
     formState: { errors },
   } = useForm({
-    // values: {
+    // defaultValues: {
     //   branchId: edititem
     //     ? edititem?.branchWisePolicyRules?.map((id) => {
-    //         return { label: id?.branchName, value: id?.branchId }
+    //         return { label: id?.branchName, value: id?.branchId };
     //       })
     //     : null,
     //   policyRuleId: edititem ? edititem?.id : null,
     // },
   });
 
-  // console.log(errors, 'errors8888')
-  const {
-    data,
-    isLoading: IsLoading,
-    isError,
-    error,
-  } = useGET(API.Branchdropdownyear + "?isActive=true");
+  const { data } = useGET(API.Branchdropdownyear + "?isActive=true");
+
+  console.log("Data", data);
 
   let option = data?.data?.map((item) => ({
     label: item?.name,
@@ -77,17 +72,14 @@ export const CreateOrUpdatePolicy = ({
   // policy create mutation
   const onSuccess = (message) => {
     notifySuccess(message);
-    // reset()
     refetch();
     closebtn();
+    reset();
   };
 
   //update Policy
   const updatePolicy = API.getupdatePolicy;
-  const { mutate: PolicydUpdate } = usePut(
-    updatePolicy,
-    onSuccess,
-  );
+  const { mutate: PolicydUpdate } = usePut(updatePolicy, onSuccess);
 
   const curencydefaultname = policydata?.data[0]?.name;
 
@@ -97,8 +89,8 @@ export const CreateOrUpdatePolicy = ({
       policyRulesName: currency ? currency : curencydefaultname,
       policyRuleId: data?.policyRuleId,
     };
-
     PolicydUpdate(payload);
+    reset();
   };
 
   // clear form state
@@ -115,7 +107,7 @@ export const CreateOrUpdatePolicy = ({
 
   // set default values
   const fnSetValuesOnStart = () => {
-    if (title === CRUD_ACTION_TYPE.UPDATE) {
+    if (title === CRUD_ACTION_TYPE.UPDATE ) {
       setValue(
         "branchId",
         edititem?.branchWisePolicyRules?.map((id) => {
@@ -124,9 +116,7 @@ export const CreateOrUpdatePolicy = ({
       );
       setValue("policyRuleId", edititem?.id);
     } else {
-      policydata &&
-        title !== CRUD_ACTION_TYPE.UPDATE &&
-        fetchApiData(policydata?.data[0]?.id);
+      fetchApiData(policydata?.data[0]?.id);
     }
   };
 
@@ -135,6 +125,7 @@ export const CreateOrUpdatePolicy = ({
 
   // side-effects --
   useEffect(() => {
+    reset();
     fnSetValuesOnStart();
   }, [policydata, edititem]);
 
