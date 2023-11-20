@@ -3,7 +3,7 @@ import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { PolicyTypeTable } from './PolicyTypeTable';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import {
   useTourPost,
@@ -13,14 +13,15 @@ import {
 import TourPageTitle from '../common/TourPageTitle';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 import { CreateOrBackToList } from '../common/CustomTourTableActions';
+import Swal from 'sweetalert2';
 
 export const RefundPolicy = () => {
   const { state } = useLocation();
   const [refundPolicy, setRefundPolicy] = useState({});
   const [refundPolicyId, setRefundPolicyId] = useState(null);
   const inputFormRef = useRef(null);
-  const [showTable, setShowTable] = useState(true);
   const [activeStatus, setActiveStatus] = useState(true);
+  const navigate = useNavigate();
 
   const initialFormData = {
     name: '',
@@ -241,10 +242,6 @@ export const RefundPolicy = () => {
     }
   };
 
-  const showTableHandler = () => {
-    setShowTable(false);
-  };
-
   // refund policy update handler
   const refundPolicyUpdateHandler = (data) => {
     setFormValues(data);
@@ -404,11 +401,11 @@ export const RefundPolicy = () => {
                             type="button"
                             onClick={() => {
                               clearErrors();
-                              setShowTable(true);
                               setRefundPolicy({});
                               setRefundPolicyId(null);
                               setFormValues(initialFormData);
                               reset();
+                              navigate('/refund-policy/list');
                             }}
                             className="btn btn-danger">
                             Cancel

@@ -65,7 +65,7 @@ function PointsOfInterest({
               ]
             });
           }}>
-          + Add Points Of Interest
+          + Add Points of Interest
         </button>
       </div>
     </>

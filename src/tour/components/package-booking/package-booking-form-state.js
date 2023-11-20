@@ -35,7 +35,15 @@ export const packageBookingFormDefaultValues = {
   discountType: 1,
   discount: null,
 
-  adultInformation: [],
+  adultInformation: [
+    {
+      name: "",
+      mobileNumber: "",
+      emailAddress: "",
+      nidCardNumber: "",
+      age: null
+    }
+  ],
   childInformation: []
 };
 
@@ -295,9 +303,7 @@ export function setTourPackageFormSection(data, setValue) {
 
 export function setPackageBookingForm(
   data,
-  setValue,
-  appendAdult,
-  appendChild
+  setValue
 ) {
   // booking customer info
   setValue('bookingName', data?.name);
@@ -311,23 +317,23 @@ export function setPackageBookingForm(
 
   // traveler information
   // booking data, where the travellerInformation property is present
-  if (data?.travellerInformation) {
+  if (data?.travellerInformation?.length > 0) {
     const travelerList = data?.travellerInformation;
-    travelerList?.forEach((traveler) => {
-      const travelerProcessed = {
-        name: traveler?.name,
-        mobileNumber: traveler?.mobileNumber,
-        emailAddress: traveler?.email,
-        nidCardNumber: traveler?.identityInformation,
-        age: traveler?.age,
-        gender: traveler?.gender?.value
-      };
-      if (traveler?.age > 12) {
-        appendAdult(travelerProcessed);
-      } else {
-        appendChild(travelerProcessed);
-      }
-    });
+    const travelerProcessed = {
+      name: travelerList[0]?.name,
+      mobileNumber: travelerList[0]?.mobileNumber,
+      emailAddress: travelerList[0]?.email,
+      nidCardNumber: travelerList[0]?.identityInformation,
+      age: travelerList[0]?.age,
+      gender: travelerList[0]?.gender?.value
+    };
+    if (data?.noOfAdults > 0) {
+      setValue("adultInformation[0]", travelerProcessed);
+      // appendAdult(travelerProcessed);
+    } else if (data?.noOfChilds > 0) {
+      setValue("childInformation[0]", travelerProcessed);
+      // appendChild(travelerProcessed);
+    }
   }
 
   // booking policy

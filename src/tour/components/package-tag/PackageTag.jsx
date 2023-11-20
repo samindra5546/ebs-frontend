@@ -10,10 +10,11 @@ import {
 import TourPageTitle from '../common/TourPageTitle';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import { CreateOrBackToList } from '../common/CustomTourTableActions';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export const PackageTag = () => {
   const { state } = useLocation();
+  const navigate = useNavigate();
   const [packageTagId, setPackageTagId] = useState('');
   const [showTagList, setShowTagList] = useState(true);
   const [singlePackageTag, setSinglePackageTag] = useState({});
@@ -76,10 +77,43 @@ export const PackageTag = () => {
         .trim()
         .nullable()
         .max(255, 'Description should be less than 255 characters'),
-      colorCode: yup.string().trim().required('Color code is required'),
+      colorCode: yup
+        .string()
+        .trim()
+        .test(
+          'equal-to-text-color-code',
+          'Color Code and Text Color Code cannot be same',
+          (value, scheme) => {
+            const textColorCode = scheme.parent.textColorCode;
+            if (value === textColorCode) {
+              return scheme.createError({
+                message: 'Color Code and Text color code cannot be same'
+              });
+            } else {
+              clearErrors();
+              return value;
+            }
+          }
+        )
+        .required('Color code is required'),
       textColorCode: yup
         .string()
         .trim()
+        .test(
+          'equal-to-text-color-code',
+          'Color Code and Text Color Code cannot be same',
+          (value, scheme) => {
+            const colorCode = scheme.parent.colorCode;
+            if (value === colorCode) {
+              return scheme.createError({
+                message: 'Color Code and Text color code cannot be same'
+              });
+            } else {
+              clearErrors();
+              return value;
+            }
+          }
+        )
         .required('Text Color code is required'),
       tagIdentifierId: yup.mixed().nullable()
     })
@@ -143,11 +177,11 @@ export const PackageTag = () => {
     });
   };
 
-    useEffect(() => {
-      if (state) {
-        packageTagUpdateHandler(state);
-      }
-    }, [state]);
+  useEffect(() => {
+    if (state) {
+      packageTagUpdateHandler(state);
+    }
+  }, [state]);
 
   return (
     <Fragment>
@@ -263,10 +297,14 @@ export const PackageTag = () => {
                           Color Code
                           <span className="text-danger">&nbsp;*</span>
                         </label>
-                        <div className="col-lg-1">
+                        <div className="col-lg-8">
                           <input
                             type="color"
                             className="form-control"
+                            style={{
+                              width: 'unset',
+                              minWidth: '120px'
+                            }}
                             id="val-colorCode"
                             {...register('colorCode')}
                           />
@@ -284,16 +322,22 @@ export const PackageTag = () => {
                           Text Color Code
                           <span className="text-danger">&nbsp;*</span>
                         </label>
-                        <div className="col-lg-1">
+                        <div className="col-lg-8">
                           <input
                             type="color"
                             defaultValue={'#fff'}
                             className="form-control"
+                            style={{
+                              width: 'unset',
+                              minWidth: '120px'
+                            }}
                             id="val-textColorCode"
                             {...register('textColorCode')}
                           />
                           {errors && (
-                            <p className="text-danger m-0">
+                            <p
+                              className="text-danger m-0"
+                              style={{ display: 'inline' }}>
                               {errors.textColorCode?.message}
                             </p>
                           )}
@@ -389,7 +433,9 @@ export const PackageTag = () => {
                         <button
                           type="button"
                           onClick={() => {
-                            packageTagId ? setShowTagList(true) : reset();
+                            packageTagId
+                              ? navigate('/package-tag/list')
+                              : reset();
                           }}
                           className="btn btn-danger">
                           {packageTagId ? 'Cancel' : 'Reset'}
