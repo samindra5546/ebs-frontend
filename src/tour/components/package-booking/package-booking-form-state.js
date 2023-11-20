@@ -184,7 +184,7 @@ export function getPackageBookingFormSchema() {
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
-        .required('Package cost is required'),
+        .required('Required'),
       packagePriceAfterDefaultMarkup: yup
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
