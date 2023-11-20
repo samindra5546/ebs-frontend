@@ -90,7 +90,7 @@ export const BookingForm = ({
   const nonInputVariablesInitial = {
     isPackageActivityBased: false,
     noOfTravelers: 0,
-    noOfAdults: 0,
+    noOfAdults: 1,
     noOfChilds: 0
   };
   const [nonInputVariables, setNonInputVariables] = useState(
@@ -242,9 +242,7 @@ export const BookingForm = ({
       setBookingFormState(fetchedFormData);
       setPackageBookingForm(
         fetchedFormData,
-        setValue,
-        appendAdult,
-        appendChild
+        setValue
       );
       setNonInputPaymentValues({
         perPersonCostPrice: fetchedFormData?.perPersonCost,
@@ -660,19 +658,32 @@ export const BookingForm = ({
   };
 
   const refillHandlerForUpdateMode = () => {
-    setPackageBookingForm(bookingFormState, setValue, appendAdult, appendChild);
+    setPackageBookingForm(bookingFormState, setValue);
   };
 
-  // Child-age add/remove
-  const handleChildAddRemove = () => {
-    // we get this length before the input is added to the array
-    // so this is not real-time
-    const childArrayLength = formWatch?.childInformation?.length;
-    setValue(
-      `childInformation.[${childArrayLength}].age`,
-      fetchedFormData?.childAges?.[childArrayLength]?.childAge
-    );
-  };
+  // // Child-age add/remove
+  // const handleChildAddRemove = () => {
+  //   // we get this length before the input is added to the array
+  //   // so this is not real-time
+  //   const childArrayLength = formWatch?.childInformation?.length;
+  //   setValue(
+  //     `childInformation.[${childArrayLength}].age`,
+  //     fetchedFormData?.childAges?.[childArrayLength]?.childAge
+  //   );
+  // };
+
+  useEffect(() => {
+
+    function hideTravelerAddPanel () {
+      setTravelerAddPanelOpenStatus(false)
+    }
+
+    document.addEventListener("click", hideTravelerAddPanel)
+
+    return () => {
+      document.removeEventListener("click", hideTravelerAddPanel);
+    }
+  }, []);
 
   return (
     <form onSubmit={onSubmit} noValidate>
@@ -971,11 +982,12 @@ export const BookingForm = ({
                     Number of Travelers
                     <span className="text-danger">&nbsp;*</span>
                   </label>
-                  <div className="col-lg-9">
+                  <div onClick={e => e.stopPropagation()} className="col-lg-9">
                     <div
                       className="form-control d-flex align-items-center user-select-none justify-content-between text-muted fs-6"
-                      onClick={() =>
+                      onClick={() => {
                         setTravelerAddPanelOpenStatus((prev) => !prev)
+                      }
                       }>
                       <span>
                         {`${nonInputVariables?.noOfAdults} Adult${
@@ -1121,10 +1133,10 @@ export const BookingForm = ({
           <Fragment key={traveler.id}>
             {index !== 0 && <hr />}
             <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center pb-4">
-                <p className="mb-0" style={{ fontSize: '1rem' }}>
+              <div className="d-flex justify-content-end align-items-center pb-4">
+                {/* <p className="mb-0" style={{ fontSize: '1rem' }}>
                   <strong>#Adult - {mainArr.indexOf(traveler) + 1}</strong>
-                </p>
+                </p> */}
                 <button
                   type="button"
                   className="btn btn-danger shadow btn-xs sharp"
@@ -1202,10 +1214,10 @@ export const BookingForm = ({
           <Fragment key={traveler.id}>
             {index !== 0 && <hr />}
             <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center pb-4">
-                <p className="mb-0" style={{ fontSize: '1rem' }}>
+              <div className="d-flex justify-content-end align-items-center pb-4">
+                {/* <p className="mb-0" style={{ fontSize: '1rem' }}>
                   <strong>#Child - {mainArr.indexOf(traveler) + 1}</strong>
-                </p>
+                </p> */}
                 <button
                   type="button"
                   className="btn btn-danger shadow btn-xs sharp"
@@ -1282,19 +1294,26 @@ export const BookingForm = ({
             <div className="col-lg-10 d-flex gap-3 justify-content-end">
               <button
                 onClick={() => {
+                  const currentTipIndex = formWatch?.childInformation?.length + formWatch?.adultInformation?.length;
+
                   if (
                     formWatch?.childInformation?.length <
                     nonInputVariables?.noOfChilds
                   ) {
-                    appendChild({}, { shouldFocus: false });
-                    handleChildAddRemove();
+                    appendChild( bookingFormState?.travellerInformation?.[currentTipIndex] || {}, { shouldFocus: false });
+                    // handleChildAddRemove();
+                  } else if (
+                    formWatch?.adultInformation?.length <
+                    nonInputVariables?.noOfAdults
+                  ) {
+                    appendAdult( bookingFormState?.travellerInformation?.[currentTipIndex] || {}, { shouldFocus: false });
                   }
                 }}
                 type="button"
                 className="btn btn-primary">
-                Add Child
+                Add More
               </button>
-              <button
+              {/* <button
                 onClick={() => {
                   if (
                     formWatch?.adultInformation?.length <
@@ -1306,7 +1325,7 @@ export const BookingForm = ({
                 type="button"
                 className="btn btn-primary">
                 Add Adult
-              </button>
+              </button> */}
             </div>
           </div>
         </div>
@@ -1399,7 +1418,7 @@ export const BookingForm = ({
                   <TourSmallTextDisplay
                     name="perPersonCostPrice"
                     label="Per Person Cost Price :"
-                    value={nonInputPaymentValues.perPersonCostPrice}
+                    value={nonInputPaymentValues.perPersonCostPrice?.toFixed(2)}
                     isRequired
                     register={register}
                     errors={errors}
@@ -1417,7 +1436,7 @@ export const BookingForm = ({
                   <TourSmallTextDisplay
                     name="defaultMarkup"
                     label="Default Markup% :"
-                    value={nonInputPaymentValues.defaultMarkup}
+                    value={nonInputPaymentValues.defaultMarkup?.toFixed(2)}
                     appendix="%"
                     register={register}
                     errors={errors}
@@ -1426,7 +1445,7 @@ export const BookingForm = ({
                   <TourSmallTextDisplay
                     name="packagePriceAfterDefaultMarkup"
                     label="Package Price (Default Markup) :"
-                    value={nonInputPaymentValues.packagePriceAfterDefaultMarkup}
+                    value={nonInputPaymentValues.packagePriceAfterDefaultMarkup?.toFixed(2)}
                     currency="BDT"
                     register={register}
                     errors={errors}
@@ -1532,7 +1551,7 @@ export const BookingForm = ({
                     label="Total Package Sales Price after discount :"
                     name="totalPackageSalesPriceAfterDiscount"
                     value={
-                      nonInputPaymentValues.totalPackageSalesPriceAfterDiscount
+                      nonInputPaymentValues.totalPackageSalesPriceAfterDiscount?.toFixed(2)
                     }
                     currency="BDT"
                     register={register}
@@ -1546,7 +1565,7 @@ export const BookingForm = ({
                   <TourSmallTextDisplay
                     name="totalPaid"
                     label="Total Paid :"
-                    value={nonInputPaymentValues.totalPaid}
+                    value={nonInputPaymentValues.totalPaid?.toFixed(2)}
                     currency="BDT"
                     register={register}
                     errors={errors}
@@ -1555,7 +1574,7 @@ export const BookingForm = ({
                   <TourSmallTextDisplay
                     name="totalDue"
                     label="Total Due :"
-                    value={nonInputPaymentValues.totalDue}
+                    value={nonInputPaymentValues.totalDue?.toFixed(2)}
                     currency="BDT"
                     register={register}
                     errors={errors}
