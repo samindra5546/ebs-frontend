@@ -494,15 +494,6 @@ const SpecialOffers = () => {
                             }
                             registerName={"image"}
                           />
-                          {singleSpecialOffers?.imageUrl && (
-                            <a
-                              href={singleSpecialOffers?.imageUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              Click to view
-                            </a>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -538,10 +529,3 @@ const SpecialOffers = () => {
 };
 
 export default SpecialOffers;
-
-
-
-
-
-
-

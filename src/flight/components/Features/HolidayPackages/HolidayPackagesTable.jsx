@@ -15,6 +15,7 @@ const HolidayPackagesTable = ({
   size,
 }) => {
   const [holidayPackageDeleteId, setHolidayPackageDeleteId] = useState("");
+
   const columns = [
     {
       field: "id",
@@ -40,7 +41,7 @@ const HolidayPackagesTable = ({
 
     {
       headerName: "Image",
-      field: "image",
+      field: "imageUrl",
       renderCell: ({ value }) =>
         value ? (
           <div className="">

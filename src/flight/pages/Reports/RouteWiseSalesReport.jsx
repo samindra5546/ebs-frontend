@@ -1,31 +1,34 @@
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import PageTitle from "../../components/SharedLayouts/PageTitle";
 import Select from "react-select";
 import useFlightCreate from "../../hooks/useFlightCreate";
 import { downloadExcelCsvFile } from "../../helpers/downloadExelCsvFile";
+import { Table } from "react-bootstrap";
+import TableLoaderSkeleton from "../../components/SharedLayouts/TableLoaderSkeleton";
+import TableEmptyMessage from "../../components/SharedLayouts/TableEmptyMessage";
 
-const RoutesWiseSalesReports = () => {
+const RouteWiseSalesReport = () => {
   const [downloadTypes] = useState([
     { id: "excel", name: "Excel" },
     { id: "csv", name: "CSV" },
   ]);
   const [donwloadPayload, setDonwloadPayload] = useState({});
 
-  //.........getting sector Type data.........//
+  //.........getting sector Type data?.........//
   const { data: { data: sectorsData = [] } = {} } = useQuery([
     "/api/CommonDropdown/DropdownForFlightTypes",
   ]);
 
-  //.........getting routes Type data.........//
+  //.........getting routes Type data?.........//
   const { data: { data: routesData = [] } = {} } = useQuery([
     "/api/CommonDropdown/DropdownForTripTypes",
   ]);
 
-  //.........getting data low to high Type data.........//
+  //.........getting data low to high Type data?.........//
   const { data: { data: lowToHighData = [] } = {} } = useQuery([
     "/api/CommonDropdown/DropdownForFilterTypes",
   ]);
@@ -40,7 +43,6 @@ const RoutesWiseSalesReports = () => {
     endpoint: "/api/Report/GetRouteWiseSalesReport",
     onSuccess: () => {},
   });
-
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFile({
@@ -98,17 +100,53 @@ const RoutesWiseSalesReports = () => {
   const fromDate = watch("fromDate");
   const toDate = watch("toDate");
 
+  const totalSalesAmount = allRoutesReportsData?.data?.data?.reduce(
+    (sum, data) => {
+      const mainSalesAmount = data?.salesAmount;
+      return sum + mainSalesAmount;
+    },
+    0,
+  );
+  const totalSalesContribution = allRoutesReportsData?.data?.data?.reduce(
+    (sum, data) => {
+      const mainSalesContribution = data?.salesContribution;
+      return sum + mainSalesContribution;
+    },
+    0,
+  );
+  const totalNumberOfTicket = allRoutesReportsData?.data?.data?.reduce(
+    (sum, data) => {
+      const mainnumberOfTicket = data?.numberOfTicket;
+      return sum + mainnumberOfTicket;
+    },
+    0,
+  );
+  const totalSumOfTicketCount = allRoutesReportsData?.data?.data?.reduce(
+    (sum, data) => {
+      const mainsumOfTicketCount = data?.sumOfTicketCount;
+      return sum + mainsumOfTicketCount;
+    },
+    0,
+  );
+  const grandTotalSegment = allRoutesReportsData?.data?.data?.reduce(
+    (sum, data) => {
+      const maintotalSegment = data?.totalSegment;
+      return sum + maintotalSegment;
+    },
+    0,
+  );
+
   return (
     <div>
       <PageTitle
-        activeMenu={"Routes Wise Sales Reports"}
+        activeMenu={"Route Wise Sales Report"}
         motherMenu={"Sales Reports"}
       />
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header ">
-              <h4 className="card-title">Routes Wise Sales Filter</h4>
+              <h4 className="card-title">Route Wise Sales Filter</h4>
               <div className="form-group  d-flex gap-2">
                 <div className="">
                   <select
@@ -206,7 +244,7 @@ const RoutesWiseSalesReports = () => {
                             control={control}
                             name={"flightTypeIds"}
                             defaultValue={[]}
-                            render={({ field, fieldState: { error } }) => (
+                            render={({ field }) => (
                               <Select
                                 isMulti
                                 menuShouldScrollIntoView
@@ -238,7 +276,7 @@ const RoutesWiseSalesReports = () => {
                             control={control}
                             name={"tripTypeIds"}
                             defaultValue={[]}
-                            render={({ field, fieldState: { error } }) => (
+                            render={({ field }) => (
                               <Select
                                 isMulti
                                 menuShouldScrollIntoView
@@ -315,9 +353,83 @@ const RoutesWiseSalesReports = () => {
             </div>
           </div>
         </div>
+
+        {allRoutesReportsData?.data?.data?.length && (
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-body">
+                <Table
+                  responsive
+                  className="primary-table-bordered table-bordered"
+                >
+                  <thead className="thead-primary text-center">
+                    <tr style={{ whiteSpace: "nowrap", fontWeight: "bold" }}>
+                      <th colSpan={2}>Route and Airlines Code</th>
+                      <th>Sales</th>
+                      <th>Sales Contribution</th>
+                      <th>Number of Ticket</th>
+                      <th>Sum of Ticket Count</th>
+                      <th>Total Segment</th>
+                    </tr>
+                  </thead>
+                  {allRoutesReportsDataLoading ? (
+                    <TableLoaderSkeleton />
+                  ) : (
+                    <tbody>
+                      {allRoutesReportsData?.data?.data?.length === 0 && (
+                        <TableEmptyMessage />
+                      )}
+                      {allRoutesReportsData?.data?.data?.map((data, i) => (
+                        <Fragment key={i}>
+                          <>
+                            <tr className="fw-bold">
+                              <td>{data?.route}</td>
+                              <td></td>
+                              <td>{data?.salesAmount?.toFixed(2)}</td>
+                              <td>{data?.salesContribution?.toFixed(2)}%</td>
+                              <td>{data?.numberOfTicket?.toFixed(2)}</td>
+                              <td>{data?.sumOfTicketCount?.toFixed(2)}%</td>
+                              <td>{data?.totalSegment?.toFixed(2)}</td>
+                            </tr>
+                            {data?.detailsList.map((details) => (
+                              <tr key={details.airlinesCode}>
+                                <td></td>
+                                <td>{details.airlinesCode || ""}</td>
+                                <td>{details.salesAmount?.toFixed(2)}</td>
+                                <td>
+                                  {details.salesContribution?.toFixed(2)}%
+                                </td>
+                                <td>{details.numberOfTicket?.toFixed(2)}</td>
+                                <td>{details.sumOfTicketCount?.toFixed(2)}%</td>
+                                <td>{details.totalSegment?.toFixed(2)}</td>
+                              </tr>
+                            ))}
+                          </>
+                        </Fragment>
+                      ))}
+                      {allRoutesReportsData?.data?.data?.length > 0 && (
+                        <tr className="fw-bold">
+                          <td colSpan={2} className="text-end">
+                            Grand Total:
+                          </td>
+                          <td>{totalSalesAmount?.toFixed(2)}</td>
+                          <td>{Math.round(totalSalesContribution)}%</td>
+                          <td>{totalNumberOfTicket?.toFixed(2)}</td>
+                          <td>{Math.round(totalSumOfTicketCount)}%</td>
+                          <td>{grandTotalSegment?.toFixed(2)}</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  )}
+                </Table>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
 };
 
-export default RoutesWiseSalesReports;
+export default RouteWiseSalesReport;
+

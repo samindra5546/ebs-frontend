@@ -1,5 +1,5 @@
 import { lazy } from "@loadable/component";
-import BookingSetup from "./pages/Reservation/BookingSetup/BookingSetup";
+import InsuranceBookingSetup from "./pages/InsuranceBookingSetup";
 
 /**
 Always convert imports to lazy imports
@@ -7,19 +7,19 @@ Always convert imports to lazy imports
 //#region Components Lazy Imports
 
 // -- Admin
-const InsuranceSupplier = lazy(() => import("./pages/Admin/InsuranceSupplier"));
+const InsuranceSupplier = lazy(() => import("./pages/InsuranceSupplier"));
 
 // -- Reservation
-const InquiryList = lazy(() => import("./pages/Reservation/InquiryList"));
-const InquiryRequestResponse = lazy(() =>
-  import("./pages/Reservation/InquiryList/InquiryRequestResponse"),
+const InsuranceInquiryList = lazy(() => import("./pages/InsuranceInquiryList"));
+const InsuranceInquiryRequestResponse = lazy(() =>
+  import("./pages/InsuranceInquiryRequestResponse"),
 );
-const InquiryCreation = lazy(() =>
-  import("./pages/Reservation/InquiryCreation"),
+const InsuranceInquiryCreation = lazy(() =>
+  import("./pages/InsuranceInquiryCreation"),
 );
-const Bookings = lazy(() => import("./pages/Reservation/Bookings"));
-const BookingInvoices = lazy(() =>
-  import("./pages/Reservation/Bookings/BookingInvoices"),
+const InsuranceBookings = lazy(() => import("./pages/InsuranceBookings"));
+const InsuranceBookingInvoices = lazy(() =>
+  import("./pages/InsuranceBookings/InsuranceBookingInvoices"),
 );
 
 //#endregion
@@ -31,27 +31,31 @@ const InsuranceRoutes = [
   },
   {
     path: "inquiry-list",
-    element: <InquiryList />,
+    element: <InsuranceInquiryList />,
   },
   {
     path: "inquiry-list/response/:inquiryId",
-    element: <InquiryRequestResponse />,
+    element: <InsuranceInquiryRequestResponse />,
   },
   {
     path: "inquiry-creation",
-    element: <InquiryCreation />,
+    element: <InsuranceInquiryCreation />,
   },
   {
     path: "insurance-bookings/invoices/:bookingId",
-    element: <BookingInvoices />,
+    element: <InsuranceBookingInvoices />,
   },
   {
     path: "insurance-bookings",
-    element: <Bookings />,
+    element: <InsuranceBookings />,
+  },
+  {
+    path: "insurance-bookings/setup",
+    element: <InsuranceBookingSetup />,
   },
   {
     path: "insurance-booking-setup",
-    element: <BookingSetup />,
+    element: <InsuranceBookingSetup />,
   },
 ];
 

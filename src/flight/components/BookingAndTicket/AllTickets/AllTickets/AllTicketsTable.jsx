@@ -71,6 +71,9 @@ const AllTicketsTable = () => {
       field: "userId",
     },
     {
+      field: "platformType",
+    },
+    {
       field: "supplierName",
     },
     {

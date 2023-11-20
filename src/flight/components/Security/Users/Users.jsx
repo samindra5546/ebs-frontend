@@ -133,14 +133,7 @@ const Users = () => {
   const watchedValue = watch("password");
   const onSubmit = (data) => {
     if (userId) {
-      userUpdateMutate({
-        id: userId,
-        userName: data.userName,
-        email: data.email,
-        roleId: data.roleId,
-        isActive: data.isActive,
-        isSuperAdmin: data.isSuperAdmin,
-      });
+      userUpdateMutate({ ...data, id: userId });
     } else {
       userAddMutate(data);
     }
@@ -165,7 +158,6 @@ const Users = () => {
     setValue("email", data.email);
     setValue("roleId", `${data.roleId}`);
     setValue("isActive", data.isActive);
-    setValue("isSuperAdmin", data.isSuperAdmin);
     setFocus("userName");
   };
 
@@ -329,36 +321,6 @@ const Users = () => {
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.isActive?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-isSuperAdmin"
-                        >
-                          Is Super Admin
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              id="isSuperAdmin"
-                              className="form-check-input"
-                              type="checkbox"
-                              role="switch"
-                              {...register("isSuperAdmin")}
-                            />
-                            <label
-                              htmlFor="isSuperAdmin"
-                              className="form-check-label"
-                            >
-                              Yes
-                            </label>
-                          </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.isSuperadmin?.message}
                             </p>
                           )}
                         </div>

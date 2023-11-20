@@ -42,6 +42,9 @@ const ReIssuedTickets = () => {
       headerName: "Booking ID",
     },
     {
+      field: "platformType",
+    },
+    {
       field: "supplierName",
     },
     {

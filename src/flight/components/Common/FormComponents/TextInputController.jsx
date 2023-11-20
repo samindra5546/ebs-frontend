@@ -5,12 +5,17 @@ import { convertToTitleCase } from "../../../../utilities/helperUtils";
 const TextInputController = ({
   control = {},
   name = "",
-  placeholder = "",
   defaultValue = "",
   type = "text",
+  placeholder = null,
   readOnly = false,
   hideErrorMessage = false,
 }) => {
+  const getPlaceholderTextFromName = (name) => {
+    const lastName = (name || "").trim().split(".").pop().trim();
+    return lastName ? `Enter ${convertToTitleCase(lastName)}` : "";
+  };
+
   return (
     <Controller
       control={control}
@@ -22,7 +27,7 @@ const TextInputController = ({
             type={type}
             className="form-control"
             id={`input-${name}`}
-            placeholder={placeholder || `Enter ${convertToTitleCase(name)}`}
+            placeholder={placeholder ?? getPlaceholderTextFromName(name)}
             {...field}
             readOnly={readOnly}
           />

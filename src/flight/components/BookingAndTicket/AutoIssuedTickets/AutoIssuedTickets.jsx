@@ -43,6 +43,9 @@ const AutoIssuedTickets = () => {
       headerName: "Booking ID",
     },
     {
+      field: "platformType",
+    },
+    {
       field: "supplierName",
     },
     {

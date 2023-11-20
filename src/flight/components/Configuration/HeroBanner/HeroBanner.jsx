@@ -436,7 +436,7 @@ const HeroBanner = () => {
                       </div>
                     </div>
                     <div className="col-xl-6">
-                      {/* imageUrl */}
+                      {/* Hero Banner Image */}
                       <div className="form-group mb-3 row">
                         <label className="col-lg-4 col-form-label">
                           Hero Banner Image
@@ -452,21 +452,12 @@ const HeroBanner = () => {
                             }
                             registerName={"image"}
                           />
-                          {heroBannerId && (
-                            <a
-                              href={heroBannerSingleData?.image}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              Click to view
-                            </a>
-                          )}
                         </div>
                       </div>
-                      {/* imageUrl */}
+                      {/* Home Ads Image */}
                       <div className="form-group mb-3 row">
                         <label className="col-lg-4 col-form-label">
-                          Home Ads URL
+                          Home Ads Image
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-8">
@@ -478,15 +469,6 @@ const HeroBanner = () => {
                             }
                             registerName={"homeAdsImage"}
                           />
-                          {heroBannerId && (
-                            <a
-                              href={heroBannerSingleData?.homeAdsImage}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              Click to view
-                            </a>
-                          )}
                         </div>
                       </div>
                     </div>

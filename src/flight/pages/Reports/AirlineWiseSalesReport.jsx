@@ -1,14 +1,17 @@
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import PageTitle from "../../components/SharedLayouts/PageTitle";
 import Select from "react-select";
 import useFlightCreate from "../../hooks/useFlightCreate";
 import { downloadExcelCsvFile } from "../../helpers/downloadExelCsvFile";
+import { Table } from "react-bootstrap";
+import TableLoaderSkeleton from "../../components/SharedLayouts/TableLoaderSkeleton";
+import TableEmptyMessage from "../../components/SharedLayouts/TableEmptyMessage";
 
-const AirlinesWiseSalesReports = () => {
+const AirlineWiseSalesReport = () => {
   const [downloadTypes] = useState([
     { id: "excel", name: "Excel" },
     { id: "csv", name: "CSV" },
@@ -105,17 +108,57 @@ const AirlinesWiseSalesReports = () => {
   const fromDate = watch("fromDate");
   const toDate = watch("toDate");
 
+  const totalSalesAmount = allAirlinesReportsData?.data?.data?.reduce(
+    (sum, data) => {
+      const mainSalesAmount = data?.salesAmount;
+      const detailsSalesAmount = data?.detailsList.reduce(
+        (detailsSum, details) => detailsSum + details.salesAmount,
+        0,
+      );
+      return sum + mainSalesAmount + detailsSalesAmount;
+    },
+    0,
+  );
+  const totalSalesContribution = allAirlinesReportsData?.data?.data?.reduce(
+    (sum, data) => {
+      const mainSalesContribution = data?.salesContribution;
+      return sum + mainSalesContribution;
+    },
+    0,
+  );
+  const totalNumberOfTicket = allAirlinesReportsData?.data?.data?.reduce(
+    (sum, data) => {
+      const mainnumberOfTicket = data?.numberOfTicket;
+      return sum + mainnumberOfTicket;
+    },
+    0,
+  );
+  const totalSumOfTicketCount = allAirlinesReportsData?.data?.data?.reduce(
+    (sum, data) => {
+      const mainsumOfTicketCount = data?.sumOfTicketCount;
+      return sum + mainsumOfTicketCount;
+    },
+    0,
+  );
+  const grandTotalSegment = allAirlinesReportsData?.data?.data?.reduce(
+    (sum, data) => {
+      const maintotalSegment = data?.totalSegment;
+      return sum + maintotalSegment;
+    },
+    0,
+  );
+
   return (
     <div>
       <PageTitle
-        activeMenu={"Airlines Wise Sales Reports"}
+        activeMenu={"Airline Wise Sales Report"}
         motherMenu={"Sales Reports"}
       />
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header ">
-              <h4 className="card-title">Airlines Sales Filter</h4>
+              <h4 className="card-title">Airline Wise Sales Filter</h4>
               <div className="form-group  d-flex gap-2">
                 <div className="">
                   <select
@@ -212,7 +255,7 @@ const AirlinesWiseSalesReports = () => {
                             control={control}
                             name={"airlinesIds"}
                             defaultValue={[]}
-                            render={({ field, fieldState: { error } }) => (
+                            render={({ field }) => (
                               <Select
                                 isMulti
                                 menuShouldScrollIntoView
@@ -244,7 +287,7 @@ const AirlinesWiseSalesReports = () => {
                             control={control}
                             name={"flightTypeIds"}
                             defaultValue={[]}
-                            render={({ field, fieldState: { error } }) => (
+                            render={({ field }) => (
                               <Select
                                 isMulti
                                 menuShouldScrollIntoView
@@ -276,7 +319,7 @@ const AirlinesWiseSalesReports = () => {
                             control={control}
                             name={"tripTypeIds"}
                             defaultValue={[]}
-                            render={({ field, fieldState: { error } }) => (
+                            render={({ field }) => (
                               <Select
                                 isMulti
                                 menuShouldScrollIntoView
@@ -353,9 +396,82 @@ const AirlinesWiseSalesReports = () => {
             </div>
           </div>
         </div>
+
+        {allAirlinesReportsData?.data?.data?.length && (
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-body">
+                <Table
+                  responsive
+                  className="primary-table-bordered table-bordered"
+                >
+                  <thead className="thead-primary text-center">
+                    <tr style={{ whiteSpace: "nowrap", fontWeight: "bold" }}>
+                      <th>Carrier</th>
+                      <th>Route</th>
+                      <th>Sales</th>
+                      <th>Sales Contribution</th>
+                      <th>Number of Ticket</th>
+                      <th>Sum of Ticket Count</th>
+                      <th>Total Segment</th>
+                    </tr>
+                  </thead>
+                  {allAirlinesReportsDataLoading ? (
+                    <TableLoaderSkeleton />
+                  ) : (
+                    <tbody>
+                      {allAirlinesReportsData?.data?.data?.length === 0 && (
+                        <TableEmptyMessage />
+                      )}
+                      {allAirlinesReportsData?.data?.data?.map((data, i) => (
+                        <Fragment key={i}>
+                          <>
+                            <tr className="fw-bold">
+                              <td>{data?.airlinesCode}</td>
+                              <td></td>
+                              <td>{data?.salesAmount?.toFixed(2)}</td>
+                              <td>{data?.salesContribution}%</td>
+                              <td>{data?.numberOfTicket}</td>
+                              <td>{data?.sumOfTicketCount}%</td>
+                              <td>{data?.totalSegment}</td>
+                            </tr>
+                            {data?.detailsList.map((details) => (
+                              <tr key={details.route}>
+                                <td></td>
+                                <td>{details.route}</td>
+                                <td>{details.salesAmount?.toFixed(2)}</td>
+                                <td>{details.salesContribution}%</td>
+                                <td>{details.numberOfTicket}</td>
+                                <td>{details.sumOfTicketCount}%</td>
+                                <td>{details.totalSegment}</td>
+                              </tr>
+                            ))}
+                          </>
+                        </Fragment>
+                      ))}
+                      {allAirlinesReportsData?.data?.data?.length && (
+                        <tr className="fw-bold">
+                          <td colSpan={2} className="text-end">
+                            Grand Total:
+                          </td>
+                          <td>{totalSalesAmount?.toFixed(2)}</td>
+                          <td>{Math.round(totalSalesContribution)}%</td>
+                          <td>{totalNumberOfTicket?.toFixed(2)}</td>
+                          <td>{Math.round(totalSumOfTicketCount)}%</td>
+                          <td>{grandTotalSegment?.toFixed(2)}</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  )}
+                </Table>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
 };
 
-export default AirlinesWiseSalesReports;
+export default AirlineWiseSalesReport;
+
