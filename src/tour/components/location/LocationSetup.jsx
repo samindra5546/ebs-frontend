@@ -783,7 +783,8 @@ export const LocationSetup = () => {
             <button
               type="button"
               onClick={() => {
-                locationSetupId ? navigate('/location/list') : reset();
+                locationSetupId ? navigate('/location/list') : reset(),
+                  setTogglePointOfInterest(false);
               }}
               className="btn btn-danger">
               {locationSetupId ? 'Cancel' : 'Reset'}
