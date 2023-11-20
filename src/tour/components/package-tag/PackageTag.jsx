@@ -10,10 +10,11 @@ import {
 import TourPageTitle from '../common/TourPageTitle';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import { CreateOrBackToList } from '../common/CustomTourTableActions';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export const PackageTag = () => {
   const { state } = useLocation();
+  const navigate = useNavigate();
   const [packageTagId, setPackageTagId] = useState('');
   const [showTagList, setShowTagList] = useState(true);
   const [singlePackageTag, setSinglePackageTag] = useState({});
@@ -432,7 +433,9 @@ export const PackageTag = () => {
                         <button
                           type="button"
                           onClick={() => {
-                            packageTagId ? setShowTagList(true) : reset();
+                            packageTagId
+                              ? navigate('/package-tag/list')
+                              : reset();
                           }}
                           className="btn btn-danger">
                           {packageTagId ? 'Cancel' : 'Reset'}
