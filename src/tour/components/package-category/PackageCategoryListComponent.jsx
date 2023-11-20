@@ -6,6 +6,7 @@ import Swal from 'sweetalert2';
 import { useTourDelete, useTourQuery } from '../../tour-api/tourQueryClient';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import TourPageTitle from '../common/TourPageTitle';
+import { DeleteAction, EditAction } from '../common/CustomTourTableActions';
 
 const PackageCategoryListComponent = () => {
   const navigate = useNavigate();
@@ -48,24 +49,21 @@ const PackageCategoryListComponent = () => {
     return (
       <>
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            onClick={() => {
-              console.log(tableInstance);
+          <EditAction
+            onCLick={() => {
               navigate('/package-category', {
                 state: tableInstance?.row?.original
               });
             }}
-            className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-pencil-alt"></i>
-          </button>
+          />
 
-          <button
-            className="btn btn-danger shadow btn-xs sharp"
-            onClick={() => {
-              deleteHandler(tableInstance?.row?.original?.id);
-            }}>
-            <i className="fa fa-trash"></i>
-          </button>
+          <DeleteAction
+            title="Package Category"
+            apiEndpoint={`/packageCategories`}
+            id={tableInstance?.row?.original?.id}
+            refetch={refetch}
+          />
+          
         </div>
       </>
     );
