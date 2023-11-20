@@ -195,7 +195,8 @@ export const PolicyTypeTableRows = ({
       </td>
       <td className="text-center">
         <button
-          className={`btn btn-success ${
+          type="button"
+          className={`btn btn-lg btn-success shadow px-2 py-0 ${
             errors?.policyMethods?.[index] ? 'mb-4' : ''
           }`}
           onClick={() =>
@@ -206,20 +207,20 @@ export const PolicyTypeTableRows = ({
               adjustmentDays: 0
             })
           }>
-          <i className="fa fa-add"></i>
+          <i className="bi bi-plus-circle-fill"></i>
         </button>
       </td>
       <td className="text-center">
         <button
           type="button"
-          className={`btn btn-danger ${
+          className={`btn btn-lg btn-danger shadow px-2 py-0 ms-2 ${
             errors?.policyMethods?.[index] ? 'mb-4' : ''
           }`}
           disabled={disableDelete}
           onClick={() => {
             if (index > 0) remove(index);
           }}>
-          <i className="fa fa-trash"></i>
+          <i className="bi bi-trash-fill"></i>
         </button>
       </td>
     </tr>

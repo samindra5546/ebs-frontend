@@ -6,13 +6,14 @@ import { createColumnHelper } from '@tanstack/react-table';
 import Swal from 'sweetalert2';
 import TourPageTitle from '../common/TourPageTitle';
 import deleteConfirmation from '$tour/tour-utils/swal/delete-confirmation';
+import { DeleteAction, EditAction } from '../common/CustomTourTableActions';
 
 const PackageTagListComponent = () => {
   const navigate = useNavigate();
   const columnHelper = createColumnHelper();
 
   const { data, isLoading, refetch } = useTourQuery(
-    ['package_tag'],
+    ['package_tag_list'],
     `/packageTags?PageNumber=1&PageSize=1111`
   );
 
@@ -44,23 +45,20 @@ const PackageTagListComponent = () => {
     return (
       <>
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            onClick={() => {
+          <EditAction
+            onCLick={() => {
               navigate('/package-tag', {
                 state: tableInstance?.row?.original
               });
             }}
-            className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-pencil-alt"></i>
-          </button>
+          />
 
-          <button
-            className="btn btn-danger shadow btn-xs sharp"
-            onClick={() => {
-              deleteHandler(tableInstance?.row?.original?.id);
-            }}>
-            <i className="fa fa-trash"></i>
-          </button>
+          <DeleteAction
+            title="Package Tag"
+            apiEndpoint={`/packageTags/deleteTag`}
+            id={tableInstance?.row?.original?.id}
+            refetch={refetch}
+          />
         </div>
       </>
     );
