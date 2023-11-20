@@ -474,7 +474,7 @@ export const BookingForm = ({
         if (modifiedData.id) {
           delete modifiedData.id;
         }
-        setTourPackageFormSection(modifiedData, setValue);
+        setTourPackageFormSection(modifiedData, setValue, trigger);
         setNonInputVariables((prev) => ({
           ...prev,
           isPackageActivityBased: data?.activity === 1 ? true : false
@@ -930,7 +930,7 @@ export const BookingForm = ({
                   name="journeyDate"
                   label="Journey Date"
                   placeholder="Enter journey date"
-                  onChange={(e) => trigger("bookingDate")}
+                  onChange={(e) => trigger('bookingDate')}
                   min={dateFormatter(new Date())}
                   isRequired
                   register={register}
@@ -1312,6 +1312,7 @@ export const BookingForm = ({
           <div className="col-lg-6 offset-lg-5 card-body ">
             <div className="col-lg-10 d-flex gap-3 justify-content-end">
               <button
+                style={{ backgroundColor: '#362465' }}
                 onClick={() => {
                   const currentTipIndex =
                     formWatch?.childInformation?.length +
@@ -1504,7 +1505,9 @@ export const BookingForm = ({
 
                   <div className="form-group row mb-2">
                     <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
-                      <label htmlFor="discount" className="mb-0 d-flex align-items-center gap-3">
+                      <label
+                        htmlFor="discount"
+                        className="mb-0 d-flex align-items-center gap-3">
                         Discount :
                         <Controller
                           control={control}
@@ -1512,7 +1515,7 @@ export const BookingForm = ({
                           render={({ field }) => {
                             return (
                               <div className="d-flex flex-column flex-md-row gap-2">
-                                <div className='d-flex gap-2 align-items-center'>
+                                <div className="d-flex gap-2 align-items-center">
                                   <input
                                     type="radio"
                                     id="amount"
@@ -1541,7 +1544,7 @@ export const BookingForm = ({
                                   </label>
                                 </div>
 
-                                <div className='d-flex gap-2 align-items-center'>
+                                <div className="d-flex gap-2 align-items-center">
                                   <input
                                     type="radio"
                                     id="percentage"
@@ -1707,7 +1710,7 @@ export const BookingForm = ({
           </div>
         </div>
       </div>
-      {/* <DevTool control={control} placement='bottom-right' /> */}
+      {/* <DevTool control={control} placement="bottom-right" /> */}
     </form>
   );
 };
