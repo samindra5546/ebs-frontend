@@ -36,7 +36,7 @@ const SplitTicket = () => {
           .transform((p, o) => (o === "" ? null : p))
           .typeError("Invoice ID must be a number")
           .when("nextAction", (value, schema) =>
-            value[0] === 1
+            value[0] !== 2
               ? schema.notRequired()
               : schema.required("Invoice ID is required"),
           ),
@@ -83,7 +83,7 @@ const SplitTicket = () => {
                 context.parent.nextAction === 1 ||
                 context.parent.nextAction === 2
               ) {
-                return value.some((v) => v.isLeadPax);
+                return value?.some((v) => v.isLeadPax);
               }
               return true;
             },
@@ -187,6 +187,7 @@ const SplitTicket = () => {
                     <button
                       className="btn btn-primary w-100 mx-auto"
                       disabled={
+                        totalTickets <= 1 ||
                         ticketInfo?.passengersInfoSplitETicket?.length <= 1
                       }
                     >
