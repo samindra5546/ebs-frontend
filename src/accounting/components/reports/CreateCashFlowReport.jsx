@@ -28,11 +28,11 @@ const CreateCashFlowReport = ({ fields }) => {
   } = useForm({
     resolver: yupResolver(CashFlowReportValidationSchema),
     defaultValues: {
-      DateFilter: "vd",
+      dateFilter: "vd",
       isIgnoreZero: true,
       isIgnorClosingYear: false,
-      BranchId: userData?.branchId || "",
-      BranchName: userData?.branchName || "",
+      branchId: userData?.branchId || "",
+      branchName: userData?.branchName || "",
       fromDate: new Date(),
       toDate: new Date(),
       isTransactionOrValuedDate: true,
@@ -53,7 +53,7 @@ const CreateCashFlowReport = ({ fields }) => {
   };
 
   const getSelectedValue = (obj) => {
-    setValue("BranchName", obj?.name ?? "");
+    setValue("branchName", obj?.name ?? "");
 
     if (obj?.name) {
       setIsDisable(false);

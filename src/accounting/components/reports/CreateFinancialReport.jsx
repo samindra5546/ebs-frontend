@@ -27,11 +27,12 @@ const CreateFinancialReport = ({ fields }) => {
   } = useForm({
     resolver: yupResolver(FinancialReportValidationSchema),
     defaultValues: {
+      dateFilter: "vd",
       reportType: "BS",
       isIgnoreZero: true,
       isIgnorClosingYear: false,
-      BranchId: userData?.branchId || "",
-      BranchName: userData?.branchName || "",
+      branchId: userData?.branchId || "",
+      branchName: userData?.branchName || "",
       fromDate: new Date(),
       toDate: new Date(),
     },
@@ -51,7 +52,7 @@ const CreateFinancialReport = ({ fields }) => {
   };
 
   const getSelectedValue = (obj) => {
-    setValue("BranchName", obj?.name ?? "");
+    setValue("branchName", obj?.name ?? "");
 
     if (obj?.name) {
       setIsDisable(false);
@@ -74,8 +75,8 @@ const CreateFinancialReport = ({ fields }) => {
             {fields.map((item, index) => (
               <Col
                 key={index}
-                sm={
-                  item?.name === "BranchSelection" || item?.name === "DateRange"
+                lg={
+                  item?.name === "BranchSelection" || item?.name === "dateRange"
                     ? 12
                     : 6
                 }
@@ -108,7 +109,7 @@ const CreateFinancialReport = ({ fields }) => {
                         </div>
                       ))}
                     </div>
-                  ) : item?.name === "DateRange" ? (
+                  ) : item?.name === "dateRange" ? (
                     <div className="row">
                       {item?.options?.map((field, index) => (
                         <div key={index} className="col-md-6">

@@ -71,7 +71,7 @@ const fields = [
     options: [
       {
         label: "Branch Code",
-        name: "BranchId",
+        name: "branchId",
         type: "dropdown",
         asyncOptionsUrl: API.Branchdropdownyear,
         placeholder: "All Branch",
@@ -81,9 +81,27 @@ const fields = [
       },
       {
         label: "Branch Name",
-        name: "BranchName",
+        name: "branchName",
         type: "labelText",
         disabled: true,
+      },
+    ],
+  },
+  {
+    id: 6,
+    type: "radioGroup",
+    name: "dateFilter",
+    title: "Date Filter",
+    dataLabel: "label",
+    dataValue: "value",
+    options: [
+      {
+        value: "vd",
+        label: "Value Date",
+      },
+      {
+        value: "td",
+        label: "Transaction Date",
       },
     ],
   },
