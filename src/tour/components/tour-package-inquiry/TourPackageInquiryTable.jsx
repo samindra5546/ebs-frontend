@@ -66,7 +66,7 @@ export const TourPackageInquiryTable = ({
   };
 
   const formatDate = (date) => {
-    let formatStyle = 'DD-MM-YYYY';
+    let formatStyle = 'DD-MMM-YYYY';
     return date ? moment(date).format(formatStyle) : null;
   };
 
@@ -164,7 +164,9 @@ export const TourPackageInquiryTable = ({
                           {email}
                         </p>
                       </td>
-                      <td className="text-center">{dateOfInquiry}</td>
+                      <td className="text-center">
+                        {formatDate(dateOfInquiry)}
+                      </td>
                       <td className="text-center">{mobileNumber}</td>
                       <td className="text-center">{tourCode}</td>
                       <td className="text-center">{packageName}</td>
