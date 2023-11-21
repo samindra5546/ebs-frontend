@@ -18,7 +18,7 @@ export const ImageItem = ({
   return (
     <div className="card p-3 mb-4 rounded">
       <div className="row align-items-center">
-        <div className="col-5">
+        <div className="col-lg-6">
           <div className="row align-items-center">
             <div className="col-lg-4">
               <FormLabel title={`Image Upload`} required />
@@ -38,63 +38,67 @@ export const ImageItem = ({
             </div>
           </div>
         </div>
-        <div className="col-lg-4">
-          <div className="controller d-flex align-items-center justify-content-evenly gap-5">
-            <div>
-              <CustomSelect
-                control={control}
-                name={`${name}.${index}.position`}
-                options={allImagePosition?.map(({ name = '', id = '' }) => ({
-                  value: id,
-                  name
-                }))}
-                label="Position"
-                isRequired
-              />
-            </div>
-            <div className="d-flex align-items-center gap-3">
-              <FormLabel title="Status" />
-              <div className="form-check form-switch">
-                <Controller
+        <div className="col-lg-6">
+          <div className="controller d-flex flex-wrap align-items-center justify-content-between justify-lg-content-end gap-5">
+            <div
+              className="d-flex flex-column flex-lg-row justify-content-between align-items-center gap-3"
+              style={{ flexBasis: '400px' }}>
+              <div>
+                <CustomSelect
                   control={control}
-                  name={`${name}.${index}.isActive`}
-                  render={({ field, fieldState: { error } }) => (
-                    <input
-                      {...field}
-                      className="form-check-input"
-                      type="checkbox"
-                      role="switch"
-                      id={`${name}.${index}.isActive`}
-                      defaultChecked={field?.value}
-                    />
-                  )}
+                  name={`${name}.${index}.position`}
+                  options={allImagePosition?.map(({ name = '', id = '' }) => ({
+                    value: id,
+                    name
+                  }))}
+                  label="Position"
+                  isRequired
                 />
               </div>
+              <div className="d-flex align-items-center gap-3">
+                <FormLabel title="Status" />
+                <div className="form-check form-switch">
+                  <Controller
+                    control={control}
+                    name={`${name}.${index}.isActive`}
+                    render={({ field, fieldState: { error } }) => (
+                      <input
+                        {...field}
+                        className="form-check-input"
+                        type="checkbox"
+                        role="switch"
+                        id={`${name}.${index}.isActive`}
+                        defaultChecked={field?.value}
+                      />
+                    )}
+                  />
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-        <div className="col-lg-3 justify-self-end">
-          <div className="actions d-flex justify-content-end align-items-center">
-            {fieldsLength !== 1 && (
-              <button
-                className="btn btn-danger"
-                onClick={() => handleRemove(index)}>
-                <i className="fa fa-trash"></i>
-              </button>
-            )}
+            <div
+              className="actions d-flex justify-content-end align-items-center ms-auto"
+              style={{ flexBasis: '250px' }}>
+              {fieldsLength !== 1 && (
+                <button
+                  className="btn btn-danger"
+                  onClick={() => handleRemove(index)}>
+                  <i className="fa fa-trash"></i>
+                </button>
+              )}
 
-            {fieldsLength - 1 == index && (
-              <button
-                type="button"
-                className="btn btn-success ms-2"
-                onClick={() => {
-                  append({
-                    isActive: true
-                  });
-                }}>
-                + Add Image
-              </button>
-            )}
+              {fieldsLength - 1 == index && (
+                <button
+                  type="button"
+                  className="btn btn-success w-100 ms-2"
+                  onClick={() => {
+                    append({
+                      isActive: true
+                    });
+                  }}>
+                  {`+ Add Image`}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>

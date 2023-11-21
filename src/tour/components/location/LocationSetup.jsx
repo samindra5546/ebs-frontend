@@ -712,7 +712,7 @@ export const LocationSetup = () => {
 
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">
+              <h4 className="fs-3 fst-normal">
                 {locationSetupId ? 'Update' : 'Add'} Point of Interest
               </h4>
 
@@ -775,7 +775,7 @@ export const LocationSetup = () => {
                 type="button"
                 className="btn btn-info"
                 onClick={() => {
-                  updateHandler(initialFormData);
+                  updateHandler(state);
                 }}>
                 Reset
               </button>
@@ -783,7 +783,8 @@ export const LocationSetup = () => {
             <button
               type="button"
               onClick={() => {
-                locationSetupId ? setShowLocationList(true) : reset();
+                locationSetupId ? navigate('/location/list') : reset(),
+                  setTogglePointOfInterest(false);
               }}
               className="btn btn-danger">
               {locationSetupId ? 'Cancel' : 'Reset'}

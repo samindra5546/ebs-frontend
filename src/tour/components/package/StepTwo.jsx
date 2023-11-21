@@ -45,7 +45,7 @@ const StepTwo = ({
         .number()
         .typeError('must be number field!')
         .required('Infant maximum age required')
-        .min(yup.ref('infantMax'), 'Max value greater than min value'),
+        .min(yup.ref('infantMin'), 'Max value greater than min value'),
       suitableCustomerNumber: yup
         .string()
         .optional()

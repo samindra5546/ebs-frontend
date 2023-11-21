@@ -66,7 +66,7 @@ function SinglePointOfInterest({
               <div className="col-lg-8">
                 <div className="form-group mb-4 row">
                   <label className="col-lg-5 col-form-label" htmlFor="poiName">
-                    Point Of Interest Name
+                    Point of Interest Name
                     <span className="text-danger ps-1">*</span>
                   </label>
                   <div className="col-lg-5">
@@ -79,7 +79,7 @@ function SinglePointOfInterest({
                             {...field}
                             type="text"
                             className="form-control"
-                            placeholder="Points Of Interest Name"
+                            placeholder="Points of Interest Name Here"
                           />
 
                           {error && (
@@ -99,14 +99,14 @@ function SinglePointOfInterest({
                   <label
                     className="col-lg-5 col-form-label"
                     htmlFor="description">
-                    Point Of Interest Description
+                    Point of Interest Description
                   </label>
                   <div className="col-lg-7">
                     <textarea
                       rows={3}
                       type="text"
                       className="form-txtarea form-control"
-                      placeholder="Write Point Of Interests Description"
+                      placeholder="Write Point of Interests Description Here"
                       {...register(`pointsOfInterests.${index}.description`)}
                     />
                     {/* {errors && (

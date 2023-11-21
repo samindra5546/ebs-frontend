@@ -392,7 +392,7 @@ const TourPackageReport = () => {
                   exportToExcel();
                 }}>
                 {detailReportExcelLoading || summaryReportExcelLoading
-                  ? 'Downloading'
+                  ? 'Downloading...'
                   : 'Download'}
               </button>
               <button className="btn btn-primary" type="submit">
