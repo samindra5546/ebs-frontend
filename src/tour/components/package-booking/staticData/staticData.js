@@ -1,9 +1,4 @@
-export const childAges = [
-  {
-    id: 1,
-    age: 1,
-    ageText: '1 year'
-  },
+export const childAgesList = [
   {
     id: 2,
     age: 2,
@@ -59,4 +54,4 @@ export const childAges = [
     age: 12,
     ageText: '12 years'
   }
-]
+];
