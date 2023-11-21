@@ -182,8 +182,6 @@ function CustomTreeTable({
 
           if (statusVal.includes(value.toLowerCase())) {
             return true;
-          } else {
-            return false;
           }
         }
 
