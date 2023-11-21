@@ -4,6 +4,7 @@ import moment from "moment";
 import React, { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
+import { scrollToForm } from "../../../../utilities/helperUtils";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import useUrlPagination from "../../../hooks/useUrlPagination";
@@ -203,43 +204,23 @@ const DynamicSupplierCommision = () => {
     );
 
   const setFormValues = () => {
-    // check airlines flag
-    if (dynamicSupplierCommissionForUpdate?.airlineFlag !== "None") {
-      toggleActiveField("airline-switch", true);
-    }
-    // check trip type flag
-    if (dynamicSupplierCommissionForUpdate?.tripTypes?.length) {
-      toggleActiveField("tripTypes-switch", true);
-    }
-    // check cabin class flag
-    if (dynamicSupplierCommissionForUpdate?.cabinClasses?.length) {
-      toggleActiveField("cabinClasses-switch", true);
-    }
-    // check rbd class flag
-    if (dynamicSupplierCommissionForUpdate?.rbds?.length) {
-      toggleActiveField("bookingRestrictionRBDs-switch", true);
-    }
-    // check airport flag
-    if (
-      dynamicSupplierCommissionForUpdate?.originAirportFlag !== "None" ||
-      dynamicSupplierCommissionForUpdate?.destinationAirportFlag !== "None"
-    ) {
-      toggleActiveField("airport-switch", true);
-    }
-    // check city flag
-    if (
-      dynamicSupplierCommissionForUpdate?.originCityFlag !== "None" ||
-      dynamicSupplierCommissionForUpdate?.destinationCityFlag !== "None"
-    ) {
-      toggleActiveField("city-switch", true);
-    }
-    // check country flag
-    if (
-      dynamicSupplierCommissionForUpdate?.originCountryFlag !== "None" ||
-      dynamicSupplierCommissionForUpdate?.destinationCountryFlag !== "None"
-    ) {
-      toggleActiveField("country-switch", true);
-    }
+    setActiveFields({
+      "airlines-switch": Boolean(
+        dynamicSupplierCommissionForUpdate?.airlineFlag !== "None",
+      ),
+      "airport-switch": Boolean(
+        dynamicSupplierCommissionForUpdate?.originAirportFlag !== "None" ||
+          dynamicSupplierCommissionForUpdate?.destinationAirportFlag !== "None",
+      ),
+      "city-switch": Boolean(
+        dynamicSupplierCommissionForUpdate?.originCityFlag !== "None" ||
+          dynamicSupplierCommissionForUpdate?.destinationCityFlag !== "None",
+      ),
+      "country-switch": Boolean(
+        dynamicSupplierCommissionForUpdate?.originCountryFlag !== "None" ||
+          dynamicSupplierCommissionForUpdate?.destinationCountryFlag !== "None",
+      ),
+    });
 
     Object.entries(dynamicSupplierCommissionForUpdate).forEach(
       ([key, value]) => {
@@ -248,10 +229,7 @@ const DynamicSupplierCommision = () => {
     );
 
     setFocus("name");
-    window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
-    });
+    scrollToForm();
   };
 
   useEffect(() => {

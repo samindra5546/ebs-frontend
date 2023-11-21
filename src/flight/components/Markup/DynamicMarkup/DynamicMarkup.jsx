@@ -1,9 +1,10 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import moment from "moment";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
+import { scrollToForm } from "../../../../utilities/helperUtils";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import useUrlPagination from "../../../hooks/useUrlPagination";
@@ -152,12 +153,24 @@ const dynamicMarkupSchema = yup.object().shape({
 });
 
 const DynamicMarkup = () => {
-  const inputFormRef = useRef(null);
   const [markupForUpdateId, setMarkupForUpdateId] = useState(null);
 
   // page and size for pagination
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
+
+  const [activeFields, setActiveFields] = useState({});
+
+  const isFieldActive = (fieldName) => {
+    return !!activeFields[fieldName];
+  };
+
+  const toggleActiveField = (fieldName, value = null) => {
+    setActiveFields((prev) => ({
+      ...prev,
+      [fieldName]: value ? value : !activeFields[fieldName],
+    }));
+  };
 
   const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
     mode: "all",
@@ -187,29 +200,30 @@ const DynamicMarkup = () => {
   );
 
   const setFormValues = () => {
-    const { dynamicMarkupRBDs, ...restrictionData } = dynamicMarkupForUpdate;
-
-    Object.entries(restrictionData).forEach(([key, value]) => {
-      setValue(key, value);
+    setActiveFields({
+      "airlines-switch": Boolean(
+        dynamicMarkupForUpdate?.airlineFlag !== "None",
+      ),
+      "airport-switch": Boolean(
+        dynamicMarkupForUpdate?.originAirportFlag !== "None" ||
+          dynamicMarkupForUpdate?.destinationAirportFlag !== "None",
+      ),
+      "city-switch": Boolean(
+        dynamicMarkupForUpdate?.originCityFlag !== "None" ||
+          dynamicMarkupForUpdate?.destinationCityFlag !== "None",
+      ),
+      "country-switch": Boolean(
+        dynamicMarkupForUpdate?.originCountryFlag !== "None" ||
+          dynamicMarkupForUpdate?.destinationCountryFlag !== "None",
+      ),
     });
-
-    setValue(
-      "dynamicMarkupRBDs",
-      dynamicMarkupRBDs?.map((item) => ({
-        value: item?.rbd,
-        label: item?.rbd,
-      })),
-    );
 
     Object.entries(dynamicMarkupForUpdate).forEach(([key, value]) => {
       setValue(key, value);
     });
 
     setFocus("name");
-    window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
-    });
+    scrollToForm();
   };
 
   useEffect(() => {
@@ -258,6 +272,7 @@ const DynamicMarkup = () => {
   const handleReset = (clearForm = true) => {
     if (clearForm) {
       reset();
+      setActiveFields({});
       setMarkupForUpdateId(null);
     } else {
       setFormValues();
@@ -268,7 +283,6 @@ const DynamicMarkup = () => {
     <div>
       <PageTitle motherMenu="Dynamic Selection" activeMenu="Markup" />
       <div className="card">
-        <div ref={inputFormRef} />
         <div className="card-header">
           <h4 className="card-title">Add Dynamic Markup</h4>
         </div>
@@ -278,7 +292,7 @@ const DynamicMarkup = () => {
               {/* Name */}
               <div className="form-group mb-3 row">
                 <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                  <label htmlFor="val-name" className="mb-1">
+                  <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
                     Dynamic Markup Name
                     <span className="text-danger">&nbsp;*</span>
                   </label>
@@ -306,10 +320,8 @@ const DynamicMarkup = () => {
 
               <TripDetailsInputs
                 control={control}
-                defaultFlagType="All"
-                toggleActiveField={() => {}}
-                isFieldActive={() => true}
-                loadTripTypeAndCabinOptions={true}
+                toggleActiveField={toggleActiveField}
+                isFieldActive={isFieldActive}
               />
 
               <hr />

@@ -1,20 +1,19 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import moment from "moment";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
+import { scrollToForm } from "../../../../utilities/helperUtils";
+import useFlightCreate from "../../../hooks/useFlightCreate";
+import useFlightUpdate from "../../../hooks/useFlightUpdate";
 import useUrlPagination from "../../../hooks/useUrlPagination";
 import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
 import TripDetailsInputs from "../../Common/TripDetailsInputs";
 import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
 import PageTitle from "../../SharedLayouts/PageTitle";
-import DynamicDiscountTable from "./DynamicDiscountTable";
-import useFlightUpdate from "../../../hooks/useFlightUpdate";
-import useFlightCreate from "../../../hooks/useFlightCreate";
 import DynamicDiscountInputExtras from "./DynamicDiscountInputExtras";
+import DynamicDiscountTable from "./DynamicDiscountTable";
 
 const FLAG_TYPES = ["None", "All", "Only", "AllExcept"];
 const REQUIRED_FLAG_TYPES = ["Only", "AllExcept"];
@@ -162,12 +161,24 @@ const dynamicDiscountSchema = yup.object().shape({
 });
 
 const DynamicDiscount = () => {
-  const inputFormRef = useRef(null);
   const [discountForUpdateId, setDiscountForUpdateId] = useState(null);
 
   // page and size for pagination
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
+
+  const [activeFields, setActiveFields] = useState({});
+
+  const isFieldActive = (fieldName) => {
+    return !!activeFields[fieldName];
+  };
+
+  const toggleActiveField = (fieldName, value = null) => {
+    setActiveFields((prev) => ({
+      ...prev,
+      [fieldName]: value ? value : !activeFields[fieldName],
+    }));
+  };
 
   const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
     mode: "all",
@@ -197,30 +208,30 @@ const DynamicDiscount = () => {
   );
 
   const setFormValues = () => {
-    const { dynamicDiscountRBDs, ...restrictionData } =
-      dynamicDiscountForUpdate;
-
-    Object.entries(restrictionData).forEach(([key, value]) => {
-      setValue(key, value);
+    setActiveFields({
+      "airlines-switch": Boolean(
+        dynamicDiscountForUpdate?.airlineFlag !== "None",
+      ),
+      "airport-switch": Boolean(
+        dynamicDiscountForUpdate?.originAirportFlag !== "None" ||
+          dynamicDiscountForUpdate?.destinationAirportFlag !== "None",
+      ),
+      "city-switch": Boolean(
+        dynamicDiscountForUpdate?.originCityFlag !== "None" ||
+          dynamicDiscountForUpdate?.destinationCityFlag !== "None",
+      ),
+      "country-switch": Boolean(
+        dynamicDiscountForUpdate?.originCountryFlag !== "None" ||
+          dynamicDiscountForUpdate?.destinationCountryFlag !== "None",
+      ),
     });
-
-    setValue(
-      "dynamicDiscountRBDs",
-      dynamicDiscountRBDs?.map((item) => ({
-        value: item?.rbd,
-        label: item?.rbd,
-      })),
-    );
 
     Object.entries(dynamicDiscountForUpdate).forEach(([key, value]) => {
       setValue(key, value);
     });
 
     setFocus("name");
-    window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
-    });
+    scrollToForm();
   };
 
   useEffect(() => {
@@ -266,6 +277,7 @@ const DynamicDiscount = () => {
   const handleReset = (clearForm = true) => {
     if (clearForm) {
       reset();
+      setActiveFields({});
       setDiscountForUpdateId(null);
     } else {
       setFormValues();
@@ -276,7 +288,6 @@ const DynamicDiscount = () => {
     <div>
       <PageTitle motherMenu="Dynamic Selection" activeMenu="Discount" />
       <div className="card">
-        <div ref={inputFormRef} />
         <div className="card-header">
           <h4 className="card-title">Add Dynamic Discount</h4>
         </div>
@@ -286,7 +297,7 @@ const DynamicDiscount = () => {
               {/* Name */}
               <div className="form-group mb-3 row">
                 <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                  <label htmlFor="val-name" className="mb-1">
+                  <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
                     Discount Name
                     <span className="text-danger">&nbsp;*</span>
                   </label>
@@ -314,7 +325,7 @@ const DynamicDiscount = () => {
               {/* Code */}
               <div className="form-group mb-3 row">
                 <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                  <label htmlFor="val-name" className="mb-1">
+                  <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
                     Discount Code
                     <span className="text-danger">&nbsp;*</span>
                   </label>
@@ -342,7 +353,10 @@ const DynamicDiscount = () => {
 
               <div className="form-group mb-3 row">
                 <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                  <label htmlFor="description-switch" className="mb-1">
+                  <label
+                    htmlFor="description-switch"
+                    className="mb-1 ms-4 ps-1"
+                  >
                     Description
                     <span className="text-danger">&nbsp;*</span>
                   </label>
@@ -374,10 +388,8 @@ const DynamicDiscount = () => {
 
               <TripDetailsInputs
                 control={control}
-                defaultFlagType="All"
-                toggleActiveField={() => {}}
-                isFieldActive={() => true}
-                loadTripTypeAndCabinOptions={true}
+                toggleActiveField={toggleActiveField}
+                isFieldActive={isFieldActive}
               />
 
               <hr />
