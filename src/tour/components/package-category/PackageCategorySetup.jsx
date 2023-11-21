@@ -1,4 +1,4 @@
-import React, { Fragment, useRef, useState } from 'react';
+import React, { Fragment, useEffect, useRef, useState } from 'react';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -215,9 +215,8 @@ export const PackageCategorySetup = () => {
     });
   };
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (state) {
-      console.log('🚀 state:', state);
       packageCategoryUpdateHandler(state);
     }
   }, [state]);
@@ -459,7 +458,7 @@ export const PackageCategorySetup = () => {
                             type="button"
                             onClick={() => {
                               packageCategoryId
-                                ? setShowCategoryList(true)
+                                ? navigate('/package-category/list')
                                 : reset();
                             }}
                             className="btn btn-danger">

@@ -1,6 +1,6 @@
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useTourDelete, useTourQuery } from '../../tour-api/tourQueryClient';
+import { useTourDelete, useTourQuery } from '$tour-api/tourQueryClient';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { createColumnHelper } from '@tanstack/react-table';
 import Swal from 'sweetalert2';
@@ -99,6 +99,12 @@ const PackageTagListComponent = () => {
     }),
     columnHelper.accessor('colorCode', {
       header: () => <span>Color Code</span>,
+      cell: (props) => (
+        <input type="color" className="" disabled value={props.getValue()} />
+      )
+    }),
+    columnHelper.accessor('textColorCode', {
+      header: () => <span>Text Color Code</span>,
       cell: (props) => (
         <input type="color" className="" disabled value={props.getValue()} />
       )
