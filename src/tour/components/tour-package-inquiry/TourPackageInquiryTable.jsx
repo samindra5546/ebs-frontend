@@ -3,10 +3,10 @@ import React, { useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
-import Loader from '../../../flight/components/SharedLayouts/Loader';
+import TablePagination from '$flight/components/Common/TableComponents/TablePagination';
+import Loader from '$flight/components/SharedLayouts/Loader';
 import { useTourPatch } from '$tour-api/tourQueryClient';
-import declineConfirmation from '../../tour-utils/swal/decline-confirmation';
+import declineConfirmation from '$tour-utils/swal/decline-confirmation';
 import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table';
 
 export const TourPackageInquiryTable = ({

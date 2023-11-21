@@ -1,9 +1,9 @@
 import React, { Fragment, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
+import TableSearchBar from '$flight/components/Common/TableComponents/TableSearchBar';
+import useTourUrlPagination from '$tour-hooks/useTourUrlPagination';
 import { useTourQuery } from '$tour-api/tourQueryClient';
-import TourPageTitle from '../common/TourPageTitle';
+import TourPageTitle from '$tour-components/common/TourPageTitle';
 import { TourPackageInquiryTable } from './TourPackageInquiryTable';
 
 export const TourPackageInquiry = () => {
