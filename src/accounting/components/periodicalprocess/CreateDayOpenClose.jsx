@@ -11,7 +11,7 @@ import formatDate from "../../utils/formatDate";
 import CommonInputFields from "../common/CommonInputFields";
 import DayOpenCloseSchema from "./validation/DayOpenSchema";
 
-const CreateDayOpenClose = () => {
+const CreateDayOpenClose = ({ refetch }) => {
   const [id, setId] = useState();
   const {
     handleSubmit,
@@ -43,6 +43,8 @@ const CreateDayOpenClose = () => {
 
   const onSuccess = (message) => {
     notifySuccess(message);
+
+    refetch();
   };
 
   const apiEndpoint = API.PostDayOpenClose;
