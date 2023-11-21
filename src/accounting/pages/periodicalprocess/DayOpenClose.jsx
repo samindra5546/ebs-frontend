@@ -20,7 +20,7 @@ const headings = [
     key: "branchName",
   },
   {
-    label: "Close Date",
+    label: "Transaction Date",
     className: "w-25",
     key: "transDate",
     render: (value) => {
@@ -111,9 +111,7 @@ const DayOpenClose = () => {
               addbtn={addbtn}
             />
             {/* <div className="card-header fs-3">Financial Report</div> */}
-
-            {addbtn && <CreateDayOpenClose refetch={ refetch } />}
-
+            {addbtn && <CreateDayOpenClose refetch={refetch} />}
             {searchlayout && (
               <CommonFilterFields
                 fields={searchFields}
