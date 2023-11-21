@@ -37,10 +37,10 @@ export const packageBookingFormDefaultValues = {
 
   adultInformation: [
     {
-      name: "",
-      mobileNumber: "",
-      emailAddress: "",
-      nidCardNumber: "",
+      name: '',
+      mobileNumber: '',
+      emailAddress: '',
+      nidCardNumber: '',
       age: null
     }
   ],
@@ -86,7 +86,11 @@ export function getPackageBookingFormSchema() {
         .date()
         .when(['journeyDate'], {
           is: (journeyDate) => journeyDate,
-          then: (schema) => schema.max(yup.ref('journeyDate'), 'Booking date can not exceed journey date'),
+          then: (schema) =>
+            schema.max(
+              yup.ref('journeyDate'),
+              'Booking date can not exceed journey date'
+            ),
           otherwise: (schema) => schema
         })
         .transform((val, orig) => (orig == '' ? undefined : val))
@@ -120,7 +124,10 @@ export function getPackageBookingFormSchema() {
         .oneOf(['NIGHT_STAY', 'ACTIVITY_BASED'], 'Select an option')
         .notOneOf([0])
         .required('Package mode is required'),
-      packageFor: yup.number().required('Package for is required'),
+      packageFor: yup
+        .number()
+        .notOneOf([0])
+        .required('Package for is required'),
       noOfNights: yup
         .number()
         .min(0, 'Minimum number of nights is 0')
@@ -184,7 +191,7 @@ export function getPackageBookingFormSchema() {
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
-        .required('Package cost is required'),
+        .required('Package cost price is required'),
       packagePriceAfterDefaultMarkup: yup
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
@@ -199,15 +206,16 @@ export function getPackageBookingFormSchema() {
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
-        .required('Required'),
+        .notRequired(),
       discountType: yup.number().notRequired(),
       discount: yup
         .number()
         .min(0, 'Minimum 0')
-        .when(["discountType"], {
+        .when(['discountType'], {
           is: (discountType) => discountType === 1,
-          then: schema => schema.max(yup.ref('totalPackageSalesPrice'), 'Exceeded total'),
-          otherwise: schema => schema.max(100, 'Maximum 100')
+          then: (schema) =>
+            schema.max(yup.ref('totalPackageSalesPrice'), 'Exceeded total'),
+          otherwise: (schema) => schema.max(100, 'Maximum 100')
         })
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
@@ -235,8 +243,7 @@ export function getChildrenArray(formControl) {
 }
 
 // For now, this function does not clear the package code dropdown
-export function resetTourPackageFormFields (resetField = () => {}) {
-
+export function resetTourPackageFormFields(resetField = () => {}) {
   const fieldsToReset = [
     'tourLocation',
     'inquiryLocation',
@@ -260,7 +267,7 @@ export function resetTourPackageFormFields (resetField = () => {}) {
   });
 }
 
-export function setTourPackageFormSection(data, setValue) {
+export function setTourPackageFormSection(data, setValue, trigger) {
   setValue('isHajjUmrah', data?.isHajjUmrahPackage ? true : false);
 
   // booking information
@@ -299,12 +306,24 @@ export function setTourPackageFormSection(data, setValue) {
   setValue('tourDescription', data?.tourDescription || '');
   setValue('paymentInstruction', data?.paymentInstruction || null);
   setValue('remarks', data?.remarks || null);
+
+  const fieldsToReValidate = [
+    'tourCode',
+    'tourLocation',
+    'travelMode',
+    'packageFor',
+    'noOfNights',
+    'activityDuration',
+    'tourName',
+    'tourDirection',
+    'packageMode',
+    'noOfDays',
+    'tourDescription'
+  ];
+  trigger && trigger(fieldsToReValidate);
 }
 
-export function setPackageBookingForm(
-  data,
-  setValue
-) {
+export function setPackageBookingForm(data, setValue) {
   // booking customer info
   setValue('bookingName', data?.name);
   setValue('bookingEmail', data?.email);
@@ -328,11 +347,9 @@ export function setPackageBookingForm(
       gender: travelerList[0]?.gender?.value
     };
     if (data?.noOfAdults > 0) {
-      setValue("adultInformation[0]", travelerProcessed);
-      // appendAdult(travelerProcessed);
+      setValue('adultInformation[0]', travelerProcessed);
     } else if (data?.noOfChilds > 0) {
-      setValue("childInformation[0]", travelerProcessed);
-      // appendChild(travelerProcessed);
+      setValue('childInformation[0]', travelerProcessed);
     }
   }
 
