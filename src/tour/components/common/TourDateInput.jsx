@@ -4,6 +4,7 @@ export const TourDateInput = ({
   isRequired = false,
   name,
   register,
+  onChange,
   errors,
   min = null
   // Example: min="2000-01-02" (Year-Month-Day)
@@ -21,7 +22,7 @@ export const TourDateInput = ({
           id={name}
           placeholder={placeholder}
           min={min}
-          {...(register && name && register(name))}
+          {...(register && name && register(name, { onChange }))}
         />
         {errors && <p className="text-danger m-0">{errors?.[name]?.message}</p>}
       </div>
