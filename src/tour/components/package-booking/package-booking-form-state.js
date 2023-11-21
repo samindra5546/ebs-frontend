@@ -203,7 +203,14 @@ export function getPackageBookingFormSchema() {
       // travelers information
       adultInformation: adultSchema,
       childInformation: childSchema,
-      childAges: yup.array().of(yup.number().notRequired()).notRequired(),
+      childAges: yup
+        .array()
+        .of(
+          yup.object().shape({
+            age: yup.number().notRequired()
+          })
+        )
+        .notRequired(),
       infantInformation: infantSchema,
 
       // payment details

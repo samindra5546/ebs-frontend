@@ -35,6 +35,7 @@ import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
+import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
 
 export const BookingForm = ({
   inquiryId,
@@ -79,7 +80,6 @@ export const BookingForm = ({
     register,
     unregister,
     resetField,
-    getValues,
     formState: { errors },
     trigger
   } = useForm({
@@ -256,6 +256,11 @@ export const BookingForm = ({
     append: appendChildAge,
     remove: removeChildAge
   } = getChildAgesArray(control);
+  // useEffect(() => {
+  //   if(nonInputVariables?.noOfChilds) {
+  //     for(let i = 0; i < )
+  //   }
+  // }, [nonInputVariables?.noOfChilds])
   const {
     fields: infants,
     append: appendInfant,
@@ -1099,16 +1104,24 @@ export const BookingForm = ({
 
                           <div className="col-xl-12">
                             <div className="d-flex justify-content-between mt-2">
-                              <label>Child (Age between 2 and 12 years)</label>
+                              <label>Child (Age below 12 years)</label>
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
                                 itemToModify="noOfChilds"
-                                onButtonClick={() => {
+                                onButtonClick={(buttonType) => {
                                   !showZeroTravelerError &&
                                     setTimeout(() => {
                                       setShowZeroTravelerError(true);
                                     }, 500);
+
+                                  if (buttonType === 'add') {
+                                    appendChildAge(null, {
+                                      shouldFocus: false
+                                    });
+                                  } else {
+                                    removeChildAge(childAges?.length - 1);
+                                  }
                                 }}
                               />
                             </div>
@@ -1120,46 +1133,60 @@ export const BookingForm = ({
                               </p>
                             )}
                             <div className="d-flex gap-2">
-                              {Array(nonInputVariables?.noOfChilds)
-                                .fill(0)
-                                .map((child, index) => {
-                                  return (
-                                    <div key={index}>
-                                      <Controller
-                                        control={control}
-                                        name={`childAges.${index}`}
-                                        render={({ field }) => {
-                                          return (
-                                            <select
-                                              className="form-select"
-                                              {...field}>
-                                              <option value={0} hidden>
-                                                {`Child ${
-                                                  index + 1 > 0 &&
-                                                  index + 1 < 10
-                                                    ? `0${index + 1}`
-                                                    : index + 1
-                                                }`}
-                                              </option>
+                              {/* {Array(nonInputVariables?.noOfChilds)
+                                .fill(0) */}
+                              {childAges.map((child, index) => {
+                                return (
+                                  <TourDialpadStyleSelect
+                                    key={index}
+                                    value={childAges}
+                                    setValue={setValue}
+                                    items={childAgesList?.map((childAge) => ({
+                                      label: childAge?.age,
+                                      value: childAge?.age
+                                    }))}
+                                    fieldName="childAges"
+                                    indexNumber={index}
+                                    propertyName="age"
+                                    register={register}
+                                    errors={errors}
+                                  />
+                                  // <div key={index}>
+                                  //   <Controller
+                                  //     control={control}
+                                  //     name={`childAges.${index}`}
+                                  //     render={({ field }) => {
+                                  //       return (
+                                  //         <select
+                                  //           className="form-select"
+                                  //           {...field}>
+                                  //           <option value={0} hidden>
+                                  //             {`Child ${
+                                  //               index + 1 > 0 &&
+                                  //               index + 1 < 10
+                                  //                 ? `0${index + 1}`
+                                  //                 : index + 1
+                                  //             }`}
+                                  //           </option>
 
-                                              {childAgesList?.map(
-                                                ({ id, age, ageText }) => {
-                                                  return (
-                                                    <option
-                                                      value={age}
-                                                      key={id}>
-                                                      {ageText}
-                                                    </option>
-                                                  );
-                                                }
-                                              )}
-                                            </select>
-                                          );
-                                        }}
-                                      />
-                                    </div>
-                                  );
-                                })}
+                                  //           {childAgesList?.map(
+                                  //             ({ id, age, ageText }) => {
+                                  //               return (
+                                  //                 <option
+                                  //                   value={age}
+                                  //                   key={id}>
+                                  //                   {ageText}
+                                  //                 </option>
+                                  //               );
+                                  //             }
+                                  //           )}
+                                  //         </select>
+                                  //       );
+                                  //     }}
+                                  //   />
+                                  // </div>
+                                );
+                              })}
                             </div>
                           </div>
 
@@ -1865,7 +1892,7 @@ export const BookingForm = ({
           </div>
         </div>
       </div>
-      <DevTool control={control} placement="bottom-left" />
+      {/* <DevTool control={control} placement="bottom-left" /> */}
     </form>
   );
 };

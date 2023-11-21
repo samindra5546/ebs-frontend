@@ -17,7 +17,7 @@ export const TourSmallCounter = ({
         ...prev,
         [itemToModify]: prev?.[itemToModify] + 1
       }));
-    onButtonClick && onButtonClick();
+    onButtonClick && onButtonClick('add');
   };
 
   const handleRemove = () => {
@@ -28,7 +28,7 @@ export const TourSmallCounter = ({
         ...prev,
         [itemToModify]: prev?.[itemToModify] - 1
       }));
-    onButtonClick && onButtonClick();
+    onButtonClick && onButtonClick('remove');
   };
 
   return (
