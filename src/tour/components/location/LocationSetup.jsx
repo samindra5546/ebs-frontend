@@ -73,9 +73,12 @@ export const LocationSetup = () => {
   );
 
   //city api
-  const { data: cityResponse } = useTourQuery(
+  const { data: cityResponse, } = useTourQuery(
     [`city + ${countryId}`],
-    `/tourCities/${countryId}`
+    `/tourCities/${countryId}`,
+    {
+      enabled: !!countryId
+    }
   );
 
   // Location submit form
@@ -221,7 +224,10 @@ export const LocationSetup = () => {
     setValue('weather', data.weather);
     setValue('isActive', data.isActive);
     setValue('countryId', data.countryId);
-    setValue('cityId', data.cityId);
+    setCountryId(data.countryId);
+    setTimeout(() => {
+      setValue('cityId', data.cityId);
+    }, 0);
 
     if (data.locationTagSorts && Array.isArray(data.locationTagSorts)) {
       if (data.locationTagSorts.length === 0) {
