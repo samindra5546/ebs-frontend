@@ -500,9 +500,10 @@ const InquirySetup = () => {
                                 type="submit"
                                 style={{
                                   backgroundColor: '#362465',
+                                  color: 'white',
                                   marginRight: '5px'
                                 }}
-                                className="btn btn-success ">
+                                className="btn">
                                 Save Response
                               </button>
                             </div>
