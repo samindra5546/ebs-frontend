@@ -20,7 +20,7 @@ export const LocationSetup = () => {
   const navigate = useNavigate();
   const [togglePointOfInterest, setTogglePointOfInterest] = useState(false);
   const [locationSetupId, setLocationSetupId] = useState(null);
-  const [showLocationList, setShowLocationList] = useState(true);
+  const [countryId, setCountryId] = useState('');
   const [locationStatus, setLocationStatus] = useState(true);
   const [loadingState, setLoadingState] = useState({
     locationContents: false,
@@ -66,9 +66,16 @@ export const LocationSetup = () => {
     `/tourIdentifiers/usedSortOrders`
   );
 
+  //country api
   const { data: countryResponse } = useTourQuery(
     ['country'],
     `/tourCountries/active`
+  );
+
+  //city api
+  const { data: cityResponse } = useTourQuery(
+    [`city + ${countryId}`],
+    `/tourCities/${countryId}`
   );
 
   // Location submit form
@@ -185,6 +192,7 @@ export const LocationSetup = () => {
       ),
       locationContents: jsonData.locationContents?.map(removeFileProperties),
       countryId: jsonData.countryId,
+      cityId: jsonData.cityId,
       isActive: jsonData.isActive,
       weather: jsonData.weather,
       locationMapLink: jsonData.locationMapLink,
@@ -201,6 +209,7 @@ export const LocationSetup = () => {
   };
 
   const updateHandler = async (data) => {
+    console.log({ data });
     setLocationSetupId(data.id);
     setValue('locationName', data.locationName);
     setValue('description', data.description);
@@ -212,6 +221,7 @@ export const LocationSetup = () => {
     setValue('weather', data.weather);
     setValue('isActive', data.isActive);
     setValue('countryId', data.countryId);
+    setValue('cityId', data.cityId);
 
     if (data.locationTagSorts && Array.isArray(data.locationTagSorts)) {
       if (data.locationTagSorts.length === 0) {
@@ -338,8 +348,7 @@ export const LocationSetup = () => {
 
   const { fields, append, remove } = useFieldArray({
     control,
-    name: 'pointsOfInterests',
-  
+    name: 'pointsOfInterests'
   });
 
   const poiToggleHandler = () => {
@@ -366,10 +375,8 @@ export const LocationSetup = () => {
   return (
     <>
       <TourPageTitle
-        activeMenu={
-          showLocationList ? `Location List` : 'Location List / Location Setup'
-        }
-        motherMenu="Package"
+        activeMenu={'Location Setup'}
+        motherMenu="Location"
         pageContent="Location Setup"
       />
 
@@ -596,7 +603,10 @@ export const LocationSetup = () => {
                                 <select
                                   className="form-select"
                                   defaultValue={''}
-                                  {...register('countryId')}>
+                                  {...register('countryId')}
+                                  onChange={(e) => {
+                                    setCountryId(e.target.value);
+                                  }}>
                                   <option value={''}>--Select--</option>
                                   {countryResponse?.map((item) => (
                                     <option key={item.id} value={item.id}>
@@ -607,6 +617,34 @@ export const LocationSetup = () => {
                                 {errors && (
                                   <p className="text-danger m-0">
                                     {errors.countryId?.message}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="col-xl-6">
+                            <div className="form-group mb-3 row">
+                              <label
+                                className="col-lg-4 col-form-label"
+                                htmlFor="cityId">
+                                City
+                                <span className="text-danger ps-1">*</span>
+                              </label>
+                              <div className="col-lg-6">
+                                <select
+                                  className="form-select"
+                                  // defaultValue={''}
+                                  {...register('cityId')}>
+                                  <option>--Select--</option>
+                                  {cityResponse?.map((item) => (
+                                    <option key={item?.id} value={item?.id}>
+                                      {item?.cityName}
+                                    </option>
+                                  ))}
+                                </select>
+                                {errors && (
+                                  <p className="text-danger m-0">
+                                    {errors.cityId?.message}
                                   </p>
                                 )}
                               </div>

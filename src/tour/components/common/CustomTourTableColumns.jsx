@@ -114,7 +114,7 @@ const locationActionFn = ({ row }) => {
         <DeleteAction
           apiEndpoint={`/locations`}
           title={'Location'}
-          id={row?.original.id}
+          id={row?.original?.id}
           // refetch={refetch}
         />
       </div>

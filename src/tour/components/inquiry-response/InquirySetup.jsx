@@ -3,7 +3,7 @@ import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Controller, useForm } from 'react-hook-form';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Select from 'react-select';
 import * as yup from 'yup';
 import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
@@ -14,9 +14,11 @@ import useTourUrlPagination from '$tour/hooks/useTourUrlPagination';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
+  const navigate = useNavigate();
   const [selectedInquiryId, setSelectedInquiryId] = useState(null);
   const [selectedInquiryNumber, setSelectedInquiryNumber] = useState(null);
   const [responseStatusbyId, setResponseStatusbyId] = useState(true);
+  const [urlPtah, setUrlPath] = useState('');
   const [inquiryNumber, setInquiryNumber] = useState('');
   const [isClosed, setIsClosed] = useState(false);
   const inputFormRef = useRef(null);
@@ -30,6 +32,7 @@ const InquirySetup = () => {
     setSelectedInquiryId(stateData?.selectedData);
     setSelectedInquiryNumber(stateData?.selectedinquiryNumber);
     setValue('tourInquiryId', stateData?.selectedData);
+    setUrlPath(stateData?.path);
   }, []);
 
   //STYLE
@@ -203,6 +206,18 @@ const InquirySetup = () => {
               <div className="card">
                 <div className="card-header">
                   <h4 className="card-title">Package Inquiry Info</h4>
+                  <button
+                    className="btn"
+                    onClick={() => {
+                      urlPtah === 'generalInquiry'
+                        ? navigate('/general-inquiry')
+                        : urlPtah === 'tourPackageInquiry'
+                        ? navigate('/tour-package-inquiry')
+                        : navigate('/inquiry-response');
+                    }}
+                    style={{ backgroundColor: '#EAE0FF', color: 'black' }}>
+                    Back To List
+                  </button>
                 </div>
 
                 <div className="card-body">
