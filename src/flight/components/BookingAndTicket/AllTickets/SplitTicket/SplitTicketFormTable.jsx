@@ -16,6 +16,8 @@ const SplitTicketFormTable = ({
     defaultValue: [],
   });
 
+  console.log(splitTicket);
+
   const { fields: passengersInfo, replace: passengersReplace } = useFieldArray({
     control,
     name: `splitTicket[${ticketIndex}].passengersInfoSplitETicket`,

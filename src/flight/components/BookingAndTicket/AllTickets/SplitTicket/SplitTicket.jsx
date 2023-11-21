@@ -92,7 +92,7 @@ const SplitTicket = () => {
     ),
   });
 
-  const { control, handleSubmit, setValue, reset } = useForm({
+  const { control, handleSubmit, setValue, reset, getValues } = useForm({
     mode: "all",
     resolver: yupResolver(splitTicketValidationSchema),
   });
@@ -121,6 +121,33 @@ const SplitTicket = () => {
         navigate("/all-tickets");
       },
     });
+
+  const handleTicketNumberChange = ({ splitSize = totalTickets }) => {
+    const splitTicket = getValues("splitTicket");
+    const newSplitTickets = splitTicket.slice(0, splitSize);
+    const remainingSplitTickets = splitTicket.slice(splitSize);
+
+    if (remainingSplitTickets.length > 0) {
+      const leftoverpax = remainingSplitTickets
+        ?.reduce((acc, ticket) => {
+          const passengersInfo = ticket?.passengersInfoSplitETicket || [];
+          return acc?.concat(passengersInfo);
+        }, [])
+        ?.map((pax) => ({ ...pax, isLeadPax: false }));
+
+      const updatedPassengers = [
+        ...(newSplitTickets[0].passengersInfoSplitETicket || []),
+        ...leftoverpax,
+      ];
+      newSplitTickets[0].passengersInfoSplitETicket = updatedPassengers;
+
+      reset({
+        splitTicket: newSplitTickets,
+      });
+    }
+
+    setTotalTickets(splitSize);
+  };
 
   const handleFormSubmit = ({ splitTicket = [] }) => {
     const payload = splitTicket.map((ticket, idx) => ({
@@ -161,14 +188,13 @@ const SplitTicket = () => {
                 className="alert alert-warning text-center fs-5"
                 role="alert"
               >
-                Could not find any ticket with booking ID{" "}
-                <strong>{bookingId}</strong>
+                Could not find any ticket for this booking
               </div>
             ) : (
               <>
                 <SplitTicketNumberForm
                   totalTickets={totalTickets}
-                  setNumberOfTickets={setTotalTickets}
+                  handleTicketNumberChange={handleTicketNumberChange}
                   disabled={ticketInfo?.passengersInfoSplitETicket?.length <= 1}
                 />
 
